@@ -335,4 +335,312 @@ theorem add_lp_conservation {e e' : RiskEngine} {prog ctx : Bytes32} {fee idx : 
     (h : Conservation e) (hr : add_lp e prog ctx fee = .ok (e', idx)) : Conservation e' :=
   add_account_conservation h hr
 
+/-! ## Aggregates stay exact -/
+
+theorem slotSum_setAcct_same (M : Nat) (e : RiskEngine) (idx : Nat) (a : Account) (g : Account → Nat)
+    (hsz : idx < e.accounts.size) (hu : is_used M e idx = true) (hg : g a = g (acct e idx)) :
+    slotSum M (setAcct e idx a) g = slotSum M e g := by
+  have := slotSum_setAcct M e idx a g hsz hu; omega
+
+theorem slotSumI_setAcct_same (M : Nat) (e : RiskEngine) (idx : Nat) (a : Account) (g : Account → Int)
+    (hsz : idx < e.accounts.size) (hu : is_used M e idx = true) (hg : g a = g (acct e idx)) :
+    slotSumI M (setAcct e idx a) g = slotSumI M e g := by
+  have := slotSumI_setAcct M e idx a g hsz hu; omega
+
+/-- An account rewrite that keeps capital, PnL, position and kind leaves every aggregate exact. -/
+theorem aggregates_setAcct_inert {M : Nat} {e : RiskEngine} {idx : Nat} {a : Account}
+    (hsz : idx < e.accounts.size) (hu : is_used M e idx = true)
+    (hc : a.capital = (acct e idx).capital) (hp : a.pnl = (acct e idx).pnl)
+    (hpos : a.position_size = (acct e idx).position_size) (hk : a.kind = (acct e idx).kind)
+    (h : AggregatesExact M e) : AggregatesExact M (setAcct e idx a) := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
+  have hlp : a.is_lp = (acct e idx).is_lp := by simp [Account.is_lp, hk]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp only [sum_capital] at *; rw [slotSum_setAcct_same M e idx a _ hsz hu (by simp [hc])]; exact h1
+  · simp only [sum_pos_pnl] at *; rw [slotSum_setAcct_same M e idx a _ hsz hu (by simp [hp])]; exact h2
+  · simp only [sum_abs_pos] at *; rw [slotSum_setAcct_same M e idx a _ hsz hu (by simp [hpos])]; exact h3
+  · simp only [sum_lp_pos] at *; rw [slotSumI_setAcct_same M e idx a _ hsz hu (by simp [hpos, hlp])]; exact h4
+  · simp only [sum_lp_abs] at *; rw [slotSum_setAcct_same M e idx a _ hsz hu (by simp [hpos, hlp])]; exact h5
+  · intro i hi hl
+    rw [usedSlots_setAcct] at hi
+    rw [acct_setAcct e idx i a hsz] at hl ⊢
+    by_cases hii : i = idx
+    · subst hii; simp only [ite_true] at hl ⊢; rw [hpos]; exact h6 i hi (hlp ▸ hl)
+    · simp only [hii, ite_false] at hl ⊢; exact h6 i hi hl
+  · exact h7
+
+/-- Fields outside the slab and the aggregates do not matter to `AggregatesExact`. -/
+theorem aggregates_insurance (M : Nat) (e : RiskEngine) (f : InsuranceFund) :
+    AggregatesExact M { e with insurance_fund := f } ↔ AggregatesExact M e := Iff.rfl
+
+/-- Every aggregate sum after rewriting one used account: each moves by the change of that
+    account's term; the set of used slots does not change. -/
+theorem sums_setAcct {M : Nat} {e : RiskEngine} {idx : Nat} {a : Account}
+    (hsz : idx < e.accounts.size) (hu : is_used M e idx = true) :
+    sum_capital M (setAcct e idx a) + (acct e idx).capital = sum_capital M e + a.capital ∧
+    sum_pos_pnl M (setAcct e idx a) + clamp_pos_i128 (acct e idx).pnl =
+      sum_pos_pnl M e + clamp_pos_i128 a.pnl ∧
+    sum_abs_pos M (setAcct e idx a) + (acct e idx).position_size.natAbs =
+      sum_abs_pos M e + a.position_size.natAbs ∧
+    sum_lp_pos M (setAcct e idx a) + (if (acct e idx).is_lp then (acct e idx).position_size else 0) =
+      sum_lp_pos M e + (if a.is_lp then a.position_size else 0) ∧
+    sum_lp_abs M (setAcct e idx a) +
+        (if (acct e idx).is_lp then (acct e idx).position_size.natAbs else 0) =
+      sum_lp_abs M e + (if a.is_lp then a.position_size.natAbs else 0) :=
+  ⟨slotSum_setAcct M e idx a _ hsz hu, slotSum_setAcct M e idx a _ hsz hu,
+   slotSum_setAcct M e idx a _ hsz hu, slotSumI_setAcct M e idx a _ hsz hu,
+   slotSum_setAcct M e idx a _ hsz hu⟩
+
+theorem usedSlots_congr {M : Nat} {e1 e2 : RiskEngine} (h : e1.used = e2.used) :
+    usedSlots M e1 = usedSlots M e2 := by
+  unfold usedSlots is_used; rw [h]
+
+theorem slotSum_congr {M : Nat} {e1 e2 : RiskEngine} (g : Account → Nat) (hU : e1.used = e2.used)
+    (hA : e1.accounts = e2.accounts) : slotSum M e1 g = slotSum M e2 g := by
+  unfold slotSum acct; rw [usedSlots_congr hU, hA]
+
+theorem slotSumI_congr {M : Nat} {e1 e2 : RiskEngine} (g : Account → Int) (hU : e1.used = e2.used)
+    (hA : e1.accounts = e2.accounts) : slotSumI M e1 g = slotSumI M e2 g := by
+  unfold slotSumI acct; rw [usedSlots_congr hU, hA]
+
+/-- The aggregates stay exact through any step whose net effect on the slab is to rewrite one
+    used account, provided each aggregate moves by exactly the change of that account's term. -/
+theorem aggregates_of_setAcct {M : Nat} {e E : RiskEngine} {idx : Nat} {a : Account}
+    (hsz : idx < e.accounts.size) (hu : is_used M e idx = true) (h : AggregatesExact M e)
+    (hU : E.used = e.used) (hA : E.accounts = (setAcct e idx a).accounts)
+    (hc : E.c_tot + (acct e idx).capital = e.c_tot + a.capital)
+    (hp : E.pnl_pos_tot + clamp_pos_i128 (acct e idx).pnl = e.pnl_pos_tot + clamp_pos_i128 a.pnl)
+    (hoi : E.total_open_interest + (acct e idx).position_size.natAbs =
+      e.total_open_interest + a.position_size.natAbs)
+    (hlp : E.net_lp_pos + (if (acct e idx).is_lp then (acct e idx).position_size else 0) =
+      e.net_lp_pos + (if a.is_lp then a.position_size else 0))
+    (hla : E.lp_sum_abs + (if (acct e idx).is_lp then (acct e idx).position_size.natAbs else 0) =
+      e.lp_sum_abs + (if a.is_lp then a.position_size.natAbs else 0))
+    (hmax : a.is_lp → a.position_size.natAbs ≤ E.lp_max_abs) (hmax' : e.lp_max_abs ≤ E.lp_max_abs)
+    (hn : E.num_used_accounts = e.num_used_accounts) : AggregatesExact M E := by
+  have hU' : E.used = (setAcct e idx a).used := hU
+  have ⟨s1, s2, s3, s4, s5⟩ := sums_setAcct (M := M) (a := a) hsz hu
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
+  have e1 : sum_capital M E = sum_capital M (setAcct e idx a) := slotSum_congr _ hU' hA
+  have e2 : sum_pos_pnl M E = sum_pos_pnl M (setAcct e idx a) := slotSum_congr _ hU' hA
+  have e3 : sum_abs_pos M E = sum_abs_pos M (setAcct e idx a) := slotSum_congr _ hU' hA
+  have e4 : sum_lp_pos M E = sum_lp_pos M (setAcct e idx a) := slotSumI_congr _ hU' hA
+  have e5 : sum_lp_abs M E = sum_lp_abs M (setAcct e idx a) := slotSum_congr _ hU' hA
+  have eu : usedSlots M E = usedSlots M e := usedSlots_congr hU
+  refine ⟨by omega, by omega, by omega, by omega, by omega, ?_, by rw [eu, hn]; exact h7⟩
+  intro i hi hl
+  rw [eu] at hi
+  have hai : acct E i = acct (setAcct e idx a) i := by unfold acct; rw [hA]
+  rw [hai, acct_setAcct e idx i a hsz] at hl ⊢
+  by_cases hii : i = idx
+  · subst hii; simp only [ite_true] at hl ⊢; exact hmax hl
+  · simp only [hii, ite_false] at hl ⊢; exact Nat.le_trans (h6 i hi hl) hmax'
+
+theorem lp_max_of_used {M : Nat} {e : RiskEngine} {idx : Nat} (h : AggregatesExact M e)
+    (hu : is_used M e idx = true) :
+    (acct e idx).is_lp = true → (acct e idx).position_size.natAbs ≤ e.lp_max_abs :=
+  h.2.2.2.2.2.1 idx (mem_usedSlots.2 hu)
+
+theorem size_setAcct (e : RiskEngine) (idx : Nat) (a : Account) :
+    (setAcct e idx a).accounts.size = e.accounts.size := Array.size_setIfInBounds
+
+/-- `set_capital` keeps `c_tot = Σ capital` (and every other aggregate), provided an increase
+    does not overflow `u128` (a decrease never can). -/
+theorem set_capital_aggregates {M : Nat} {e : RiskEngine} {idx new : Nat}
+    (hsz : idx < e.accounts.size) (hu : is_used M e idx = true) (h : AggregatesExact M e)
+    (hct : e.c_tot ≤ U128_MAX)
+    (hno : (acct e idx).capital ≤ new → e.c_tot + (new - (acct e idx).capital) ≤ U128_MAX) :
+    AggregatesExact M (set_capital e idx new) := by
+  have hle : (acct e idx).capital ≤ e.c_tot := h.1 ▸ le_slotSum M e idx (·.capital) hu
+  apply aggregates_of_setAcct (E := set_capital e idx new) (a := { acct e idx with capital := new })
+    hsz hu h rfl rfl
+  · show (if new ≥ (acct e idx).capital then u128_sat_add e.c_tot (new - (acct e idx).capital)
+      else u128_sat_sub e.c_tot ((acct e idx).capital - new)) + (acct e idx).capital = e.c_tot + new
+    split
+    · rw [u128_sat_add_eq (hno (by omega))]; omega
+    · rw [u128_sat_sub_eq hct]; omega
+  all_goals first | rfl | exact Nat.le_refl _ | exact lp_max_of_used h hu
+
+/-- `set_pnl` keeps `pnl_pos_tot = Σ max(pnl, 0)` (and every other aggregate), provided the
+    intermediate `pnl_pos_tot + max(new, 0)` fits `u128`: Rust adds the new positive part
+    BEFORE subtracting the old one, both saturating. -/
+theorem set_pnl_aggregates {M : Nat} {e : RiskEngine} {idx : Nat} {new : Int}
+    (hsz : idx < e.accounts.size) (hu : is_used M e idx = true) (h : AggregatesExact M e)
+    (hno : e.pnl_pos_tot + clamp_pos_i128 new ≤ U128_MAX) :
+    AggregatesExact M (set_pnl e idx new) := by
+  have hle : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot :=
+    h.2.1 ▸ le_slotSum M e idx (fun a => clamp_pos_i128 a.pnl) hu
+  apply aggregates_of_setAcct (E := set_pnl e idx new) (a := { acct e idx with pnl := new })
+    hsz hu h rfl rfl
+  all_goals first | rfl | exact Nat.le_refl _ | exact lp_max_of_used h hu | skip
+  show u128_sat_sub (u128_sat_add e.pnl_pos_tot (if new > 0 then new.toNat else 0))
+      (if (acct e idx).pnl > 0 then (acct e idx).pnl.toNat else 0) + clamp_pos_i128 (acct e idx).pnl
+    = e.pnl_pos_tot + clamp_pos_i128 new
+  unfold clamp_pos_i128 at *
+  rw [u128_sat_add_eq hno, u128_sat_sub_eq (by unfold Percolator.U128_MAX at *; omega)]
+  omega
+
+/-- A rewrite of one used account that keeps capital, PnL, position and kind keeps every
+    aggregate exact. -/
+theorem setAcct_inert_aggregates {M : Nat} {e : RiskEngine} {idx : Nat} {a : Account}
+    (hsz : idx < e.accounts.size) (hu : is_used M e idx = true) (h : AggregatesExact M e)
+    (hc : a.capital = (acct e idx).capital) (hp : a.pnl = (acct e idx).pnl)
+    (hpos : a.position_size = (acct e idx).position_size) (hk : a.kind = (acct e idx).kind) :
+    AggregatesExact M (setAcct e idx a) := by
+  have hlp : a.is_lp = (acct e idx).is_lp := by simp [Account.is_lp, hk]
+  apply aggregates_of_setAcct (E := setAcct e idx a) (a := a) hsz hu h rfl rfl
+  · simp [setAcct, hc]
+  · simp [setAcct, hp]
+  · simp [setAcct, hpos]
+  · simp [setAcct, hpos, hlp]
+  · simp [setAcct, hpos, hlp]
+  · intro hl; rw [hpos]; exact lp_max_of_used h hu (hlp ▸ hl)
+  · exact Nat.le_refl _
+  · rfl
+
+theorem acct_setAcct_self (e : RiskEngine) (idx : Nat) (a : Account) (h : idx < e.accounts.size) :
+    acct (setAcct e idx a) idx = a := by simp [acct_setAcct e idx idx a h]
+
+theorem is_used_set_capital (M : Nat) (e : RiskEngine) (idx new i : Nat) :
+    is_used M (set_capital e idx new) i = is_used M e i := rfl
+
+theorem size_set_capital (e : RiskEngine) (idx new : Nat) :
+    (set_capital e idx new).accounts.size = e.accounts.size := Array.size_setIfInBounds
+
+theorem acct_set_capital (e : RiskEngine) (idx new : Nat) (h : idx < e.accounts.size) :
+    acct (set_capital e idx new) idx = { acct e idx with capital := new } :=
+  acct_setAcct_self _ idx _ h
+
+/-- Charging the maintenance fee keeps every aggregate exact (capital only decreases). -/
+theorem charge_maintenance_fee_aggregates {M : Nat} {e : RiskEngine} {idx now dt : Nat}
+    (hsz : idx < e.accounts.size) (hu : is_used M e idx = true) (h : AggregatesExact M e)
+    (hct : e.c_tot ≤ U128_MAX) :
+    AggregatesExact M (charge_maintenance_fee e idx now dt).1 := by
+  unfold charge_maintenance_fee
+  dsimp only
+  have h1 := setAcct_inert_aggregates (a := { acct e idx with last_fee_slot := now }) hsz hu h
+    rfl rfl rfl rfl
+  have hsz1 : (setAcct e idx { acct e idx with last_fee_slot := now }).accounts.size =
+    e.accounts.size := size_setAcct _ _ _
+  have hct1 : (setAcct e idx { acct e idx with last_fee_slot := now }).c_tot ≤ U128_MAX := hct
+  have hu1 : is_used M (setAcct e idx { acct e idx with last_fee_slot := now }) idx = true := hu
+  generalize setAcct e idx { acct e idx with last_fee_slot := now } = e1 at h1 hsz1 hct1 hu1
+  rw [← hsz1] at hsz
+  have h2 := setAcct_inert_aggregates
+    (a := { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits
+      (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }) hsz hu1 h1 rfl rfl rfl rfl
+  have hsz2 := size_setAcct e1 idx { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits
+      (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }
+  have hu2 : is_used M (setAcct e1 idx { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits
+      (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }) idx = true := hu1
+  have hct2 : (setAcct e1 idx { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits
+      (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }).c_tot ≤ U128_MAX := hct1
+  generalize setAcct e1 idx { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits
+      (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) } = e2 at h2 hsz2 hu2 hct2
+  rw [← hsz2] at hsz
+  split
+  · have h3 := set_capital_aggregates (new := u128_sat_sub (acct e2 idx).capital
+        (min (neg_i128_to_u128 (acct e2 idx).fee_credits) (acct e2 idx).capital)) hsz hu2 h2 hct2
+        (fun hle => by
+          have := u128_sat_add_le 0 0
+          unfold u128_sat_sub satU at hle ⊢
+          split at hle <;> (try split at hle) <;> simp_all <;> omega)
+    exact setAcct_inert_aggregates (by simpa [size_set_capital] using hsz) hu2 h3 rfl rfl rfl rfl
+  · exact h2
+
+/-! ## Bitmap -/
+
+theorem getD_setIfInBounds_nat (xs : Array Nat) (w j v : Nat) (hw : w < xs.size) :
+    (xs.setIfInBounds w v).getD j 0 = if w = j then v else xs.getD j 0 := by
+  simp only [Array.getD_eq_getD_getElem?, Array.getElem?_setIfInBounds]
+  by_cases h : w = j
+  · subst h; simp [hw]
+  · simp [h]
+
+theorem testBit_u64_bit (b j : Nat) (hb : b < 64) : (u64_bit b).testBit j = decide (b = j) := by
+  unfold u64_bit
+  rw [Nat.one_shiftLeft, Nat.testBit_mod_two_pow, Nat.testBit_two_pow]
+  by_cases h : b = j
+  · subst h; simp [hb]
+  · simp [h]
+
+theorem testBit_u64_not (x j : Nat) (hj : j < 64) : (u64_not x).testBit j = !(x.testBit j) := by
+  unfold u64_not Percolator.U64_MAX
+  rw [Nat.testBit_xor, Nat.testBit_mod_two_pow]
+  have : (2 ^ 64 - 1 : Nat).testBit j = true := by
+    rw [Nat.testBit_two_pow_sub_one]; simp [hj]
+  rw [this]; simp [hj]
+
+theorem slot_eq_iff (i idx : Nat) : (i / 64 = idx / 64 ∧ i % 64 = idx % 64) ↔ i = idx := by
+  constructor
+  · intro ⟨h1, h2⟩; omega
+  · intro h; subst h; exact ⟨rfl, rfl⟩
+
+/-- Marking slot `idx` used changes exactly that slot's bit. Hypotheses: `idx` is a slab index
+    and the bitmap has its Rust length (`RiskEngine.WF`). -/
+theorem is_used_set_used (M : Nat) (e : RiskEngine) (idx i : Nat) (hidx : idx < M)
+    (hsz : e.used.size = BITMAP_WORDS M) :
+    is_used M (set_used e idx) i = (is_used M e i || decide (i = idx)) := by
+  have hw : idx / 64 < e.used.size := by rw [hsz]; unfold BITMAP_WORDS; omega
+  have h63 : idx &&& 63 = idx % 64 := Nat.and_two_pow_sub_one_eq_mod idx 6
+  have h6 : idx >>> 6 = idx / 64 := Nat.shiftRight_eq_div_pow idx 6
+  by_cases hi : i < M
+  · apply Bool.eq_iff_iff.2
+    rw [is_used_iff]
+    simp only [Bool.or_eq_true, decide_eq_true_eq]
+    rw [is_used_iff]
+    simp only [set_used, h63, h6]
+    rw [getD_setIfInBounds_nat _ _ _ _ hw]
+    by_cases hb : idx / 64 = i / 64
+    · simp only [hb, ite_true, Nat.testBit_or, Bool.or_eq_true]
+      rw [testBit_u64_bit _ _ (Nat.mod_lt _ (by decide))]
+      simp only [decide_eq_true_eq]
+      constructor
+      · rintro ⟨-, h | h⟩
+        · exact Or.inl ⟨hi, h⟩
+        · exact Or.inr ((slot_eq_iff i idx).1 ⟨hb.symm, h.symm⟩)
+      · rintro (⟨-, h⟩ | h)
+        · exact ⟨hi, Or.inl h⟩
+        · subst h; exact ⟨hi, Or.inr rfl⟩
+    · simp only [hb, ite_false]
+      constructor
+      · rintro ⟨-, h⟩; exact Or.inl ⟨hi, h⟩
+      · rintro (h | h)
+        · exact ⟨hi, h.2⟩
+        · subst h; exact absurd rfl hb
+  · have h1 : is_used M (set_used e idx) i = false := by simp [is_used, show i ≥ M by omega]
+    have h2 : is_used M e i = false := by simp [is_used, show i ≥ M by omega]
+    rw [h1, h2]; simp; omega
+
+/-- Clearing slot `idx` changes exactly that slot's bit. -/
+theorem is_used_clear_used (M : Nat) (e : RiskEngine) (idx i : Nat) (hidx : idx < M)
+    (hsz : e.used.size = BITMAP_WORDS M) :
+    is_used M (clear_used e idx) i = (is_used M e i && !decide (i = idx)) := by
+  have hw : idx / 64 < e.used.size := by rw [hsz]; unfold BITMAP_WORDS; omega
+  have h63 : idx &&& 63 = idx % 64 := Nat.and_two_pow_sub_one_eq_mod idx 6
+  have h6 : idx >>> 6 = idx / 64 := Nat.shiftRight_eq_div_pow idx 6
+  by_cases hi : i < M
+  · apply Bool.eq_iff_iff.2
+    rw [is_used_iff]
+    simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not]
+    rw [is_used_iff]
+    simp only [clear_used, h63, h6]
+    rw [getD_setIfInBounds_nat _ _ _ _ hw]
+    by_cases hb : idx / 64 = i / 64
+    · simp only [hb, ite_true, Nat.testBit_and, Bool.and_eq_true]
+      rw [testBit_u64_not _ _ (Nat.mod_lt _ (by decide)), testBit_u64_bit _ _ (Nat.mod_lt _ (by decide))]
+      simp only [Bool.not_eq_true', decide_eq_false_iff_not]
+      constructor
+      · rintro ⟨-, h, hne⟩
+        exact ⟨⟨hi, h⟩, fun he => hne (by subst he; rfl)⟩
+      · rintro ⟨⟨-, h⟩, hne⟩
+        exact ⟨hi, h, fun he => hne ((slot_eq_iff i idx).1 ⟨hb.symm, he.symm⟩)⟩
+    · simp only [hb, ite_false]
+      constructor
+      · rintro ⟨-, h⟩; exact ⟨⟨hi, h⟩, fun he => hb (by subst he; rfl)⟩
+      · rintro ⟨⟨-, h⟩, -⟩; exact ⟨hi, h⟩
+  · have h1 : is_used M (clear_used e idx) i = false := by simp [is_used, show i ≥ M by omega]
+    have h2 : is_used M e i = false := by simp [is_used, show i ≥ M by omega]
+    rw [h1, h2]; simp
+
 end ColadaEngine.Percolator
