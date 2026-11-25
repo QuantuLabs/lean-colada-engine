@@ -9,6 +9,7 @@ Lean files (imported by `ColadaEngine.lean`):
   equity, warmup cap, which margin a trade must meet, the monotonic clock, reserved PnL, the
   overflow fail-safe, the notional.
 - `Percolator/Proofs/SpecMapSB2.lean` — the fee-debt sweep (§6.3) exactly.
+- `Percolator/Proofs/SpecMapSB3.lean` — the profit conversion (§6.2) exactly.
 
 | Rust function (file:line) | Lean specification | Theorems | Status | Kani harness it settles |
 |---|---|---|---|---|
@@ -20,10 +21,12 @@ Lean files (imported by `ColadaEngine.lean`):
 | `set_current_slot_monotonic`, `colada.rs:711` | `Local.set_current_slot_monotonic` (`Percolator/Utilities.lean`) | `set_current_slot_monotonic_spec` | proven | — |
 | `set_reserved_pnl`, `colada.rs:1407` | `set_reserved_pnl` (`Percolator/Fees.lean`) | `set_reserved_pnl_bounded` | proven (slot inside the slab) | — |
 | notional, `colada.rs:2928` | `notionalAt` (`Percolator/Trading.lean`) | `notionalAt_exact` | proven (`|pos|·price < 2^128`, `pos ≠ i128::MIN`) | — |
+| `settle_warmup_to_capital` conversion, `colada.rs:3515–3562` | `warmupConvertCore` (`Percolator/Trading.lean`) | `conversion_exact` | proven (no fee debt, PnL an `i128`, new capital below `2^128`) | — |
 | `pay_fee_debt_from_capital`, `colada.rs:1319` | `Local.pay_fee_debt_from_capital` (`Percolator/Utilities.lean`) | `pay_fee_debt_exact` | proven (`fee_credits > i128::MIN`, no insurance saturation, capital a `u128`) | — |
 
 Helper lemmas (same files): `mul_u128_le_mul`, `chk_add_some`, `mul_u128_eq`, `mul_u128_pos`,
-`u128_sat_add_le_max`, `u128_sat_sub_eq`, `neg_i128_to_u128_eq`, `u128_as_i128_small`.
+`u128_sat_add_le_max`, `u128_sat_sub_eq`, `neg_i128_to_u128_eq`, `u128_as_i128_small`,
+`acc_set_pnl_self'`, `size_set_pnl`, `size_set_capital`.
 
 ## Hypotheses and where the Rust enforces them
 
@@ -44,9 +47,8 @@ Helper lemmas (same files): `mul_u128_le_mul`, `chk_add_some`, `mul_u128_eq`, `m
 - §5.4 / §10.1: "when mark settlement increases `AvailGross` the slope MUST be updated before
   conversion" — not stated as a theorem; it is the order of the definition of
   `touch_account_full`.
-- §6.2: the exact conversion `PNL −= x`, `C += floor(x · h_num / h_den)` on `warmupConvertCore` —
-  tried `(acc e' i).capital = (acc e i).capital + mul_u128 x h.1 / h.2` for the post-loss state;
-  not finished in this scope (the definition interleaves the sweep and two account rewrites).
+- §6.2 with fee debt: `conversion_exact` assumes `fee_credits ≥ 0`; the composed statement
+  (conversion followed by `pay_fee_debt_exact`) is not stated.
 - §6.2 "conversions are order-independent up to rounding" — no statement attempted.
 - §7.1.1 rate-change rule and §10.5 "store the recomputed rate only for the next interval" — the
   order `accrue_funding` then `set_funding_rate_for_next_interval` is the definition of
@@ -59,10 +61,11 @@ Helper lemmas (same files): `mul_u128_le_mul`, `chk_add_some`, `mul_u128_eq`, `m
 
 ## Axioms
 
-`#print axioms` (scratch file under the lane's TMPDIR) for every theorem of the two files:
-`propext`, `Quot.sound` for all, plus `Classical.choice` for `tradeFee_is_ceiling`;
+`#print axioms` (scratch file under the lane's TMPDIR) for every theorem of the three files:
+`propext`, `Quot.sound` for all (including `conversion_exact`), plus `Classical.choice` for `tradeFee_is_ceiling`;
 `equity_mtm_credits_ignored`, `warmup_cap_after_period`, `flip_requires_initial_margin`,
-`grow_requires_initial_margin`, `equity_mtm_overflow_is_zero`, `overflow_not_above_margin`:
+`grow_requires_initial_margin`, `equity_mtm_overflow_is_zero`, `overflow_not_above_margin`,
+`acc_set_pnl_self'`:
 `propext` only. No `sorryAx`, no `Lean.ofReduceBool`, no `bv_decide`.
 
 ## Differences found between the Rust and the earlier draft or the Kani statements

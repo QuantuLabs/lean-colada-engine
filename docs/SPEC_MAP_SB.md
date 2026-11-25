@@ -7,11 +7,11 @@ ordering) is one row, numbered by section; purely descriptive sentences are list
 `descriptive`. Rust lines are `colada.rs` lines. Every cited theorem exists in this tree
 (checked by `grep` over `ColadaEngine/`) and is about the executable model in
 `ColadaEngine/Percolator/` that the trace replay runs; `./scripts/check.sh` builds all of them.
-Theorems added for this map are in `Percolator/Proofs/SpecMapSB.lean` and
-`Percolator/Proofs/SpecMapSB2.lean`. Per-clause notes, open statements and axioms:
+Theorems added for this map are in `Percolator/Proofs/SpecMapSB.lean`,
+`Percolator/Proofs/SpecMapSB2.lean` and `Percolator/Proofs/SpecMapSB3.lean`. Per-clause notes, open statements and axioms:
 `docs/scope/sb.md`.
 
-**159 clauses: 50 proven, 30 proven under a stated hypothesis, 21 with a weaker theorem only, 13 without a theorem, 27 descriptive, 18 marked `differs`.**
+**159 clauses: 50 proven, 32 proven under a stated hypothesis, 20 with a weaker theorem only, 12 without a theorem, 27 descriptive, 18 marked `differs`.**
 
 Status meanings:
 - `proven`: a theorem states the clause for every value.
@@ -89,8 +89,8 @@ Status meanings:
 | Loss.4 | Loss settlement MUST NOT charge any other account's `C_j`. | 3458 | `settle_warmup_frame` (Percolator/Kani/Part1d.lean) | proven |
 | Conv.1 | Conversion MUST be invoked during withdrawals. | `withdraw` 2774 | `withdraw_frame` (Percolator/Kani/Part1c.lean) | proven (withdraw succeeds only through `touch_account_full`) |
 | Conv.2 | `x = WarmableGross_i` at `current_slot`; if `x == 0`, do nothing. | 3526, 3546 | — | differs: see lane result |
-| Conv.3 | `y` from the pre-conversion haircut: `y = x` if `PNL_pos_tot == 0`, else `floor(x · h_num / h_den)`. | 3529–3535 | `haircut_y_le` (Percolator/Proofs/Trading.lean); `haircut_payout` (Percolator/Proofs/Keeper.lean) | weaker theorem only: the payout computed from the pre-conversion ratio is backed by the residual; its exact value is not stated |
-| Conv.4 | `set_pnl(i, PNL_i − x)`; `C_i += y`. | 3538–3541 | — | no theorem |
+| Conv.3 | `y` from the pre-conversion haircut: `y = x` if `PNL_pos_tot == 0`, else `floor(x · h_num / h_den)`. | 3529–3535 | `conversion_exact` (Percolator/Proofs/SpecMapSB3.lean); `haircut_y_le` (Percolator/Proofs/Trading.lean) | proven under a stated hypothesis: no fee debt (the sweep, Sweep.2, follows otherwise), PnL an `i128`, new capital below `2^128` |
+| Conv.4 | `set_pnl(i, PNL_i − x)`; `C_i += y`. | 3538–3541 | `conversion_exact` (Percolator/Proofs/SpecMapSB3.lean) | proven under a stated hypothesis: as Conv.3 |
 | Conv.5 | `w_start_i = current_slot`, then slope update per §5.4. | 3546–3561 | — | no theorem |
 | Conv.6 | Conversions are order-independent up to rounding; `h` changes only by bounded rounding. | — | — | no theorem |
 | Sweep.1 | After any operation that increases `C_i` the engine MUST immediately attempt to pay fee debt. | 3542, 2740, 2643 | `pay_fee_debt_exact` (Percolator/Proofs/SpecMapSB2.lean) | weaker theorem only: the sweep's effect; that every principal increase is followed by it is the definitions' order |
