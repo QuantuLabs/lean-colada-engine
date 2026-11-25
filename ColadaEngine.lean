@@ -157,3 +157,4 @@ import ColadaEngine.Percolator.Proofs.TradeInvCrank
 import ColadaEngine.Percolator.Kani.FinalFO
 import ColadaEngine.Percolator.Kani.FinalFOb
 import ColadaEngine.Percolator.Kani.FinalFOc
+import ColadaEngine.Percolator.Kani.FinalFOd
