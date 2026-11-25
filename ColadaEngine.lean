@@ -161,3 +161,4 @@ import ColadaEngine.Percolator.Proofs.TradeCanon4
 import ColadaEngine.Percolator.Proofs.TradeCanon5
 import ColadaEngine.Percolator.Proofs.TradeCanon6
 import ColadaEngine.Percolator.Kani.FinalFN
+import ColadaEngine.Percolator.Kani.FinalFNb
