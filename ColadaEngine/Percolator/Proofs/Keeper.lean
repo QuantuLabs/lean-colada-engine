@@ -2455,4 +2455,147 @@ theorem side_touch_force (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
   have ⟨s2, v2⟩ := side_mark_checked M e1 e2 idx o s1 h2
   exact AllPost_weaken _ _ _ _ (side_fee_best_effort M e2 idx now s2) (fun x hx => ⟨hx.1, hx.2.trans (v2.trans v1)⟩)
 
+/-- Helper. -/
+theorem AllPost_liftStep (g : RiskEngine → Result RiskEngine) (e : RiskEngine) (Q : RiskEngine → Prop)
+    (he : Q e) (h : ∀ e1, g e = .ok e1 → Q e1) : AllPost (liftStep g) e Q := by
+  unfold liftStep
+  refine AllPost_get_bind _ _ _ ?_
+  split
+  · rename_i e1 heq; exact AllPost_set _ _ _ (h e1 heq)
+  · intro r e' hx; cases hx; exact he
+
+/-- Helper. -/
+theorem AllPost_panic {α : Type} (e : RiskEngine) (Q : RiskEngine → Prop) (he : Q e) :
+    AllPost (panicM : EngM α) e Q := by
+  intro r e' hx; cases hx; exact he
+
+/-- Helper: reading an account (or panicking past the slab) moves no money. -/
+theorem AllPost_accountAt (idx : Nat) (e : RiskEngine) (Q : RiskEngine → Prop) (he : Q e) :
+    AllPost (accountAt idx) e Q := by
+  unfold accountAt
+  refine AllPost_get_bind _ _ _ ?_
+  split
+  · exact AllPost_pure _ _ _ he
+  · exact AllPost_panic _ _ he
+
+/-- Helper. -/
+theorem AllPost_strict {α : Type} (o : Option α) (e : RiskEngine) (Q : RiskEngine → Prop) (he : Q e) :
+    AllPost (strict o) e Q := by
+  unfold strict
+  split
+  · exact AllPost_pure _ _ _ he
+  · exact AllPost_panic _ _ he
+
+/-- The crank's warmup conversion (error ignored) keeps conservation and the side conditions. -/
+theorem side_warmup_for_crank (M : Nat) (e : RiskEngine) (idx : Nat) (h : Side idx e) :
+    Side idx (settle_warmup_to_capital_for_crank M e idx) ∧
+      (settle_warmup_to_capital_for_crank M e idx).vault = e.vault := by
+  unfold settle_warmup_to_capital_for_crank
+  split
+  · rename_i e' heq; exact side_settle_warmup M e e' idx h heq
+  · exact ⟨h, rfl⟩
+
+/-- One visit of the keeper crank to an occupied slot (`colada.rs:1773–1858`: maintenance fee,
+    funding, warmup, liquidation, dust force-close, force-realize, LP tracking, with every error
+    swallowed as in the Rust) never creates money: whatever path and outcome, the vault is
+    unchanged and conservation and the side conditions of the visited account hold. Precondition:
+    `Side idx` before. Chaining visits of different slots needs the aggregate invariant
+    `c_tot = Σ capital` (see Open). -/
+theorem side_crank_visit (M idx now o : Nat) (fra : Bool) (s : CrankLoop) (e : RiskEngine) (h : Side idx e) :
+    AllPost (crank_visit M idx now o fra s) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold crank_visit
+  lift_lets
+  intro j1 j2 j3
+  have hj2 : ∀ u s E, (Side idx E ∧ E.vault = e.vault) →
+      AllPost (j2 u s) E (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro u s E sE
+    simp only [j2]
+    refine AllPost_bind_post _ _ _ _ (AllPost_accountAt idx E _ sE) ?_
+    intro a E' sE'
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+    · refine AllPost_modify_bind _ _ _ _ ?_
+      exact AllPost_pure _ _ _ sE'
+    · exact AllPost_pure _ _ _ sE'
+  clear_value j2
+  have hj3 : ∀ u s E, (Side idx E ∧ E.vault = e.vault) →
+      AllPost (j3 u s) E (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro u s E sE
+    simp only [j3]
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj2 _ _ _ sE)
+    refine AllPost_bind_post _ _ _ _ (AllPost_accountAt idx E _ sE) ?_
+    intro a E1 s1
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj2 _ _ _ s1)
+    refine AllPost_tryR_bind _ _ _ _
+      (AllPost_weaken _ _ _ _ (side_touch_force M idx now o E1 s1.1) (fun x hx => ⟨hx.1, hx.2.trans s1.2⟩)) ?_
+    intro r E2 s2
+    split
+    · refine AllPost_tryR_bind _ _ _ _
+        (AllPost_weaken _ _ _ _ (close_core_side M idx o E2 s2.1) (fun x hx => ⟨hx.1, hx.2.trans s2.2⟩)) ?_
+      intro r3 E3 s3
+      split
+      · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E3 _ s3) ?_
+        intro n E4 s4
+        refine AllPost_modify_bind _ _ _ _ ?_
+        exact hj2 _ _ _ s4
+      · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E3 _ s3) ?_
+        intro n E4 s4
+        exact hj2 _ _ _ s4
+    · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E2 _ s2) ?_
+      intro n E4 s4
+      exact hj2 _ _ _ s4
+  clear_value j3
+  lift_lets
+  intro j4
+  have hj4 : ∀ u s E, (Side idx E ∧ E.vault = e.vault) →
+      AllPost (j4 u s) E (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro u s E sE
+    simp only [j4]
+    refine AllPost_bind_post _ _ _ _ (AllPost_accountAt idx E _ sE) ?_
+    intro a E1 s1
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj3 _ _ _ s1)
+    refine AllPost_get_bind _ _ _ ?_
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj3 _ _ _ s1)
+    refine AllPost_tryR_bind _ _ _ _
+      (AllPost_weaken _ _ _ _ (side_touch_liq M idx now o E1 s1.1) (fun x hx => ⟨hx.1, hx.2.trans s1.2⟩)) ?_
+    intro r E2 s2
+    refine AllPost_tryR_bind _ _ _ _
+      (AllPost_weaken _ _ _ _ (close_core_side M idx o E2 s2.1) (fun x hx => ⟨hx.1, hx.2.trans s2.2⟩)) ?_
+    intro r3 E3 s3
+    refine AllPost_modify_bind _ _ _ _ ?_
+    exact hj3 _ _ _ s3
+  clear_value j4
+  refine AllPost_tryR_bind _ _ _ _
+    (AllPost_weaken _ _ _ _ (side_fee_best_effort M e idx now h) (fun x hx => hx)) ?_
+  intro r E1 s1
+  refine AllPost_tryR_bind _ _ _ _
+    (AllPost_liftStep _ E1 _ s1 (fun e2 h2 => by
+      have ⟨a, b⟩ := side_touch M E1 e2 idx s1.1 h2; exact ⟨a, b.trans s1.2⟩)) ?_
+  intro r2 E2 s2
+  refine AllPost_modify_bind _ _ _ _ ?_
+  have ⟨s3, v3⟩ := side_warmup_for_crank M E2 idx s2.1
+  have s3' : Side idx (settle_warmup_to_capital_for_crank M E2 idx) ∧
+      (settle_warmup_to_capital_for_crank M E2 idx).vault = e.vault := ⟨s3, v3.trans s2.2⟩
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj3 _ _ _ s3')
+  refine AllPost_bind_post _ _ _ _ (AllPost_accountAt idx _ _ s3') ?_
+  intro a E4 s4
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj4 _ _ _ s4)
+  refine AllPost_tryR_bind _ _ _ _
+    (AllPost_weaken _ _ _ _ (liquidate_side M idx now o E4 s4.1) (fun x hx => ⟨hx.1, hx.2.trans s4.2⟩)) ?_
+  intro r5 E5 s5
+  split
+  · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E5 _ s5) ?_
+    intro n E6 s6
+    exact hj4 _ _ _ s6
+  · exact hj4 _ _ _ s5
+  · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E5 _ s5) ?_
+    intro n E6 s6
+    exact hj4 _ _ _ s6
+
 end ColadaEngine.Percolator
