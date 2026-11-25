@@ -72,7 +72,7 @@ differential check itself settles no Kani harness, it ties those theorems to the
 | `discovery.rs:167` `closeout_notional_cap` | `closeoutNotionalCap` | scope e | identical | 20,000 / 20,000 |
 | `discovery.rs:182` `validate_live_notional` | `validateLiveNotional` | scope e | identical | 20,000 / 20,000 |
 
-Specifications at: wt/b `710cf11`, wt/c `0e9fc7a`, wt/e `59275f1`, main `83b167b`.
+Specifications at: wt/b `710cf11`, wt/c `0e9fc7a`, wt/e `87fbbf8`, main `83b167b`.
 
 ## Panic rows
 
