@@ -130,3 +130,4 @@ import ColadaEngine.Percolator.Proofs.CrankNP3
 import ColadaEngine.Percolator.Kani.FinalFK
 import ColadaEngine.Percolator.Kani.FinalFKb
 import ColadaEngine.Percolator.Kani.FinalFKc
+import ColadaEngine.Percolator.Kani.FinalFKd
