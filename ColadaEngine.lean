@@ -224,3 +224,11 @@ import ColadaEngine.Percolator.Proofs.SpecMapSB2
 import ColadaEngine.Percolator.Proofs.SpecMapSB3
 import ColadaEngine.Proofs.SpecMapSA
 import ColadaEngine.Proofs.SpecMapSA2
+import ColadaEngine.Percolator.Proofs.CrankCanon
+import ColadaEngine.Percolator.Proofs.CrankCanon2
+import ColadaEngine.Percolator.Proofs.CrankCanon3
+import ColadaEngine.Percolator.Proofs.CrankCanon4
+import ColadaEngine.Percolator.Proofs.CrankCanon5
+import ColadaEngine.Percolator.Proofs.CrankCanon6
+import ColadaEngine.Percolator.Proofs.CrankCanon7
+import ColadaEngine.Percolator.Proofs.CrankCanon8
