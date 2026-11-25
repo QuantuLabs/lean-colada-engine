@@ -91,6 +91,153 @@ theorem restartWarmupIf_canon {M : Nat} {e e' : RiskEngine} {i : Nat} {b : Bool}
     subst h
     exact ⟨hinv, hu, rfl, rfl, rfl⟩
 
+
+/-! ## Between the PnL writes of one settlement
+
+The funding and mark steps write the settled account's PnL twice before the loss settlement or
+profit conversion; PA1/PA2 of that account matter only for the PnL that reaches the conversion.
+`CanonBut M e i` is `canonical_inv` with account `i`'s PA1/PA2 left open. -/
+
+/-- `canonical_inv` except PA1/PA2 (`reserved_pnl ≤ max(pnl, 0)`, `pnl ≠ i128::MIN`) of account
+    `i`: the slab invariant, the cursors, every other account's per-account invariant, and
+    account `i`'s position and warmup slope clauses (PA2 for the position, PA4). -/
+def CanonBut (M : Nat) (e : RiskEngine) (i : Nat) : Prop :=
+  SlabInv M e ∧ CrankBounds M e ∧ (∀ j, is_used M e j = true → j ≠ i → PerAcct (acct e j)) ∧
+    (acct e i).position_size ≠ I128_MIN ∧ (acct e i).warmup_slope_per_step ≠ U128_MAX
+
+theorem canonBut_of_canon {M : Nat} {e : RiskEngine} {i : Nat} (h : CanonInv M e)
+    (hu : is_used M e i = true) : CanonBut M e i :=
+  ⟨h.1, h.2.1, fun j hj _ => h.2.2 j hj, (h.2.2 i hu).2.2.1, (h.2.2 i hu).2.2.2⟩
+
+theorem canon_of_canonBut {M : Nat} {e : RiskEngine} {i : Nat} (h : CanonBut M e i)
+    (hr : (acct e i).reserved_pnl ≤ clamp_pos_i128 (acct e i).pnl)
+    (hm : (acct e i).pnl ≠ I128_MIN) : CanonInv M e := by
+  refine ⟨h.1, h.2.1, fun j hj => ?_⟩
+  by_cases hji : j = i
+  · subst hji; exact ⟨hr, hm, h.2.2.2.1, h.2.2.2.2⟩
+  · exact h.2.2.1 j hj hji
+
+theorem setAcct_canonBut {M : Nat} {e : RiskEngine} {i : Nat} {a : Account} (h : CanonBut M e i)
+    (hu : is_used M e i = true) (hc : a.capital = (acct e i).capital) (hp : a.pnl = (acct e i).pnl)
+    (hpos : a.position_size = (acct e i).position_size) (hk : a.kind = (acct e i).kind)
+    (hs : a.warmup_slope_per_step ≠ U128_MAX) : CanonBut M (setAcct e i a) i := by
+  have hsz : i < e.accounts.size := h.1.2.2.2.1 ▸ is_used_lt hu
+  refine ⟨setAcct_inert_inv h.1 hu hc hp hpos hk, h.2.1, fun j hj hji => ?_, ?_, ?_⟩
+  · rw [acct_setAcct_ne _ _ _ _ hji]; exact h.2.2.1 j hj hji
+  · rw [acct_setAcct_same hsz, hpos]; exact h.2.2.2.1
+  · rw [acct_setAcct_same hsz]; exact hs
+
+theorem pnlWrite_canonBut {M : Nat} {e e1 : RiskEngine} {i : Nat} (h : CanonBut M e i)
+    (hu : is_used M e i = true) (hroom : PnlPosRoom e) (hw : PnlWrite e e1 i) :
+    CanonBut M e1 i := by
+  rcases hw with rfl | ⟨p, hp, rfl⟩
+  · exact h
+  · have hsz : i < e.accounts.size := h.1.2.2.2.1 ▸ is_used_lt hu
+    rw [Q6.local_set_pnl_eq]
+    have ha : acct (Percolator.set_pnl e i p) i = { acct e i with pnl := p } := by
+      unfold Percolator.set_pnl; dsimp only; rw [acct_setAcct_same (by exact hsz)]; rfl
+    refine ⟨set_pnl_inv h.1 hu ?_, h.2.1, fun j hj hji => ?_, ?_, ?_⟩
+    · have h127 : p < 2 ^ 127 := hp.2
+      unfold PnlPosRoom at hroom
+      unfold clamp_pos_i128 U128_MAX
+      split <;> omega
+    · have : acct (Percolator.set_pnl e i p) j = acct e j := by
+        unfold Percolator.set_pnl; exact acct_setAcct_ne _ _ _ _ hji
+      rw [this]; exact h.2.2.1 j hj hji
+    · rw [ha]; exact h.2.2.2.1
+    · rw [ha]; exact h.2.2.2.2
+
+/-- The funding step keeps `CanonBut` (no condition on the PnL it writes). -/
+theorem touch_account_canonBut {M : Nat} {e e' : RiskEngine} {i : Nat} (h : CanonBut M e i)
+    (hroom : PnlPosRoom e) (ht : Local.touch_account M e i = .ok e') :
+    CanonBut M e' i ∧ is_used M e' i = true := by
+  obtain ⟨hu, e1, hw, rfl⟩ := touch_account_shape ht
+  have hsz : i < e.accounts.size := h.1.2.2.2.1 ▸ is_used_lt hu
+  have hfr := pnlWrite_frame hsz hw
+  have hu1 : is_used M e1 i = true := by
+    rcases hfr with h' | rfl
+    · rw [is_used_congr h'.1]; exact hu
+    · exact hu
+  have c1 := pnlWrite_canonBut h hu hroom hw
+  rw [Q6.local_modAcc_eq]
+  exact ⟨setAcct_canonBut c1 hu1 rfl rfl rfl rfl c1.2.2.2.2, hu1⟩
+
+/-- The mark step keeps `CanonBut` (no condition on the PnL it writes). -/
+theorem settle_mark_canonBut {M : Nat} {e e' : RiskEngine} {i o : Nat} (h : CanonBut M e i)
+    (hroom : PnlPosRoom e) (ht : Local.settle_mark_to_oracle M e i o = .ok e') :
+    CanonBut M e' i ∧ is_used M e' i = true := by
+  obtain ⟨hu, e1, hw, rfl⟩ := settle_mark_shape ht
+  have hsz : i < e.accounts.size := h.1.2.2.2.1 ▸ is_used_lt hu
+  have hfr := pnlWrite_frame hsz hw
+  have hu1 : is_used M e1 i = true := by
+    rcases hfr with h' | rfl
+    · rw [is_used_congr h'.1]; exact hu
+    · exact hu
+  have c1 := pnlWrite_canonBut h hu hroom hw
+  rw [Q6.local_modAcc_eq]
+  exact ⟨setAcct_canonBut c1 hu1 rfl rfl rfl rfl c1.2.2.2.2, hu1⟩
+
+/-- The warmup restart keeps `CanonBut` and moves no PnL, reserve or aggregate. -/
+theorem restartWarmupIf_canonBut {M : Nat} {e e' : RiskEngine} {i : Nat} {b : Bool}
+    (h : CanonBut M e i) (hu : is_used M e i = true) (hw : (acct e i).pnl < 2 ^ 127)
+    (hr : Local.restartWarmupIf M e i b = .ok e') :
+    CanonBut M e' i ∧ is_used M e' i = true ∧ e'.pnl_pos_tot = e.pnl_pos_tot ∧
+      (acct e' i).pnl = (acct e i).pnl ∧ (acct e' i).reserved_pnl = (acct e i).reserved_pnl := by
+  have hsz : i < e.accounts.size := h.1.2.2.2.1 ▸ is_used_lt hu
+  unfold Local.restartWarmupIf at hr
+  split at hr
+  · unfold Local.update_warmup_slope at hr
+    split at hr
+    · cases hr
+    simp only [Except.ok.injEq] at hr
+    subst hr
+    have hS : (if e.params.warmup_period_slots > 0 then
+          sub_u128 (clamp_pos_i128 (Local.acc e i).pnl) (Local.acc e i).reserved_pnl /
+            e.params.warmup_period_slots
+        else sub_u128 (clamp_pos_i128 (Local.acc e i).pnl) (Local.acc e i).reserved_pnl) ≤
+        clamp_pos_i128 (acct e i).pnl := by
+      rw [acc_eq_acct]
+      have h1 := u128_sat_sub_le (clamp_pos_i128 (acct e i).pnl) (acct e i).reserved_pnl
+      unfold sub_u128
+      split
+      · exact Nat.le_trans (Nat.div_le_self _ _) h1
+      · exact h1
+    refine ⟨?_, hu, rfl, ?_, ?_⟩
+    · rw [Q6.local_modAcc_eq]
+      refine setAcct_canonBut h hu rfl rfl rfl rfl ?_
+      have key : ∀ S, S ≤ clamp_pos_i128 (acct e i).pnl → S ≠ U128_MAX := by
+        intro S hS'
+        unfold clamp_pos_i128 at hS'; unfold U128_MAX
+        split at hS' <;> omega
+      exact key _ hS
+    · rw [acct_modAcc_self hsz]
+    · rw [acct_modAcc_self hsz]
+  · simp only [Except.ok.injEq] at hr
+    subst hr
+    exact ⟨h, hu, rfl, rfl, rfl⟩
+
+theorem charge_slope {e : RiskEngine} {i now dt : Nat} (hi : i < e.accounts.size) :
+    (acct (charge_maintenance_fee e i now dt).1 i).warmup_slope_per_step =
+      (acct e i).warmup_slope_per_step := by
+  unfold charge_maintenance_fee; dsimp only
+  split
+  · simp [set_capital, setAcct, acct, Array.getD_eq_getD_getElem?, hi]
+  · simp [setAcct, acct, Array.getD_eq_getD_getElem?, hi]
+
+/-- The maintenance-fee charge keeps `CanonBut` (it moves capital, fee credits and insurance). -/
+theorem charge_canonBut {M : Nat} {e : RiskEngine} {i now dt : Nat} (h : CanonBut M e i)
+    (hu : is_used M e i = true) : CanonBut M (charge_maintenance_fee e i now dt).1 i := by
+  have hsz : i < e.accounts.size := h.1.2.2.2.1 ▸ is_used_lt hu
+  obtain ⟨fu, -, fo⟩ := charge_maintenance_fee_frame e i now dt
+  refine ⟨charge_maintenance_fee_inv h.1 hu, ?_, fun j hj hji => ?_, ?_, ?_⟩
+  · unfold charge_maintenance_fee; dsimp only
+    split
+    · exact h.2.1
+    · exact h.2.1
+  · rw [fo j hji]; exact h.2.2.1 j (by rw [is_used_congr fu] at hj; exact hj) hji
+  · rw [(charge_maintenance_fee_keeps e i now dt).2.1]; exact h.2.2.2.1
+  · rw [charge_slope hsz]; exact h.2.2.2.2
+
 /-- **Full settlement of an account that holds a position keeps the whole canonical invariant**
     (Kani harness 138, `proof_touch_account_full_preserves_inv`, kani.rs:7327, and the settlement
     half of harness 83 with a position): funding, mark-to-oracle, warmup restart, maintenance fee,
@@ -101,16 +248,16 @@ theorem restartWarmupIf_canon {M : Nat} {e e' : RiskEngine} {i : Nat} {b : Bool}
     Hypotheses: `hinv` — `canonical_inv` before (assumed by the harness); `hmin`, `hw` —
     `RiskEngine.WF` (the account's PnL an `i128`); `hr`, `hrf`, `hrm` — no saturation of the
     positive-PnL aggregate (`PnlPosRoom`) at the three states whose PnL the settlement writes
-    (before funding, before mark, before the profit conversion); `hokf`, `hokm` — PA1/PA2 for the
-    PnL after funding and after mark (it covers the reserve and is not `i128::MIN`). In the
-    harness the reserve is 0, `pnl_pos_tot` starts at 1 000, `|pos| ≤ 200` and the oracle is
-    within 10 % of the entry price, so every one of these holds. -/
+    (before funding, before mark, before the profit conversion); `hokm` — PA1/PA2 for the PnL after
+    mark, the one the loss settlement or profit conversion starts from (it covers the reserve and
+    is not `i128::MIN`). In the harness the reserve is 0, `pnl_pos_tot` starts at 1 000, `|pos| ≤ 200`
+    and the oracle is within 10 % of the entry price, so every one of these holds. -/
 theorem touch_account_full_canon {M : Nat} {e et ef em : RiskEngine} {i now o : Nat}
     (hinv : CanonInv M e) (hmin : I128_MIN ≤ (acct e i).pnl) (hw : (acct e i).pnl < 2 ^ 127)
     (hf : Local.touch_account M { e with current_slot := now } i = .ok ef)
     (hm : Local.settle_mark_to_oracle M ef i o = .ok em)
     (hr : PnlPosRoom e) (hrf : PnlPosRoom ef) (hrm : PnlPosRoom em)
-    (hokf : PnlOk e i (acct ef i).pnl) (hokm : PnlOk e i (acct em i).pnl)
+    (hokm : PnlOk e i (acct em i).pnl)
     (h : Local.touch_account_full M e i now o = .ok et) :
     CanonInv M et ∧ is_used M et i = true ∧ et.vault = e.vault := by
   have hs : e.accounts.size = M := hinv.1.2.2.2.1
@@ -127,22 +274,22 @@ theorem touch_account_full_canon {M : Nat} {e et ef em : RiskEngine} {i now o : 
   rw [he2] at h3 h4
   have he3 : e3 = em := by rw [hm] at h3; exact (Except.ok.inj h3).symm
   rw [he3] at h4
-  -- funding
+  have hu : is_used M e i = true := (touch_account_shape hf).1
   have hsz0 : i < ({ e with current_slot := now } : RiskEngine).accounts.size := by
     show i < e.accounts.size
-    exact hs ▸ is_used_lt (touch_account_shape hf).1
-  obtain ⟨c2, hu2, -, -, -⟩ := touch_account_canon (e := { e with current_slot := now }) hinv hr hf hokf
+    exact hs ▸ is_used_lt hu
+  -- funding
+  obtain ⟨c2, hu2⟩ := touch_account_canonBut (e := { e with current_slot := now })
+    (canonBut_of_canon hinv hu) hr hf
   obtain ⟨hrsf, hbf⟩ := touch_account_acct hsz0 hf
   obtain ⟨hminf, hwf⟩ := hbf hmin hw
   -- mark
   have hsz2 : i < ef.accounts.size := c2.1.2.2.2.1 ▸ is_used_lt hu2
-  have hokm' : PnlOk ef i (acct em i).pnl := by
-    unfold PnlOk at *; rw [hrsf]; exact hokm
-  obtain ⟨c3, hu3, -, -, -⟩ := settle_mark_canon c2 hrf hm hokm'
-  obtain ⟨-, hbm⟩ := settle_mark_acct hsz2 hm
+  obtain ⟨c3, hu3⟩ := settle_mark_canonBut c2 hrf hm
+  obtain ⟨hrsm, hbm⟩ := settle_mark_acct hsz2 hm
   obtain ⟨hminm, hwm⟩ := hbm hminf hwf
   -- warmup restart
-  obtain ⟨c4, hu4, hP4, hp4, -⟩ := restartWarmupIf_canon c3 hu3 hwm h4
+  obtain ⟨c4, hu4, hP4, hp4, hr4⟩ := restartWarmupIf_canonBut c3 hu3 hwm h4
   -- maintenance fee
   have hsz4 : i < e4.accounts.size := c4.1.2.2.2.1 ▸ is_used_lt hu4
   have h5' : ∃ dt, e5 = e4 ∨ e5 = (charge_maintenance_fee e4 i now dt).1 := by
@@ -159,30 +306,35 @@ theorem touch_account_full_canon {M : Nat} {e et ef em : RiskEngine} {i now o : 
     exact ⟨_, Or.inr (congrArg Prod.fst h5).symm⟩
   obtain ⟨dt, h5e⟩ := h5'
   dsimp only at h6
-  have c5 : CanonInv M e5 ∧ is_used M e5 i = true ∧ (acct e5 i).pnl = (acct e4 i).pnl ∧
-      e5.pnl_pos_tot = e4.pnl_pos_tot := by
+  have c5 : CanonBut M e5 i ∧ is_used M e5 i = true ∧ (acct e5 i).pnl = (acct e4 i).pnl ∧
+      (acct e5 i).reserved_pnl = (acct e4 i).reserved_pnl ∧ e5.pnl_pos_tot = e4.pnl_pos_tot := by
     rcases h5e with rfl | rfl
-    · exact ⟨c4, hu4, rfl, rfl⟩
+    · exact ⟨c4, hu4, rfl, rfl, rfl⟩
     · obtain ⟨fu, fp, -⟩ := charge_maintenance_fee_frame e4 i now dt
-      exact ⟨FD.charge_maintenance_fee_canon c4 hu4, by rw [is_used_congr fu]; exact hu4,
-        (charge_maintenance_fee_keeps e4 i now dt).1, fp⟩
-  obtain ⟨c5, hu5, hp5, hP5⟩ := c5
-  have hs5 : e5.accounts.size = M := c5.1.2.2.2.1
+      exact ⟨charge_canonBut c4 hu4, by rw [is_used_congr fu]; exact hu4,
+        (charge_maintenance_fee_keeps e4 i now dt).1, (charge_maintenance_fee_keeps e4 i now dt).2.2,
+        fp⟩
+  obtain ⟨c5, hu5, hp5, hr5, hP5⟩ := c5
   have hp5m : (acct e5 i).pnl = (acct em i).pnl := by rw [hp5, hp4]
+  have hr5e : (acct e5 i).reserved_pnl = (acct e i).reserved_pnl := by
+    rw [hr5, hr4, hrsm, hrsf]; rfl
+  have c5' : CanonInv M e5 := canon_of_canonBut c5 (by rw [hr5e, hp5m]; exact hokm.1)
+    (by rw [hp5m]; exact hokm.2)
+  have hs5 : e5.accounts.size = M := c5'.1.2.2.2.1
   have hP5m : e5.pnl_pos_tot = em.pnl_pos_tot := by rw [hP5, hP4]
   have hw5 : (acct e5 i).pnl < 2 ^ 127 := by rw [hp5m]; exact hwm
   -- loss settlement or profit conversion
   have c6 : CanonInv M e6 := by
     by_cases hn : 0 ≤ (acct e5 i).pnl
-    · refine Q6.settle_warmup_positive_canon c5 hu5 hs5 ?_ hn hw5 h6
+    · refine Q6.settle_warmup_positive_canon c5' hu5 hs5 ?_ hn hw5 h6
       unfold PnlPosRoom at hrm
       rw [hP5m]; unfold clamp_pos_i128 U128_MAX
       split <;> omega
-    · refine Q6.settle_warmup_negative_canon c5 hu5 hs5 ?_ (by rw [hp5m]; exact hminm) (by omega) h6
+    · refine Q6.settle_warmup_negative_canon c5' hu5 hs5 ?_ (by rw [hp5m]; exact hminm) (by omega) h6
       unfold PnlPosRoom at hrm; unfold U128_MAX
       rw [hP5m]; omega
   have hu6 : is_used M e6 i = true := by
-    rw [is_used_congr (settle_warmup_to_capital_perAccount c5.2.2 hu5 hs5 hw5 h6).2.1]
+    rw [is_used_congr (settle_warmup_to_capital_perAccount c5'.2.2 hu5 hs5 hw5 h6).2.1]
     exact hu5
   -- fee-debt sweep, then the margin check (which only refuses)
   have hfin : et = Local.pay_fee_debt_from_capital e6 i := by
