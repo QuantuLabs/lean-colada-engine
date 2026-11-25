@@ -309,6 +309,7 @@ def scan_lean(root):
             lines = open(path, encoding="utf-8").read().split("\n")
             nss, opens = [], set()
             doc, doc_open, doc_buf, last_doc_end = None, False, [], -10
+            pend_sec = ""
             cur = None
             body = []
             for i, line in enumerate(lines):
@@ -320,6 +321,17 @@ def scan_lean(root):
                         doc = "\n".join(doc_buf)
                         last_doc_end = i
                     continue
+                if s.startswith("/-!"):
+                    j = i
+                    while j < len(lines) and "-/" not in lines[j][(3 if j == i else 0):]:
+                        j += 1
+                    sec = "\n".join(lines[i:j + 1])
+                    k = j + 1
+                    while k < len(lines) and not lines[k].strip():
+                        k += 1
+                    ranged = any(m.group(3) for m in RE_CITE.finditer(sec))
+                    if k < len(lines) and lines[k].strip().startswith("/--") and not ranged:
+                        pend_sec = sec
                 if s.startswith("/--"):
                     doc_buf = [line]
                     if "-/" in s[3:]:
@@ -346,7 +358,11 @@ def scan_lean(root):
                     if cur is not None:
                         cur.text = "\n".join(body)
                     gap_ok = all(re.match(r"^\s*(@\[.*\])?\s*$", lines[j]) for j in range(last_doc_end + 1, i))
-                    d = Decl(rel, i + 1, dm.group(1), dm.group(2), ".".join(nss), doc if gap_ok and doc else "", set(opens))
+                    dd = doc if gap_ok and doc else ""
+                    if dd and pend_sec:
+                        dd = dd + "\n" + pend_sec
+                    pend_sec = ""
+                    d = Decl(rel, i + 1, dm.group(1), dm.group(2), ".".join(nss), dd, set(opens))
                     decls.append(d)
                     cur, body = d, [line]
                     doc = None
@@ -385,27 +401,25 @@ def backticked(doc):
 
 
 def leading_names(doc):
-    """Backticked names at the head of a docstring, before its first `:`, `,`, `.`, `;` or `(`."""
+    """The run of backticked names a docstring opens with (cites removed), e.g. `A` / `B`, `C`."""
     body = re.sub(r"^\s*/--\s*", "", doc)
     body = RE_CITE.sub("", body)
     body = re.sub(r"``|\(\s*(,\s*)*\)", " ", body)
     body = re.sub(r"^[\s,]*", "", body)
-    names, i = [], 0
-    while i < len(body):
-        c = body[i]
-        if c == "`":
-            j = body.find("`", i + 1)
-            if j < 0:
-                break
-            tok = body[i + 1:j]
-            if re.fullmatch(r"(?:struct\s+|enum\s+|const\s+|fn\s+)?[A-Za-z_][\w:]*(?:<[^`]*>)?", tok):
-                tok = re.sub(r"^(struct|enum|const|fn)\s+", "", tok)
-                names.append(re.sub(r"<.*", "", tok))
-            i = j + 1
-            continue
-        if c in ":,.;(" or (c == "-" and body.startswith("-/", i)):
+    names = []
+    while True:
+        m = re.match(r"`([^`]*)`", body)
+        if not m:
             break
-        i += 1
+        tok = re.sub(r"^(struct|enum|const|fn|impl)\s+", "", m.group(1).strip())
+        tok = re.sub(r"[<(\[].*", "", tok).strip()
+        if re.fullmatch(r"[A-Za-z_][\w:]*", tok):
+            names.append(tok)
+        body = body[m.end():]
+        sep = re.match(r"\s*(?:/|,|;|or\b|and\b|also\b|=)?\s*(?=`)", body)
+        if not sep:
+            break
+        body = body[sep.end():]
     return names
 
 
@@ -413,7 +427,7 @@ def name_hits(it, names):
     return it.name in names or f"{it.owner}::{it.name}" in names
 
 
-def match(items_by_file, decls, lens):
+def match(items_by_file, decls, lens, raw_lines):
     orphans, inner, drift = [], [], []
     allitems = [it for f in items_by_file for it in items_by_file[f]]
     for d in decls:
@@ -428,12 +442,18 @@ def match(items_by_file, decls, lens):
             continue
         names = backticked(d.doc)
         lead = leading_names(d.doc)
-        cites = list(RE_CITE.finditer(d.doc))
+        seen, cites = set(), []
+        for m in RE_CITE.finditer(d.doc):
+            if (m.group(1), m.group(2)) not in seen:
+                seen.add((m.group(1), m.group(2)))
+                cites.append(m)
         for m in cites:
             f, line = FILE_OF[m.group(1)], int(m.group(2))
             cands = [it for it in items_by_file.get(f, [])]
             if line > lens.get(f, 0):
                 orphans.append((d, f, line, "line past end of file"))
+                continue
+            if "erive" in d.doc and re.match(r"\s*#\[derive", raw_lines[f][line - 1]):
                 continue
             near = [it for it in cands if it.head - DRIFT <= line <= it.line + DRIFT]
             pick = None
@@ -454,13 +474,15 @@ def match(items_by_file, decls, lens):
                 else:
                     orphans.append((d, f, line, "no Rust item at or near this line"))
                 continue
+            how = "cite"
             if not (pick.head - DRIFT <= line <= pick.line + DRIFT):
                 if pick.line <= line <= pick.end:
                     inner.append((d, f, line, pick))
+                    how = "inner"
                 else:
                     drift.append((d, f, line, pick))
             if all(x is not d for x, _ in pick.lean):
-                pick.lean.append((d, "cite"))
+                pick.lean.append((d, how))
             for ch in cands:
                 if ch.owner == pick.name and ch.kind not in ("field", "variant") and ch.name in names and not ch.lean:
                     ch.lean.append((d, "child"))
@@ -517,7 +539,8 @@ def main():
         its, n = scan_rust(os.path.join(rust_root, rel), rel)
         items_by_file[rel], lens[rel] = its, n
     decls = scan_lean(lean_root)
-    orphans, inner, drift = match(items_by_file, decls, lens)
+    raw_lines = {rel: open(os.path.join(rust_root, rel), encoding="utf-8").read().split("\n") for rel in RUST_FILES}
+    orphans, inner, drift = match(items_by_file, decls, lens, raw_lines)
     theorems = [d for d in decls if not d.is_spec]
     tcount = {}
 
@@ -558,7 +581,7 @@ def main():
             specs = [d for d, _ in it.lean if not d.is_limb]
             limbs = [d for d, _ in it.lean if d.is_limb]
             show = specs or limbs
-            names = "<br>".join(f"`{d.full}`" + ({"member": " (member)", "name": " (name)", "child": " (named in owner's spec)", "assert": " (theorem)"}.get(how, "")) for d, how in it.lean if d in show) or "**MISSING**"
+            names = "<br>".join(f"`{d.full}`" + ({"member": " (member)", "name": " (name)", "child": " (named in owner's spec)", "assert": " (theorem)", "inner": " (part)"}.get(how, "")) for d, how in it.lean if d in show) or "**MISSING**"
             files = "<br>".join(sorted({d.path for d in show})) or ""
             thms = sum(tc(d) for d in show) if show else 0
             o.append(f"| `{it.qual}` | {it.kind} | {it.line} | {names} | {files} | {'yes' if limbs else ''} | {thms} |")
@@ -577,6 +600,18 @@ def main():
     for d, f, line, why in orphans:
         o.append(f"- `{d.full}` ({d.path}:{d.line}) cites `{os.path.basename(f)}:{line}`: {why}")
     if not orphans:
+        o.append("(none)")
+    o.append("\n## Duplicate specifications\n")
+    o.append("Rust items specified by more than one Lean definition (line citations only, limb mirrors excluded): "
+             "each copy is a separate formula, and only one can be the one the differential test runs.\n")
+    ndup = 0
+    for rel in RUST_FILES:
+        for it in items_by_file[rel]:
+            ds = [d for d, how in it.lean if how == "cite" and not d.is_limb and it.kind not in ("field", "variant")]
+            if len(ds) > 1:
+                ndup += 1
+                o.append(f"- `{it.short}:{it.line}` `{it.qual}`: " + ", ".join(f"`{d.full}` ({d.path}:{d.line})" for d in ds))
+    if not ndup:
         o.append("(none)")
     o.append("\n## Stale line citations\n")
     o.append("The docstring names the item but its line is off by more than the tolerance; the citation should be corrected.\n")
@@ -597,7 +632,7 @@ def main():
     for rel in RUST_FILES:
         its = [it for it in items_by_file[rel] if not it.excluded]
         per.append(f"{os.path.basename(rel)[:-3]} {sum(1 for it in its if it.lean)}/{len(its)}")
-    print(f"rust_items={len(allitems)} covered={cov} missing={len(missing)} orphans={len(orphans)} inner={len(inner)} stale={len(drift)}")
+    print(f"rust_items={len(allitems)} covered={cov} missing={len(missing)} orphans={len(orphans)} inner={len(inner)} stale={len(drift)} duplicates={ndup}")
     print("per_file=" + ", ".join(per))
     sys.exit(1 if missing else 0)
 
