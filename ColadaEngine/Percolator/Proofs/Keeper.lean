@@ -1931,4 +1931,156 @@ theorem side_settle_warmup (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : Side i
     have ⟨h2, v2⟩ := side_warmProfit _ e' idx hL hw
     exact ⟨h2, v2.trans vL⟩
 
+/-- Helper: a successful checked `i128` operation returns an `i128`. -/
+theorem chkI_in {x r : Int} (h : chkI 128 x = some r) : InI 128 r := by
+  unfold chkI at h; split at h
+  · cases h; unfold InI; omega
+  · cases h
+
+/-- Helper: an account write that keeps capital and PnL keeps `Side` and the vault. -/
+theorem side_write (E : RiskEngine) (idx V : Nat) (a : Account) (h : Side idx E ∧ E.vault = V)
+    (c : a.capital = (acct E idx).capital) (p : a.pnl = (acct E idx).pnl) :
+    Side idx (setAcct E idx a) ∧ (setAcct E idx a).vault = V :=
+  ⟨(side_setAcct E idx a h.1 c p).1, h.2⟩
+
+/-- Funding settlement (`touch_account`) keeps conservation and the side conditions. -/
+theorem side_touch (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : Side idx e)
+    (ht : touch_account M e idx = .ok e') : Side idx e' ∧ e'.vault = e.vault := by
+  unfold touch_account settle_account_funding at ht
+  split at ht
+  · cases ht
+  · dsimp only at ht
+    cases hd : i128_checked_sub e.funding_index_qpb_e6 (acct e idx).funding_index with
+    | none => rw [hd] at ht; cases ht
+    | some d =>
+      rw [hd] at ht
+      dsimp only at ht
+      split at ht
+      · cases ht
+      · rename_i e1 heq
+        injection ht with ht
+        subst ht
+        have h1 : Side idx e1 ∧ e1.vault = e.vault := by
+          split at heq
+          · cases hp : funding_payment (acct e idx).position_size d with
+            | none => rw [hp] at heq; cases heq
+            | some pay =>
+              rw [hp] at heq
+              dsimp only at heq
+              cases hn : i128_checked_sub (acct e idx).pnl pay with
+              | none => rw [hn] at heq; cases heq
+              | some np =>
+                rw [hn] at heq
+                injection heq with heq
+                subst heq
+                exact side_set_pnl e idx np h (chkI_in hn)
+          · injection heq with heq
+            subst heq
+            exact ⟨h, rfl⟩
+        apply side_write _ _ _ _ h1 <;> rfl
+
+/-- Best-effort mark settlement keeps conservation and the side conditions. -/
+theorem side_mark_best_effort (M : Nat) (e e' : RiskEngine) (idx o : Nat) (h : Side idx e)
+    (ht : settle_mark_to_oracle_best_effort M e idx o = .ok e') : Side idx e' ∧ e'.vault = e.vault := by
+  unfold settle_mark_to_oracle_best_effort at ht
+  split at ht
+  · cases ht
+  · split at ht
+    · injection ht with ht; subst ht
+      apply side_write _ _ _ _ ⟨h, rfl⟩ <;> rfl
+    · split at ht
+      · cases ht
+      · rename_i mark _
+        injection ht with ht; subst ht
+        apply side_write _ _ _ _ (side_set_pnl e idx _ h (satI_inI _)) <;> rfl
+
+/-- Restarting warmup keeps conservation and the side conditions. -/
+theorem side_update_slope (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : Side idx e)
+    (ht : update_warmup_slope M e idx = .ok e') : Side idx e' ∧ e'.vault = e.vault := by
+  unfold update_warmup_slope at ht
+  split at ht
+  · cases ht
+  · injection ht with ht; subst ht
+    apply side_write _ _ _ _ ⟨h, rfl⟩ <;> rfl
+
+/-- Advancing the clock keeps conservation and the side conditions. -/
+theorem side_set_slot (e e' : RiskEngine) (idx now : Nat) (h : Side idx e)
+    (ht : set_current_slot_monotonic e now = .ok e') : Side idx e' ∧ e'.vault = e.vault := by
+  unfold set_current_slot_monotonic at ht
+  split at ht
+  · cases ht
+  · injection ht with ht; subst ht; exact ⟨h, rfl⟩
+
+/-- Charging the maintenance fee moves at most the capital into insurance and keeps
+    conservation and the side conditions. -/
+theorem side_charge_maintenance (e : RiskEngine) (idx now dt : Nat) (h : Side idx e) :
+    Side idx (charge_maintenance e idx now dt).1 ∧ (charge_maintenance e idx now dt).1.vault = e.vault := by
+  unfold charge_maintenance
+  dsimp only
+  have h1 := side_write e idx e.vault { acct e idx with last_fee_slot := now } ⟨h, rfl⟩ rfl rfl
+  generalize setAcct e idx { acct e idx with last_fee_slot := now } = e1 at h1 ⊢
+  have h2 := side_write e1 idx e.vault
+    { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) } h1 rfl rfl
+  generalize setAcct e1 idx { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) } = e2 at h2 ⊢
+  split
+  · have hpc : min (neg_i128_to_u128 (acct e2 idx).fee_credits) (acct e2 idx).capital ≤ (acct e2 idx).capital :=
+      Nat.min_le_right _ _
+    have hcl : (acct e2 idx).capital < 2 ^ 128 := by
+      obtain ⟨⟨hc, hv, hcap, _⟩, _⟩ := h2; unfold Cons at hc; omega
+    rw [sat_sub_eq _ _ hcl]
+    have ⟨h3, v3⟩ := side_cap_to_ins e2 idx _ h2.1 hpc
+    apply side_write _ _ _ _ ⟨h3, v3.trans h2.2⟩ <;> rfl
+  · exact h2
+
+/-- The best-effort maintenance fee keeps conservation and the side conditions in every outcome. -/
+theorem side_fee_best_effort (M : Nat) (e : RiskEngine) (idx now : Nat) (h : Side idx e) :
+    AllPost (fee_best_effortM M idx now) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold fee_best_effortM
+  refine AllPost_get_bind _ _ _ ?_
+  unfold settle_maintenance_fee_best_effort_for_crank
+  split
+  · rename_i r e' paid heq
+    refine AllPost_set _ _ _ ?_
+    split at heq
+    · cases heq
+    · dsimp only at heq
+      split at heq
+      · injection heq with heq; cases heq; exact ⟨h, rfl⟩
+      · injection heq with heq
+        have hm := side_charge_maintenance e idx now (u64_sat_sub now (acct e idx).last_fee_slot) h
+        rw [heq] at hm
+        exact hm
+  · intro r e' hx; cases hx; exact ⟨h, rfl⟩
+
+/-- Helper. -/
+theorem AllPost_weaken {α : Type} (m : EngM α) (e : RiskEngine) (Q R : RiskEngine → Prop)
+    (h : AllPost m e Q) (hQR : ∀ x, Q x → R x) : AllPost m e R :=
+  fun r e' hx => hQR e' (h r e' hx)
+
+/-- The settlement run before a liquidation (`touch_account_for_liquidation`: funding,
+    mark, warmup restart, maintenance fee) keeps conservation, the vault and the side conditions
+    in every outcome. Precondition: `Side` before. -/
+theorem side_touch_liq (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (touch_account_for_liquidation M idx now o) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold touch_account_for_liquidation
+  refine AllPost_liftStep_bind _ _ _ _ ⟨h, rfl⟩ ?_
+  intro e1 h1
+  have ⟨s1, v1⟩ := side_touch M e e1 idx h h1
+  refine AllPost_get_bind _ _ _ ?_
+  refine AllPost_liftStep_bind _ _ _ _ ⟨s1, v1⟩ ?_
+  intro e2 h2
+  have ⟨s2, v2⟩ := side_mark_best_effort M e1 e2 idx o s1 h2
+  refine AllPost_get_bind _ _ _ ?_
+  have hfee : ∀ e3 : RiskEngine, Side idx e3 → e3.vault = e.vault →
+      AllPost (fee_best_effortM M idx now) e3 (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro e3 s3 v3
+    exact AllPost_weaken _ _ _ _ (side_fee_best_effort M e3 idx now s3) (fun x hx => ⟨hx.1, hx.2.trans v3⟩)
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · refine AllPost_liftStep_bind _ _ _ _ ⟨s2, v2.trans v1⟩ ?_
+    intro e3 h3
+    have ⟨s3, v3⟩ := side_update_slope M e2 e3 idx s2 h3
+    exact hfee e3 s3 (v3.trans (v2.trans v1))
+  · exact hfee e2 s2 (v2.trans v1)
+
 end ColadaEngine.Percolator
