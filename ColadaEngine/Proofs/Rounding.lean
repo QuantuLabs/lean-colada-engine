@@ -123,6 +123,11 @@ theorem ite_neg' {α} {c : Prop} [Decidable c] {a b : α} (h : ¬c) : (if c then
   · contradiction
   · rfl
 
+theorem ite_pos' {α} {c : Prop} [Decidable c] {a b : α} (h : c) : (if c then a else b) = a := by
+  split
+  · rfl
+  · contradiction
+
 theorem checkU256_of_le {x : Nat} (h : x ≤ U256_MAX) : checkU256 x = .ok x := by
   unfold checkU256; split
   · rfl
@@ -458,5 +463,200 @@ theorem creditedQuoteE6Wide_mono_price {a p p' d c c' : Nat} (hpp : p ≤ p')
   obtain ⟨v', hv', rfl⟩ := creditedQuoteE6Wide_ok h'
   have := quoteE6FloorWide_mono_price hpp hv hv'
   unfold CF_BPS BPS; omega
+
+
+/-! ## Opening: the requirement is exact -/
+
+/-- A successful `open_pre_haircut_requirement` asks for a pre-haircut value of exactly twice
+    the initial margin and for `ceil(2 * im * scale * 2^64 / (p_lo * 10^6))` atoms, which fit
+    a `u64` and do not exceed the free atoms. -/
+theorem openPreHaircutRequirement_ok {im d free : Nat} {pr : PriceBoundsQ64}
+    {r : OpenRequirement} (h : openPreHaircutRequirement im pr d free = .ok r) :
+    ∃ s, collateralScale d = .ok s ∧ 0 < pr.pLo ∧
+      r.requiredPreHaircutQuoteE6Wide = 2 * im ∧
+      r.requiredAllocationAtoms = ceilDiv (2 * im * (s * Q64)) (pr.pLo * E6) ∧
+      r.requiredAllocationAtoms ≤ U64_MAX ∧ r.requiredAllocationAtoms ≤ free := by
+  unfold openPreHaircutRequirement at h
+  simp only [bind_ok, checkU256_ok, divCeil_ok] at h
+  obtain ⟨s, hs, _, ⟨_, rfl⟩, _, ⟨_, rfl⟩, w, hw, h⟩ := h
+  have h2 : ceilDiv (im * BPS) CF_BPS = 2 * im := by unfold ceilDiv BPS CF_BPS; omega
+  rw [h2] at hw
+  obtain ⟨s', hs', hp, rfl⟩ := atomsDebitCeilWide_ok hw
+  cases scale_unique hs hs'
+  obtain ⟨x, hx, h⟩ := h
+  rw [tryU64_ok] at hx
+  obtain ⟨hx1, rfl⟩ := hx
+  obtain ⟨hf, h⟩ := guard_ok h
+  rw [pure_ok] at h
+  subst h
+  refine ⟨s, hs, hp, h2, rfl, hx1, ?_⟩
+  show ceilDiv _ _ ≤ free
+  omega
+
+theorem two_im_scale_lt {im s : Nat} (him : im ≤ U64_MAX) (hs : s ≤ 1000000000) :
+    2 * im * s < 2 ^ 192 := by
+  have h1 : 2 * im * s ≤ 2 * U64_MAX * 1000000000 :=
+    Nat.mul_le_mul (Nat.mul_le_mul_left 2 him) hs
+  have h2 : 2 * U64_MAX * 1000000000 < 2 ^ 192 := by unfold U64_MAX; decide
+  omega
+
+/-- The full behaviour of `open_pre_haircut_requirement` on valid inputs (`u64` margin, a
+    nonzero `u128` low price): it returns `InvalidNarrowing` when the atoms needed exceed
+    `u64`, `InsufficientFreeAtoms` when they exceed the free atoms, and the requirement
+    otherwise. -/
+theorem openPreHaircutRequirement_eval {im d free s : Nat} {pr : PriceBoundsQ64}
+    (hs : collateralScale d = .ok s) (hp : 0 < pr.pLo) (hp' : pr.pLo ≤ U128_MAX)
+    (him : im ≤ U64_MAX) :
+    openPreHaircutRequirement im pr d free =
+      (if ceilDiv (2 * im * (s * Q64)) (pr.pLo * E6) > U64_MAX then .error .invalidNarrowing
+       else if ceilDiv (2 * im * (s * Q64)) (pr.pLo * E6) > free then
+         .error .insufficientFreeAtoms
+       else .ok ⟨2 * im, ceilDiv (2 * im * (s * Q64)) (pr.pLo * E6)⟩) := by
+  have hb : im * BPS ≤ U256_MAX := by
+    have : U64_MAX * BPS ≤ U256_MAX := by unfold U64_MAX BPS U256_MAX; decide
+    exact Nat.le_trans (Nat.mul_le_mul_right BPS him) this
+  have h2 : ceilDiv (im * BPS) CF_BPS = 2 * im := by unfold ceilDiv BPS CF_BPS; omega
+  unfold openPreHaircutRequirement
+  rw [hs, ok_bind, checkU256_of_le hb, ok_bind, divCeil_of_pos (by unfold CF_BPS; decide),
+    ok_bind, h2, atomsDebitCeilWide_eval hs hp hp' (two_im_scale_lt him (scale_pos hs).2),
+    ok_bind]
+  by_cases hn : ceilDiv (2 * im * (s * Q64)) (pr.pLo * E6) ≤ U64_MAX
+  · rw [tryU64_of_le hn, ok_bind, ite_neg' (Nat.not_lt.mpr hn)]
+    by_cases hf : ceilDiv (2 * im * (s * Q64)) (pr.pLo * E6) > free
+    · rw [ite_pos' hf, ite_pos' hf]; rfl
+    · rw [ite_neg' hf, ite_neg' hf]; rfl
+  · have : tryU64 (ceilDiv (2 * im * (s * Q64)) (pr.pLo * E6)) = .error .invalidNarrowing := by
+      unfold tryU64; rw [ite_neg' hn]
+    rw [this, ite_pos' (Nat.lt_of_not_le hn)]
+    rfl
+
+/-- The allocation reserved for an open is EXACTLY the smallest one whose margin credit
+    (value at `p_lo`, rounded down, then halved and rounded down) covers the initial margin:
+    an open is never accepted with less backing, and never locks more atoms than needed.
+    `p_lo ≤ u128::MAX` is the Rust type of the price. -/
+theorem openPreHaircutRequirement_exact {im d free : Nat} {pr : PriceBoundsQ64}
+    {r : OpenRequirement} (h : openPreHaircutRequirement im pr d free = .ok r)
+    (hp' : pr.pLo ≤ U128_MAX) :
+    r.requiredPreHaircutQuoteE6Wide = 2 * im ∧
+    (∃ c, creditedQuoteE6Wide r.requiredAllocationAtoms pr.pLo d = .ok c ∧ im ≤ c) ∧
+    (∀ a c, creditedQuoteE6Wide a pr.pLo d = .ok c → im ≤ c → r.requiredAllocationAtoms ≤ a) := by
+  obtain ⟨s, hs, hp, h1, h2, h3, _⟩ := openPreHaircutRequirement_ok h
+  refine ⟨h1, ⟨_, creditedQuoteE6Wide_eval hs hp h3 hp', ?_⟩, ?_⟩
+  · rw [creditedQuoteE6Wide_ge_iff (creditedQuoteE6Wide_eval hs hp h3 hp') hs, h2]
+    exact (ceil_bounds _ _ (P_pos hp)).1
+  · intro a c hc hic
+    rw [h2]
+    exact (ceil_le_iff _ _ _ (P_pos hp)).mpr ((creditedQuoteE6Wide_ge_iff hc hs).mp hic)
+
+/-- An open is accepted exactly when the free atoms, valued at `p_lo` with the haircut, cover
+    the initial margin: a refusal (`InsufficientFreeAtoms` or `InvalidNarrowing`) never turns
+    away a user who has enough, and acceptance never admits one who has not. Hypotheses are
+    the Rust types (`u64` margin and free atoms, `u128` price), valid decimals, and `p_lo > 0`
+    (every `PriceBoundsQ64` comes from `checked_price_bounds` or the identity bounds). -/
+theorem openPreHaircutRequirement_accepts_iff {im d free s : Nat} {pr : PriceBoundsQ64}
+    (hs : collateralScale d = .ok s) (hp : 0 < pr.pLo) (hp' : pr.pLo ≤ U128_MAX)
+    (him : im ≤ U64_MAX) (hfree : free ≤ U64_MAX) :
+    (∃ r, openPreHaircutRequirement im pr d free = .ok r) ↔
+      ∃ c, creditedQuoteE6Wide free pr.pLo d = .ok c ∧ im ≤ c := by
+  have hc := creditedQuoteE6Wide_eval hs hp hfree hp'
+  rw [openPreHaircutRequirement_eval hs hp hp' him]
+  constructor
+  · intro ⟨r, hr⟩
+    refine ⟨_, hc, ?_⟩
+    rw [creditedQuoteE6Wide_ge_iff hc hs, ← ceil_le_iff _ _ _ (P_pos hp)]
+    by_cases h1 : ceilDiv (2 * im * (s * Q64)) (pr.pLo * E6) > U64_MAX
+    · rw [ite_pos' h1] at hr; cases hr
+    · rw [ite_neg' h1] at hr
+      by_cases h2 : ceilDiv (2 * im * (s * Q64)) (pr.pLo * E6) > free
+      · rw [ite_pos' h2] at hr; cases hr
+      · omega
+  · intro ⟨c, hc', hic⟩
+    cases hc.symm.trans hc'
+    have := (ceil_le_iff _ _ _ (P_pos hp)).mpr ((creditedQuoteE6Wide_ge_iff hc hs).mp hic)
+    rw [ite_neg' (by omega), ite_neg' (by omega)]
+    exact ⟨_, rfl⟩
+
+/-! ## Identity price -/
+
+theorem ceilDiv_mul_self (q k : Nat) (hk : 0 < k) : ceilDiv (q * k) k = q := by
+  have ⟨h1, h2⟩ := ceil_bounds (q * k) k hk
+  apply Nat.le_antisymm
+  · rw [← Nat.succ_mul] at h2; exact lt_succ_mul (by rw [Nat.succ_mul] at h2 ⊢; omega)
+  · exact Nat.le_of_mul_le_mul_right h1 hk
+
+/-- At the identity price (`2^64`, six decimals, the USDC-as-collateral case) every `u64`
+    amount is valued at exactly itself. -/
+theorem quoteE6FloorWide_identity {a : Nat} (ha : a ≤ U64_MAX) :
+    quoteE6FloorWide a Q64 6 = .ok a := by
+  rw [quoteE6FloorWide_eval (s := 1000000) rfl (by unfold Q64; decide) ha
+    (by unfold Q64 U128_MAX; decide)]
+  congr 1
+  rw [show Q64 * E6 = 1000000 * Q64 by unfold E6; exact Nat.mul_comm _ _]
+  exact Nat.mul_div_cancel a (D_pos (d := 6) rfl)
+
+/-- At the identity price, debiting and paying out convert every quote amount below
+    `2^192 / 10^6` (in particular every `u64`) to exactly the same number of atoms: no
+    rounding loss in either direction. -/
+theorem atoms_identity {q : Nat} (hq : q * 1000000 < 2 ^ 192) :
+    atomsDebitCeilWide q Q64 6 = .ok q ∧ atomsPayoutFloorWide q Q64 6 = .ok q := by
+  have hp : 0 < Q64 := by unfold Q64; decide
+  have hp' : Q64 ≤ U128_MAX := by unfold Q64 U128_MAX; decide
+  have e : q * (1000000 * Q64) = q * (Q64 * E6) := by
+    rw [show Q64 * E6 = 1000000 * Q64 by unfold E6; exact Nat.mul_comm _ _]
+  rw [atomsDebitCeilWide_eval (s := 1000000) rfl hp hp' hq,
+    atomsPayoutFloorWide_eval (s := 1000000) rfl hp hp' hq, e,
+    ceilDiv_mul_self _ _ (P_pos hp), Nat.mul_div_cancel _ (P_pos hp)]
+  exact ⟨rfl, rfl⟩
+
+/-! ## Validation order -/
+
+/-- Invalid decimals are reported before anything else. -/
+theorem conversions_invalid_decimals {d : Nat} {x p : Nat} (hd : ¬ (6 ≤ d ∧ d ≤ 9)) :
+    quoteE6FloorWide x p d = .error .invalidDecimals ∧
+    atomsDebitCeilWide x p d = .error .invalidDecimals ∧
+    atomsPayoutFloorWide x p d = .error .invalidDecimals := by
+  have hs : collateralScale d = .error .invalidDecimals := by
+    unfold collateralScale
+    split <;> first | rfl | omega
+  refine ⟨?_, ?_, ?_⟩
+  · unfold quoteE6FloorWide; rw [hs]; rfl
+  · unfold atomsDebitCeilWide atomRatioWide; rw [hs]; rfl
+  · unfold atomsPayoutFloorWide atomRatioWide; rw [hs]; rfl
+
+/-- With valid decimals, a zero price is reported next, before any arithmetic. -/
+theorem conversions_zero_price {d s x : Nat} (hs : collateralScale d = .ok s) :
+    quoteE6FloorWide x 0 d = .error .zeroPrice ∧
+    atomsDebitCeilWide x 0 d = .error .zeroPrice ∧
+    atomsPayoutFloorWide x 0 d = .error .zeroPrice := by
+  refine ⟨?_, ?_, ?_⟩
+  · unfold quoteE6FloorWide; rw [hs]; rfl
+  · unfold atomsDebitCeilWide atomRatioWide; rw [hs]; rfl
+  · unfold atomsPayoutFloorWide atomRatioWide; rw [hs]; rfl
+
+/-- `checked_price_bounds` accepts exactly the nonzero, non-inverted bands. -/
+theorem checkedPriceBounds_ok_iff {lo hi : Nat} {b : PriceBoundsQ64} :
+    checkedPriceBounds lo hi = .ok b ↔ 0 < lo ∧ lo ≤ hi ∧ b = ⟨lo, hi⟩ := by
+  unfold checkedPriceBounds
+  split
+  · constructor
+    · intro h; cases h
+    · intro ⟨_, _, _⟩; omega
+  · split
+    · constructor
+      · intro h; cases h
+      · intro ⟨_, _, _⟩; omega
+    · constructor
+      · intro h; cases h; exact ⟨by omega, by omega, rfl⟩
+      · intro ⟨_, _, h⟩; rw [h]
+
+/-- `cap_quote_wide` with a `u64` cap is the minimum of the value and the cap: reading only
+    the low limb below the cap never truncates a value. -/
+theorem capQuoteWide_eq_min {v cap : Nat} (hcap : cap ≤ U64_MAX) :
+    capQuoteWide v cap = min v cap := by
+  unfold capQuoteWide
+  split
+  · omega
+  · have : v < 2 ^ 64 := by unfold U64_MAX at hcap; omega
+    rw [Nat.mod_eq_of_lt this]; omega
 
 end ColadaEngine
