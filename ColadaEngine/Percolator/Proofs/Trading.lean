@@ -1332,4 +1332,618 @@ theorem oi_exact_preserved {M : Nat} {e : RiskEngine} (hM : e.accounts.size = M)
     fun _ _ h => k (settle_loss_only_samePos h), fun _ _ h => k (settle_warmup_to_capital_samePos h),
     fun _ _ _ h => k (top_up_samePos h), fun _ => k advance_slot_samePos⟩
 
+
+section
+variable {M : Nat} {e e' : RiskEngine} {i : Nat}
+
+theorem fundingPayStep_vault {d : Int} (h : fundingPayStep e i d = .ok e') : e'.vault = e.vault := by
+  unfold fundingPayStep at h
+  split at h
+  · simp only [ex_bind_ok] at h
+    obtain ⟨_, _, h⟩ := h
+    split at h
+    all_goals (simp only [ex_bind_ok, ex_pure_ok] at h)
+    · obtain ⟨_, _, _, _, _, _, rfl⟩ := h; rfl
+    · obtain ⟨_, _, _, _, rfl⟩ := h; rfl
+  · simp only [ex_pure_ok] at h; subst h; rfl
+
+theorem touch_account_vault (h : touch_account M e i = .ok e') : e'.vault = e.vault := by
+  unfold touch_account at h
+  split at h
+  · cases h
+  · unfold settle_account_funding at h
+    simp only [ex_bind_ok, ex_pure_ok] at h
+    obtain ⟨_, _, e1, h1, rfl⟩ := h
+    exact (modAcc_vault).trans (fundingPayStep_vault h1)
+
+theorem settle_mark_to_oracle_vault {o : Nat} (h : settle_mark_to_oracle M e i o = .ok e') :
+    e'.vault = e.vault := by
+  unfold settle_mark_to_oracle at h
+  split at h
+  · cases h
+  split at h
+  · cases h; rfl
+  simp only [ex_bind_ok, ex_pure_ok] at h
+  obtain ⟨_, _, _, _, rfl⟩ := h
+  rfl
+
+theorem update_warmup_slope_vault (h : update_warmup_slope M e i = .ok e') : e'.vault = e.vault := by
+  unfold update_warmup_slope at h
+  split at h
+  · cases h
+  · cases h; rfl
+
+theorem restartWarmupIf_vault {b : Bool} (h : restartWarmupIf M e i b = .ok e') :
+    e'.vault = e.vault := by
+  unfold restartWarmupIf at h
+  split at h
+  · exact update_warmup_slope_vault h
+  · cases h; rfl
+
+theorem settle_maintenance_fee_vault {now o paid : Nat}
+    (h : settle_maintenance_fee M e i now o = .ok (e', paid)) : e'.vault = e.vault := by
+  unfold settle_maintenance_fee at h
+  split at h
+  · cases h
+  dsimp only at h
+  split at h
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at h; rw [← h.1]
+  split at h
+  · cases h
+  · simp only [Except.ok.injEq] at h
+    have : e' = (maintenanceFeeCharge e i now (u64_sat_sub now (acc e i).last_fee_slot)).1 := by
+      rw [h]
+    rw [this]; unfold maintenanceFeeCharge; dsimp only; split <;> rfl
+
+theorem touch_account_full_vault {now o : Nat} (h : touch_account_full M e i now o = .ok e') :
+    e'.vault = e.vault := by
+  unfold touch_account_full at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, e2, h2, e3, h3, e4, h4, ⟨e5, p5⟩, h5, e6, h6, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  have s : (pay_fee_debt_from_capital e6 i).vault = e.vault := by
+    rw [vault_pay_fee_debt, settle_warmup_to_capital_vault h6, settle_maintenance_fee_vault h5,
+      restartWarmupIf_vault h4, settle_mark_to_oracle_vault h3, touch_account_vault h2]
+  split at h
+  · split at h
+    · cases h
+    · simp only [ex_pure_ok] at h; exact h ▸ s
+  · simp only [ex_pure_ok] at h; exact h ▸ s
+end
+
+theorem acc_set_capital_self {e : RiskEngine} {i c : Nat} (hi : i < e.accounts.size) :
+    acc (set_capital e i c) i = { acc e i with capital := c } := by
+  unfold set_capital; dsimp only; rw [acc_modAcc]
+  rw [ite_cond_eq_true _ _ (eq_true ⟨rfl, hi⟩)]; rfl
+
+theorem withdrawCommit_ok {e e' : RiskEngine} {idx amount o : Nat}
+    (hi : idx < e.accounts.size) (h : withdrawCommit e idx amount o = .ok e') :
+    amount ≤ (acc e idx).capital ∧
+    (acc e' idx).capital = sub_u128 (acc e idx).capital amount ∧
+    e'.vault = sub_u128 e.vault amount ∧
+    ((acc e idx).position_size ≠ 0 →
+      mul_u128 (notionalAt (acc e idx).position_size o) e.params.initial_margin_bps / 10000 ≤
+      withdrawEquityAfter e (sub_u128 (acc e idx).capital amount) (acc e idx).pnl
+        (acc e idx).position_size (acc e idx).entry_price (acc e idx).fee_credits o) ∧
+    ((acc e' idx).position_size ≠ 0 → is_above_maintenance_margin_mtm e' (acc e' idx) o = true) := by
+  unfold withdrawCommit at h
+  dsimp only at h
+  split at h
+  · cases h
+  rename_i h1
+  split at h
+  · cases h
+  rename_i h2
+  split at h
+  · cases h
+  rename_i h3
+  cases h
+  refine ⟨by omega, ?_, rfl, fun hp => by
+    simp only [not_and, Nat.not_lt] at h2; exact h2 hp, fun hp => ?_⟩
+  · show (acc (set_capital e idx _) idx).capital = _
+    rw [acc_set_capital_self hi]
+  · simp only [not_and, Bool.not_eq_true', Bool.not_eq_false] at h3
+    exact h3 hp
+
+/-- **A withdrawal pays out at most the settled capital, takes exactly that amount from the
+    vault, and never leaves a position under margin.** After full settlement (`et`), the amount is
+    at most the account's capital, the account's capital drops by exactly the amount, the vault
+    drops by exactly the amount, the account had initial margin on the post-withdrawal equity, and
+    any remaining position is strictly above maintenance margin.
+    Hypotheses: `hM` and `hv` are parts of `RiskEngine.WF` (slab of `M` slots; `vault` is a
+    `u128`). The capital equality is stated for a `u128` settled capital (the Rust field type). -/
+theorem withdraw_spec {M : Nat} {e e' : RiskEngine} {idx amount now o : Nat}
+    (hM : e.accounts.size = M) (hv : e.vault < 2 ^ 128)
+    (h : withdraw M e idx amount now o = .ok e') :
+    ∃ et, touch_account_full M { e with current_slot := now } idx now o = .ok et ∧
+      amount ≤ (acc et idx).capital ∧
+      ((acc et idx).capital < 2 ^ 128 → (acc e' idx).capital + amount = (acc et idx).capital) ∧
+      e'.vault = e.vault - amount ∧
+      ((acc et idx).position_size ≠ 0 →
+        mul_u128 (notionalAt (acc et idx).position_size o) et.params.initial_margin_bps / 10000 ≤
+        withdrawEquityAfter et (sub_u128 (acc et idx).capital amount) (acc et idx).pnl
+          (acc et idx).position_size (acc et idx).entry_price (acc et idx).fee_credits o) ∧
+      ((acc e' idx).position_size ≠ 0 →
+        is_above_maintenance_margin_mtm e' (acc e' idx) o = true) := by
+  unfold withdraw at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨_, _, _, _, h⟩ := h
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  rename_i hu
+  simp only [ex_bind_ok] at h
+  obtain ⟨et, ht, h⟩ := h
+  have hi : idx < et.accounts.size := by
+    rw [(touch_account_full_samePos ht).size]
+    simp only [Bool.not_eq_true', Bool.not_eq_false] at hu
+    have := is_used_lt (by simpa using hu); show idx < e.accounts.size; omega
+  obtain ⟨ha, hc, hvv, him, hmm⟩ := withdrawCommit_ok hi h
+  refine ⟨et, ht, ha, fun hc' => ?_, ?_, him, hmm⟩
+  · rw [hc, sub_u128, u128_sat_sub_spec hc']; omega
+  · rw [hvv, sub_u128, touch_account_full_vault ht, u128_sat_sub_spec hv]
+
+
+theorem settle_loss_only_vault {M : Nat} {e e' : RiskEngine} {i : Nat}
+    (h : settle_loss_only M e i = .ok e') : e'.vault = e.vault := by
+  unfold settle_loss_only at h
+  split at h
+  · cases h
+  · cases h; simp
+
+theorem tradeSettle_vault {M : Nat} {e e' : RiskEngine} {l u now o una lna : Nat}
+    (h : tradeSettle M e l u now o = .ok (e', una, lna)) : e'.vault = e.vault := by
+  unfold tradeSettle at h
+  simp only [ex_bind_ok, ex_pure_ok, Prod.mk.injEq] at h
+  obtain ⟨e1, h1, e2, h2, e3, h3, e4, h4, e5, h5, e6, h6, ⟨e7, p7⟩, h7, ⟨e8, p8⟩, h8, he, _, _⟩ := h
+  rw [← he, settle_maintenance_fee_vault h8, settle_maintenance_fee_vault h7, restartWarmupIf_vault h6,
+    restartWarmupIf_vault h5, settle_mark_to_oracle_vault h4, settle_mark_to_oracle_vault h3,
+    touch_account_vault h2, touch_account_vault h1]
+
+theorem tradeAfter_vault {M : Nat} {e e' : RiskEngine} {l u una lna : Nat} {g : TradeLegs}
+    (h : tradeAfter M e l u g una lna = .ok e') : e'.vault = e.vault := by
+  unfold tradeAfter at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, e2, h2, e3, h3, e4, h4, e5, h5, e6, h6, e7, h7, h⟩ := h
+  rw [update_warmup_slope_vault h, update_warmup_slope_vault h7, settle_warmup_to_capital_vault h6,
+    settle_warmup_to_capital_vault h5, settle_loss_only_vault h4, settle_loss_only_vault h3,
+    restartWarmupIf_vault h2, restartWarmupIf_vault h1]
+
+/-- The commit moves the fee only from the user's capital into insurance: the vault is
+    untouched, insurance balance and fee revenue each grow by the fee, the user's capital becomes
+    the post-fee leg, and every other account's capital is unchanged. -/
+theorem tradeCommit_money {e e' : RiskEngine} {l u o fee : Nat} {ou ol : Int} {g : TradeLegs}
+    (hul : u ≠ l) (hu : u < e.accounts.size)
+    (h : tradeCommit e l u o fee ou ol g = .ok e') :
+    e'.vault = e.vault ∧
+    e'.insurance_fund.balance = add_u128 e.insurance_fund.balance fee ∧
+    e'.insurance_fund.fee_revenue = add_u128 e.insurance_fund.fee_revenue fee ∧
+    (acc e' u).capital = g.new_user_capital ∧
+    (∀ j, j ≠ u → (acc e' j).capital = (acc e j).capital) := by
+  unfold tradeCommit at h
+  simp only [ex_bind_ok, okOr_ok, ex_pure_ok] at h
+  obtain ⟨oi, _, net, _, sa, _, rfl⟩ := h
+  refine ⟨rfl, rfl, rfl, ?_, fun j hju => ?_⟩
+  · show (acc (setAcc (setAcc e u _) l _) u).capital = _
+    rw [acc_setAcc_ne (Ne.symm hul), acc_setAcc_self hu]
+  · show (acc (setAcc (setAcc e u _) l _) j).capital = _
+    rw [acc_setAcc]
+    split
+    · rename_i hh; obtain ⟨rfl, _⟩ := hh; rfl
+    · rw [acc_setAcc_ne (Ne.symm hju)]
+
+theorem tradeLegs_capital {user lp : Account} {o p fee : Nat} {x : Int} {g : TradeLegs}
+    (h : tradeLegs user lp o p fee x = .ok g) : g.new_user_capital + fee = user.capital := by
+  unfold tradeLegs at h
+  simp only [ex_bind_ok, okOr_ok] at h
+  obtain ⟨_, _, _, _, h⟩ := h
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  simp only [ex_bind_ok, okOr_ok, ex_pure_ok] at h
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, c, hc, rfl⟩ := h
+  unfold u128_checked_sub chkU at hc
+  split at hc
+  · cases hc; simp only; omega
+  · cases hc
+
+/-- **Trading never moves money into or out of the vault.** A successful `execute_trade`
+    (fill or no-fill) leaves `vault` exactly as it was; fees and PnL are only re-attributed inside
+    it. -/
+theorem execute_trade_vault {M : Nat} {matcher : MatchingEngine} {e e' : RiskEngine}
+    {l u now o : Nat} {size : Int} (hM : e.accounts.size = M)
+    (h : execute_trade M matcher e l u now o size = .ok e') : e'.vault = e.vault := by
+  unfold execute_trade at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, _, hc, x, _, b, _, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  obtain ⟨hl, hu, hul, _⟩ := tradeChecks_ok hc
+  cases b with
+  | false => simp only [Bool.not_false, ite_true] at h; cases h; rfl
+  | true =>
+    simp only [Bool.not_true, Bool.false_eq_true, ite_false] at h
+    unfold tradeFill at h
+    simp only [ex_bind_ok] at h
+    obtain ⟨⟨e2, una, lna⟩, h2, fee, _, g, hg, _, _, e3, h3, h4⟩ := h
+    have s2 := tradeSettle_samePos h2
+    rw [tradeAfter_vault h4, (tradeCommit_money hul (by rw [s2.size]; exact hM ▸ hu) h3).1,
+      tradeSettle_vault h2]
+
+/-- **The trading fee goes only to insurance.** In a filled trade, between settlement (`es`) and
+    the post-trade settlement (`ec` → `e'`), the commit takes exactly `fee` from the user's
+    capital, adds exactly `fee` to the insurance balance and to fee revenue, and leaves the vault
+    and every other account's capital unchanged. -/
+theorem tradeFill_fee {M : Nat} {e e' : RiskEngine} {l u now o p : Nat} {x : Int}
+    (hul : u ≠ l) (hu : u < e.accounts.size) (h : tradeFill M e l u now o p x = .ok e') :
+    ∃ es una lna fee g ec, tradeSettle M e l u now o = .ok (es, una, lna) ∧
+      tradeFee es.params.trading_fee_bps p x = .ok fee ∧
+      tradeCommit es l u o fee (acc e u).position_size (acc e l).position_size g = .ok ec ∧
+      tradeAfter M ec l u g una lna = .ok e' ∧
+      ec.vault = es.vault ∧
+      ec.insurance_fund.balance = add_u128 es.insurance_fund.balance fee ∧
+      ec.insurance_fund.fee_revenue = add_u128 es.insurance_fund.fee_revenue fee ∧
+      (acc ec u).capital + fee = (acc es u).capital ∧
+      (∀ j, j ≠ u → (acc ec j).capital = (acc es j).capital) := by
+  unfold tradeFill at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨⟨es, una, lna⟩, h2, fee, hf, g, hg, _, _, ec, h3, h4⟩ := h
+  have s2 := tradeSettle_samePos h2
+  obtain ⟨hv, hb, hr, hcu, hco⟩ := tradeCommit_money hul (by rw [s2.size]; exact hu) h3
+  refine ⟨es, una, lna, fee, g, ec, h2, hf, h3, h4, hv, hb, hr, ?_, hco⟩
+  rw [hcu]; exact tradeLegs_capital hg
+
+/-- The haircut the post-trade margin check uses (`colada.rs:3186–3209`). -/
+def tradeHaircutOf (e : RiskEngine) (user lp : Account) (g : TradeLegs) : Nat × Nat :=
+  projectedHaircut e (projectPnlPosTot e.pnl_pos_tot (posPart user.pnl) (posPart g.new_user_pnl)
+    (posPart lp.pnl) (posPart g.new_lp_pnl))
+
+/-- **The trade's margin refusal is exactly the margin condition.** The post-trade margin step
+    accepts if and only if each side that still holds a position has equity (on the projected
+    haircut, net of fee debt) strictly above its required margin — initial margin
+    (`initial_margin_bps`) when the trade grows or flips that side's position, maintenance margin
+    otherwise — and when it refuses, the error is `Undercollateralized`. -/
+theorem tradeMarginChecks_iff {e : RiskEngine} {user lp : Account} {o : Nat} {g : TradeLegs} :
+    (tradeMarginChecks e user lp o g = .ok () ↔
+      (g.new_user_position ≠ 0 →
+        tradeMarginRequired e.params user.position_size g.new_user_position o <
+          tradeSideEquity (tradeHaircutOf e user lp g) g.new_user_capital g.new_user_pnl
+            user.fee_credits) ∧
+      (g.new_lp_position ≠ 0 →
+        tradeMarginRequired e.params lp.position_size g.new_lp_position o <
+          tradeSideEquity (tradeHaircutOf e user lp g) lp.capital g.new_lp_pnl lp.fee_credits)) ∧
+    (tradeMarginChecks e user lp o g = .ok () ∨
+      tradeMarginChecks e user lp o g = .error .Undercollateralized) := by
+  unfold tradeMarginChecks tradeHaircutOf
+  dsimp only
+  generalize projectedHaircut e _ = H
+  by_cases h1 : g.new_user_position ≠ 0 <;> by_cases h2 : g.new_lp_position ≠ 0 <;>
+  by_cases h3 : tradeSideEquity H g.new_user_capital g.new_user_pnl user.fee_credits ≤
+      tradeMarginRequired e.params user.position_size g.new_user_position o <;>
+  by_cases h4 : tradeSideEquity H lp.capital g.new_lp_pnl lp.fee_credits ≤
+      tradeMarginRequired e.params lp.position_size g.new_lp_position o <;>
+  simp only [h1, h2, h3, h4, ne_eq, not_false_eq_true, ite_true, ite_false,
+    bind, Except.bind, throw, throwThe, MonadExceptOf.throw, pure, Except.pure] <;>
+  simp_all <;> omega
+
+/-- **An insurance top-up credits exactly the amount to both vault and insurance and touches
+    nothing else that holds money.** Capital, `c_tot`, PnL and fee revenue are unchanged; the flag
+    is whether insurance now strictly exceeds the risk-reduction threshold; the vault still covers
+    capital plus insurance if it did before. -/
+theorem top_up_spec {e e' : RiskEngine} {amount : Nat} {b : Bool}
+    (h : top_up_insurance_fund e amount = .ok (e', b)) :
+    e'.vault = e.vault + amount ∧
+    e'.insurance_fund.balance = e.insurance_fund.balance + amount ∧
+    e'.insurance_fund.fee_revenue = e.insurance_fund.fee_revenue ∧
+    e'.accounts = e.accounts ∧ e'.c_tot = e.c_tot ∧ e'.pnl_pos_tot = e.pnl_pos_tot ∧
+    b = decide (e'.insurance_fund.balance > e.params.risk_reduction_threshold) ∧
+    (Conserved e → Conserved e') := by
+  unfold top_up_insurance_fund at h
+  simp only [ex_bind_ok, ex_pure_ok, Prod.mk.injEq] at h
+  obtain ⟨_, hin, rfl, rfl⟩ := h
+  have hb := check_inflow_ok hin
+  simp only [add_u128, u128_sat_add_eq hb.1, u128_sat_add_eq hb.2.1, true_and]
+  intro hc
+  unfold Conserved at *; dsimp only; omega
+
+
+/-- **A top-up keeps the engine well-formed.** Every field stays inside its Rust integer type and
+    the slab shape is unchanged. -/
+theorem top_up_wf {M : Nat} {e e' : RiskEngine} {amount : Nat} {b : Bool}
+    (hw : RiskEngine.WF M e) (h : top_up_insurance_fund e amount = .ok (e', b)) :
+    RiskEngine.WF M e' := by
+  unfold top_up_insurance_fund at h
+  simp only [ex_bind_ok, ex_pure_ok, Prod.mk.injEq] at h
+  obtain ⟨_, hin, rfl, rfl⟩ := h
+  have hb := check_inflow_ok hin
+  obtain ⟨h1, ⟨h2a, h2b⟩, rest⟩ := hw
+  refine ⟨?_, ⟨?_, h2b⟩, rest⟩
+  · show add_u128 e.vault amount < 2 ^ 128
+    rw [add_u128, u128_sat_add_eq hb.1]; exact hb.1
+  · show add_u128 e.insurance_fund.balance amount < 2 ^ 128
+    rw [add_u128, u128_sat_add_eq hb.2.1]; exact hb.2.1
+
+/-- **Advancing the clock keeps the engine well-formed** (the slot saturates at `u64::MAX`). -/
+theorem advance_slot_wf {M : Nat} {e : RiskEngine} {s : Nat} (hw : RiskEngine.WF M e) :
+    RiskEngine.WF M (advance_slot e s) := by
+  obtain ⟨h1, h2, h3, _, rest⟩ := hw
+  refine ⟨h1, h2, h3, ?_, rest⟩
+  show u64_sat_add e.current_slot s < 2 ^ 64
+  unfold u64_sat_add satU; split <;> (try split) <;> omega
+
+
+/-- The account's positive PnL is part of `pnl_pos_tot` and its PnL fits `i128` from above. -/
+structure PPAt (e : RiskEngine) (i : Nat) : Prop where
+  pp : posPart (acc e i).pnl ≤ e.pnl_pos_tot
+  max : (acc e i).pnl ≤ I128_MAX
+
+theorem chkI_le_max {x c : Int} (h : chkI 128 x = some c) : c ≤ I128_MAX := by
+  unfold chkI at h; split at h
+  · cases h; unfold I128_MAX; omega
+  · cases h
+
+theorem posPart_le_max {p : Int} (hp : p ≤ I128_MAX) : posPart p < 2 ^ 127 := by
+  unfold posPart I128_MAX at *; split <;> omega
+
+theorem ppt_after_set {ppt np op : Nat} (hop : op ≤ ppt) (hnp : np < 2 ^ 127) (hop' : op < 2 ^ 127) :
+    np ≤ u128_sat_sub (u128_sat_add ppt np) op := by
+  have hlt : u128_sat_add ppt np < 2 ^ 128 := u128_sat_add_lt
+  rw [u128_sat_sub_spec hlt]
+  unfold u128_sat_add satU
+  split
+  · omega
+  · split <;> omega
+
+section
+variable {e : RiskEngine} {i : Nat}
+
+theorem modAcc_ppAt {f : Account → Account} (hf : ∀ a, (f a).pnl = a.pnl) (h : PPAt e i) :
+    PPAt (modAcc e i f) i := by
+  have hq : (acc (modAcc e i f) i).pnl = (acc e i).pnl := by
+    rw [acc_modAcc]; split
+    · exact hf _
+    · rfl
+  exact ⟨by rw [hq]; simpa using h.pp, by rw [hq]; exact h.max⟩
+
+theorem set_capital_ppAt {c : Nat} (h : PPAt e i) : PPAt (set_capital e i c) i :=
+  ⟨by rw [set_capital_pnl]; simpa using h.pp, by rw [set_capital_pnl]; exact h.max⟩
+
+theorem creditInsurance_ppAt {p : Nat} (h : PPAt e i) : PPAt (creditInsurance e p) i :=
+  ⟨h.pp, h.max⟩
+
+theorem set_pnl_ppAt {p : Int} (h : PPAt e i) (hp : p ≤ I128_MAX) : PPAt (set_pnl e i p) i := by
+  have hold := h.pp
+  have hmo := h.max
+  unfold set_pnl; dsimp only
+  generalize hX : u128_sat_sub (u128_sat_add e.pnl_pos_tot (posPart p)) (posPart (acc e i).pnl) = X
+  have hX' : posPart p ≤ X := by
+    subst hX
+    exact ppt_after_set hold (posPart_le_max hp) (posPart_le_max hmo)
+  constructor
+  · simp only [modAcc_pnl_pos_tot]
+    rw [acc_modAcc]; split
+    · exact hX'
+    · rename_i hn
+      have hi : ¬ i < e.accounts.size := fun hi => hn ⟨rfl, hi⟩
+      show posPart (acc e i).pnl ≤ X
+      rw [acc_oob hi]; simp [empty_account, posPart]
+  · rw [acc_modAcc]; split
+    · exact hp
+    · exact hmo
+
+/-- Moving `pay ≤ capital` from an account's capital into insurance keeps `ConsAt`. -/
+theorem moveToIns_consAt {pay : Nat} (h : ConsAt e i) (hp : pay ≤ (acc e i).capital) :
+    ConsAt (creditInsurance (set_capital e i (u128_sat_sub (acc e i).capital pay)) pay) i := by
+  have hcap := h.cap
+  have hc := h.cons
+  have hct : e.c_tot < 2 ^ 128 := by have := h.vault; omega
+  have hcl : (acc e i).capital < 2 ^ 128 := by omega
+  rw [u128_sat_sub_spec hcl]
+  obtain ⟨s1, s2, s3⟩ := set_capital_spec (c := (acc e i).capital - pay) hcap (by omega) hct
+  have hb := @creditInsurance_balance (set_capital e i ((acc e i).capital - pay)) pay
+  refine ⟨?_, ?_, by simpa using h.vault⟩
+  · simp only [creditInsurance_c_tot, creditInsurance_vault, set_capital_vault,
+      set_capital_insurance] at hb ⊢
+    omega
+  · exact s2
+
+/-- Combined step invariant for the settlement path. -/
+structure CP (e : RiskEngine) (i : Nat) : Prop where
+  cons : ConsAt e i
+  pp : PPAt e i
+
+variable {M : Nat} {e' : RiskEngine}
+
+theorem fundingPayStep_cp {d : Int} (h : CP e i) (hs : fundingPayStep e i d = .ok e') : CP e' i := by
+  unfold fundingPayStep at hs
+  split at hs
+  · simp only [ex_bind_ok] at hs
+    obtain ⟨_, _, hs⟩ := hs
+    split at hs
+    all_goals (simp only [ex_bind_ok, ex_pure_ok] at hs)
+    · obtain ⟨_, _, _, _, np, hnp, rfl⟩ := hs
+      have hnp := okOr_ok.mp hnp
+      unfold i128_checked_sub at hnp
+      exact ⟨set_pnl_consAt h.cons, set_pnl_ppAt h.pp (chkI_le_max hnp)⟩
+    · obtain ⟨_, _, np, hnp, rfl⟩ := hs
+      have hnp := okOr_ok.mp hnp
+      unfold i128_checked_sub at hnp
+      exact ⟨set_pnl_consAt h.cons, set_pnl_ppAt h.pp (chkI_le_max hnp)⟩
+  · simp only [ex_pure_ok] at hs; subst hs; exact h
+
+theorem touch_account_cp (h : CP e i) (hs : touch_account M e i = .ok e') : CP e' i := by
+  unfold touch_account at hs
+  split at hs
+  · cases hs
+  unfold settle_account_funding at hs
+  simp only [ex_bind_ok, ex_pure_ok] at hs
+  obtain ⟨_, _, e1, h1, rfl⟩ := hs
+  have h1' := fundingPayStep_cp h h1
+  exact ⟨modAcc_consAt (fun _ => rfl) h1'.cons, modAcc_ppAt (fun _ => rfl) h1'.pp⟩
+
+theorem settle_mark_to_oracle_cp {o : Nat} (h : CP e i) (hs : settle_mark_to_oracle M e i o = .ok e') :
+    CP e' i := by
+  unfold settle_mark_to_oracle at hs
+  split at hs
+  · cases hs
+  split at hs
+  · cases hs; exact ⟨modAcc_consAt (fun _ => rfl) h.cons, modAcc_ppAt (fun _ => rfl) h.pp⟩
+  simp only [ex_bind_ok, ex_pure_ok, okOr_ok] at hs
+  obtain ⟨_, _, np, hnp, rfl⟩ := hs
+  unfold i128_checked_add at hnp
+  exact ⟨modAcc_consAt (fun _ => rfl) (set_pnl_consAt h.cons),
+    modAcc_ppAt (fun _ => rfl) (set_pnl_ppAt h.pp (chkI_le_max hnp))⟩
+
+theorem restartWarmupIf_cp {b : Bool} (h : CP e i) (hs : restartWarmupIf M e i b = .ok e') :
+    CP e' i := by
+  unfold restartWarmupIf at hs
+  split at hs
+  · unfold update_warmup_slope at hs
+    split at hs
+    · cases hs
+    · cases hs; exact ⟨modAcc_consAt (fun _ => rfl) h.cons, modAcc_ppAt (fun _ => rfl) h.pp⟩
+  · cases hs; exact h
+
+theorem maintenanceFeeCharge_cp {now dt : Nat} (h : CP e i) :
+    CP (maintenanceFeeCharge e i now dt).1 i := by
+  unfold maintenanceFeeCharge; dsimp only
+  generalize hE : (modAcc e i fun a =>
+      { a with last_fee_slot := now,
+               fee_credits := i128_sat_sub a.fee_credits
+                 (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }) = E
+  have h0 : CP E i := by
+    subst hE; exact ⟨modAcc_consAt (fun _ => rfl) h.cons, modAcc_ppAt (fun _ => rfl) h.pp⟩
+  split
+  · dsimp only
+    exact ⟨modAcc_consAt (fun _ => rfl) (moveToIns_consAt h0.cons (Nat.min_le_right _ _)),
+      modAcc_ppAt (fun _ => rfl) (creditInsurance_ppAt (set_capital_ppAt h0.pp))⟩
+  · exact h0
+
+theorem settle_maintenance_fee_cp {now o paid : Nat} (h : CP e i)
+    (hs : settle_maintenance_fee M e i now o = .ok (e', paid)) : CP e' i := by
+  unfold settle_maintenance_fee at hs
+  split at hs
+  · cases hs
+  dsimp only at hs
+  split at hs
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at hs; rw [← hs.1]; exact h
+  split at hs
+  · cases hs
+  · simp only [Except.ok.injEq] at hs
+    have : e' = (maintenanceFeeCharge e i now (u64_sat_sub now (acc e i).last_fee_slot)).1 := by
+      rw [hs]
+    rw [this]; exact maintenanceFeeCharge_cp h
+end
+
+theorem touch_account_full_consAt {M : Nat} {e e' : RiskEngine} {i now o : Nat} (h : CP e i)
+    (hs : touch_account_full M e i now o = .ok e') : ConsAt e' i := by
+  unfold touch_account_full at hs
+  simp only [ex_bind_ok] at hs
+  obtain ⟨e1, h1, e2, h2, e3, h3, e4, h4, ⟨e5, p5⟩, h5, e6, h6, hs⟩ := hs
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  have c1 : CP { e with current_slot := now } i :=
+    ⟨⟨h.cons.cons, h.cons.cap, h.cons.vault⟩, ⟨h.pp.pp, h.pp.max⟩⟩
+  have c5 := settle_maintenance_fee_cp (restartWarmupIf_cp (settle_mark_to_oracle_cp
+    (touch_account_cp c1 h2) h3) h4) h5
+  have c6 : ConsAt e6 i := by
+    rw [settle_warmup_to_capital_eq h6]
+    exact warmupConvertCore_consAt (settleLossCore_consAt c5.cons) (settleLossCore_pp c5.pp.pp)
+  have s := pay_fee_debt_consAt (i := i) c6
+  split at hs
+  · split at hs
+    · cases hs
+    · simp only [ex_pure_ok] at hs; exact hs ▸ s
+  · simp only [ex_pure_ok] at hs; exact hs ▸ s
+
+theorem withdrawCommit_conserved {e e' : RiskEngine} {idx amount o : Nat} (h : ConsAt e idx)
+    (hs : withdrawCommit e idx amount o = .ok e') : Conserved e' := by
+  unfold withdrawCommit at hs
+  dsimp only at hs
+  split at hs
+  · cases hs
+  rename_i hlt
+  split at hs
+  · cases hs
+  split at hs
+  · cases hs
+  cases hs
+  have hcap := h.cap
+  have hc := h.cons
+  have hv := h.vault
+  have hct : e.c_tot < 2 ^ 128 := by omega
+  have hcl : (acc e idx).capital < 2 ^ 128 := by omega
+  obtain ⟨s1, _, _⟩ := set_capital_spec (c := sub_u128 (acc e idx).capital amount) hcap
+    (by rw [sub_u128, u128_sat_sub_spec hcl]; omega) hct
+  rw [sub_u128, u128_sat_sub_spec hcl] at s1
+  unfold Conserved
+  dsimp only
+  simp only [sub_u128, set_capital_vault, set_capital_insurance]
+  rw [u128_sat_sub_spec hv, u128_sat_sub_spec hcl]
+  omega
+
+/-- **A withdrawal keeps the vault solvent.** If the vault covers all capital plus insurance before
+    a withdrawal, it still does after it, whatever funding, mark, maintenance fee, loss or matured
+    profit the withdrawal settles first.
+    Hypotheses: `hc` — conservation with the account's capital inside `c_tot` and a `u128` vault
+    (`check_conservation` and `RiskEngine.WF`); `hp` — the account's positive PnL is part of
+    `pnl_pos_tot` and its PnL fits `i128` (`set_pnl` maintains the first, `Account.WF` the
+    second). -/
+theorem withdraw_conserved {M : Nat} {e e' : RiskEngine} {idx amount now o : Nat}
+    (hc : ConsAt e idx) (hp : PPAt e idx) (h : withdraw M e idx amount now o = .ok e') :
+    Conserved e' := by
+  unfold withdraw at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨_, _, _, _, h⟩ := h
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e2, h2, h⟩ := h
+  have c1 : CP { e with current_slot := now } idx :=
+    ⟨⟨hc.cons, hc.cap, hc.vault⟩, ⟨hp.pp, hp.max⟩⟩
+  exact withdrawCommit_conserved (touch_account_full_consAt c1 h2) h
+
+
+/-- **Settling a loss keeps the vault solvent.** A loss only moves capital out (to cover negative
+    PnL), so the vault still covers capital plus insurance. Hypothesis `hc` as in
+    `withdraw_conserved`. -/
+theorem settle_loss_only_conserved {M : Nat} {e e' : RiskEngine} {idx : Nat} (hc : ConsAt e idx)
+    (h : settle_loss_only M e idx = .ok e') : ConsAt e' idx := by
+  unfold settle_loss_only at h
+  split at h
+  · cases h
+  · cases h; exact settleLossCore_consAt hc
+
+/-- **Converting matured profit keeps the vault solvent.** Profit enters capital only up to the
+    haircut share of the vault's surplus, so the vault still covers capital plus insurance.
+    Hypotheses: `hc` as in `withdraw_conserved`; `hp` — the account's positive PnL is part of
+    `pnl_pos_tot` (`set_pnl` maintains it). -/
+theorem settle_warmup_to_capital_conserved {M : Nat} {e e' : RiskEngine} {idx : Nat}
+    (hc : ConsAt e idx) (hp : posPart (acc e idx).pnl ≤ e.pnl_pos_tot)
+    (h : settle_warmup_to_capital M e idx = .ok e') : ConsAt e' idx := by
+  rw [settle_warmup_to_capital_eq h]
+  exact warmupConvertCore_consAt (settleLossCore_consAt hc) (settleLossCore_pp hp)
+
+
 end ColadaEngine.Percolator

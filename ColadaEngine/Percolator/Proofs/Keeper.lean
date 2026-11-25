@@ -928,4 +928,1674 @@ theorem accrue_funding_small_lost (e e' : RiskEngine) (now o : Nat)
                 have := chkI_some2 ha
                 simp [this, hdz]
 
+/-- `c_tot + insurance ≤ vault`. -/
+def Cons (e : RiskEngine) : Prop := e.c_tot + e.insurance_fund.balance ≤ e.vault
+
+/-- Helper: reading back the slot just written. -/
+theorem acct_setAcct_ne (e : RiskEngine) (i j : Nat) (a : Account) (h : i < e.accounts.size) :
+    acct (setAcct e i a) i = a := by
+  simp [acct, setAcct, Array.getD_eq_getD_getElem?, h]
+
+/-- Helper: `set_capital` moves `c_tot` by the change of capital (saturating) and nothing else of the money. -/
+theorem set_capital_parts (e : RiskEngine) (idx c : Nat) (h : idx < e.accounts.size) :
+    let e' := set_capital e idx c
+    e'.vault = e.vault ∧ e'.insurance_fund = e.insurance_fund ∧ e'.pnl_pos_tot = e.pnl_pos_tot ∧
+    e'.accounts.size = e.accounts.size ∧ acct e' idx = { acct e idx with capital := c } ∧
+    e'.c_tot = (if c ≥ (acct e idx).capital then u128_sat_add e.c_tot (c - (acct e idx).capital)
+                else u128_sat_sub e.c_tot ((acct e idx).capital - c)) := by
+  intro e'
+  refine ⟨rfl, rfl, rfl, by simp [e', set_capital, setAcct], ?_, rfl⟩
+  simp only [e', set_capital]
+  exact acct_setAcct_ne _ _ idx _ (by simpa [setAcct] using h)
+
+/-- Helper: `set_pnl` moves no money. -/
+theorem set_pnl_parts (e : RiskEngine) (idx : Nat) (p : Int) (h : idx < e.accounts.size) :
+    let e' := set_pnl e idx p
+    e'.vault = e.vault ∧ e'.insurance_fund = e.insurance_fund ∧ e'.c_tot = e.c_tot ∧
+    e'.accounts.size = e.accounts.size ∧ acct e' idx = { acct e idx with pnl := p } ∧
+    e'.params = e.params ∧ e'.current_slot = e.current_slot := by
+  intro e'
+  refine ⟨rfl, rfl, rfl, by simp [e', set_pnl, setAcct], ?_, rfl, rfl⟩
+  simp only [e', set_pnl]
+  exact acct_setAcct_ne _ _ idx _ (by simpa [setAcct] using h)
+
+/-- Helper: writing an account moves no money. -/
+theorem setAcct_parts (e : RiskEngine) (idx : Nat) (a : Account) :
+    let e' := setAcct e idx a
+    e'.vault = e.vault ∧ e'.insurance_fund = e.insurance_fund ∧ e'.c_tot = e.c_tot ∧
+    e'.accounts.size = e.accounts.size := by
+  intro e'; exact ⟨rfl, rfl, rfl, by simp [e', setAcct]⟩
+
+/-- Helper. -/
+theorem sat_add_le (a b : Nat) : u128_sat_add a b ≤ a + b := by
+  unfold u128_sat_add satU; split <;> (try split) <;> omega
+
+/-- Helper: a saturating sum below `2^128` is exact. -/
+theorem sat_add_eq (a b : Nat) (h : a + b < 2 ^ 128) : u128_sat_add a b = a + b := by
+  unfold u128_sat_add satU; split <;> (try split) <;> omega
+
+/-- Helper: a saturating difference of a `u128` is the truncated difference. -/
+theorem sat_sub_eq (a b : Nat) (h : a < 2 ^ 128) : u128_sat_sub a b = a - b := by
+  unfold u128_sat_sub satU; split <;> (try split) <;> omega
+
+/-- Paying fee debt from capital moves money from capital to insurance: the vault is unchanged
+    and `c_tot + insurance ≤ vault` is preserved. Preconditions: conservation before; the vault
+    is a `u128`; the account's capital is part of `c_tot` (`c_tot` is the sum of capitals,
+    `RiskEngine` invariant maintained by `set_capital`); `idx` is a slot of the slab. -/
+theorem pay_fee_debt_cons (e : RiskEngine) (idx : Nat) (hc : Cons e) (hv : e.vault < 2 ^ 128)
+    (hcap : (acct e idx).capital ≤ e.c_tot) (hi : idx < e.accounts.size) :
+    Cons (pay_fee_debt_from_capital e idx) ∧ (pay_fee_debt_from_capital e idx).vault = e.vault := by
+  unfold pay_fee_debt_from_capital
+  simp only
+  split
+  · split
+    · rename_i _ hpay
+      generalize hp : min (neg_i128_to_u128 (acct e idx).fee_credits) (acct e idx).capital = pay at *
+      have hpc : pay ≤ (acct e idx).capital := by rw [← hp]; exact Nat.min_le_right _ _
+      unfold Cons at hc
+      have hcl : (acct e idx).capital < 2 ^ 128 := by omega
+      have hnew : u128_sat_sub (acct e idx).capital pay = (acct e idx).capital - pay := sat_sub_eq _ _ hcl
+      rw [hnew]
+      have ⟨v1, i1, _, _, _, c1⟩ := set_capital_parts e idx ((acct e idx).capital - pay) hi
+      rw [if_neg (by omega), sat_sub_eq _ _ (by omega)] at c1
+      generalize set_capital e idx ((acct e idx).capital - pay) = e1 at *
+      unfold Cons
+      simp only [setAcct]
+      rw [c1, v1, i1]
+      have := sat_add_le e.insurance_fund.balance pay
+      generalize (acct e idx).capital = cap at *
+      exact ⟨by omega, rfl⟩
+    · exact ⟨hc, rfl⟩
+  · exact ⟨hc, rfl⟩
+
+/-- The loss half of `settle_warmup_to_capital` (§6.1), verbatim. -/
+def warmLoss (e : RiskEngine) (idx : Nat) : RiskEngine :=
+    let pnl := (acct e idx).pnl
+    if pnl < 0 then
+        let need := neg_i128_to_u128 pnl
+        let capital := (acct e idx).capital
+        let pay := min need capital
+        let e := if pay > 0 then
+            let e := set_capital e idx (capital - pay)
+            set_pnl e idx (i128_sat_add pnl (u128_as_i128 pay))
+          else e
+        if (acct e idx).pnl < 0 then set_pnl e idx 0 else e
+      else e
+
+/-- The profit half of `settle_warmup_to_capital` (§6.2), verbatim. -/
+def warmProfit (e : RiskEngine) (idx : Nat) : Result RiskEngine :=
+    let pnl := (acct e idx).pnl
+    if pnl > 0 then
+      let positive_pnl := pnl.toNat
+      let reserved := (acct e idx).reserved_pnl
+      let avail_gross := u128_sat_sub positive_pnl reserved
+      let started_at := (acct e idx).warmup_started_at_slot
+      let elapsed := u64_sat_sub e.current_slot started_at
+      let slope := (acct e idx).warmup_slope_per_step
+      let cap := warmup_cap_for e avail_gross slope elapsed
+      let x := min avail_gross cap
+      let e :=
+        if x > 0 then
+          let (h_num, h_den) := haircut_ratio e
+          let y := if h_den = 0 then x else mul_u128 x h_num / h_den
+          let e := set_pnl e idx (pnl - x)
+          let e := set_capital e idx (add_u128 (acct e idx).capital y)
+          pay_fee_debt_from_capital e idx
+        else e
+      let e := setAcct e idx { acct e idx with warmup_started_at_slot := e.current_slot }
+      let new_pnl := (acct e idx).pnl
+      let new_avail := if new_pnl > 0 then u128_sat_sub new_pnl.toNat (acct e idx).reserved_pnl
+                       else 0
+      let slope := if e.params.warmup_period_slots > 0 then new_avail / e.params.warmup_period_slots
+                   else new_avail
+      .ok (setAcct e idx { acct e idx with warmup_slope_per_step := slope })
+    else .ok e
+
+/-- Helper: `settle_warmup_to_capital` is the loss half followed by the profit half. -/
+theorem settle_warmup_split (M : Nat) (e : RiskEngine) (idx : Nat) :
+    settle_warmup_to_capital M e idx =
+      if !is_used M e idx then .error .AccountNotFound else warmProfit (warmLoss e idx) idx := rfl
+
+/-- Helper: the magnitude of a negative `i128`. -/
+theorem neg_to_u128_le (p : Int) (hp : InI 128 p) (hn : p < 0) :
+    neg_i128_to_u128 p = p.natAbs := by
+  unfold neg_i128_to_u128 InI at *
+  split
+  · rename_i h; subst h; simp [I128_MAX, I128_MIN]
+  · unfold i128_as_u128 wrapU; simp only [I128_MIN] at *; omega
+
+/-- The loss half of warmup settlement only moves capital into the loss (vault unchanged,
+    `c_tot` decreases, conservation kept); a negative PnL ends at most zero; a nonnegative PnL is
+    left untouched. Preconditions as in `settle_warmup_cons`. -/
+theorem warmLoss_spec (e : RiskEngine) (idx : Nat) (hc : Cons e) (hv : e.vault < 2 ^ 128)
+    (hi : idx < e.accounts.size) (hp : InI 128 (acct e idx).pnl) :
+    Cons (warmLoss e idx) ∧ (warmLoss e idx).vault = e.vault ∧
+    (warmLoss e idx).c_tot ≤ e.c_tot ∧ (warmLoss e idx).accounts.size = e.accounts.size ∧
+    ((acct e idx).pnl < 0 → (acct (warmLoss e idx) idx).pnl ≤ 0) ∧
+    (¬ (acct e idx).pnl < 0 → warmLoss e idx = e) := by
+  unfold warmLoss
+  simp only
+  split
+  · rename_i hneg
+    generalize hpay : min (neg_i128_to_u128 (acct e idx).pnl) (acct e idx).capital = pay
+    have hpn : pay ≤ (acct e idx).pnl.natAbs := by
+      rw [← hpay, ← neg_to_u128_le _ hp hneg]; exact Nat.min_le_left _ _
+    have hpc : pay ≤ (acct e idx).capital := by rw [← hpay]; exact Nat.min_le_right _ _
+    -- the state after the capital payment
+    have step : ∃ e2 : RiskEngine, (if pay > 0 then set_pnl (set_capital e idx ((acct e idx).capital - pay)) idx
+          (i128_sat_add (acct e idx).pnl (u128_as_i128 pay)) else e) = e2 ∧
+        Cons e2 ∧ e2.vault = e.vault ∧ e2.c_tot ≤ e.c_tot ∧ e2.accounts.size = e.accounts.size ∧
+        (acct e2 idx).pnl ≤ 0 := by
+      split
+      · rename_i hpos
+        have ⟨v1, i1, _, s1, a1, c1⟩ := set_capital_parts e idx ((acct e idx).capital - pay) hi
+        have ⟨v2, i2, c2, s2, a2, _⟩ := set_pnl_parts (set_capital e idx ((acct e idx).capital - pay)) idx
+          (i128_sat_add (acct e idx).pnl (u128_as_i128 pay)) (by rw [s1]; exact hi)
+        rw [if_neg (by omega)] at c1
+        have hct : (set_capital e idx ((acct e idx).capital - pay)).c_tot ≤ e.c_tot := by
+          rw [c1]; unfold u128_sat_sub satU; split <;> (try split) <;> omega
+        have hpnl : i128_sat_add (acct e idx).pnl (u128_as_i128 pay) ≤ 0 := by
+          unfold i128_sat_add satI u128_as_i128 wrapI wrapU
+          unfold InI at hp
+          simp only at *
+          split <;> (try split) <;> (try split) <;> omega
+        refine ⟨_, rfl, ?_, by rw [v2, v1], by rw [c2]; exact hct, by rw [s2, s1], ?_⟩
+        · unfold Cons at *; rw [c2, v2, v1, i2, i1]; omega
+        · rw [a2]; exact hpnl
+      · exact ⟨e, rfl, hc, rfl, Nat.le_refl _, rfl, Int.le_of_lt hneg⟩
+    obtain ⟨e2, he2, hc2, hv2, hct2, hs2, hpnl2⟩ := step
+    rw [he2]
+    split
+    · have ⟨v3, i3, c3, s3, a3, _⟩ := set_pnl_parts e2 idx 0 (by rw [hs2]; exact hi)
+      refine ⟨?_, by rw [v3, hv2], by rw [c3]; exact hct2, by rw [s3, hs2], fun _ => by rw [a3]; exact Int.le_refl 0, fun h => absurd hneg h⟩
+      unfold Cons at *; rw [c3, v3, i3]; exact hc2
+    · exact ⟨hc2, hv2, hct2, hs2, fun _ => hpnl2, fun h => absurd hneg h⟩
+  · rename_i hnn
+    exact ⟨hc, rfl, Nat.le_refl _, rfl, fun h => absurd h hnn, fun _ => rfl⟩
+
+/-- Helper. -/
+theorem Cons_setAcct (e : RiskEngine) (i : Nat) (a : Account) : Cons (setAcct e i a) = Cons e := rfl
+/-- Helper. -/
+theorem vault_setAcct (e : RiskEngine) (i : Nat) (a : Account) : (setAcct e i a).vault = e.vault := rfl
+
+/-- Helper. -/
+theorem sat_mul_le (a b : Nat) : u128_sat_mul a b ≤ a * b := by
+  unfold u128_sat_mul satU; split <;> (try split) <;> omega
+
+/-- Helper: under conservation the haircut is `min(vault − c_tot − insurance, pnl_pos_tot) / pnl_pos_tot`. -/
+theorem haircut_eq (e : RiskEngine) (hc : Cons e) (hv : e.vault < 2 ^ 128) (hp : 0 < e.pnl_pos_tot) :
+    haircut_ratio e = (min (e.vault - (e.c_tot + e.insurance_fund.balance)) e.pnl_pos_tot, e.pnl_pos_tot) := by
+  unfold Cons at hc
+  have hobl : u128_sat_add e.c_tot e.insurance_fund.balance = e.c_tot + e.insurance_fund.balance :=
+    sat_add_eq _ _ (by omega)
+  unfold haircut_ratio signed_residual
+  rw [if_neg (by omega)]
+  simp only [hobl, if_pos hc]
+  rfl
+
+/-- The haircut never converts more profit than the vault surplus: for any amount `x` up to
+    the total positive PnL, `c_tot + insurance + x·h_num/h_den ≤ vault`. -/
+theorem haircut_payout (e : RiskEngine) (hc : Cons e) (x : Nat)
+    (hx : x ≤ e.pnl_pos_tot) (hp : 0 < e.pnl_pos_tot) :
+    e.c_tot + e.insurance_fund.balance +
+      mul_u128 x (min (e.vault - (e.c_tot + e.insurance_fund.balance)) e.pnl_pos_tot) / e.pnl_pos_tot
+      ≤ e.vault := by
+  unfold Cons at hc
+  generalize hn : min (e.vault - (e.c_tot + e.insurance_fund.balance)) e.pnl_pos_tot = n
+  have hnle : n ≤ e.vault - (e.c_tot + e.insurance_fund.balance) := by rw [← hn]; exact Nat.min_le_left _ _
+  have hm : mul_u128 x n ≤ n * e.pnl_pos_tot :=
+    Nat.le_trans (sat_mul_le x n) (by rw [Nat.mul_comm]; exact Nat.mul_le_mul_left n hx)
+  have hy : mul_u128 x n / e.pnl_pos_tot ≤ n :=
+    Nat.le_trans (Nat.div_le_div_right hm) (by rw [Nat.mul_div_cancel n hp]; exact Nat.le_refl _)
+  omega
+
+/-- The profit half of warmup settlement keeps conservation: the capital it creates is backed
+    by the vault surplus. Preconditions as in `settle_warmup_cons`. -/
+theorem warmProfit_cons (e e' : RiskEngine) (idx : Nat) (hc : Cons e) (hv : e.vault < 2 ^ 128)
+    (hcap : (acct e idx).capital ≤ e.c_tot) (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot)
+    (hi : idx < e.accounts.size) (h : warmProfit e idx = .ok e') :
+    Cons e' ∧ e'.vault = e.vault := by
+  unfold warmProfit at h
+  by_cases hpos : (acct e idx).pnl > 0
+  · rw [if_pos hpos] at h
+    injection h with h
+    subst h
+    rw [Cons_setAcct, Cons_setAcct, vault_setAcct, vault_setAcct]
+    unfold clamp_pos_i128 at hppt; rw [if_pos hpos] at hppt
+    have hp0 : 0 < e.pnl_pos_tot := by omega
+    have hXle : (min (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (warmup_cap_for e (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (acct e idx).warmup_slope_per_step (u64_sat_sub e.current_slot (acct e idx).warmup_started_at_slot))) ≤ e.pnl_pos_tot := by
+      have h1 := Nat.min_le_left (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (warmup_cap_for e (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (acct e idx).warmup_slope_per_step (u64_sat_sub e.current_slot (acct e idx).warmup_started_at_slot))
+      have h2 : u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl ≤ (acct e idx).pnl.toNat := by
+        unfold u128_sat_sub satU; split <;> (try split) <;> omega
+      omega
+    generalize (min (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (warmup_cap_for e (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (acct e idx).warmup_slope_per_step (u64_sat_sub e.current_slot (acct e idx).warmup_started_at_slot))) = X at hXle ⊢
+    split
+    · rw [haircut_eq e hc hv hp0]
+      dsimp only
+      rw [if_neg (Nat.pos_iff_ne_zero.mp hp0)]
+      have hpay := haircut_payout e hc X hXle hp0
+      generalize mul_u128 X (min (e.vault - (e.c_tot + e.insurance_fund.balance)) e.pnl_pos_tot) / e.pnl_pos_tot = y at hpay ⊢
+      have ⟨v1, i1, c1, s1, a1, _, _⟩ := set_pnl_parts e idx ((acct e idx).pnl - X) hi
+      generalize set_pnl e idx ((acct e idx).pnl - X) = e1 at v1 i1 c1 s1 a1 ⊢
+      have hcap1 : (acct e1 idx).capital = (acct e idx).capital := by rw [a1]
+      rw [hcap1]
+      have ⟨v2, i2, _, s2, a2, c2⟩ := set_capital_parts e1 idx (add_u128 (acct e idx).capital y) (by rw [s1]; exact hi)
+      rw [hcap1] at c2
+      unfold Cons at hc
+      have hs := sat_add_le (acct e idx).capital y
+      have hge : add_u128 (acct e idx).capital y ≥ (acct e idx).capital := by
+        unfold add_u128 u128_sat_add satU; split <;> (try split) <;> omega
+      rw [if_pos hge] at c2
+      have hct2 : (set_capital e1 idx (add_u128 (acct e idx).capital y)).c_tot =
+          e.c_tot + (add_u128 (acct e idx).capital y - (acct e idx).capital) := by
+        rw [c2, c1]; exact sat_add_eq _ _ (by unfold add_u128 at *; omega)
+      generalize set_capital e1 idx (add_u128 (acct e idx).capital y) = e2 at v2 i2 s2 a2 hct2 ⊢
+      have hc2 : Cons e2 := by unfold Cons add_u128 at *; rw [hct2, i2, i1, v2, v1]; omega
+      have hcap2 : (acct e2 idx).capital ≤ e2.c_tot := by
+        rw [a2, hct2]; show add_u128 (acct e idx).capital y ≤ _; omega
+      have hpf := pay_fee_debt_cons e2 idx hc2 (by rw [v2, v1]; exact hv) hcap2 (by rw [s2, s1]; exact hi)
+      exact ⟨hpf.1, by rw [hpf.2, v2, v1]⟩
+    · exact ⟨hc, rfl⟩
+  · rw [if_neg hpos] at h
+    injection h with h
+    subst h
+    exact ⟨hc, rfl⟩
+
+/-- Converting warmed-up profit into capital (and losses out of capital) never creates money:
+    the vault is unchanged and `c_tot + insurance ≤ vault` still holds afterwards, because the
+    profit is paid at the haircut, i.e. out of the vault surplus. Preconditions: conservation
+    before; the vault is a `u128`; the account's capital is part of `c_tot` and its positive PnL
+    part of `pnl_pos_tot` (the aggregates maintained by `set_capital`/`set_pnl`); `idx` is a slot
+    of the slab; the PnL is an `i128` (`Account.WF`). -/
+theorem settle_warmup_cons (M : Nat) (e e' : RiskEngine) (idx : Nat) (hc : Cons e) (hv : e.vault < 2 ^ 128)
+    (hcap : (acct e idx).capital ≤ e.c_tot) (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot)
+    (hi : idx < e.accounts.size) (hp : InI 128 (acct e idx).pnl)
+    (h : settle_warmup_to_capital M e idx = .ok e') :
+    Cons e' ∧ e'.vault = e.vault := by
+  rw [settle_warmup_split] at h
+  split at h
+  · cases h
+  · have ⟨hcL, hvL, _, _, hneg, hnn⟩ := warmLoss_spec e idx hc hv hi hp
+    by_cases hn : (acct e idx).pnl < 0
+    · unfold warmProfit at h
+      rw [if_neg (by have := hneg hn; omega)] at h
+      injection h with h
+      subst h
+      exact ⟨hcL, hvL⟩
+    · rw [hnn hn] at h
+      exact warmProfit_cons e e' idx hc hv hcap hppt hi h
+
+/-- The crank's step `(idx + 1) & (MAX_ACCOUNTS − 1)` (`colada.rs:1867`) is the cyclic successor
+    `(idx + 1) mod MAX_ACCOUNTS`. Precondition: `MAX_ACCOUNTS` is a power of two ≤ 2^16 (the
+    compile-time assertion at `colada.rs:40`). -/
+theorem mask_succ (M : Nat) (hM : MaxAccountsOk M) (i : Nat) :
+    (i + 1) &&& ACCOUNT_IDX_MASK M = (i + 1) % M := by
+  obtain ⟨k, rfl, _⟩ := hM
+  unfold ACCOUNT_IDX_MASK
+  exact Nat.and_two_pow_sub_one_eq_mod _ _
+
+/-- Helper. -/
+theorem mod_small (r m M : Nat) (hr : r < M) (hm : m < M) :
+    (r + m) % M = if r + m < M then r + m else r + m - M := by
+  split
+  · exact Nat.mod_eq_of_lt (by assumption)
+  · rw [Nat.mod_eq_sub_mod (by omega)]; exact Nat.mod_eq_of_lt (by omega)
+
+/-- Walking the slab cyclically from any start, each of the `MAX_ACCOUNTS` slots is reached at
+    exactly one step among the first `MAX_ACCOUNTS`: a full sweep visits every slot, and so every
+    account, exactly once. -/
+theorem orbit_exactly_once (M start j : Nat) (hM : 0 < M) (hj : j < M) :
+    ∃ n, n < M ∧ (start + n) % M = j ∧ ∀ m, m < M → (start + m) % M = j → m = n := by
+  have hr : start % M < M := Nat.mod_lt _ hM
+  have key : ∀ m, (start + m) % M = (start % M + m) % M := fun m => (Nat.mod_add_mod start M m).symm
+  generalize start % M = r at hr key
+  refine ⟨if r ≤ j then j - r else j + M - r, by split <;> omega, ?_, ?_⟩
+  · rw [key, mod_small r _ M hr (by split <;> omega)]
+    split <;> split <;> omega
+  · intro m hm h
+    rw [key, mod_small r m M hr hm] at h
+    split at h <;> split <;> omega
+
+/-- The scanning loop of `keeper_crank` moves the cursor by exactly one slot per iteration:
+    after `n ≤ fuel` iterations it is at `(start + n) mod MAX_ACCOUNTS`, and the slots it
+    scanned are `start, start + 1, …, start + n − 1` (mod `MAX_ACCOUNTS`). With the fuel
+    `MAX_ACCOUNTS` used by `keeper_crank`, `orbit_exactly_once` makes these slots pairwise
+    distinct: no account is processed twice in one crank, and consecutive cranks (the cursor is
+    stored at `colada.rs:1879`) continue the same cyclic order, so a sweep visits each slot
+    once. Preconditions: `MAX_ACCOUNTS` is a power of two ≤ 2^16 (`colada.rs:40`); the starting
+    cursor is a slot (`crank_cursor` starts at 0 and is only written from this loop,
+    `crank_loop_idx`). -/
+theorem crank_loop_orbit (M now o : Nat) (fra : Bool) (hM : MaxAccountsOk M) (fuel : Nat) :
+    ∀ s : CrankLoop, s.idx < M →
+      OkPost (crank_loop M now o fra fuel s) (fun r => ∃ n, n ≤ fuel ∧ r.idx = (s.idx + n) % M) := by
+  induction fuel with
+  | zero => intro s hs; exact OkPost_pure _ _ ⟨0, Nat.le_refl _, (Nat.mod_eq_of_lt hs).symm⟩
+  | succ fuel ih =>
+    intro s hs
+    have hpos : 0 < M := by obtain ⟨k, rfl, _⟩ := hM; exact Nat.two_pow_pos k
+    have hrec : ∀ s2 : CrankLoop, s2.idx = (s.idx + 1) % M →
+        OkPost (crank_loop M now o fra fuel s2) (fun r => ∃ n, n ≤ fuel + 1 ∧ r.idx = (s.idx + n) % M) := by
+      intro s2 h2
+      refine OkPost_mono _ _ _ (ih s2 (by rw [h2]; exact Nat.mod_lt _ hpos)) (fun r ⟨n, hn, hr⟩ => ⟨n + 1, by omega, ?_⟩)
+      rw [hr, h2, Nat.mod_add_mod, Nat.add_assoc, Nat.add_comm 1 n]
+    have h1 : (s.idx + 1) &&& ACCOUNT_IDX_MASK M = (s.idx + 1) % M := mask_succ M hM s.idx
+    simp only [crank_loop]
+    split
+    · exact OkPost_pure _ _ ⟨0, Nat.zero_le _, (Nat.mod_eq_of_lt hs).symm⟩
+    · apply OkPost_bind; intro w
+      split
+      · apply OkPost_bind; intro x
+        apply OkPost_bind; intro g
+        split
+        · exact OkPost_pure _ _ ⟨1, by omega, h1⟩
+        · exact hrec _ h1
+      · apply OkPost_bind; intro g
+        split
+        · exact OkPost_pure _ _ ⟨1, by omega, h1⟩
+        · exact hrec _ h1
+
+/-- Helper. -/
+theorem exec_get (e : RiskEngine) : (get : EngM RiskEngine).exec e = (.ok e, e) := rfl
+/-- Helper. -/
+theorem exec_set (e e' : RiskEngine) : (set e' : EngM PUnit).exec e = (.ok (), e') := rfl
+
+/-- Helper: `charge_liquidation_fee_delta` in closed form (panic when the fee formula overflows;
+    no write when nothing is due or the account has no capital). -/
+theorem charge_fee_exec (idx t o paid : Nat) (e : RiskEngine) :
+    (charge_liquidation_fee_delta idx t o paid).exec e =
+      match liquidation_fee_for_abs e t o with
+      | none => (.error .panic, e)
+      | some raw =>
+        if u128_sat_sub (min raw e.params.liquidation_fee_cap) paid = 0 then (.ok paid, e)
+        else if min (u128_sat_sub (min raw e.params.liquidation_fee_cap) paid) (acct e idx).capital = 0 then (.ok paid, e)
+        else
+          let pay := min (u128_sat_sub (min raw e.params.liquidation_fee_cap) paid) (acct e idx).capital
+          let e1 := set_capital e idx (u128_sat_sub (acct e idx).capital pay)
+          (.ok (u128_sat_add paid pay), { e1 with insurance_fund :=
+            { balance := u128_sat_add e1.insurance_fund.balance pay,
+              fee_revenue := u128_sat_add e1.insurance_fund.fee_revenue pay } }) := by
+  rw [charge_liquidation_fee_delta, exec_bind, exec_get]
+  dsimp only
+  rw [exec_bind]
+  cases hf : liquidation_fee_for_abs e t o with
+  | none => rfl
+  | some raw =>
+    rw [strict, exec_pure]
+    dsimp only
+    split
+    · rfl
+    · split
+      · rfl
+      · rw [exec_bind, exec_set]; rfl
+
+/-- Helper: a computed liquidation fee fits `u128`. -/
+theorem liq_fee_lt (e : RiskEngine) (t o raw : Nat) (h : liquidation_fee_for_abs e t o = some raw) :
+    raw < 2 ^ 128 := by
+  unfold liquidation_fee_for_abs at h
+  dsimp only at h
+  split at h
+  · cases hc : u128_add_strict (mul_u128 (mul_u128 t o / 1000000) e.params.liquidation_fee_bps) 9999 with
+    | none => rw [hc] at h; cases h
+    | some v =>
+      rw [hc] at h
+      simp only [Option.map] at h
+      cases h
+      unfold u128_add_strict u128_checked_add chkU at hc
+      split at hc
+      · cases hc; omega
+      · cases hc
+  · cases h; exact Nat.two_pow_pos 128
+
+/-- The liquidation fee moves money from the account's capital to insurance and nothing else:
+    the vault is unchanged, conservation holds afterwards, the capital falls by exactly the
+    increment `r − paid` that insurance receives, and the total charged over the liquidation
+    never exceeds `liquidation_fee_cap` (or the amount already paid). Preconditions:
+    conservation before; the vault is a `u128`; the account's capital is part of `c_tot`; `idx`
+    is a slot of the slab. -/
+theorem charge_liq_fee_cons (idx t o paid r : Nat) (e e' : RiskEngine) (hc : Cons e)
+    (hv : e.vault < 2 ^ 128) (hcap : (acct e idx).capital ≤ e.c_tot) (hi : idx < e.accounts.size)
+    (h : (charge_liquidation_fee_delta idx t o paid).exec e = (.ok r, e')) :
+    Cons e' ∧ e'.vault = e.vault ∧ paid ≤ r ∧
+    (acct e' idx).capital + (r - paid) = (acct e idx).capital ∧
+    e'.insurance_fund.balance = e.insurance_fund.balance + (r - paid) ∧
+    r ≤ max paid e.params.liquidation_fee_cap := by
+  rw [charge_fee_exec] at h
+  cases hf : liquidation_fee_for_abs e t o with
+  | none => rw [hf] at h; cases h
+  | some raw =>
+    rw [hf] at h
+    have hraw := liq_fee_lt e t o raw hf
+    dsimp only at h
+    split at h
+    · cases h; exact ⟨hc, rfl, Nat.le_refl _, by omega, by omega, Nat.le_max_left _ _⟩
+    · rename_i hd
+      split at h
+      · cases h; exact ⟨hc, rfl, Nat.le_refl _, by omega, by omega, Nat.le_max_left _ _⟩
+      · rename_i hp
+        cases h
+        generalize hT : min raw e.params.liquidation_fee_cap = T at hd hp
+        have hT1 : T ≤ raw := by rw [← hT]; exact Nat.min_le_left _ _
+        have hT2 : T ≤ e.params.liquidation_fee_cap := by rw [← hT]; exact Nat.min_le_right _ _
+        have hdl : u128_sat_sub T paid = T - paid := sat_sub_eq _ _ (by omega)
+        rw [hdl] at hd hp ⊢
+        generalize hP : min (T - paid) (acct e idx).capital = pay at hp ⊢
+        have hP1 : pay ≤ T - paid := by rw [← hP]; exact Nat.min_le_left _ _
+        have hP2 : pay ≤ (acct e idx).capital := by rw [← hP]; exact Nat.min_le_right _ _
+        unfold Cons at hc
+        have hcl : u128_sat_sub (acct e idx).capital pay = (acct e idx).capital - pay := sat_sub_eq _ _ (by omega)
+        rw [hcl]
+        have ⟨v1, i1, _, _, a1, c1⟩ := set_capital_parts e idx ((acct e idx).capital - pay) hi
+        rw [if_neg (by omega)] at c1
+        have hc1 : u128_sat_sub e.c_tot ((acct e idx).capital - ((acct e idx).capital - pay)) = e.c_tot - pay := by
+          rw [sat_sub_eq _ _ (by omega)]; omega
+        rw [hc1] at c1
+        generalize set_capital e idx ((acct e idx).capital - pay) = e1 at v1 i1 a1 c1
+        have hr : u128_sat_add paid pay = paid + pay := sat_add_eq _ _ (by omega)
+        have hi2 : u128_sat_add e1.insurance_fund.balance pay = e.insurance_fund.balance + pay := by
+          rw [i1]; exact sat_add_eq _ _ (by omega)
+        rw [hr]
+        refine ⟨?_, v1, by omega, ?_, ?_, ?_⟩
+        · show e1.c_tot + u128_sat_add e1.insurance_fund.balance pay ≤ e1.vault
+          rw [hi2, c1, v1]; omega
+        · show (acct e1 idx).capital + (paid + pay - paid) = _
+          rw [a1]; show (acct e idx).capital - pay + (paid + pay - paid) = _; omega
+        · show u128_sat_add e1.insurance_fund.balance pay = _
+          rw [hi2]; omega
+        · omega
+
+/-- `Q` holds on the state an engine method leaves, whatever its outcome (`Ok`, `Err` after
+    partial writes — kept by swallowing callers — or panic). -/
+def AllPost {α : Type} (m : EngM α) (e : RiskEngine) (Q : RiskEngine → Prop) : Prop :=
+  ∀ r e', m.exec e = (r, e') → Q e'
+
+/-- Helper. -/
+theorem AllPost_pure {α : Type} (a : α) (e : RiskEngine) (Q : RiskEngine → Prop) (h : Q e) :
+    AllPost (pure a) e Q := by
+  intro r e' hx; rw [exec_pure] at hx; cases hx; exact h
+
+/-- Helper: `AllPost` through a bind (the first step's failure state must satisfy `Q`). -/
+theorem AllPost_bind {α β : Type} (m : EngM α) (f : α → EngM β) (e : RiskEngine) (Q : RiskEngine → Prop)
+    (hm : AllPost m e Q) (hf : ∀ a e1, m.exec e = (.ok a, e1) → AllPost (f a) e1 Q) :
+    AllPost (m >>= f) e Q := by
+  intro r e' hx
+  rw [exec_bind] at hx
+  cases h1 : m.exec e with
+  | mk r1 e1 =>
+    rw [h1] at hx
+    cases r1 with
+    | ok a => exact hf a e1 h1 r e' hx
+    | error x => cases hx; exact hm _ _ h1
+
+/-- Helper. -/
+theorem AllPost_get_bind {β : Type} (f : RiskEngine → EngM β) (e : RiskEngine) (Q : RiskEngine → Prop)
+    (h : AllPost (f e) e Q) : AllPost (get >>= f) e Q := by
+  intro r e' hx; rw [exec_bind, exec_get] at hx; exact h r e' hx
+
+/-- Helper. -/
+theorem AllPost_set_bind {β : Type} (x : RiskEngine) (f : PUnit → EngM β) (e : RiskEngine) (Q : RiskEngine → Prop)
+    (hx : Q x) (h : AllPost (f ()) x Q) : AllPost (set x >>= f) e Q := by
+  intro r e' hy; rw [exec_bind, exec_set] at hy; exact h r e' hy
+
+/-- Helper. -/
+theorem AllPost_set (x : RiskEngine) (e : RiskEngine) (Q : RiskEngine → Prop)
+    (hx : Q x) : AllPost (set x : EngM PUnit) e Q := by
+  intro r e' hy; rw [exec_set] at hy; cases hy; exact hx
+
+/-- Helper. -/
+theorem AllPost_someOr_bind {α β : Type} (o : Option α) (err : RiskError) (f : α → EngM β) (e : RiskEngine)
+    (Q : RiskEngine → Prop) (he : Q e) (h : ∀ a, o = some a → AllPost (f a) e Q) :
+    AllPost (someOr o err >>= f) e Q := by
+  cases ho : o with
+  | none => intro r e' hy; rw [exec_bind] at hy; cases hy; exact he
+  | some a => intro r e' hy; rw [exec_bind] at hy; exact h a ho r e' hy
+
+/-- Helper. -/
+theorem AllPost_liftStep_bind {β : Type} (g : RiskEngine → Result RiskEngine) (f : Unit → EngM β) (e : RiskEngine)
+    (Q : RiskEngine → Prop) (he : Q e) (h : ∀ e1, g e = .ok e1 → AllPost (f ()) e1 Q) :
+    AllPost (liftStep g >>= f) e Q := by
+  intro r e' hy
+  rw [exec_bind] at hy
+  unfold liftStep at hy
+  rw [exec_bind, exec_get] at hy
+  dsimp only at hy
+  cases hg : g e with
+  | ok e1 => rw [hg] at hy; exact h e1 hg r e' hy
+  | error x => rw [hg] at hy; cases hy; exact he
+
+/-- The tail of `oracle_close_position_core` (`colada.rs:2227–2239`), verbatim. -/
+def closeTail (M idx abs_pos : Nat) (mark_pnl : Int) (cap_before : Nat) : EngM ClosedOutcome := do
+  liftStep (fun e => settle_warmup_to_capital M e idx)
+  let e ← get
+  if (acct e idx).pnl < 0 then set (set_pnl e idx 0)
+  let e ← get
+  return { abs_pos := abs_pos, mark_pnl := mark_pnl, cap_before := cap_before,
+           cap_after := (acct e idx).capital, position_was_closed := true }
+
+/-- The writes of `oracle_close_position_core` after the mark (`colada.rs:2196–2239`), verbatim. -/
+def closeRest (M idx o : Nat) (e : RiskEngine) (pos : Int) (abs_pos cap_before : Nat) (mark_pnl : Int) :
+    EngM ClosedOutcome := do
+  let new_pnl := i128_sat_add (acct e idx).pnl mark_pnl
+  let e := set_pnl e idx new_pnl
+  let e := setAcct e idx { acct e idx with position_size := 0, entry_price := o }
+  set e
+  let oi ← someOr (u128_checked_sub e.total_open_interest abs_pos) .Overflow
+  let e := { e with total_open_interest := oi }
+  set e
+  if (acct e idx).is_lp then
+    let n ← someOr (i128_checked_sub e.net_lp_pos pos) .Overflow
+    set { e with net_lp_pos := n }
+    let e ← get
+    let s ← someOr (u128_checked_sub e.lp_sum_abs abs_pos) .Overflow
+    set { e with lp_sum_abs := s }
+  closeTail M idx abs_pos mark_pnl cap_before
+
+/-- Helper: `oracle_close_position_core` is the read and mark followed by `closeRest` (by `rfl`). -/
+theorem close_core_split (M idx o : Nat) :
+    oracle_close_position_core M idx o = (do
+      let e ← get
+      if (acct e idx).position_size = 0 then return ClosedOutcome.noClose (acct e idx).capital
+      closeRest M idx o e (acct e idx).position_size (saturating_abs_i128 (acct e idx).position_size).toNat
+        (acct e idx).capital
+        (match mark_pnl_for_position (acct e idx).position_size (acct e idx).entry_price o with
+          | .ok p => p
+          | .error _ => -u128_to_i128_clamped (acct e idx).capital)) := rfl
+
+/-- Helper: the warmup settlement and negative-PnL write-off at the end of a close keep
+    conservation in every outcome. -/
+theorem closeTail_cons (M idx abs : Nat) (mk : Int) (cap V : Nat) (E : RiskEngine) (hc : Cons E)
+    (hV : E.vault = V) (hv : V < 2 ^ 128) (hcap : (acct E idx).capital ≤ E.c_tot)
+    (hppt : clamp_pos_i128 (acct E idx).pnl ≤ E.pnl_pos_tot) (hi : idx < E.accounts.size)
+    (hp : InI 128 (acct E idx).pnl) :
+    AllPost (closeTail M idx abs mk cap) E (fun e' => Cons e' ∧ e'.vault = V) := by
+  unfold closeTail
+  refine AllPost_liftStep_bind _ _ _ _ ⟨hc, hV⟩ ?_
+  intro e1 h1
+  have ⟨hc1, hv1⟩ := settle_warmup_cons M E e1 idx hc (hV ▸ hv) hcap hppt hi hp h1
+  refine AllPost_get_bind _ _ _ ?_
+  dsimp only
+  split
+  · refine AllPost_set_bind _ _ _ _ ⟨hc1, hv1.trans hV⟩ ?_
+    refine AllPost_get_bind _ _ _ ?_
+    exact AllPost_pure _ _ _ ⟨hc1, hv1.trans hV⟩
+  · refine AllPost_get_bind _ _ _ ?_
+    exact AllPost_pure _ _ _ ⟨hc1, hv1.trans hV⟩
+
+/-- Helper: a saturated `i128` fits `i128`. -/
+theorem satI_inI (x : Int) : InI 128 (satI 128 x) := by
+  unfold satI InI; split <;> (try split) <;> omega
+
+/-- Helper: after `set_pnl`, the account's positive PnL is still part of `pnl_pos_tot`. -/
+theorem set_pnl_clamp (e : RiskEngine) (idx : Nat) (P : Int) (hP : InI 128 P) (hp : InI 128 (acct e idx).pnl)
+    (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot) (hlt : e.pnl_pos_tot < 2 ^ 128) :
+    clamp_pos_i128 P ≤ (set_pnl e idx P).pnl_pos_tot := by
+  show clamp_pos_i128 P ≤ u128_sat_sub (u128_sat_add e.pnl_pos_tot (if P > 0 then P.toNat else 0))
+    (if (acct e idx).pnl > 0 then (acct e idx).pnl.toNat else 0)
+  unfold clamp_pos_i128 at hppt ⊢
+  unfold InI at hP hp
+  have ho : (if (acct e idx).pnl > 0 then (acct e idx).pnl.toNat else 0) < 2 ^ 127 := by split <;> omega
+  have hn : (if P > 0 then P.toNat else 0) < 2 ^ 127 := by split <;> omega
+  generalize (if (acct e idx).pnl > 0 then (acct e idx).pnl.toNat else 0) = a at ho hppt ⊢
+  generalize (if P > 0 then P.toNat else 0) = b at hn ⊢
+  unfold u128_sat_sub u128_sat_add satU
+  split <;> (try split) <;> (try split) <;> (try split) <;> omega
+
+/-- Helper: the writes of a close after the mark keep conservation in every outcome. -/
+theorem closeRest_cons (M idx o : Nat) (e : RiskEngine) (pos : Int) (abs cap : Nat) (mk : Int)
+    (hc : Cons e) (hv : e.vault < 2 ^ 128) (hcap : (acct e idx).capital ≤ e.c_tot)
+    (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot) (hlt : e.pnl_pos_tot < 2 ^ 128)
+    (hi : idx < e.accounts.size) (hp : InI 128 (acct e idx).pnl) :
+    AllPost (closeRest M idx o e pos abs cap mk) e (fun e' => Cons e' ∧ e'.vault = e.vault) := by
+  unfold closeRest
+  generalize hP : i128_sat_add (acct e idx).pnl mk = P
+  have hPin : InI 128 P := by rw [← hP]; exact satI_inI _
+  have ⟨v1, _, c1, s1, a1, _, _⟩ := set_pnl_parts e idx P hi
+  have hcl := set_pnl_clamp e idx P hPin hp hppt hlt
+  have hi1 : idx < (set_pnl e idx P).accounts.size := by rw [s1]; exact hi
+  have hX : ∀ X, X = setAcct (set_pnl e idx P) idx
+        { acct (set_pnl e idx P) idx with position_size := 0, entry_price := o } →
+      Cons X ∧ X.vault = e.vault ∧ (acct X idx).capital ≤ X.c_tot ∧
+      clamp_pos_i128 (acct X idx).pnl ≤ X.pnl_pos_tot ∧ idx < X.accounts.size ∧ InI 128 (acct X idx).pnl := by
+    intro X hX
+    have ax : acct X idx = { acct (set_pnl e idx P) idx with position_size := 0, entry_price := o } := by
+      rw [hX]; exact acct_setAcct_ne _ _ idx _ hi1
+    have hcapX : (acct X idx).capital = (acct e idx).capital := by rw [ax]; show (acct (set_pnl e idx P) idx).capital = _; rw [a1]
+    have hpnlX : (acct X idx).pnl = P := by rw [ax]; show (acct (set_pnl e idx P) idx).pnl = _; rw [a1]
+    have hcX : X.c_tot = e.c_tot := by rw [hX]; exact c1
+    have hvX : X.vault = e.vault := by rw [hX]; exact v1
+    have hpX : X.pnl_pos_tot = (set_pnl e idx P).pnl_pos_tot := by rw [hX]; rfl
+    have hsX : X.accounts.size = e.accounts.size := by rw [hX, ← s1]; exact (setAcct_parts _ _ _).2.2.2
+    have hiX : X.insurance_fund = e.insurance_fund := by rw [hX]; rfl
+    refine ⟨?_, hvX, by rw [hcapX, hcX]; exact hcap, by rw [hpnlX, hpX]; exact hcl, by rw [hsX]; exact hi,
+      by rw [hpnlX]; exact hPin⟩
+    unfold Cons at *; rw [hcX, hvX, hiX]; exact hc
+  obtain ⟨hcX, hvX, hcapX, hpptX, hiX, hpX⟩ := hX _ rfl
+  refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+  refine AllPost_someOr_bind _ _ _ _ _ ⟨hcX, hvX⟩ ?_
+  intro oi _
+  refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+  dsimp only
+  split
+  · refine AllPost_someOr_bind _ _ _ _ _ ⟨hcX, hvX⟩ ?_
+    intro n _
+    refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+    refine AllPost_get_bind _ _ _ ?_
+    refine AllPost_someOr_bind _ _ _ _ _ ⟨hcX, hvX⟩ ?_
+    intro sm _
+    refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+    exact closeTail_cons M idx abs mk cap e.vault _ hcX hvX hv hcapX hpptX hiX hpX
+  · exact closeTail_cons M idx abs mk cap e.vault _ hcX hvX hv hcapX hpptX hiX hpX
+
+/-- Closing a whole position at the oracle (`oracle_close_position_core`, used by every
+    liquidation and force-close) never creates money, whatever the outcome: on `Ok`, on the late
+    `Overflow` returned after pnl and position are already written (and kept by the crank, which
+    swallows it), or on a panic, the vault is unchanged and `c_tot + insurance ≤ vault` still
+    holds. Preconditions: conservation before; the vault and `pnl_pos_tot` are `u128`; the
+    account's capital is part of `c_tot` and its positive PnL part of `pnl_pos_tot`; `idx` is a
+    slot of the slab; the PnL is an `i128` (`Account.WF`). -/
+theorem close_core_cons (M idx o : Nat) (e : RiskEngine)
+    (hc : Cons e) (hv : e.vault < 2 ^ 128) (hcap : (acct e idx).capital ≤ e.c_tot)
+    (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot) (hlt : e.pnl_pos_tot < 2 ^ 128)
+    (hi : idx < e.accounts.size) (hp : InI 128 (acct e idx).pnl) :
+    AllPost (oracle_close_position_core M idx o) e (fun e' => Cons e' ∧ e'.vault = e.vault) := by
+  rw [close_core_split]
+  refine AllPost_get_bind _ _ _ ?_
+  split
+  · exact AllPost_pure _ _ _ ⟨hc, rfl⟩
+  · exact closeRest_cons M idx o e _ _ _ _ hc hv hcap hppt hlt hi hp
+
+/-- The writes of `oracle_close_position_slice_core` after the mark (`colada.rs:2093–2160`),
+    verbatim; its tail is `closeTail`. -/
+def sliceRest (M idx o close_abs : Nat) (e : RiskEngine) (pos : Int) (current_abs_pos cap_before : Nat)
+    (mark_pnl : Int) : EngM ClosedOutcome := do
+  let new_pnl := i128_sat_add (acct e idx).pnl mark_pnl
+  let e := set_pnl e idx new_pnl
+  let new_abs_pos := u128_sat_sub current_abs_pos close_abs
+  let e := setAcct e idx { acct e idx with
+    position_size := if pos > 0 then (new_abs_pos : Int) else -(new_abs_pos : Int) }
+  set e
+  let oi ← someOr (u128_checked_sub e.total_open_interest close_abs) .Overflow
+  let e := { e with total_open_interest := oi }
+  set e
+  if (acct e idx).is_lp then
+    let new_pos := (acct e idx).position_size
+    let n ← someOr ((i128_checked_sub e.net_lp_pos pos).bind (fun v => i128_checked_add v new_pos))
+      .Overflow
+    set { e with net_lp_pos := n }
+    let e ← get
+    let s ← someOr (u128_checked_sub e.lp_sum_abs close_abs) .Overflow
+    set { e with lp_sum_abs := s }
+  closeTail M idx close_abs mark_pnl cap_before
+
+/-- Helper: `oracle_close_position_slice_core` is the read, the delegation to the full close and the mark, followed by `sliceRest` (by `rfl`). -/
+theorem slice_core_split (M idx o c : Nat) :
+    oracle_close_position_slice_core M idx o c = (do
+      let e ← get
+      let pos := (acct e idx).position_size
+      let current_abs_pos := (saturating_abs_i128 pos).toNat
+      if c = 0 ∨ current_abs_pos = 0 then return ClosedOutcome.noClose (acct e idx).capital
+      if c ≥ current_abs_pos then return ← oracle_close_position_core M idx o
+      let entry := (acct e idx).entry_price
+      let cap_before := (acct e idx).capital
+      let diff : Int := if pos > 0 then i128_sat_sub o entry else i128_sat_sub entry o
+      sliceRest M idx o c e pos current_abs_pos cap_before
+        (match (i128_checked_mul diff c).bind (fun v => i128_checked_div v 1000000) with
+          | some p => p
+          | none => -u128_to_i128_clamped cap_before)) := rfl
+
+/-- Helper. -/
+theorem AllPost_ite {α : Type} (c : Prop) [Decidable c] (a b : EngM α) (e : RiskEngine) (Q : RiskEngine → Prop)
+    (ha : c → AllPost a e Q) (hb : ¬c → AllPost b e Q) : AllPost (if c then a else b) e Q := by
+  split
+  · exact ha (by assumption)
+  · exact hb (by assumption)
+
+/-- Helper: writing the closed account (PnL through `set_pnl`, capital unchanged) keeps the
+    per-account side conditions of conservation. -/
+theorem write_inv (e : RiskEngine) (idx : Nat) (P : Int) (a : Account)
+    (hc : Cons e) (hcap : (acct e idx).capital ≤ e.c_tot)
+    (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot) (hlt : e.pnl_pos_tot < 2 ^ 128)
+    (hi : idx < e.accounts.size) (hp : InI 128 (acct e idx).pnl) (hPin : InI 128 P)
+    (hac : a.capital = (acct e idx).capital) (hap : a.pnl = P) :
+    let X := setAcct (set_pnl e idx P) idx a
+    Cons X ∧ X.vault = e.vault ∧ (acct X idx).capital ≤ X.c_tot ∧
+      clamp_pos_i128 (acct X idx).pnl ≤ X.pnl_pos_tot ∧ idx < X.accounts.size ∧ InI 128 (acct X idx).pnl := by
+  intro X
+  have ⟨v1, i1, c1, s1, _, _, _⟩ := set_pnl_parts e idx P hi
+  have hcl := set_pnl_clamp e idx P hPin hp hppt hlt
+  have hi1 : idx < (set_pnl e idx P).accounts.size := by rw [s1]; exact hi
+  have ax : acct X idx = a := acct_setAcct_ne _ _ idx _ hi1
+  have hsX : X.accounts.size = e.accounts.size := by rw [← s1]; exact (setAcct_parts _ _ _).2.2.2
+  refine ⟨?_, v1, ?_, ?_, by rw [hsX]; exact hi, by rw [ax, hap]; exact hPin⟩
+  · show (set_pnl e idx P).c_tot + (set_pnl e idx P).insurance_fund.balance ≤ (set_pnl e idx P).vault
+    rw [c1, i1, v1]; exact hc
+  · rw [ax, hac]; show _ ≤ (set_pnl e idx P).c_tot; rw [c1]; exact hcap
+  · rw [ax, hap]; exact hcl
+
+/-- Helper: the writes of a partial close after the mark keep conservation in every outcome. -/
+theorem sliceRest_cons (M idx o c : Nat) (e : RiskEngine) (pos : Int) (cur cap : Nat) (mk : Int)
+    (hc : Cons e) (hv : e.vault < 2 ^ 128) (hcap : (acct e idx).capital ≤ e.c_tot)
+    (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot) (hlt : e.pnl_pos_tot < 2 ^ 128)
+    (hi : idx < e.accounts.size) (hp : InI 128 (acct e idx).pnl) :
+    AllPost (sliceRest M idx o c e pos cur cap mk) e (fun e' => Cons e' ∧ e'.vault = e.vault) := by
+  unfold sliceRest
+  generalize hP : i128_sat_add (acct e idx).pnl mk = P
+  have hPin : InI 128 P := by rw [← hP]; exact satI_inI _
+  have ⟨_, _, _, _, a1, _, _⟩ := set_pnl_parts e idx P hi
+  obtain ⟨hcX, hvX, hcapX, hpptX, hiX, hpX⟩ := write_inv e idx P
+    { acct (set_pnl e idx P) idx with
+      position_size := if pos > 0 then ((u128_sat_sub cur c : Nat) : Int) else -((u128_sat_sub cur c : Nat) : Int) }
+    hc hcap hppt hlt hi hp hPin
+    (by show (acct (set_pnl e idx P) idx).capital = _; rw [a1])
+    (by show (acct (set_pnl e idx P) idx).pnl = _; rw [a1])
+  refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+  refine AllPost_someOr_bind _ _ _ _ _ ⟨hcX, hvX⟩ ?_
+  intro oi _
+  refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · show AllPost (someOr _ _ >>= _) _ _
+    refine AllPost_someOr_bind _ _ _ _ _ ⟨hcX, hvX⟩ ?_
+    intro n _
+    refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+    refine AllPost_get_bind _ _ _ ?_
+    refine AllPost_someOr_bind _ _ _ _ _ ⟨hcX, hvX⟩ ?_
+    intro sm _
+    refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+    exact closeTail_cons M idx c mk cap e.vault _ hcX hvX hv hcapX hpptX hiX hpX
+  · exact closeTail_cons M idx c mk cap e.vault _ hcX hvX hv hcapX hpptX hiX hpX
+
+/-- A partial liquidation close (`oracle_close_position_slice_core`, which `liquidate_at_oracle`
+    runs first and whose `Overflow` it catches before retrying a full close on the partly written
+    state) never creates money, whatever the outcome: the vault is unchanged and
+    `c_tot + insurance ≤ vault` still holds. Preconditions as in `close_core_cons`. -/
+theorem slice_core_cons (M idx o c : Nat) (e : RiskEngine)
+    (hc : Cons e) (hv : e.vault < 2 ^ 128) (hcap : (acct e idx).capital ≤ e.c_tot)
+    (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot) (hlt : e.pnl_pos_tot < 2 ^ 128)
+    (hi : idx < e.accounts.size) (hp : InI 128 (acct e idx).pnl) :
+    AllPost (oracle_close_position_slice_core M idx o c) e (fun e' => Cons e' ∧ e'.vault = e.vault) := by
+  rw [slice_core_split]
+  refine AllPost_get_bind _ _ _ ?_
+  dsimp only
+  split
+  · exact AllPost_pure _ _ _ ⟨hc, rfl⟩
+  · split
+    · have hcore := close_core_cons M idx o e hc hv hcap hppt hlt hi hp
+      exact hcore
+    · exact sliceRest_cons M idx o c e _ _ _ _ hc hv hcap hppt hlt hi hp
+
+/-- Conservation plus the side conditions on account `idx` that every money-moving step of a
+    liquidation needs: the vault and `pnl_pos_tot` are `u128`, the account's capital is part of
+    `c_tot`, its positive PnL part of `pnl_pos_tot`, its PnL an `i128`, and `idx` a slot. -/
+def Side (idx : Nat) (e : RiskEngine) : Prop :=
+  Cons e ∧ e.vault < 2 ^ 128 ∧ (acct e idx).capital ≤ e.c_tot ∧
+  clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot ∧ e.pnl_pos_tot < 2 ^ 128 ∧
+  idx < e.accounts.size ∧ InI 128 (acct e idx).pnl
+
+/-- Helper: `set_pnl` with an `i128` value keeps `Side` and the vault. -/
+theorem side_set_pnl (e : RiskEngine) (idx : Nat) (P : Int) (h : Side idx e) (hP : InI 128 P) :
+    Side idx (set_pnl e idx P) ∧ (set_pnl e idx P).vault = e.vault := by
+  obtain ⟨hc, hv, hcap, hppt, hlt, hi, hp⟩ := h
+  have ⟨v1, i1, c1, s1, a1, _, _⟩ := set_pnl_parts e idx P hi
+  have hcl := set_pnl_clamp e idx P hP hp hppt hlt
+  refine ⟨⟨?_, by rw [v1]; exact hv, ?_, by rw [a1]; exact hcl, satU_lt _ _, by rw [s1]; exact hi,
+    by rw [a1]; exact hP⟩, v1⟩
+  · unfold Cons at *; rw [c1, i1, v1]; exact hc
+  · rw [a1, c1]; exact hcap
+
+/-- Helper: rewriting the account with the same capital and PnL keeps `Side`. -/
+theorem side_setAcct (e : RiskEngine) (idx : Nat) (a : Account) (h : Side idx e)
+    (hc : a.capital = (acct e idx).capital) (hp : a.pnl = (acct e idx).pnl) :
+    Side idx (setAcct e idx a) ∧ (setAcct e idx a).vault = e.vault := by
+  obtain ⟨hc0, hv, hcap, hppt, hlt, hi, hp0⟩ := h
+  have ax : acct (setAcct e idx a) idx = a := acct_setAcct_ne _ _ idx _ hi
+  have hs : (setAcct e idx a).accounts.size = e.accounts.size := (setAcct_parts _ _ _).2.2.2
+  refine ⟨⟨hc0, hv, ?_, ?_, hlt, by rw [hs]; exact hi, by rw [ax, hp]; exact hp0⟩, rfl⟩
+  · rw [ax, hc]; exact hcap
+  · rw [ax, hp]; exact hppt
+
+/-- Moving `pay ≤ capital` from the account to insurance keeps conservation and the side
+    conditions (the vault is unchanged). -/
+theorem side_cap_to_ins (e : RiskEngine) (idx pay : Nat) (h : Side idx e) (hpay : pay ≤ (acct e idx).capital) :
+    let e1 := set_capital e idx ((acct e idx).capital - pay)
+    let e2 : RiskEngine := { e1 with insurance_fund :=
+      { balance := u128_sat_add e1.insurance_fund.balance pay,
+        fee_revenue := u128_sat_add e1.insurance_fund.fee_revenue pay } }
+    Side idx e2 ∧ e2.vault = e.vault := by
+  intro e1 e2
+  obtain ⟨hc, hv, hcap, hppt, hlt, hi, hp⟩ := h
+  unfold Cons at hc
+  have ⟨v1, i1, p1, s1, a1, c1⟩ := set_capital_parts e idx ((acct e idx).capital - pay) hi
+  have hct : (set_capital e idx ((acct e idx).capital - pay)).c_tot = e.c_tot - pay := by
+    rw [c1]; split
+    · rw [sat_add_eq _ _ (by omega)]; omega
+    · rw [sat_sub_eq _ _ (by omega)]; omega
+  have hins : u128_sat_add e1.insurance_fund.balance pay = e.insurance_fund.balance + pay := by
+    show u128_sat_add (set_capital e idx ((acct e idx).capital - pay)).insurance_fund.balance pay = _
+    rw [i1]; exact sat_add_eq _ _ (by omega)
+  have hpnl : (acct e1 idx).pnl = (acct e idx).pnl := by show (acct (set_capital e idx ((acct e idx).capital - pay)) idx).pnl = _; rw [a1]
+  have hcp : (acct e1 idx).capital = (acct e idx).capital - pay := by
+    show (acct (set_capital e idx ((acct e idx).capital - pay)) idx).capital = _; rw [a1]
+  refine ⟨⟨?_, by show (set_capital e idx ((acct e idx).capital - pay)).vault < _; rw [v1]; exact hv, ?_, ?_, ?_, ?_, ?_⟩,
+    by show (set_capital e idx ((acct e idx).capital - pay)).vault = _; rw [v1]⟩
+  · show e1.c_tot + u128_sat_add e1.insurance_fund.balance pay ≤ e1.vault
+    rw [hins]; show (set_capital e idx ((acct e idx).capital - pay)).c_tot + _ ≤ (set_capital e idx ((acct e idx).capital - pay)).vault; rw [hct, v1]; omega
+  · show (acct e1 idx).capital ≤ e1.c_tot
+    rw [hcp]; show _ ≤ (set_capital e idx ((acct e idx).capital - pay)).c_tot; rw [hct]; omega
+  · show clamp_pos_i128 (acct e1 idx).pnl ≤ (set_capital e idx ((acct e idx).capital - pay)).pnl_pos_tot
+    rw [hpnl, p1]; exact hppt
+  · show (set_capital e idx ((acct e idx).capital - pay)).pnl_pos_tot < _; rw [p1]; exact hlt
+  · show idx < (set_capital e idx ((acct e idx).capital - pay)).accounts.size; rw [s1]; exact hi
+  · show InI 128 (acct e1 idx).pnl; rw [hpnl]; exact hp
+
+/-- `pay_fee_debt_from_capital` keeps `Side` and the vault. -/
+theorem side_pay_fee_debt (e : RiskEngine) (idx : Nat) (h : Side idx e) :
+    Side idx (pay_fee_debt_from_capital e idx) ∧ (pay_fee_debt_from_capital e idx).vault = e.vault := by
+  unfold pay_fee_debt_from_capital
+  simp only
+  split
+  · split
+    · have hpc : min (neg_i128_to_u128 (acct e idx).fee_credits) (acct e idx).capital ≤ (acct e idx).capital :=
+        Nat.min_le_right _ _
+      have hcl : (acct e idx).capital < 2 ^ 128 := by
+        obtain ⟨hc, hv, hcap, _⟩ := h; unfold Cons at hc; omega
+      rw [sat_sub_eq _ _ hcl]
+      have ⟨h2, v2⟩ := side_cap_to_ins e idx _ h hpc
+      exact ⟨(side_setAcct _ idx _ h2 (by rfl) (by rfl)).1, v2⟩
+    · exact ⟨h, rfl⟩
+  · exact ⟨h, rfl⟩
+
+/-- Helper: `set_capital` moves `c_tot` by exactly the change of capital; `Side` holds after it
+    if the new capital is still backed by the vault. -/
+theorem side_set_capital (e : RiskEngine) (idx c : Nat) (h : Side idx e)
+    (hb : e.c_tot + (c - (acct e idx).capital) + e.insurance_fund.balance ≤ e.vault) :
+    Side idx (set_capital e idx c) ∧ (set_capital e idx c).vault = e.vault ∧
+      (set_capital e idx c).c_tot = e.c_tot + c - (acct e idx).capital := by
+  obtain ⟨hc, hv, hcap, hppt, hlt, hi, hp⟩ := h
+  unfold Cons at hc
+  have ⟨v1, i1, p1, s1, a1, c1⟩ := set_capital_parts e idx c hi
+  have hct : (set_capital e idx c).c_tot = e.c_tot + c - (acct e idx).capital := by
+    rw [c1]; split
+    · rw [sat_add_eq _ _ (by omega)]; omega
+    · rw [sat_sub_eq _ _ (by omega)]; omega
+  have hcp : (acct (set_capital e idx c) idx).capital = c := by rw [a1]
+  have hpn : (acct (set_capital e idx c) idx).pnl = (acct e idx).pnl := by rw [a1]
+  refine ⟨⟨?_, by rw [v1]; exact hv, by rw [hcp, hct]; omega, by rw [hpn, p1]; exact hppt,
+    by rw [p1]; exact hlt, by rw [s1]; exact hi, by rw [hpn]; exact hp⟩, v1, hct⟩
+  unfold Cons; rw [hct, i1, v1]; omega
+
+/-- The loss half of warmup settlement keeps `Side` and the vault. -/
+theorem side_warmLoss (e : RiskEngine) (idx : Nat) (h : Side idx e) :
+    Side idx (warmLoss e idx) ∧ (warmLoss e idx).vault = e.vault := by
+  unfold warmLoss
+  simp only
+  split
+  · rename_i hneg
+    generalize hpay : min (neg_i128_to_u128 (acct e idx).pnl) (acct e idx).capital = pay
+    have hpc : pay ≤ (acct e idx).capital := by rw [← hpay]; exact Nat.min_le_right _ _
+    have step : Side idx (if pay > 0 then set_pnl (set_capital e idx ((acct e idx).capital - pay)) idx
+          (i128_sat_add (acct e idx).pnl (u128_as_i128 pay)) else e) ∧
+        (if pay > 0 then set_pnl (set_capital e idx ((acct e idx).capital - pay)) idx
+          (i128_sat_add (acct e idx).pnl (u128_as_i128 pay)) else e).vault = e.vault := by
+      split
+      · have hb : e.c_tot + ((acct e idx).capital - pay - (acct e idx).capital) + e.insurance_fund.balance ≤ e.vault := by
+          have := h.1; unfold Cons at this; omega
+        have ⟨h1, v1, _⟩ := side_set_capital e idx _ h hb
+        have hpn : (acct (set_capital e idx ((acct e idx).capital - pay)) idx).pnl = (acct e idx).pnl := by
+          have ⟨_, _, _, _, a1, _⟩ := set_capital_parts e idx ((acct e idx).capital - pay) h.2.2.2.2.2.1
+          rw [a1]
+        have ⟨h2, v2⟩ := side_set_pnl _ idx (i128_sat_add (acct e idx).pnl (u128_as_i128 pay)) h1 (satI_inI _)
+        exact ⟨h2, v2.trans v1⟩
+      · exact ⟨h, rfl⟩
+    generalize (if pay > 0 then set_pnl (set_capital e idx ((acct e idx).capital - pay)) idx
+          (i128_sat_add (acct e idx).pnl (u128_as_i128 pay)) else e) = e2 at step ⊢
+    split
+    · have ⟨h3, v3⟩ := side_set_pnl e2 idx 0 step.1 (by unfold InI; decide)
+      exact ⟨h3, v3.trans step.2⟩
+    · exact step
+  · exact ⟨h, rfl⟩
+
+/-- Helper: two account writes that keep capital and PnL keep `Side`. -/
+theorem side_two_writes (E : RiskEngine) (idx V : Nat) (a1 a2 : Account) (h : Side idx E ∧ E.vault = V)
+    (c1 : a1.capital = (acct E idx).capital) (p1 : a1.pnl = (acct E idx).pnl)
+    (c2 : a2.capital = (acct (setAcct E idx a1) idx).capital) (p2 : a2.pnl = (acct (setAcct E idx a1) idx).pnl) :
+    Side idx (setAcct (setAcct E idx a1) idx a2) ∧ (setAcct (setAcct E idx a1) idx a2).vault = V :=
+  ⟨(side_setAcct _ idx _ (side_setAcct E idx a1 h.1 c1 p1).1 c2 p2).1, h.2⟩
+
+/-- The profit half of warmup settlement keeps `Side` and the vault: the capital it creates is
+    backed by the vault surplus. -/
+theorem side_warmProfit (e e' : RiskEngine) (idx : Nat) (h : Side idx e) (hw : warmProfit e idx = .ok e') :
+    Side idx e' ∧ e'.vault = e.vault := by
+  unfold warmProfit at hw
+  by_cases hpos : (acct e idx).pnl > 0
+  · rw [if_pos hpos] at hw
+    injection hw with hw
+    subst hw
+    apply side_two_writes
+    rotate_left
+    · rfl
+    · rfl
+    · rfl
+    · rfl
+    obtain ⟨hc, hv, hcap, hppt, hlt, hi, hp⟩ := h
+    have hppt' := hppt
+    unfold clamp_pos_i128 at hppt'; rw [if_pos hpos] at hppt'
+    have hp0 : 0 < e.pnl_pos_tot := by omega
+    have hXle : (min (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (warmup_cap_for e (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (acct e idx).warmup_slope_per_step (u64_sat_sub e.current_slot (acct e idx).warmup_started_at_slot))) ≤ (acct e idx).pnl.toNat := by
+      have h1 := Nat.min_le_left (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (warmup_cap_for e (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (acct e idx).warmup_slope_per_step (u64_sat_sub e.current_slot (acct e idx).warmup_started_at_slot))
+      have h2 : u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl ≤ (acct e idx).pnl.toNat := by
+        unfold u128_sat_sub satU; split <;> (try split) <;> omega
+      omega
+    generalize (min (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (warmup_cap_for e (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (acct e idx).warmup_slope_per_step (u64_sat_sub e.current_slot (acct e idx).warmup_started_at_slot))) = X at hXle ⊢
+    split
+    · split
+      rename_i _ hn hd hheq
+      rw [haircut_eq e hc hv hp0] at hheq
+      injection hheq with hn' hd'
+      subst hn' hd'
+      dsimp only
+      rw [if_neg (Nat.pos_iff_ne_zero.mp hp0)]
+      have hpay := haircut_payout e hc X (by omega) hp0
+      generalize mul_u128 X (min (e.vault - (e.c_tot + e.insurance_fund.balance)) e.pnl_pos_tot) / e.pnl_pos_tot = y at hpay ⊢
+      have hin : InI 128 ((acct e idx).pnl - (X : Int)) := by unfold InI at hp ⊢; omega
+      have hS : Side idx e := ⟨hc, hv, hcap, hppt, hlt, hi, hp⟩
+      have ⟨h1, v1⟩ := side_set_pnl e idx _ hS hin
+      have ⟨_, _, c1, _, a1, _, _⟩ := set_pnl_parts e idx ((acct e idx).pnl - (X : Int)) hi
+      have ⟨_, i1, _, _, _, _⟩ := set_pnl_parts e idx ((acct e idx).pnl - (X : Int)) hi
+      have hcap1 : (acct (set_pnl e idx ((acct e idx).pnl - (X : Int))) idx).capital = (acct e idx).capital := by rw [a1]
+      have hb : (set_pnl e idx ((acct e idx).pnl - (X : Int))).c_tot +
+          (add_u128 (acct (set_pnl e idx ((acct e idx).pnl - (X : Int))) idx).capital y -
+            (acct (set_pnl e idx ((acct e idx).pnl - (X : Int))) idx).capital) +
+          (set_pnl e idx ((acct e idx).pnl - (X : Int))).insurance_fund.balance ≤
+          (set_pnl e idx ((acct e idx).pnl - (X : Int))).vault := by
+        rw [hcap1, c1, i1, v1]
+        have := sat_add_le (acct e idx).capital y
+        unfold add_u128; omega
+      have ⟨h2, v2, _⟩ := side_set_capital _ idx _ h1 hb
+      have ⟨h3, v3⟩ := side_pay_fee_debt _ idx h2
+      exact ⟨h3, v3.trans (v2.trans v1)⟩
+    · exact ⟨⟨hc, hv, hcap, hppt, hlt, hi, hp⟩, rfl⟩
+  · rw [if_neg hpos] at hw
+    injection hw with hw
+    subst hw
+    exact ⟨h, rfl⟩
+
+/-- `settle_warmup_to_capital` keeps conservation AND the per-account side conditions
+    (`Side`), so it can be chained with the other steps of a liquidation or a crank visit.
+    Precondition: `Side` before. -/
+theorem side_settle_warmup (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : Side idx e)
+    (hw : settle_warmup_to_capital M e idx = .ok e') : Side idx e' ∧ e'.vault = e.vault := by
+  rw [settle_warmup_split] at hw
+  split at hw
+  · cases hw
+  · have ⟨hL, vL⟩ := side_warmLoss e idx h
+    have ⟨h2, v2⟩ := side_warmProfit _ e' idx hL hw
+    exact ⟨h2, v2.trans vL⟩
+
+/-- Helper: a successful checked `i128` operation returns an `i128`. -/
+theorem chkI_in {x r : Int} (h : chkI 128 x = some r) : InI 128 r := by
+  unfold chkI at h; split at h
+  · cases h; unfold InI; omega
+  · cases h
+
+/-- Helper: an account write that keeps capital and PnL keeps `Side` and the vault. -/
+theorem side_write (E : RiskEngine) (idx V : Nat) (a : Account) (h : Side idx E ∧ E.vault = V)
+    (c : a.capital = (acct E idx).capital) (p : a.pnl = (acct E idx).pnl) :
+    Side idx (setAcct E idx a) ∧ (setAcct E idx a).vault = V :=
+  ⟨(side_setAcct E idx a h.1 c p).1, h.2⟩
+
+/-- Funding settlement (`touch_account`) keeps conservation and the side conditions. -/
+theorem side_touch (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : Side idx e)
+    (ht : touch_account M e idx = .ok e') : Side idx e' ∧ e'.vault = e.vault := by
+  unfold touch_account settle_account_funding at ht
+  split at ht
+  · cases ht
+  · dsimp only at ht
+    cases hd : i128_checked_sub e.funding_index_qpb_e6 (acct e idx).funding_index with
+    | none => rw [hd] at ht; cases ht
+    | some d =>
+      rw [hd] at ht
+      dsimp only at ht
+      split at ht
+      · cases ht
+      · rename_i e1 heq
+        injection ht with ht
+        subst ht
+        have h1 : Side idx e1 ∧ e1.vault = e.vault := by
+          split at heq
+          · cases hp : funding_payment (acct e idx).position_size d with
+            | none => rw [hp] at heq; cases heq
+            | some pay =>
+              rw [hp] at heq
+              dsimp only at heq
+              cases hn : i128_checked_sub (acct e idx).pnl pay with
+              | none => rw [hn] at heq; cases heq
+              | some np =>
+                rw [hn] at heq
+                injection heq with heq
+                subst heq
+                exact side_set_pnl e idx np h (chkI_in hn)
+          · injection heq with heq
+            subst heq
+            exact ⟨h, rfl⟩
+        apply side_write _ _ _ _ h1 <;> rfl
+
+/-- Best-effort mark settlement keeps conservation and the side conditions. -/
+theorem side_mark_best_effort (M : Nat) (e e' : RiskEngine) (idx o : Nat) (h : Side idx e)
+    (ht : settle_mark_to_oracle_best_effort M e idx o = .ok e') : Side idx e' ∧ e'.vault = e.vault := by
+  unfold settle_mark_to_oracle_best_effort at ht
+  split at ht
+  · cases ht
+  · split at ht
+    · injection ht with ht; subst ht
+      apply side_write _ _ _ _ ⟨h, rfl⟩ <;> rfl
+    · split at ht
+      · cases ht
+      · rename_i mark _
+        injection ht with ht; subst ht
+        apply side_write _ _ _ _ (side_set_pnl e idx _ h (satI_inI _)) <;> rfl
+
+/-- Restarting warmup keeps conservation and the side conditions. -/
+theorem side_update_slope (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : Side idx e)
+    (ht : update_warmup_slope M e idx = .ok e') : Side idx e' ∧ e'.vault = e.vault := by
+  unfold update_warmup_slope at ht
+  split at ht
+  · cases ht
+  · injection ht with ht; subst ht
+    apply side_write _ _ _ _ ⟨h, rfl⟩ <;> rfl
+
+/-- Advancing the clock keeps conservation and the side conditions. -/
+theorem side_set_slot (e e' : RiskEngine) (idx now : Nat) (h : Side idx e)
+    (ht : set_current_slot_monotonic e now = .ok e') : Side idx e' ∧ e'.vault = e.vault := by
+  unfold set_current_slot_monotonic at ht
+  split at ht
+  · cases ht
+  · injection ht with ht; subst ht; exact ⟨h, rfl⟩
+
+/-- Charging the maintenance fee moves at most the capital into insurance and keeps
+    conservation and the side conditions. -/
+theorem side_charge_maintenance (e : RiskEngine) (idx now dt : Nat) (h : Side idx e) :
+    Side idx (charge_maintenance e idx now dt).1 ∧ (charge_maintenance e idx now dt).1.vault = e.vault := by
+  unfold charge_maintenance
+  dsimp only
+  have h1 := side_write e idx e.vault { acct e idx with last_fee_slot := now } ⟨h, rfl⟩ rfl rfl
+  generalize setAcct e idx { acct e idx with last_fee_slot := now } = e1 at h1 ⊢
+  have h2 := side_write e1 idx e.vault
+    { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) } h1 rfl rfl
+  generalize setAcct e1 idx { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) } = e2 at h2 ⊢
+  split
+  · have hpc : min (neg_i128_to_u128 (acct e2 idx).fee_credits) (acct e2 idx).capital ≤ (acct e2 idx).capital :=
+      Nat.min_le_right _ _
+    have hcl : (acct e2 idx).capital < 2 ^ 128 := by
+      obtain ⟨⟨hc, hv, hcap, _⟩, _⟩ := h2; unfold Cons at hc; omega
+    rw [sat_sub_eq _ _ hcl]
+    have ⟨h3, v3⟩ := side_cap_to_ins e2 idx _ h2.1 hpc
+    apply side_write _ _ _ _ ⟨h3, v3.trans h2.2⟩ <;> rfl
+  · exact h2
+
+/-- The best-effort maintenance fee keeps conservation and the side conditions in every outcome. -/
+theorem side_fee_best_effort (M : Nat) (e : RiskEngine) (idx now : Nat) (h : Side idx e) :
+    AllPost (fee_best_effortM M idx now) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold fee_best_effortM
+  refine AllPost_get_bind _ _ _ ?_
+  unfold settle_maintenance_fee_best_effort_for_crank
+  split
+  · rename_i r e' paid heq
+    refine AllPost_set _ _ _ ?_
+    split at heq
+    · cases heq
+    · dsimp only at heq
+      split at heq
+      · injection heq with heq; cases heq; exact ⟨h, rfl⟩
+      · injection heq with heq
+        have hm := side_charge_maintenance e idx now (u64_sat_sub now (acct e idx).last_fee_slot) h
+        rw [heq] at hm
+        exact hm
+  · intro r e' hx; cases hx; exact ⟨h, rfl⟩
+
+/-- Helper. -/
+theorem AllPost_weaken {α : Type} (m : EngM α) (e : RiskEngine) (Q R : RiskEngine → Prop)
+    (h : AllPost m e Q) (hQR : ∀ x, Q x → R x) : AllPost m e R :=
+  fun r e' hx => hQR e' (h r e' hx)
+
+/-- The settlement run before a liquidation (`touch_account_for_liquidation`: funding,
+    mark, warmup restart, maintenance fee) keeps conservation, the vault and the side conditions
+    in every outcome. Precondition: `Side` before. -/
+theorem side_touch_liq (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (touch_account_for_liquidation M idx now o) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold touch_account_for_liquidation
+  refine AllPost_liftStep_bind _ _ _ _ ⟨h, rfl⟩ ?_
+  intro e1 h1
+  have ⟨s1, v1⟩ := side_touch M e e1 idx h h1
+  refine AllPost_get_bind _ _ _ ?_
+  refine AllPost_liftStep_bind _ _ _ _ ⟨s1, v1⟩ ?_
+  intro e2 h2
+  have ⟨s2, v2⟩ := side_mark_best_effort M e1 e2 idx o s1 h2
+  refine AllPost_get_bind _ _ _ ?_
+  have hfee : ∀ e3 : RiskEngine, Side idx e3 → e3.vault = e.vault →
+      AllPost (fee_best_effortM M idx now) e3 (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro e3 s3 v3
+    exact AllPost_weaken _ _ _ _ (side_fee_best_effort M e3 idx now s3) (fun x hx => ⟨hx.1, hx.2.trans v3⟩)
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · refine AllPost_liftStep_bind _ _ _ _ ⟨s2, v2.trans v1⟩ ?_
+    intro e3 h3
+    have ⟨s3, v3⟩ := side_update_slope M e2 e3 idx s2 h3
+    exact hfee e3 s3 (v3.trans (v2.trans v1))
+  · exact hfee e2 s2 (v2.trans v1)
+
+/-- Helper: the end of a close keeps `Side` in every outcome. -/
+theorem closeTail_side (M idx abs : Nat) (mk : Int) (cap V : Nat) (E : RiskEngine)
+    (h : Side idx E ∧ E.vault = V) :
+    AllPost (closeTail M idx abs mk cap) E (fun e' => Side idx e' ∧ e'.vault = V) := by
+  unfold closeTail
+  refine AllPost_liftStep_bind _ _ _ _ h ?_
+  intro e1 h1
+  have ⟨s1, v1⟩ := side_settle_warmup M E e1 idx h.1 h1
+  refine AllPost_get_bind _ _ _ ?_
+  dsimp only
+  split
+  · have ⟨s2, v2⟩ := side_set_pnl e1 idx 0 s1 (by unfold InI; decide)
+    refine AllPost_set_bind _ _ _ _ ⟨s2, v2.trans (v1.trans h.2)⟩ ?_
+    refine AllPost_get_bind _ _ _ ?_
+    exact AllPost_pure _ _ _ ⟨s2, v2.trans (v1.trans h.2)⟩
+  · refine AllPost_get_bind _ _ _ ?_
+    exact AllPost_pure _ _ _ ⟨s1, v1.trans h.2⟩
+
+/-- Helper: the writes of a full close keep `Side` in every outcome. -/
+theorem closeRest_side (M idx o : Nat) (e : RiskEngine) (pos : Int) (abs cap : Nat) (mk : Int)
+    (h : Side idx e) :
+    AllPost (closeRest M idx o e pos abs cap mk) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold closeRest
+  generalize hP : i128_sat_add (acct e idx).pnl mk = P
+  have hPin : InI 128 P := by rw [← hP]; exact satI_inI _
+  have hX := side_write (set_pnl e idx P) idx e.vault
+    { acct (set_pnl e idx P) idx with position_size := 0, entry_price := o }
+    (side_set_pnl e idx P h hPin) rfl rfl
+  refine AllPost_set_bind _ _ _ _ hX ?_
+  refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+  intro oi _
+  refine AllPost_set_bind _ _ _ _ hX ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+    intro n _
+    refine AllPost_set_bind _ _ _ _ hX ?_
+    refine AllPost_get_bind _ _ _ ?_
+    refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+    intro sm _
+    refine AllPost_set_bind _ _ _ _ hX ?_
+    exact closeTail_side M idx abs mk cap e.vault _ hX
+  · exact closeTail_side M idx abs mk cap e.vault _ hX
+
+/-- A full close at the oracle keeps conservation, the vault and the side conditions in every
+    outcome. Precondition: `Side` before. -/
+theorem close_core_side (M idx o : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (oracle_close_position_core M idx o) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  rw [close_core_split]
+  refine AllPost_get_bind _ _ _ ?_
+  split
+  · exact AllPost_pure _ _ _ ⟨h, rfl⟩
+  · exact closeRest_side M idx o e _ _ _ _ h
+
+/-- Helper: the writes of a partial close keep `Side` in every outcome. -/
+theorem sliceRest_side (M idx o c : Nat) (e : RiskEngine) (pos : Int) (cur cap : Nat) (mk : Int)
+    (h : Side idx e) :
+    AllPost (sliceRest M idx o c e pos cur cap mk) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold sliceRest
+  generalize hP : i128_sat_add (acct e idx).pnl mk = P
+  have hPin : InI 128 P := by rw [← hP]; exact satI_inI _
+  have hX := side_write (set_pnl e idx P) idx e.vault
+    { acct (set_pnl e idx P) idx with
+      position_size := if pos > 0 then ((u128_sat_sub cur c : Nat) : Int) else -((u128_sat_sub cur c : Nat) : Int) }
+    (side_set_pnl e idx P h hPin) rfl rfl
+  refine AllPost_set_bind _ _ _ _ hX ?_
+  refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+  intro oi _
+  refine AllPost_set_bind _ _ _ _ hX ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · show AllPost (someOr _ _ >>= _) _ _
+    refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+    intro n _
+    refine AllPost_set_bind _ _ _ _ hX ?_
+    refine AllPost_get_bind _ _ _ ?_
+    refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+    intro sm _
+    refine AllPost_set_bind _ _ _ _ hX ?_
+    exact closeTail_side M idx c mk cap e.vault _ hX
+  · exact closeTail_side M idx c mk cap e.vault _ hX
+
+/-- A partial close keeps conservation, the vault and the side conditions in every outcome
+    (so the full close that `liquidate_at_oracle` retries after its `Overflow` starts from a
+    conserving state). Precondition: `Side` before. -/
+theorem slice_core_side (M idx o c : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (oracle_close_position_slice_core M idx o c) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  rw [slice_core_split]
+  refine AllPost_get_bind _ _ _ ?_
+  dsimp only
+  split
+  · exact AllPost_pure _ _ _ ⟨h, rfl⟩
+  · split
+    · exact close_core_side M idx o e h
+    · exact sliceRest_side M idx o c e _ _ _ _ h
+
+/-- The liquidation fee keeps conservation, the vault and the side conditions in every
+    outcome. Precondition: `Side` before. -/
+theorem charge_fee_side (idx t o paid : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (charge_liquidation_fee_delta idx t o paid) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  intro r e' hx
+  rw [charge_fee_exec] at hx
+  cases hf : liquidation_fee_for_abs e t o with
+  | none => rw [hf] at hx; cases hx; exact ⟨h, rfl⟩
+  | some raw =>
+    rw [hf] at hx
+    dsimp only at hx
+    split at hx
+    · cases hx; exact ⟨h, rfl⟩
+    · split at hx
+      · cases hx; exact ⟨h, rfl⟩
+      · cases hx
+        have hpc : min (u128_sat_sub (min raw e.params.liquidation_fee_cap) paid) (acct e idx).capital ≤
+            (acct e idx).capital := Nat.min_le_right _ _
+        have hcl : (acct e idx).capital < 2 ^ 128 := by
+          obtain ⟨hc, hv, hcap, _⟩ := h; unfold Cons at hc; omega
+        rw [sat_sub_eq _ _ hcl]
+        exact side_cap_to_ins e idx _ h hpc
+
+/-- Helper: `tryR` turns an `Err` into an `Ok (Err)` on the same state; a panic still propagates. -/
+theorem exec_tryR {α : Type} (m : EngM α) (E : RiskEngine) :
+    (tryR m).exec E = match m.exec E with
+      | (.ok a, s) => (.ok (.ok a), s)
+      | (.error (.err x), s) => (.ok (.error x), s)
+      | (.error .panic, s) => (.error .panic, s) := by
+  unfold tryR EngM.exec
+  cases h : m E with
+  | mk r s =>
+    cases r with
+    | ok a =>
+      simp [tryCatch, tryCatchThe, MonadExceptOf.tryCatch, ExceptT.tryCatch, ExceptT.mk, ExceptT.run, bind,
+        ExceptT.bind, ExceptT.bindCont, StateT.bind, StateT.run, pure, ExceptT.pure, StateT.pure, h]
+    | error x =>
+      cases x <;>
+      simp [tryCatch, tryCatchThe, MonadExceptOf.tryCatch, ExceptT.tryCatch, ExceptT.mk, ExceptT.run, bind,
+        ExceptT.bind, ExceptT.bindCont, StateT.bind, StateT.run, pure, ExceptT.pure, StateT.pure, h, panicM,
+        throw, throwThe, MonadExceptOf.throw]
+
+/-- Helper. -/
+theorem AllPost_tryR_bind {α β : Type} (m : EngM α) (f : Except RiskError α → EngM β) (E : RiskEngine)
+    (Q : RiskEngine → Prop) (hm : AllPost m E Q) (hf : ∀ r E', Q E' → AllPost (f r) E' Q) :
+    AllPost (tryR m >>= f) E Q := by
+  intro r e' hx
+  rw [exec_bind, exec_tryR] at hx
+  cases h : m.exec E with
+  | mk r1 s =>
+    rw [h] at hx
+    have hs := hm _ _ h
+    cases r1 with
+    | ok a => exact hf _ s hs r e' hx
+    | error x =>
+      cases x with
+      | err x => exact hf _ s hs r e' hx
+      | panic => cases hx; exact hs
+
+/-- Helper. -/
+theorem AllPost_throw_bind {α β : Type} (err : RiskError) (f : α → EngM β) (E : RiskEngine)
+    (Q : RiskEngine → Prop) (h : Q E) : AllPost (throwR err >>= f) E Q := by
+  intro r e' hx; rw [exec_bind] at hx; cases hx; exact h
+
+/-- Helper. -/
+theorem AllPost_modify_bind {β : Type} (g : RiskEngine → RiskEngine) (f : PUnit → EngM β) (E : RiskEngine)
+    (Q : RiskEngine → Prop) (h : AllPost (f ()) (g E) Q) : AllPost (modify g >>= f) E Q := by
+  intro r e' hx; rw [exec_bind] at hx; exact h r e' hx
+
+/-- Helper. -/
+theorem AllPost_jp {β γ : Type} (J : β → EngM γ) (f : (β → EngM γ) → EngM γ) (E : RiskEngine)
+    (P Q : RiskEngine → Prop) (hJ : ∀ b E', P E' → AllPost (J b) E' Q)
+    (hf : ∀ j : β → EngM γ, (∀ b E', P E' → AllPost (j b) E' Q) → AllPost (f j) E Q) :
+    AllPost (have jp := J; f jp) E Q := hf J hJ
+
+/-- Helper. -/
+theorem AllPost_jp3 {γ : Type} (J : Unit → Nat → Nat → EngM γ) (f : (Unit → Nat → Nat → EngM γ) → EngM γ)
+    (E : RiskEngine) (P Q : RiskEngine → Prop) (hJ : ∀ u a b E', P E' → AllPost (J u a b) E' Q)
+    (hf : ∀ j : Unit → Nat → Nat → EngM γ, (∀ u a b E', P E' → AllPost (j u a b) E' Q) → AllPost (f j) E Q) :
+    AllPost (have jp := J; f jp) E Q := hf J hJ
+
+/-- Helper. -/
+theorem AllPost_bind_post {α β : Type} (m : EngM α) (f : α → EngM β) (E : RiskEngine) (Q : RiskEngine → Prop)
+    (hm : AllPost m E Q) (hf : ∀ a E', Q E' → AllPost (f a) E' Q) : AllPost (m >>= f) E Q :=
+  AllPost_bind m f E Q hm (fun a e1 h1 => hf a e1 (hm _ _ h1))
+
+/-- A liquidation (`liquidate_at_oracle`, `colada.rs:2242`) never creates money: whatever the
+    path (nothing to do, settlement only, partial close, partial close failing with `Overflow`
+    and retried as a full close from the partly written state, follow-up full close, fees) and
+    whatever the outcome (`Ok`, `Err` after writes as the crank sees it, panic), the vault is
+    unchanged and `c_tot + insurance ≤ vault` still holds; the account keeps the side
+    conditions. Precondition: `Side idx` before (conservation; vault and `pnl_pos_tot` are
+    `u128`; the account's capital and positive PnL are part of `c_tot` and `pnl_pos_tot`; its PnL
+    is an `i128`; `idx` is a slot). -/
+theorem liquidate_side (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (liquidate_at_oracle M idx now o) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold liquidate_at_oracle
+  refine AllPost_liftStep_bind _ _ _ _ ⟨h, rfl⟩ ?_
+  intro e1 h1
+  have ⟨s1, v1⟩ := side_set_slot e e1 idx now h h1
+  refine AllPost_get_bind _ _ _ ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ ⟨s1, v1⟩) (fun _ => ?_)
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_throw_bind _ _ _ _ ⟨s1, v1⟩) (fun _ => ?_)
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ ⟨s1, v1⟩) (fun _ => ?_)
+  refine AllPost_bind_post _ _ _ _
+    (AllPost_weaken _ _ _ _ (side_touch_liq M idx now o e1 s1) (fun x hx => ⟨hx.1, hx.2.trans v1⟩)) ?_
+  intro _ e2 s2
+  refine AllPost_get_bind _ _ _ ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ s2) (fun _ => ?_)
+  split
+  rename_i c full _
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ s2) (fun _ => ?_)
+  lift_lets
+  intro j2 j
+  have hj2 : ∀ u a b E4, (Side idx E4 ∧ E4.vault = e.vault) →
+      AllPost (j2 u a b) E4 (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro u a b E4 s4
+    simp only [j2]
+    refine AllPost_modify_bind _ _ _ _ ?_
+    exact AllPost_pure _ _ _ s4
+  have hj : ∀ out E', (Side idx E' ∧ E'.vault = e.vault) →
+      AllPost (j out) E' (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro outcome E' sE
+    simp only [j]
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ sE) (fun _ => ?_)
+    show AllPost (charge_liquidation_fee_delta _ _ _ _ >>= _) _ _
+    refine AllPost_bind_post _ _ _ _
+      (AllPost_weaken _ _ _ _ (charge_fee_side idx _ o 0 E' sE.1) (fun x hx => ⟨hx.1, hx.2.trans sE.2⟩)) ?_
+    intro fee E3 s3
+    refine AllPost_get_bind _ _ _ ?_
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+    rotate_left
+    · exact hj2 () outcome.abs_pos fee E3 s3
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+    rotate_left
+    · exact hj2 () outcome.abs_pos fee E3 s3
+    refine AllPost_bind_post _ _ _ _
+      (AllPost_weaken _ _ _ _ (close_core_side M idx o E3 s3.1) (fun x hx => ⟨hx.1, hx.2.trans s3.2⟩)) ?_
+    intro fb E5 s5
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+    rotate_left
+    · exact hj2 () outcome.abs_pos fee E5 s5
+    show AllPost (charge_liquidation_fee_delta _ _ _ _ >>= _) _ _
+    refine AllPost_bind_post _ _ _ _
+      (AllPost_weaken _ _ _ _ (charge_fee_side idx _ o _ E5 s5.1) (fun x hx => ⟨hx.1, hx.2.trans s5.2⟩)) ?_
+    intro x E6 s6
+    exact hj2 () (u128_sat_add outcome.abs_pos fb.abs_pos) x E6 s6
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · refine AllPost_bind_post _ _ _ _
+      (AllPost_weaken _ _ _ _ (close_core_side M idx o e2 s2.1) (fun x hx => ⟨hx.1, hx.2.trans s2.2⟩)) ?_
+    intro out E' sE
+    exact hj out E' sE
+  · refine AllPost_tryR_bind _ _ _ _
+      (AllPost_weaken _ _ _ _ (slice_core_side M idx o c e2 s2.1) (fun x hx => ⟨hx.1, hx.2.trans s2.2⟩)) ?_
+    intro r E' sE
+    split
+    · refine AllPost_bind_post _ _ _ _ (AllPost_pure _ _ _ sE) ?_
+      intro out E'' sE'
+      exact hj out E'' sE'
+    · refine AllPost_bind_post _ _ _ _
+        (AllPost_weaken _ _ _ _ (close_core_side M idx o E' sE.1) (fun x hx => ⟨hx.1, hx.2.trans sE.2⟩)) ?_
+      intro out E'' sE'
+      exact hj out E'' sE'
+    · exact AllPost_throw_bind _ _ _ _ sE
+
+/-- Checked mark settlement (`settle_mark_to_oracle`) keeps conservation and the side conditions. -/
+theorem side_mark_checked (M : Nat) (e e' : RiskEngine) (idx o : Nat) (h : Side idx e)
+    (ht : settle_mark_to_oracle M e idx o = .ok e') : Side idx e' ∧ e'.vault = e.vault := by
+  unfold settle_mark_to_oracle at ht
+  split at ht
+  · cases ht
+  · split at ht
+    · injection ht with ht; subst ht
+      apply side_write _ _ _ _ ⟨h, rfl⟩ <;> rfl
+    · split at ht
+      · cases ht
+      · rename_i mark _
+        split at ht
+        · cases ht
+        · rename_i np hn
+          injection ht with ht; subst ht
+          apply side_write _ _ _ _ (side_set_pnl e idx np h (chkI_in hn)) <;> rfl
+
+/-- `settle_maintenance_fee` keeps conservation, the vault and the side conditions in every
+    outcome, including the `Undercollateralized` returned after the fee is written. -/
+theorem side_settle_maintenance (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (settle_maintenance_fee M idx now o) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold settle_maintenance_fee
+  refine AllPost_get_bind _ _ _ ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · exact AllPost_throw_bind _ _ _ _ ⟨h, rfl⟩
+  · show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ ⟨h, rfl⟩) (fun _ => ?_)
+    have hm := side_charge_maintenance e idx now (u64_sat_sub now (acct e idx).last_fee_slot) h
+    generalize charge_maintenance e idx now (u64_sat_sub now (acct e idx).last_fee_slot) = r at hm ⊢
+    obtain ⟨E1, paid⟩ := r
+    refine AllPost_set_bind _ _ _ _ hm ?_
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => AllPost_pure _ _ _ hm)
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_throw_bind _ _ _ _ hm) (fun _ => AllPost_pure _ _ _ hm)
+
+/-- `touch_account_full` (`colada.rs:2604`: funding, mark, warmup restart, maintenance fee,
+    warmup conversion, fee-debt sweep, margin check) never creates money: in every outcome the
+    vault is unchanged and conservation and the side conditions hold. Precondition: `Side` before. -/
+theorem side_touch_full (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (touch_account_full M idx now o) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold touch_account_full
+  refine AllPost_liftStep_bind _ _ _ _ ⟨h, rfl⟩ ?_
+  intro e1 h1
+  have ⟨s1, v1⟩ := side_set_slot e e1 idx now h h1
+  refine AllPost_liftStep_bind _ _ _ _ ⟨s1, v1⟩ ?_
+  intro e2 h2
+  have ⟨s2, v2⟩ := side_touch M e1 e2 idx s1 h2
+  refine AllPost_get_bind _ _ _ ?_
+  refine AllPost_liftStep_bind _ _ _ _ ⟨s2, v2.trans v1⟩ ?_
+  intro e3 h3
+  have ⟨s3, v3⟩ := side_mark_checked M e2 e3 idx o s2 h3
+  refine AllPost_get_bind _ _ _ ?_
+  have rest : ∀ E, Side idx E → E.vault = e.vault →
+      AllPost (do
+        let _ ← settle_maintenance_fee M idx now o
+        liftStep (fun e => settle_warmup_to_capital M e idx)
+        modify (fun e => pay_fee_debt_from_capital e idx)
+        let e ← get
+        if (acct e idx).position_size ≠ 0 then
+          if !is_above_maintenance_margin_mtm e (acct e idx) o then
+            throwR .Undercollateralized) E (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro E sE vE
+    refine AllPost_bind_post _ _ _ _
+      (AllPost_weaken _ _ _ _ (side_settle_maintenance M idx now o E sE) (fun x hx => ⟨hx.1, hx.2.trans vE⟩)) ?_
+    intro _ E1 sE1
+    refine AllPost_liftStep_bind _ _ _ _ sE1 ?_
+    intro E2 hE2
+    have ⟨sE2, vE2⟩ := side_settle_warmup M E1 E2 idx sE1.1 hE2
+    refine AllPost_modify_bind _ _ _ _ ?_
+    have ⟨sE3, vE3⟩ := side_pay_fee_debt E2 idx sE2
+    refine AllPost_get_bind _ _ _ ?_
+    have q : Side idx (pay_fee_debt_from_capital E2 idx) ∧ (pay_fee_debt_from_capital E2 idx).vault = e.vault :=
+      ⟨sE3, vE3.trans (vE2.trans sE1.2)⟩
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => AllPost_pure _ _ _ q)
+    show AllPost (if _ then _ else _) _ _
+    exact AllPost_ite _ _ _ _ _ (fun _ => fun r e' hx => by cases hx; exact q) (fun _ => AllPost_pure _ _ _ q)
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · refine AllPost_liftStep_bind _ _ _ _ ⟨s3, v3.trans (v2.trans v1)⟩ ?_
+    intro e4 h4
+    have ⟨s4, v4⟩ := side_update_slope M e3 e4 idx s3 h4
+    exact rest e4 s4 (v4.trans (v3.trans (v2.trans v1)))
+  · exact rest e3 s3 (v3.trans (v2.trans v1))
+
+/-- The settlement before a force-realize close keeps conservation, the vault and the side
+    conditions in every outcome. -/
+theorem side_touch_force (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (touch_account_for_force_realize M idx now o) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold touch_account_for_force_realize
+  refine AllPost_liftStep_bind _ _ _ _ ⟨h, rfl⟩ ?_
+  intro e1 h1
+  have ⟨s1, v1⟩ := side_touch M e e1 idx h h1
+  refine AllPost_liftStep_bind _ _ _ _ ⟨s1, v1⟩ ?_
+  intro e2 h2
+  have ⟨s2, v2⟩ := side_mark_checked M e1 e2 idx o s1 h2
+  exact AllPost_weaken _ _ _ _ (side_fee_best_effort M e2 idx now s2) (fun x hx => ⟨hx.1, hx.2.trans (v2.trans v1)⟩)
+
+/-- Helper. -/
+theorem AllPost_liftStep (g : RiskEngine → Result RiskEngine) (e : RiskEngine) (Q : RiskEngine → Prop)
+    (he : Q e) (h : ∀ e1, g e = .ok e1 → Q e1) : AllPost (liftStep g) e Q := by
+  unfold liftStep
+  refine AllPost_get_bind _ _ _ ?_
+  split
+  · rename_i e1 heq; exact AllPost_set _ _ _ (h e1 heq)
+  · intro r e' hx; cases hx; exact he
+
+/-- Helper. -/
+theorem AllPost_panic {α : Type} (e : RiskEngine) (Q : RiskEngine → Prop) (he : Q e) :
+    AllPost (panicM : EngM α) e Q := by
+  intro r e' hx; cases hx; exact he
+
+/-- Helper: reading an account (or panicking past the slab) moves no money. -/
+theorem AllPost_accountAt (idx : Nat) (e : RiskEngine) (Q : RiskEngine → Prop) (he : Q e) :
+    AllPost (accountAt idx) e Q := by
+  unfold accountAt
+  refine AllPost_get_bind _ _ _ ?_
+  split
+  · exact AllPost_pure _ _ _ he
+  · exact AllPost_panic _ _ he
+
+/-- Helper. -/
+theorem AllPost_strict {α : Type} (o : Option α) (e : RiskEngine) (Q : RiskEngine → Prop) (he : Q e) :
+    AllPost (strict o) e Q := by
+  unfold strict
+  split
+  · exact AllPost_pure _ _ _ he
+  · exact AllPost_panic _ _ he
+
+/-- The crank's warmup conversion (error ignored) keeps conservation and the side conditions. -/
+theorem side_warmup_for_crank (M : Nat) (e : RiskEngine) (idx : Nat) (h : Side idx e) :
+    Side idx (settle_warmup_to_capital_for_crank M e idx) ∧
+      (settle_warmup_to_capital_for_crank M e idx).vault = e.vault := by
+  unfold settle_warmup_to_capital_for_crank
+  split
+  · rename_i e' heq; exact side_settle_warmup M e e' idx h heq
+  · exact ⟨h, rfl⟩
+
+/-- One visit of the keeper crank to an occupied slot (`colada.rs:1773–1858`: maintenance fee,
+    funding, warmup, liquidation, dust force-close, force-realize, LP tracking, with every error
+    swallowed as in the Rust) never creates money: whatever path and outcome, the vault is
+    unchanged and conservation and the side conditions of the visited account hold. Precondition:
+    `Side idx` before. Chaining visits of different slots needs the aggregate invariant
+    `c_tot = Σ capital` (see Open). -/
+theorem side_crank_visit (M idx now o : Nat) (fra : Bool) (s : CrankLoop) (e : RiskEngine) (h : Side idx e) :
+    AllPost (crank_visit M idx now o fra s) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold crank_visit
+  lift_lets
+  intro j1 j2 j3
+  have hj2 : ∀ u s E, (Side idx E ∧ E.vault = e.vault) →
+      AllPost (j2 u s) E (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro u s E sE
+    simp only [j2]
+    refine AllPost_bind_post _ _ _ _ (AllPost_accountAt idx E _ sE) ?_
+    intro a E' sE'
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+    · refine AllPost_modify_bind _ _ _ _ ?_
+      exact AllPost_pure _ _ _ sE'
+    · exact AllPost_pure _ _ _ sE'
+  clear_value j2
+  have hj3 : ∀ u s E, (Side idx E ∧ E.vault = e.vault) →
+      AllPost (j3 u s) E (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro u s E sE
+    simp only [j3]
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj2 _ _ _ sE)
+    refine AllPost_bind_post _ _ _ _ (AllPost_accountAt idx E _ sE) ?_
+    intro a E1 s1
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj2 _ _ _ s1)
+    refine AllPost_tryR_bind _ _ _ _
+      (AllPost_weaken _ _ _ _ (side_touch_force M idx now o E1 s1.1) (fun x hx => ⟨hx.1, hx.2.trans s1.2⟩)) ?_
+    intro r E2 s2
+    split
+    · refine AllPost_tryR_bind _ _ _ _
+        (AllPost_weaken _ _ _ _ (close_core_side M idx o E2 s2.1) (fun x hx => ⟨hx.1, hx.2.trans s2.2⟩)) ?_
+      intro r3 E3 s3
+      split
+      · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E3 _ s3) ?_
+        intro n E4 s4
+        refine AllPost_modify_bind _ _ _ _ ?_
+        exact hj2 _ _ _ s4
+      · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E3 _ s3) ?_
+        intro n E4 s4
+        exact hj2 _ _ _ s4
+    · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E2 _ s2) ?_
+      intro n E4 s4
+      exact hj2 _ _ _ s4
+  clear_value j3
+  lift_lets
+  intro j4
+  have hj4 : ∀ u s E, (Side idx E ∧ E.vault = e.vault) →
+      AllPost (j4 u s) E (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro u s E sE
+    simp only [j4]
+    refine AllPost_bind_post _ _ _ _ (AllPost_accountAt idx E _ sE) ?_
+    intro a E1 s1
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj3 _ _ _ s1)
+    refine AllPost_get_bind _ _ _ ?_
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj3 _ _ _ s1)
+    refine AllPost_tryR_bind _ _ _ _
+      (AllPost_weaken _ _ _ _ (side_touch_liq M idx now o E1 s1.1) (fun x hx => ⟨hx.1, hx.2.trans s1.2⟩)) ?_
+    intro r E2 s2
+    refine AllPost_tryR_bind _ _ _ _
+      (AllPost_weaken _ _ _ _ (close_core_side M idx o E2 s2.1) (fun x hx => ⟨hx.1, hx.2.trans s2.2⟩)) ?_
+    intro r3 E3 s3
+    refine AllPost_modify_bind _ _ _ _ ?_
+    exact hj3 _ _ _ s3
+  clear_value j4
+  refine AllPost_tryR_bind _ _ _ _
+    (AllPost_weaken _ _ _ _ (side_fee_best_effort M e idx now h) (fun x hx => hx)) ?_
+  intro r E1 s1
+  refine AllPost_tryR_bind _ _ _ _
+    (AllPost_liftStep _ E1 _ s1 (fun e2 h2 => by
+      have ⟨a, b⟩ := side_touch M E1 e2 idx s1.1 h2; exact ⟨a, b.trans s1.2⟩)) ?_
+  intro r2 E2 s2
+  refine AllPost_modify_bind _ _ _ _ ?_
+  have ⟨s3, v3⟩ := side_warmup_for_crank M E2 idx s2.1
+  have s3' : Side idx (settle_warmup_to_capital_for_crank M E2 idx) ∧
+      (settle_warmup_to_capital_for_crank M E2 idx).vault = e.vault := ⟨s3, v3.trans s2.2⟩
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj3 _ _ _ s3')
+  refine AllPost_bind_post _ _ _ _ (AllPost_accountAt idx _ _ s3') ?_
+  intro a E4 s4
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj4 _ _ _ s4)
+  refine AllPost_tryR_bind _ _ _ _
+    (AllPost_weaken _ _ _ _ (liquidate_side M idx now o E4 s4.1) (fun x hx => ⟨hx.1, hx.2.trans s4.2⟩)) ?_
+  intro r5 E5 s5
+  split
+  · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E5 _ s5) ?_
+    intro n E6 s6
+    exact hj4 _ _ _ s6
+  · exact hj4 _ _ _ s5
+  · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E5 _ s5) ?_
+    intro n E6 s6
+    exact hj4 _ _ _ s6
+
 end ColadaEngine.Percolator

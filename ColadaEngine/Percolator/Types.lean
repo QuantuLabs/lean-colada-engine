@@ -394,7 +394,7 @@ structure TradeExecution where
 
 def TradeExecution.WF (t : TradeExecution) : Prop := InU 64 t.price ∧ InI 128 t.size
 
-/-- `colada.rs:607` the `MatchingEngine` trait, as its one method `execute_match`:
+/-- `colada.rs:604` the `MatchingEngine` trait, as its one method `execute_match`:
     `(lp_program, lp_context, lp_account_id, oracle_price, size) → Result<TradeExecution>`. -/
 abbrev MatchingEngine :=
   Bytes32 → Bytes32 → Nat → Nat → Int → Result TradeExecution

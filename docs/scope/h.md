@@ -72,20 +72,73 @@ uses are in `Types.lean`).
 | same | same | `withdrawable_pnl_le_pos` (≤ positive PnL) | proven | `i5_warmup_bounded_by_pnl` (unbounded) |
 | `compute_liquidation_close_amount` :1946 | same | `liquidation_close_amount_spec`: `1 ≤ close ≤ |pos|`; full ⇒ whole position; partial ⇒ remainder ≥ `min_liquidation_abs` and its margin at `mm+buffer` bps < MTM equity | proven | `proof_liq_partial_1_safety_after_liquidation` (pre-fee part) |
 | same + `oracle_close_position_slice_core` :2056 | same | `liquidation_remainder_meets_target`: with entry = oracle, the remainder account is above `mm+buffer` margin (`is_above_margin_bps_mtm`) | proven | same |
+| `accrue_funding` :2400 | `accrue_funding` | `accrue_funding_WF`; `set_funding_rate_WF` (:2457) | proven | — |
+| `touch_account` :2523 | `touch_account` | `touch_account_WF` | proven | — |
+| `touch_account` :2523, `accrue_funding` :2400, `settle_mark_to_oracle` :2539, `update_warmup_slope` :2354 | same | `touch_account_money`, `accrue_funding_money`, `settle_mark_to_oracle_money`, `update_warmup_slope_money`: vault, `c_tot`, insurance unchanged | proven | — |
+| `accrue_funding` :2400 | `funding_delta` | `funding_split_drift`: one accrual of `a+b` slots vs two differ by ≤ 1 index unit, split never larger | proven | — |
+| same | `accrue_funding` | `accrue_funding_small_lost`: `|price·rate·dt| < 10^4` ⇒ index unchanged, slot consumed (Finding 9) | proven | — |
+| `settle_warmup_to_capital` :3490 (local copy, called at 2229 and by the crank) | `settle_warmup_to_capital` | `settle_warmup_cons`: vault unchanged, `c_tot + insurance ≤ vault` preserved (profit paid at the haircut is backed by the surplus); halves `warmLoss_spec`, `warmProfit_cons`; `pay_fee_debt_cons` (:1319); `haircut_payout` | proven | conservation part of `i5_*` / haircut harnesses |
+| `charge_liquidation_fee_delta` :2011 | same | `charge_liq_fee_cons`: capital falls by exactly what insurance gains, vault unchanged, conservation kept, total fee ≤ `liquidation_fee_cap` | proven | — |
+| `oracle_close_position_core` :2162 | same (via `closeRest`/`closeTail`, equal by `rfl`) | `close_core_cons`: conservation and vault unchanged in EVERY outcome (`Ok`, late `Overflow` after writes, panic) | proven | — |
+| `keeper_crank` loop :1765–1876 | `crank_loop` | `crank_loop_idx`: cursor stays the start or `< MAX_ACCOUNTS` | proven | — |
+| same | `crank_loop`, step `(idx+1) & mask` | `mask_succ`, `crank_loop_orbit`, `orbit_exactly_once`: after `n ≤ fuel = MAX_ACCOUNTS` iterations the cursor is `(start+n) mod MAX_ACCOUNTS`; the scanned slots are consecutive and pairwise distinct; a sweep reaches every slot exactly once | proven | — |
+| `oracle_close_position_slice_core` :2056 | same (via `sliceRest`/`closeTail`, equal by `rfl`) | `slice_core_cons`: conservation and vault unchanged in every outcome | proven | — |
+| all money-moving steps below | `Side idx` (conservation + the account's side conditions) | `side_set_pnl`, `side_setAcct`, `side_cap_to_ins`, `side_set_capital`, `side_pay_fee_debt` (:1319), `side_charge_maintenance`, `side_settle_warmup` (:3490), `side_touch` (:2523), `side_mark_best_effort` (:2574), `side_mark_checked` (:2539), `side_update_slope` (:2354), `side_set_slot` (:711) | proven | — |
+| `settle_maintenance_fee` :1190 | same | `side_settle_maintenance`: every outcome, incl. `Undercollateralized` after the write | proven | — |
+| `touch_account_for_liquidation` :1362, `touch_account_for_force_realize` :1340 | same | `side_touch_liq`, `side_touch_force` (every outcome) | proven | — |
+| `oracle_close_position_core` :2162, `oracle_close_position_slice_core` :2056, `charge_liquidation_fee_delta` :2011 | same | `close_core_side`, `slice_core_side`, `charge_fee_side` (every outcome) | proven | — |
+| `liquidate_at_oracle` :2242 | same | `liquidate_side`: vault unchanged, `c_tot + insurance ≤ vault` and the side conditions hold on EVERY path and outcome (partial close, `Overflow` fallback from the partly written state, follow-up full close, both fees, `Err`, panic) | proven | — |
+| `touch_account_full` :2604 | same | `side_touch_full` (every outcome, incl. the final `Undercollateralized`) | proven | — |
+| `keeper_crank` visit :1773–1858 | `crank_visit` | `side_crank_visit`: one visit (fee, funding, warmup, liquidation, dust force-close, force-realize, LP tracking; every swallowed error) keeps conservation, the vault and the visited account's side conditions | proven | — |
 
 ## Open
 
-- `RiskEngine.WF` preservation by `keeper_crank`, `liquidate_at_oracle`, `touch_account_full`:
-  not attempted for the monadic operations (the frame through `EngM` is not yet set up).
-- Conservation (`c_tot + insurance ≤ vault`) through liquidation and the warmup profit
-  conversion: not attempted yet.
-- Crank cursor `< MAX_ACCOUNTS` and the sweep visiting every index once: not attempted yet.
-- "A liquidation never leaves the account with more equity": not attempted yet.
+- `RiskEngine.WF` (field widths) preservation by the monadic operations `keeper_crank`,
+  `liquidate_at_oracle`, `touch_account_full`: not proven. Proven for `accrue_funding`,
+  `set_funding_rate_for_next_interval`, `touch_account`. The `AllPost` combinators used for
+  conservation apply unchanged; the missing piece is a width lemma for every account write
+  (`entry_price := oracle` needs `oracle < 2^64`, `last_fee_slot := now` needs `now < 2^64`,
+  slice `position_size := ±(|pos| − close)` needs the `i128` bound).
+- Conservation across a whole `keeper_crank`: each step is proven (`accrue_funding_money`,
+  `side_fee_best_effort` for the caller, `side_crank_visit` for every visit), but chaining two
+  visits of DIFFERENT slots needs, for the second slot, `capital ≤ c_tot` and
+  `max(pnl,0) ≤ pnl_pos_tot` after the first slot changed `c_tot`/`pnl_pos_tot`. That follows only
+  from the aggregate invariant `c_tot = Σ capital`, `pnl_pos_tot = Σ max(pnl,0)`, which is not
+  in `RiskEngine.WF` (Foundation gap 1). `garbage_collect_dust` (frees dust slots, capital 0) is
+  also not covered.
+- "A liquidation never leaves the account with more equity": not proven in Lean. Proven pieces:
+  after `settle_mark_to_oracle_best_effort` (entry = oracle) the close realizes a zero mark
+  (`mark_pnl_at_entry`, `equity_at_entry_indep`); the fee only moves capital to insurance
+  (`charge_liq_fee_cons`); the amount closed never exceeds the position
+  (`liquidation_close_amount_spec`). Remaining: the warmup conversion inside the close
+  (`colada.rs:2229`). A real-number argument says it cannot raise the account's floored MTM
+  equity. Converting `x` with `y = ⌊x·h/H⌋` leaves the remaining profit at ratio
+  `(h−y)/(H−x) = h/H + δ/(H−x)` with `δ = x·h/H − y ∈ [0,1)`, so the total
+  `y + (pnl−x)·(h−y)/(H−x) = pnl·h/H − δ·(1 − (pnl−x)/(H−x)) ≤ pnl·h/H`, and the floors only
+  lower it. The write-off of negative PnL at 2236 runs only once capital is 0. Not formalized:
+  it needs equity lemmas through `payDebt`.
+- `keeper_crank`-level cursor: `crank_loop_idx`/`crank_loop_orbit` cover the loop. The frame
+  through `garbage_collect_dust` and the prefix (caller fee) is not proven; neither writes
+  `crank_cursor`.
 
 ## Axioms
 
-`#print axioms` for every theorem of `Proofs/Keeper.lean`: only `propext`, `Classical.choice`,
-`Quot.sound` (several use only `propext`). No `sorryAx`, no `Lean.ofReduceBool`; no `bv_decide`.
+`#print axioms` for each of the 153 theorems of `Proofs/Keeper.lean` (scratch file under
+`TMPDIR`; output in `lane-h/tmp/axioms.txt`): 38 use `[propext, Classical.choice, Quot.sound]`,
+46 `[propext, Quot.sound]`, 33 `[propext]`, 36 no axiom. No `sorryAx`, no `Lean.ofReduceBool`;
+no `native_decide`, no `bv_decide`.
+
+## Proof technique notes
+
+- `AllPost m e Q`: `Q` holds on the state `m` leaves, whatever the outcome (`Ok`, `Err` after
+  writes, panic). This is the property a swallowing caller (the crank) needs. The combinators
+  (`AllPost_bind`, `_get_bind`, `_set_bind`, `_someOr_bind`, `_liftStep_bind`, `_tryR_bind`,
+  `_throw_bind`, `_modify_bind`, `_ite`, `_accountAt`, `_strict`) follow the `do` desugaring.
+  Join points are lifted with `lift_lets`, proven once, then made opaque with `clear_value`.
+  This keeps every proof under 0.5 GB; a blanket `split` over `crank_visit` reached 2.2 GB.
+- `closeRest`, `closeTail` and `sliceRest` are verbatim pieces of the Rust bodies. The
+  `close_core_split` and `slice_core_split` theorems show by `rfl` that the specification is
+  their composition, so the theorems are about the specification itself.
 
 ## Differences found between the Rust and the earlier draft or the Kani statements
 
