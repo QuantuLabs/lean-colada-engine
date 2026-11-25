@@ -95,22 +95,18 @@ uses are in `Types.lean`).
 | `compute_liquidation_close_amount` :1946, `liquidation_fee_for_abs` :2002, `is_above_margin_bps_mtm` :2924 | same | `liq_partial_ignores_fee`: concrete market where the partial close passes the target before the fee and fails it after, forcing the full close (Finding 2) | proven | — |
 | `settle_maintenance_fee` :1220 / `_best_effort_for_crank` :1284 | `charge_maintenance` | `charge_maintenance_wrap_credits`: a saturated `fee × dt` wraps `due as i128` to −1 and credits the account (Finding 4) | proven | — |
 | `update_warmup_slope` :2354 (`debug_assert!` :2373) | same | `warmup_assert_iff`, `update_warmup_slope_assert`: the assertion holds iff `period > 0` or profit to vest; vacuous after `sanitize_params` (Finding 7) | proven | — |
+| `mark_pnl_for_position` :1910 (design note :69, `?` at :2584) | same | `mark_pnl_no_overflow`: within `|pos| ≤ 10^20` and prices `≤ 10^15` the mark is exact and never `Overflow` | proven | — |
+| `RiskEngine.WF` (every field within its Rust width, slab and bitmap sizes) | all monadic operations | preserved in EVERY outcome by `keeper_crank_WF` (:1703), `liquidate_WF` (:2242), `touch_full_WF` (:2604), `crank_loop_WF`, `crank_visit_WF`, `gc_WF` (:1568), `close_core_WF` (:2162), `slice_core_WF` (:2056), `charge_fee_WF` (:2011), `touch_liq_WF` (:1362), `touch_force_WF` (:1340), `settle_maintenance_WF` (:1190); on success by `settle_warmup_WF` (:3490), `charge_maintenance_WF`, `best_effort_maintenance_WF` (:1257), `pay_fee_debt_WF` (:1319), `settle_mark_WF` (:2539), `mark_best_effort_WF` (:2574), `update_slope_WF` (:2354), `set_slot_WF` (:711), `free_slot_WF` (:1546). Preconditions: `MaxAccountsOk M`; `now`, oracle `u64`, rate `i64` (their Rust types) | proven | — |
 
 ## Open
 
-- `RiskEngine.WF` (field widths) preservation by the monadic operations `keeper_crank`,
-  `liquidate_at_oracle`, `touch_account_full`: not proven. Proven for `accrue_funding`,
-  `set_funding_rate_for_next_interval`, `touch_account`. The `AllPost` combinators used for
-  conservation apply unchanged; the missing piece is a width lemma for every account write
-  (`entry_price := oracle` needs `oracle < 2^64`, `last_fee_slot := now` needs `now < 2^64`,
-  slice `position_size := ±(|pos| − close)` needs the `i128` bound).
 - Conservation across a whole `keeper_crank`: each step is proven (`accrue_funding_money`,
   `side_fee_best_effort` for the caller, `side_crank_visit` for every visit), but chaining two
   visits of DIFFERENT slots needs, for the second slot, `capital ≤ c_tot` and
   `max(pnl,0) ≤ pnl_pos_tot` after the first slot changed `c_tot`/`pnl_pos_tot`. That follows only
   from the aggregate invariant `c_tot = Σ capital`, `pnl_pos_tot = Σ max(pnl,0)`, which is not
   in `RiskEngine.WF` (Foundation gap 1). `garbage_collect_dust` (frees dust slots, capital 0) is
-  also not covered.
+  also not covered for conservation (it is covered for `WF`, `gc_WF`).
 - "A liquidation never leaves the account with more equity": not proven in Lean. Proven pieces:
   after `settle_mark_to_oracle_best_effort` (entry = oracle) the close realizes a zero mark
   (`mark_pnl_at_entry`, `equity_at_entry_indep`); the fee only moves capital to insurance
@@ -125,9 +121,9 @@ uses are in `Types.lean`).
 
 ## Axioms
 
-`#print axioms` for each of the 177 theorems of `Proofs/Keeper.lean` (scratch file under
-`TMPDIR`; output in `lane-h/tmp/axioms.txt`): 47 use `[propext, Classical.choice, Quot.sound]`,
-49 `[propext, Quot.sound]`, 35 `[propext]`, 46 no axiom. No `sorryAx`, no `Lean.ofReduceBool`;
+`#print axioms` for each of the 237 theorems of `Proofs/Keeper.lean` (scratch file under
+`TMPDIR`; output in `lane-h/tmp/axioms.txt`): 75 use `[propext, Classical.choice, Quot.sound]`,
+60 `[propext, Quot.sound]`, 45 `[propext]`, 57 no axiom. No `sorryAx`, no `Lean.ofReduceBool`;
 no `native_decide`, no `bv_decide`.
 
 ## Proof technique notes
@@ -141,6 +137,9 @@ no `native_decide`, no `bv_decide`.
 - `keeper_crank_cursor` uses `OkSt` (the `Ok`-only analogue of `AllPost`) and a `kc_step` macro
   that walks the inlined `do` tree with `with_reducible` matching. Default-transparency matching
   hit the heartbeat limit by unfolding `crank_loop`.
+- `keeper_crank_WF` uses the `kw_step` macro: each step's well-formedness fact is found by
+  `assumption` once `refine` has fixed the state. The whole `Proofs/Keeper.lean` build peaks at
+  0.96 GB RSS; every single proof stays under 0.5 GB.
 - `closeRest`, `closeTail` and `sliceRest` are verbatim pieces of the Rust bodies. The
   `close_core_split` and `slice_core_split` theorems show by `rfl` that the specification is
   their composition, so the theorems are about the specification itself.
