@@ -5,6 +5,7 @@
 -/
 import ColadaEngine.DiffPercolator.Ops
 import ColadaEngine.DiffPercolator.Vectors
+import ColadaEngine.DiffPercolator.Readers
 
 open Lean ColadaEngine.Percolator ColadaEngine.DiffPercolator
 
@@ -138,7 +139,7 @@ def main (argv : List String) : IO UInt32 := do
   let mut vecMismatches := 0
   let mut unchecked : Array String := #[]
   for n in vecs do
-    let r ← checkVectorFile (dir / n)
+    let r ← checkVectorFile readerEvaluator (dir / n)
     match r with
     | none => unchecked := unchecked.push n
     | some (cnt, bad, first) =>
