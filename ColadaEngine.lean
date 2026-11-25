@@ -37,3 +37,7 @@ import ColadaEngine.Percolator.Vault
 import ColadaEngine.Percolator.Trading
 import ColadaEngine.Percolator.Utilities
 import ColadaEngine.Percolator.Proofs.Trading
+import ColadaEngine.Spec.Compose
+import ColadaEngine.Proofs.Compose
+import ColadaEngine.Spec.Identity
+import ColadaEngine.Proofs.Identity
