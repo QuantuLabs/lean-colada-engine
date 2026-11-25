@@ -403,4 +403,7 @@ abbrev MatchingEngine :=
 def NoOpMatcher : MatchingEngine :=
   fun _ _ _ oracle_price size => .ok { price := oracle_price, size := size }
 
+deriving instance Inhabited for InsuranceFund, RiskParams, RiskEngine, ClosedOutcome,
+  CrankOutcome, TradeExecution, RiskError
+
 end ColadaEngine.Percolator

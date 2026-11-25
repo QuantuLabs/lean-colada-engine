@@ -77,9 +77,13 @@ def effective_equity (e : RiskEngine) (a : Account) : Nat :=
 
 /-! ## What the aggregates must equal -/
 
-/-- Accounts of the used slots, in visiting order. -/
+/-- The used slots, ascending (`is_used` over `0..MAX_ACCOUNTS`). Kani's `inv_aggregates`
+    sums over exactly this list. -/
+def usedSlots (M : Nat) (e : RiskEngine) : List Nat := (List.range M).filter (is_used M e)
+
+/-- Accounts of the used slots. -/
 def usedAccounts (M : Nat) (e : RiskEngine) : List Account :=
-  (used_indices M e.used).map (acct e)
+  (usedSlots M e).map (acct e)
 
 /-- `Σ capital` over used slots (exact). -/
 def sum_capital (M : Nat) (e : RiskEngine) : Nat := ((usedAccounts M e).map (·.capital)).sum
@@ -105,7 +109,7 @@ def AggregatesExact (M : Nat) (e : RiskEngine) : Prop :=
   e.total_open_interest = sum_abs_pos M e ∧ e.net_lp_pos = sum_lp_pos M e ∧
   e.lp_sum_abs = sum_lp_abs M e ∧
   (∀ a ∈ (usedAccounts M e).filter (·.is_lp), a.position_size.natAbs ≤ e.lp_max_abs) ∧
-  e.num_used_accounts = (used_indices M e.used).length
+  e.num_used_accounts = (usedSlots M e).length
 
 /-- The primary conservation inequality (`spec.md` §3.1 and §7 item 1, Kani `inv_accounting`):
     the vault holds at least all capital plus the insurance fund. -/
