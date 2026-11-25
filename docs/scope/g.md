@@ -295,13 +295,13 @@ record in width.
 
 ## Axioms
 
-`#print axioms` was run on all 291 theorems of `Proofs/Accounts.lean` and `Bitmap.lean`
+`#print axioms` was run on all 298 theorems of `Proofs/Accounts.lean` and `Bitmap.lean`
 (about 60 of them are generated field-update helpers):
 
-- 75 depend on no axiom.
+- 76 depend on no axiom.
 - 52 depend on `[propext]`.
-- 80 depend on `[propext, Quot.sound]`.
-- 84 depend on `[propext, Classical.choice, Quot.sound]`.
+- 82 depend on `[propext, Quot.sound]`.
+- 88 depend on `[propext, Classical.choice, Quot.sound]`.
 
 No `sorryAx` and no project axiom.
 
