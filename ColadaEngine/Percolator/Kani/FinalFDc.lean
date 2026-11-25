@@ -57,6 +57,22 @@ theorem charge_maintenance_fee_capital_le {e : RiskEngine} {idx now dt : Nat}
     exact u128_sat_sub_le _ _
   · simp [setAcct, acct, Array.getD_eq_getD_getElem?, hi]
 
+/-- `colada.rs:2479–2481`: funding settlement succeeds only if the funding-index difference fits
+    `i128` (`checked_sub`, refused with `Overflow` otherwise). -/
+theorem touch_account_ok_funding_fits {M : Nat} {e e' : RiskEngine} {i : Nat}
+    (h : Local.touch_account M e i = .ok e') :
+    InI 128 (e.funding_index_qpb_e6 - (Local.acc e i).funding_index) := by
+  unfold Local.touch_account Local.settle_account_funding at h
+  split at h
+  · cases h
+  by_cases hf : InI 128 (e.funding_index_qpb_e6 - (Local.acc e i).funding_index)
+  · exact hf
+  · unfold InI at hf
+    unfold i128_checked_sub chkI at h
+    dsimp only at h
+    rw [if_neg hf] at h
+    simp [Local.okOr, bind, Except.bind] at h
+
 /-- **Full settlement of an account with no position keeps the whole canonical invariant**
     (the settlement half of harness 83): funding, mark, maintenance fee, loss settlement or profit
     conversion and the fee-debt sweep never break `c_tot + insurance ≤ vault`, the exact
@@ -66,12 +82,10 @@ theorem charge_maintenance_fee_capital_le {e : RiskEngine} {idx now dt : Nat}
     Hypotheses: `hinv` — `canonical_inv` before (assumed by the harness); `hu` — the slot is used
     (`withdraw` checks it, colada.rs:2770); `hpos` — the account has no position (the harness's
     account; with a position the mark and funding steps move PnL, which this theorem does not
-    cover); `hf` — the funding-index difference fits `i128` (`colada.rs:2481` `checked_sub`, both
-    indices `i128`); `hP`, `hmin`, `hw` — `RiskEngine.WF`; `hpp` — the headroom of harness 87
+    cover); `hP`, `hmin`, `hw` — `RiskEngine.WF`; `hpp` — the headroom of harness 87
     (`pnl_pos_tot + max(pnl, 0) ≤ u128::MAX`, colada.rs:894), used only when profit is converted. -/
 theorem touch_account_full_flat_canon {M : Nat} {e et : RiskEngine} {i now o : Nat}
     (hinv : CanonInv M e) (hu : is_used M e i = true) (hpos : (acct e i).position_size = 0)
-    (hf : InI 128 (e.funding_index_qpb_e6 - (acct e i).funding_index))
     (hP : e.pnl_pos_tot ≤ U128_MAX)
     (hpp : e.pnl_pos_tot + clamp_pos_i128 (acct e i).pnl ≤ U128_MAX)
     (hmin : I128_MIN ≤ (acct e i).pnl) (hw : (acct e i).pnl < 2 ^ 127)
@@ -91,7 +105,7 @@ theorem touch_account_full_flat_canon {M : Nat} {e et : RiskEngine} {i now o : N
   have hlu : Local.is_used M { e with current_slot := now } i = true := by
     rw [local_is_used_eq]; exact hu
   rw [Kani.touch_account_flat hlu (by rw [acc_eq_acct]; exact hpos)
-    (by rw [acc_eq_acct]; exact hf)] at h2
+    (touch_account_ok_funding_fits h2)] at h2
   simp only [Except.ok.injEq] at h2; subst h2
   rw [Q6.local_modAcc_eq] at h3 h4
   -- mark: only the entry price moves
@@ -193,10 +207,9 @@ theorem touch_account_full_flat_canon {M : Nat} {e et : RiskEngine} {i now o : N
     settlement (`et`), the account's capital and the vault each drop by exactly `amount`, so with
     `amount > 0` both strictly decrease (`withdraw_flat_decreases`).
     Hypotheses: those of `touch_account_full_flat_canon` (`canonical_inv` before; no position;
-    funding difference an `i128`; `RiskEngine.WF`; the profit-conversion headroom of harness 87). -/
+    `RiskEngine.WF`; the profit-conversion headroom of harness 87). -/
 theorem withdraw_flat_canon {M : Nat} {e e' : RiskEngine} {idx amount now o : Nat}
     (hinv : CanonInv M e) (hpos : (acct e idx).position_size = 0)
-    (hf : InI 128 (e.funding_index_qpb_e6 - (acct e idx).funding_index))
     (hP : e.pnl_pos_tot ≤ U128_MAX)
     (hpp : e.pnl_pos_tot + clamp_pos_i128 (acct e idx).pnl ≤ U128_MAX)
     (hmin : I128_MIN ≤ (acct e idx).pnl) (hw : (acct e idx).pnl < 2 ^ 127)
@@ -224,7 +237,7 @@ theorem withdraw_flat_canon {M : Nat} {e e' : RiskEngine} {idx amount now o : Na
   simp only [ex_bind_ok] at h
   obtain ⟨et, ht, h⟩ := h
   obtain ⟨ct, hut, hcle⟩ := touch_account_full_flat_canon (e := { e with current_slot := now }) hinv hu
-    hpos hf hP hpp hmin hw ht
+    hpos hP hpp hmin hw ht
   obtain ⟨c', hcap, hv, -, -⟩ := withdrawCommit_canon ct hut h
   have hvt : et.vault = e.vault := touch_account_full_vault (e := { e with current_slot := now }) ht
   exact ⟨c', by rw [hv, hvt], et, ht, hcap, hcle⟩
@@ -236,13 +249,12 @@ theorem withdraw_flat_canon {M : Nat} {e e' : RiskEngine} {idx amount now o : Na
     withdrawal is then only below the settled capital, which `withdraw_flat_canon` states). -/
 theorem withdraw_flat_decreases {M : Nat} {e e' : RiskEngine} {idx amount now o : Nat}
     (hinv : CanonInv M e) (hpos : (acct e idx).position_size = 0)
-    (hf : InI 128 (e.funding_index_qpb_e6 - (acct e idx).funding_index))
     (hP : e.pnl_pos_tot ≤ U128_MAX)
     (hpp : e.pnl_pos_tot + clamp_pos_i128 (acct e idx).pnl ≤ U128_MAX)
     (hmin : I128_MIN ≤ (acct e idx).pnl) (hw : (acct e idx).pnl < 2 ^ 127)
     (hn : (acct e idx).pnl ≤ 0) (ha : 0 < amount) (h : withdraw M e idx amount now o = .ok e') :
     e'.vault < e.vault ∧ (acct e' idx).capital < (acct e idx).capital := by
-  obtain ⟨-, hv, et, -, hc, hle⟩ := withdraw_flat_canon hinv hpos hf hP hpp hmin hw h
+  obtain ⟨-, hv, et, -, hc, hle⟩ := withdraw_flat_canon hinv hpos hP hpp hmin hw h
   have := hle hn
   exact ⟨by omega, by omega⟩
 
