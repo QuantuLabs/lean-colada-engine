@@ -3004,4 +3004,28 @@ theorem update_warmup_slope_assert (M : Nat) (e e' : RiskEngine) (idx : Nat)
     rw [acct_setAcct_same _ _ _ hidx]
     exact warmup_assert_iff _ _
 
+/-- Finding 8 (`colada.rs:2571–2584`) and the design note at :69: within the protocol bounds the
+    mark never overflows. `|pos| ≤ MAX_POSITION_ABS = 10^20` (enforced at :3007/:3061/:3161) and
+    entry and oracle at most `MAX_ORACLE_PRICE = 10^15` (every `entry_price` write stores a
+    validated oracle price: :2192, :2546, :2566, :2580, :2596, :3357, :3363). The product is then
+    at most `10^35 < 2^127`, so `mark_pnl_for_position` returns the exact truncated mark. The `?`
+    that contradicts the comment can therefore never fail. -/
+theorem mark_pnl_no_overflow (pos : Int) (entry oracle : Nat)
+    (hp : pos.natAbs ≤ MAX_POSITION_ABS) (he : entry ≤ MAX_ORACLE_PRICE)
+    (ho : oracle ≤ MAX_ORACLE_PRICE) :
+    mark_pnl_for_position pos entry oracle = .ok ((((oracle : Int) - entry) * pos).tdiv 1000000) := by
+  unfold MAX_POSITION_ABS at hp
+  unfold MAX_ORACLE_PRICE at he ho
+  have h127 : (2 : Int) ^ (128 - 1) = 170141183460469231731687303715884105728 := by rfl
+  have h64 : (2 : Nat) ^ 64 = 18446744073709551616 := by rfl
+  have hpos : InI 128 pos := by unfold InI; rw [h127]; omega
+  have hmin : pos ≠ I128_MIN := by unfold I128_MIN; omega
+  have he' : InU 64 entry := by unfold InU; rw [h64]; omega
+  have ho' : InU 64 oracle := by unfold InU; rw [h64]; omega
+  rw [mark_pnl_exact _ _ _ hpos hmin he' ho', if_pos]
+  have hd : ((oracle : Int) - entry).natAbs ≤ 1000000000000000 := by omega
+  have hb : (((oracle : Int) - entry) * pos).natAbs ≤ 1000000000000000 * 100000000000000000000 := by
+    rw [Int.natAbs_mul]; exact Nat.mul_le_mul hd hp
+  unfold InI; rw [h127]; omega
+
 end ColadaEngine.Percolator
