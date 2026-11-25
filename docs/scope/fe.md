@@ -5,7 +5,7 @@ Earlier entries for these harnesses: `docs/scope/q7.md` (92–98), `docs/scope/r
 
 | Rust function (file:line) | Lean specification | Theorems | Status | Kani harness |
 |---|---|---|---|---|
-| `effective_pos_pnl` (colada.rs:971), `haircut_ratio` (colada.rs:951) | `effective_pos_pnl`, `haircut_ratio` (`Percolator/Aggregates.lean`) | `FinalFE.rounding_slack_bound` (FinalFE107.lean), reusing `Kani.sum_effective_pos_pnl_le_residual`, `Kani.residual_lt_sum_effective_add_count` (Part3.lean); helper `FinalFE.clamp_pos_le_pnl_pos_tot` | proven under a stated hypothesis: `pnl_pos_tot · (vault − c_tot − insurance) ≤ u128::MAX` (P2 only; P1 for every value) | 107 `proof_rounding_slack_bound` |
+| `effective_pos_pnl` (colada.rs:971), `haircut_ratio` (colada.rs:951) | `effective_pos_pnl`, `haircut_ratio` (`Percolator/Aggregates.lean`) | `FinalFE.rounding_slack_bound` (FinalFE107.lean); `FinalFE.payouts_le_residual`, `FinalFE.residual_lt_payouts_add_count` (Part3's `sum_effective_pos_pnl_le_residual`, `residual_lt_sum_effective_add_count` with only `pnl_pos_tot = Σ max(pnl,0)` instead of all exact aggregates, reusing their sub-lemmas); helper `FinalFE.clamp_pos_le_pnl_pos_tot` | proven under a stated hypothesis: `pnl_pos_tot · (vault − c_tot − insurance) ≤ u128::MAX` (P2 only; P1 for every value) | 107 `proof_rounding_slack_bound` |
 | `close_account` (colada.rs:1489) with `touch_account_full` (colada.rs:2604) | `close_account` (`Percolator/Fees.lean`) with `Local.touch_account_full` (`Percolator/Trading.lean`) | `FinalFE.close_account_preserves_inv`, `FinalFE.close_account_flat_canon`, `FinalFE.close_account_flat_ok` (non-vacuity, FinalFE92.lean); step lemmas `FinalFE.FlatStep.touch_full`, `FlatStep.fee`, `FlatStep.setCapital`, `FlatStep.credit`, `FlatStep.modAcc`; reusing `Q7b.close_account_frees_slot`, `setAcct_inert_inv`, `free_slot_inv`, `Q6.set_capital_down_inv`, `Kani.touch_account_flat`, `Kani.settle_mark_flat`, `Kani.settle_warmup_used_ok` | proven (all three Ok-path assertions and the non-vacuity `assert_ok!`, with the harness's own preconditions) | 92 `proof_close_account_preserves_inv` |
 
 ### 92 in detail
@@ -22,7 +22,9 @@ For an account holding capital or PnL the settlement moves money and the general
 
 ### 107 in detail
 Both assertions as one theorem, any number of accounts and any `MAX_ACCOUNTS`: P1 `Σ effective_pos_pnl ≤ vault − c_tot − insurance`
-(no extra hypothesis beyond `vault ≤ u128::MAX` and exact aggregates, which the harness sets by hand);
+(no extra hypothesis beyond `vault ≤ u128::MAX` and `pnl_pos_tot = Σ max(pnl,0)`, the one aggregate the
+harness sets by hand; its `c_tot` and insurance are arbitrary and unrelated to the zero capitals, so
+Part3's statements, which assume all aggregates exact, did not cover the harness state);
 P2 `residual − Σ < K` with `K` = number of used accounts with positive PnL, when under-backed
 (`residual ≤ pnl_pos_tot`, the harness's `if`), some PnL positive (`pnl_a > 0`), and
 `pnl_pos_tot · residual ≤ u128::MAX`. The last hypothesis replaces the per-account "product fits"
@@ -49,6 +51,8 @@ flooring slack is not bounded by `K`.
 |---|---|
 | `FinalFE.rounding_slack_bound` | propext, Classical.choice, Quot.sound |
 | `FinalFE.clamp_pos_le_pnl_pos_tot` | propext, Quot.sound |
+| `FinalFE.payouts_le_residual` | propext, Classical.choice, Quot.sound |
+| `FinalFE.residual_lt_payouts_add_count` | propext, Classical.choice, Quot.sound |
 | `FinalFE.close_account_preserves_inv` | propext, Classical.choice, Quot.sound |
 | `FinalFE.close_account_flat_canon` | propext, Classical.choice, Quot.sound |
 | `FinalFE.FlatStep.touch_full` | propext, Classical.choice, Quot.sound |
@@ -57,6 +61,8 @@ flooring slack is not bounded by `K`.
 No `sorry`, `native_decide`, `bv_decide`.
 
 ## Differences found between the Rust and the earlier draft or the Kani statements
+- 107: the harness's state is not reachable through the API (`c_tot` written freely while both
+  capitals are 0), so only `pnl_pos_tot` exactness may be assumed; the theorem uses only that.
 - 107: the harness bounds PnL by 100 and the vault by 400; the slack assertion holds for every value
   exactly when no `pos_pnl · h_num` saturates; `pnl_pos_tot · residual ≤ u128::MAX` is a sufficient
   aggregate form of that condition.
