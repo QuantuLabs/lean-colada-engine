@@ -56,3 +56,10 @@ import ColadaEngine.Percolator.Kani.Part1P2
 import ColadaEngine.Percolator.Kani.Part1P2b
 import ColadaEngine.Percolator.Kani.Part1P2c
 import ColadaEngine.Percolator.Kani.Part1P2d
+import ColadaEngine.Percolator.Kani.Part2
+import ColadaEngine.Percolator.Kani.Part2Q2
+import ColadaEngine.Percolator.Kani.Part2Q2b
+import ColadaEngine.Percolator.Kani.Part2Q3
+import ColadaEngine.Percolator.Kani.Part2Q3b
+import ColadaEngine.Percolator.Kani.Part2Q3c
+import ColadaEngine.Percolator.Kani.Part2Q3d
