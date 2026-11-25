@@ -250,14 +250,12 @@ def tradeMarginRequired (p : RiskParams) (old_pos new_pos : Int) (oracle_price :
     if tradeRiskIncreasing old_pos new_pos then p.initial_margin_bps else p.maintenance_margin_bps
   mul_u128 position_value margin_bps / 10000
 
-/-- `colada.rs:2978` `execute_trade`: the user trades `size` against the LP through `matcher`.
-    Both accounts are settled to the oracle price, the fill's price difference to the oracle is
-    booked as PnL (user `+t`, LP `−t`), the user pays the trading fee from capital into
-    insurance, and the trade is refused if either side ends with a non-zero position whose
-    equity does not strictly exceed its (initial or maintenance) margin. -/
-def execute_trade (M : Nat) (matcher : MatchingEngine) (e : RiskEngine)
-    (lp_idx user_idx now_slot oracle_price : Nat) (size : Int) : Result RiskEngine := do
-  let e ← set_current_slot_monotonic e now_slot
+/-- `colada.rs:2992–3031`: the checks before the matcher is called, on the engine whose clock
+    `set_current_slot_monotonic` (2989) has just advanced — crank freshness, both slots used,
+    oracle price and requested size in bounds, LP and user kinds, and the full-sweep freshness
+    gate when the REQUEST grows either side's absolute position. -/
+def tradeChecks (M : Nat) (e : RiskEngine) (lp_idx user_idx now_slot oracle_price : Nat)
+    (size : Int) : Result Unit := do
   require_fresh_crank e now_slot
   if !is_used M e lp_idx || !is_used M e user_idx then throw .AccountNotFound
   if oracle_price = 0 ∨ oracle_price > MAX_ORACLE_PRICE then throw .Overflow
@@ -265,7 +263,6 @@ def execute_trade (M : Nat) (matcher : MatchingEngine) (e : RiskEngine)
   if saturating_abs_i128 size > (MAX_POSITION_ABS : Int) then throw .Overflow
   if !(acc e lp_idx).is_lp then throw .AccountKindMismatch
   if !(acc e user_idx).is_user then throw .AccountKindMismatch
-  -- 3019–3031: the full-sweep freshness gate for a risk-increasing REQUEST
   let old_user_pos := (acc e user_idx).position_size
   let old_lp_pos := (acc e lp_idx).position_size
   let new_user_pos := i128_sat_add old_user_pos size
@@ -273,19 +270,24 @@ def execute_trade (M : Nat) (matcher : MatchingEngine) (e : RiskEngine)
   let user_inc := decide (saturating_abs_i128 new_user_pos > saturating_abs_i128 old_user_pos)
   let lp_inc := decide (saturating_abs_i128 new_lp_pos > saturating_abs_i128 old_lp_pos)
   if user_inc || lp_inc then require_recent_full_sweep e now_slot
-  -- 3034–3074: call the matcher and validate its output
-  let lp := acc e lp_idx
-  let execution ← matcher lp.matcher_program lp.matcher_context lp.account_id oracle_price size
-  let exec_price := execution.price
-  let exec_size := execution.size
-  if exec_price = 0 ∨ exec_price > MAX_ORACLE_PRICE then throw .InvalidMatchingEngine
-  validate_exec_price_deviation e oracle_price exec_price
-  if exec_size = 0 then return e
-  if exec_size = I128_MIN then throw .InvalidMatchingEngine
-  if saturating_abs_i128 exec_size > (MAX_POSITION_ABS : Int) then throw .InvalidMatchingEngine
-  if decide (exec_size > 0) != decide (size > 0) then throw .InvalidMatchingEngine
-  if saturating_abs_i128 exec_size > saturating_abs_i128 size then throw .InvalidMatchingEngine
-  -- 3079–3122: funding, mark, warmup restart, maintenance fees
+
+/-- `colada.rs:3046–3074`: the trust boundary on the matcher's output. `false` is the no-fill
+    early return (`exec_size == 0`, `Ok(())`); `true` lets the fill proceed. -/
+def validateExecution (e : RiskEngine) (oracle_price : Nat) (size : Int) (x : TradeExecution) :
+    Result Bool := do
+  if x.price = 0 ∨ x.price > MAX_ORACLE_PRICE then throw .InvalidMatchingEngine
+  validate_exec_price_deviation e oracle_price x.price
+  if x.size = 0 then return false
+  if x.size = I128_MIN then throw .InvalidMatchingEngine
+  if saturating_abs_i128 x.size > (MAX_POSITION_ABS : Int) then throw .InvalidMatchingEngine
+  if decide (x.size > 0) != decide (size > 0) then throw .InvalidMatchingEngine
+  if saturating_abs_i128 x.size > saturating_abs_i128 size then throw .InvalidMatchingEngine
+  pure true
+
+/-- `colada.rs:3079–3122`: funding, mark-to-oracle, warmup restart and maintenance fees for both
+    sides. Returns the engine and both sides' `AvailGross` after the mark. -/
+def tradeSettle (M : Nat) (e : RiskEngine) (lp_idx user_idx now_slot oracle_price : Nat) :
+    Result (RiskEngine × Nat × Nat) := do
   let e ← touch_account M e user_idx
   let e ← touch_account M e lp_idx
   let user_old_avail := availGross (acc e user_idx)
@@ -298,6 +300,15 @@ def execute_trade (M : Nat) (matcher : MatchingEngine) (e : RiskEngine)
   let e ← if lp_new_avail > lp_old_avail then update_warmup_slope M e lp_idx else pure e
   let (e, _) ← settle_maintenance_fee M e user_idx now_slot oracle_price
   let (e, _) ← settle_maintenance_fee M e lp_idx now_slot oracle_price
+  pure (e, user_new_avail, lp_new_avail)
+
+/-- `colada.rs:3076–3449`: a validated fill of `exec_size` at `exec_price`. `e` is the engine after
+    `tradeChecks` (positions as at line 3019). -/
+def tradeFill (M : Nat) (e : RiskEngine) (lp_idx user_idx now_slot oracle_price exec_price : Nat)
+    (exec_size : Int) : Result RiskEngine := do
+  let old_user_pos := (acc e user_idx).position_size
+  let old_lp_pos := (acc e lp_idx).position_size
+  let (e, user_new_avail, lp_new_avail) ← tradeSettle M e lp_idx user_idx now_slot oracle_price
   -- 3125–3133: fee
   let fee ← tradeFee e.params.trading_fee_bps exec_price exec_size
   -- 3136–3184: new positions, trade PnL, fee from capital
@@ -379,5 +390,21 @@ def execute_trade (M : Nat) (matcher : MatchingEngine) (e : RiskEngine)
   let e ← settle_warmup_to_capital M e lp_idx
   let e ← update_warmup_slope M e user_idx
   update_warmup_slope M e lp_idx
+
+
+/-- `colada.rs:2978` `execute_trade`: the user trades `size` against the LP through `matcher`.
+    Both accounts are settled to the oracle price, the fill's price difference to the oracle is
+    booked as PnL (user `+t`, LP `−t`), the user pays the trading fee from capital into
+    insurance, and the trade is refused if either side ends with a non-zero position whose
+    equity does not strictly exceed its (initial or maintenance) margin. -/
+def execute_trade (M : Nat) (matcher : MatchingEngine) (e : RiskEngine)
+    (lp_idx user_idx now_slot oracle_price : Nat) (size : Int) : Result RiskEngine := do
+  let e ← set_current_slot_monotonic e now_slot
+  tradeChecks M e lp_idx user_idx now_slot oracle_price size
+  let lp := acc e lp_idx
+  let execution ← matcher lp.matcher_program lp.matcher_context lp.account_id oracle_price size
+  let fill ← validateExecution e oracle_price size execution
+  if !fill then return e
+  tradeFill M e lp_idx user_idx now_slot oracle_price execution.price execution.size
 
 end ColadaEngine.Percolator

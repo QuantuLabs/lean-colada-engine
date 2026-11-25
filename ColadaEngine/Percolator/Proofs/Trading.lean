@@ -122,4 +122,89 @@ def demoView (e : RiskEngine) : List Int :=
 #guard ((top_up_insurance_fund demoEngine 5).toOption.map fun r =>
   (r.1.vault, r.1.insurance_fund.balance, r.2)) == some (175005, 50005, true)
 
+/-! ## Matcher trust boundary -/
+
+/-- A successful `x >>= f` in `Except` is a successful `x` followed by a successful `f`. -/
+theorem ex_bind_ok {ε α β : Type} {x : Except ε α} {f : α → Except ε β} {b : β} :
+    (x >>= f) = .ok b ↔ ∃ a, x = .ok a ∧ f a = .ok b := by
+  cases x <;> simp [bind, Except.bind]
+
+/-- An execution the Rust trust boundary (`colada.rs:3046–3074`) must refuse: zero or too-high
+    price, a price deviating from the oracle by more than `max_exec_deviation_bps`, or a non-zero
+    size that is `i128::MIN`, above `MAX_POSITION_ABS`, of the opposite sign to the request, or
+    larger than the request. -/
+def ExecutionInvalid (e : RiskEngine) (oracle_price : Nat) (size : Int) (x : TradeExecution) : Prop :=
+  x.price = 0 ∨ x.price > MAX_ORACLE_PRICE ∨
+  mul_u128 (u64_abs_diff oracle_price x.price) 10000 / oracle_price > e.params.max_exec_deviation_bps ∨
+  (x.size ≠ 0 ∧ (x.size = I128_MIN ∨ saturating_abs_i128 x.size > (MAX_POSITION_ABS : Int) ∨
+    decide (x.size > 0) ≠ decide (size > 0) ∨ saturating_abs_i128 x.size > saturating_abs_i128 size))
+
+/-- The output check refuses every invalid execution with `InvalidMatchingEngine`. -/
+theorem validateExecution_invalid {e : RiskEngine} {oracle_price : Nat} {size : Int}
+    {x : TradeExecution} (hx : ExecutionInvalid e oracle_price size x) :
+    validateExecution e oracle_price size x = .error .InvalidMatchingEngine := by
+  unfold ExecutionInvalid at hx
+  unfold validateExecution validate_exec_price_deviation
+  by_cases h1 : x.price = 0 ∨ x.price > MAX_ORACLE_PRICE
+  · simp [h1]; rfl
+  simp only [h1, ite_false]
+  by_cases h2 : mul_u128 (u64_abs_diff oracle_price x.price) 10000 / oracle_price >
+      e.params.max_exec_deviation_bps
+  · simp [h2, bind, Except.bind]
+  obtain ⟨hs0, hs⟩ : x.size ≠ 0 ∧ (x.size = I128_MIN ∨
+      saturating_abs_i128 x.size > (MAX_POSITION_ABS : Int) ∨
+      decide (x.size > 0) ≠ decide (size > 0) ∨
+      saturating_abs_i128 x.size > saturating_abs_i128 size) := by
+    rcases hx with h | h | h | h
+    · exact absurd (Or.inl h) h1
+    · exact absurd (Or.inr h) h1
+    · exact absurd h h2
+    · exact h
+  simp only [h2, hs0, ite_false, bind, Except.bind]
+  by_cases h3 : x.size = I128_MIN
+  · simp [h3]; rfl
+  by_cases h4 : saturating_abs_i128 x.size > (MAX_POSITION_ABS : Int)
+  · simp [h3, h4]; rfl
+  by_cases h5 : decide (x.size > 0) ≠ decide (size > 0)
+  · simp only [h3, h4, ite_false]
+    have h5' : (decide (x.size > 0) != decide (size > 0)) = true := by simpa using h5
+    simp only [h5', ite_true]; rfl
+  have h6 : saturating_abs_i128 x.size > saturating_abs_i128 size := by
+    rcases hs with h | h | h | h
+    · exact absurd h h3
+    · exact absurd h h4
+    · exact absurd h h5
+    · exact h
+  simp only [h3, h4, ite_false]
+  have h5' : (decide (x.size > 0) != decide (size > 0)) = false := by simpa using h5
+  simp only [h5', Bool.false_eq_true, ite_false, h6, ite_true]; rfl
+
+/-- **Matcher trust boundary.** Whatever the matching engine is, if it answers the call
+    `execute_trade` makes with an invalid execution, the trade fails: no state change is committed,
+    so a malicious or buggy matcher can never fill at a zero, out-of-range or off-oracle price,
+    flip the requested direction, or fill more than requested. (`hm` only fixes what the matcher
+    returns on that call; there is no hypothesis on the engine state.) -/
+theorem execute_trade_rejects_invalid_execution (M : Nat) (matcher : MatchingEngine)
+    (e : RiskEngine) (lp_idx user_idx now_slot oracle_price : Nat) (size : Int)
+    (x : TradeExecution)
+    (hm : matcher (acc e lp_idx).matcher_program (acc e lp_idx).matcher_context
+      (acc e lp_idx).account_id oracle_price size = .ok x)
+    (hx : ExecutionInvalid e oracle_price size x) (e' : RiskEngine) :
+    execute_trade M matcher e lp_idx user_idx now_slot oracle_price size ≠ .ok e' := by
+  intro h
+  unfold execute_trade at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, _, _, x', hx', v, hv, _⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  have hxx : x' = x := by
+    have := hx'.symm.trans hm
+    cases this; rfl
+  subst hxx
+  have hinv := validateExecution_invalid (e := { e with current_slot := now_slot }) hx
+  rw [hinv] at hv
+  cases hv
+
 end ColadaEngine.Percolator
