@@ -433,4 +433,318 @@ theorem validateLiveNotional_ok_iff (oi fe k pol post : Nat) (ho : oi ≤ Margin
       · rw [if_pos h2]; simp only [reduceCtorEq, false_iff]; omega
       · rw [if_neg h2]; simp only [true_iff]; omega
 
+/-! ## `sampled_floor_usdc` (discovery.rs:47-89) -/
+
+open Discovery (LIMB U128_MOD)
+
+/-- `x >> 64` is the floor division by one limb. -/
+theorem Discovery.shr64 (x : Nat) : x >>> 64 = x / LIMB := Nat.shiftRight_eq_div_pow x 64
+
+/-- `(r << 64) | w` in `u128`, with `w` a limb: the low 64 bits of `r` above `w`. -/
+theorem Discovery.joinLimb (r w : Nat) (hw : w < LIMB) :
+    ((r <<< 64) % U128_MOD) ||| w = (r % LIMB) * LIMB + w := by
+  unfold U128_MOD LIMB at *
+  rw [Nat.shiftLeft_eq]
+  have : r * 2^64 % 2^128 = (r % 2^64) * 2^64 := by
+    rw [show (2:Nat)^128 = 2^64 * 2^64 by rfl]
+    exact Nat.mul_mod_mul_right (2^64) r (2^64)
+  rw [this, ← Nat.shiftLeft_eq, ← Nat.shiftLeft_add_eq_or_of_lt hw]
+
+/-- Lines 69-74 multiply the five limbs by `10^6` exactly: the limbs and the final carry hold
+    `10^6 ×` the input, every limb below `2^64`. Holds for every input. -/
+theorem Discovery.scaleE6_spec (w0 w1 w2 w3 w4 x0 x1 x2 x3 x4 c : Nat)
+    (h : Discovery.scaleE6 (w0, w1, w2, w3, w4) = ((x0, x1, x2, x3, x4), c)) :
+    x0 < LIMB ∧ x1 < LIMB ∧ x2 < LIMB ∧ x3 < LIMB ∧ x4 < LIMB ∧
+      x0 + x1 * LIMB + x2 * LIMB ^ 2 + x3 * LIMB ^ 3 + x4 * LIMB ^ 4 + c * LIMB ^ 5 =
+        1000000 * (w0 + w1 * LIMB + w2 * LIMB ^ 2 + w3 * LIMB ^ 3 + w4 * LIMB ^ 4) := by
+  simp only [Discovery.scaleE6, Discovery.shr64, Prod.mk.injEq] at h
+  obtain ⟨⟨rfl, rfl, rfl, rfl, rfl⟩, rfl⟩ := h
+  simp only [LIMB, Nat.reducePow] at *
+  omega
+
+/-- Lines 56-68 compute the exact 256-bit product of the two `u128` inputs in four limbs, the
+    fifth limb zero, every intermediate `u128` sum below `2^128` (no wrap).
+    Hypotheses: both inputs are `u128` (their Rust types). -/
+theorem Discovery.mulWide_spec (F L w0 w1 w2 w3 w4 : Nat) (hF : F < 2 ^ 128) (hL : L < 2 ^ 128)
+    (h : Discovery.mulWide F L = (w0, w1, w2, w3, w4)) :
+    w0 < LIMB ∧ w1 < LIMB ∧ w2 < LIMB ∧ w3 < LIMB ∧ w4 = 0 ∧
+      w0 + w1 * LIMB + w2 * LIMB ^ 2 + w3 * LIMB ^ 3 = F * L := by
+  simp only [Discovery.mulWide, Discovery.shr64, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := h
+  have eF : F = F % LIMB + F / LIMB % LIMB * LIMB := by
+    simp only [LIMB, Nat.reducePow] at *; omega
+  have eL : L = L % LIMB + L / LIMB % LIMB * LIMB := by
+    simp only [LIMB, Nat.reducePow] at *; omega
+  have ha0 : F % LIMB < LIMB := Nat.mod_lt _ (by decide)
+  have ha1 : F / LIMB % LIMB < LIMB := Nat.mod_lt _ (by decide)
+  have hb0 : L % LIMB < LIMB := Nat.mod_lt _ (by decide)
+  have hb1 : L / LIMB % LIMB < LIMB := Nat.mod_lt _ (by decide)
+  generalize F % LIMB = a0 at *
+  generalize F / LIMB % LIMB = a1 at *
+  generalize L % LIMB = b0 at *
+  generalize L / LIMB % LIMB = b1 at *
+  rw [eF, eL]
+  have ring : (a0 + a1 * LIMB) * (b0 + b1 * LIMB) =
+      a0 * b0 + (a0 * b1 + a1 * b0) * LIMB + a1 * b1 * LIMB ^ 2 := by grind
+  rw [ring]
+  have q00 : a0 * b0 ≤ (LIMB - 1) * (LIMB - 1) := Nat.mul_le_mul (by omega) (by omega)
+  have q01 : a0 * b1 ≤ (LIMB - 1) * (LIMB - 1) := Nat.mul_le_mul (by omega) (by omega)
+  have q10 : a1 * b0 ≤ (LIMB - 1) * (LIMB - 1) := Nat.mul_le_mul (by omega) (by omega)
+  have q11 : a1 * b1 ≤ (LIMB - 1) * (LIMB - 1) := Nat.mul_le_mul (by omega) (by omega)
+  generalize a0 * b0 = p00 at *
+  generalize a0 * b1 = p01 at *
+  generalize a1 * b0 = p10 at *
+  generalize a1 * b1 = p11 at *
+  simp only [Nat.add_zero] at *
+  have hB : 0 < LIMB := by decide
+  have hBB : (LIMB - 1) * (LIMB - 1) + 2 * (LIMB - 1) < LIMB * LIMB := by decide
+  have d0 := Nat.div_add_mod p00 LIMB
+  have r0 := Nat.mod_lt p00 hB
+  have hc0 : p00 / LIMB < LIMB := (Nat.div_lt_iff_lt_mul hB).2 (by omega)
+  generalize p00 / LIMB = c0 at *
+  generalize p00 % LIMB = l0 at *
+  have d1 := Nat.div_add_mod (p01 + c0) LIMB
+  have r1 := Nat.mod_lt (p01 + c0) hB
+  have hc1 : (p01 + c0) / LIMB < LIMB := (Nat.div_lt_iff_lt_mul hB).2 (by omega)
+  generalize (p01 + c0) / LIMB = c1 at *
+  generalize (p01 + c0) % LIMB = l1 at *
+  rw [Nat.mod_eq_of_lt hc1] at *
+  have d2 := Nat.div_add_mod (p10 + l1) LIMB
+  have r2 := Nat.mod_lt (p10 + l1) hB
+  have hc2 : (p10 + l1) / LIMB < LIMB := (Nat.div_lt_iff_lt_mul hB).2 (by omega)
+  generalize (p10 + l1) / LIMB = c2 at *
+  generalize (p10 + l1) % LIMB = m1 at *
+  have d4 := Nat.div_add_mod (p11 + c1 + c2) LIMB
+  have r4 := Nat.mod_lt (p11 + c1 + c2) hB
+  have hc3 : (p11 + c1 + c2) / LIMB < LIMB := (Nat.div_lt_iff_lt_mul hB).2 (by omega)
+  generalize (p11 + c1 + c2) / LIMB = c3 at *
+  generalize (p11 + c1 + c2) % LIMB = m2 at *
+  rw [Nat.mod_eq_of_lt hc3]
+  refine ⟨r0, r2, r4, hc3, trivial, ?_⟩
+  simp only [LIMB, Nat.reducePow] at *
+  omega
+
+/-- One step of the long division of `divLimbs` (discovery.rs:81-83). -/
+def Discovery.divStep (rem w divisor : Nat) : Nat × Nat :=
+  let v := ((rem <<< 64) % U128_MOD) ||| w
+  ((v / divisor) % LIMB, v % divisor)
+
+/-- `divLimbs` is five `divStep`s from the top limb down (definitional). -/
+theorem Discovery.divLimbs_eq_steps (w0 w1 w2 w3 w4 D : Nat) :
+    Discovery.divLimbs (w0, w1, w2, w3, w4) D =
+      let s4 := Discovery.divStep 0 w4 D
+      let s3 := Discovery.divStep s4.2 w3 D
+      let s2 := Discovery.divStep s3.2 w2 D
+      let s1 := Discovery.divStep s2.2 w1 D
+      let s0 := Discovery.divStep s1.2 w0 D
+      (s0.1, s1.1, s2.1, s3.1, s4.1) := rfl
+
+/-- One division step: the `u128` value `rem · 2^64 + w` divided by the divisor, the quotient
+    fitting one limb. Hypotheses: the remainder is below the divisor (it is a previous `% divisor`
+    or 0) and the divisor fits a limb (`10^18 < 2^64`). -/
+theorem Discovery.divStep_eq (r w D : Nat) (hr : r < D) (hD : D ≤ LIMB) (hw : w < LIMB) :
+    Discovery.divStep r w D = ((r * LIMB + w) / D, (r * LIMB + w) % D) := by
+  unfold Discovery.divStep
+  simp only [Discovery.joinLimb r w hw, Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hr hD)]
+  have h1 : (r + 1) * LIMB ≤ D * LIMB := Nat.mul_le_mul_right _ hr
+  have h2 : (r * LIMB + w) / D < LIMB :=
+    (Nat.div_lt_iff_lt_mul (by omega)).2 (by rw [Nat.add_mul, Nat.one_mul] at h1; rw [Nat.mul_comm LIMB D]; omega)
+  rw [Nat.mod_eq_of_lt h2]
+
+/-- Schoolbook long division: dividing `N · 2^64 + w` uses only `N`'s quotient and remainder. -/
+theorem Discovery.divChain (N w D : Nat) (hD : 0 < D) :
+    (N * LIMB + w) / D = N / D * LIMB + (N % D * LIMB + w) / D ∧
+      (N * LIMB + w) % D = (N % D * LIMB + w) % D := by
+  have e := Nat.div_add_mod N D
+  generalize N / D = q at *
+  generalize N % D = r at *
+  subst e
+  have : (D * q + r) * LIMB + w = (r * LIMB + w) + D * (q * LIMB) := by grind
+  rw [this, Nat.add_mul_div_left _ _ hD, Nat.add_mul_mod_self_left]
+  exact ⟨Nat.add_comm _ _, rfl⟩
+
+/-- Lines 79-84 compute the exact quotient of the five-limb number by the divisor.
+    Hypotheses: limbs below `2^64` (they come out of `scaleE6`), `0 < divisor ≤ 2^64`
+    (`divisor = 10^decimals` with `decimals ≤ 18`, checked at line 53). -/
+theorem Discovery.divLimbs_spec (w0 w1 w2 w3 w4 D q0 q1 q2 q3 q4 : Nat) (hw0 : w0 < LIMB)
+    (hw1 : w1 < LIMB) (hw2 : w2 < LIMB) (hw3 : w3 < LIMB) (hw4 : w4 < LIMB) (hD : 0 < D)
+    (hDL : D ≤ LIMB) (h : Discovery.divLimbs (w0, w1, w2, w3, w4) D = (q0, q1, q2, q3, q4)) :
+    q0 + q1 * LIMB + q2 * LIMB ^ 2 + q3 * LIMB ^ 3 + q4 * LIMB ^ 4 =
+      (w0 + w1 * LIMB + w2 * LIMB ^ 2 + w3 * LIMB ^ 3 + w4 * LIMB ^ 4) / D := by
+  rw [Discovery.divLimbs_eq_steps] at h
+  simp only at h
+  rw [Discovery.divStep_eq 0 w4 D hD hDL hw4] at h
+  simp only [Nat.zero_mul, Nat.zero_add] at h
+  rw [Discovery.divStep_eq _ w3 D (Nat.mod_lt _ hD) hDL hw3] at h
+  rw [Discovery.divStep_eq _ w2 D (Nat.mod_lt _ hD) hDL hw2] at h
+  rw [Discovery.divStep_eq _ w1 D (Nat.mod_lt _ hD) hDL hw1] at h
+  rw [Discovery.divStep_eq _ w0 D (Nat.mod_lt _ hD) hDL hw0] at h
+  simp only [Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := h
+  have c3 := Discovery.divChain w4 w3 D hD
+  have c2 := Discovery.divChain (w4 * LIMB + w3) w2 D hD
+  rw [c3.2] at c2
+  have c1 := Discovery.divChain ((w4 * LIMB + w3) * LIMB + w2) w1 D hD
+  rw [c2.2] at c1
+  have c0 := Discovery.divChain (((w4 * LIMB + w3) * LIMB + w2) * LIMB + w1) w0 D hD
+  rw [c1.2] at c0
+  have hsum : w0 + w1 * LIMB + w2 * LIMB ^ 2 + w3 * LIMB ^ 3 + w4 * LIMB ^ 4 =
+      (((w4 * LIMB + w3) * LIMB + w2) * LIMB + w1) * LIMB + w0 := by grind
+  rw [hsum, c0.1, c1.1, c2.1, c3.1]
+  simp only [LIMB, Nat.reducePow]
+  omega
+
+/-- Every limb `divLimbs` returns is below `2^64`. -/
+theorem Discovery.divLimbs_lt (w : Discovery.Limbs5) (D q0 q1 q2 q3 q4 : Nat)
+    (h : Discovery.divLimbs w D = (q0, q1, q2, q3, q4)) :
+    q0 < LIMB ∧ q1 < LIMB ∧ q2 < LIMB ∧ q3 < LIMB ∧ q4 < LIMB := by
+  obtain ⟨w0, w1, w2, w3, w4⟩ := w
+  simp only [Discovery.divLimbs, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := h
+  have hB : 0 < LIMB := by decide
+  exact ⟨Nat.mod_lt _ hB, Nat.mod_lt _ hB, Nat.mod_lt _ hB, Nat.mod_lt _ hB, Nat.mod_lt _ hB⟩
+
+/-- `sampled_floor_usdc` is exactly `⌊floor · lower · 10^6 / (10^decimals · 2^64)⌋` for every
+    `u128` floor and price and every `u8` decimal count, `InvalidInput` exactly when the decimals
+    exceed 18, the price is zero, or the result does not fit in `u128`. So its two internal
+    overflow refusals (lines 75 and 85) never reject a result that fits, and the 256-bit
+    multiply-then-divide never loses or invents an atom: the depth floor is converted to quote
+    units rounding down. This settles at full width what Kani only checked for a `u16` floor at a
+    single price and nine decimals. Hypotheses: `floor` and `lower_x64` are `u128` (their Rust
+    types). -/
+theorem sampledFloorUsdc_eq (F L d : Nat) (hF : F ≤ U128_MAX) (hL : L ≤ U128_MAX) :
+    sampledFloorUsdc F L d =
+      if d > 18 ∨ L = 0 then .error .invalidInput
+      else if F * L * 1000000 / (10 ^ d * 2 ^ 64) ≤ U128_MAX then
+        .ok (F * L * 1000000 / (10 ^ d * 2 ^ 64))
+      else .error .invalidInput := by
+  unfold sampledFloorUsdc
+  by_cases hbad : d > 18 ∨ L = 0
+  · have hb : (decide (d > 18) || L == 0) = true := by simp; omega
+    simp only [hb, hbad, ite_true, Discovery.bad]
+  have hb : (decide (d > 18) || L == 0) = false := by simp; omega
+  simp only [hb, hbad, Bool.false_eq_true, ite_false]
+  have hB : 0 < LIMB := by decide
+  generalize hm : Discovery.mulWide F L = m
+  obtain ⟨w0, w1, w2, w3, w4⟩ := m
+  obtain ⟨hw0, hw1, hw2, hw3, rfl, hwe⟩ := Discovery.mulWide_spec F L w0 w1 w2 w3 w4
+    (by unfold U128_MAX at hF; omega) (by unfold U128_MAX at hL; omega) hm
+  generalize hs : Discovery.scaleE6 (w0, w1, w2, w3, 0) = sres
+  obtain ⟨⟨x0, x1, x2, x3, x4⟩, c⟩ := sres
+  obtain ⟨hx0, hx1, hx2, hx3, hx4, hxe⟩ := Discovery.scaleE6_spec w0 w1 w2 w3 0 x0 x1 x2 x3 x4 c hs
+  simp only
+  have hP : x0 + x1 * LIMB + x2 * LIMB ^ 2 + x3 * LIMB ^ 3 + x4 * LIMB ^ 4 + c * LIMB ^ 5 =
+      F * L * 1000000 := by
+    rw [hxe, ← hwe]; simp only [LIMB, Nat.reducePow]; omega
+  have hD0 : 0 < 10 ^ d := Nat.pow_pos (by decide)
+  have hD18 : 10 ^ d ≤ 10 ^ 18 := Nat.pow_le_pow_right (by decide) (by omega)
+  have hDL : 10 ^ d ≤ LIMB := Nat.le_trans hD18 (by decide)
+  have hDB : 0 < 10 ^ d * 2 ^ 64 := Nat.mul_pos hD0 (by decide)
+  by_cases hc : c ≠ 0 ∨ x4 ≠ 0
+  · have hcb : (c != 0 || x4 != 0) = true := by simp; omega
+    simp only [hcb, ite_true, Discovery.bad]
+    have hP4 : LIMB ^ 4 ≤ F * L * 1000000 := by
+      rw [← hP]; simp only [LIMB, Nat.reducePow] at *; omega
+    have hlow : LIMB ^ 4 / (10 ^ 18 * 2 ^ 64) ≤ F * L * 1000000 / (10 ^ d * 2 ^ 64) :=
+      Nat.le_trans (Nat.div_le_div_left (Nat.mul_le_mul_right _ hD18) hDB)
+        (Nat.div_le_div_right hP4)
+    have hbig : U128_MAX < LIMB ^ 4 / (10 ^ 18 * 2 ^ 64) := by
+      simp only [U128_MAX, LIMB, Nat.reducePow, Nat.reduceMul, Nat.reduceDiv, Nat.reduceSub]; decide
+    rw [if_neg (by omega)]
+  have hcb : (c != 0 || x4 != 0) = false := by simp; omega
+  simp only [hcb, Bool.false_eq_true, ite_false]
+  have hc0 : c = 0 := by omega
+  have hx40 : x4 = 0 := by omega
+  subst hc0 hx40
+  generalize hq : Discovery.divLimbs (x0, x1, x2, x3, 0) (10 ^ d) = qres
+  obtain ⟨q0, q1, q2, q3, q4⟩ := qres
+  have hqe := Discovery.divLimbs_spec x0 x1 x2 x3 0 (10 ^ d) q0 q1 q2 q3 q4 hx0 hx1 hx2 hx3 hB hD0
+    hDL hq
+  obtain ⟨hq0, hq1, hq2, hq3, hq4⟩ := Discovery.divLimbs_lt _ _ q0 q1 q2 q3 q4 hq
+  have hx : x0 + x1 * LIMB + x2 * LIMB ^ 2 + x3 * LIMB ^ 3 + 0 * LIMB ^ 4 = F * L * 1000000 := by
+    omega
+  have hPD : F * L * 1000000 / 10 ^ d = q0 + q1 * LIMB + q2 * LIMB ^ 2 + q3 * LIMB ^ 3 +
+      q4 * LIMB ^ 4 := by
+    rewrite [hqe, hx]; exact rfl
+  have hsplit : F * L * 1000000 / (10 ^ d * 2 ^ 64) = F * L * 1000000 / 10 ^ d / LIMB := by
+    unfold LIMB; exact (Nat.div_div_eq_div_mul _ _ _).symm
+  rewrite [hsplit, hPD]
+  by_cases hq34 : q3 ≠ 0 ∨ q4 ≠ 0
+  · have hqb : (q3 != 0 || q4 != 0) = true := by simp; omega
+    have hlarge : ¬ (q0 + q1 * LIMB + q2 * LIMB ^ 2 + q3 * LIMB ^ 3 + q4 * LIMB ^ 4) / LIMB ≤
+        U128_MAX := by
+      simp only [LIMB, Nat.reducePow, U128_MAX] at *
+      omega
+    simp only [hqb, hlarge, ite_true, ite_false, Discovery.bad]
+  · have hqb : (q3 != 0 || q4 != 0) = false := by simp; omega
+    have hq30 : q3 = 0 := by omega
+    have hq40 : q4 = 0 := by omega
+    subst hq30 hq40
+    have hv : (q0 + q1 * LIMB + q2 * LIMB ^ 2 + 0 * LIMB ^ 3 + 0 * LIMB ^ 4) / LIMB =
+        q2 * LIMB + q1 := by
+      simp only [LIMB, Nat.reducePow] at *; omega
+    have hfit : q2 * LIMB + q1 ≤ U128_MAX := by
+      simp only [LIMB, U128_MAX, Nat.reducePow] at *; omega
+    have hjoin : (q1 ||| ((q2 <<< 64) % U128_MOD)) = q2 * LIMB + q1 := by
+      rewrite [Nat.or_comm, Discovery.joinLimb q2 q1 hq1, Nat.mod_eq_of_lt hq2]; exact rfl
+    simp only [hqb, Bool.false_eq_true, ite_false, hv, hfit, ite_true, hjoin]
+
+/-- `X < (⌊X / D⌋ + 1) · D`. -/
+theorem Discovery.lt_div_succ_mul (X D : Nat) (hD : 0 < D) : X < (X / D + 1) * D := by
+  have e1 := Nat.div_add_mod X D
+  have e2 := Nat.mod_lt X hD
+  rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm (X / D) D]
+  omega
+
+/-- Rounding: the converted floor never exceeds the exact value and misses it by less than one
+    quote unit. Hypotheses: as `sampledFloorUsdc_eq`. -/
+theorem sampledFloorUsdc_rounds_down (F L d r : Nat) (hF : F ≤ U128_MAX) (hL : L ≤ U128_MAX)
+    (h : sampledFloorUsdc F L d = .ok r) :
+    r * (10 ^ d * 2 ^ 64) ≤ F * L * 1000000 ∧ F * L * 1000000 < (r + 1) * (10 ^ d * 2 ^ 64) := by
+  rw [sampledFloorUsdc_eq F L d hF hL] at h
+  have hDB : 0 < 10 ^ d * 2 ^ 64 := Nat.mul_pos (Nat.pow_pos (by decide)) (by decide)
+  split at h
+  · cases h
+  · split at h
+    · cases h
+      exact ⟨Nat.div_mul_le_self _ _, Discovery.lt_div_succ_mul _ _ hDB⟩
+    · cases h
+
+/-- A smaller floor or a lower price never converts to a larger depth, and never fails where the
+    larger one succeeds. Hypotheses: the larger inputs are `u128`; the smaller price is non-zero
+    (a zero price is refused). -/
+theorem sampledFloorUsdc_mono (F₁ F₂ L₁ L₂ d r₂ : Nat) (hF : F₁ ≤ F₂) (hL : L₁ ≤ L₂)
+    (hF₂ : F₂ ≤ U128_MAX) (hL₂ : L₂ ≤ U128_MAX) (hL₁ : 0 < L₁)
+    (h₂ : sampledFloorUsdc F₂ L₂ d = .ok r₂) :
+    ∃ r₁, sampledFloorUsdc F₁ L₁ d = .ok r₁ ∧ r₁ ≤ r₂ := by
+  rw [sampledFloorUsdc_eq F₂ L₂ d hF₂ hL₂] at h₂
+  rw [sampledFloorUsdc_eq F₁ L₁ d (Nat.le_trans hF hF₂) (Nat.le_trans hL hL₂)]
+  have hm : F₁ * L₁ * 1000000 / (10 ^ d * 2 ^ 64) ≤ F₂ * L₂ * 1000000 / (10 ^ d * 2 ^ 64) :=
+    Nat.div_le_div_right (Nat.mul_le_mul_right _ (Nat.mul_le_mul hF hL))
+  split at h₂
+  · cases h₂
+  · rename_i hb
+    split at h₂
+    · cases h₂
+      rename_i hfit
+      have n1 : ¬ (d > 18 ∨ L₁ = 0) := by omega
+      have n2 : F₁ * L₁ * 1000000 / (10 ^ d * 2 ^ 64) ≤ U128_MAX := Nat.le_trans hm hfit
+      simp only [n1, n2, ite_true, ite_false]
+      exact ⟨_, rfl, hm⟩
+    · cases h₂
+
+/-- `kani_discovery.rs::sampled_floor_conversion_rounds_down` for every `u128` floor (Kani: `u16`):
+    at the Q64 price 100 and nine quote decimals the conversion is exactly `⌊floor / 10⌋`. -/
+theorem sampledFloorUsdc_price100_d9 (F : Nat) (hF : F ≤ U128_MAX) :
+    sampledFloorUsdc F (100 * 2 ^ 64) 9 = .ok (F / 10) := by
+  rw [sampledFloorUsdc_eq F _ 9 hF (by decide)]
+  have e : F * (100 * 2 ^ 64) * 1000000 / (10 ^ 9 * 2 ^ 64) = F / 10 := by
+    rewrite [show F * (100 * 2 ^ 64) * 1000000 = (F * 100000000) * 2 ^ 64 by grind]
+    rewrite [Nat.mul_div_mul_right _ _ (Nat.pow_pos (by decide))]
+    omega
+  have n1 : ¬ (9 > 18 ∨ 100 * 2 ^ 64 = 0) := by decide
+  have n2 : F / 10 ≤ U128_MAX := Nat.le_trans (Nat.div_le_self _ _) hF
+  rewrite [e]
+  simp only [n1, n2, ite_true, ite_false]
+
 end ColadaEngine
