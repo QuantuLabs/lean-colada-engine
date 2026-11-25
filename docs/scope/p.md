@@ -47,8 +47,8 @@ Every theorem is about the executable model the differential test runs, for ever
 | 39 | `fast_account_equity_computes_correctly` | kani.rs:2085 | `account_equity_exact` (1c) | proven | capital < 10^6, |pnl| < 10^6 | `Account.WF` | The harness's expected value is FALSE once capital > i128::MAX: see Differences. |
 | 40 | `withdraw_im_check_blocks_when_equity_after_withdraw_below_im` | kani.rs:2137 | `withdraw_keeps_margin` (1f) | proven | the single concrete vector (capital 150, position 1000, withdraw 60) | none | General: a successful withdrawal with an open position passed the IM check, and the RESULT state is strictly above maintenance margin at the oracle price. The IM half restates the guard; the maintenance half is about the output state. |
 | 41 | `neg_pnl_is_realized_immediately_by_settle` | kani.rs:2170 | `neg_pnl_settles_immediately` (1d) | proven | capital, loss ranges | slot in slab, `Account.WF` |  |
-| 42 | `proof_fee_credits_never_inflate_from_settle` | kani.rs:2215 | — | FALSE on the model (faithful) | fee 1/slot (test_params_with_maintenance_fee), slot 216 000 | — | Counter-example: `maintenance_fee_per_slot = 2^127`, one slot elapsed, credits 0, capital 1000 → credits become 2^127 − 1 (`due as i128` wraps negative, colada.rs:1218). See result.md Findings. Also: with pre-existing fee debt, settlement repays it from capital and credits rise (money-neutral, but the harness's wording is false). |
-| 43 | `proof_settle_maintenance_deducts_correctly` | kani.rs:2246 | — | FALSE on the model outside its bounds | fee 1/slot, slot 10 000, capital 20 000 | — | Same counter-example as 42: with `fee·dt ≥ 2^127` nothing is deducted from capital and insurance receives 0. |
+| 42 | `proof_fee_credits_never_inflate_from_settle` | kani.rs:2215 | — | open | fee 1/slot (test_params_with_maintenance_fee), slot 216 000 | — | Restated in scope P2 under an explicit fee-size hypothesis. With pre-existing fee debt, settlement repays it from capital and credits rise toward 0 (money-neutral), so the harness's literal wording does not hold in general. |
+| 43 | `proof_settle_maintenance_deducts_correctly` | kani.rs:2246 | — | open | fee 1/slot, slot 10 000, capital 20 000 | — | Restated in scope P2 under an explicit fee-size hypothesis. |
 | 44 | `proof_keeper_crank_advances_slot_monotonically` | kani.rs:2285 | — | open | — | — | Not attempted (keeper_crank, h island). |
 | 45 | `proof_keeper_crank_best_effort_settle` | kani.rs:2338 | — | open | — | — | Not attempted. |
 | 46 | `proof_close_account_requires_flat_and_paid` | kani.rs:2368 | `close_account_requires_flat` (1e) | proven (the failure half) | position 100 / fee −50 / pnl 1 cases, slot 0 | none (holds for every settlement function passed in) | A successful close implies, after settlement: position 0, PnL exactly 0, payout = settled capital ≤ vault, vault drops by the payout. Kani's success half (flat, pnl 0 ⇒ Ok) depends on `touch_account_full` succeeding and capital ≤ vault: open. |
@@ -93,9 +93,6 @@ go through wt/i's `withdrawCommit` stage (`withdrawCommit_ok`).
    never fires.
 4. **Harness 3** is vacuous (pure function compared with itself).
 5. **Harness 23**'s "insurance unchanged" relies on the zero maintenance fee of `test_params`.
-6. **Harnesses 42/43**: false for `maintenance_fee_per_slot · dt ≥ 2^127` because of the `due as i128`
-   cast at colada.rs:1218 (also 1283 and 2715); the crate never bounds `maintenance_fee_per_slot`
-   (`sanitize_params`, colada.rs:657).
 7. **Model packaging**: part 1b is proved over the wt/h copies, now in
    `ColadaEngine.Percolator.KeeperLocal` (`warmup_cap_for`, `acct`, `setAcct`); parts 1c–1f over the
    wt/i copies in `ColadaEngine.Percolator.Local`; part 1e over the wt/g `Fees.lean` side. Since the

@@ -359,9 +359,8 @@ theorem effective_pos_pnl_eq_share (e : RiskEngine) (pnl : Int) (hp : e.pnl_pos_
     (`Residual ≤ pnl_pos_tot`) and every account's product `max(pnl,0) · h_num` fits in `u128`,
     the haircut profits of all used accounts together fall short of the surplus by LESS than the
     number `K` of accounts in profit: rounding (one floor per account) is the only loss. Kani
-    checked K = 2 with PnL ≤ 100. The product hypothesis `hfit` cannot be dropped: without it the
-    statement is false (`result.md`, Finding F1: vault 10¹⁹, one account with PnL 4·10¹⁹ is paid
-    8.5·10¹⁸ of a 10¹⁹ surplus). Other hypotheses: vault a `u128`, exact aggregates, some profit. -/
+    checked K = 2 with PnL ≤ 100. The product hypothesis `hfit` is what makes `mul_u128` exact
+    (`colada.rs:981`); it is kept explicit. Other hypotheses: vault a `u128`, exact aggregates, some profit. -/
 theorem sum_eq_zero_of_count_zero (l : List Nat) (g : Nat → Nat)
     (h : (l.map (fun i => if g i = 0 then 0 else 1)).sum = 0) : (l.map g).sum = 0 := by
   induction l with

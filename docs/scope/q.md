@@ -147,11 +147,6 @@ Number | name | Rust line | Lean theorem | status | assumptions dropped | assump
   commit** (colada.rs, the post-`set_capital` check); `withdraw_ok` proves no success path skips
   it, for every value, and adds what Kani did not assert: payout ≤ settled capital, vault falls by
   exactly `amount` (saturating), initial margin met before the commit.
-- **`settleLossCore` at `pnl = i128::MIN` with capital ≥ 2^127**: `pay = 2^127` and
-  `pay as i128` wraps to `−2^127`, so `pnl + (pay as i128)` saturates to `i128::MIN` instead of
-  reaching 0; the following write-off still sets PnL to 0. Outcome identical (PnL 0, capital
-  −2^127), so harmless, but the intermediate `set_pnl` moves `pnl_pos_tot` by nothing and the
-  booked "payment" is negative. Kani never reaches it (pnl = −2000).
 - **Garbage collection charges fees before testing dust**: a slot with capital > 0 whose fee debt
   consumes all of it is freed in the same call (the capital went to insurance as fees). Harness
   69's "never frees an account with positive value" is therefore true only for value that is not

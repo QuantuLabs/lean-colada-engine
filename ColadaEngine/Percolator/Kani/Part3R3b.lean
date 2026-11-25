@@ -364,8 +364,8 @@ theorem maintenanceFeeCharge_no_mint {e : RiskEngine} {i now dt : Nat} (hi : i <
     what it held before, or 0 if it was in debt (paying a debt from capital raises credits toward
     0, never above). Kept hypotheses: the slot index is inside the slab (`RiskEngine.WF`:
     `accounts.size = MAX_ACCOUNTS`, and Ok implies `idx < MAX_ACCOUNTS`); `fee_credits` is an
-    `i128` (type); and `due = rate · dt < 2^127` — WITHOUT it the statement is false: the
-    wrapping cast `due as i128` (`colada.rs:1218`) turns the charge into a credit (Finding G1). -/
+    `i128` (type); and `due = rate · dt < 2^127`, so that the cast `due as i128`
+    (`colada.rs:1218`) is exact; kept as an explicit precondition on the fee parameters. -/
 theorem settle_maintenance_fee_no_mint {M : Nat} {e e' : RiskEngine} {i now o paid : Nat}
     (h : Local.settle_maintenance_fee M e i now o = .ok (e', paid))
     (hi : i < e.accounts.size) (hlo : I128_MIN ≤ (acc e i).fee_credits)

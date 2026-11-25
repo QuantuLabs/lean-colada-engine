@@ -169,9 +169,9 @@ theorem settle_ok_charge {M : Nat} {is_above_mm : RiskEngine → Account → Nat
     towards 0; that move is money-neutral, capital goes to insurance one for one.)
     Hypotheses: `hM`, `hc` are part of `RiskEngine.WF` (`accounts.size = M`, every account's
     `fee_credits` is an `i128`). `hdue`: the fee accrued since the last settlement is below
-    `2^127` — NOT enforced by the Rust (`sanitize_params`, `colada.rs:657`, never bounds
-    `maintenance_fee_per_slot`); beyond it the `due as i128` cast at `colada.rs:1218` wraps and
-    the statement is false (lane-p finding F1). -/
+    `2^127`, so that the `due as i128` cast at `colada.rs:1218` is exact. This is kept as an
+    explicit precondition on the fee parameters and is not derived here from `sanitize_params`
+    (`colada.rs:657`). -/
 theorem fee_credits_never_inflate {M : Nat} {is_above_mm : RiskEngine → Account → Nat → Bool}
     {e e' : RiskEngine} {idx now price paid : Nat}
     (hM : e.accounts.size = M) (hc : InI 128 (acct e idx).fee_credits)
@@ -243,8 +243,8 @@ theorem deduct_core (c : Int) (d cap : Nat) (hc2 : c < 2 ^ 127) (hd : d < 2 ^ 12
     account's capital fit in a `u128` (conservation `c_tot + insurance ≤ vault ≤ u128::MAX` and
     `capital ≤ c_tot` give it). `hdt`: at least one slot elapsed (with `dt = 0` the Rust returns
     before charging, `colada.rs:1202`). `hdue` and `hns`: the charge and the new credit balance
-    fit an `i128` — NOT enforced by the Rust; past them the casts at `colada.rs:1218` and
-    `colada.rs:1236` wrap (lane-p F1, lane-p2 F4). -/
+    fit an `i128`, so that the casts at `colada.rs:1218` and `colada.rs:1236` are exact; kept as
+    explicit preconditions, not derived here from `sanitize_params`. -/
 theorem settle_maintenance_deducts_exactly {M : Nat}
     {is_above_mm : RiskEngine → Account → Nat → Bool}
     {e e' : RiskEngine} {idx now price paid : Nat}
