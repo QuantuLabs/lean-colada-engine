@@ -91,7 +91,7 @@ every vector). These are candidate Lean theorems ("this error is unreachable").
 
 | function | variant on the path | why it cannot occur |
 |---|---|---|
-| `U256::div_ceil_bounded` (via `div_rem_bounded`, math.rs:151) | `U256Overflow` (remainder top bit before a shift) | if `d ≤ 2^255` the remainder stays `< d ≤ 2^255`; if `d > 2^255`, `n >> k < 2^255` for every `k ≥ 1`, so no subtraction happens before the last bit. 3,940 vectors with `d ≥ 2^255` all return `ceil(n/d)` |
+| `U256::div_ceil_bounded` (via `div_rem_bounded`, math.rs:154) | `U256Overflow` (remainder top bit before a shift) | if `d ≤ 2^255` the remainder stays `< d ≤ 2^255`; if `d > 2^255`, `n >> k < 2^255` for every `k ≥ 1`, so no subtraction happens before the last bit. 3,940 vectors with `d ≥ 2^255` all return `ceil(n/d)` |
 | `U256::div_ceil_bounded` (math.rs:180) | `U256Overflow` from `quotient + 1` | quotient = 2^256 − 1 forces `d = 1`, remainder 0 |
 | `mul_q64_floor/ceil` | `U256Overflow` | `l·r < 2^256`; the ceil `+1` is at most `2^192` |
 | `compose_confidence_bps` | `U256Underflow` (both `checked_sub`) | guarded by `lower ≤ point ≤ upper` above |
