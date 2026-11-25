@@ -8,3 +8,7 @@ name = "ColadaEngine"
 [[lean_exe]]
 name = "diffcheck"
 root = "DiffCheck"
+
+[[lean_exe]]
+name = "tracecheck"
+root = "TraceCheck"
