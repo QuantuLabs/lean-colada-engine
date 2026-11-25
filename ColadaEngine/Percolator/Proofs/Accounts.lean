@@ -2541,6 +2541,8 @@ theorem alloc_slot_WF {M : Nat} {e e' : RiskEngine} {idx : Nat} (h : RiskEngine.
     (InU16_sat_add _ _)
 
 theorem InI128_zero : InI 128 0 := by unfold InI; decide
+theorem InI64_zero : InI 64 0 := by unfold InI; decide
+theorem InU16_zero : InU 16 0 := by unfold InU; decide
 theorem InU64_zero : InU 64 0 := by unfold InU; decide
 theorem InU128_zero : InU 128 0 := by unfold InU; decide
 
@@ -2715,5 +2717,169 @@ theorem close_account_WF {M : Nat}
   simp only [Except.ok.injEq, Prod.mk.injEq] at hr
   rw [← hr.1]
   exact free_slot_WF (set_capital_WF (WF_set_vault W2 (InU128_sat_sub _ _)) InU128_zero) hidx
+
+theorem RiskParams.WF_set_warmup_period_slots {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 64 v) :
+    ({ p with warmup_period_slots := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨hv, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem RiskParams.WF_set_maintenance_margin_bps {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 64 v) :
+    ({ p with maintenance_margin_bps := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, hv, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem RiskParams.WF_set_initial_margin_bps {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 64 v) :
+    ({ p with initial_margin_bps := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, hv, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem RiskParams.WF_set_trading_fee_bps {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 64 v) :
+    ({ p with trading_fee_bps := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, hv, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem RiskParams.WF_set_max_accounts {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 64 v) :
+    ({ p with max_accounts := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, hv, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem RiskParams.WF_set_max_exec_deviation_bps {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 64 v) :
+    ({ p with max_exec_deviation_bps := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, hv, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem RiskParams.WF_set_new_account_fee {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 128 v) :
+    ({ p with new_account_fee := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, hv, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem RiskParams.WF_set_risk_reduction_threshold {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 128 v) :
+    ({ p with risk_reduction_threshold := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, hv, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem RiskParams.WF_set_maintenance_fee_per_slot {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 128 v) :
+    ({ p with maintenance_fee_per_slot := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, hv, h10, h11, h12, h13, h14, h15⟩
+
+theorem RiskParams.WF_set_max_crank_staleness_slots {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 64 v) :
+    ({ p with max_crank_staleness_slots := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, hv, h11, h12, h13, h14, h15⟩
+
+theorem RiskParams.WF_set_max_funding_rate_bps_per_slot {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 64 v) :
+    ({ p with max_funding_rate_bps_per_slot := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, hv, h12, h13, h14, h15⟩
+
+theorem RiskParams.WF_set_liquidation_fee_bps {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 64 v) :
+    ({ p with liquidation_fee_bps := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, hv, h13, h14, h15⟩
+
+theorem RiskParams.WF_set_liquidation_fee_cap {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 128 v) :
+    ({ p with liquidation_fee_cap := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, hv, h14, h15⟩
+
+theorem RiskParams.WF_set_liquidation_buffer_bps {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 64 v) :
+    ({ p with liquidation_buffer_bps := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, hv, h15⟩
+
+theorem RiskParams.WF_set_min_liquidation_abs {p : RiskParams} {v : Nat} (h : p.WF) (hv : InU 128 v) :
+    ({ p with min_liquidation_abs := v } : RiskParams).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, hv⟩
+
+theorem InU_of_le {w a b : Nat} (h : InU w b) (hab : a ≤ b) : InU w a := by
+  unfold InU at *; omega
+
+theorem RiskParams.WF_max_crank {p : RiskParams} (h : p.WF) : InU 64 p.max_crank_staleness_slots := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h; exact h10
+
+/-- `sanitize_params` keeps every parameter within its Rust width: it only clamps values down
+    or raises a zero warmup period to one slot. -/
+theorem sanitize_params_WF {M : Nat} {p p' : RiskParams} (h : p.WF) (hs : sanitize_params M p = some p') :
+    p'.WF := by
+  unfold sanitize_params at hs
+  split at hs
+  · cases hs
+  split at hs
+  · cases hs
+  simp only [Option.some.injEq] at hs
+  rw [← hs]
+  have W1 : (if p.warmup_period_slots = 0 then { p with warmup_period_slots := 1 } else p).WF := by
+    split
+    · exact RiskParams.WF_set_warmup_period_slots h (by unfold InU; decide)
+    · exact h
+  generalize (if p.warmup_period_slots = 0 then { p with warmup_period_slots := 1 } else p) = q at W1
+  have W2 := RiskParams.WF_set_max_funding_rate_bps_per_slot W1
+    (InU_of_le W1.2.2.2.2.2.2.2.2.2.2.1 (Nat.min_le_left _ ABSOLUTE_MAX_FUNDING_RATE_BPS_PER_SLOT))
+  have W3 := RiskParams.WF_set_max_crank_staleness_slots W2
+    (InU_of_le (RiskParams.WF_max_crank W2) (Nat.min_le_left _ (u64_sat_sub q.warmup_period_slots 1)))
+  have W4 := RiskParams.WF_set_max_accounts W3
+    (InU_of_le W3.2.2.2.2.1 (Nat.min_le_left _ (as_u64 M)))
+  exact RiskParams.WF_set_max_exec_deviation_bps W4
+    (InU_of_le W4.2.2.2.2.2.1 (Nat.min_le_left _ 10000))
+
+theorem initial_next_free_InU (M : Nat) : ∀ n ∈ initial_next_free M, InU 16 n := by
+  intro n hn
+  unfold initial_next_free at hn
+  simp only [Array.mem_map, Array.mem_range] at hn
+  obtain ⟨i, -, rfl⟩ := hn
+  split
+  · exact InU16_usize_as_u16 _
+  · unfold InU Percolator.U16_MAX; decide
+
+/-- A freshly constructed engine has every field within its Rust width. Hypothesis: the
+    parameters are within their widths (the Rust argument types). -/
+theorem new_WF {M : Nat} {params : RiskParams} {e : RiskEngine} (hp : params.WF)
+    (h : RiskEngine.new M params = some e) : RiskEngine.WF M e := by
+  unfold RiskEngine.new at h
+  cases hs : sanitize_params M params with
+  | none => rw [hs] at h; cases h
+  | some p =>
+    rw [hs] at h
+    simp only [Option.map_some, Option.some.injEq] at h
+    subst h
+    have W := sanitize_params_WF hp hs
+    refine ⟨InU128_zero, ⟨InU128_zero, InU128_zero⟩, W, InU64_zero, InI128_zero, InU64_zero,
+      InI64_zero, InU64_zero, RiskParams.WF_max_crank W, InU128_zero, InU128_zero,
+      InU128_zero, InU16_zero, InU16_zero, InU64_zero, InU64_zero,
+      InU16_zero, InU16_zero, InU64_zero, InU64_zero, InI128_zero,
+      InU128_zero, InU128_zero, InU128_zero, by simp, ?_, InU16_zero, InU64_zero,
+      InU16_zero, initial_next_free_size M, initial_next_free_InU M, by simp, ?_⟩
+    · intro w hw; simp only [Array.mem_replicate] at hw; rw [hw.2]; exact InU64_zero
+    · intro a ha; simp only [Array.mem_replicate] at ha; rw [ha.2]; exact empty_account_WF
+
+theorem WF_init_fields {M : Nat} {e : RiskEngine} {p : RiskParams} (h : RiskEngine.WF M e) (hp : p.WF) :
+    RiskEngine.WF M { e with params := p, max_crank_staleness_slots := p.max_crank_staleness_slots, next_free := initial_next_free M } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, hp, h4, h5, h6, h7, h8, RiskParams.WF_max_crank hp, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, initial_next_free_size M, initial_next_free_InU M, h32, h33⟩
+
+/-- `init_in_place` keeps every field within its Rust width. Hypothesis: the parameters are
+    within their widths (the Rust argument types). -/
+theorem init_in_place_WF {M : Nat} {e e' : RiskEngine} {params : RiskParams} (h : RiskEngine.WF M e)
+    (hp : params.WF) (hr : init_in_place M e params = .ok e') : RiskEngine.WF M e' := by
+  unfold init_in_place at hr
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  rename_i p hs
+  simp only [Except.ok.injEq] at hr
+  rw [← hr]
+  exact WF_init_fields h (sanitize_params_WF hp hs)
+
+/-- Changing the admin risk-reduction threshold keeps every field within its Rust width.
+    Hypothesis: the new threshold is a `u128` (the argument type, `colada.rs:1468`). -/
+theorem set_risk_reduction_threshold_WF {M : Nat} {e : RiskEngine} {t : Nat} (h : RiskEngine.WF M e)
+    (ht : InU 128 t) : RiskEngine.WF M (set_risk_reduction_threshold e t) := by
+  have hp : e.params.WF := by obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h; exact h3
+  exact WF_set_params h (RiskParams.WF_set_risk_reduction_threshold hp ht)
 
 end ColadaEngine.Percolator
