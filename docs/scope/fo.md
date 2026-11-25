@@ -17,6 +17,7 @@ Rust: `colada-engine/percolator` at commit 5a45cbd (`src/colada.rs`, `tests/kani
 - `FinalFOj.lean`, `FinalFOk.lean` — harnesses 126 and 125 as written (kernel evaluation).
 - `FinalFOl.lean` — the concrete prefixes (deposits, opening trade) of 145, 146, 147.
 - `FinalFOm.lean` — 145 through the funding-rate update and the accrual.
+- `FinalFOn.lean` — 145, `canonical_inv` after the user's full settlement.
 
 Build: `lake build ColadaEngine.Percolator.Kani.FinalFOi ColadaEngine.Percolator.Kani.FinalFOk
 ColadaEngine.Percolator.Kani.FinalFOm` (imports the others).
@@ -62,6 +63,7 @@ through `cp_of_slab` (every used slot of a `SlabInv` state satisfies `CP`).
 | harness 125 runs, `dt ∈ [1, 500]` | `h125Trade`, `h125Stamp`, `h125Dt`, `h125Check` | `kani125_check`, `kani125_harness` | proven (the harness as written, kernel evaluation of all 500 values) | 125 |
 | deposits + opening trade of 145–147 | `lifeSetup`, `lifeCheck` | `lifeCheck_sound`, `kani145_prefix`, `kani146_prefix`, `kani147_prefix` | proven (kernel evaluation; these steps have no symbolic input) | 145, 146, 147 (first two `canonical_inv` assertions) |
 | `set_funding_rate_for_next_interval` → `accrue_funding` | as named | `canon_rate_accrue`, `kani145_through_accrue` | proven, every rate, slot and oracle | 145 ("INV after accrue_funding") |
+| … → user's `touch_account_full` | `FS.touch_account_full_canon` | `pnlWrite_single`, `step_single`, `life145Facts_ok`, `kani145_user_touch` | proven, every rate and `oracle_2` (post-trade facts by kernel evaluation) | 145 ("INV after touch_account_full on traded account") |
 
 ## Harness status
 
@@ -71,20 +73,18 @@ through `cp_of_slab` (every used slot of a `SlabInv` state satisfies `CP`).
 | 81 | `proof_execute_trade_margin_enforcement` (kani.rs:4036) | proven under a stated hypothesis: every capital, size and price; hypotheses: slab size `M`, fresh traders (no position, PnL 0), fee credits `i128` | `harness81` (FinalFOi) | — |
 | 125 | `proof_gap5_fee_credits_trade_then_settle_bounded` (kani.rs:6701) | proven within the harness's bounds (its whole range `dt ∈ [1, 500]`, kernel evaluation): every assertion incl. `canonical_inv` | `kani125_harness` (FinalFOk); general slab part `noOp_flat_trade_slab` (FinalFOf) | `canonical_inv` for other fixtures (`PerAccountInv` through `execute_trade`, FT Open) |
 | 126 | `proof_gap5_fee_credits_saturating_near_max` (kani.rs:6766) | proven within the harness's bounds (no symbolic input: the harness as written, kernel evaluation) | `kani126_harness` (FinalFOj); general slab part `noOp_flat_trade_slab` | same as 125 |
-| 145 | `proof_lifecycle_trade_then_touch_full_conservation` (kani.rs:7682) | partly proven: conservation assertion for every `oracle_2` and rate; `canonical_inv` after deposits, trade (kernel) and after the accrual (every `oracle_2`, rate) | `harness145_conservation` (FinalFOd), `kani145_prefix` (FinalFOl), `kani145_through_accrue` (FinalFOm) | `canonical_inv` after the two `touch_account_full` (see Open) |
+| 145 | `proof_lifecycle_trade_then_touch_full_conservation` (kani.rs:7682) | partly proven: conservation assertion for every `oracle_2` and rate; `canonical_inv` after deposits, trade (kernel) after the accrual and after the user's `touch_account_full` (every `oracle_2`, rate) | `harness145_conservation` (FinalFOd), `kani145_prefix` (FinalFOl), `kani145_through_accrue` (FinalFOm), `kani145_user_touch` (FinalFOn) | `canonical_inv` after the LP's `touch_account_full` (see Open) |
 | 146 | `proof_lifecycle_trade_crash_settle_loss_conservation` (kani.rs:7754) | partly proven: `canonical_inv` after deposits and trade (kernel); conservation of mark → loss from any `SlabInv` state | `kani146_prefix` (FinalFOl), `mark_loss_conserved` (FinalFOe) | `keeper_crank` keeping `SlabInv`/`canonical_inv` (every outcome); `canonical_inv` after mark and loss |
 | 147 | `proof_lifecycle_trade_warmup_withdraw_topup_conservation` (kani.rs:7813) | partly proven: `canonical_inv` after the opening trade (kernel); conservation of warmup → withdraw → top-up from any `SlabInv` state | `kani147_prefix` (FinalFOl), `warmup_withdraw_topup_conserved`, `slab_topup_conserved` (FinalFOe) | crank; `NoSat` and `canonical_inv` for the closing trade; `canonical_inv` after warmup, withdraw, top-up |
 | 98 | `proof_variation_margin_no_pnl_teleport` (kani.rs:4823) | open | — | see Open |
 
 ## Open
 
-- **145, `canonical_inv` after the two `touch_account_full`.** Route tried: `FS.touch_account_full_canon`
-  at the post-accrual state needs `PnlPosRoom` at the states after the user's funding and mark
-  steps. After the opening trade both PnLs are 0 and `pnl_pos_tot = 0` (concrete), so with exact
-  aggregates (`FS.touch_account_canonBut`, `FS.settle_mark_canonBut`) `pnl_pos_tot` after each step
-  is the user's positive PnL, an `i128`, below `2^127`; `ReserveOk` holds with reserve 0. Not
-  written in the time box. The LP's settlement afterwards needs a numeric bound on both traders'
-  funding and mark PnL (`funding_payment_bounds`, `mark_pnl_exact`, Proofs/Keeper.lean).
+- **145, `canonical_inv` after the LP's `touch_account_full`.** The user's settlement is proven
+  (`kani145_user_touch`: after it `pnl_pos_tot` is the user's positive PnL). The LP's step needs
+  `PnlPosRoom` for the sum of both traders' positive PnL, i.e. a numeric bound on the funding and
+  mark PnL of both at a symbolic `oracle_2` and rate (`funding_payment_bounds`, `mark_pnl_exact`,
+  Proofs/Keeper.lean). Not written in the time box.
 - **146, 147 crank step.** No theorem on `main` states that `keeper_crank` keeps `SlabInv` (or
   conservation) in every outcome; `keeper_crank_V` (vault unchanged) is the only money frame.
   With such a theorem, `mark_loss_conserved` and `warmup_withdraw_topup_conserved` close the
@@ -114,6 +114,9 @@ through `cp_of_slab` (every used slot of a `SlabInv` state satisfies `CP`).
 | `mark_self` | propext |
 | `kani126_check`, `kani126_trade_ok`, `kani125_check`, `kani145_prefix`, `kani146_prefix`, `kani147_prefix`, `canon_rate_accrue` | propext |
 | `kani126_harness`, `kani125_harness`, `lifeCheck_sound`, `kani145_through_accrue` | propext, Quot.sound |
+| `life145Facts_ok` | propext |
+| `step_single` | propext, Quot.sound |
+| `kani145_user_touch` | propext, Classical.choice, Quot.sound |
 
 No `sorry`, no custom axiom, no `native_decide`, no `bv_decide`.
 
