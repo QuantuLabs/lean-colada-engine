@@ -939,6 +939,11 @@ theorem eq_spec (x y : U128Kani) : x.eq y = U128.eq x.toNat y.toNat := by
   · rw [h]; simp
   · have : x.val.toNat ≠ y.val.toNat := fun e => h (BitVec.eq_of_toNat_eq e)
     rw [show (x.val == y.val) = false by simpa using h, show (x.val.toNat == y.val.toNat) = false by simpa using this]
+/-- Kani `PartialOrd` agrees with the meaning. -/
+theorem partialCmp_spec (x y : U128Kani) : x.partialCmp y = U128.partialCmp x.toNat y.toNat := by
+  simp [partialCmp, U128.partialCmp, cmp_spec]
+/-- Kani constants hold `0` and `u128::MAX`. -/
+theorem toNat_consts : ZERO.toNat = U128.ZERO ∧ MAX.toNat = U128.MAX := ⟨by decide, by decide⟩
 /-- Kani `From<u64>` agrees with the meaning. -/
 theorem fromU64_spec (v : BitVec 64) : (fromU64 v).toNat = U128.fromU64 v.toNat := U_prim_u64 v
 
