@@ -11,8 +11,11 @@ Kani's `canonical_inv` (`Part2Q3.lean`: `SlabInv` ∧ `CrankBounds` ∧ `PerAcco
   `touch_account_full`. Build: `lake build ColadaEngine.Percolator.Proofs.SettleInv2`.
 - `SettleInv3.lean` — imports `SettleInv2`; `withdraw`. Build:
   `lake build ColadaEngine.Percolator.Proofs.SettleInv3`.
-- `SettleInv4.lean` — imports `SettleInv3`; the keeper model's funding and checked mark steps equal
-  the trading model's. Build: `lake build ColadaEngine.Percolator.Proofs.SettleInv4`.
+- `SettleInv4.lean` — imports `SettleInv3`; the keeper model's funding, checked mark, warmup and fee
+  steps equal the trading model's; the saturating mark and the best-effort fee. Build:
+  `lake build ColadaEngine.Percolator.Proofs.SettleInv4`.
+- `SettleInv5.lean` — imports `SettleInv4`, `Kani/Part2Q7c` (`EngM` run lemmas); the liquidation
+  touch. Build: `lake build ColadaEngine.Percolator.Proofs.SettleInv5`.
 
 ## Hypotheses (each stated once, as a definition in `SettleInv.lean`)
 
@@ -38,7 +41,10 @@ Kani's `canonical_inv` (`Part2Q3.lean`: `SlabInv` ∧ `CrankBounds` ∧ `PerAcco
 | `deposit` (colada.rs:2684) | `deposit` (Vault.lean) | `FD.deposit_canon` (FinalFD.lean, unchanged) | proven | 82; `deposit` settles no funding or mark, and `FD.deposit_canon` has no position hypothesis |
 | `touch_account` as the keeper calls it (colada.rs:2523; `liquidate_at_oracle`, `keeper_crank`) | `touch_account`, `settle_account_funding`, `funding_payment` (Funding.lean) | `FS.fundingPayStep_eq`, `FS.settle_account_funding_eq`, `FS.keeper_touch_account_eq`, `FS.keeper_touch_account_canon` | proven (equal to `Local.touch_account`) | funding step of 86 and 89 |
 | `settle_mark_to_oracle` as the crank's force-realize step calls it (colada.rs:2539, 1340) | `settle_mark_to_oracle`, `mark_pnl_for_position` (Liquidation.lean) | `FS.mark_pnl_eq`, `FS.keeper_settle_mark_eq`, `FS.keeper_settle_mark_canon` | proven (equal to `Local.settle_mark_to_oracle`) | mark step of 89 (force realize) |
-| `liquidate_at_oracle` (colada.rs:2242) | `liquidate_at_oracle` (Liquidation.lean) | — | open | 86 |
+| `settle_mark_to_oracle_best_effort` (colada.rs:2574) | `settle_mark_to_oracle_best_effort` (Liquidation.lean) | `FS.settle_mark_best_effort_shape`, `FS.settle_mark_best_effort_canon`, `FS.settle_mark_best_effort_canonBut`, `FS.settle_mark_best_effort_acct` | proven | mark step of 86 |
+| `update_warmup_slope` (keeper copy), `charge_maintenance`, `settle_maintenance_fee_best_effort_for_crank` (colada.rs:2354, 1190/1257) | `update_warmup_slope` (Warmup.lean), `KeeperLocal.charge_maintenance`, `KeeperLocal.settle_maintenance_fee_best_effort_for_crank` (Liquidation.lean) | `FS.keeper_update_warmup_slope_eq`, `FS.keeper_charge_eq`, `FS.fee_best_effort_canonBut` | proven | restart and fee steps of 86 |
+| `touch_account_for_liquidation` (colada.rs:1362) | `KeeperLocal.touch_account_for_liquidation` (Liquidation.lean, `EngM`) | `FS.liq_touch_steps`, `FS.touch_for_liquidation_canon` | proven | first step of 86 (and of the crank's liquidation pass, 89) |
+| `liquidate_at_oracle` (colada.rs:2242) after the touch | `liquidate_at_oracle` (Liquidation.lean) | — | open | 86 |
 | `keeper_crank` | `keeper_crank` (Crank.lean) | — | open | 89 |
 
 ## Statements
@@ -60,6 +66,10 @@ Kani's `canonical_inv` (`Part2Q3.lean`: `SlabInv` ∧ `CrankBounds` ∧ `PerAcco
 - `FS.settle_warmup_loss_canon`: `CanonBut M e i → is_used M e i → pnl_pos_tot ≤ u128::MAX →
   I128_MIN ≤ pnl → pnl < 0 → ReserveOk e i pnl → settle_warmup_to_capital M e i = .ok e' →
   CanonInv M e' ∧ e'.used = e.used`.
+- `FS.touch_for_liquidation_canon`: with `ef` the state after the funding step
+  (`Percolator.touch_account M e i = .ok ef`): `CanonInv M e → I128_MIN ≤ pnl → pnl < 2^127 →
+  PnlPosRoom e → PnlPosRoom ef → (KeeperLocal.touch_account_for_liquidation M i now o).exec e =
+  (.ok u, e') → PnlOk e i (acct e' i).pnl → CanonInv M e' ∧ is_used M e' i`.
 - `FS.withdraw_canon`: the same hypotheses (`ReserveOk` for the PnL after mark), `withdraw M e i amount now o = .ok e'` →
   `CanonInv M e' ∧ e'.vault + amount = e.vault ∧ ∃ et, touch_account_full … = .ok et ∧
   capital' + amount = capital(et)`.
@@ -70,18 +80,19 @@ assumes it), `PnlPosRoom` (its `pnl_pos_tot` is 0) and `PnlOk` for the one settl
 the harness bounds make it small and the reserve is 0). 138/83 — `PnlPosRoom` at `e`, `ef`, `em`
 (each write moves `pnl_pos_tot` by at most the harness's PnL bound) and `ReserveOk` for `em`
 (the harness reserve is 0, and `max(p, 0) ≥ 0`).
-79/80/86/89 call these settlement steps on accounts with positions: each step lemma composes with
-the frame lemmas of `Part1P3c.lean` for the other account.
+86 — the harness's account has PnL 0, no reserve and entry = oracle, `pnl_pos_tot` 0: discharge
+`PnlPosRoom` at `e` and `ef` and `PnlOk` (PnL 0) and apply `touch_for_liquidation_canon` for the
+touch; the closes and the fee remain. 79/80/89 call these settlement steps on accounts with
+positions: each step lemma composes with the frame lemmas of `Part1P3c.lean` for the other account.
 
 ## Open
 
-- **86** (`liquidate_at_oracle`), **89** (`keeper_crank`). Done: the keeper's funding step and
-  checked mark step are the trading model's (`keeper_touch_account_eq`, `keeper_settle_mark_eq`),
-  so the step theorems above apply on these paths. Remaining: the saturating mark of
-  `touch_account_for_liquidation` (`settle_mark_to_oracle_best_effort`, colada.rs:2574), the
-  best-effort fee (`settle_maintenance_fee_best_effort_for_crank`), the position closes
-  (`oracle_close_position_core` / `_slice_core`, which move OI and the LP aggregates), the
-  liquidation fee, and the `EngM` plumbing (`liftStep`, `tryR`).
+- **86** (`liquidate_at_oracle`), **89** (`keeper_crank`). Done: the keeper's funding, checked mark,
+  warmup and fee steps are the trading model's, and the whole liquidation touch keeps the invariant
+  (`touch_for_liquidation_canon`). Remaining for 86: the margin check, the position closes
+  (`oracle_close_position_core` / `_slice_core`, which move OI, the LP aggregates and the
+  insurance fund), the liquidation fee (`charge_liquidation_fee_delta`) and the fallback close.
+  Remaining for 89: the crank's sweep loop over these steps (`keeper_crank`, Crank.lean).
 - **79–81** (`execute_trade`): not attempted here (LEAN-FT's lane).
 
 ## Axioms
@@ -100,6 +111,9 @@ the frame lemmas of `Part1P3c.lean` for the other account.
 | `FS.mark_pnl_eq` | none |
 | `FS.fundingPayStep_eq`, `FS.settle_account_funding_eq` | propext, Quot.sound |
 | `FS.keeper_touch_account_eq`, `FS.keeper_touch_account_canon`, `FS.keeper_settle_mark_eq`, `FS.keeper_settle_mark_canon` | propext, Classical.choice, Quot.sound |
+| `FS.keeper_charge_eq` | none (`rfl`) |
+| `FS.liq_touch_steps` | propext |
+| `FS.settle_mark_best_effort_shape`, `FS.settle_mark_best_effort_canon`, `FS.settle_mark_best_effort_canonBut`, `FS.settle_mark_best_effort_acct`, `FS.keeper_update_warmup_slope_eq`, `FS.fee_best_effort_canonBut`, `FS.touch_for_liquidation_canon` | propext, Classical.choice, Quot.sound |
 
 No `sorry`, `native_decide`, `bv_decide`.
 
