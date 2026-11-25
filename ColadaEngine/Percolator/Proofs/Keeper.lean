@@ -3284,4 +3284,117 @@ theorem settle_warmup_WF (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : RiskEngi
     have hi : idx < M := is_used_lt (by simpa using hu)
     exact warmProfit_WF M _ e' idx (warmLoss_WF M e idx h hi) hi hw
 
+/-- `set_current_slot_monotonic` (`colada.rs:711`) keeps the engine well formed. Precondition:
+    `now` is a `u64` (its Rust type). -/
+theorem set_slot_WF (M : Nat) (e e' : RiskEngine) (now : Nat) (h : RiskEngine.WF M e)
+    (hn : InU 64 now) (hs : set_current_slot_monotonic e now = .ok e') : RiskEngine.WF M e' := by
+  unfold set_current_slot_monotonic at hs
+  split at hs
+  · cases hs
+  · injection hs with hs
+    subst hs
+    unfold RiskEngine.WF at *
+    obtain ⟨a1, a2, a3, _, a5⟩ := h
+    exact ⟨a1, a2, a3, hn, a5⟩
+
+/-- Helper: writing a `u64` entry price keeps the engine well formed. -/
+theorem WF_entry (M : Nat) (e : RiskEngine) (idx o : Nat) (h : RiskEngine.WF M e)
+    (hi : idx < e.accounts.size) (ho : InU 64 o) :
+    RiskEngine.WF M (setAcct e idx { acct e idx with entry_price := o }) := by
+  apply setAcct_WF _ _ _ _ h
+  have ha := acct_WF M e idx h hi
+  unfold Account.WF at *
+  obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, _, b10, b11, b12, b13, b14, b15⟩ := ha
+  exact ⟨b1, b2, b3, b4, b5, b6, b7, b8, ho, b10, b11, b12, b13, b14, b15⟩
+
+/-- `settle_mark_to_oracle` (`colada.rs:2539`) keeps the engine well formed: the new PnL is a
+    checked `i128` sum. Precondition: the oracle is a `u64` (its Rust type). -/
+theorem settle_mark_WF (M : Nat) (e e' : RiskEngine) (idx o : Nat) (h : RiskEngine.WF M e)
+    (ho : InU 64 o) (hs : settle_mark_to_oracle M e idx o = .ok e') : RiskEngine.WF M e' := by
+  unfold settle_mark_to_oracle at hs
+  split at hs
+  · cases hs
+  · have hi : idx < M := by omega
+    split at hs
+    · injection hs with hs; subst hs
+      exact WF_entry M e idx o h (WF_idx M e idx h hi) ho
+    · split at hs
+      · cases hs
+      · rename_i mark _
+        cases hc : i128_checked_add (acct e idx).pnl mark with
+        | none => rw [hc] at hs; cases hs
+        | some np =>
+          rw [hc] at hs
+          injection hs with hs; subst hs
+          have h1 := set_pnl_WF M e idx np h (WF_idx M e idx h hi) (chkI_in hc)
+          exact WF_entry M _ idx o h1 (WF_idx M _ idx h1 hi) ho
+
+/-- `update_warmup_slope` (`colada.rs:2354`) keeps the engine well formed. No precondition. -/
+theorem update_slope_WF (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
+    (hs : update_warmup_slope M e idx = .ok e') : RiskEngine.WF M e' := by
+  unfold update_warmup_slope at hs
+  split at hs
+  · cases hs
+  · rename_i hu
+    have hi : idx < M := is_used_lt (by simpa using hu)
+    injection hs with hs; subst hs
+    have hi0 := WF_idx M e idx h hi
+    apply setAcct_WF _ _ _ _ h
+    have ha := acct_WF M e idx h hi0
+    unfold Account.WF at *
+    obtain ⟨b1, b2, b3, b4, b5, _, _, b8, b9, b10, b11, b12, b13, b14, b15⟩ := ha
+    refine ⟨b1, b2, b3, b4, b5, h.2.2.2.1, ?_, b8, b9, b10, b11, b12, b13, b14, b15⟩
+    apply slope_InU
+    unfold sub_u128 u128_sat_sub; exact satU_lt 128 _
+
+/-- `touch_account_full` (`colada.rs:2604`) leaves a well-formed engine in EVERY outcome: `Ok`,
+    every early error, and the final `Undercollateralized` raised after funding, mark,
+    maintenance fee, warmup and fee debt were all written. Every field stays within its Rust
+    width. Preconditions: `now` and the oracle are `u64` (their Rust types). -/
+theorem touch_full_WF (M idx now o : Nat) (e : RiskEngine) (h : RiskEngine.WF M e)
+    (hn : InU 64 now) (ho : InU 64 o) :
+    AllPost (touch_account_full M idx now o) e (RiskEngine.WF M) := by
+  unfold touch_account_full
+  refine AllPost_liftStep_bind _ _ _ _ h (fun e1 h1 => ?_)
+  have w1 := set_slot_WF M e e1 now h hn h1
+  refine AllPost_liftStep_bind _ _ _ _ w1 (fun e2 h2 => ?_)
+  have w2 := touch_account_WF M e1 e2 idx w1 h2
+  refine AllPost_get_bind _ _ _ ?_
+  refine AllPost_liftStep_bind _ _ _ _ w2 (fun e3 h3 => ?_)
+  have w3 := settle_mark_WF M e2 e3 idx o w2 ho h3
+  refine AllPost_get_bind _ _ _ ?_
+  have rest : ∀ E, RiskEngine.WF M E → AllPost (do
+      let _ ← settle_maintenance_fee M idx now o
+      liftStep (fun e => settle_warmup_to_capital M e idx)
+      modify (fun e => pay_fee_debt_from_capital e idx)
+      let e ← get
+      if (acct e idx).position_size ≠ 0 then
+        if !is_above_maintenance_margin_mtm e (acct e idx) o then
+          throwR .Undercollateralized) E (RiskEngine.WF M) := by
+    intro E hE
+    refine AllPost_bind_post _ _ _ _ (settle_maintenance_WF M idx now o E hE hn) (fun _ E4 w4 => ?_)
+    refine AllPost_liftStep_bind _ _ _ _ w4 (fun e5 h5 => ?_)
+    have w5 := settle_warmup_WF M E4 e5 idx w4 h5
+    have hi : idx < M := by
+      unfold settle_warmup_to_capital at h5
+      split at h5
+      · cases h5
+      · rename_i hu; exact is_used_lt (by simpa using hu)
+    refine AllPost_modify_bind _ _ _ _ ?_
+    have w6 := pay_fee_debt_WF M e5 idx w5 hi
+    refine AllPost_get_bind _ _ _ ?_
+    repeat' first
+      | exact AllPost_pure _ _ _ w6
+      | (refine AllPost_throw_bind _ _ _ _ w6)
+      | (show AllPost (throwR _) _ _
+         intro r e' hx; cases hx; exact w6)
+      | (refine AllPost_bind _ _ _ _ (AllPost_throw_bind _ _ _ _ w6) (fun _ _ hx => ?_); cases hx)
+      | (show AllPost (if _ then _ else _) _ _
+         refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_))
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · refine AllPost_liftStep_bind _ _ _ _ w3 (fun e4 h4 => ?_)
+    exact rest e4 (update_slope_WF M e3 e4 idx w3 h4)
+  · exact rest e3 w3
+
 end ColadaEngine.Percolator
