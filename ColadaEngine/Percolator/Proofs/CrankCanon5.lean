@@ -103,39 +103,61 @@ theorem VI_sweepmax {M : Nat} {e : RiskEngine} (h : VI M e) (n : Nat) :
     VI M { e with lp_max_abs_sweep := n } :=
   VI_same h ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- **One crank visit keeps the crank's invariant**, composed from its steps. For every
-    `MAX_ACCOUNTS`, slot, state and loop state: from a state satisfying `CanonInv ∧ CrankRoom`,
-    every successful `crank_visit` (`colada.rs:1773–1858`) ends in one, given
-    - `hpre`: the visit's settlement prefix (funding, then the warmup conversion,
-      `colada.rs:1785–1786`) keeps the invariant;
-    - `hliq`: `liquidate_at_oracle` (`colada.rs:2242`) keeps it on every exit that does not
-      panic (the crank counts an `Err` and continues from the state the call left);
-    - `htl`, `htf`, `hclose`: likewise for `touch_account_for_liquidation`,
-      `touch_account_for_force_realize` and `oracle_close_position_core` (the dust and
-      force-realize closes, `colada.rs:1806–1845`).
-    The best-effort fee (proven: `NPS_fee`), the counters, the lifetime counter and the LP sweep
-    maximum (fields the invariant does not read) need nothing more. -/
-theorem crank_visit_VI {M idx now o : Nat} {fra : Bool} {s : CrankLoop} {E : RiskEngine}
-    (hpre : ∀ E1 E2, VI M E1 → (E2 = E1 ∨ touch_account M E1 idx = .ok E2) →
-      VI M (KeeperLocal.settle_warmup_to_capital_for_crank M E2 idx))
-    (hliq : ∀ E, VI M E → NPS (liquidate_at_oracle M idx now o) E (VI M))
-    (htl : ∀ E, VI M E → NPS (KeeperLocal.touch_account_for_liquidation M idx now o) E (VI M))
-    (htf : ∀ E, VI M E → NPS (KeeperLocal.touch_account_for_force_realize M idx now o) E (VI M))
-    (hclose : ∀ E, VI M E → NPS (oracle_close_position_core M idx o) E (VI M))
-    (h : VI M E) : OkS (crank_visit M idx now o fra s) E (VI M) := by
+/-- The crank's best-effort fee keeps `CanonInv ∧ R` on every exit that does not panic, for
+    every `R` the fee keeps. -/
+theorem NPS_fee_R {M i now : Nat} (R : RiskEngine → Prop)
+    (hRfee : ∀ i e e' p, CanonInv M e → R e → is_used M e i = true →
+      Percolator.settle_maintenance_fee_best_effort_for_crank M e i now = .ok (e', p) → R e')
+    {E : RiskEngine} (h : CanonInv M E ∧ R E) :
+    NPS (fee_best_effortM M i now) E (fun e => CanonInv M e ∧ R e) := by
+  intro r E1 hx _
+  have ht : ∀ err, (throwR err : EngM Unit).exec E = (.error (.err err), E) := fun _ => rfl
+  unfold fee_best_effortM at hx
+  rw [exec_bind, exec_get, keeper_settle_maintenance_fee_best_effort_for_crank_copy_eq] at hx
+  cases hs : Percolator.settle_maintenance_fee_best_effort_for_crank M E i now with
+  | ok v =>
+    obtain ⟨e', p⟩ := v
+    simp only [hs, exec_set] at hx
+    cases hx
+    have hu := fee_used hs
+    exact ⟨fee_canon h.1 hu hs, hRfee _ _ _ _ h.1 h.2 hu hs⟩
+  | error err =>
+    simp only [hs, ht] at hx
+    cases hx; exact h
+
+/-- **One crank visit keeps any invariant its steps keep.** For every `MAX_ACCOUNTS`, slot,
+    oracle price, mode and loop state, and every predicate `J` on the engine: if the visit's
+    best-effort fee (`hfee`), the settlement prefix (funding, then warmup, `colada.rs:1785–1786`,
+    `hpre`), the liquidation (`liquidate_at_oracle`, `colada.rs:2242`, `hliq`) and the dust and
+    force-realize closes (`htl`, `htf`, `hclose`) keep `J` — the fee, liquidation and closes on
+    every exit that does not panic, since the crank counts an `Err` and continues from the state
+    the call left — and `J` ignores the lifetime close counter and the LP sweep maximum, then every
+    successful `crank_visit` (`colada.rs:1773–1858`) from a `J` state ends in one. -/
+theorem crank_visit_keeps {M idx now o : Nat} {fra : Bool} {s : CrankLoop} {E : RiskEngine}
+    (J : RiskEngine → Prop)
+    (hfee : ∀ E, J E → NPS (fee_best_effortM M idx now) E J)
+    (hcnt : ∀ e n, J e → J { e with lifetime_force_realize_closes := n })
+    (hswm : ∀ e n, J e → J { e with lp_max_abs_sweep := n })
+    (hpre : ∀ E1 E2, J E1 → (E2 = E1 ∨ touch_account M E1 idx = .ok E2) →
+      J (KeeperLocal.settle_warmup_to_capital_for_crank M E2 idx))
+    (hliq : ∀ E, J E → NPS (liquidate_at_oracle M idx now o) E J)
+    (htl : ∀ E, J E → NPS (KeeperLocal.touch_account_for_liquidation M idx now o) E J)
+    (htf : ∀ E, J E → NPS (KeeperLocal.touch_account_for_force_realize M idx now o) E J)
+    (hclose : ∀ E, J E → NPS (oracle_close_position_core M idx o) E J)
+    (h : J E) : OkS (crank_visit M idx now o fra s) E J := by
   unfold crank_visit
   lift_lets
   intro j1 j2 j3
-  have hj2 : ∀ u s E, VI M E → OkS (j2 u s) E (VI M) := by
+  have hj2 : ∀ u s E, J E → OkS (j2 u s) E (J) := by
     intro u s E sE
     simp only [j2]
     refine OkS_accountAt_bind _ _ _ _ (fun a => ?_)
     show OkS (if _ then _ else _) _ _
     refine OkS_ite _ _ _ _ _ (fun _ => ?_) (fun _ => OkS_pure _ _ _ sE)
     refine OkS_modify_bind _ _ _ _ ?_
-    exact OkS_pure _ _ _ (VI_sweepmax sE _)
+    exact OkS_pure _ _ _ (hswm _ _ sE)
   clear_value j2
-  have hj3 : ∀ u s E, VI M E → OkS (j3 u s) E (VI M) := by
+  have hj3 : ∀ u s E, J E → OkS (j3 u s) E (J) := by
     intro u s E sE
     simp only [j3]
     show OkS (if _ then _ else _) _ _
@@ -151,7 +173,7 @@ theorem crank_visit_VI {M idx now o : Nat} {fra : Bool} {s : CrankLoop} {E : Ris
       split
       · refine OkS_strict_bind _ _ _ _ (fun n => ?_)
         refine OkS_modify_bind _ _ _ _ ?_
-        exact hj2 _ _ _ (VI_counter s3 _)
+        exact hj2 _ _ _ (hcnt _ _ s3)
       · refine OkS_strict_bind _ _ _ _ (fun n => ?_)
         exact hj2 _ _ _ s3
     · refine OkS_strict_bind _ _ _ _ (fun n => ?_)
@@ -159,7 +181,7 @@ theorem crank_visit_VI {M idx now o : Nat} {fra : Bool} {s : CrankLoop} {E : Ris
   clear_value j3
   lift_lets
   intro j4
-  have hj4 : ∀ u s E, VI M E → OkS (j4 u s) E (VI M) := by
+  have hj4 : ∀ u s E, J E → OkS (j4 u s) E (J) := by
     intro u s E sE
     simp only [j4]
     refine OkS_accountAt_bind _ _ _ _ (fun a => ?_)
@@ -173,9 +195,9 @@ theorem crank_visit_VI {M idx now o : Nat} {fra : Bool} {s : CrankLoop} {E : Ris
     refine OkS_tryR_bind _ _ _ _ _ (hclose E2 s2) ?_
     intro r3 E3 s3
     refine OkS_modify_bind _ _ _ _ ?_
-    exact hj3 _ _ _ (VI_counter s3 _)
+    exact hj3 _ _ _ (hcnt _ _ s3)
   clear_value j4
-  refine OkS_tryR_bind _ _ _ _ _ (NPS_fee h) ?_
+  refine OkS_tryR_bind _ _ _ _ _ (hfee E h) ?_
   intro r E1 s1
   refine OkS_tryR_bind _ _ _ _ _ (NPS_liftStep _ E1) ?_
   intro r2 E2 s2

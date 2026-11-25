@@ -60,21 +60,4 @@ theorem crankRoom_fee {M i now p : Nat} {e e' : RiskEngine} (hinv : CanonInv M e
 theorem crankRoom_P {M : Nat} {e : RiskEngine} (h : CrankRoom M e) : e.pnl_pos_tot ≤ U128_MAX := by
   have := h.1; unfold FS.PnlPosRoom at this; unfold U128_MAX; omega
 
-/-- **`keeper_crank` keeps the canonical invariant with the crank's room predicate.** For every
-    `MAX_ACCOUNTS` (a power of two at most `u16::MAX`), caller, slot, oracle and rate: from a state
-    satisfying `CanonInv` and `CrankRoom`, every successful `keeper_crank` whose sweep does not
-    complete in this call ends in a state satisfying `CanonInv`, provided each visit of an
-    occupied slot that succeeds keeps `CanonInv ∧ CrankRoom` (`hvisit`). The prologue, the
-    caller's fee, the loop, the cursor write and the dust collection need nothing more. -/
-theorem keeper_crank_canon_room {M caller now o : Nat} {rate : Int} {ap : Bool}
-    (hpow : ∃ k, M = 2 ^ k) (hM16 : M ≤ U16_MAX)
-    (hvisit : ∀ fra idx s e, CanonInv M e → CrankRoom M e →
-      OkS (crank_visit M idx now o fra s) e (fun e' => CanonInv M e' ∧ CrankRoom M e'))
-    {E E' : RiskEngine} {out : CrankOutcome} (hinv : CanonInv M E) (hR : CrankRoom M E)
-    (h : (keeper_crank M caller now o rate ap).exec E = (.ok out, E'))
-    (hsw : out.sweep_complete = false) : CanonInv M E' :=
-  keeper_crank_canon (CrankRoom M) hpow hM16 (fun _ _ h1 h2 => crankRoom_same h1 h2)
-    (fun _ _ _ _ h1 h2 h3 h4 => crankRoom_fee h1 h2 h3 h4) (fun _ h1 => crankRoom_P h1) hvisit
-    hinv hR out E' h hsw
-
 end ColadaEngine.Percolator.FQ
