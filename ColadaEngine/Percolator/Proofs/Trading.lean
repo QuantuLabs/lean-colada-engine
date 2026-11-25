@@ -1493,4 +1493,168 @@ theorem withdraw_spec {M : Nat} {e e' : RiskEngine} {idx amount now o : Nat}
   · rw [hc, sub_u128, u128_sat_sub_spec hc']; omega
   · rw [hvv, sub_u128, touch_account_full_vault ht, u128_sat_sub_spec hv]
 
+
+theorem settle_loss_only_vault {M : Nat} {e e' : RiskEngine} {i : Nat}
+    (h : settle_loss_only M e i = .ok e') : e'.vault = e.vault := by
+  unfold settle_loss_only at h
+  split at h
+  · cases h
+  · cases h; simp
+
+theorem tradeSettle_vault {M : Nat} {e e' : RiskEngine} {l u now o una lna : Nat}
+    (h : tradeSettle M e l u now o = .ok (e', una, lna)) : e'.vault = e.vault := by
+  unfold tradeSettle at h
+  simp only [ex_bind_ok, ex_pure_ok, Prod.mk.injEq] at h
+  obtain ⟨e1, h1, e2, h2, e3, h3, e4, h4, e5, h5, e6, h6, ⟨e7, p7⟩, h7, ⟨e8, p8⟩, h8, he, _, _⟩ := h
+  rw [← he, settle_maintenance_fee_vault h8, settle_maintenance_fee_vault h7, restartWarmupIf_vault h6,
+    restartWarmupIf_vault h5, settle_mark_to_oracle_vault h4, settle_mark_to_oracle_vault h3,
+    touch_account_vault h2, touch_account_vault h1]
+
+theorem tradeAfter_vault {M : Nat} {e e' : RiskEngine} {l u una lna : Nat} {g : TradeLegs}
+    (h : tradeAfter M e l u g una lna = .ok e') : e'.vault = e.vault := by
+  unfold tradeAfter at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, e2, h2, e3, h3, e4, h4, e5, h5, e6, h6, e7, h7, h⟩ := h
+  rw [update_warmup_slope_vault h, update_warmup_slope_vault h7, settle_warmup_to_capital_vault h6,
+    settle_warmup_to_capital_vault h5, settle_loss_only_vault h4, settle_loss_only_vault h3,
+    restartWarmupIf_vault h2, restartWarmupIf_vault h1]
+
+/-- The commit moves the fee only from the user's capital into insurance: the vault is
+    untouched, insurance balance and fee revenue each grow by the fee, the user's capital becomes
+    the post-fee leg, and every other account's capital is unchanged. -/
+theorem tradeCommit_money {e e' : RiskEngine} {l u o fee : Nat} {ou ol : Int} {g : TradeLegs}
+    (hul : u ≠ l) (hu : u < e.accounts.size)
+    (h : tradeCommit e l u o fee ou ol g = .ok e') :
+    e'.vault = e.vault ∧
+    e'.insurance_fund.balance = add_u128 e.insurance_fund.balance fee ∧
+    e'.insurance_fund.fee_revenue = add_u128 e.insurance_fund.fee_revenue fee ∧
+    (acc e' u).capital = g.new_user_capital ∧
+    (∀ j, j ≠ u → (acc e' j).capital = (acc e j).capital) := by
+  unfold tradeCommit at h
+  simp only [ex_bind_ok, okOr_ok, ex_pure_ok] at h
+  obtain ⟨oi, _, net, _, sa, _, rfl⟩ := h
+  refine ⟨rfl, rfl, rfl, ?_, fun j hju => ?_⟩
+  · show (acc (setAcc (setAcc e u _) l _) u).capital = _
+    rw [acc_setAcc_ne (Ne.symm hul), acc_setAcc_self hu]
+  · show (acc (setAcc (setAcc e u _) l _) j).capital = _
+    rw [acc_setAcc]
+    split
+    · rename_i hh; obtain ⟨rfl, _⟩ := hh; rfl
+    · rw [acc_setAcc_ne (Ne.symm hju)]
+
+theorem tradeLegs_capital {user lp : Account} {o p fee : Nat} {x : Int} {g : TradeLegs}
+    (h : tradeLegs user lp o p fee x = .ok g) : g.new_user_capital + fee = user.capital := by
+  unfold tradeLegs at h
+  simp only [ex_bind_ok, okOr_ok] at h
+  obtain ⟨_, _, _, _, h⟩ := h
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  simp only [ex_bind_ok, okOr_ok, ex_pure_ok] at h
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, c, hc, rfl⟩ := h
+  unfold u128_checked_sub chkU at hc
+  split at hc
+  · cases hc; simp only; omega
+  · cases hc
+
+/-- **Trading never moves money into or out of the vault.** A successful `execute_trade`
+    (fill or no-fill) leaves `vault` exactly as it was; fees and PnL are only re-attributed inside
+    it. -/
+theorem execute_trade_vault {M : Nat} {matcher : MatchingEngine} {e e' : RiskEngine}
+    {l u now o : Nat} {size : Int} (hM : e.accounts.size = M)
+    (h : execute_trade M matcher e l u now o size = .ok e') : e'.vault = e.vault := by
+  unfold execute_trade at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, _, hc, x, _, b, _, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  obtain ⟨hl, hu, hul, _⟩ := tradeChecks_ok hc
+  cases b with
+  | false => simp only [Bool.not_false, ite_true] at h; cases h; rfl
+  | true =>
+    simp only [Bool.not_true, Bool.false_eq_true, ite_false] at h
+    unfold tradeFill at h
+    simp only [ex_bind_ok] at h
+    obtain ⟨⟨e2, una, lna⟩, h2, fee, _, g, hg, _, _, e3, h3, h4⟩ := h
+    have s2 := tradeSettle_samePos h2
+    rw [tradeAfter_vault h4, (tradeCommit_money hul (by rw [s2.size]; exact hM ▸ hu) h3).1,
+      tradeSettle_vault h2]
+
+/-- **The trading fee goes only to insurance.** In a filled trade, between settlement (`es`) and
+    the post-trade settlement (`ec` → `e'`), the commit takes exactly `fee` from the user's
+    capital, adds exactly `fee` to the insurance balance and to fee revenue, and leaves the vault
+    and every other account's capital unchanged. -/
+theorem tradeFill_fee {M : Nat} {e e' : RiskEngine} {l u now o p : Nat} {x : Int}
+    (hul : u ≠ l) (hu : u < e.accounts.size) (h : tradeFill M e l u now o p x = .ok e') :
+    ∃ es una lna fee g ec, tradeSettle M e l u now o = .ok (es, una, lna) ∧
+      tradeFee es.params.trading_fee_bps p x = .ok fee ∧
+      tradeCommit es l u o fee (acc e u).position_size (acc e l).position_size g = .ok ec ∧
+      tradeAfter M ec l u g una lna = .ok e' ∧
+      ec.vault = es.vault ∧
+      ec.insurance_fund.balance = add_u128 es.insurance_fund.balance fee ∧
+      ec.insurance_fund.fee_revenue = add_u128 es.insurance_fund.fee_revenue fee ∧
+      (acc ec u).capital + fee = (acc es u).capital ∧
+      (∀ j, j ≠ u → (acc ec j).capital = (acc es j).capital) := by
+  unfold tradeFill at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨⟨es, una, lna⟩, h2, fee, hf, g, hg, _, _, ec, h3, h4⟩ := h
+  have s2 := tradeSettle_samePos h2
+  obtain ⟨hv, hb, hr, hcu, hco⟩ := tradeCommit_money hul (by rw [s2.size]; exact hu) h3
+  refine ⟨es, una, lna, fee, g, ec, h2, hf, h3, h4, hv, hb, hr, ?_, hco⟩
+  rw [hcu]; exact tradeLegs_capital hg
+
+/-- The haircut the post-trade margin check uses (`colada.rs:3186–3209`). -/
+def tradeHaircutOf (e : RiskEngine) (user lp : Account) (g : TradeLegs) : Nat × Nat :=
+  projectedHaircut e (projectPnlPosTot e.pnl_pos_tot (posPart user.pnl) (posPart g.new_user_pnl)
+    (posPart lp.pnl) (posPart g.new_lp_pnl))
+
+/-- **The trade's margin refusal is exactly the margin condition.** The post-trade margin step
+    accepts if and only if each side that still holds a position has equity (on the projected
+    haircut, net of fee debt) strictly above its required margin — initial margin
+    (`initial_margin_bps`) when the trade grows or flips that side's position, maintenance margin
+    otherwise — and when it refuses, the error is `Undercollateralized`. -/
+theorem tradeMarginChecks_iff {e : RiskEngine} {user lp : Account} {o : Nat} {g : TradeLegs} :
+    (tradeMarginChecks e user lp o g = .ok () ↔
+      (g.new_user_position ≠ 0 →
+        tradeMarginRequired e.params user.position_size g.new_user_position o <
+          tradeSideEquity (tradeHaircutOf e user lp g) g.new_user_capital g.new_user_pnl
+            user.fee_credits) ∧
+      (g.new_lp_position ≠ 0 →
+        tradeMarginRequired e.params lp.position_size g.new_lp_position o <
+          tradeSideEquity (tradeHaircutOf e user lp g) lp.capital g.new_lp_pnl lp.fee_credits)) ∧
+    (tradeMarginChecks e user lp o g = .ok () ∨
+      tradeMarginChecks e user lp o g = .error .Undercollateralized) := by
+  unfold tradeMarginChecks tradeHaircutOf
+  dsimp only
+  generalize projectedHaircut e _ = H
+  by_cases h1 : g.new_user_position ≠ 0 <;> by_cases h2 : g.new_lp_position ≠ 0 <;>
+  by_cases h3 : tradeSideEquity H g.new_user_capital g.new_user_pnl user.fee_credits ≤
+      tradeMarginRequired e.params user.position_size g.new_user_position o <;>
+  by_cases h4 : tradeSideEquity H lp.capital g.new_lp_pnl lp.fee_credits ≤
+      tradeMarginRequired e.params lp.position_size g.new_lp_position o <;>
+  simp only [h1, h2, h3, h4, ne_eq, not_false_eq_true, ite_true, ite_false,
+    bind, Except.bind, throw, throwThe, MonadExceptOf.throw, pure, Except.pure] <;>
+  simp_all <;> omega
+
+/-- **An insurance top-up credits exactly the amount to both vault and insurance and touches
+    nothing else that holds money.** Capital, `c_tot`, PnL and fee revenue are unchanged; the flag
+    is whether insurance now strictly exceeds the risk-reduction threshold; the vault still covers
+    capital plus insurance if it did before. -/
+theorem top_up_spec {e e' : RiskEngine} {amount : Nat} {b : Bool}
+    (h : top_up_insurance_fund e amount = .ok (e', b)) :
+    e'.vault = e.vault + amount ∧
+    e'.insurance_fund.balance = e.insurance_fund.balance + amount ∧
+    e'.insurance_fund.fee_revenue = e.insurance_fund.fee_revenue ∧
+    e'.accounts = e.accounts ∧ e'.c_tot = e.c_tot ∧ e'.pnl_pos_tot = e.pnl_pos_tot ∧
+    b = decide (e'.insurance_fund.balance > e.params.risk_reduction_threshold) ∧
+    (Conserved e → Conserved e') := by
+  unfold top_up_insurance_fund at h
+  simp only [ex_bind_ok, ex_pure_ok, Prod.mk.injEq] at h
+  obtain ⟨_, hin, rfl, rfl⟩ := h
+  have hb := check_inflow_ok hin
+  simp only [add_u128, u128_sat_add_eq hb.1, u128_sat_add_eq hb.2.1, true_and]
+  intro hc
+  unfold Conserved at *; dsimp only; omega
+
 end ColadaEngine.Percolator
