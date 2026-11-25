@@ -2901,4 +2901,77 @@ theorem keeper_crank_wedged (M caller now o : Nat) (rate : Int) (ap : Bool) (e :
     intro _ E3 h3
     exact (key _ (by exact hE1.1) (by exact hE1.2) _ _ h3).elim
 
+/-- Finding 2 (`colada.rs:1946`, `2270–2316`), the decision points on concrete numbers. Market:
+    maintenance 500 bps, buffer 100 bps, liquidation fee 100 bps, `min_liquidation_abs` 0.
+    Account after the liquidation touch: long 10^6 units marked to the oracle 950_000, capital
+    20_000, so equity is 20_000. The partial close keeps 350_876 units (it closes 649_124). With
+    no fee, that remainder is above the 600 bps target. The fee on the slice (6_167) is charged first,
+    leaving 13_833, which is below the target. So the fallback closes everything and the fee is
+    9_500 on the full position. The partial path ignores the fee it is about to charge.
+    Hypotheses: the four parameter values of the example. -/
+theorem liq_partial_ignores_fee (e : RiskEngine) (hmm : e.params.maintenance_margin_bps = 500)
+    (hb : e.params.liquidation_buffer_bps = 100) (hmin : e.params.min_liquidation_abs = 0)
+    (hf : e.params.liquidation_fee_bps = 100) :
+    compute_liquidation_close_amount e
+        { empty_account with capital := 20000, position_size := 1000000, entry_price := 950000 }
+        950000 = (649124, false) ∧
+    liquidation_fee_for_abs e 649124 950000 = some 6167 ∧
+    is_above_margin_bps_mtm e
+        { empty_account with capital := 13833, position_size := 1000000 - 649124, entry_price := 950000 } 950000 600 = false ∧
+    is_above_margin_bps_mtm e
+        { empty_account with capital := 20000, position_size := 1000000 - 649124, entry_price := 950000 } 950000 600 = true ∧
+    liquidation_fee_for_abs e 1000000 950000 = some 9500 := by
+  have hz : effective_pos_pnl e 0 = 0 := by simp [effective_pos_pnl]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · simp only [compute_liquidation_close_amount, account_equity_mtm_at_oracle, empty_account, hz,
+      hmm, hb, hmin]
+    decide
+  · unfold liquidation_fee_for_abs
+    rw [hf]
+    decide
+  · simp only [is_above_margin_bps_mtm, account_equity_mtm_at_oracle, empty_account, hz]
+    decide
+  · simp only [is_above_margin_bps_mtm, account_equity_mtm_at_oracle, empty_account, hz]
+    decide
+  · unfold liquidation_fee_for_abs
+    rw [hf]
+    decide
+
+/-- Finding 4 (`colada.rs:1220`, `1284`; common body `charge_maintenance`): when
+    `maintenance_fee_per_slot × dt` reaches `u128::MAX`, `due as i128` wraps to −1. Charging the
+    fee then CREDITS the account one unit, and nothing is taken from capital. Hypotheses: the
+    saturated product (needs `maintenance_fee_per_slot ≥ 2^64`, which `sanitize_params` does
+    not refuse), a real slot, non-negative fee credits below `i128::MAX`. -/
+theorem charge_maintenance_wrap_credits (e : RiskEngine) (idx now dt : Nat)
+    (hidx : idx < e.accounts.size) (hdue : 2 ^ 128 - 1 ≤ e.params.maintenance_fee_per_slot * dt)
+    (hfc0 : 0 ≤ (acct e idx).fee_credits) (hfc1 : (acct e idx).fee_credits < I128_MAX) :
+    (acct (charge_maintenance e idx now dt).1 idx).fee_credits = (acct e idx).fee_credits + 1 ∧
+    (charge_maintenance e idx now dt).2 = 0 := by
+  have hd : u128_sat_mul e.params.maintenance_fee_per_slot dt = 2 ^ 128 - 1 := by
+    unfold u128_sat_mul satU
+    have h2 : (2 : Nat) ^ 128 = 340282366920938463463374607431768211456 := by rfl
+    rw [h2] at hdue ⊢
+    split
+    · omega
+    · split
+      · rfl
+      · omega
+  have hw : u128_as_i128 (2 ^ 128 - 1) = -1 := by unfold u128_as_i128 wrapI wrapU; rfl
+  have hs : i128_sat_sub (acct e idx).fee_credits (-1) = (acct e idx).fee_credits + 1 := by
+    unfold i128_sat_sub satI
+    unfold I128_MAX at hfc1
+    rw [if_neg (by omega), if_neg (by omega)]
+    omega
+  unfold charge_maintenance
+  simp only [hd, hw]
+  have h1 : idx < (setAcct e idx { acct e idx with last_fee_slot := now }).accounts.size := by
+    rw [setAcct_size]; exact hidx
+  rw [acct_setAcct_same _ _ _ h1, acct_setAcct_same _ _ _ hidx]
+  simp only [hs]
+  have h2 : ¬ ((acct e idx).fee_credits + 1 < 0) := by omega
+  rw [if_neg h2]
+  simp only
+  rw [acct_setAcct_same _ _ _ h1]
+  exact ⟨rfl, trivial⟩
+
 end ColadaEngine.Percolator
