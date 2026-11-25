@@ -2083,4 +2083,275 @@ theorem side_touch_liq (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
     exact hfee e3 s3 (v3.trans (v2.trans v1))
   · exact hfee e2 s2 (v2.trans v1)
 
+/-- Helper: the end of a close keeps `Side` in every outcome. -/
+theorem closeTail_side (M idx abs : Nat) (mk : Int) (cap V : Nat) (E : RiskEngine)
+    (h : Side idx E ∧ E.vault = V) :
+    AllPost (closeTail M idx abs mk cap) E (fun e' => Side idx e' ∧ e'.vault = V) := by
+  unfold closeTail
+  refine AllPost_liftStep_bind _ _ _ _ h ?_
+  intro e1 h1
+  have ⟨s1, v1⟩ := side_settle_warmup M E e1 idx h.1 h1
+  refine AllPost_get_bind _ _ _ ?_
+  dsimp only
+  split
+  · have ⟨s2, v2⟩ := side_set_pnl e1 idx 0 s1 (by unfold InI; decide)
+    refine AllPost_set_bind _ _ _ _ ⟨s2, v2.trans (v1.trans h.2)⟩ ?_
+    refine AllPost_get_bind _ _ _ ?_
+    exact AllPost_pure _ _ _ ⟨s2, v2.trans (v1.trans h.2)⟩
+  · refine AllPost_get_bind _ _ _ ?_
+    exact AllPost_pure _ _ _ ⟨s1, v1.trans h.2⟩
+
+/-- Helper: the writes of a full close keep `Side` in every outcome. -/
+theorem closeRest_side (M idx o : Nat) (e : RiskEngine) (pos : Int) (abs cap : Nat) (mk : Int)
+    (h : Side idx e) :
+    AllPost (closeRest M idx o e pos abs cap mk) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold closeRest
+  generalize hP : i128_sat_add (acct e idx).pnl mk = P
+  have hPin : InI 128 P := by rw [← hP]; exact satI_inI _
+  have hX := side_write (set_pnl e idx P) idx e.vault
+    { acct (set_pnl e idx P) idx with position_size := 0, entry_price := o }
+    (side_set_pnl e idx P h hPin) rfl rfl
+  refine AllPost_set_bind _ _ _ _ hX ?_
+  refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+  intro oi _
+  refine AllPost_set_bind _ _ _ _ hX ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+    intro n _
+    refine AllPost_set_bind _ _ _ _ hX ?_
+    refine AllPost_get_bind _ _ _ ?_
+    refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+    intro sm _
+    refine AllPost_set_bind _ _ _ _ hX ?_
+    exact closeTail_side M idx abs mk cap e.vault _ hX
+  · exact closeTail_side M idx abs mk cap e.vault _ hX
+
+/-- A full close at the oracle keeps conservation, the vault and the side conditions in every
+    outcome. Precondition: `Side` before. -/
+theorem close_core_side (M idx o : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (oracle_close_position_core M idx o) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  rw [close_core_split]
+  refine AllPost_get_bind _ _ _ ?_
+  split
+  · exact AllPost_pure _ _ _ ⟨h, rfl⟩
+  · exact closeRest_side M idx o e _ _ _ _ h
+
+/-- Helper: the writes of a partial close keep `Side` in every outcome. -/
+theorem sliceRest_side (M idx o c : Nat) (e : RiskEngine) (pos : Int) (cur cap : Nat) (mk : Int)
+    (h : Side idx e) :
+    AllPost (sliceRest M idx o c e pos cur cap mk) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold sliceRest
+  generalize hP : i128_sat_add (acct e idx).pnl mk = P
+  have hPin : InI 128 P := by rw [← hP]; exact satI_inI _
+  have hX := side_write (set_pnl e idx P) idx e.vault
+    { acct (set_pnl e idx P) idx with
+      position_size := if pos > 0 then ((u128_sat_sub cur c : Nat) : Int) else -((u128_sat_sub cur c : Nat) : Int) }
+    (side_set_pnl e idx P h hPin) rfl rfl
+  refine AllPost_set_bind _ _ _ _ hX ?_
+  refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+  intro oi _
+  refine AllPost_set_bind _ _ _ _ hX ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · show AllPost (someOr _ _ >>= _) _ _
+    refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+    intro n _
+    refine AllPost_set_bind _ _ _ _ hX ?_
+    refine AllPost_get_bind _ _ _ ?_
+    refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+    intro sm _
+    refine AllPost_set_bind _ _ _ _ hX ?_
+    exact closeTail_side M idx c mk cap e.vault _ hX
+  · exact closeTail_side M idx c mk cap e.vault _ hX
+
+/-- A partial close keeps conservation, the vault and the side conditions in every outcome
+    (so the full close that `liquidate_at_oracle` retries after its `Overflow` starts from a
+    conserving state). Precondition: `Side` before. -/
+theorem slice_core_side (M idx o c : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (oracle_close_position_slice_core M idx o c) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  rw [slice_core_split]
+  refine AllPost_get_bind _ _ _ ?_
+  dsimp only
+  split
+  · exact AllPost_pure _ _ _ ⟨h, rfl⟩
+  · split
+    · exact close_core_side M idx o e h
+    · exact sliceRest_side M idx o c e _ _ _ _ h
+
+/-- The liquidation fee keeps conservation, the vault and the side conditions in every
+    outcome. Precondition: `Side` before. -/
+theorem charge_fee_side (idx t o paid : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (charge_liquidation_fee_delta idx t o paid) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  intro r e' hx
+  rw [charge_fee_exec] at hx
+  cases hf : liquidation_fee_for_abs e t o with
+  | none => rw [hf] at hx; cases hx; exact ⟨h, rfl⟩
+  | some raw =>
+    rw [hf] at hx
+    dsimp only at hx
+    split at hx
+    · cases hx; exact ⟨h, rfl⟩
+    · split at hx
+      · cases hx; exact ⟨h, rfl⟩
+      · cases hx
+        have hpc : min (u128_sat_sub (min raw e.params.liquidation_fee_cap) paid) (acct e idx).capital ≤
+            (acct e idx).capital := Nat.min_le_right _ _
+        have hcl : (acct e idx).capital < 2 ^ 128 := by
+          obtain ⟨hc, hv, hcap, _⟩ := h; unfold Cons at hc; omega
+        rw [sat_sub_eq _ _ hcl]
+        exact side_cap_to_ins e idx _ h hpc
+
+/-- Helper: `tryR` turns an `Err` into an `Ok (Err)` on the same state; a panic still propagates. -/
+theorem exec_tryR {α : Type} (m : EngM α) (E : RiskEngine) :
+    (tryR m).exec E = match m.exec E with
+      | (.ok a, s) => (.ok (.ok a), s)
+      | (.error (.err x), s) => (.ok (.error x), s)
+      | (.error .panic, s) => (.error .panic, s) := by
+  unfold tryR EngM.exec
+  cases h : m E with
+  | mk r s =>
+    cases r with
+    | ok a =>
+      simp [tryCatch, tryCatchThe, MonadExceptOf.tryCatch, ExceptT.tryCatch, ExceptT.mk, ExceptT.run, bind,
+        ExceptT.bind, ExceptT.bindCont, StateT.bind, StateT.run, pure, ExceptT.pure, StateT.pure, h]
+    | error x =>
+      cases x <;>
+      simp [tryCatch, tryCatchThe, MonadExceptOf.tryCatch, ExceptT.tryCatch, ExceptT.mk, ExceptT.run, bind,
+        ExceptT.bind, ExceptT.bindCont, StateT.bind, StateT.run, pure, ExceptT.pure, StateT.pure, h, panicM,
+        throw, throwThe, MonadExceptOf.throw]
+
+/-- Helper. -/
+theorem AllPost_tryR_bind {α β : Type} (m : EngM α) (f : Except RiskError α → EngM β) (E : RiskEngine)
+    (Q : RiskEngine → Prop) (hm : AllPost m E Q) (hf : ∀ r E', Q E' → AllPost (f r) E' Q) :
+    AllPost (tryR m >>= f) E Q := by
+  intro r e' hx
+  rw [exec_bind, exec_tryR] at hx
+  cases h : m.exec E with
+  | mk r1 s =>
+    rw [h] at hx
+    have hs := hm _ _ h
+    cases r1 with
+    | ok a => exact hf _ s hs r e' hx
+    | error x =>
+      cases x with
+      | err x => exact hf _ s hs r e' hx
+      | panic => cases hx; exact hs
+
+/-- Helper. -/
+theorem AllPost_throw_bind {α β : Type} (err : RiskError) (f : α → EngM β) (E : RiskEngine)
+    (Q : RiskEngine → Prop) (h : Q E) : AllPost (throwR err >>= f) E Q := by
+  intro r e' hx; rw [exec_bind] at hx; cases hx; exact h
+
+/-- Helper. -/
+theorem AllPost_modify_bind {β : Type} (g : RiskEngine → RiskEngine) (f : PUnit → EngM β) (E : RiskEngine)
+    (Q : RiskEngine → Prop) (h : AllPost (f ()) (g E) Q) : AllPost (modify g >>= f) E Q := by
+  intro r e' hx; rw [exec_bind] at hx; exact h r e' hx
+
+/-- Helper. -/
+theorem AllPost_jp {β γ : Type} (J : β → EngM γ) (f : (β → EngM γ) → EngM γ) (E : RiskEngine)
+    (P Q : RiskEngine → Prop) (hJ : ∀ b E', P E' → AllPost (J b) E' Q)
+    (hf : ∀ j : β → EngM γ, (∀ b E', P E' → AllPost (j b) E' Q) → AllPost (f j) E Q) :
+    AllPost (have jp := J; f jp) E Q := hf J hJ
+
+/-- Helper. -/
+theorem AllPost_jp3 {γ : Type} (J : Unit → Nat → Nat → EngM γ) (f : (Unit → Nat → Nat → EngM γ) → EngM γ)
+    (E : RiskEngine) (P Q : RiskEngine → Prop) (hJ : ∀ u a b E', P E' → AllPost (J u a b) E' Q)
+    (hf : ∀ j : Unit → Nat → Nat → EngM γ, (∀ u a b E', P E' → AllPost (j u a b) E' Q) → AllPost (f j) E Q) :
+    AllPost (have jp := J; f jp) E Q := hf J hJ
+
+/-- Helper. -/
+theorem AllPost_bind_post {α β : Type} (m : EngM α) (f : α → EngM β) (E : RiskEngine) (Q : RiskEngine → Prop)
+    (hm : AllPost m E Q) (hf : ∀ a E', Q E' → AllPost (f a) E' Q) : AllPost (m >>= f) E Q :=
+  AllPost_bind m f E Q hm (fun a e1 h1 => hf a e1 (hm _ _ h1))
+
+/-- A liquidation (`liquidate_at_oracle`, `colada.rs:2242`) never creates money: whatever the
+    path (nothing to do, settlement only, partial close, partial close failing with `Overflow`
+    and retried as a full close from the partly written state, follow-up full close, fees) and
+    whatever the outcome (`Ok`, `Err` after writes as the crank sees it, panic), the vault is
+    unchanged and `c_tot + insurance ≤ vault` still holds; the account keeps the side
+    conditions. Precondition: `Side idx` before (conservation; vault and `pnl_pos_tot` are
+    `u128`; the account's capital and positive PnL are part of `c_tot` and `pnl_pos_tot`; its PnL
+    is an `i128`; `idx` is a slot). -/
+theorem liquidate_side (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (liquidate_at_oracle M idx now o) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold liquidate_at_oracle
+  refine AllPost_liftStep_bind _ _ _ _ ⟨h, rfl⟩ ?_
+  intro e1 h1
+  have ⟨s1, v1⟩ := side_set_slot e e1 idx now h h1
+  refine AllPost_get_bind _ _ _ ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ ⟨s1, v1⟩) (fun _ => ?_)
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_throw_bind _ _ _ _ ⟨s1, v1⟩) (fun _ => ?_)
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ ⟨s1, v1⟩) (fun _ => ?_)
+  refine AllPost_bind_post _ _ _ _
+    (AllPost_weaken _ _ _ _ (side_touch_liq M idx now o e1 s1) (fun x hx => ⟨hx.1, hx.2.trans v1⟩)) ?_
+  intro _ e2 s2
+  refine AllPost_get_bind _ _ _ ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ s2) (fun _ => ?_)
+  split
+  rename_i c full _
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ s2) (fun _ => ?_)
+  lift_lets
+  intro j2 j
+  have hj2 : ∀ u a b E4, (Side idx E4 ∧ E4.vault = e.vault) →
+      AllPost (j2 u a b) E4 (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro u a b E4 s4
+    simp only [j2]
+    refine AllPost_modify_bind _ _ _ _ ?_
+    exact AllPost_pure _ _ _ s4
+  have hj : ∀ out E', (Side idx E' ∧ E'.vault = e.vault) →
+      AllPost (j out) E' (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro outcome E' sE
+    simp only [j]
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ sE) (fun _ => ?_)
+    show AllPost (charge_liquidation_fee_delta _ _ _ _ >>= _) _ _
+    refine AllPost_bind_post _ _ _ _
+      (AllPost_weaken _ _ _ _ (charge_fee_side idx _ o 0 E' sE.1) (fun x hx => ⟨hx.1, hx.2.trans sE.2⟩)) ?_
+    intro fee E3 s3
+    refine AllPost_get_bind _ _ _ ?_
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+    rotate_left
+    · exact hj2 () outcome.abs_pos fee E3 s3
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+    rotate_left
+    · exact hj2 () outcome.abs_pos fee E3 s3
+    refine AllPost_bind_post _ _ _ _
+      (AllPost_weaken _ _ _ _ (close_core_side M idx o E3 s3.1) (fun x hx => ⟨hx.1, hx.2.trans s3.2⟩)) ?_
+    intro fb E5 s5
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+    rotate_left
+    · exact hj2 () outcome.abs_pos fee E5 s5
+    show AllPost (charge_liquidation_fee_delta _ _ _ _ >>= _) _ _
+    refine AllPost_bind_post _ _ _ _
+      (AllPost_weaken _ _ _ _ (charge_fee_side idx _ o _ E5 s5.1) (fun x hx => ⟨hx.1, hx.2.trans s5.2⟩)) ?_
+    intro x E6 s6
+    exact hj2 () (u128_sat_add outcome.abs_pos fb.abs_pos) x E6 s6
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · refine AllPost_bind_post _ _ _ _
+      (AllPost_weaken _ _ _ _ (close_core_side M idx o e2 s2.1) (fun x hx => ⟨hx.1, hx.2.trans s2.2⟩)) ?_
+    intro out E' sE
+    exact hj out E' sE
+  · refine AllPost_tryR_bind _ _ _ _
+      (AllPost_weaken _ _ _ _ (slice_core_side M idx o c e2 s2.1) (fun x hx => ⟨hx.1, hx.2.trans s2.2⟩)) ?_
+    intro r E' sE
+    split
+    · refine AllPost_bind_post _ _ _ _ (AllPost_pure _ _ _ sE) ?_
+      intro out E'' sE'
+      exact hj out E'' sE'
+    · refine AllPost_bind_post _ _ _ _
+        (AllPost_weaken _ _ _ _ (close_core_side M idx o E' sE.1) (fun x hx => ⟨hx.1, hx.2.trans sE.2⟩)) ?_
+      intro out E'' sE'
+      exact hj out E'' sE'
+    · exact AllPost_throw_bind _ _ _ _ sE
+
 end ColadaEngine.Percolator
