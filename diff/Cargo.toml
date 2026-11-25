@@ -8,6 +8,20 @@ description = "Deterministic input/output vectors of colada-engine for the Lean 
 
 [dependencies]
 colada-engine = { path = "../../colada-engine" }
+colada = { path = "../../colada-engine/percolator" }
+
+[features]
+default = ["percolator-64"]
+# percolator built with MAX_ACCOUNTS = 64 (its `test` feature); without it, 4096.
+percolator-64 = ["colada/test"]
+
+[[bin]]
+name = "colada-engine-vectors"
+path = "src/main.rs"
+
+[[bin]]
+name = "percolator-vectors"
+path = "src/percolator.rs"
 
 [profile.release]
 overflow-checks = true
