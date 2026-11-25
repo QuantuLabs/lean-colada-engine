@@ -1111,4 +1111,126 @@ theorem close_account_spec {M : Nat}
   · show (set_capital _ idx 0).c_tot + _ = _; exact hpc
   · exact (free_slot_freelist hpinv.2.2.1 hpinv.2.2.2.2.1 hpinv.2.2.2.2.2.1 hM (is_used_lt hu2) hu2).1
 
+/-! ## Other account operations -/
+
+/-- Rewriting a used account without touching capital, PnL, position or kind keeps the slab
+    invariant. -/
+theorem setAcct_inert_inv {M : Nat} {e : RiskEngine} {idx : Nat} {a : Account} (hinv : SlabInv M e)
+    (hu : is_used M e idx = true) (hc : a.capital = (acct e idx).capital) (hp : a.pnl = (acct e idx).pnl)
+    (hpos : a.position_size = (acct e idx).position_size) (hk : a.kind = (acct e idx).kind) :
+    SlabInv M (setAcct e idx a) := by
+  obtain ⟨ha, hcons, hf, hs, hus, hnf, hvm⟩ := hinv
+  have hsz : idx < e.accounts.size := hs ▸ is_used_lt hu
+  refine ⟨setAcct_inert_aggregates hsz hu ha hc hp hpos hk, hcons, ?_, by rw [setAcct_size]; exact hs,
+    hus, hnf, hvm⟩
+  obtain ⟨l, h1, h2, h3, h4⟩ := hf; exact ⟨l, h1, h2, h3, h4⟩
+
+/-- `pay_fee_debt_from_capital` (sweep capital into insurance against fee debt) keeps the slab
+    invariant. -/
+theorem pay_fee_debt_from_capital_inv {M : Nat} {e : RiskEngine} {idx : Nat} (hinv : SlabInv M e)
+    (hu : is_used M e idx = true) : SlabInv M (pay_fee_debt_from_capital e idx) := by
+  unfold pay_fee_debt_from_capital
+  dsimp only
+  split
+  · split
+    · rename_i _ hpay
+      obtain ⟨ha, hc, hf, hs, hus, hnf, hvm⟩ := hinv
+      have hct : e.c_tot ≤ U128_MAX := by unfold Conservation at hc; omega
+      have hsz : idx < e.accounts.size := hs ▸ is_used_lt hu
+      have hcap := cap_le_c_tot ha hu
+      generalize hp : min (neg_i128_to_u128 (acct e idx).fee_credits) (acct e idx).capital = pay at *
+      have hpc : pay ≤ (acct e idx).capital := by rw [← hp]; exact Nat.min_le_right _ _
+      have hnew : u128_sat_sub (acct e idx).capital pay = (acct e idx).capital - pay :=
+        u128_sat_sub_eq (Nat.le_trans hcap hct)
+      have hagg := set_capital_aggregates (new := u128_sat_sub (acct e idx).capital pay) hsz hu ha hct
+        (fun h0 => by omega)
+      have hctot : (set_capital e idx (u128_sat_sub (acct e idx).capital pay)).c_tot = e.c_tot - pay := by
+        show (if _ ≥ (acct e idx).capital then u128_sat_add e.c_tot _ else u128_sat_sub e.c_tot _) = _
+        rw [hnew]; split
+        · rw [u128_sat_add_eq (by omega)]; omega
+        · rw [u128_sat_sub_eq hct]; omega
+      have hsz' : idx < (set_capital e idx (u128_sat_sub (acct e idx).capital pay)).accounts.size := by
+        rw [size_set_capital]; exact hsz
+      have hinv' : SlabInv M { set_capital e idx (u128_sat_sub (acct e idx).capital pay) with
+          insurance_fund := { balance := u128_sat_add (set_capital e idx (u128_sat_sub (acct e idx).capital pay)).insurance_fund.balance pay
+                              fee_revenue := u128_sat_add (set_capital e idx (u128_sat_sub (acct e idx).capital pay)).insurance_fund.fee_revenue pay } } := by
+        refine ⟨hagg, ?_, ?_, by rw [← hs]; exact size_set_capital _ _ _, hus, hnf, hvm⟩
+        · unfold Conservation at *
+          have := u128_sat_add_le e.insurance_fund.balance pay
+          show (set_capital e idx (u128_sat_sub (acct e idx).capital pay)).c_tot +
+            u128_sat_add e.insurance_fund.balance pay ≤ e.vault
+          rw [hctot]; omega
+        · obtain ⟨l, h1, h2, h3, h4⟩ := hf; exact ⟨l, h1, h2, h3, h4⟩
+      exact setAcct_inert_inv hinv' hu rfl rfl rfl rfl
+    · exact hinv
+  · exact hinv
+
+/-- `set_owner` keeps the slab invariant. -/
+theorem set_owner_inv {M : Nat} {e e' : RiskEngine} {idx : Nat} {caller owner : Bytes32}
+    (hinv : SlabInv M e) (h : set_owner M e idx caller owner = .ok e') : SlabInv M e' := by
+  unfold set_owner at h
+  split at h; · cases h
+  have hu : is_used M e idx = true := by simp_all
+  split at h; · cases h
+  dsimp only at h
+  by_cases hauth : (if (acct e idx).owner = ZERO32 then caller = owner else caller = (acct e idx).owner)
+  · rw [if_neg (fun hn => hn hauth)] at h
+    simp only [Except.ok.injEq] at h; rw [← h]
+    exact setAcct_inert_inv hinv hu rfl rfl rfl rfl
+  · rw [if_pos hauth] at h; cases h
+
+/-- `set_reserved_pnl` keeps the slab invariant. -/
+theorem set_reserved_pnl_inv {M : Nat} {e e' : RiskEngine} {idx r : Nat}
+    (hinv : SlabInv M e) (h : set_reserved_pnl M e idx r = .ok e') : SlabInv M e' := by
+  unfold set_reserved_pnl at h
+  split at h; · cases h
+  have hu : is_used M e idx = true := by simp_all
+  split at h; · cases h
+  simp only [Except.ok.injEq] at h; rw [← h]
+  exact setAcct_inert_inv hinv hu rfl rfl rfl rfl
+
+/-- `deposit_fee_credits` keeps the slab invariant: the deposit enters the vault and the
+    insurance fund in equal amounts (both checked not to overflow). -/
+theorem deposit_fee_credits_inv {M : Nat} {e e' : RiskEngine} {idx amount now : Nat}
+    (hinv : SlabInv M e) (h : deposit_fee_credits M e idx amount now = .ok e') : SlabInv M e' := by
+  unfold deposit_fee_credits at h
+  by_cases hc0 : idx ≥ M ∨ !is_used M e idx
+  · rw [if_pos hc0] at h; exact absurd h (by simp)
+  rw [if_neg hc0] at h
+  have hu : is_used M e idx = true := by simp_all
+  cases hopt : (i128_try_from_u128 amount).bind (i128_checked_add (acct e idx).fee_credits) with
+  | none => rw [hopt] at h; exact absurd h (by simp)
+  | some nc =>
+    rw [hopt] at h
+    cases hci : check_inflow e amount amount 0 0 with
+    | error err => rw [hci] at h; exact absurd h (by simp)
+    | ok u =>
+      have hc := check_inflow_ok hci
+      rw [hci] at h
+      cases hslot : set_current_slot_monotonic e now with
+      | error err => rw [hslot] at h; exact absurd h (by simp)
+      | ok e1 =>
+        rw [hslot] at h
+        have he1 : e1 = { e with current_slot := now } := by
+          unfold set_current_slot_monotonic at hslot
+          by_cases hn : now < e.current_slot
+          · rw [if_pos hn] at hslot; exact absurd hslot (by simp)
+          · rw [if_neg hn] at hslot; simp only [Except.ok.injEq] at hslot; exact hslot.symm
+        subst he1
+        simp only [Except.ok.injEq] at h; rw [← h]
+        obtain ⟨ha, hcons, hf, hs, hus, hnf, hvm⟩ := hinv
+        have hinv' : SlabInv M { e with
+            current_slot := now
+            vault := u128_sat_add e.vault amount
+            insurance_fund :=
+              { balance := u128_sat_add e.insurance_fund.balance amount
+                fee_revenue := u128_sat_add e.insurance_fund.fee_revenue amount } } := by
+          refine ⟨ha, ?_, ?_, hs, hus, hnf, ?_⟩
+          · unfold Conservation at *
+            show e.c_tot + u128_sat_add e.insurance_fund.balance amount ≤ u128_sat_add e.vault amount
+            rw [u128_sat_add_eq hc.1, u128_sat_add_eq hc.2.1]; omega
+          · obtain ⟨l, h1, h2, h3, h4⟩ := hf; exact ⟨l, h1, h2, h3, h4⟩
+          · show u128_sat_add e.vault amount ≤ U128_MAX; rw [u128_sat_add_eq hc.1]; exact hc.1
+        exact setAcct_inert_inv hinv' hu rfl rfl rfl rfl
+
 end ColadaEngine.Percolator
