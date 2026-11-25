@@ -2958,4 +2958,405 @@ theorem signed_residual_of_conservation {e : RiskEngine} (h : Conservation e)
   rw [u128_sat_add_eq (by omega)]
   simp [h]
 
+/-! ## Per-account invariant (Kani `inv_per_account`) -/
+
+/-- Kani `inv_per_account` (`tests/kani.rs:373–418`) for one account: PA1 the reserved PnL is
+    at most the positive PnL; PA2 neither PnL nor position is `i128::MIN`; PA4 the warmup
+    slope is not `u128::MAX`. -/
+def PerAcct (a : Account) : Prop :=
+  a.reserved_pnl ≤ clamp_pos_i128 a.pnl ∧ a.pnl ≠ I128_MIN ∧ a.position_size ≠ I128_MIN ∧
+  a.warmup_slope_per_step ≠ U128_MAX
+
+/-- Every used account satisfies `PerAcct`. -/
+def PerAccountInv (M : Nat) (e : RiskEngine) : Prop :=
+  ∀ i, is_used M e i = true → PerAcct (acct e i)
+
+theorem acct_setAcct_of_ne_or (e : RiskEngine) (idx i : Nat) (a : Account) :
+    acct (setAcct e idx a) i = acct e i ∨ (i = idx ∧ acct (setAcct e idx a) i = a) := by
+  by_cases hi : i = idx
+  · subst hi
+    by_cases hsz : i < e.accounts.size
+    · exact Or.inr ⟨rfl, acct_setAcct_self e i a hsz⟩
+    · left; unfold acct setAcct
+      simp only [Array.getD_eq_getD_getElem?, Array.getElem?_setIfInBounds]
+      simp [hsz]
+  · exact Or.inl (acct_setAcct_ne e idx i a hi)
+
+theorem PAI_setAcct {M : Nat} {e : RiskEngine} {idx : Nat} {a : Account} (h : PerAccountInv M e)
+    (ha : is_used M e idx = true → PerAcct a) : PerAccountInv M (setAcct e idx a) := by
+  intro i hi
+  have hi' : is_used M e i = true := hi
+  rcases acct_setAcct_of_ne_or e idx i a with he | ⟨rfl, he⟩
+  · rw [he]; exact h i hi'
+  · rw [he]; exact ha hi'
+
+theorem PAI_upd {M : Nat} {e : RiskEngine} {idx : Nat} (h : PerAccountInv M e)
+    (f : Account → Account) (hf : ∀ a, PerAcct a → PerAcct (f a)) :
+    PerAccountInv M (setAcct e idx (f (acct e idx))) :=
+  PAI_setAcct h fun hu => hf _ (h idx hu)
+
+theorem PAI_set_ins {M : Nat} {e : RiskEngine} {v : InsuranceFund} (h : PerAccountInv M e) :
+    PerAccountInv M { e with insurance_fund := v } := h
+
+/-- Writing capital never breaks the per-account invariant. -/
+theorem set_capital_PAI {M : Nat} {e : RiskEngine} {idx new : Nat} (h : PerAccountInv M e) :
+    PerAccountInv M (set_capital e idx new) := by
+  unfold set_capital
+  exact PAI_upd (e := { e with c_tot := _ }) h (fun a => { a with capital := new }) (fun _ ha => ha)
+
+/-- Writing PnL keeps the per-account invariant when the reserve stays covered and the new PnL
+    is not `i128::MIN` (the caller's obligation; `set_pnl` itself checks nothing). -/
+theorem set_pnl_PAI {M : Nat} {e : RiskEngine} {idx : Nat} {new : Int} (h : PerAccountInv M e)
+    (hres : (acct e idx).reserved_pnl ≤ clamp_pos_i128 new) (hmin : new ≠ I128_MIN) :
+    PerAccountInv M (set_pnl e idx new) := by
+  unfold set_pnl
+  exact PAI_setAcct (e := { e with pnl_pos_tot := _ }) h
+    (fun hu => ⟨hres, hmin, (h idx hu).2.2.1, (h idx hu).2.2.2⟩)
+
+/-- The maintenance-fee charge never breaks the per-account invariant (it moves only capital,
+    fee credits and the fee slot). -/
+theorem charge_maintenance_fee_PAI {M : Nat} {e : RiskEngine} {idx now dt : Nat}
+    (h : PerAccountInv M e) : PerAccountInv M (charge_maintenance_fee e idx now dt).1 := by
+  have W1 := PAI_upd (idx := idx) h (fun a => { a with last_fee_slot := now }) (fun _ ha => ha)
+  have W2 := PAI_upd (idx := idx) W1
+    (fun a => { a with fee_credits := i128_sat_sub a.fee_credits (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) })
+    (fun _ ha => ha)
+  unfold charge_maintenance_fee
+  dsimp only
+  split
+  · exact PAI_upd (PAI_set_ins (set_capital_PAI W2)) (fun a => { a with fee_credits := _ }) (fun _ ha => ha)
+  · exact W2
+
+theorem settle_best_effort_PAI {M : Nat} {e e' : RiskEngine} {idx now paid : Nat}
+    (h : PerAccountInv M e)
+    (hr : settle_maintenance_fee_best_effort_for_crank M e idx now = .ok (e', paid)) :
+    PerAccountInv M e' := by
+  unfold settle_maintenance_fee_best_effort_for_crank at hr
+  split at hr
+  · cases hr
+  dsimp only at hr
+  split at hr
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at hr; rw [← hr.1]; exact h
+  · simp only [Except.ok.injEq] at hr
+    have he : e' = (charge_maintenance_fee e idx now (u64_sat_sub now (acct e idx).last_fee_slot)).1 := by
+      rw [hr]
+    rw [he]; exact charge_maintenance_fee_PAI h
+
+theorem settle_maintenance_fee_PAI {M : Nat} {is_above_mm : RiskEngine → Account → Nat → Bool}
+    {e e' : RiskEngine} {idx now oracle paid : Nat} (h : PerAccountInv M e)
+    (hr : settle_maintenance_fee M is_above_mm e idx now oracle = .ok (e', paid)) :
+    PerAccountInv M e' := by
+  unfold settle_maintenance_fee at hr
+  split at hr
+  · cases hr
+  dsimp only at hr
+  split at hr
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at hr; rw [← hr.1]; exact h
+  · split at hr
+    · cases hr
+    · simp only [Except.ok.injEq, Prod.mk.injEq] at hr; rw [← hr.1]
+      exact charge_maintenance_fee_PAI h
+
+theorem pay_fee_debt_from_capital_PAI {M : Nat} {e : RiskEngine} {idx : Nat} (h : PerAccountInv M e) :
+    PerAccountInv M (pay_fee_debt_from_capital e idx) := by
+  unfold pay_fee_debt_from_capital
+  split
+  · dsimp only
+    split
+    · exact PAI_upd (PAI_set_ins (set_capital_PAI h)) (fun a => { a with fee_credits := _ }) (fun _ ha => ha)
+    · exact h
+  · exact h
+
+theorem set_owner_PAI {M : Nat} {e e' : RiskEngine} {idx : Nat} {caller owner : Bytes32}
+    (h : PerAccountInv M e) (hr : set_owner M e idx caller owner = .ok e') : PerAccountInv M e' := by
+  unfold set_owner at hr
+  split at hr; · cases hr
+  split at hr; · cases hr
+  dsimp only at hr
+  by_cases hauth : (if (acct e idx).owner = ZERO32 then caller = owner else caller = (acct e idx).owner)
+  · rw [if_neg (fun hn => hn hauth)] at hr
+    simp only [Except.ok.injEq] at hr; rw [← hr]
+    exact PAI_upd h (fun a => { a with owner := owner }) (fun _ ha => ha)
+  · rw [if_pos hauth] at hr; cases hr
+
+/-- Reserving PnL keeps the per-account invariant: the reserve is checked against the positive
+    PnL (`colada.rs:1413`). -/
+theorem set_reserved_pnl_PAI {M : Nat} {e e' : RiskEngine} {idx r : Nat} (h : PerAccountInv M e)
+    (hr : set_reserved_pnl M e idx r = .ok e') : PerAccountInv M e' := by
+  unfold set_reserved_pnl at hr
+  split at hr; · cases hr
+  split at hr; · cases hr
+  rename_i hle
+  simp only [Except.ok.injEq] at hr; rw [← hr]
+  exact PAI_setAcct h (fun hu => ⟨by simp only [] at hle ⊢; omega, (h idx hu).2⟩)
+
+theorem add_fee_credits_PAI {M : Nat} {e e' : RiskEngine} {idx amount : Nat} (h : PerAccountInv M e)
+    (hr : add_fee_credits M e idx amount = .ok e') : PerAccountInv M e' := by
+  unfold add_fee_credits at hr
+  split at hr; · cases hr
+  simp only [Except.ok.injEq] at hr; rw [← hr]
+  exact PAI_upd h (fun a => { a with fee_credits := _ }) (fun _ ha => ha)
+
+theorem deposit_fee_credits_PAI {M : Nat} {e e' : RiskEngine} {idx amount now : Nat}
+    (h : PerAccountInv M e) (hr : deposit_fee_credits M e idx amount now = .ok e') :
+    PerAccountInv M e' := by
+  unfold deposit_fee_credits at hr
+  by_cases hc0 : idx ≥ M ∨ !is_used M e idx
+  · rw [if_pos hc0] at hr; exact absurd hr (by simp)
+  rw [if_neg hc0] at hr
+  cases hopt : (i128_try_from_u128 amount).bind (i128_checked_add (acct e idx).fee_credits) with
+  | none => rw [hopt] at hr; exact absurd hr (by simp)
+  | some nc =>
+    rw [hopt] at hr
+    cases hci : check_inflow e amount amount 0 0 with
+    | error err => rw [hci] at hr; exact absurd hr (by simp)
+    | ok u =>
+      rw [hci] at hr
+      cases hslot : set_current_slot_monotonic e now with
+      | error err => rw [hslot] at hr; exact absurd hr (by simp)
+      | ok e1 =>
+        rw [hslot] at hr
+        have he1 : e1 = { e with current_slot := now } := by
+          unfold set_current_slot_monotonic at hslot
+          by_cases hn : now < e.current_slot
+          · rw [if_pos hn] at hslot; exact absurd hslot (by simp)
+          · rw [if_neg hn] at hslot; simp only [Except.ok.injEq] at hslot; exact hslot.symm
+        subst he1
+        simp only [Except.ok.injEq] at hr; rw [← hr]
+        exact PAI_upd (e := { e with current_slot := now, vault := _, insurance_fund := _ }) h
+          (fun a => { a with fee_credits := nc }) (fun _ ha => ha)
+
+theorem set_risk_reduction_threshold_PAI {M : Nat} {e : RiskEngine} {t : Nat} (h : PerAccountInv M e) :
+    PerAccountInv M (set_risk_reduction_threshold e t) := h
+
+theorem set_current_slot_monotonic_PAI {M : Nat} {e e' : RiskEngine} {now : Nat}
+    (h : PerAccountInv M e) (hr : set_current_slot_monotonic e now = .ok e') : PerAccountInv M e' := by
+  unfold set_current_slot_monotonic at hr
+  split at hr
+  · cases hr
+  · simp only [Except.ok.injEq] at hr; rw [← hr]; exact h
+
+/-- Freeing a slot never breaks the per-account invariant (the slot leaves the used set).
+    Hypotheses: the bitmap has its Rust length and `idx` is a slab index. -/
+theorem free_slot_PAI {M : Nat} {e : RiskEngine} {idx : Nat} (h : PerAccountInv M e)
+    (hus : e.used.size = BITMAP_WORDS M) (hidx : idx < M) : PerAccountInv M (free_slot e idx) := by
+  intro i hi
+  have hU : (free_slot e idx).used = (clear_used e idx).used := rfl
+  rw [is_used_congr hU, is_used_clear_used M e idx i hidx hus] at hi
+  simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not] at hi
+  have ha : acct (free_slot e idx) i = acct (setAcct e idx empty_account) i := rfl
+  rw [ha, acct_setAcct_ne _ _ _ _ hi.2]
+  exact h i hi.1
+
+/-- Opening an account keeps the per-account invariant: the new account has no PnL, no
+    reserve, no position and a zero slope. Hypothesis: the slab invariant (the new slot was
+    free). -/
+theorem add_account_PAI {M : Nat} {e e' : RiskEngine} {kind : AccountKind} {prog ctx : Bytes32}
+    {fee idx : Nat} (hinv : SlabInv M e) (h : PerAccountInv M e)
+    (hr : add_account e kind prog ctx fee = .ok (e', idx)) : PerAccountInv M e' := by
+  obtain ⟨-, -, hf, hs, hus, -, -⟩ := hinv
+  simp only [add_account] at hr
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  rename_i e2 i2 halloc
+  obtain ⟨hlt, -, -, -, -⟩ := alloc_slot_fresh (M := M) (by exact hf) (by exact hus) halloc
+  unfold alloc_slot at halloc
+  split at halloc
+  · cases halloc
+  simp only [Except.ok.injEq, Prod.mk.injEq] at halloc
+  obtain ⟨rfl, rfl⟩ := halloc
+  simp only [Except.ok.injEq, Prod.mk.injEq] at hr
+  obtain ⟨he', rfl⟩ := hr
+  have hsz : e.free_head < e.accounts.size := hs ▸ hlt
+  have hU' : e'.used = (set_used e e.free_head).used := by rw [← he']; split <;> rfl
+  obtain ⟨a, hAcc, ha⟩ : ∃ a : Account,
+      e'.accounts = (setAcct e e.free_head a).accounts ∧ PerAcct a := by
+    rw [← he']
+    split <;> exact ⟨_, rfl, by simp only [PerAcct, clamp_pos_i128]; unfold I128_MIN Percolator.U128_MAX; omega⟩
+  intro i hi
+  rw [is_used_congr hU', is_used_set_used M e e.free_head i hlt hus] at hi
+  have hA : acct e' i = acct (setAcct e e.free_head a) i := by unfold acct; rw [hAcc]
+  rw [hA, acct_setAcct e e.free_head i a hsz]
+  split
+  · exact ha
+  · rename_i hne; simp [hne] at hi; exact h i hi
+
+theorem gc_snap_PAI {M : Nat} {e : RiskEngine} {idx : Nat} (h : PerAccountInv M e)
+    (hres : (acct e idx).reserved_pnl = 0) : PerAccountInv M (gc_snap_and_writeoff e idx) := by
+  unfold gc_snap_and_writeoff
+  dsimp only
+  obtain ⟨e2, he2, W2, hr2⟩ : ∃ e2,
+      (if (acct e idx).funding_index ≠ e.funding_index_qpb_e6 then
+        setAcct e idx { acct e idx with funding_index := e.funding_index_qpb_e6 } else e) = e2 ∧
+      PerAccountInv M e2 ∧ (acct e2 idx).reserved_pnl = 0 := by
+    split
+    · refine ⟨_, rfl, PAI_upd h (fun a => { a with funding_index := e.funding_index_qpb_e6 }) (fun _ ha => ha), ?_⟩
+      rcases acct_setAcct_of_ne_or e idx idx { acct e idx with funding_index := e.funding_index_qpb_e6 }
+        with he | ⟨-, he⟩ <;> rw [he] <;> exact hres
+    · exact ⟨_, rfl, h, hres⟩
+  rw [he2]
+  split
+  · exact set_pnl_PAI W2 (by rw [hr2]; exact Nat.zero_le _) (by unfold I128_MIN; omega)
+  · exact W2
+
+theorem gc_visit_PAI {M : Nat} {e : RiskEngine} {idx : Nat} (h : PerAccountInv M e) :
+    PerAccountInv M (gc_visit M e idx).1 := by
+  unfold gc_visit
+  dsimp only
+  split
+  · exact h
+  split
+  · exact h
+  generalize hE1 : swallowState (settle_maintenance_fee_best_effort_for_crank M e idx e.current_slot) e = e1
+  have W1 : PerAccountInv M e1 := by
+    rw [← hE1]; unfold swallowState
+    split
+    · rename_i hr; exact settle_best_effort_PAI h hr
+    · exact h
+  split
+  · exact W1
+  · rename_i hd; exact gc_snap_PAI W1 (by omega)
+
+theorem gc_scan_PAI {M start : Nat} : ∀ (offs : List Nat) (e : RiskEngine) (q : List Nat),
+    PerAccountInv M e → PerAccountInv M (gc_scan M start offs e q).1 := by
+  intro offs
+  induction offs with
+  | nil => intro e q h; exact h
+  | cons o rest ih =>
+    intro e q h
+    simp only [gc_scan]
+    split
+    · exact h
+    have W1 := gc_visit_PAI (idx := (start + o) &&& ACCOUNT_IDX_MASK M) h
+    generalize gc_visit M e ((start + o) &&& ACCOUNT_IDX_MASK M) = v at W1
+    obtain ⟨e1, b⟩ := v
+    cases b
+    · simp only [Bool.false_eq_true, ↓reduceIte]; exact ih e1 q W1
+    · simp only [↓reduceIte]; exact ih e1 _ W1
+
+theorem free_fold_PAI {M : Nat} : ∀ (q : List Nat) (e : RiskEngine), PerAccountInv M e →
+    e.used.size = BITMAP_WORDS M → (∀ j ∈ q, j < M) → PerAccountInv M (q.foldl free_slot e) := by
+  intro q
+  induction q with
+  | nil => intro e h _ _; exact h
+  | cons i t ih =>
+    intro e h hus hq
+    have hus' : (free_slot e i).used.size = BITMAP_WORDS M := by
+      show (clear_used (setAcct e i empty_account) i).used.size = _
+      simp only [clear_used, Array.size_setIfInBounds]; exact hus
+    exact ih _ (free_slot_PAI h hus (hq i List.mem_cons_self)) hus'
+      (fun j hj => hq j (List.mem_cons_of_mem _ hj))
+
+/-- Dust collection keeps Kani's per-account invariant. Hypotheses: as
+    `garbage_collect_dust_inv`. -/
+theorem garbage_collect_dust_PAI {M : Nat} {e : RiskEngine} (hinv : SlabInv M e) (h : PerAccountInv M e)
+    (hpow : ∃ k, M = 2 ^ k) (hP : e.pnl_pos_tot ≤ U128_MAX) :
+    PerAccountInv M (garbage_collect_dust M e).1 := by
+  obtain ⟨k, rfl⟩ := hpow
+  have hpos : 0 < 2 ^ k := Nat.two_pow_pos k
+  have hn : ((List.range (min ACCOUNTS_PER_CRANK (2 ^ k))).map
+      (fun o => (e.gc_cursor + o) &&& ACCOUNT_IDX_MASK (2 ^ k))).Nodup := by
+    refine nodup_map_of_inj_on List.nodup_range ?_
+    intro a ha b hb hab
+    simp only [List.mem_range] at ha hb
+    unfold ACCOUNT_IDX_MASK at hab
+    rw [Nat.and_two_pow_sub_one_eq_mod, Nat.and_two_pow_sub_one_eq_mod] at hab
+    exact add_mod_inj (by omega) (by omega) hab
+  obtain ⟨g1, -, g3⟩ := gc_scan_spec hpos _ e [] hinv hP List.nodup_nil (by simp) hn (by simp)
+  have gP := gc_scan_PAI (start := e.gc_cursor) (List.range (min ACCOUNTS_PER_CRANK (2 ^ k))) e [] h
+  unfold garbage_collect_dust
+  dsimp only
+  generalize gc_scan (2 ^ k) e.gc_cursor (List.range (min ACCOUNTS_PER_CRANK (2 ^ k))) e [] = res
+    at g1 g3 gP ⊢
+  obtain ⟨e1, q⟩ := res
+  exact free_fold_PAI q _ gP g1.2.2.2.2.1 (fun j hj => is_used_lt (g3 j hj).1)
+
+/-- Closing an account keeps the per-account invariant, provided the full touch (outside this
+    range) keeps it and the slab invariant. -/
+theorem close_account_PAI {M : Nat}
+    {touch_full : RiskEngine → Nat → Nat → Nat → Result RiskEngine}
+    (htouch : ∀ e0 e1 : RiskEngine, ∀ i n o : Nat, SlabInv M e0 → is_used M e0 i = true →
+      touch_full e0 i n o = .ok e1 → SlabInv M e1 ∧ is_used M e1 i = true)
+    (htouchP : ∀ e0 e1 : RiskEngine, ∀ i n o : Nat, PerAccountInv M e0 →
+      touch_full e0 i n o = .ok e1 → PerAccountInv M e1)
+    {e e' : RiskEngine} {idx now oracle c : Nat} (hinv : SlabInv M e) (h : PerAccountInv M e)
+    (hr : close_account M touch_full e idx now oracle = .ok (e', c)) : PerAccountInv M e' := by
+  unfold close_account at hr
+  split at hr
+  · cases hr
+  rename_i e0 hslot
+  have hinv0 : SlabInv M e0 := set_current_slot_monotonic_inv hinv hslot
+  have h0 := set_current_slot_monotonic_PAI h hslot
+  split at hr
+  · cases hr
+  have hu0 : is_used M e0 idx = true := by simp_all
+  split at hr
+  · cases hr
+  rename_i e1 htf
+  have ⟨hinv1, hu1⟩ := htouch e0 e1 idx now oracle hinv0 hu0 htf
+  have h1 := htouchP _ _ _ _ _ h0 htf
+  split at hr
+  · cases hr
+  dsimp only at hr
+  generalize he2 : (if (acct e1 idx).fee_credits < 0 then
+      setAcct e1 idx { acct e1 idx with fee_credits := 0 } else e1) = e2 at hr
+  have h2 : PerAccountInv M e2 ∧ e2.used = e1.used := by
+    rw [← he2]; split
+    · exact ⟨PAI_upd h1 (fun a => { a with fee_credits := 0 }) (fun _ ha => ha), rfl⟩
+    · exact ⟨h1, rfl⟩
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  simp only [Except.ok.injEq, Prod.mk.injEq] at hr
+  rw [← hr.1]
+  have hus2 : (set_capital { e2 with vault := u128_sat_sub e2.vault (acct e2 idx).capital } idx 0).used.size =
+      BITMAP_WORDS M := by
+    show e2.used.size = _; rw [h2.2]; exact hinv1.2.2.2.2.1
+  exact free_slot_PAI (set_capital_PAI h2.1) hus2 (is_used_lt hu1)
+
+/-- A fresh engine has no used account, so the per-account invariant holds vacuously. -/
+theorem new_PAI {M : Nat} {params : RiskParams} {e : RiskEngine}
+    (h : RiskEngine.new M params = some e) : PerAccountInv M e := by
+  unfold RiskEngine.new at h
+  cases hs : sanitize_params M params with
+  | none => rw [hs] at h; cases h
+  | some p =>
+    rw [hs] at h
+    simp only [Option.map_some, Option.some.injEq] at h
+    subst h
+    intro i hi
+    rw [is_used_replicate_zero M _ i _ rfl] at hi
+    cases hi
+
+/-- After `init_in_place` no slot is used (the guard checks the bitmap is zero), so the
+    per-account invariant holds vacuously. -/
+theorem init_in_place_PAI {M : Nat} {e e' : RiskEngine} {params : RiskParams}
+    (hr : init_in_place M e params = .ok e') : PerAccountInv M e' := by
+  unfold init_in_place at hr
+  split at hr
+  · cases hr
+  rename_i hz
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  simp only [Except.ok.injEq] at hr
+  subst hr
+  simp only [not_or, ne_eq, Decidable.not_not, Bool.not_eq_true, Array.any_eq_false,
+    decide_eq_true_eq] at hz
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hw, -⟩ := hz
+  intro i hi
+  have hi' : is_used M e i = true := hi
+  rw [is_used_of_words_zero hw i] at hi'
+  cases hi'
+
 end ColadaEngine.Percolator
