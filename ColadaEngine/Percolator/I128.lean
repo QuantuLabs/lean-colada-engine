@@ -195,10 +195,10 @@ def checkedMul (self rhs : Nat) : Option Nat := checked (self * rhs)
 def checkedDiv (self rhs : Nat) : Option Nat := if rhs = 0 then none else some (self / rhs)
 
 /-- `U128::saturating_add` (`i128.rs:440`, `i128.rs:679`): sum capped at `u128::MAX`. -/
-def saturatingAdd (self rhs : Nat) : Nat := Nat.min (self + rhs) MAX
+def saturatingAdd (self rhs : Nat) : Nat := if self + rhs ≤ MAX then self + rhs else MAX
 
 /-- `U128::saturating_add_u128` (`i128.rs:445`, `i128.rs:684`): same, `rhs` given as a `U128`. -/
-def saturatingAddU128 (self rhs : Nat) : Nat := Nat.min (self + rhs) MAX
+def saturatingAddU128 (self rhs : Nat) : Nat := if self + rhs ≤ MAX then self + rhs else MAX
 
 /-- `U128::saturating_sub` (`i128.rs:450`, `i128.rs:689`): difference floored at zero. -/
 def saturatingSub (self rhs : Nat) : Nat := self - rhs
@@ -207,7 +207,7 @@ def saturatingSub (self rhs : Nat) : Nat := self - rhs
 def saturatingSubU128 (self rhs : Nat) : Nat := self - rhs
 
 /-- `U128::saturating_mul` (`i128.rs:460`, `i128.rs:699`): product capped at `u128::MAX`. -/
-def saturatingMul (self rhs : Nat) : Nat := Nat.min (self * rhs) MAX
+def saturatingMul (self rhs : Nat) : Nat := if self * rhs ≤ MAX then self * rhs else MAX
 
 /-- `U128::wrapping_add` (`i128.rs:465`, `i128.rs:704`): sum modulo `2^128`. -/
 def wrappingAdd (self rhs : Nat) : Nat := (self + rhs) % 2 ^ 128
@@ -249,10 +249,10 @@ def cmp (self other : Nat) : Ordering := compare self other
 def partialCmp (self other : Nat) : Option Ordering := some (cmp self other)
 
 /-- `impl Add<u128> for U128` (`i128.rs:552`, `i128.rs:792`): `+` SATURATES at `u128::MAX`. -/
-def add (self rhs : Nat) : Nat := Nat.min (self + rhs) MAX
+def add (self rhs : Nat) : Nat := if self + rhs ≤ MAX then self + rhs else MAX
 
 /-- `impl Add<U128> for U128` (`i128.rs:560`, `i128.rs:800`): `+` SATURATES at `u128::MAX`. -/
-def addU128 (self rhs : Nat) : Nat := Nat.min (self + rhs) MAX
+def addU128 (self rhs : Nat) : Nat := if self + rhs ≤ MAX then self + rhs else MAX
 
 /-- `impl Sub<u128> for U128` (`i128.rs:568`, `i128.rs:808`): `-` SATURATES at zero, so taking
 more than the balance silently leaves 0 instead of failing. -/
@@ -262,10 +262,10 @@ def sub (self rhs : Nat) : Nat := self - rhs
 def subU128 (self rhs : Nat) : Nat := self - rhs
 
 /-- `impl Mul<u128> for U128` (`i128.rs:584`, `i128.rs:824`): `*` SATURATES at `u128::MAX`. -/
-def mul (self rhs : Nat) : Nat := Nat.min (self * rhs) MAX
+def mul (self rhs : Nat) : Nat := if self * rhs ≤ MAX then self * rhs else MAX
 
 /-- `impl Mul<U128> for U128` (`i128.rs:592`, `i128.rs:832`): `*` SATURATES at `u128::MAX`. -/
-def mulU128 (self rhs : Nat) : Nat := Nat.min (self * rhs) MAX
+def mulU128 (self rhs : Nat) : Nat := if self * rhs ≤ MAX then self * rhs else MAX
 
 /-- `impl Div<u128> for U128` (`i128.rs:600`, `i128.rs:840`): floor quotient; a zero divisor
 PANICS. -/

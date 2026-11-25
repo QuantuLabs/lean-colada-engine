@@ -10,9 +10,9 @@ import ColadaEngine.Percolator.I128
   `U128Kani` around a `BitVec 128`.
 
 A Rust primitive `i128` / `u128` value is a `BitVec 128` (`toInt` / `toNat` read it). The
-primitive methods the wrappers call are in `Prim`, written as `core::num` implements them
-(e.g. `saturating_add` is `checked_add` then `MIN` if `rhs < 0` else `MAX`), so that the
-proofs in `Proofs/I128.lean` show these case splits really are the clamp of `I128.lean`.
+primitive methods the wrappers call are in `Prim`, written as `core::num` implements or
+documents them (e.g. `saturating_mul` is `checked_mul`, then `MAX` if both signs agree else
+`MIN`), so that `Proofs/I128.lean` shows these case splits really are the clamp of `I128.lean`.
 -/
 namespace ColadaEngine.Percolator
 
@@ -46,15 +46,15 @@ def i128CheckedMul (a b : BitVec 128) : Option (BitVec 128) :=
 def i128CheckedDiv (a b : BitVec 128) : Option (BitVec 128) :=
   if b == 0 || (a == i128Min && b == -1) then none else some (a.sdiv b)
 
-/-- `i128::saturating_add`: `match checked_add { Some(x) => x, None if rhs < 0 => MIN,
-None => MAX }`. -/
+/-- `i128::saturating_add` (a compiler intrinsic in `core`), as its documented case split:
+`match checked_add { Some(x) => x, None if rhs < 0 => MIN, None => MAX }`. -/
 def i128SaturatingAdd (a b : BitVec 128) : BitVec 128 :=
   match i128CheckedAdd a b with
   | some x => x
   | none => if i128IsNeg b then i128Min else i128Max
 
-/-- `i128::saturating_sub`: `match checked_sub { Some(x) => x, None if rhs > 0 => MIN,
-None => MAX }`. -/
+/-- `i128::saturating_sub` (a compiler intrinsic in `core`), as its documented case split:
+`match checked_sub { Some(x) => x, None if rhs > 0 => MIN, None => MAX }`. -/
 def i128SaturatingSub (a b : BitVec 128) : BitVec 128 :=
   match i128CheckedSub a b with
   | some x => x
@@ -236,6 +236,9 @@ def addAssign (self : I128Bpf) (rhs : BitVec 128) : I128Bpf := add self rhs
 /-- `SubAssign<i128>` (`i128.rs:925`): `*self = *self - rhs`. -/
 def subAssign (self : I128Bpf) (rhs : BitVec 128) : I128Bpf := sub self rhs
 
+/-- The signed amount the two halves hold (abstraction function, not Rust code). -/
+def toInt (self : I128Bpf) : Int := self.get.toInt
+
 end I128Bpf
 
 /-! ## `#[cfg(not(kani))] pub struct U128([u64; 2])` (`i128.rs:635`) -/
@@ -331,6 +334,9 @@ def addAssign (self : U128Bpf) (rhs : BitVec 128) : U128Bpf := add self rhs
 /-- `SubAssign<u128>` (`i128.rs:862`). -/
 def subAssign (self : U128Bpf) (rhs : BitVec 128) : U128Bpf := sub self rhs
 
+/-- The amount the two halves hold (abstraction function, not Rust code). -/
+def toNat (self : U128Bpf) : Nat := self.get.toNat
+
 end U128Bpf
 
 /-! ## `#[cfg(kani)] pub struct I128(i128)` (`i128.rs:23`) -/
@@ -419,6 +425,9 @@ def neg (self : I128Kani) : I128Kani := ⟨i128SaturatingNeg self.val⟩
 def addAssign (self : I128Kani) (rhs : BitVec 128) : I128Kani := add self rhs
 /-- `SubAssign<i128>` (`i128.rs:228`). -/
 def subAssign (self : I128Kani) (rhs : BitVec 128) : I128Kani := sub self rhs
+
+/-- The signed amount held (abstraction function, not Rust code). -/
+def toInt (self : I128Kani) : Int := self.val.toInt
 
 end I128Kani
 
@@ -511,6 +520,9 @@ def divU128 (self rhs : U128Kani) : Except RustPanic U128Kani := (u128Div self.v
 def addAssign (self : U128Kani) (rhs : BitVec 128) : U128Kani := add self rhs
 /-- `SubAssign<u128>` (`i128.rs:622`). -/
 def subAssign (self : U128Kani) (rhs : BitVec 128) : U128Kani := sub self rhs
+
+/-- The amount held (abstraction function, not Rust code). -/
+def toNat (self : U128Kani) : Nat := self.val.toNat
 
 end U128Kani
 
