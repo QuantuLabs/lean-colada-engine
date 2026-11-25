@@ -3028,4 +3028,129 @@ theorem mark_pnl_no_overflow (pos : Int) (entry oracle : Nat)
     rw [Int.natAbs_mul]; exact Nat.mul_le_mul hd hp
   unfold InI; rw [h127]; omega
 
+/-- Helper: a saturated `i128` value fits `i128`. -/
+theorem satI_InI (x : Int) : InI 128 (satI 128 x) := by
+  unfold satI InI
+  split
+  · omega
+  · split <;> omega
+
+/-- Helper: a well-formed engine has exactly `MAX_ACCOUNTS` slots. -/
+theorem WF_size (M : Nat) (e : RiskEngine) (h : RiskEngine.WF M e) : e.accounts.size = M :=
+  h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+
+/-- Helper: stamping a `u64` fee slot on an account keeps the engine well formed. -/
+theorem WF_fee_slot (M : Nat) (e : RiskEngine) (idx now : Nat) (h : RiskEngine.WF M e)
+    (hi : idx < e.accounts.size) (hn : InU 64 now) :
+    RiskEngine.WF M (setAcct e idx { acct e idx with last_fee_slot := now }) := by
+  apply setAcct_WF _ _ _ _ h
+  have ha := acct_WF M e idx h hi
+  unfold Account.WF at *
+  obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, _⟩ := ha
+  exact ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, hn⟩
+
+/-- Helper: writing saturated fee credits keeps the engine well formed. -/
+theorem WF_fee_credits (M : Nat) (e : RiskEngine) (idx : Nat) (x : Int) (h : RiskEngine.WF M e)
+    (hi : idx < e.accounts.size) :
+    RiskEngine.WF M (setAcct e idx { acct e idx with fee_credits := satI 128 x }) := by
+  apply setAcct_WF _ _ _ _ h
+  have ha := acct_WF M e idx h hi
+  unfold Account.WF at *
+  obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, _, b15⟩ := ha
+  exact ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, satI_InI x, b15⟩
+
+/-- Helper: `set_capital` with a `u128` value keeps the engine well formed (`c_tot` saturates
+    within `u128`). -/
+theorem set_capital_WF (M : Nat) (e : RiskEngine) (idx c : Nat) (h : RiskEngine.WF M e)
+    (hi : idx < e.accounts.size) (hc : InU 128 c) : RiskEngine.WF M (set_capital e idx c) := by
+  unfold set_capital
+  apply setAcct_WF
+  · unfold RiskEngine.WF at *
+    obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, _, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33⟩ := h
+    refine ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, ?_, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33⟩
+    show InU 128 (if _ then _ else _)
+    split
+    · exact satU_lt 128 _
+    · exact satU_lt 128 _
+  · have ha := acct_WF M e idx h hi
+    unfold Account.WF at *
+    obtain ⟨b1, _, b3⟩ := ha
+    exact ⟨b1, hc, b3⟩
+
+/-- Helper: saturated insurance balance and fee revenue keep the engine well formed. -/
+theorem WF_insurance (M : Nat) (e : RiskEngine) (b r : Int) (h : RiskEngine.WF M e) :
+    RiskEngine.WF M { e with insurance_fund := { balance := satU 128 b, fee_revenue := satU 128 r } } := by
+  unfold RiskEngine.WF at *
+  obtain ⟨a1, _, a3⟩ := h
+  exact ⟨a1, ⟨satU_lt 128 _, satU_lt 128 _⟩, a3⟩
+
+/-- The maintenance-fee charge (`colada.rs:1190`/`1257`, common body) keeps every field within
+    its Rust width: fee credits, capital, `c_tot`, the insurance balance and fee revenue all
+    saturate. Preconditions: `idx` is a real slot; `now` is a `u64` (its Rust type). -/
+theorem charge_maintenance_WF (M : Nat) (e : RiskEngine) (idx now dt : Nat)
+    (h : RiskEngine.WF M e) (hi : idx < e.accounts.size) (hn : InU 64 now) :
+    RiskEngine.WF M (charge_maintenance e idx now dt).1 := by
+  unfold charge_maintenance
+  have h1 := WF_fee_slot M e idx now h hi hn
+  have hi1 : idx < (setAcct e idx { acct e idx with last_fee_slot := now }).accounts.size := by
+    rw [setAcct_size]; exact hi
+  have h2 := WF_fee_credits M _ idx
+    ((acct (setAcct e idx { acct e idx with last_fee_slot := now }) idx).fee_credits -
+      u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) h1 hi1
+  simp only
+  split
+  · simp only
+    apply WF_fee_credits
+    · apply WF_insurance
+      apply set_capital_WF
+      · exact h2
+      · simp only [setAcct_size]; exact hi
+      · exact satU_lt 128 _
+    · simp only [set_capital, setAcct_size]; exact hi
+  · exact h2
+
+/-- `settle_maintenance_fee` (`colada.rs:1190`) leaves a well-formed engine in EVERY outcome,
+    including the `Undercollateralized` error raised after the fee is written. Precondition: `now`
+    is a `u64` (its Rust type). -/
+theorem settle_maintenance_WF (M idx now o : Nat) (e : RiskEngine) (h : RiskEngine.WF M e)
+    (hn : InU 64 now) : AllPost (settle_maintenance_fee M idx now o) e (RiskEngine.WF M) := by
+  unfold settle_maintenance_fee
+  refine AllPost_get_bind _ _ _ ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_throw_bind _ _ _ _ h) (fun hc => ?_)
+  have hi : idx < e.accounts.size := by rw [WF_size M e h]; omega
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ h) (fun _ => ?_)
+  have hw := charge_maintenance_WF M e idx now (u64_sat_sub now (acct e idx).last_fee_slot) h hi hn
+  revert hw
+  generalize charge_maintenance e idx now (u64_sat_sub now (acct e idx).last_fee_slot) = r
+  rcases r with ⟨e1, paid⟩
+  intro hw
+  refine AllPost_set_bind _ _ _ _ hw ?_
+  repeat' first
+    | exact AllPost_pure _ _ _ hw
+    | (refine AllPost_throw_bind _ _ _ _ hw)
+    | (show AllPost (if _ then _ else _) _ _
+       refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_))
+
+/-- The crank's maintenance charge (`colada.rs:1257`) keeps the engine well formed. Precondition:
+    `now` is a `u64`. -/
+theorem best_effort_maintenance_WF (M idx now : Nat) (e e' : RiskEngine) (p : Nat)
+    (h : RiskEngine.WF M e) (hn : InU 64 now)
+    (he : settle_maintenance_fee_best_effort_for_crank M e idx now = .ok (e', p)) :
+    RiskEngine.WF M e' := by
+  unfold settle_maintenance_fee_best_effort_for_crank at he
+  split at he
+  · cases he
+  · rename_i hc
+    have hi : idx < e.accounts.size := by rw [WF_size M e h]; omega
+    simp only at he
+    split at he
+    · cases he; exact h
+    · have hw := charge_maintenance_WF M e idx now (u64_sat_sub now (acct e idx).last_fee_slot) h hi hn
+      injection he with he'
+      have h1 := congrArg Prod.fst he'
+      simp only at h1
+      rw [← h1]; exact hw
+
 end ColadaEngine.Percolator
