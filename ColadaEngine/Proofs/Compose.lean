@@ -355,6 +355,30 @@ theorem composeDispersionBps_chain {l r v x y z : Nat} (hl : l < 2 ^ 16) (hr : r
     _ ≤ z * (BPS * (BPS + v)) := Nat.mul_le_mul_left _ hp
     _ = z * (BPS + v) * BPS := by rw [Nat.mul_comm BPS, Nat.mul_assoc]
 
+/-- The same on the way down: if `x` is at most `left` bps below `y`, and `y` at most `right`
+    bps below `z`, then `x` is at most the composed `v` bps below `z`. A lower price bound
+    built by stacking the two dispersions is never above the true worst case. -/
+theorem composeDispersionBps_chain_down {l r v x y z : Nat} (hl : l < 2 ^ 16) (hr : r < 2 ^ 16)
+    (h : composeDispersionBps l r = .ok v)
+    (hxy : y * (BPS - l) ≤ x * BPS) (hyz : z * (BPS - r) ≤ y * BPS) :
+    z * (BPS - v) ≤ x * BPS := by
+  obtain ⟨hge, hle⟩ := composeDispersionBps_ge hl hr h
+  have hB : 0 < BPS := by unfold BPS; decide
+  generalize BPS = B at *
+  have key : (B - v) * B ≤ (B - r) * (B - l) := by
+    rw [Nat.mul_sub (B - r), Nat.sub_mul, Nat.sub_mul, Nat.sub_mul, Nat.mul_comm r l]
+    have h1 : l * B + r * B ≤ v * B := by rw [← Nat.add_mul]; exact Nat.mul_le_mul_right _ hge
+    have h2 : l * r ≤ B * l := by rw [Nat.mul_comm B l]; exact Nat.mul_le_mul_left _ (by omega)
+    have h3 : B * l = l * B := Nat.mul_comm _ _
+    omega
+  apply Nat.le_of_mul_le_mul_right (c := B) _ hB
+  calc z * (B - v) * B = z * ((B - v) * B) := Nat.mul_assoc _ _ _
+    _ ≤ z * ((B - r) * (B - l)) := Nat.mul_le_mul_left _ key
+    _ = z * (B - r) * (B - l) := (Nat.mul_assoc _ _ _).symm
+    _ ≤ y * B * (B - l) := Nat.mul_le_mul_right _ hyz
+    _ = y * (B - l) * B := by rw [Nat.mul_assoc, Nat.mul_comm B, ← Nat.mul_assoc]
+    _ ≤ x * B * B := Nat.mul_le_mul_right _ hxy
+
 /-- Monotone in both inputs: a wider input never yields a narrower composed width, and if the
     wider pair is accepted so is the narrower one. -/
 theorem composeDispersionBps_mono {l r l' r' v' : Nat} (hl' : l' < 2 ^ 16) (hr' : r' < 2 ^ 16)
