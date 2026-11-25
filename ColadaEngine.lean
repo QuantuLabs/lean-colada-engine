@@ -100,3 +100,4 @@ import ColadaEngine.Percolator.Kani.FinalFA3
 import ColadaEngine.Percolator.Kani.FinalFA4
 import ColadaEngine.Percolator.Kani.FinalFA5
 import ColadaEngine.Percolator.Kani.FinalFA6
+import ColadaEngine.Percolator.Kani.FinalFA7
