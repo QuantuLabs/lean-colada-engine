@@ -7,12 +7,13 @@
   return the same `MathError` variant as the Rust, in the same order, wherever the
   Rust's `U256` arithmetic would fail on such inputs.
 
-  `U256::div_rem_bounded` (math.rs:126) can also fail with `U256Overflow`, but only when its
-  denominator exceeds `2 ^ 255`. Every denominator in this file is below `2 ^ 148`
-  (`scale << 64 < 2 ^ 94`, `price * 10^6 < 2 ^ 148`, `10000`, `5000`), so that branch is not
-  modelled. `div_ceil_bounded`'s final `checked_add(ONE)` can only overflow when the quotient
-  is `U256::MAX` with a nonzero remainder, which needs a denominator of at least 2: it never
-  happens either.
+  `U256::div_rem_bounded` (math.rs:126) has a `U256Overflow` branch, taken when the
+  remainder has its top bit set at the start of a step. At the step for bit `b` the remainder
+  is `(n >> (b + 1)) mod d ≤ n >> 1 < 2 ^ 255` for every 256-bit `n`, so that branch is never
+  taken and the division is exact for every nonzero denominator. `div_ceil_bounded`'s final
+  `checked_add(ONE)` can only overflow when the quotient is `U256::MAX` with a nonzero
+  remainder, which needs a denominator of at least 2: it never happens either. Both facts are
+  about the limb code and are not proved here.
 -/
 import ColadaEngine.Spec.Basic
 
@@ -43,11 +44,11 @@ def checkU256 (x : Nat) : Except MathError Nat :=
 def shl64 (x : Nat) : Except MathError Nat :=
   if x < 2 ^ 192 then .ok (x * Q64) else .error .u256Overflow
 
-/-- Quotient of `U256::div_rem_bounded` (math.rs:126) for denominators below `2 ^ 255`. -/
+/-- Quotient of `U256::div_rem_bounded` (math.rs:126). -/
 def divFloor (n d : Nat) : Except MathError Nat :=
   if d = 0 then .error .zeroDenominator else .ok (n / d)
 
-/-- `U256::div_ceil_bounded` (math.rs:175) for denominators below `2 ^ 255`. -/
+/-- `U256::div_ceil_bounded` (math.rs:175). -/
 def divCeil (n d : Nat) : Except MathError Nat :=
   if d = 0 then .error .zeroDenominator else .ok (ceilDiv n d)
 

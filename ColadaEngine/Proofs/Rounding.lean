@@ -428,6 +428,20 @@ theorem round_trip_atoms_debit {a p d v c s : Nat} (hv : quoteE6FloorWide a p d 
     (hc : atomsDebitCeilWide v p d = .ok c) (hs : collateralScale d = .ok s) : c ≤ a :=
   atomsDebitCeilWide_least hc hs (quoteE6FloorWide_rounds_down hv hs).1
 
+/-- The atoms round-trip bound is nearly tight: at a price of about 0.001 quote per token
+    (six decimals), 999 atoms are valued at 0 and pay back 0 atoms, a loss of 999 atoms where
+    the bound allows at most 1000 (one atom plus the 1000 atoms worth one quote unit). -/
+theorem round_trip_atoms_witness :
+    quoteE6FloorWide 999 (2 ^ 64 / 1000) 6 = .ok 0 ∧
+    atomsPayoutFloorWide 0 (2 ^ 64 / 1000) 6 = .ok 0 := ⟨rfl, rfl⟩
+
+/-- The quote round-trip bound is nearly tight: at 999.5 quote per token (six decimals), 1998
+    quote units buy 1 atom, worth 999 units, a loss of 999 units where the bound allows at
+    most 1000 (one unit plus the 999.5 units one atom is worth). -/
+theorem round_trip_quote_witness :
+    atomsPayoutFloorWide 1998 (2 ^ 64 * 1999 / 2) 6 = .ok 1 ∧
+    quoteE6FloorWide 1 (2 ^ 64 * 1999 / 2) 6 = .ok 999 := ⟨rfl, rfl⟩
+
 /-! ## Monotonicity -/
 
 /-- More atoms are never valued lower. -/
