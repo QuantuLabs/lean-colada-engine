@@ -382,4 +382,20 @@ theorem limb_display_bound {pr : PriceBoundsQ64} {d : UInt8} {b : U256} {s : UIn
   displayedSubatomImpairmentBoundQuoteE6_bounds
     (ok_of_ref (displayedSubatomImpairmentBoundQuoteE6_refines pr hp d) h) (scale_ok hs)
 
+/-- Converting atoms to quote and the quote back to atoms through the limbs never gives back
+more atoms than were put in. -/
+theorem limb_round_trip_never_gains_atoms {a : UInt64} {p : Nat} {d : UInt8} {v b : U256}
+    {s : UInt64} (hp : p < 2 ^ 128) (hv : Limbs.quoteE6FloorWide a p d = .ok v)
+    (hb : Limbs.atomsPayoutFloorWide v p d = .ok b) (hs : Limbs.collateralScale d = .ok s) :
+    b.toNat ≤ a.toNat ∧ a.toNat * (p * E6) < (b.toNat + 1) * (p * E6) + s.toNat * Q64 :=
+  round_trip_atoms (ok_of_ref (quoteE6FloorWide_refines a p hp d) hv)
+    (ok_of_ref (atomsPayoutFloorWide_refines v p hp d) hb) (scale_ok hs)
+
+/-- At the identity price (`2^64`, six decimals) the limbs value every `u64` amount of atoms
+at exactly that many quote units. -/
+theorem limb_identity_quote (a : UInt64) :
+    (Limbs.quoteE6FloorWide a Q64 6).map U256.toNat = .ok a.toNat :=
+  (quoteE6FloorWide_refines a Q64 (by unfold Q64; decide) 6).trans
+    (quoteE6FloorWide_identity (by have := a.toNat_lt; unfold U64_MAX; omega))
+
 end ColadaEngine.Proofs.ConvertRefines
