@@ -207,4 +207,476 @@ theorem execute_trade_rejects_invalid_execution (M : Nat) (matcher : MatchingEng
   rw [hinv] at hv
   cases hv
 
+/-! ## Accounting lemmas -/
+
+
+theorem ex_throw_bind_ok {ε α β : Type} {err : ε} {f : α → Except ε β} {b : β} :
+    ((throw err : Except ε α) >>= f) = .ok b ↔ False := by
+  simp [bind, Except.bind, throw, throwThe, MonadExceptOf.throw]
+theorem ex_throw_ok {ε α : Type} {err : ε} {b : α} :
+    (throw err : Except ε α) = .ok b ↔ False := by
+  simp [throw, throwThe, MonadExceptOf.throw]
+theorem ex_pure_ok {ε α : Type} {a b : α} : (pure a : Except ε α) = .ok b ↔ a = b := by
+  simp [pure, Except.pure]
+
+section fields
+variable {e : RiskEngine} {i : Nat} {a : Account} {f : Account → Account}
+@[simp] theorem setAcc_vault : (setAcc e i a).vault = e.vault := rfl
+@[simp] theorem modAcc_vault : (modAcc e i f).vault = e.vault := rfl
+@[simp] theorem setAcc_c_tot : (setAcc e i a).c_tot = e.c_tot := rfl
+@[simp] theorem modAcc_c_tot : (modAcc e i f).c_tot = e.c_tot := rfl
+@[simp] theorem setAcc_insurance_fund : (setAcc e i a).insurance_fund = e.insurance_fund := rfl
+@[simp] theorem modAcc_insurance_fund : (modAcc e i f).insurance_fund = e.insurance_fund := rfl
+@[simp] theorem setAcc_pnl_pos_tot : (setAcc e i a).pnl_pos_tot = e.pnl_pos_tot := rfl
+@[simp] theorem modAcc_pnl_pos_tot : (modAcc e i f).pnl_pos_tot = e.pnl_pos_tot := rfl
+@[simp] theorem setAcc_total_open_interest : (setAcc e i a).total_open_interest =
+    e.total_open_interest := rfl
+@[simp] theorem modAcc_total_open_interest : (modAcc e i f).total_open_interest =
+    e.total_open_interest := rfl
+@[simp] theorem setAcc_params : (setAcc e i a).params = e.params := rfl
+@[simp] theorem modAcc_params : (modAcc e i f).params = e.params := rfl
+@[simp] theorem setAcc_current_slot : (setAcc e i a).current_slot = e.current_slot := rfl
+@[simp] theorem modAcc_current_slot : (modAcc e i f).current_slot = e.current_slot := rfl
+@[simp] theorem setAcc_net_lp_pos : (setAcc e i a).net_lp_pos = e.net_lp_pos := rfl
+@[simp] theorem modAcc_net_lp_pos : (modAcc e i f).net_lp_pos = e.net_lp_pos := rfl
+@[simp] theorem setAcc_lp_sum_abs : (setAcc e i a).lp_sum_abs = e.lp_sum_abs := rfl
+@[simp] theorem modAcc_lp_sum_abs : (modAcc e i f).lp_sum_abs = e.lp_sum_abs := rfl
+@[simp] theorem setAcc_lp_max_abs : (setAcc e i a).lp_max_abs = e.lp_max_abs := rfl
+@[simp] theorem modAcc_lp_max_abs : (modAcc e i f).lp_max_abs = e.lp_max_abs := rfl
+@[simp] theorem setAcc_funding_index_qpb_e6 : (setAcc e i a).funding_index_qpb_e6 =
+    e.funding_index_qpb_e6 := rfl
+@[simp] theorem modAcc_funding_index_qpb_e6 : (modAcc e i f).funding_index_qpb_e6 =
+    e.funding_index_qpb_e6 := rfl
+@[simp] theorem setAcc_max_crank_staleness_slots : (setAcc e i a).max_crank_staleness_slots =
+    e.max_crank_staleness_slots := rfl
+@[simp] theorem modAcc_max_crank_staleness_slots : (modAcc e i f).max_crank_staleness_slots =
+    e.max_crank_staleness_slots := rfl
+@[simp] theorem setAcc_last_crank_slot : (setAcc e i a).last_crank_slot = e.last_crank_slot := rfl
+@[simp] theorem modAcc_last_crank_slot : (modAcc e i f).last_crank_slot = e.last_crank_slot := rfl
+@[simp] theorem setAcc_last_full_sweep_start_slot : (setAcc e i a).last_full_sweep_start_slot =
+    e.last_full_sweep_start_slot := rfl
+@[simp] theorem modAcc_last_full_sweep_start_slot : (modAcc e i f).last_full_sweep_start_slot =
+    e.last_full_sweep_start_slot := rfl
+@[simp] theorem setAcc_used : (setAcc e i a).used = e.used := rfl
+@[simp] theorem modAcc_used : (modAcc e i f).used = e.used := rfl
+@[simp] theorem modAcc_accounts_size : (modAcc e i f).accounts.size = e.accounts.size := by
+  simp [modAcc, setAcc]
+end fields
+
+theorem acc_oob {e : RiskEngine} {i : Nat} (h : ¬ i < e.accounts.size) :
+    acc e i = empty_account := by
+  unfold acc; simp [Array.getElem?_eq_none (Nat.le_of_not_lt h)]
+
+theorem acc_setAcc {e : RiskEngine} {i j : Nat} {a : Account} :
+    acc (setAcc e i a) j = if i = j ∧ i < e.accounts.size then a else acc e j := by
+  unfold acc setAcc
+  simp only [Array.getElem?_setIfInBounds]
+  by_cases h : i = j
+  · subst h; by_cases h2 : i < e.accounts.size
+    · simp [h2]
+    · simp [h2]
+  · simp [h]
+
+theorem acc_modAcc {e : RiskEngine} {i j : Nat} {f : Account → Account} :
+    acc (modAcc e i f) j = if i = j ∧ i < e.accounts.size then f (acc e i) else acc e j := by
+  unfold modAcc; exact acc_setAcc
+
+@[simp] theorem accounts_size_setAcc {e : RiskEngine} {i : Nat} {a : Account} :
+    (setAcc e i a).accounts.size = e.accounts.size := by simp [setAcc]
+
+theorem u128_sat_add_eq {a b : Nat} (h : a + b < 2 ^ 128) : u128_sat_add a b = a + b := by
+  unfold u128_sat_add satU; split <;> (try split) <;> omega
+
+theorem u128_sat_add_le {a b : Nat} : u128_sat_add a b ≤ a + b := by
+  unfold u128_sat_add satU; split <;> (try split) <;> omega
+theorem u128_sat_add_lt {a b : Nat} : u128_sat_add a b < 2 ^ 128 := by
+  unfold u128_sat_add satU; split <;> (try split) <;> omega
+theorem u128_sat_add_ge {a b : Nat} (h : a + b < 2 ^ 128) : a + b ≤ u128_sat_add a b := by
+  unfold u128_sat_add satU; split <;> (try split) <;> omega
+theorem u128_sat_add_ge_left {a b : Nat} (ha : a < 2 ^ 128) : a ≤ u128_sat_add a b := by
+  unfold u128_sat_add satU; split <;> (try split) <;> omega
+theorem u128_sat_sub_spec {a b : Nat} (ha : a < 2 ^ 128) : u128_sat_sub a b = a - b := by
+  unfold u128_sat_sub satU; split <;> (try split) <;> omega
+
+/-- The primary conservation inequality (`spec.md` §3.1): the vault holds at least all capital
+    plus insurance. -/
+def Conserved (e : RiskEngine) : Prop := e.c_tot + e.insurance_fund.balance ≤ e.vault
+
+/-- `Conserved` plus the two facts a single-account step needs: the account's capital is part
+    of `c_tot` (true when `c_tot = Σ capital`, which `check_conservation` checks) and the vault is
+    a `u128`. -/
+structure ConsAt (e : RiskEngine) (i : Nat) : Prop where
+  cons : e.c_tot + e.insurance_fund.balance ≤ e.vault
+  cap : (acc e i).capital ≤ e.c_tot
+  vault : e.vault < 2 ^ 128
+
+theorem set_capital_spec {e : RiskEngine} {i c : Nat} (hold : (acc e i).capital ≤ e.c_tot)
+    (hc : c < 2 ^ 128) (hct : e.c_tot < 2 ^ 128) :
+    (set_capital e i c).c_tot + (acc e i).capital ≤ e.c_tot + c ∧
+    (acc (set_capital e i c) i).capital ≤ (set_capital e i c).c_tot ∧
+    (set_capital e i c).c_tot < 2 ^ 128 := by
+  unfold set_capital
+  dsimp only
+  simp only [modAcc_c_tot, acc_modAcc, true_and]
+  split
+  · rename_i hge
+    have h1 := @u128_sat_add_le e.c_tot (c - (acc e i).capital)
+    have h3 := @u128_sat_add_lt e.c_tot (c - (acc e i).capital)
+    refine ⟨by omega, ?_, h3⟩
+    split
+    · simp only
+      by_cases hs : e.c_tot + (c - (acc e i).capital) < 2 ^ 128
+      · have := u128_sat_add_ge hs; omega
+      · unfold u128_sat_add satU; split <;> (try split) <;> omega
+    · have := @u128_sat_add_ge_left e.c_tot (c - (acc e i).capital) hct
+      change (acc e i).capital ≤ _; omega
+  · rename_i hlt
+    rw [u128_sat_sub_spec hct]
+    refine ⟨by omega, ?_, by omega⟩
+    split
+    · simp only; omega
+    · rename_i hoob
+      have h0 : (acc e i).capital = 0 := by rw [acc_oob (by simpa using hoob)]; rfl
+      omega
+
+section steps
+variable {e : RiskEngine} {i : Nat}
+
+@[simp] theorem set_pnl_c_tot {p : Int} : (set_pnl e i p).c_tot = e.c_tot := rfl
+@[simp] theorem set_pnl_vault {p : Int} : (set_pnl e i p).vault = e.vault := rfl
+@[simp] theorem set_pnl_insurance {p : Int} : (set_pnl e i p).insurance_fund =
+    e.insurance_fund := rfl
+@[simp] theorem set_pnl_params {p : Int} : (set_pnl e i p).params = e.params := rfl
+@[simp] theorem set_pnl_current_slot {p : Int} : (set_pnl e i p).current_slot =
+    e.current_slot := rfl
+@[simp] theorem set_pnl_accounts_size {p : Int} : (set_pnl e i p).accounts.size = e.accounts.size := by
+  simp [set_pnl]
+theorem set_pnl_capital {p : Int} {j : Nat} : (acc (set_pnl e i p) j).capital = (acc e j).capital := by
+  unfold set_pnl; dsimp only; rw [acc_modAcc]; split
+  · rename_i h; obtain ⟨rfl, _⟩ := h; rfl
+  · rfl
+@[simp] theorem set_capital_vault {c : Nat} : (set_capital e i c).vault = e.vault := rfl
+@[simp] theorem set_capital_insurance {c : Nat} :
+    (set_capital e i c).insurance_fund = e.insurance_fund := rfl
+@[simp] theorem set_capital_pnl_pos_tot {c : Nat} : (set_capital e i c).pnl_pos_tot = e.pnl_pos_tot :=
+  rfl
+@[simp] theorem set_capital_params {c : Nat} : (set_capital e i c).params = e.params := rfl
+@[simp] theorem set_capital_current_slot {c : Nat} :
+    (set_capital e i c).current_slot = e.current_slot := rfl
+@[simp] theorem creditInsurance_vault {p : Nat} : (creditInsurance e p).vault = e.vault := rfl
+@[simp] theorem creditInsurance_c_tot {p : Nat} : (creditInsurance e p).c_tot = e.c_tot := rfl
+@[simp] theorem creditInsurance_acc {p j : Nat} : acc (creditInsurance e p) j = acc e j := rfl
+theorem creditInsurance_balance {p : Nat} :
+    (creditInsurance e p).insurance_fund.balance ≤ e.insurance_fund.balance + p :=
+  u128_sat_add_le
+
+/-- `pay_fee_debt_from_capital` keeps `ConsAt`: capital moves to insurance one for one. -/
+theorem pay_fee_debt_consAt (h : ConsAt e i) : ConsAt (pay_fee_debt_from_capital e i) i := by
+  unfold pay_fee_debt_from_capital; dsimp only
+  split
+  · split
+    · have hcap := h.cap
+      have hc := h.cons
+      have hct : e.c_tot < 2 ^ 128 := by have := h.vault; omega
+      have hcl : (acc e i).capital < 2 ^ 128 := by omega
+      have hpl : min (neg_i128_to_u128 (acc e i).fee_credits) (acc e i).capital ≤ (acc e i).capital :=
+        Nat.min_le_right _ _
+      generalize min (neg_i128_to_u128 (acc e i).fee_credits) (acc e i).capital = pay at *
+      rw [u128_sat_sub_spec hcl]
+      obtain ⟨s1, s2, s3⟩ := set_capital_spec (c := (acc e i).capital - pay) hcap (by omega) hct
+      have hb := @creditInsurance_balance (set_capital e i ((acc e i).capital - pay)) pay
+      constructor
+      · simp only [modAcc_c_tot, modAcc_insurance_fund, modAcc_vault, creditInsurance_c_tot,
+          creditInsurance_vault, set_capital_vault, set_capital_insurance] at hb ⊢
+        omega
+      · rw [acc_modAcc]
+        simp only [modAcc_c_tot, creditInsurance_c_tot, creditInsurance_acc]
+        split <;> exact s2
+      · simpa using h.vault
+    · exact h
+  · exact h
+
+theorem modAcc_consAt {f : Account → Account} (hf : ∀ a, (f a).capital = a.capital)
+    (h : ConsAt e i) : ConsAt (modAcc e i f) i := by
+  refine ⟨by simpa using h.cons, ?_, by simpa using h.vault⟩
+  rw [acc_modAcc]; simp only [modAcc_c_tot]
+  split
+  · rw [hf]; exact h.cap
+  · exact h.cap
+
+theorem set_pnl_consAt {p : Int} (h : ConsAt e i) : ConsAt (set_pnl e i p) i :=
+  ⟨by simpa using h.cons, by rw [set_pnl_capital]; simpa using h.cap, by simpa using h.vault⟩
+
+theorem set_capital_down_consAt {c : Nat} (h : ConsAt e i) (hc : c ≤ (acc e i).capital) :
+    ConsAt (set_capital e i c) i := by
+  have hct : e.c_tot < 2 ^ 128 := by have := h.cons; have := h.vault; omega
+  obtain ⟨s1, s2, _⟩ := set_capital_spec (c := c) h.cap (by have := h.cap; omega) hct
+  exact ⟨by have := h.cons; simp only [set_capital_insurance, set_capital_vault]; omega, s2,
+    by simpa using h.vault⟩
+
+/-- `settleLossCore` keeps `ConsAt`: a loss only moves capital out of `c_tot`. -/
+theorem lossPayStep_consAt (h : ConsAt e i) : ConsAt (lossPayStep e i) i := by
+  unfold lossPayStep; dsimp only
+  split
+  · exact set_pnl_consAt (set_capital_down_consAt h (Nat.sub_le _ _))
+  · exact h
+
+/-- `settleLossCore` keeps `ConsAt`: a loss only moves capital out of `c_tot`. -/
+theorem settleLossCore_consAt (h : ConsAt e i) : ConsAt (settleLossCore e i) i := by
+  unfold settleLossCore; dsimp only
+  have h1 := lossPayStep_consAt (i := i) h
+  split
+  · split
+    · exact set_pnl_consAt h1
+    · exact h1
+  · exact h
+
+theorem u128_sat_sub_le {a b : Nat} : u128_sat_sub a b ≤ a := by
+  unfold u128_sat_sub satU; split <;> (try split) <;> omega
+
+theorem mul_u128_le {a b : Nat} : mul_u128 a b ≤ a * b := by
+  unfold mul_u128 u128_sat_mul satU; split <;> (try split) <;> omega
+
+/-- The profit converted to capital is backed: `y = ⌊x·h_num/h_den⌋` never exceeds the residual
+    `V − C_tot − I` when `x ≤ PNL_pos_tot`. -/
+theorem haircut_y_le {x : Nat} (hc : e.c_tot + e.insurance_fund.balance ≤ e.vault)
+    (hv : e.vault < 2 ^ 128) (hx : x ≤ e.pnl_pos_tot) (hp : 0 < e.pnl_pos_tot) :
+    (if (haircut_ratio e).2 = 0 then x else mul_u128 x (haircut_ratio e).1 / (haircut_ratio e).2)
+      ≤ e.vault - (e.c_tot + e.insurance_fund.balance) := by
+  unfold haircut_ratio signed_residual
+  have hne : e.pnl_pos_tot ≠ 0 := by omega
+  rw [u128_sat_add_eq (by omega)]
+  simp only [hne, ite_false, hc, ite_true]
+  have hm := @mul_u128_le x (min (e.vault - (e.c_tot + e.insurance_fund.balance)) e.pnl_pos_tot)
+  have hmul : x * min (e.vault - (e.c_tot + e.insurance_fund.balance)) e.pnl_pos_tot ≤
+      e.pnl_pos_tot * (e.vault - (e.c_tot + e.insurance_fund.balance)) :=
+    Nat.mul_le_mul hx (Nat.min_le_left _ _)
+  exact Nat.div_le_of_le_mul (Nat.le_trans hm hmul)
+
+/-- `warmupConvertCore` keeps `ConsAt` when the account's positive PnL is part of
+    `PNL_pos_tot` (true when `pnl_pos_tot = Σ max(pnl, 0)`, which `check_conservation` checks). -/
+theorem warmupConvertCore_consAt (h : ConsAt e i) (hp : posPart (acc e i).pnl ≤ e.pnl_pos_tot) :
+    ConsAt (warmupConvertCore e i) i := by
+  unfold warmupConvertCore; dsimp only
+  split
+  · rename_i hpos
+    refine modAcc_consAt (fun _ => rfl) ?_
+    refine modAcc_consAt (fun _ => rfl) ?_
+    split
+    · rename_i hx
+      apply pay_fee_debt_consAt
+      have hpp : (acc e i).pnl.toNat ≤ e.pnl_pos_tot := by
+        unfold posPart at hp; simp [hpos] at hp; omega
+      have hxle : min (u128_sat_sub (acc e i).pnl.toNat (acc e i).reserved_pnl)
+          (warmup_cap_for e (u128_sat_sub (acc e i).pnl.toNat (acc e i).reserved_pnl)
+            (acc e i).warmup_slope_per_step (u64_sat_sub e.current_slot
+              (acc e i).warmup_started_at_slot)) ≤ e.pnl_pos_tot :=
+        Nat.le_trans (Nat.min_le_left _ _) (Nat.le_trans u128_sat_sub_le hpp)
+      have hy := haircut_y_le h.cons h.vault hxle (by omega)
+      generalize (if (haircut_ratio e).2 = 0 then _ else _) = y at hy ⊢
+      generalize (acc e i).pnl - _ = np
+      have h1 := set_pnl_consAt (p := np) h
+      have hct : e.c_tot < 2 ^ 128 := by have := h.cons; have := h.vault; omega
+      have hcap := h.cap
+      obtain ⟨s1, s2, s3⟩ := set_capital_spec (e := set_pnl e i np) (i := i)
+        (c := add_u128 (acc (set_pnl e i np) i).capital y) h1.cap u128_sat_add_lt (by simpa using hct)
+      have ha := @u128_sat_add_le (acc (set_pnl e i np) i).capital y
+      rw [set_pnl_capital] at ha
+      simp only [set_pnl_c_tot, set_pnl_capital] at s1
+      refine ⟨?_, s2, by simpa using h.vault⟩
+      simp only [set_capital_insurance, set_capital_vault, set_pnl_insurance, set_pnl_vault,
+        set_pnl_capital, add_u128] at s1 ⊢
+      have := h.cons
+      omega
+    · exact h
+  · exact h
+
+theorem set_capital_pnl {c : Nat} {j : Nat} : (acc (set_capital e i c) j).pnl = (acc e j).pnl := by
+  unfold set_capital; dsimp only; rw [acc_modAcc]
+  by_cases hb : i = j ∧ i < e.accounts.size
+  · obtain ⟨rfl, hb2⟩ := hb
+    simp only [hb2, and_self, ite_true]; rfl
+  · simp only [hb, ite_false]; rfl
+
+theorem satI_le_max {x : Int} : satI 128 x ≤ I128_MAX := by
+  unfold satI I128_MAX; split <;> (try split) <;> omega
+
+theorem posPart_lt {p : Int} (hp : p ≤ I128_MAX) : posPart p < 2 ^ 128 := by
+  unfold posPart I128_MAX at *; split <;> omega
+
+/-- Writing a PnL over a non-positive one keeps "the account's positive PnL is part of
+    `PNL_pos_tot`". -/
+theorem set_pnl_pp_of_nonpos {p : Int} (hold : (acc e i).pnl ≤ 0) (hp : p ≤ I128_MAX) :
+    posPart (acc (set_pnl e i p) i).pnl ≤ (set_pnl e i p).pnl_pos_tot := by
+  have h0 : posPart (acc e i).pnl = 0 := by unfold posPart; split <;> omega
+  have hlt := posPart_lt hp
+  unfold set_pnl; dsimp only
+  rw [acc_modAcc, h0]
+  simp only [modAcc_pnl_pos_tot]
+  rw [u128_sat_sub_spec u128_sat_add_lt]
+  have := @u128_sat_add_ge_left (posPart p) e.pnl_pos_tot hlt
+  unfold u128_sat_add at this ⊢
+  split
+  · simp only [Nat.sub_zero]; rw [Int.add_comm]; exact this
+  · change posPart (acc e i).pnl ≤ _; rw [h0]; exact Nat.zero_le _
+
+theorem i128_sat_add_le_max {a b : Int} : i128_sat_add a b ≤ I128_MAX := satI_le_max
+
+/-- After `settleLossCore`, the account's positive PnL is still part of `PNL_pos_tot`. -/
+theorem settleLossCore_pp (hp : posPart (acc e i).pnl ≤ e.pnl_pos_tot) :
+    posPart (acc (settleLossCore e i) i).pnl ≤ (settleLossCore e i).pnl_pos_tot := by
+  unfold settleLossCore; dsimp only
+  split
+  · rename_i hneg
+    have h1 : posPart (acc (lossPayStep e i) i).pnl ≤ (lossPayStep e i).pnl_pos_tot := by
+      unfold lossPayStep; dsimp only
+      split
+      · exact set_pnl_pp_of_nonpos (by rw [set_capital_pnl]; omega) i128_sat_add_le_max
+      · have : posPart (acc e i).pnl = 0 := by unfold posPart; split <;> omega
+        omega
+    split
+    · rename_i hn
+      have := set_pnl_pp_of_nonpos (e := lossPayStep e i) (i := i) (p := 0) (by omega)
+        (by unfold I128_MAX; omega)
+      exact this
+    · exact h1
+  · exact hp
+
+end steps
+
+/-- check_inflow success bounds -/
+theorem check_inflow_ok {e : RiskEngine} {amount ti tc cap : Nat} {u : Unit}
+    (h : check_inflow e amount ti tc cap = .ok u) :
+    e.vault + amount < 2 ^ 128 ∧ e.insurance_fund.balance + ti < 2 ^ 128 ∧
+    e.insurance_fund.fee_revenue + ti < 2 ^ 128 ∧ e.c_tot + tc < 2 ^ 128 ∧ cap + tc < 2 ^ 128 := by
+  simp [check_inflow, u128_checked_add, chkU, apply_ite Option.isSome] at h
+  omega
+
+
+theorem set_capital_up_consAt {E : RiskEngine} {i rem : Nat}
+    (hs : E.c_tot + E.insurance_fund.balance + rem ≤ E.vault) (hcap : (acc E i).capital ≤ E.c_tot)
+    (hv : E.vault < 2 ^ 128) :
+    ConsAt (set_capital E i (add_u128 (acc E i).capital rem)) i := by
+  have hct : E.c_tot < 2 ^ 128 := by omega
+  obtain ⟨s1, s2, _⟩ := set_capital_spec (c := add_u128 (acc E i).capital rem) hcap u128_sat_add_lt hct
+  have := @u128_sat_add_le (acc E i).capital rem
+  unfold add_u128 at s1 s2 ⊢
+  exact ⟨by simp only [set_capital_insurance, set_capital_vault]; omega, s2, by simpa using hv⟩
+
+theorem depositFeeCore_spec {fps amount now_slot : Nat} {a a' : Account} {rem pay : Nat}
+    (h : depositFeeCore fps a amount now_slot = (a', rem, pay)) :
+    a'.capital = a.capital ∧ a'.pnl = a.pnl ∧ rem + pay = amount := by
+  unfold depositFeeCore at h; dsimp only at h
+  split at h <;> split at h <;> (simp only [Prod.mk.injEq] at h; obtain ⟨rfl, rfl, rfl⟩ := h) <;>
+    simp <;> omega
+
+theorem settle_warmup_to_capital_eq {M : Nat} {e e' : RiskEngine} {i : Nat}
+    (h : settle_warmup_to_capital M e i = .ok e') :
+    e' = warmupConvertCore (settleLossCore e i) i := by
+  unfold settle_warmup_to_capital at h
+  split at h
+  · cases h
+  · cases h; rfl
+
+/-- **Deposit keeps the vault solvent.** If the vault covers all capital plus insurance before a
+    deposit, it still does after it, whatever fee debt, loss or matured profit the deposit
+    settles; and the account's capital stays inside `c_tot`.
+    Hypotheses: `hcap`, `hpp` — the account's
+    capital and positive PnL are parts of `c_tot` and `pnl_pos_tot` (both hold when the
+    aggregates equal their sums, which `check_conservation` checks and every setter maintains). -/
+theorem deposit_consAt {M : Nat} {e e' : RiskEngine} {idx amount now_slot : Nat}
+    (hc : Conserved e) (hcap : (acc e idx).capital ≤ e.c_tot)
+    (hpp : posPart (acc e idx).pnl ≤ e.pnl_pos_tot)
+    (h : deposit M e idx amount now_slot = .ok e') : ConsAt e' idx := by
+  unfold deposit at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  simp only [ex_bind_ok, ex_pure_ok] at h
+  obtain ⟨u, hin, e2, hw, rfl⟩ := h
+  have hb := check_inflow_ok hin
+  rw [settle_warmup_to_capital_eq hw]
+  apply pay_fee_debt_consAt
+  generalize hd : depositFeeCore _ _ amount now_slot = d at *
+  obtain ⟨a, rem, pay⟩ := d
+  obtain ⟨hac, hap, hsum⟩ := depositFeeCore_spec hd
+  dsimp only at hb ⊢
+  have hA : ∀ (E : RiskEngine), E.accounts = e.accounts →
+      (acc (setAcc E idx a) idx).capital = (acc e idx).capital ∧
+      (acc (setAcc E idx a) idx).pnl = (acc e idx).pnl := by
+    intro E hE
+    rw [acc_setAcc]; split
+    · exact ⟨hac, hap⟩
+    · unfold acc; rw [hE]; exact ⟨rfl, rfl⟩
+  obtain ⟨hA1, hA2⟩ := hA { e with current_slot := now_slot } rfl
+  have hI := @creditInsurance_balance (setAcc { e with current_slot := now_slot } idx a) pay
+  have hcons : e.c_tot + e.insurance_fund.balance ≤ e.vault := hc
+  refine warmupConvertCore_consAt (settleLossCore_consAt (set_capital_up_consAt ?_ ?_ ?_))
+    (settleLossCore_pp ?_)
+  · simp only [creditInsurance_c_tot, setAcc_c_tot, creditInsurance_vault, setAcc_vault,
+      add_u128, setAcc_insurance_fund] at hI ⊢
+    rw [u128_sat_add_eq hb.1]
+    omega
+  · change (acc (setAcc _ idx a) idx).capital ≤ e.c_tot
+    rw [hA1]; exact hcap
+  · exact u128_sat_add_lt
+  · rw [set_capital_pnl]
+    change posPart (acc (setAcc _ idx a) idx).pnl ≤ e.pnl_pos_tot
+    rw [hA2]; exact hpp
+
+section vaultFrame
+variable {e : RiskEngine} {i : Nat}
+@[simp] theorem vault_pay_fee_debt : (pay_fee_debt_from_capital e i).vault = e.vault := by
+  unfold pay_fee_debt_from_capital; dsimp only
+  split
+  · split <;> simp
+  · rfl
+@[simp] theorem vault_lossPayStep : (lossPayStep e i).vault = e.vault := by
+  unfold lossPayStep; dsimp only
+  split <;> simp
+@[simp] theorem vault_settleLossCore : (settleLossCore e i).vault = e.vault := by
+  unfold settleLossCore; dsimp only
+  split
+  · split <;> simp
+  · rfl
+@[simp] theorem vault_warmupConvertCore : (warmupConvertCore e i).vault = e.vault := by
+  unfold warmupConvertCore; dsimp only
+  split
+  · split <;> simp
+  · rfl
+end vaultFrame
+
+theorem settle_warmup_to_capital_vault {M : Nat} {e e' : RiskEngine} {i : Nat}
+    (h : settle_warmup_to_capital M e i = .ok e') : e'.vault = e.vault := by
+  unfold settle_warmup_to_capital at h
+  split at h
+  · cases h
+  · cases h; simp
+
+/-- **A deposit raises the vault by exactly the amount** (no saturation: `check_inflow` refuses
+    an amount that would overflow it), whatever fee debt, loss or profit it settles. -/
+theorem deposit_vault {M : Nat} {e e' : RiskEngine} {idx amount now_slot : Nat}
+    (h : deposit M e idx amount now_slot = .ok e') : e'.vault = e.vault + amount := by
+  unfold deposit at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  simp only [ex_bind_ok, ex_pure_ok] at h
+  obtain ⟨u, hin, e2, hw, rfl⟩ := h
+  have hb := check_inflow_ok hin
+  rw [vault_pay_fee_debt, settle_warmup_to_capital_vault hw]
+  dsimp only at hb ⊢
+  simp only [set_capital_vault, creditInsurance_vault, setAcc_vault, add_u128]
+  exact u128_sat_add_eq hb.1
+
 end ColadaEngine.Percolator

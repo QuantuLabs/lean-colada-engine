@@ -109,19 +109,23 @@ open Local
 
 /-! ## Loss settlement and warmup conversion (`colada.rs:3458–3565`) -/
 
-/-- `colada.rs:3462–3478` (repeated verbatim at 3497–3513): negative PnL is paid from capital;
-    whatever capital cannot cover is written off (PnL set to 0). `pay as i128` is an `as` cast. -/
-def settleLossCore (e : RiskEngine) (idx : Nat) : RiskEngine :=
+/-- `colada.rs:3466–3473` (and 3501–3508): pay as much of the loss as capital covers
+    (`pay as i128` is an `as` cast). -/
+def lossPayStep (e : RiskEngine) (idx : Nat) : RiskEngine :=
   let pnl := (acc e idx).pnl
-  if pnl < 0 then
-    let need := neg_i128_to_u128 pnl
-    let capital := (acc e idx).capital
-    let pay := min need capital
-    let e :=
-      if pay > 0 then
-        let e := set_capital e idx (capital - pay)
-        set_pnl e idx (i128_sat_add pnl (u128_as_i128 pay))
-      else e
+  let need := neg_i128_to_u128 pnl
+  let capital := (acc e idx).capital
+  let pay := min need capital
+  if pay > 0 then
+    let e := set_capital e idx (capital - pay)
+    set_pnl e idx (i128_sat_add pnl (u128_as_i128 pay))
+  else e
+
+/-- `colada.rs:3462–3478` (repeated verbatim at 3497–3513): negative PnL is paid from capital;
+    whatever capital cannot cover is written off (PnL set to 0). -/
+def settleLossCore (e : RiskEngine) (idx : Nat) : RiskEngine :=
+  if (acc e idx).pnl < 0 then
+    let e := lossPayStep e idx
     if (acc e idx).pnl < 0 then set_pnl e idx 0 else e
   else e
 
