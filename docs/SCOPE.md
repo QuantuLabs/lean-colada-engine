@@ -19,6 +19,7 @@ declaration that cites it.
 | State machine: deposits, withdrawals, trading | `percolator/src/colada.rs` 2676–3692 | `scope/i.md` |
 | State machine: integration of the three parts | — | `scope/m.md` |
 | Kani harnesses of `src/` (133) | `tests/kani*.rs` | `KANI.md`, `scope/s.md` |
+| Kani harnesses of the state machine (147) | `percolator/tests/kani.rs` | `KANI_PERCOLATOR.md`; detail per harness in `scope/{p,p2,p3,q,q2,q3,q4,q5,q6,q7,r,r2,r3,r4,r5}.md`, packaging in `scope/{ki,ki2}.md` |
 | Rust vectors and the differential check | `diff/` | `VECTORS.md`, `DIFF.md`, `scope/d.md`, `scope/j.md`, `scope/x.md` |
 | Rust traces and the replay | `diff/` | `TRACES.md`, `TRACE_CHECK.md`, `scope/k.md`, `scope/l.md` |
 | Coverage tool | `scripts/coverage.sh` | `COVERAGE.md`, `scope/o.md` |

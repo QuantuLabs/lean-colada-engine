@@ -57,7 +57,8 @@ property for every value, including the 22 that Kani could not finish at full wi
    54 functions of 54, 20,000 vectors each, every error variant reached.
 3. **Trace replay** (`docs/TRACES.md`, `docs/TRACE_CHECK.md`). The same crate drives the Rust
    state machine through random sequences of its 30 public operations and records the complete
-   state after each step; `tracecheck` replays them on the Lean model and compares every field.
+   state after each step; `tracecheck` replays them on the Lean model and compares every field,
+   for the 64-account test build and for the 4096-account production build.
 
 Items 2 and 3 are tests, not proofs: they show agreement on the inputs drawn.
 
@@ -69,9 +70,10 @@ Items 2 and 3 are tests, not proofs: they show agreement on the inputs drawn.
 - The onchain program keeps its own copies of the `src/` functions. This repository checks the
   engine crate, not those copies.
 - State machine: the model is complete and replayed, and many invariants are proven
-  (`Percolator/Proofs/`), but not every operation has every invariant. Of the 147 Kani
-  harnesses of `percolator/tests/kani.rs`, the scope files list which are restated and proven
-  for every value and which are open.
+  (`Percolator/Proofs/`), but not every operation has every invariant. `docs/KANI_PERCOLATOR.md`
+  maps the 147 Kani harnesses of `percolator/tests/kani.rs`: 77 are proven for every value,
+  11 under a stated hypothesis, 28 partly, 6 are restated because the harness's expected value
+  holds only within its bounds, and 25 are open.
 - Layout (size, alignment) of the Rust types is not modelled.
 
 `docs/SCOPE.md` points to one table per area with the open items.
