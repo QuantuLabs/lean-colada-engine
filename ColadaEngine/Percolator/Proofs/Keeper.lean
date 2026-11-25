@@ -1723,4 +1723,212 @@ theorem slice_core_cons (M idx o c : Nat) (e : RiskEngine)
       exact hcore
     · exact sliceRest_cons M idx o c e _ _ _ _ hc hv hcap hppt hlt hi hp
 
+/-- Conservation plus the side conditions on account `idx` that every money-moving step of a
+    liquidation needs: the vault and `pnl_pos_tot` are `u128`, the account's capital is part of
+    `c_tot`, its positive PnL part of `pnl_pos_tot`, its PnL an `i128`, and `idx` a slot. -/
+def Side (idx : Nat) (e : RiskEngine) : Prop :=
+  Cons e ∧ e.vault < 2 ^ 128 ∧ (acct e idx).capital ≤ e.c_tot ∧
+  clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot ∧ e.pnl_pos_tot < 2 ^ 128 ∧
+  idx < e.accounts.size ∧ InI 128 (acct e idx).pnl
+
+/-- Helper: `set_pnl` with an `i128` value keeps `Side` and the vault. -/
+theorem side_set_pnl (e : RiskEngine) (idx : Nat) (P : Int) (h : Side idx e) (hP : InI 128 P) :
+    Side idx (set_pnl e idx P) ∧ (set_pnl e idx P).vault = e.vault := by
+  obtain ⟨hc, hv, hcap, hppt, hlt, hi, hp⟩ := h
+  have ⟨v1, i1, c1, s1, a1, _, _⟩ := set_pnl_parts e idx P hi
+  have hcl := set_pnl_clamp e idx P hP hp hppt hlt
+  refine ⟨⟨?_, by rw [v1]; exact hv, ?_, by rw [a1]; exact hcl, satU_lt _ _, by rw [s1]; exact hi,
+    by rw [a1]; exact hP⟩, v1⟩
+  · unfold Cons at *; rw [c1, i1, v1]; exact hc
+  · rw [a1, c1]; exact hcap
+
+/-- Helper: rewriting the account with the same capital and PnL keeps `Side`. -/
+theorem side_setAcct (e : RiskEngine) (idx : Nat) (a : Account) (h : Side idx e)
+    (hc : a.capital = (acct e idx).capital) (hp : a.pnl = (acct e idx).pnl) :
+    Side idx (setAcct e idx a) ∧ (setAcct e idx a).vault = e.vault := by
+  obtain ⟨hc0, hv, hcap, hppt, hlt, hi, hp0⟩ := h
+  have ax : acct (setAcct e idx a) idx = a := acct_setAcct_ne _ _ idx _ hi
+  have hs : (setAcct e idx a).accounts.size = e.accounts.size := (setAcct_parts _ _ _).2.2.2
+  refine ⟨⟨hc0, hv, ?_, ?_, hlt, by rw [hs]; exact hi, by rw [ax, hp]; exact hp0⟩, rfl⟩
+  · rw [ax, hc]; exact hcap
+  · rw [ax, hp]; exact hppt
+
+/-- Moving `pay ≤ capital` from the account to insurance keeps conservation and the side
+    conditions (the vault is unchanged). -/
+theorem side_cap_to_ins (e : RiskEngine) (idx pay : Nat) (h : Side idx e) (hpay : pay ≤ (acct e idx).capital) :
+    let e1 := set_capital e idx ((acct e idx).capital - pay)
+    let e2 : RiskEngine := { e1 with insurance_fund :=
+      { balance := u128_sat_add e1.insurance_fund.balance pay,
+        fee_revenue := u128_sat_add e1.insurance_fund.fee_revenue pay } }
+    Side idx e2 ∧ e2.vault = e.vault := by
+  intro e1 e2
+  obtain ⟨hc, hv, hcap, hppt, hlt, hi, hp⟩ := h
+  unfold Cons at hc
+  have ⟨v1, i1, p1, s1, a1, c1⟩ := set_capital_parts e idx ((acct e idx).capital - pay) hi
+  have hct : (set_capital e idx ((acct e idx).capital - pay)).c_tot = e.c_tot - pay := by
+    rw [c1]; split
+    · rw [sat_add_eq _ _ (by omega)]; omega
+    · rw [sat_sub_eq _ _ (by omega)]; omega
+  have hins : u128_sat_add e1.insurance_fund.balance pay = e.insurance_fund.balance + pay := by
+    show u128_sat_add (set_capital e idx ((acct e idx).capital - pay)).insurance_fund.balance pay = _
+    rw [i1]; exact sat_add_eq _ _ (by omega)
+  have hpnl : (acct e1 idx).pnl = (acct e idx).pnl := by show (acct (set_capital e idx ((acct e idx).capital - pay)) idx).pnl = _; rw [a1]
+  have hcp : (acct e1 idx).capital = (acct e idx).capital - pay := by
+    show (acct (set_capital e idx ((acct e idx).capital - pay)) idx).capital = _; rw [a1]
+  refine ⟨⟨?_, by show (set_capital e idx ((acct e idx).capital - pay)).vault < _; rw [v1]; exact hv, ?_, ?_, ?_, ?_, ?_⟩,
+    by show (set_capital e idx ((acct e idx).capital - pay)).vault = _; rw [v1]⟩
+  · show e1.c_tot + u128_sat_add e1.insurance_fund.balance pay ≤ e1.vault
+    rw [hins]; show (set_capital e idx ((acct e idx).capital - pay)).c_tot + _ ≤ (set_capital e idx ((acct e idx).capital - pay)).vault; rw [hct, v1]; omega
+  · show (acct e1 idx).capital ≤ e1.c_tot
+    rw [hcp]; show _ ≤ (set_capital e idx ((acct e idx).capital - pay)).c_tot; rw [hct]; omega
+  · show clamp_pos_i128 (acct e1 idx).pnl ≤ (set_capital e idx ((acct e idx).capital - pay)).pnl_pos_tot
+    rw [hpnl, p1]; exact hppt
+  · show (set_capital e idx ((acct e idx).capital - pay)).pnl_pos_tot < _; rw [p1]; exact hlt
+  · show idx < (set_capital e idx ((acct e idx).capital - pay)).accounts.size; rw [s1]; exact hi
+  · show InI 128 (acct e1 idx).pnl; rw [hpnl]; exact hp
+
+/-- `pay_fee_debt_from_capital` keeps `Side` and the vault. -/
+theorem side_pay_fee_debt (e : RiskEngine) (idx : Nat) (h : Side idx e) :
+    Side idx (pay_fee_debt_from_capital e idx) ∧ (pay_fee_debt_from_capital e idx).vault = e.vault := by
+  unfold pay_fee_debt_from_capital
+  simp only
+  split
+  · split
+    · have hpc : min (neg_i128_to_u128 (acct e idx).fee_credits) (acct e idx).capital ≤ (acct e idx).capital :=
+        Nat.min_le_right _ _
+      have hcl : (acct e idx).capital < 2 ^ 128 := by
+        obtain ⟨hc, hv, hcap, _⟩ := h; unfold Cons at hc; omega
+      rw [sat_sub_eq _ _ hcl]
+      have ⟨h2, v2⟩ := side_cap_to_ins e idx _ h hpc
+      exact ⟨(side_setAcct _ idx _ h2 (by rfl) (by rfl)).1, v2⟩
+    · exact ⟨h, rfl⟩
+  · exact ⟨h, rfl⟩
+
+/-- Helper: `set_capital` moves `c_tot` by exactly the change of capital; `Side` holds after it
+    if the new capital is still backed by the vault. -/
+theorem side_set_capital (e : RiskEngine) (idx c : Nat) (h : Side idx e)
+    (hb : e.c_tot + (c - (acct e idx).capital) + e.insurance_fund.balance ≤ e.vault) :
+    Side idx (set_capital e idx c) ∧ (set_capital e idx c).vault = e.vault ∧
+      (set_capital e idx c).c_tot = e.c_tot + c - (acct e idx).capital := by
+  obtain ⟨hc, hv, hcap, hppt, hlt, hi, hp⟩ := h
+  unfold Cons at hc
+  have ⟨v1, i1, p1, s1, a1, c1⟩ := set_capital_parts e idx c hi
+  have hct : (set_capital e idx c).c_tot = e.c_tot + c - (acct e idx).capital := by
+    rw [c1]; split
+    · rw [sat_add_eq _ _ (by omega)]; omega
+    · rw [sat_sub_eq _ _ (by omega)]; omega
+  have hcp : (acct (set_capital e idx c) idx).capital = c := by rw [a1]
+  have hpn : (acct (set_capital e idx c) idx).pnl = (acct e idx).pnl := by rw [a1]
+  refine ⟨⟨?_, by rw [v1]; exact hv, by rw [hcp, hct]; omega, by rw [hpn, p1]; exact hppt,
+    by rw [p1]; exact hlt, by rw [s1]; exact hi, by rw [hpn]; exact hp⟩, v1, hct⟩
+  unfold Cons; rw [hct, i1, v1]; omega
+
+/-- The loss half of warmup settlement keeps `Side` and the vault. -/
+theorem side_warmLoss (e : RiskEngine) (idx : Nat) (h : Side idx e) :
+    Side idx (warmLoss e idx) ∧ (warmLoss e idx).vault = e.vault := by
+  unfold warmLoss
+  simp only
+  split
+  · rename_i hneg
+    generalize hpay : min (neg_i128_to_u128 (acct e idx).pnl) (acct e idx).capital = pay
+    have hpc : pay ≤ (acct e idx).capital := by rw [← hpay]; exact Nat.min_le_right _ _
+    have step : Side idx (if pay > 0 then set_pnl (set_capital e idx ((acct e idx).capital - pay)) idx
+          (i128_sat_add (acct e idx).pnl (u128_as_i128 pay)) else e) ∧
+        (if pay > 0 then set_pnl (set_capital e idx ((acct e idx).capital - pay)) idx
+          (i128_sat_add (acct e idx).pnl (u128_as_i128 pay)) else e).vault = e.vault := by
+      split
+      · have hb : e.c_tot + ((acct e idx).capital - pay - (acct e idx).capital) + e.insurance_fund.balance ≤ e.vault := by
+          have := h.1; unfold Cons at this; omega
+        have ⟨h1, v1, _⟩ := side_set_capital e idx _ h hb
+        have hpn : (acct (set_capital e idx ((acct e idx).capital - pay)) idx).pnl = (acct e idx).pnl := by
+          have ⟨_, _, _, _, a1, _⟩ := set_capital_parts e idx ((acct e idx).capital - pay) h.2.2.2.2.2.1
+          rw [a1]
+        have ⟨h2, v2⟩ := side_set_pnl _ idx (i128_sat_add (acct e idx).pnl (u128_as_i128 pay)) h1 (satI_inI _)
+        exact ⟨h2, v2.trans v1⟩
+      · exact ⟨h, rfl⟩
+    generalize (if pay > 0 then set_pnl (set_capital e idx ((acct e idx).capital - pay)) idx
+          (i128_sat_add (acct e idx).pnl (u128_as_i128 pay)) else e) = e2 at step ⊢
+    split
+    · have ⟨h3, v3⟩ := side_set_pnl e2 idx 0 step.1 (by unfold InI; decide)
+      exact ⟨h3, v3.trans step.2⟩
+    · exact step
+  · exact ⟨h, rfl⟩
+
+/-- Helper: two account writes that keep capital and PnL keep `Side`. -/
+theorem side_two_writes (E : RiskEngine) (idx V : Nat) (a1 a2 : Account) (h : Side idx E ∧ E.vault = V)
+    (c1 : a1.capital = (acct E idx).capital) (p1 : a1.pnl = (acct E idx).pnl)
+    (c2 : a2.capital = (acct (setAcct E idx a1) idx).capital) (p2 : a2.pnl = (acct (setAcct E idx a1) idx).pnl) :
+    Side idx (setAcct (setAcct E idx a1) idx a2) ∧ (setAcct (setAcct E idx a1) idx a2).vault = V :=
+  ⟨(side_setAcct _ idx _ (side_setAcct E idx a1 h.1 c1 p1).1 c2 p2).1, h.2⟩
+
+/-- The profit half of warmup settlement keeps `Side` and the vault: the capital it creates is
+    backed by the vault surplus. -/
+theorem side_warmProfit (e e' : RiskEngine) (idx : Nat) (h : Side idx e) (hw : warmProfit e idx = .ok e') :
+    Side idx e' ∧ e'.vault = e.vault := by
+  unfold warmProfit at hw
+  by_cases hpos : (acct e idx).pnl > 0
+  · rw [if_pos hpos] at hw
+    injection hw with hw
+    subst hw
+    apply side_two_writes
+    rotate_left
+    · rfl
+    · rfl
+    · rfl
+    · rfl
+    obtain ⟨hc, hv, hcap, hppt, hlt, hi, hp⟩ := h
+    have hppt' := hppt
+    unfold clamp_pos_i128 at hppt'; rw [if_pos hpos] at hppt'
+    have hp0 : 0 < e.pnl_pos_tot := by omega
+    have hXle : (min (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (warmup_cap_for e (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (acct e idx).warmup_slope_per_step (u64_sat_sub e.current_slot (acct e idx).warmup_started_at_slot))) ≤ (acct e idx).pnl.toNat := by
+      have h1 := Nat.min_le_left (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (warmup_cap_for e (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (acct e idx).warmup_slope_per_step (u64_sat_sub e.current_slot (acct e idx).warmup_started_at_slot))
+      have h2 : u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl ≤ (acct e idx).pnl.toNat := by
+        unfold u128_sat_sub satU; split <;> (try split) <;> omega
+      omega
+    generalize (min (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (warmup_cap_for e (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (acct e idx).warmup_slope_per_step (u64_sat_sub e.current_slot (acct e idx).warmup_started_at_slot))) = X at hXle ⊢
+    split
+    · split
+      rename_i _ hn hd hheq
+      rw [haircut_eq e hc hv hp0] at hheq
+      injection hheq with hn' hd'
+      subst hn' hd'
+      dsimp only
+      rw [if_neg (Nat.pos_iff_ne_zero.mp hp0)]
+      have hpay := haircut_payout e hc X (by omega) hp0
+      generalize mul_u128 X (min (e.vault - (e.c_tot + e.insurance_fund.balance)) e.pnl_pos_tot) / e.pnl_pos_tot = y at hpay ⊢
+      have hin : InI 128 ((acct e idx).pnl - (X : Int)) := by unfold InI at hp ⊢; omega
+      have hS : Side idx e := ⟨hc, hv, hcap, hppt, hlt, hi, hp⟩
+      have ⟨h1, v1⟩ := side_set_pnl e idx _ hS hin
+      have ⟨_, _, c1, _, a1, _, _⟩ := set_pnl_parts e idx ((acct e idx).pnl - (X : Int)) hi
+      have ⟨_, i1, _, _, _, _⟩ := set_pnl_parts e idx ((acct e idx).pnl - (X : Int)) hi
+      have hcap1 : (acct (set_pnl e idx ((acct e idx).pnl - (X : Int))) idx).capital = (acct e idx).capital := by rw [a1]
+      have hb : (set_pnl e idx ((acct e idx).pnl - (X : Int))).c_tot +
+          (add_u128 (acct (set_pnl e idx ((acct e idx).pnl - (X : Int))) idx).capital y -
+            (acct (set_pnl e idx ((acct e idx).pnl - (X : Int))) idx).capital) +
+          (set_pnl e idx ((acct e idx).pnl - (X : Int))).insurance_fund.balance ≤
+          (set_pnl e idx ((acct e idx).pnl - (X : Int))).vault := by
+        rw [hcap1, c1, i1, v1]
+        have := sat_add_le (acct e idx).capital y
+        unfold add_u128; omega
+      have ⟨h2, v2, _⟩ := side_set_capital _ idx _ h1 hb
+      have ⟨h3, v3⟩ := side_pay_fee_debt _ idx h2
+      exact ⟨h3, v3.trans (v2.trans v1)⟩
+    · exact ⟨⟨hc, hv, hcap, hppt, hlt, hi, hp⟩, rfl⟩
+  · rw [if_neg hpos] at hw
+    injection hw with hw
+    subst hw
+    exact ⟨h, rfl⟩
+
+/-- `settle_warmup_to_capital` keeps conservation AND the per-account side conditions
+    (`Side`), so it can be chained with the other steps of a liquidation or a crank visit.
+    Precondition: `Side` before. -/
+theorem side_settle_warmup (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : Side idx e)
+    (hw : settle_warmup_to_capital M e idx = .ok e') : Side idx e' ∧ e'.vault = e.vault := by
+  rw [settle_warmup_split] at hw
+  split at hw
+  · cases hw
+  · have ⟨hL, vL⟩ := side_warmLoss e idx h
+    have ⟨h2, v2⟩ := side_warmProfit _ e' idx hL hw
+    exact ⟨h2, v2.trans vL⟩
+
 end ColadaEngine.Percolator
