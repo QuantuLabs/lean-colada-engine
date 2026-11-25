@@ -91,6 +91,10 @@ uses are in `Types.lean`).
 | `touch_account_full` :2604 | same | `side_touch_full` (every outcome, incl. the final `Undercollateralized`) | proven | — |
 | `keeper_crank` visit :1773–1858 | `crank_visit` | `side_crank_visit`: one visit (fee, funding, warmup, liquidation, dust force-close, force-realize, LP tracking; every swallowed error) keeps conservation, the vault and the visited account's side conditions | proven | — |
 | `keeper_crank` :1703 (whole entry point) | `keeper_crank` | `keeper_crank_cursor`: every `Ok` crank stores `crank_cursor < MAX_ACCOUNTS` (the `as u16` at :1870 is exact, `usize_as_u16_lt`) and returns it as `last_cursor`; pieces `crank_loop_idx_lt`, `crank_loop_sweep_idx_lt`, `gc_cursor_frame` (`garbage_collect_dust` :1568 never moves the cursor, every outcome), `gc_scan_cursor`, `settle_for_crank_cursor` | proven | — |
+| `accrue_funding` :2419 + `keeper_crank` :1730 | same | `accrue_funding_wedge`, `keeper_crank_wedged`: more than 31_536_000 slots without accrual at a nonzero stored rate → `accrue_funding` fails at every later slot and `keeper_crank` never succeeds again (result.md Finding 1) | proven | — |
+| `compute_liquidation_close_amount` :1946, `liquidation_fee_for_abs` :2002, `is_above_margin_bps_mtm` :2924 | same | `liq_partial_ignores_fee`: concrete market where the partial close passes the target before the fee and fails it after, forcing the full close (Finding 2) | proven | — |
+| `settle_maintenance_fee` :1220 / `_best_effort_for_crank` :1284 | `charge_maintenance` | `charge_maintenance_wrap_credits`: a saturated `fee × dt` wraps `due as i128` to −1 and credits the account (Finding 4) | proven | — |
+| `update_warmup_slope` :2354 (`debug_assert!` :2373) | same | `warmup_assert_iff`, `update_warmup_slope_assert`: the assertion holds iff `period > 0` or profit to vest; vacuous after `sanitize_params` (Finding 7) | proven | — |
 
 ## Open
 
@@ -121,9 +125,9 @@ uses are in `Types.lean`).
 
 ## Axioms
 
-`#print axioms` for each of the 170 theorems of `Proofs/Keeper.lean` (scratch file under
-`TMPDIR`; output in `lane-h/tmp/axioms.txt`): 43 use `[propext, Classical.choice, Quot.sound]`,
-47 `[propext, Quot.sound]`, 35 `[propext]`, 45 no axiom. No `sorryAx`, no `Lean.ofReduceBool`;
+`#print axioms` for each of the 177 theorems of `Proofs/Keeper.lean` (scratch file under
+`TMPDIR`; output in `lane-h/tmp/axioms.txt`): 47 use `[propext, Classical.choice, Quot.sound]`,
+49 `[propext, Quot.sound]`, 35 `[propext]`, 46 no axiom. No `sorryAx`, no `Lean.ofReduceBool`;
 no `native_decide`, no `bv_decide`.
 
 ## Proof technique notes
