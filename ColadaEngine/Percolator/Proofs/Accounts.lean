@@ -901,4 +901,95 @@ theorem settle_maintenance_fee_inv {M : Nat} {is_above_mm : RiskEngine → Accou
     · simp only [Except.ok.injEq, Prod.mk.injEq] at h; rw [← h.1]
       exact charge_maintenance_fee_inv hinv hu
 
+/-! ## Freeing and closing -/
+
+theorem acct_free_slot_other (e : RiskEngine) (idx i : Nat) (hsz : idx < e.accounts.size) (hi : i ≠ idx) :
+    acct (free_slot e idx) i = acct e i := by
+  show acct (setAcct e idx empty_account) i = acct e i
+  rw [acct_setAcct e idx i _ hsz]; simp [hi]
+
+theorem acct_free_slot_self (e : RiskEngine) (idx : Nat) (hsz : idx < e.accounts.size) :
+    acct (free_slot e idx) idx = empty_account := acct_setAcct_self e idx _ hsz
+
+/-- Freeing a used slot removes exactly its term from every slot sum. -/
+theorem slotSum_free_slot {M : Nat} {e : RiskEngine} {idx : Nat} (g : Account → Nat)
+    (hsz : idx < e.accounts.size) (hus : e.used.size = BITMAP_WORDS M) (hu : is_used M e idx = true) :
+    slotSum M (free_slot e idx) g + g (acct e idx) = slotSum M e g := by
+  have hidx := is_used_lt hu
+  have hU : (free_slot e idx).used = (clear_used e idx).used := rfl
+  have hp : ∀ i, is_used M (free_slot e idx) i = (is_used M e i && !decide (i = idx)) := fun i => by
+    rw [is_used_congr hU, is_used_clear_used M e idx i hidx hus]
+  unfold slotSum usedSlots
+  have hmap : ((List.range M).filter (is_used M (free_slot e idx))).map (fun i => g (acct (free_slot e idx) i)) =
+      ((List.range M).filter (is_used M (free_slot e idx))).map (fun i => g (acct e i)) := by
+    apply List.map_congr_left
+    intro i hi
+    rw [List.mem_filter, hp] at hi
+    have : i ≠ idx := by simp at hi; exact hi.2.2
+    rw [acct_free_slot_other e idx i hsz this]
+  rw [hmap]
+  exact (sum_filter_insert_nat List.nodup_range (List.mem_range.2 hidx) (is_used M (free_slot e idx))
+    (is_used M e) (by rw [hp]; simp) hu (fun i hi => by rw [hp]; simp [hi]) _).symm
+
+theorem slotSumI_free_slot {M : Nat} {e : RiskEngine} {idx : Nat} (g : Account → Int)
+    (hsz : idx < e.accounts.size) (hus : e.used.size = BITMAP_WORDS M) (hu : is_used M e idx = true) :
+    slotSumI M (free_slot e idx) g + g (acct e idx) = slotSumI M e g := by
+  have hidx := is_used_lt hu
+  have hU : (free_slot e idx).used = (clear_used e idx).used := rfl
+  have hp : ∀ i, is_used M (free_slot e idx) i = (is_used M e i && !decide (i = idx)) := fun i => by
+    rw [is_used_congr hU, is_used_clear_used M e idx i hidx hus]
+  unfold slotSumI usedSlots
+  have hmap : ((List.range M).filter (is_used M (free_slot e idx))).map (fun i => g (acct (free_slot e idx) i)) =
+      ((List.range M).filter (is_used M (free_slot e idx))).map (fun i => g (acct e i)) := by
+    apply List.map_congr_left
+    intro i hi
+    rw [List.mem_filter, hp] at hi
+    have : i ≠ idx := by simp at hi; exact hi.2.2
+    rw [acct_free_slot_other e idx i hsz this]
+  rw [hmap]
+  exact (sum_filter_insert_int List.nodup_range (List.mem_range.2 hidx) (is_used M (free_slot e idx))
+    (is_used M e) (by rw [hp]; simp) hu (fun i hi => by rw [hp]; simp [hi]) _).symm
+
+/-- Freeing a used slot whose account holds nothing (no capital, no profit, no position) keeps
+    the whole slab invariant. Hypothesis `M ≤ u16::MAX`: see `free_slot_freelist`. -/
+theorem free_slot_inv {M : Nat} {e : RiskEngine} {idx : Nat} (hinv : SlabInv M e)
+    (hM : M ≤ U16_MAX) (hu : is_used M e idx = true) (hc : (acct e idx).capital = 0)
+    (hp : clamp_pos_i128 (acct e idx).pnl = 0) (hpos : (acct e idx).position_size = 0) :
+    SlabInv M (free_slot e idx) := by
+  obtain ⟨ha, hcons, hf, hs, hus, hnf, hct⟩ := hinv
+  have hidx := is_used_lt hu
+  have hsz : idx < e.accounts.size := hs ▸ hidx
+  have hfl := (free_slot_freelist hf hus hnf hM hidx hu).2.2
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := ha
+  have s1 := slotSum_free_slot (·.capital) hsz hus hu
+  have s2 := slotSum_free_slot (fun a => clamp_pos_i128 a.pnl) hsz hus hu
+  have s3 := slotSum_free_slot (fun a => a.position_size.natAbs) hsz hus hu
+  have s4 := slotSumI_free_slot (fun a => if a.is_lp then a.position_size else 0) hsz hus hu
+  have s5 := slotSum_free_slot (fun a => if a.is_lp then a.position_size.natAbs else 0) hsz hus hu
+  simp only [hc, hp, hpos, Int.natAbs_zero, ite_self] at s1 s2 s3 s4 s5
+  have hU : (free_slot e idx).used = (clear_used e idx).used := rfl
+  have hlen := usedSlots_length_clear_used hidx hus hu
+  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, hcons, hfl, ?_,
+    by rw [hU]; simp only [clear_used, Array.size_setIfInBounds]; exact hus, ?_, hct⟩
+  · show e.c_tot = _; unfold sum_capital at *; omega
+  · show e.pnl_pos_tot = _; unfold sum_pos_pnl at *; omega
+  · show e.total_open_interest = _; unfold sum_abs_pos at *; omega
+  · show e.net_lp_pos = _; unfold sum_lp_pos at *; omega
+  · show e.lp_sum_abs = _; unfold sum_lp_abs at *; omega
+  · intro i hi hl
+    have hi' : i ≠ idx ∧ is_used M e i = true := by
+      rw [mem_usedSlots, is_used_congr hU, is_used_clear_used M e idx i hidx hus] at hi
+      simpa [and_comm] using hi
+    rw [acct_free_slot_other e idx i hsz hi'.1] at hl ⊢
+    exact h6 i (mem_usedSlots.2 hi'.2) hl
+  · show u16_sat_sub e.num_used_accounts 1 = _
+    rw [usedSlots_congr hU]
+    unfold u16_sat_sub satU
+    have : (usedSlots M e).length ≤ M := by
+      unfold usedSlots; exact Nat.le_trans (List.length_filter_le _ _) (by simp)
+    unfold Percolator.U16_MAX at hM
+    split <;> (try split) <;> omega
+  · show (setAcct e idx empty_account).accounts.size = M; rw [setAcct_size]; exact hs
+  · show (e.next_free.setIfInBounds idx e.free_head).size = M; rw [Array.size_setIfInBounds]; exact hnf
+
 end ColadaEngine.Percolator
