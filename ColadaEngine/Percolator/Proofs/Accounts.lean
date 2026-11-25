@@ -1669,4 +1669,118 @@ theorem garbage_collect_dust_inv {M : Nat} {e : RiskEngine} (hinv : SlabInv M e)
   obtain ⟨e1, q⟩ := res
   exact free_fold_inv hM q _ g1 g2 g3
 
+/-! ## Initial state -/
+
+theorem initial_next_free_getD {M i : Nat} (hM : M ≤ U16_MAX) (hi : i < M) :
+    (initial_next_free M).getD i 0 = if i + 1 < M then i + 1 else U16_MAX := by
+  unfold initial_next_free
+  simp [Array.getD_eq_getD_getElem?, hi]
+  split
+  · unfold usize_as_u16 wrapU
+    unfold Percolator.U16_MAX at hM
+    omega
+  · rfl
+
+theorem initial_next_free_size (M : Nat) : (initial_next_free M).size = M := by
+  simp [initial_next_free]
+
+theorem initial_chain {M : Nat} (hM : M ≤ U16_MAX) : ∀ n i, i + n = M →
+    FreeChain (initial_next_free M) (if n = 0 then U16_MAX else i) (List.range' i n) := by
+  intro n
+  induction n with
+  | zero => intro i _; simp only [ite_true, List.range'_zero]; exact .nil
+  | succ n ih =>
+    intro i hi
+    simp only [Nat.succ_ne_zero, ite_false, List.range'_succ]
+    refine .cons (by unfold Percolator.U16_MAX at *; omega) ?_
+    rw [initial_next_free_getD hM (by omega)]
+    have := ih (i + 1) (by omega)
+    by_cases hn : n = 0
+    · subst hn; simp only [ite_true] at this; rw [if_neg (by omega)]; exact this
+    · rw [if_pos (by omega)]; simp only [hn, ite_false] at this; exact this
+
+/-- An empty slab (no used slot, every aggregate zero, empty vault and insurance, the initial
+    free list `0 → 1 → … → MAX_ACCOUNTS−1 → u16::MAX`) satisfies the slab invariant. -/
+theorem empty_slab_inv {M : Nat} {e : RiskEngine} (hM0 : 0 < M) (hM : M ≤ U16_MAX)
+    (hused : ∀ i, is_used M e i = false) (hnf : e.next_free = initial_next_free M)
+    (hfh : e.free_head = 0) (hc : e.c_tot = 0) (hp : e.pnl_pos_tot = 0)
+    (ho : e.total_open_interest = 0) (hl : e.net_lp_pos = 0) (hla : e.lp_sum_abs = 0)
+    (hn : e.num_used_accounts = 0) (hv : e.vault = 0) (hi : e.insurance_fund.balance = 0)
+    (hs : e.accounts.size = M) (hus : e.used.size = BITMAP_WORDS M) : SlabInv M e := by
+  have hU : usedSlots M e = [] := by simp [usedSlots, hused]
+  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, hs, hus, by rw [hnf]; exact initial_next_free_size M,
+    by rw [hv]; decide⟩
+  · rw [hc]; simp [sum_capital, slotSum, hU]
+  · rw [hp]; simp [sum_pos_pnl, slotSum, hU]
+  · rw [ho]; simp [sum_abs_pos, slotSum, hU]
+  · rw [hl]; simp [sum_lp_pos, slotSumI, hU]
+  · rw [hla]; simp [sum_lp_abs, slotSum, hU]
+  · intro i h; rw [hU] at h; cases h
+  · rw [hn, hU]; rfl
+  · unfold Conservation; omega
+  · refine ⟨List.range' 0 M, ?_, List.nodup_range', fun i hm => ?_, by simp [hU]⟩
+    · have := initial_chain hM M 0 (by omega)
+      rw [if_neg (by omega)] at this
+      rw [hnf, hfh]; exact this
+    · rw [List.mem_range'] at hm
+      exact ⟨by omega, hused i⟩
+
+theorem is_used_replicate_zero (M n i : Nat) (e : RiskEngine) (h : e.used = Array.replicate n 0) :
+    is_used M e i = false := by
+  unfold is_used
+  split
+  · rfl
+  · rw [h]
+    simp only [Array.getD_eq_getD_getElem?, Array.getElem?_replicate]
+    split <;> simp
+
+/-- A freshly constructed engine satisfies the slab invariant: no account, no money, every
+    slot on the free list. Hypothesis `0 < MAX_ACCOUNTS ≤ u16::MAX` (`colada.rs:41`,
+    `MAX_ACCOUNTS` is 4, 64 or 4096). -/
+theorem new_inv {M : Nat} {params : RiskParams} {e : RiskEngine} (hM0 : 0 < M) (hM : M ≤ U16_MAX)
+    (h : RiskEngine.new M params = some e) : SlabInv M e := by
+  unfold RiskEngine.new at h
+  cases hp : sanitize_params M params with
+  | none => rw [hp] at h; cases h
+  | some p =>
+    rw [hp] at h
+    simp only [Option.map_some, Option.some.injEq] at h
+    subst h
+    exact empty_slab_inv hM0 hM (fun i => is_used_replicate_zero M _ i _ rfl) rfl rfl rfl rfl rfl rfl
+      rfl rfl rfl rfl (by simp) (by simp)
+
+theorem is_used_of_words_zero {M : Nat} {e : RiskEngine} (h : ∀ k (hk : k < e.used.size), e.used[k] = 0)
+    (i : Nat) : is_used M e i = false := by
+  unfold is_used
+  split
+  · rfl
+  · simp only [Array.getD_eq_getD_getElem?]
+    by_cases hk : i >>> 6 < e.used.size
+    · rw [Array.getElem?_eq_getElem hk, h _ hk]; simp
+    · rw [Array.getElem?_eq_none (by omega)]; simp
+
+/-- `init_in_place` on zeroed memory yields the empty slab invariant. Hypotheses: the LP
+    aggregates `net_lp_pos` and `lp_sum_abs` are zero — Rust does NOT check them; they are part
+    of the documented PREREQUISITE "the memory backing `self` MUST be zeroed"
+    (`colada.rs:784`); the array lengths are the Rust ones (`RiskEngine.WF`);
+    `0 < MAX_ACCOUNTS ≤ u16::MAX`. -/
+theorem init_in_place_inv {M : Nat} {e e' : RiskEngine} {params : RiskParams} (hM0 : 0 < M)
+    (hM : M ≤ U16_MAX) (hl : e.net_lp_pos = 0) (hla : e.lp_sum_abs = 0)
+    (hs : e.accounts.size = M) (hus : e.used.size = BITMAP_WORDS M)
+    (h : init_in_place M e params = .ok e') : SlabInv M e' := by
+  unfold init_in_place at h
+  split at h
+  · cases h
+  rename_i hz
+  split at h
+  · cases h
+  split at h
+  · cases h
+  simp only [Except.ok.injEq] at h
+  subst h
+  simp only [not_or, ne_eq, Decidable.not_not, Bool.not_eq_true, Array.any_eq_false,
+    decide_eq_true_eq] at hz
+  obtain ⟨hv, hi, -, -, -, -, -, -, ho, hc, hp, hn, -, hfh, hw, -⟩ := hz
+  exact empty_slab_inv hM0 hM (is_used_of_words_zero hw) rfl hfh hc hp ho hl hla hn hv hi hs hus
+
 end ColadaEngine.Percolator
