@@ -232,3 +232,9 @@ import ColadaEngine.Percolator.Proofs.CrankCanon5
 import ColadaEngine.Percolator.Proofs.CrankCanon6
 import ColadaEngine.Percolator.Proofs.CrankCanon7
 import ColadaEngine.Percolator.Proofs.CrankCanon8
+import ColadaEngine.Percolator.Proofs.CrankFull
+import ColadaEngine.Percolator.Proofs.CrankFull2
+import ColadaEngine.Percolator.Proofs.CrankFull3
+import ColadaEngine.Percolator.Proofs.CrankFull4
+import ColadaEngine.Percolator.Proofs.CrankFull5
+import ColadaEngine.Percolator.Proofs.CrankFull6
