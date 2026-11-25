@@ -20,6 +20,10 @@ theorem u128_sat_sub_eq {a b : Nat} (h : a ≤ U128_MAX) : u128_sat_sub a b = a 
   unfold u128_sat_sub satU U128_MAX at *
   split <;> (try split) <;> omega
 
+theorem u128_sat_sub_le (a b : Nat) : u128_sat_sub a b ≤ a := by
+  unfold u128_sat_sub satU
+  split <;> (try split) <;> omega
+
 theorem u128_checked_add_isSome {a b : Nat} (h : (u128_checked_add a b).isSome = true) :
     a + b ≤ U128_MAX := by
   unfold u128_checked_add chkU at h
@@ -527,24 +531,29 @@ theorem charge_maintenance_fee_aggregates {M : Nat} {e : RiskEngine} {idx now dt
   generalize setAcct e idx { acct e idx with last_fee_slot := now } = e1 at h1 hsz1 hct1 hu1
   rw [← hsz1] at hsz
   have h2 := setAcct_inert_aggregates
-    (a := { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits
-      (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }) hsz hu1 h1 rfl rfl rfl rfl
-  have hsz2 := size_setAcct e1 idx { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits
-      (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }
-  have hu2 : is_used M (setAcct e1 idx { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits
-      (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }) idx = true := hu1
-  have hct2 : (setAcct e1 idx { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits
-      (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }).c_tot ≤ U128_MAX := hct1
-  generalize setAcct e1 idx { acct e1 idx with fee_credits := i128_sat_sub (acct e1 idx).fee_credits
-      (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) } = e2 at h2 hsz2 hu2 hct2
+    (a := { acct e1 idx with
+        fee_credits := i128_sat_sub (acct e1 idx).fee_credits
+          (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }) hsz hu1 h1 rfl rfl rfl rfl
+  have hsz2 := size_setAcct e1 idx { acct e1 idx with
+        fee_credits := i128_sat_sub (acct e1 idx).fee_credits
+          (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }
+  have hu2 : is_used M (setAcct e1 idx { acct e1 idx with
+        fee_credits := i128_sat_sub (acct e1 idx).fee_credits
+          (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }) idx = true := hu1
+  have hct2 : (setAcct e1 idx { acct e1 idx with
+        fee_credits := i128_sat_sub (acct e1 idx).fee_credits
+          (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }).c_tot ≤ U128_MAX := hct1
+  generalize setAcct e1 idx { acct e1 idx with
+        fee_credits := i128_sat_sub (acct e1 idx).fee_credits
+          (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) } = e2 at h2 hsz2 hu2 hct2
   rw [← hsz2] at hsz
   split
   · have h3 := set_capital_aggregates (new := u128_sat_sub (acct e2 idx).capital
         (min (neg_i128_to_u128 (acct e2 idx).fee_credits) (acct e2 idx).capital)) hsz hu2 h2 hct2
         (fun hle => by
-          have := u128_sat_add_le 0 0
-          unfold u128_sat_sub satU at hle ⊢
-          split at hle <;> (try split at hle) <;> simp_all <;> omega)
+          have := u128_sat_sub_le (acct e2 idx).capital
+            (min (neg_i128_to_u128 (acct e2 idx).fee_credits) (acct e2 idx).capital)
+          omega)
     exact setAcct_inert_aggregates (by simpa [size_set_capital] using hsz) hu2 h3 rfl rfl rfl rfl
   · exact h2
 
