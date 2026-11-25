@@ -99,3 +99,4 @@ import ColadaEngine.Percolator.Kani.FinalFF2
 import ColadaEngine.Percolator.Kani.FinalFF3
 import ColadaEngine.Percolator.Kani.FinalFF4
 import ColadaEngine.Percolator.Proofs.TradeInvPair
+import ColadaEngine.Percolator.Proofs.TradeInvCommit
