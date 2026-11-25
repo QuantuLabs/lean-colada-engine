@@ -27,6 +27,27 @@ theorem tradeLegs_pnl_max {user lp : Account} {o p fee : Nat} {x : Int} {g : Tra
   obtain ⟨_, _, _, _, t, _, pu, hpu, pl, hpl, c, _, rfl⟩ := h
   exact ⟨chkI_le hpu, chkI_le hpl⟩
 
+/-- When both sides' positive PnL are counted in `pnl_pos_tot` before the commit and the commit's
+    additions fit a `u128` (`pnl_pos_tot + max(new_user_pnl, 0) + max(new_lp_pnl, 0) < 2^128`),
+    both NEW positive PnL are counted after it: the commit's `pnl_pos_tot` update
+    (`colada.rs:3368–3375`) is then exact. -/
+theorem tradeCommit_counted {l u o fee : Nat} {ou ol : Int} {g : TradeLegs}
+    (hul : u ≠ l) (hu : u < e.accounts.size) (hl : l < e.accounts.size)
+    (hpair : posPart (acc e u).pnl + posPart (acc e l).pnl ≤ e.pnl_pos_tot)
+    (hroom : e.pnl_pos_tot + posPart g.new_user_pnl + posPart g.new_lp_pnl < 2 ^ 128)
+    (h : tradeCommit e l u o fee ou ol g = .ok e') :
+    posPart (acc e' u).pnl + posPart (acc e' l).pnl ≤ e'.pnl_pos_tot := by
+  have hp := tradeCommit_pnl hul hu hl h
+  rw [hp.1, hp.2.1]
+  unfold tradeCommit at h
+  simp only [ex_bind_ok, okOr_ok, ex_pure_ok] at h
+  obtain ⟨oi, _, net, _, sa, _, rfl⟩ := h
+  show _ ≤ projectPnlPosTot e.pnl_pos_tot (posPart (acc e u).pnl) (posPart g.new_user_pnl)
+    (posPart (acc e l).pnl) (posPart g.new_lp_pnl)
+  unfold projectPnlPosTot u128_sat_sub u128_sat_add satU
+  split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
+    (try split) <;> (try split) <;> omega
+
 /-- The fill's own bookkeeping hypothesis: after this fill's commit (`colada.rs:3350–3375`),
     the user's and the LP's positive PnL are disjoint parts of `pnl_pos_tot`. It is the
     two-account restriction of `canonical_inv`'s `pnl_pos_tot = Σ max(pnl, 0)` at that point. -/

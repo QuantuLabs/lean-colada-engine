@@ -41,7 +41,10 @@ Built from:
 - `tradeFill_cp2`, `execute_trade_conserved` (FinalFGe): the composition. Kept hypothesis
   `CommitCounted`: after this fill's commit (`colada.rs:3350–3375`) the user's and the LP's positive
   PnL are disjoint parts of `pnl_pos_tot` — the two-account restriction of `canonical_inv`'s
-  `pnl_pos_tot = Σ max(pnl, 0)` at that point.
+  `pnl_pos_tot = Σ max(pnl, 0)` at that point. `tradeCommit_counted` (FinalFGe) proves it whenever,
+  after the settle phase, both sides' positive PnL are counted in `pnl_pos_tot` and
+  `pnl_pos_tot + max(new_user_pnl, 0) + max(new_lp_pnl, 0) < 2^128` (the commit's update is then
+  exact).
 
 ## Open
 
@@ -68,6 +71,7 @@ Built from:
 | settle_maintenance_fee_none_due, tradeSettle_up_none_due | propext, Quot.sound |
 | tradeSettle_cp2, tradeCommit_cp2, settleLossCore_pair, warmupConvertCore_other_pp | propext, Quot.sound |
 | tradeAfter_cp2, warmupConvertCore_cp2, tradeFill_cp2, execute_trade_conserved | propext, Classical.choice, Quot.sound |
+| tradeCommit_counted | propext, Quot.sound |
 
 No `sorry`, `native_decide`, `bv_decide`, `axiom`, `partial`, `unsafe`, `opaque`, `implemented_by`.
 
