@@ -158,8 +158,8 @@ def MAX : I128Bpf := ⟨0xFFFFFFFFFFFFFFFF, 0x7FFFFFFFFFFFFFFF⟩
 def new (val : BitVec 128) : I128Bpf := ⟨asU64 val, asU64 (val.sshiftRight 64)⟩
 
 /-- `get` (`i128.rs:253`): `((self.0[1] as i128) << 64) | (self.0[0] as u128 as i128)`.
-`self.0[1] as i128` ZERO-extends the `u64` (despite the "sign-extend" comment); the shift
-pushes the extension out, leaving `hi` in bits 64..127. -/
+`self.0[1] as i128` zero-extends the `u64`; the shift pushes the extension out, leaving `hi`
+in bits 64..127. -/
 def get (self : I128Bpf) : BitVec 128 := (u64As128 self.hi <<< 64) ||| u64As128 self.lo
 
 /-- `set` (`i128.rs:259`): writes `val as u64` then `(val >> 64) as u64`; the new state. -/
