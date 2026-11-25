@@ -15,10 +15,15 @@ open ColadaEngine.Percolator ColadaEngine.Percolator.Q3
     exact. -/
 def PnlPosRoom (e : RiskEngine) : Prop := e.pnl_pos_tot ≤ 2 ^ 127
 
+/-- PA1 of `canonical_inv` (`kani.rs:394`) for account `i` of `e` holding PnL `p`: `p` covers the
+    account's reserved PnL, `reserved_pnl ≤ max(p, 0)`. -/
+def ReserveOk (e : RiskEngine) (i : Nat) (p : Int) : Prop :=
+  (acct e i).reserved_pnl ≤ clamp_pos_i128 p
+
 /-- PA1 and PA2 of `canonical_inv` (`kani.rs:388–399`) for account `i` of `e` holding PnL `p`:
     `p` covers the account's reserved PnL and is not `i128::MIN`. -/
 def PnlOk (e : RiskEngine) (i : Nat) (p : Int) : Prop :=
-  (acct e i).reserved_pnl ≤ clamp_pos_i128 p ∧ p ≠ I128_MIN
+  ReserveOk e i p ∧ p ≠ I128_MIN
 
 /-- The two outcomes of a PnL-settling step on account `i`: nothing written, or `set_pnl` with an
     `i128` value. -/
@@ -228,7 +233,7 @@ theorem touch_account_canon_iff {M : Nat} {e e' : RiskEngine} {i : Nat} (hinv : 
     rcases hfr with h' | rfl
     · exact h'.2.2.2.2.2.2.2.2.2.1
     · rfl
-  exact ⟨by rw [← hr]; exact hpa.1, hpa.2.1⟩
+  exact ⟨by show (acct e i).reserved_pnl ≤ _; rw [← hr]; exact hpa.1, hpa.2.1⟩
 
 /-- **Mark settlement of an account with a position keeps the whole canonical invariant**
     (Kani harness 136, `proof_settle_mark_to_oracle_preserves_inv`, kani.rs:7202, for every state,

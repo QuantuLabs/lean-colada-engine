@@ -14,14 +14,14 @@ open ColadaEngine.Percolator ColadaEngine.Percolator.Q3
     capital and the vault each drop by exactly `amount`.
     `ef` and `em` are the states after the settlement's funding and mark steps.
     Hypotheses: those of `touch_account_full_canon` (`canonical_inv` before; `RiskEngine.WF` for
-    the PnL; no saturation of the positive-PnL aggregate at the three PnL writes; PA1/PA2 for the
-    PnL after mark). -/
+    the PnL; no saturation of the positive-PnL aggregate at the three PnL writes; PA1 for the PnL
+    after mark: it covers the account's reserve). -/
 theorem withdraw_canon {M : Nat} {e e' ef em : RiskEngine} {idx amount now o : Nat}
     (hinv : CanonInv M e) (hmin : I128_MIN ≤ (acct e idx).pnl) (hw : (acct e idx).pnl < 2 ^ 127)
     (hf : Local.touch_account M { e with current_slot := now } idx = .ok ef)
     (hm : Local.settle_mark_to_oracle M ef idx o = .ok em)
     (hr : PnlPosRoom e) (hrf : PnlPosRoom ef) (hrm : PnlPosRoom em)
-    (hokm : PnlOk e idx (acct em idx).pnl)
+    (hokm : ReserveOk e idx (acct em idx).pnl)
     (h : withdraw M e idx amount now o = .ok e') :
     CanonInv M e' ∧ e'.vault + amount = e.vault ∧
       ∃ et, Local.touch_account_full M { e with current_slot := now } idx now o = .ok et ∧
