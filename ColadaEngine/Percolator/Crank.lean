@@ -236,4 +236,9 @@ def keeper_crank (M caller_idx now_slot oracle_price : Nat) (funding_rate : Int)
            force_realize_errors := s.force_realize_errors, last_cursor := e.crank_cursor,
            sweep_complete := s.sweep_complete }
 
+-- The names these helpers had before the merge (`Local.*`), kept as aliases.
+namespace Local
+export KeeperLocal (settle_warmup_to_capital_for_crank free_slot usedWord accountAt isDust gc_scan garbage_collect_dust)
+end Local
+
 end ColadaEngine.Percolator

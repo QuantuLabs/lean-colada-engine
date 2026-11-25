@@ -1,9 +1,7 @@
 /-
   Dispatch of the `wt/h` ops (keeper crank, liquidation, warmup, funding) to their own model
-  (`Warmup`, `Funding`, `Liquidation`, `Crank`). These modules cannot be imported together with
-  `Fees` (`touch_account_for_force_realize`) or `Utilities` (the `KeeperLocal` helpers), so this
-  dispatch is run by `scripts/trace-check.sh` through the interpreter (`lean --run`) instead of
-  being linked into `tracecheck`.
+  (`Warmup`, `Funding`, `Liquidation`, `Crank`), whose local helpers live in `KeeperLocal`.
+  `tracecheck` runs this dispatch after the `wt/g` + `wt/i` one.
 -/
 import ColadaEngine.DiffPercolator.Replay
 import ColadaEngine.DiffPercolator.ReaderInput

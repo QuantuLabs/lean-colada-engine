@@ -253,4 +253,9 @@ def update_warmup_slope (M : Nat) (e : RiskEngine) (idx : Nat) : Result RiskEngi
     .ok (setAcct e idx { a with warmup_slope_per_step := slope,
                                 warmup_started_at_slot := e.current_slot })
 
+-- The names these helpers had before the merge (`Local.*`), kept as aliases.
+namespace Local
+export KeeperLocal (acct setAcct clear_used effective_max_funding_rate_bps_per_slot validate_funding_rate settle_warmup_to_capital)
+end Local
+
 end ColadaEngine.Percolator

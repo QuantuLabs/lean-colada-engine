@@ -73,3 +73,4 @@ import ColadaEngine.Percolator.Kani.Part3R2b
 import ColadaEngine.Percolator.Kani.Part3R2c
 import ColadaEngine.Percolator.Kani.Part3R3
 import ColadaEngine.Percolator.Kani.Part3R3b
+import ColadaEngine.Percolator.Proofs.Copies
