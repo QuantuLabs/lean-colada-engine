@@ -56,6 +56,29 @@ def withdrawEquityAfter (e : RiskEngine) (new_capital : Nat) (pnl position_size 
   let fee_debt := if fee_credits < 0 then neg_i128_to_u128 fee_credits else 0
   u128_sat_sub eq fee_debt
 
+/-- `colada.rs:2793–2855`: on the touched engine, refuse if capital is short or if a position would
+    end below initial margin at the oracle price; pay `amount` of capital out of the vault; refuse
+    (re-checked after the commit) unless strictly above maintenance margin. -/
+def withdrawCommit (e : RiskEngine) (idx amount oracle_price : Nat) : Result RiskEngine :=
+  let a := acc e idx
+  let old_capital := a.capital
+  if old_capital < amount then .error .InsufficientBalance
+  else
+    let new_capital := sub_u128 old_capital amount
+    let new_equity_mtm :=
+      withdrawEquityAfter e new_capital a.pnl a.position_size a.entry_price a.fee_credits
+        oracle_price
+    let initial_margin_required :=
+      mul_u128 (notionalAt a.position_size oracle_price) e.params.initial_margin_bps / 10000
+    if a.position_size ≠ 0 ∧ new_equity_mtm < initial_margin_required then
+      .error .Undercollateralized
+    else
+      let e := set_capital e idx new_capital
+      let e := { e with vault := sub_u128 e.vault amount }
+      if (acc e idx).position_size ≠ 0 ∧ !is_above_maintenance_margin_mtm e (acc e idx) oracle_price
+      then .error .Undercollateralized
+      else .ok e
+
 /-- `colada.rs:2747` `withdraw`: after full settlement, pay `amount` of capital out of the vault,
     refused if capital is short, if a position would end below initial margin at the oracle price,
     or (re-checked after the commit) not strictly above maintenance margin. The
@@ -68,22 +91,7 @@ def withdraw (M : Nat) (e : RiskEngine) (idx amount now_slot oracle_price : Nat)
   require_recent_full_sweep e now_slot
   if !is_used M e idx then throw .AccountNotFound
   let e ← touch_account_full M e idx now_slot oracle_price
-  let a := acc e idx
-  let old_capital := a.capital
-  if old_capital < amount then throw .InsufficientBalance
-  let new_capital := sub_u128 old_capital amount
-  let new_equity_mtm :=
-    withdrawEquityAfter e new_capital a.pnl a.position_size a.entry_price a.fee_credits oracle_price
-  if a.position_size ≠ 0 then
-    let position_notional := notionalAt a.position_size oracle_price
-    let initial_margin_required := mul_u128 position_notional e.params.initial_margin_bps / 10000
-    if new_equity_mtm < initial_margin_required then throw .Undercollateralized
-  let e := set_capital e idx new_capital
-  let e := { e with vault := sub_u128 e.vault amount }
-  if (acc e idx).position_size ≠ 0 then
-    if !is_above_maintenance_margin_mtm e (acc e idx) oracle_price then
-      throw .Undercollateralized
-  pure e
+  withdrawCommit e idx amount oracle_price
 
 /-- `colada.rs:3573` `top_up_insurance_fund`: add `amount` to both the vault and the insurance
     balance; report whether insurance is now strictly above the risk-reduction threshold. -/

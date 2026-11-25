@@ -1075,4 +1075,261 @@ theorem execute_trade_positions {M : Nat} {matcher : MatchingEngine} {e e' : Ris
     obtain ⟨-, hpu, hpl, hpo⟩ := tradeFill_pos hul (by simp; omega) (by simp; omega) h
     exact ⟨x.size, hab, Or.inr hsg, hpu, hpl, hpo⟩
 
+
+/-- `f 0 + … + f (n − 1)`. -/
+def sumTo : Nat → (Nat → Nat) → Nat
+  | 0, _ => 0
+  | n + 1, f => sumTo n f + f n
+
+/-- The absolute position of slot `j` as `total_open_interest` counts it (`saturating_abs` then
+    `as u128`). -/
+def absPos (e : RiskEngine) (j : Nat) : Nat := (saturating_abs_i128 (acc e j).position_size).toNat
+
+/-- The open-interest aggregate equals the sum of absolute positions over the `M` slots. -/
+def OIExact (M : Nat) (e : RiskEngine) : Prop := e.total_open_interest = sumTo M (absPos e)
+
+/-- Every slot's position is within `MAX_POSITION_ABS`. -/
+def PosBounded (e : RiskEngine) : Prop :=
+  ∀ j, saturating_abs_i128 (acc e j).position_size ≤ (MAX_POSITION_ABS : Int)
+
+theorem sumTo_congr {n : Nat} {f g : Nat → Nat} (h : ∀ j, f j = g j) : sumTo n f = sumTo n g := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp [sumTo, ih, h]
+
+theorem sumTo_le {n B : Nat} {f : Nat → Nat} (h : ∀ j, f j ≤ B) : sumTo n f ≤ n * B := by
+  induction n with
+  | zero => simp [sumTo]
+  | succ n ih => simp only [sumTo, Nat.succ_mul]; have := h n; omega
+
+theorem sumTo_two {n u l : Nat} {f g : Nat → Nat} (hul : u ≠ l)
+    (h : ∀ j, j ≠ u → j ≠ l → f j = g j) :
+    sumTo n g + (if u < n then f u else 0) + (if l < n then f l else 0) =
+      sumTo n f + (if u < n then g u else 0) + (if l < n then g l else 0) := by
+  induction n with
+  | zero => simp [sumTo]
+  | succ n ih =>
+    simp only [sumTo]
+    by_cases hu : n = u
+    · subst hu
+      have hl' : (l < n + 1) = (l < n) := by apply propext; omega
+      simp only [Nat.lt_irrefl, ite_false, Nat.lt_succ_self, ite_true, hl'] at ih ⊢
+      omega
+    by_cases hl : n = l
+    · subst hl
+      have hu' : (u < n + 1) = (u < n) := by apply propext; omega
+      simp only [Nat.lt_irrefl, ite_false, Nat.lt_succ_self, ite_true, hu'] at ih ⊢
+      omega
+    have hu' : (u < n + 1) = (u < n) := by apply propext; omega
+    have hl' : (l < n + 1) = (l < n) := by apply propext; omega
+    simp only [hu', hl', h n hu hl]
+    omega
+
+theorem SamePos.oiExact {M : Nat} {e e' : RiskEngine} (hs : SamePos e e') (h : OIExact M e) :
+    OIExact M e' := by
+  unfold OIExact at *
+  rw [hs.oi, h]
+  exact sumTo_congr fun j => by unfold absPos; rw [hs.pos]
+
+theorem SamePos.posBounded {e e' : RiskEngine} (hs : SamePos e e') (h : PosBounded e) :
+    PosBounded e' := fun j => by rw [hs.pos]; exact h j
+
+theorem tradeFill_oi {M : Nat} {e e' : RiskEngine} {l u now o p : Nat} {x : Int}
+    (hul : u ≠ l) (hu : u < e.accounts.size) (hl : l < e.accounts.size)
+    (h : tradeFill M e l u now o p x = .ok e') :
+    deltaUpdate e.total_open_interest (absPos e u + absPos e l) (absPos e' u + absPos e' l) =
+      .ok e'.total_open_interest ∧
+    saturating_abs_i128 (acc e' u).position_size ≤ (MAX_POSITION_ABS : Int) ∧
+    saturating_abs_i128 (acc e' l).position_size ≤ (MAX_POSITION_ABS : Int) := by
+  unfold tradeFill at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨⟨e2, una, lna⟩, h2, fee, _, g, hg, _, _, e3, h3, h4⟩ := h
+  have s2 := tradeSettle_samePos h2
+  have s4 := tradeAfter_samePos h4
+  obtain ⟨-, -, hbu, hbl, -⟩ := tradeLegs_ok hg
+  obtain ⟨-, h3u, h3l, -, hd⟩ := tradeCommit_pos hul (s2.size ▸ hu) (s2.size ▸ hl) h3
+  unfold absPos
+  rw [s4.pos, s4.pos, s4.oi, h3u, h3l, ← s2.oi]
+  exact ⟨hd, hbu, hbl⟩
+
+/-- **Open interest stays exact through a trade.** If `total_open_interest` equals the sum of
+    absolute positions before `execute_trade`, it still does after it, and every position stays
+    within `MAX_POSITION_ABS`.
+    Hypotheses: `hM` (part of `RiskEngine.WF`: the slab has exactly `M` slots), `hMb` (`M` is one of
+    the three compile-time `MAX_ACCOUNTS`, at most 4096), `hb` (every position within
+    `MAX_POSITION_ABS`; preserved here, and every position write in the trade path checks it). -/
+theorem execute_trade_oi {M : Nat} {matcher : MatchingEngine} {e e' : RiskEngine}
+    {l u now o : Nat} {size : Int} (hM : e.accounts.size = M) (hMb : M ≤ MAX_ACCOUNTS_PROD)
+    (hb : PosBounded e) (hoi : OIExact M e)
+    (h : execute_trade M matcher e l u now o size = .ok e') : OIExact M e' ∧ PosBounded e' := by
+  unfold execute_trade at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, _, hc, x, _, b, _, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  have s1 : SamePos e { e with current_slot := now } := SamePos.of_accounts rfl rfl
+  have hoi1 := s1.oiExact hoi
+  have hb1 := s1.posBounded hb
+  obtain ⟨hl, hu, hul, _⟩ := tradeChecks_ok hc
+  cases b with
+  | false =>
+    simp only [Bool.not_false, ite_true] at h
+    cases h
+    exact ⟨hoi1, hb1⟩
+  | true =>
+    simp only [Bool.not_true, Bool.false_eq_true, ite_false] at h
+    have hM1 : ({ e with current_slot := now } : RiskEngine).accounts.size = M := hM
+    generalize { e with current_slot := now } = e1 at h hoi1 hb1 hM1
+    obtain ⟨-, -, -, hpo⟩ := tradeFill_pos hul (by omega) (by omega) h
+    obtain ⟨hd, hbu, hbl⟩ := tradeFill_oi hul (by omega) (by omega) h
+    have hbe' : PosBounded e' := fun j => by
+      by_cases hju : j = u
+      · subst hju; exact hbu
+      by_cases hjl : j = l
+      · subst hjl; exact hbl
+      rw [hpo j hju hjl]; exact hb1 j
+    refine ⟨?_, hbe'⟩
+    have htwo := sumTo_two (n := M) (f := absPos e1) (g := absPos e') hul
+      (fun j hju hjl => by unfold absPos; rw [hpo j hju hjl])
+    simp only [hu, hl, ite_true] at htwo
+    have hle := sumTo_le (n := M) (f := absPos e') (B := MAX_POSITION_ABS)
+      (fun j => by unfold absPos; have := hbe' j; omega)
+    have hcap : M * MAX_POSITION_ABS < 2 ^ 128 := by
+      have := Nat.mul_le_mul_right MAX_POSITION_ABS hMb
+      unfold MAX_ACCOUNTS_PROD MAX_POSITION_ABS at *; omega
+    unfold OIExact at hoi1 ⊢
+    rw [hoi1] at hd
+    obtain ⟨hinc, hdec⟩ := deltaUpdate_ok hd
+    by_cases hgt : absPos e' u + absPos e' l > absPos e1 u + absPos e1 l
+    · rw [hinc hgt, u128_sat_add_eq (by omega)]; omega
+    · have := hdec hgt; omega
+
+theorem setAcc_samePos {e : RiskEngine} {i : Nat} {a : Account}
+    (ha : a.position_size = (acc e i).position_size) : SamePos e (setAcc e i a) := by
+  refine ⟨fun j => ?_, by simp, rfl⟩
+  rw [acc_setAcc]; split
+  · rename_i hh; obtain ⟨rfl, _⟩ := hh; exact ha
+  · rfl
+
+theorem depositFeeCore_pos {f : Nat} {a : Account} {amt now : Nat} :
+    (depositFeeCore f a amt now).1.position_size = a.position_size := by
+  unfold depositFeeCore; dsimp only
+  split <;> split <;> rfl
+
+theorem slot_samePos {e : RiskEngine} {s : Nat} : SamePos e { e with current_slot := s } :=
+  SamePos.of_accounts rfl rfl
+
+theorem vault_samePos {e : RiskEngine} {v : Nat} : SamePos e { e with vault := v } :=
+  SamePos.of_accounts rfl rfl
+
+theorem touch_account_full_samePos {M : Nat} {e e' : RiskEngine} {i now o : Nat}
+    (h : touch_account_full M e i now o = .ok e') : SamePos e e' := by
+  unfold touch_account_full at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, e2, h2, e3, h3, e4, h4, ⟨e5, p5⟩, h5, e6, h6, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  have s : SamePos e (pay_fee_debt_from_capital e6 i) := by
+    refine SamePos.trans ?_ pay_fee_debt_samePos
+    refine SamePos.trans ?_ (settle_warmup_to_capital_samePos h6)
+    refine SamePos.trans ?_ (settle_maintenance_fee_samePos h5)
+    refine SamePos.trans ?_ (restartWarmupIf_samePos h4)
+    refine SamePos.trans ?_ (settle_mark_to_oracle_samePos h3)
+    exact slot_samePos.trans (touch_account_samePos h2)
+  split at h
+  · split at h
+    · cases h
+    · simp only [ex_pure_ok] at h; exact h ▸ s
+  · simp only [ex_pure_ok] at h; exact h ▸ s
+
+/-- **Deposits never move positions or open interest.** -/
+theorem deposit_samePos {M : Nat} {e e' : RiskEngine} {idx amount now : Nat}
+    (h : deposit M e idx amount now = .ok e') : SamePos e e' := by
+  unfold deposit at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  simp only [ex_bind_ok, ex_pure_ok] at h
+  obtain ⟨_, _, e2, hw, rfl⟩ := h
+  refine SamePos.trans ?_ pay_fee_debt_samePos
+  refine SamePos.trans ?_ (settle_warmup_to_capital_samePos hw)
+  refine SamePos.trans ?_ set_capital_samePos
+  refine SamePos.trans ?_ vault_samePos
+  refine SamePos.trans ?_ creditInsurance_samePos
+  exact slot_samePos.trans (setAcc_samePos depositFeeCore_pos)
+
+theorem withdrawCommit_samePos {e e' : RiskEngine} {idx amount o : Nat}
+    (h : withdrawCommit e idx amount o = .ok e') : SamePos e e' := by
+  unfold withdrawCommit at h
+  dsimp only at h
+  split at h
+  · cases h
+  split at h
+  · cases h
+  split at h
+  · cases h
+  cases h
+  exact set_capital_samePos.trans vault_samePos
+
+/-- **Withdrawals never move positions or open interest.** -/
+theorem withdraw_samePos {M : Nat} {e e' : RiskEngine} {idx amount now o : Nat}
+    (h : withdraw M e idx amount now o = .ok e') : SamePos e e' := by
+  unfold withdraw at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨_, _, _, _, h⟩ := h
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e2, h2, h⟩ := h
+  exact slot_samePos.trans ((touch_account_full_samePos h2).trans (withdrawCommit_samePos h))
+
+/-- **Insurance top-ups never move positions or open interest.** -/
+theorem top_up_samePos {e e' : RiskEngine} {amount : Nat} {b : Bool}
+    (h : top_up_insurance_fund e amount = .ok (e', b)) : SamePos e e' := by
+  unfold top_up_insurance_fund at h
+  simp only [ex_bind_ok, ex_pure_ok, Prod.mk.injEq] at h
+  obtain ⟨_, _, rfl, _⟩ := h
+  exact SamePos.of_accounts rfl rfl
+
+theorem advance_slot_samePos {e : RiskEngine} {s : Nat} : SamePos e (advance_slot e s) :=
+  SamePos.of_accounts rfl rfl
+
+/-- **Open interest is exact after every operation of this range.** If `total_open_interest`
+    equals the sum of absolute positions (and positions are bounded) before any deposit,
+    withdrawal, trade, loss settlement, warmup conversion, insurance top-up or slot advance, the
+    same holds after it. Hypotheses as in `execute_trade_oi`. -/
+theorem oi_exact_preserved {M : Nat} {e : RiskEngine} (hM : e.accounts.size = M)
+    (hMb : M ≤ MAX_ACCOUNTS_PROD) (hb : PosBounded e) (hoi : OIExact M e) :
+    (∀ idx amt now e', deposit M e idx amt now = .ok e' → OIExact M e' ∧ PosBounded e') ∧
+    (∀ idx amt now o e', withdraw M e idx amt now o = .ok e' → OIExact M e' ∧ PosBounded e') ∧
+    (∀ matcher l u now o size e', execute_trade M matcher e l u now o size = .ok e' →
+      OIExact M e' ∧ PosBounded e') ∧
+    (∀ idx e', settle_loss_only M e idx = .ok e' → OIExact M e' ∧ PosBounded e') ∧
+    (∀ idx e', settle_warmup_to_capital M e idx = .ok e' → OIExact M e' ∧ PosBounded e') ∧
+    (∀ amt e' b, top_up_insurance_fund e amt = .ok (e', b) → OIExact M e' ∧ PosBounded e') ∧
+    (∀ s, OIExact M (advance_slot e s) ∧ PosBounded (advance_slot e s)) := by
+  have k : ∀ {e'}, SamePos e e' → OIExact M e' ∧ PosBounded e' :=
+    fun hs => ⟨hs.oiExact hoi, hs.posBounded hb⟩
+  exact ⟨fun _ _ _ _ h => k (deposit_samePos h), fun _ _ _ _ _ h => k (withdraw_samePos h),
+    fun _ _ _ _ _ _ _ h => execute_trade_oi hM hMb hb hoi h,
+    fun _ _ h => k (settle_loss_only_samePos h), fun _ _ h => k (settle_warmup_to_capital_samePos h),
+    fun _ _ _ h => k (top_up_samePos h), fun _ => k advance_slot_samePos⟩
+
 end ColadaEngine.Percolator
