@@ -107,6 +107,10 @@ def touch_account (M : Nat) (e : RiskEngine) (idx : Nat) : Result RiskEngine :=
 
 -- 10^6 price × 5 bps × 3 slots / 10^4 = 1500
 example : funding_delta 1000000 5 3 = some 1500 := by decide
+-- a price of 20 (0.00002 quote per base at 6 decimals) at the maximum 100 bps per slot:
+-- accrued slot by slot the index never moves; accrued over 5 slots at once it moves by 1
+example : funding_delta 20 100 1 = some 0 := by decide
+example : funding_delta 20 100 5 = some 1 := by decide
 -- truncation toward zero: −7 × 1 × 1 / 10^4 → 0, not −1
 example : funding_delta 7 (-1) 1 = some 0 := by decide
 -- the account pays: ceil(3 × 1 / 10^6) = 1; it receives: trunc(−3 / 10^6) = 0

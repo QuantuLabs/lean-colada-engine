@@ -823,4 +823,109 @@ theorem crank_loop_idx (M now o : Nat) (fra : Bool) (hM : 0 < M) (fuel : Nat) :
         · exact OkPost_pure _ _ (Or.inr (mask_lt _ _ hM))
         · exact hrec _ (mask_lt _ _ hM)
 
+/-- Helper. -/
+theorem chkI_some2 {w : Nat} {x r : Int} (h : chkI w x = some r) : r = x := by
+  unfold chkI at h; split at h <;> simp_all
+
+/-- Helper: a successful index increment is `trunc(p·r·dt / 10^4)`. -/
+theorem funding_delta_some {p r dt D : Int} (h : funding_delta p r dt = some D) :
+    D = (p * r * dt).tdiv 10000 := by
+  unfold funding_delta at h
+  simp only [bind, Option.bind] at h
+  cases h1 : i128_checked_mul p r with
+  | none => simp [h1] at h
+  | some a =>
+    simp only [h1] at h
+    cases h2 : i128_checked_mul a dt with
+    | none => simp [h2] at h
+    | some b =>
+      simp only [h2] at h
+      have ha := chkI_some2 h1; have hb := chkI_some2 h2
+      unfold i128_checked_div at h
+      simp at h
+      have := chkI_some2 h
+      rw [this, hb, ha]
+
+/-- Helper. -/
+theorem tdiv_e4_nonneg (v : Int) (h : 0 ≤ v) : v.tdiv 10000 = v / 10000 := by
+  rw [Int.tdiv_eq_ediv]; simp [h]
+
+/-- Helper. -/
+theorem tdiv_e4_nonpos (v : Int) (h : v ≤ 0) : v.tdiv 10000 = -((-v) / 10000) := by
+  have := Int.neg_tdiv (-v) 10000
+  rw [Int.neg_neg] at this
+  rw [this, tdiv_e4_nonneg _ (by omega)]
+
+/-- How much the funding index depends on the crank cadence: accruing `a + b` slots at once or
+    in two steps (same price and rate) differs by at most one index unit, and the split version is
+    never larger in magnitude — more frequent cranks charge at most one unit less per extra
+    accrual, never more. No precondition beyond `a, b ≥ 0` (slot counts). -/
+theorem funding_split_drift (p r a b D A B : Int) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hD : funding_delta p r (a + b) = some D) (hA : funding_delta p r a = some A)
+    (hB : funding_delta p r b = some B) :
+    (0 ≤ p * r → A + B ≤ D ∧ D ≤ A + B + 1) ∧ (p * r < 0 → D ≤ A + B ∧ A + B - 1 ≤ D) := by
+  rw [funding_delta_some hD, funding_delta_some hA, funding_delta_some hB]
+  rw [Int.mul_add]
+  constructor
+  · intro hpr
+    have h1 : 0 ≤ p * r * a := Int.mul_nonneg hpr ha
+    have h2 : 0 ≤ p * r * b := Int.mul_nonneg hpr hb
+    rw [tdiv_e4_nonneg (p * r * a + p * r * b) (by omega), tdiv_e4_nonneg (p * r * a) h1,
+      tdiv_e4_nonneg (p * r * b) h2]
+    omega
+  · intro hpr
+    have h1 : p * r * a ≤ 0 := Int.mul_nonpos_of_nonpos_of_nonneg (by omega) ha
+    have h2 : p * r * b ≤ 0 := Int.mul_nonpos_of_nonpos_of_nonneg (by omega) hb
+    rw [tdiv_e4_nonpos (p * r * a + p * r * b) (by omega), tdiv_e4_nonpos (p * r * a) h1,
+      tdiv_e4_nonpos (p * r * b) h2]
+    omega
+
+/-- When `|oracle × rate × elapsed| < 10^4`, a successful accrual leaves the funding index
+    unchanged while moving `last_funding_slot` to `now`: the funding of that interval is lost for
+    good (see Findings: low-priced markets cranked every slot accrue no funding). No
+    precondition. -/
+theorem accrue_funding_small_lost (e e' : RiskEngine) (now o : Nat)
+    (hsmall : ((o : Int) * e.funding_rate_bps_per_slot_last * (u64_sat_sub now e.last_funding_slot : Nat)).natAbs < 10000)
+    (h : accrue_funding e now o = .ok e') :
+    e'.funding_index_qpb_e6 = e.funding_index_qpb_e6 ∧ e'.last_funding_slot = now := by
+  refine ⟨?_, accrue_funding_sets_last_slot e e' now o h⟩
+  unfold accrue_funding at h
+  simp only at h
+  by_cases h1 : now < e.last_funding_slot
+  · simp only [h1, ↓reduceIte] at h; cases h
+  · simp only [h1, ↓reduceIte] at h
+    by_cases h2 : u64_sat_sub now e.last_funding_slot = 0
+    · simp only [h2, ↓reduceIte] at h; cases h; rfl
+    · simp only [h2, ↓reduceIte] at h
+      by_cases h3 : o = 0 ∨ o > MAX_ORACLE_PRICE
+      · simp only [h3, ↓reduceIte] at h; cases h
+      · simp only [h3, ↓reduceIte] at h
+        cases hv : validate_funding_rate e e.funding_rate_bps_per_slot_last with
+        | error => simp only [hv] at h; cases h
+        | ok u =>
+          cases u
+          simp only [hv] at h
+          by_cases h4 : u64_sat_sub now e.last_funding_slot > FUNDING_MAX_DT
+          · simp only [h4, ↓reduceIte] at h
+            by_cases h5 : e.funding_rate_bps_per_slot_last = 0
+            · rw [if_pos h5] at h; cases h; rfl
+            · rw [if_neg h5] at h; cases h
+          · simp only [h4, ↓reduceIte] at h
+            cases hd : funding_delta (↑o) e.funding_rate_bps_per_slot_last ↑(u64_sat_sub now e.last_funding_slot) with
+            | none => simp only [hd] at h; cases h
+            | some delta =>
+              simp only [hd] at h
+              cases ha : i128_checked_add e.funding_index_qpb_e6 delta with
+              | none => simp only [ha] at h; cases h
+              | some fi =>
+                simp only [ha] at h; cases h
+                have hdz : delta = 0 := by
+                  rw [funding_delta_some hd]
+                  generalize (o : Int) * e.funding_rate_bps_per_slot_last * ((u64_sat_sub now e.last_funding_slot : Nat) : Int) = v at *
+                  by_cases hv0 : 0 ≤ v
+                  · rw [tdiv_e4_nonneg _ hv0]; omega
+                  · rw [tdiv_e4_nonpos _ (by omega)]; omega
+                have := chkI_some2 ha
+                simp [this, hdz]
+
 end ColadaEngine.Percolator
