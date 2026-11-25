@@ -6,7 +6,7 @@ Earlier entries for these harnesses: `docs/scope/q7.md` (92–98), `docs/scope/r
 | Rust function (file:line) | Lean specification | Theorems | Status | Kani harness |
 |---|---|---|---|---|
 | `effective_pos_pnl` (colada.rs:971), `haircut_ratio` (colada.rs:951) | `effective_pos_pnl`, `haircut_ratio` (`Percolator/Aggregates.lean`) | `FinalFE.rounding_slack_bound` (FinalFE107.lean), reusing `Kani.sum_effective_pos_pnl_le_residual`, `Kani.residual_lt_sum_effective_add_count` (Part3.lean); helper `FinalFE.clamp_pos_le_pnl_pos_tot` | proven under a stated hypothesis: `pnl_pos_tot · (vault − c_tot − insurance) ≤ u128::MAX` (P2 only; P1 for every value) | 107 `proof_rounding_slack_bound` |
-| `close_account` (colada.rs:1489) with `touch_account_full` (colada.rs:2604) | `close_account` (`Percolator/Fees.lean`) with `Local.touch_account_full` (`Percolator/Trading.lean`) | `FinalFE.close_account_preserves_inv`, `FinalFE.close_account_flat_canon` (FinalFE92.lean); step lemmas `FinalFE.FlatStep.touch_full`, `FlatStep.fee`, `FlatStep.setCapital`, `FlatStep.credit`, `FlatStep.modAcc`; reusing `Q7b.close_account_frees_slot`, `setAcct_inert_inv`, `free_slot_inv`, `Q6.set_capital_down_inv`, `Kani.touch_account_flat`, `Kani.settle_mark_flat`, `Kani.settle_warmup_used_ok` | proven (all three Ok-path assertions, with the harness's own preconditions) | 92 `proof_close_account_preserves_inv` |
+| `close_account` (colada.rs:1489) with `touch_account_full` (colada.rs:2604) | `close_account` (`Percolator/Fees.lean`) with `Local.touch_account_full` (`Percolator/Trading.lean`) | `FinalFE.close_account_preserves_inv`, `FinalFE.close_account_flat_canon`, `FinalFE.close_account_flat_ok` (non-vacuity, FinalFE92.lean); step lemmas `FinalFE.FlatStep.touch_full`, `FlatStep.fee`, `FlatStep.setCapital`, `FlatStep.credit`, `FlatStep.modAcc`; reusing `Q7b.close_account_frees_slot`, `setAcct_inert_inv`, `free_slot_inv`, `Q6.set_capital_down_inv`, `Kani.touch_account_flat`, `Kani.settle_mark_flat`, `Kani.settle_warmup_used_ok` | proven (all three Ok-path assertions and the non-vacuity `assert_ok!`, with the harness's own preconditions) | 92 `proof_close_account_preserves_inv` |
 
 ### 92 in detail
 `close_account_preserves_inv`: `CanonInv` after the close (exact aggregates, conservation, free list,
@@ -15,6 +15,8 @@ are exactly the harness's: `CanonInv` before (`kani::assume`), the account's cap
 are 0 (written by the harness), `MAX_ACCOUNTS ≤ u16::MAX` (constant). Every step of the settlement
 on such an account is an account write that leaves capital, PnL, position and kind unchanged, or a
 zero-amount capital/insurance move (`FlatStep.*`); the account is then freed by `free_slot_inv`.
+`close_account_flat_ok` proves the harness's `assert_ok!`: the close succeeds whenever the slot is
+used, the clock does not go back and the funding-index difference fits `i128` (both 0 in the harness).
 For an account holding capital or PnL the settlement moves money and the general obligation of
 `close_account_spec` (`htouch`) stays open (see Open).
 
@@ -51,6 +53,7 @@ flooring slack is not bounded by `K`.
 | `FinalFE.close_account_flat_canon` | propext, Classical.choice, Quot.sound |
 | `FinalFE.FlatStep.touch_full` | propext, Classical.choice, Quot.sound |
 | `FinalFE.FlatStep.fee` | propext, Classical.choice, Quot.sound |
+| `FinalFE.close_account_flat_ok` | propext, Classical.choice, Quot.sound |
 No `sorry`, `native_decide`, `bv_decide`.
 
 ## Differences found between the Rust and the earlier draft or the Kani statements

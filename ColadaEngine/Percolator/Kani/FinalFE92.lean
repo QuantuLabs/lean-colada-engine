@@ -246,6 +246,53 @@ theorem close_account_preserves_inv {M : Nat} {e e' : RiskEngine} {idx now o cap
   have hf := Q7b.close_account_frees_slot hinv.1.2.2.2.2.1 h
   exact ⟨close_account_flat_canon hinv hM hc hp hpos h, hf.1, hf.2.2⟩
 
+/-- Harness 92 (`kani.rs:4521`), the non-vacuity assertion `assert_ok!(result)`: closing an
+    account with no capital, PnL or position always succeeds — nobody can be prevented from
+    closing an empty account. Hypotheses: `CanonInv` before; the account is used (the harness
+    created it with `add_user`) and flat (as in `close_account_flat_canon`); the clock does not go
+    back (`now = current_slot = 100` in the harness; `colada.rs:1490`); the funding-index
+    difference fits `i128` (both indices are 0 in the harness; `checked_sub` at colada.rs:2481). -/
+theorem close_account_flat_ok {M : Nat} {e : RiskEngine} {idx now o : Nat}
+    (hinv : CanonInv M e) (hu : is_used M e idx = true) (hc : (acct e idx).capital = 0)
+    (hp : (acct e idx).pnl = 0) (hpos : (acct e idx).position_size = 0)
+    (hs : e.current_slot ≤ now)
+    (hf : InI 128 (e.funding_index_qpb_e6 - (acct e idx).funding_index)) :
+    ∃ e' cap, close_account M (Local.touch_account_full M) e idx now o = .ok (e', cap) := by
+  have s0 : FlatStep M idx e e := ⟨hinv.1, hu, hc, hp, hpos, rfl, rfl, rfl, rfl, rfl, fun _ _ => rfl⟩
+  have s1 := s0.slot now
+  obtain ⟨_, _, hpos1, hu1⟩ := s1.lacc
+  have hf1 : InI 128 ({ e with current_slot := now }.funding_index_qpb_e6 -
+      (Local.acc { e with current_slot := now } idx).funding_index) := by
+    rw [local_acc_eq_acct]; exact hf
+  obtain ⟨et, ht, _⟩ := Kani.touch_account_full_flat (o := o) hu1 (Nat.le_refl now) hpos1 hf1
+  obtain ⟨hinvT, _, hcT, hpT, hposT, _⟩ := s1.touch_full ht
+  have hidx : ¬ idx ≥ M := by have := is_used_lt hu; omega
+  unfold close_account
+  have hslot : set_current_slot_monotonic e now = .ok { e with current_slot := now } := by
+    unfold set_current_slot_monotonic; rw [if_neg (by omega)]
+  rw [hslot]
+  dsimp only
+  have hu' : is_used M { e with current_slot := now } idx = true := hu
+  split
+  · rename_i hbad
+    exfalso
+    rcases hbad with hb | hb
+    · exact hidx hb
+    · simp [hu'] at hb
+  rw [ht]
+  try dsimp only
+  rw [if_neg (by rw [hposT]; decide)]
+  try dsimp only
+  generalize hE : (if (acct et idx).fee_credits < 0 then
+      setAcct et idx { acct et idx with fee_credits := 0 } else et) = E
+  have hEa : (acct E idx).capital = 0 ∧ (acct E idx).pnl = 0 := by
+    have hsz : idx < et.accounts.size := by rw [hinvT.2.2.2.1]; exact is_used_lt hu
+    rw [← hE]; split
+    · rw [acct_setAcct_self _ _ _ hsz]; exact ⟨hcT, hpT⟩
+    · exact ⟨hcT, hpT⟩
+  simp only [hEa.1, hEa.2, gt_iff_lt, Int.lt_irrefl, ite_false, Nat.not_lt_zero]
+  exact ⟨_, _, rfl⟩
+
 end
 
 end ColadaEngine.Percolator.Kani.FinalFE
