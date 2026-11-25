@@ -1,7 +1,7 @@
 # Scope FF — Kani harnesses 111, 117–122 of `percolator/tests/kani.rs`
 
 Lean: `ColadaEngine/Percolator/Kani/FinalFF.lean` (120, 121, the shared checker),
-`FinalFF2.lean` (111), `FinalFF3.lean` (119, steps 1–2); namespace `ColadaEngine.Percolator.Kani`.
+`FinalFF2.lean` (111), `FinalFF3.lean` (119, steps 1–2), `FinalFF4.lean` (122, low oracles); namespace `ColadaEngine.Percolator.Kani`.
 Model: `execute_trade` (`Trading.lean`), `keeper_crank` (`Crank.lean`), `deposit`, `add_user`,
 `add_lp`, `RiskEngine.new`, `recompute_aggregates`, as integrated on main.
 
@@ -33,7 +33,7 @@ MAX_ACCOUNTS`, part of `CanonInv`) holds for these states only when `MAX_ACCOUNT
 | 119 | kani.rs:6354 | `h119Deposits`, `h119Open` | `kani119_inv_after_deposits`, `kani119_inv_after_open` (FinalFF3) | partly proven (steps 1–2) | `proof_gap3_multi_step_lifecycle_conservation` |
 | 120 | kani.rs:6417 | `h120Setup`, `h120Trade` | `kani120_min_price`, `kani120_standard_price`, `kani120_max_price` (FinalFF) | proven for every value (no symbolic input) | `proof_gap4_trade_extreme_price_no_panic` |
 | 121 | kani.rs:6485 | `h121Setup`, `h121Trade` | `kani121_min_size`, `kani121_half_max_size_refused`, `kani121_max_size_refused` (FinalFF) | proven for every value (no symbolic input) | `proof_gap4_trade_extreme_size_no_panic` |
-| 122 | kani.rs:6552 | — | — | open | `proof_gap4_trade_partial_fill_diff_price_no_panic` |
+| 122 | kani.rs:6552 | `PartialFillDiffPriceMatcher`, `h122Setup`, `h122Trade` | `kani122_low_oracle_refused`, `execute_trade_pfdp_refused`, `deviation_refused` (FinalFF4) | partly proven (oracle ∈ [500 000, 999 000]: the trade is refused, every size) | `proof_gap4_trade_partial_fill_diff_price_no_panic` |
 
 What each proven theorem states:
 
@@ -47,11 +47,16 @@ What each proven theorem states:
 - 121: the trade of size 1 succeeds and leaves `CanonInv 4`; the trades of `MAX_POSITION_ABS/2`
   and `MAX_POSITION_ABS` return `Undercollateralized` (exactly), so the harness's INV branch is
   not reached for them.
+- 122: for every oracle in `[500 000, 999 000]` and every size, the trade is not `Ok` (the fill
+  price `oracle − 100 000` deviates by `⌊10^9 / oracle⌋ ≥ 1 001` bps > 1 000), so Kani's
+  assertion branch is never reached there; `execute_trade_pfdp_refused` holds for every state.
 - 119: both deposits succeed with `CanonInv 4` ("INV after deposits"), and the opening trade
   succeeds with `CanonInv 4` ("INV after open trade").
 
 ## Open
 
+- **122, oracle ∈ [999 001, 1 500 000]** (≈ 2.3·10^8 inputs with the sizes): the trade succeeds
+  (checked by evaluation at oracle 999 001, size 100) and needs the general trade theorem below.
 - **117** (oracle_1, oracle_2 ∈ [8·10^5, 1.2·10^6], size ∈ [50, 200]: ≈ 2.4·10^13 inputs),
   **122** (oracle ∈ [5·10^5, 1.5·10^6], size ∈ [50, 500]), **119 steps 3–4** (oracle_2 ∈
   [9.5·10^5, 1.05·10^6], rate ∈ (−10, 10)) and **118** (oracle_2 ∈ [9·10^5, 1.1·10^6],
@@ -78,6 +83,8 @@ What each proven theorem states:
 | `kani121_half_max_size_refused`, `kani121_max_size_refused` | propext |
 | `kani111_crank_with_fees_preserves_inv` | propext, Classical.choice, Quot.sound |
 | `allFrom_sound` | propext, Quot.sound |
+| `kani122_low_oracle_refused` | propext, Classical.choice, Quot.sound |
+| `execute_trade_pfdp_refused`, `deviation_refused` | propext, Quot.sound |
 | `freeWalk_chain` | none |
 
 No `sorry`, `native_decide`, `bv_decide`, `axiom`, `partial`, `unsafe`, `opaque`,
@@ -91,6 +98,9 @@ No `sorry`, `native_decide`, `bv_decide`, `axiom`, `partial`, `unsafe`, `opaque`
   (initial margin 10 % of a notional of 5·10^19 and 10^20, capital 10^18), proven exactly.
 - 120 at price 1: the notional `100 · 1 / 10^6` floors to 0, so `tradeFee` (`Trading.lean:215`)
   charges no fee and insurance stays 10 000; at 10^6 the fee is 1, at 10^15 it is 10^8.
+- 122: the price-deviation check floors `diff · 10 000 / oracle`, so a fill 100 000 below the
+  oracle passes for every oracle ≥ 999 001 (deviation 1 000 bps after flooring, actual
+  1.0009 %), not only from 10^6 as the 10 % reading suggests.
 - 118/119: the symbolic `funding_rate` of the harness does not reach any account in the crank it
   is passed to (it is stored for the next interval), so these harnesses exercise funding
   settlement only with a zero index move.
