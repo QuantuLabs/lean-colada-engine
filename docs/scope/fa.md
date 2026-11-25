@@ -50,8 +50,8 @@ No `bv_decide`, no `native_decide`.
 ## Differences found between the Rust and the earlier draft or the Kani statements
 
 - 42/43: the harnesses run with `maintenance_fee_per_slot = 1`. The statements need the per-slot fee below `2^63`
-  (so that `fee · dt`, `dt` a `u64`, fits the signed cast of `colada.rs:1218`); the crate does not bound this parameter
-  itself, so the bound is a stated hypothesis on the market's parameters.
+  (so that `fee · dt`, `dt` a `u64`, fits the signed cast of `colada.rs:1218`); the bound is a stated hypothesis on the
+  market's parameters.
 - 42: with pre-existing fee debt (credits < 0) the settlement repays debt from capital and the credits move toward 0; the
   general form is `fee_credits_never_inflate` (credits' ≤ max(credits, 0)); the harness's literal form needs credits ≥ 0.
 - 23: Kani's "insurance unchanged" is stated with the two conditions it relies on: the harness's `test_params` (no
@@ -62,6 +62,5 @@ No `bv_decide`, no `native_decide`.
   proven for every caller state and every account population with only the harnesses' own setup as hypotheses (lane
   Q2's `keeper_crank_best_effort` names the possible errors but not for a given state; `keeper_crank_no_risk_error`
   pins them to the state the crank starts from).
-- 29: Kani's `valid_state` per-account clause (`reserved_pnl ≤ max(pnl, 0)`) is kept by the withdrawal for an account
-  without a position; with a position, the funding and mark steps of the full settlement move the PnL without
-  touching the reservation, so the statement carries the flat-account hypothesis of the harness.
+- 29: the statement carries the harness's flat-account hypothesis; `valid_state` through the withdrawal of an account
+  with a position is not stated here.
