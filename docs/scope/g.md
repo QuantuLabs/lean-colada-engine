@@ -276,6 +276,11 @@ record in width.
   - Statement tried: `(acct (charge_maintenance_fee e idx now dt).1 idx).fee_credits ≤ (acct e idx).fee_credits`.
   - It does not hold for every fee and `dt` (the `as i128` cast at `:1220`), so it is not
     committed.
+- **Exact payout when profit is fully backed.**
+  - Statement tried: `(haircut_ratio e).1 = (haircut_ratio e).2 → 0 < pnl → effective_pos_pnl e pnl = pnl.toNat`.
+  - It does not hold when `pnl · h_num > u128::MAX` (the product saturates, `colada.rs:982`), so it
+    is not committed. The upper bounds `effective_pos_pnl_le` and `effective_equity_le` are
+    proven.
 - **Callees outside this range** (`touch_account`, `settle_mark_to_oracle`,
   `update_warmup_slope`, `settle_warmup_to_capital`, `touch_account_full`). The theorems about
   their callers assume these preserve `SlabInv`; that assumption is for the scopes that own
