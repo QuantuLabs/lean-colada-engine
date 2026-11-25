@@ -1,5 +1,156 @@
 import ColadaEngine.Spec.Basic
 
-namespace ColadaEngine
+/-!
+  Funding accrual, funding settlement and directional profit/loss.
+  Rust source: colada-engine/src/funding.rs and src/math.rs:480-516 (commit 5a45cbd).
 
-end ColadaEngine
+  Every function takes its Rust arguments as unbounded `Int`/`Nat` (the caller passes values
+  that already fit the Rust parameter types) and checks every intermediate result against the
+  width the Rust uses, returning the Rust error exactly where a `checked_*` call fails.
+-/
+
+namespace ColadaEngine.Funding
+
+/-- `FundingError` (funding.rs:4), same variants and order. -/
+inductive FundingError where
+  | overflow
+  | invalidInput
+  deriving DecidableEq, Repr
+
+def I64_MIN : Int := -2 ^ 63
+def I64_MAX : Int := 2 ^ 63 - 1
+def I128_MIN : Int := -2 ^ 127
+def I128_MAX : Int := 2 ^ 127 - 1
+
+/-- `FUNDING_RATE_UNIT_SLOTS` (funding.rs:9): the rate is quoted per 9000 slots. -/
+def UNIT_SLOTS : Int := 9000
+/-- `FUNDING_DEADBAND_Q32` (funding.rs:12) = (2^32 / 10000) * 5, about 0.05 %. -/
+def DEADBAND_Q32 : Int := (2 ^ 32 / 10000) * 5
+/-- `MAX_FUNDING_PREMIUM_Q32` (funding.rs:13) = (2^32 / 10000) * 300, about 3 %. -/
+def MAX_PREMIUM_Q32 : Int := (2 ^ 32 / 10000) * 300
+/-- `FUNDING_RATE_CAP_Q64_64` (funding.rs:14) = (2^64 / 10000) * 10, about 0.1 % per 9000 slots. -/
+def RATE_CAP : Int := (2 ^ 64 / 10000) * 10
+
+/-- A `checked_*` i128 result: `Overflow` outside `[-2^127, 2^127 - 1]`. -/
+def ckI128 (x : Int) : Except FundingError Int :=
+  if I128_MIN ≤ x ∧ x ≤ I128_MAX then .ok x else .error .overflow
+
+/-- A `checked_add` u64 result. -/
+def ckU64 (x : Nat) : Except FundingError Nat :=
+  if x ≤ U64_MAX then .ok x else .error .overflow
+
+/-- Rust's `Ord::clamp(self, lo, hi)` (callers always pass `lo ≤ hi`). -/
+def rustClamp (x lo hi : Int) : Int :=
+  if x < lo then lo else if hi < x then hi else x
+
+/-- funding.rs:26 `clamp_funding_premium_q32`: a mark/index premium smaller than 0.05 % in
+    absolute value pays no funding; any larger premium is capped at ±3 %.
+    `saturating_abs` maps `i64::MIN` to `i64::MAX`. -/
+def clampPremium (p : Int) : Int :=
+  let a := if p < 0 then min (-p) I64_MAX else p
+  if a < DEADBAND_Q32 then 0 else rustClamp p (-MAX_PREMIUM_Q32) MAX_PREMIUM_Q32
+
+/-- funding.rs:39 `div_i128_trunc_toward_zero`: Rust's `checked_div`, rounding toward zero;
+    fails on a zero divisor and on `i128::MIN / -1`. -/
+def divTrunc (n d : Int) : Except FundingError Int :=
+  if d = 0 ∨ (n = I128_MIN ∧ d = -1) then .error .overflow else .ok (n.tdiv d)
+
+/-- funding.rs:49 `funding_rate_q64_64_from_premium_q32`: the Q64.64 funding rate per 9000
+    slots is one eighth of the clamped premium, capped at ±0.1 %.
+    `checked_shl(32)` only fails for a shift ≥ 128 and `checked_div(8)` only for a zero divisor
+    or `i128::MIN / -1`, so neither ever fails; the shifted value is below 2^95 in absolute
+    value, so the shift never discards bits. -/
+def fundingRate (p : Int) : Except FundingError Int :=
+  let s := clampPremium p * 2 ^ 32
+  .ok (rustClamp (s.tdiv 8) (-RATE_CAP) RATE_CAP)
+
+/-- funding.rs:17 `FundingIndexStep`. -/
+structure IndexStep where
+  index : Int
+  rate : Int
+  carry : Int
+  lastSlot : Nat
+  changed : Bool
+  deriving DecidableEq, Repr
+
+/-- funding.rs:59 `funding_index_step_q64_64`: advances the cumulative funding index by
+    `rate * slots / 9000`, rounding toward zero, and keeps the exact remainder as a carry for
+    the next step. Every check fails with `Overflow`, in the Rust order. -/
+def indexStep (index carry : Int) (last k : Nat) (rate : Int) :
+    Except FundingError IndexStep :=
+  if k = 0 then .ok ⟨index, rate, carry, last, false⟩ else do
+    let m ← ckI128 (rate * k)
+    let num ← ckI128 (m + carry)
+    let delta ← divTrunc num UNIT_SLOTS
+    let d9 ← ckI128 (delta * UNIT_SLOTS)
+    let rem ← ckI128 (num - d9)
+    let idx ← ckI128 (index + delta)
+    let slot ← ckU64 (last + k)
+    .ok ⟨idx, rate, rem, slot, true⟩
+
+/-- funding.rs:141 `div_i128_floor`: integer division rounding toward minus infinity, built
+    from the truncating quotient and remainder. -/
+def divFloor (n d : Int) : Except FundingError Int :=
+  if d = 0 ∨ (n = I128_MIN ∧ d = -1) then .error .overflow else
+    let q := n.tdiv d
+    let r := n.tmod d
+    if r ≠ 0 ∧ ((0 < r) ≠ (0 < d)) then ckI128 (q - 1) else .ok q
+
+/-- funding.rs:105 `funding_pnl_for_signed_size_values`: the funding a position of
+    `size` receives (negative: pays) when the index moves from `entry` to `current`, in whole
+    quote atoms rounded down, the sub-atom dust (Q64 fraction) carried in `[0, 2^64)`. -/
+def fundingPnl (size entry current : Int) (carry : Nat) : Except FundingError (Int × Nat) :=
+  if size = 0 then .ok (0, carry) else do
+    let d ← ckI128 (current - entry)
+    let prod ← ckI128 (size * d)
+    let neg ← ckI128 (-prod)
+    let cn ← ckI128 (neg + carry)
+    let pnl ← divFloor cn (2 ^ 64)
+    if I64_MAX < pnl ∨ pnl < I64_MIN then .error .overflow else do
+      let realized ← ckI128 (pnl * 2 ^ 64)
+      let rem ← ckI128 (cn - realized)
+      if rem < 0 ∨ (U64_MAX : Int) < rem then .error .overflow else
+        .ok (pnl, rem.toNat)
+
+/-- funding.rs:156 `price_pnl_for_quote_notional`: the quote profit of closing `closeAbs` of a
+    position opened at `entry` at price `exec`, rounded down; a profit above `i64::MAX`
+    saturates, a loss below `i64::MIN` is an error. -/
+def pricePnl (positionSize : Int) (closeAbs entry exec : Nat) : Except FundingError Int :=
+  if positionSize = 0 ∨ closeAbs = 0 ∨ entry = 0 ∨ exec = 0 then .error .invalidInput else do
+    let signed : Int := if 0 < positionSize then closeAbs else -(closeAbs : Int)
+    let diff ← ckI128 ((exec : Int) - entry)
+    let num ← ckI128 (diff * signed)
+    let pnl ← divFloor num entry
+    let v := min pnl I64_MAX
+    if v < I64_MIN then .error .overflow else .ok v
+
+/-- math.rs:480 `FUNDED_MAX_ENTRY` = 2^44: the largest position size `funded_net_and_capped`
+    accepts. -/
+def FUNDED_MAX_ENTRY : Nat := 2 ^ 44
+
+/-- math.rs:482 `funded_signed_floor`: the floor of a signed quotient given its magnitude's
+    floor quotient and whether a remainder exists. The Rust `as i128` cast is exact for every
+    call from `funded_net_and_capped` (the quotient is below 2^109, see
+    `fundedNet_intermediates_fit`). -/
+def fundedSignedFloor (negative : Bool) (quotient : Nat) (remainder : Bool) : Int :=
+  if negative then -((quotient + (if remainder then 1 else 0) : Nat) : Int) else quotient
+
+/-- math.rs:490 `funded_net_and_capped`: a funded position's net result in quote atoms — price
+    profit/loss plus funding (only debits when `creditFunding` is false), both rounded down —
+    and that net clamped between minus the allocation and plus the size. -/
+def fundedNet (size : Int) (entry exit : Nat) (checkpoint current : Int) (allocated : Nat)
+    (creditFunding : Bool) : Except MathError (Int × Int) :=
+  let n := size.natAbs
+  if n = 0 ∨ FUNDED_MAX_ENTRY < n ∨ entry = 0 ∨ exit = 0 then .error .outOfEnvelope else
+    let priceMag := n * (if entry ≤ exit then exit - entry else entry - exit)
+    let price := fundedSignedFloor (decide (size < 0) != decide (exit < entry))
+      (priceMag / entry) (priceMag % entry != 0)
+    let delta := (current - checkpoint).natAbs
+    let low := n * (delta % 2 ^ 64)
+    let fundingQ := n * (delta / 2 ^ 64) + low / 2 ^ 64
+    let funding := fundedSignedFloor (decide (0 < size) == decide (checkpoint ≤ current))
+      fundingQ (low % 2 ^ 64 != 0)
+    let raw := price + if creditFunding then funding else min funding 0
+    .ok (raw, rustClamp raw (-(allocated : Int)) n)
+
+end ColadaEngine.Funding
