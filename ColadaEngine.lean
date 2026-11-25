@@ -97,3 +97,4 @@ import ColadaEngine.Percolator.Kani.Part3R5
 import ColadaEngine.Percolator.Kani.FinalFC
 import ColadaEngine.Percolator.Kani.FinalFCGc
 import ColadaEngine.Percolator.Kani.FinalFCGc2
+import ColadaEngine.Percolator.Kani.FinalFCCrank
