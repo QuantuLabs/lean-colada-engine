@@ -543,4 +543,158 @@ theorem subAssign_spec (x : I128Bpf) (r : BitVec 128) :
     (x.subAssign r).toInt = I128.subAssign x.toInt r.toInt := sub_spec x r
 
 end I128Bpf
+
+/-! ## The deployed `U128` (`[u64; 2]`) computes the meaning -/
+namespace U128Bpf
+
+private theorem map_new_toNat (o : Option (BitVec 128)) :
+    (o.map new).map toNat = o.map BitVec.toNat := by
+  cases o <;> simp
+
+/-- `U128::ZERO` holds 0. -/
+theorem toNat_ZERO : ZERO.toNat = U128.ZERO := by decide
+/-- `U128::MAX` (`[u64::MAX, u64::MAX]`) holds `2^128 - 1`. -/
+theorem toNat_MAX : MAX.toNat = U128.MAX := by decide
+
+/-- Every stored amount is a `u128`. -/
+theorem toNat_inRange (x : U128Bpf) : U128.InRange x.toNat := by
+  have := x.get.isLt; unfold U128.InRange U128.MAX toNat; omega
+
+/-- `set` leaves exactly `val` in the slot. -/
+theorem toNat_set (x : U128Bpf) (v : BitVec 128) : (x.set v).toNat = U128.set x.toNat v.toNat := by
+  have : x.set v = new v := rfl
+  rw [this, toNat_new]; rfl
+
+/-- `checked_add` adds exactly or refuses above `u128::MAX`. -/
+theorem checkedAdd_spec (x : U128Bpf) (r : BitVec 128) :
+    (x.checkedAdd r).map toNat = U128.checkedAdd x.toNat r.toNat := by
+  simp only [checkedAdd, map_new_toNat, U_prim_checkedAdd]; rfl
+/-- `checked_sub` subtracts exactly or refuses below zero: no balance can go negative. -/
+theorem checkedSub_spec (x : U128Bpf) (r : BitVec 128) :
+    (x.checkedSub r).map toNat = U128.checkedSub x.toNat r.toNat := by
+  simp only [checkedSub, map_new_toNat, U_prim_checkedSub]; rfl
+/-- `checked_mul` multiplies exactly or refuses. -/
+theorem checkedMul_spec (x : U128Bpf) (r : BitVec 128) :
+    (x.checkedMul r).map toNat = U128.checkedMul x.toNat r.toNat := by
+  simp only [checkedMul, map_new_toNat, U_prim_checkedMul]; rfl
+/-- `checked_div` is the floor quotient, refusing a zero divisor. -/
+theorem checkedDiv_spec (x : U128Bpf) (r : BitVec 128) :
+    (x.checkedDiv r).map toNat = U128.checkedDiv x.toNat r.toNat := by
+  simp only [checkedDiv, map_new_toNat, U_prim_checkedDiv]; rfl
+/-- `saturating_add` caps the sum at `u128::MAX`. -/
+theorem saturatingAdd_spec (x : U128Bpf) (r : BitVec 128) :
+    (x.saturatingAdd r).toNat = U128.saturatingAdd x.toNat r.toNat := by
+  rw [saturatingAdd, toNat_new, U_prim_saturatingAdd]; rfl
+/-- `saturating_add_u128`: same with a `U128` operand. -/
+theorem saturatingAddU128_spec (x r : U128Bpf) :
+    (x.saturatingAddU128 r).toNat = U128.saturatingAddU128 x.toNat r.toNat := by
+  rw [saturatingAddU128, toNat_new, U_prim_saturatingAdd]; rfl
+/-- `saturating_sub` floors the difference at zero. -/
+theorem saturatingSub_spec (x : U128Bpf) (r : BitVec 128) :
+    (x.saturatingSub r).toNat = U128.saturatingSub x.toNat r.toNat := by
+  rw [saturatingSub, toNat_new, U_prim_saturatingSub]; rfl
+/-- `saturating_sub_u128`: same with a `U128` operand. -/
+theorem saturatingSubU128_spec (x r : U128Bpf) :
+    (x.saturatingSubU128 r).toNat = U128.saturatingSubU128 x.toNat r.toNat := by
+  rw [saturatingSubU128, toNat_new, U_prim_saturatingSub]; rfl
+/-- `saturating_mul` caps the product at `u128::MAX`. -/
+theorem saturatingMul_spec (x : U128Bpf) (r : BitVec 128) :
+    (x.saturatingMul r).toNat = U128.saturatingMul x.toNat r.toNat := by
+  rw [saturatingMul, toNat_new, U_prim_saturatingMul]; rfl
+/-- `wrapping_add` is the sum modulo `2^128`. -/
+theorem wrappingAdd_spec (x : U128Bpf) (r : BitVec 128) :
+    (x.wrappingAdd r).toNat = U128.wrappingAdd x.toNat r.toNat := by
+  rw [wrappingAdd, toNat_new]; exact U_prim_wrappingAdd _ _
+/-- `max` holds the larger amount. -/
+theorem max_spec (x y : U128Bpf) : (x.max y).toNat = U128.max x.toNat y.toNat := by
+  unfold max U128.max toNat
+  by_cases h : y.get.toNat ≤ x.get.toNat
+  · have : y.get.ule x.get = true := by simpa [BitVec.ule_iff_le, BitVec.le_def] using h
+    simp [this, h]
+  · have : y.get.ule x.get = false := by
+      cases e : y.get.ule x.get
+      · rfl
+      · exact absurd (by simpa [BitVec.ule_iff_le, BitVec.le_def] using e) h
+    simp [this, show ¬ x.get.toNat ≥ y.get.toNat from h]
+/-- `min` holds the smaller amount. -/
+theorem min_spec (x y : U128Bpf) : (x.min y).toNat = U128.min x.toNat y.toNat := by
+  unfold min U128.min toNat
+  by_cases h : x.get.toNat ≤ y.get.toNat
+  · have : x.get.ule y.get = true := by simpa [BitVec.ule_iff_le, BitVec.le_def] using h
+    simp [this, h]
+  · have : x.get.ule y.get = false := by
+      cases e : x.get.ule y.get
+      · rfl
+      · exact absurd (by simpa [BitVec.ule_iff_le, BitVec.le_def] using e) h
+    simp [this, h]
+/-- `is_zero`, reading the two halves, is true exactly for a zero amount. -/
+theorem isZero_spec (x : U128Bpf) : x.isZero = U128.isZero x.toNat := by
+  have h1 : x.isZero = true ↔ x = ZERO := by
+    cases x; simp [isZero, ZERO]
+  have h2 : U128.isZero x.toNat = true ↔ x = ZERO := by
+    rw [eq_iff_toNat_eq, toNat_ZERO]; simp [U128.isZero, U128.ZERO]
+  exact Bool.eq_iff_iff.mpr (h1.trans h2.symm)
+/-- `Default` is zero. -/
+theorem default_spec : default.toNat = U128.default := toNat_ZERO
+/-- `Debug` prints `U128(<amount>)`. -/
+theorem debugFmt_spec (x : U128Bpf) : x.debugFmt = U128.debugFmt x.toNat := rfl
+/-- `Display` prints the amount. -/
+theorem displayFmt_spec (x : U128Bpf) : x.displayFmt = U128.displayFmt x.toNat := rfl
+/-- `From<u128>` stores the amount unchanged. -/
+theorem fromU128_spec (v : BitVec 128) : (fromU128 v).toNat = U128.fromU128 v.toNat :=
+  toNat_new v
+/-- `From<u64>` stores the `u64` amount unchanged. -/
+theorem fromU64_spec (v : BitVec 64) : (fromU64 v).toNat = U128.fromU64 v.toNat := by
+  rw [fromU64, toNat_new, U_prim_u64]; rfl
+/-- `From<U128> for u128` returns the stored amount. -/
+theorem intoU128_spec (x : U128Bpf) : (intoU128 x).toNat = U128.intoU128 x.toNat := rfl
+/-- `Ord` orders stored values by amount. -/
+theorem cmp_spec (x y : U128Bpf) : x.cmp y = U128.cmp x.toNat y.toNat := U_prim_cmp _ _
+/-- `PartialOrd` agrees with `Ord`. -/
+theorem partialCmp_spec (x y : U128Bpf) : x.partialCmp y = U128.partialCmp x.toNat y.toNat := by
+  simp [partialCmp, U128.partialCmp, cmp_spec]
+/-- The derived `PartialEq` (half by half) is equality of amounts. -/
+theorem eq_spec (x y : U128Bpf) : x.eq y = U128.eq x.toNat y.toNat := by
+  have h1 : x.eq y = true ↔ x = y := by
+    cases x; cases y; simp [eq]
+  have h2 : U128.eq x.toNat y.toNat = true ↔ x = y := by
+    rw [eq_iff_toNat_eq]; simp [U128.eq]
+  exact Bool.eq_iff_iff.mpr (h1.trans h2.symm)
+/-- `+ u128` saturates at `u128::MAX`. -/
+theorem add_spec (x : U128Bpf) (r : BitVec 128) : (x.add r).toNat = U128.add x.toNat r.toNat := by
+  rw [add, toNat_new, U_prim_saturatingAdd]; rfl
+/-- `+ U128` saturates at `u128::MAX`. -/
+theorem addU128_spec (x r : U128Bpf) : (x.addU128 r).toNat = U128.addU128 x.toNat r.toNat := by
+  rw [addU128, toNat_new, U_prim_saturatingAdd]; rfl
+/-- `- u128` floors at zero. -/
+theorem sub_spec (x : U128Bpf) (r : BitVec 128) : (x.sub r).toNat = U128.sub x.toNat r.toNat := by
+  rw [sub, toNat_new, U_prim_saturatingSub]; rfl
+/-- `- U128` floors at zero. -/
+theorem subU128_spec (x r : U128Bpf) : (x.subU128 r).toNat = U128.subU128 x.toNat r.toNat := by
+  rw [subU128, toNat_new, U_prim_saturatingSub]; rfl
+/-- `* u128` saturates at `u128::MAX`. -/
+theorem mul_spec (x : U128Bpf) (r : BitVec 128) : (x.mul r).toNat = U128.mul x.toNat r.toNat := by
+  rw [mul, toNat_new, U_prim_saturatingMul]; rfl
+/-- `* U128` saturates at `u128::MAX`. -/
+theorem mulU128_spec (x r : U128Bpf) : (x.mulU128 r).toNat = U128.mulU128 x.toNat r.toNat := by
+  rw [mulU128, toNat_new, U_prim_saturatingMul]; rfl
+private theorem map_new_div (e : Except RustPanic (BitVec 128)) :
+    (e.map new).map toNat = e.map BitVec.toNat := by
+  cases e <;> simp [Except.map]
+/-- `/ u128` is the floor quotient and panics on a zero divisor. -/
+theorem div_spec (x : U128Bpf) (r : BitVec 128) :
+    (x.div r).map toNat = U128.div x.toNat r.toNat := by
+  rw [div, map_new_div]; exact U_prim_div _ _
+/-- `/ U128` is the floor quotient and panics on a zero divisor. -/
+theorem divU128_spec (x r : U128Bpf) :
+    (x.divU128 r).map toNat = U128.divU128 x.toNat r.toNat := by
+  rw [divU128, map_new_div]; exact U_prim_div _ _
+/-- `+=` saturates. -/
+theorem addAssign_spec (x : U128Bpf) (r : BitVec 128) :
+    (x.addAssign r).toNat = U128.addAssign x.toNat r.toNat := add_spec x r
+/-- `-=` floors at zero. -/
+theorem subAssign_spec (x : U128Bpf) (r : BitVec 128) :
+    (x.subAssign r).toNat = U128.subAssign x.toNat r.toNat := sub_spec x r
+
+end U128Bpf
 end ColadaEngine.Percolator
