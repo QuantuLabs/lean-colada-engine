@@ -10,8 +10,16 @@ Rust: `colada-engine/percolator` at commit 5a45cbd (`src/colada.rs`, `tests/kani
 - `FinalFOd.lean` — trade → funding-rate update → `accrue_funding` → `touch_account_full`; harness 145.
 - `FinalFOe.lean` — the tails of 146 and 147 after their crank step.
 - `FinalFOf.lean` — `SlabInv ∧ CrankBounds` after the opening trade of 125 and 126.
+- `FinalFOg.lean` — `SameMF` frames: the after-commit phase of a trade whose legs end with PnL 0
+  keeps every account's money fields; the two accounts the commit writes.
+- `FinalFOh.lean` — fee debt, equity arithmetic, fee credits stay `i128` through the settlement.
+- `FinalFOi.lean` — harness 81 end to end.
+- `FinalFOj.lean`, `FinalFOk.lean` — harnesses 126 and 125 as written (kernel evaluation).
+- `FinalFOl.lean` — the concrete prefixes (deposits, opening trade) of 145, 146, 147.
+- `FinalFOm.lean` — 145 through the funding-rate update and the accrual.
 
-Build one module: `lake build ColadaEngine.Percolator.Kani.FinalFOf` (imports the others).
+Build: `lake build ColadaEngine.Percolator.Kani.FinalFOi ColadaEngine.Percolator.Kani.FinalFOk
+ColadaEngine.Percolator.Kani.FinalFOm` (imports the others).
 
 The method: `execute_trade_slab` / `execute_trade_conserved` (scope FT) need `NoSat`. For the
 opening trade of every harness of this scope (a `NoOpMatcher` fill, i.e. at the oracle price,
@@ -43,31 +51,40 @@ through `cp_of_slab` (every used slot of a `SlabInv` state satisfies `CP`).
 | `settle_mark_to_oracle` → `settle_loss_only` (colada.rs:2539, 3458) | keeper `settle_mark_to_oracle`, `settle_loss_only` | `mark_loss_conserved` | proven from `SlabInv` after the crank | 146 (steps after the crank) |
 | `settle_warmup_to_capital` → `withdraw` → `top_up_insurance_fund` (colada.rs:3490, 2747, 3573) | as named | `warmup_withdraw_topup_conserved`, `slab_topup_conserved` | proven from `SlabInv` after the closing trade | 147 (steps after the close) |
 | opening `NoOpMatcher` trade, `SlabInv ∧ CrankBounds` | `execute_trade` | `noOp_flat_trade_slab` | proven (no `CommitCounted`) | 125, 126 (`canonical_inv` slab + crank-bound parts) |
+| after-commit phase at PnL 0 (colada.rs:3428–3449) | `tradeAfter` | `tradeAfter_sameMF`, `settle_loss_nonneg`, `settle_warmup_zero`, `update_warmup_slope_sameMF`, `restartWarmupIf_sameMF`, `modAcc_sameMF` | proven | 81 |
+| commit (colada.rs:3350–3416) | `tradeCommit` | `tradeCommit_accs` | proven | 81 |
+| `account_equity_mtm_at_oracle` (colada.rs:2892) at PnL 0 and entry = oracle | `account_equity_mtm_at_oracle`, `Local.mark_pnl_for_position` | `mark_self`, `equity_mtm_zero` | proven | 81 |
+| margin-check equity (colada.rs:3228–3250) vs committed equity | `tradeSideEquity` | `side_le`, `feeDebt_anti`, `u128_sat_sub_mono`, `u128_sat_add_zero` | proven | 81 |
+| fee credits through the settlement phase (colada.rs:1190–1240) | `tradeSettle`, `Local.maintenanceFeeCharge` | `tradeSettle_flat_fcOk`, `settle_maintenance_fee_fcOk`, `maintenanceFeeCharge_fcOk`, `touch_flat_fcOk`, `mark_flat_fcOk`, `restartWarmupIf_fcOk`, `set_capital_fcOk`, `creditInsurance_fcOk`, `modAcc_fcOk` | proven | 81 |
+| risk-increasing test from flat (colada.rs:3280–3297) | `tradeRiskIncreasing`, `tradeMarginRequired` | `risk_from_zero` | proven | 81 |
+| `execute_trade` → `is_above_margin_bps_mtm` (colada.rs:2978, 2924) | as named | `harness81` | proven under the harness's shape (flat traders with PnL 0, fee credits `i128`) | 81 |
+| harness 126 run | `h126Setup`, `h126Check` | `kani126_check`, `kani126_trade_ok`, `kani126_harness` | proven (the harness as written, kernel evaluation) | 126 |
+| harness 125 runs, `dt ∈ [1, 500]` | `h125Trade`, `h125Stamp`, `h125Dt`, `h125Check` | `kani125_check`, `kani125_harness` | proven (the harness as written, kernel evaluation of all 500 values) | 125 |
+| deposits + opening trade of 145–147 | `lifeSetup`, `lifeCheck` | `lifeCheck_sound`, `kani145_prefix`, `kani146_prefix`, `kani147_prefix` | proven (kernel evaluation; these steps have no symbolic input) | 145, 146, 147 (first two `canonical_inv` assertions) |
+| `set_funding_rate_for_next_interval` → `accrue_funding` | as named | `canon_rate_accrue`, `kani145_through_accrue` | proven, every rate, slot and oracle | 145 ("INV after accrue_funding") |
 
 ## Harness status
 
 | # | Harness | status | theorems | what remains |
 |---|---|---|---|---|
-| 80 | `proof_execute_trade_conservation` (kani.rs:3986) | proven for every value (under the harness's structural shape: slab invariant, fresh traders, OI room, `2·pnl_pos_tot < 2^127`) | `harness80`, `trade_touch_conserved` | — |
-| 81 | `proof_execute_trade_margin_enforcement` (kani.rs:4036) | partly proven (unchanged: margin decision level, `tradeMarginChecks_iff`) | — | post-trade IM on the committed state (see Open) |
-| 125 | `proof_gap5_fee_credits_trade_then_settle_bounded` (kani.rs:6701) | partly proven | `noOp_flat_trade_slab` (+ earlier fee-credit theorems) | `PerAccountInv` after the trade; the direct `last_fee_slot` write and the fee settlement for the slab part |
-| 126 | `proof_gap5_fee_credits_saturating_near_max` (kani.rs:6766) | partly proven | `noOp_flat_trade_slab` (+ earlier fee-credit theorems) | `PerAccountInv` after the trade |
-| 145 | `proof_lifecycle_trade_then_touch_full_conservation` (kani.rs:7682) | partly proven: conservation assertion proven | `harness145_conservation`, `trade_accrue_touch_full_conserved` | `canonical_inv` after trade / accrual / both full settlements (`PerAccountInv` through the trade) |
-| 146 | `proof_lifecycle_trade_crash_settle_loss_conservation` (kani.rs:7754) | partly proven: the steps after the crank | `mark_loss_conserved` | `SlabInv` through `keeper_crank` (any outcome); `canonical_inv` clauses |
-| 147 | `proof_lifecycle_trade_warmup_withdraw_topup_conservation` (kani.rs:7813) | partly proven: the steps after the closing trade | `warmup_withdraw_topup_conserved`, `slab_topup_conserved` | crank; `NoSat` for the closing trade (traders not flat); `canonical_inv` clauses |
+| 80 | `proof_execute_trade_conservation` (kani.rs:3986) | proven under a stated hypothesis: every capital, size and price; hypotheses `SlabInv` before, fresh traders, open-interest room, `2·pnl_pos_tot < 2^127` (the harness's state satisfies all four) | `harness80`, `trade_touch_conserved` (FinalFOc, FinalFO) | — |
+| 81 | `proof_execute_trade_margin_enforcement` (kani.rs:4036) | proven under a stated hypothesis: every capital, size and price; hypotheses: slab size `M`, fresh traders (no position, PnL 0), fee credits `i128` | `harness81` (FinalFOi) | — |
+| 125 | `proof_gap5_fee_credits_trade_then_settle_bounded` (kani.rs:6701) | proven within the harness's bounds (its whole range `dt ∈ [1, 500]`, kernel evaluation): every assertion incl. `canonical_inv` | `kani125_harness` (FinalFOk); general slab part `noOp_flat_trade_slab` (FinalFOf) | `canonical_inv` for other fixtures (`PerAccountInv` through `execute_trade`, FT Open) |
+| 126 | `proof_gap5_fee_credits_saturating_near_max` (kani.rs:6766) | proven within the harness's bounds (no symbolic input: the harness as written, kernel evaluation) | `kani126_harness` (FinalFOj); general slab part `noOp_flat_trade_slab` | same as 125 |
+| 145 | `proof_lifecycle_trade_then_touch_full_conservation` (kani.rs:7682) | partly proven: conservation assertion for every `oracle_2` and rate; `canonical_inv` after deposits, trade (kernel) and after the accrual (every `oracle_2`, rate) | `harness145_conservation` (FinalFOd), `kani145_prefix` (FinalFOl), `kani145_through_accrue` (FinalFOm) | `canonical_inv` after the two `touch_account_full` (see Open) |
+| 146 | `proof_lifecycle_trade_crash_settle_loss_conservation` (kani.rs:7754) | partly proven: `canonical_inv` after deposits and trade (kernel); conservation of mark → loss from any `SlabInv` state | `kani146_prefix` (FinalFOl), `mark_loss_conserved` (FinalFOe) | `keeper_crank` keeping `SlabInv`/`canonical_inv` (every outcome); `canonical_inv` after mark and loss |
+| 147 | `proof_lifecycle_trade_warmup_withdraw_topup_conservation` (kani.rs:7813) | partly proven: `canonical_inv` after the opening trade (kernel); conservation of warmup → withdraw → top-up from any `SlabInv` state | `kani147_prefix` (FinalFOl), `warmup_withdraw_topup_conserved`, `slab_topup_conserved` (FinalFOe) | crank; `NoSat` and `canonical_inv` for the closing trade; `canonical_inv` after warmup, withdraw, top-up |
 | 98 | `proof_variation_margin_no_pnl_teleport` (kani.rs:4823) | open | — | see Open |
 
 ## Open
 
-- **81, end to end.** Statement: for a `NoOpMatcher` trade between flat traders with PnL 0,
-  `execute_trade … = .ok e' → (acct e' u).position_size ≠ 0 →
-  is_above_margin_bps_mtm e' (acct e' u) o e'.params.initial_margin_bps = true` (and the same for
-  the LP). Route: the margin check uses `tradeSideEquity` with the pre-commit fee credits and
-  `min(capital, i128::MAX)`; on the committed state the PnL stays 0 through `tradeAfter`
-  (`settleLossCore` and `warmupConvertCore` are the identity at PnL 0), the entry price is the
-  oracle (mark 0) and the fee credits only rise (`tradeCommit_fee_credits`), so the post-trade
-  equity is at least the checked one and the required margin is the same (both sides grow from 0:
-  initial margin). Not finished in the time box.
+- **145, `canonical_inv` after the two `touch_account_full`.** Route tried: `FS.touch_account_full_canon`
+  at the post-accrual state needs `PnlPosRoom` at the states after the user's funding and mark
+  steps. After the opening trade both PnLs are 0 and `pnl_pos_tot = 0` (concrete), so with exact
+  aggregates (`FS.touch_account_canonBut`, `FS.settle_mark_canonBut`) `pnl_pos_tot` after each step
+  is the user's positive PnL, an `i128`, below `2^127`; `ReserveOk` holds with reserve 0. Not
+  written in the time box. The LP's settlement afterwards needs a numeric bound on both traders'
+  funding and mark PnL (`funding_payment_bounds`, `mark_pnl_exact`, Proofs/Keeper.lean).
 - **146, 147 crank step.** No theorem on `main` states that `keeper_crank` keeps `SlabInv` (or
   conservation) in every outcome; `keeper_crank_V` (vault unchanged) is the only money frame.
   With such a theorem, `mark_loss_conserved` and `warmup_withdraw_topup_conserved` close the
@@ -76,11 +93,12 @@ through `cp_of_slab` (every used slot of a `SlabInv` state satisfies `CP`).
   positions needs the funding and mark PnL bounds (FT Open: `NoSat` from input bounds).
 - **98.** Two engines, symbolic open/close prices (2·10^5 values each) and size (50 values); the
   user's capital after the close depends on each engine's haircut; no general statement attempted.
-- **`canonical_inv` (`PerAccountInv`) through `execute_trade`** (125, 126, 145–147): scope FT Open.
+- **`canonical_inv` (`PerAccountInv`) through `execute_trade` for every state** (the general form of
+  125, 126 and of the closing trade of 147): scope FT Open.
 
 ## Axioms
 
-`#print axioms` (scratch files `ax1.lean`–`ax4.lean` under the lane TMPDIR):
+`#print axioms` (scratch files `ax1.lean`–`ax8.lean` under the lane TMPDIR). The kernel evaluations use `decide +kernel` (no `native_decide`, no `Lean.ofReduceBool`):
 
 | theorem | axioms |
 |---|---|
@@ -91,6 +109,11 @@ through `cp_of_slab` (every used slot of a `SlabInv` state satisfies `CP`).
 | `cp_of_slab` | propext, Quot.sound |
 | `warmupConvertCore_used` | Quot.sound |
 | `settle_warmup_used`, `mark_loss_conserved`, `slab_topup_conserved`, `warmup_withdraw_topup_conserved`, `noOp_flat_trade_slab` | propext, Classical.choice, Quot.sound |
+| `tradeAfter_sameMF`, `settle_warmup_zero`, `equity_mtm_zero`, `side_le`, `harness81` | propext, Classical.choice, Quot.sound |
+| `tradeCommit_accs`, `settle_loss_nonneg`, `feeDebt_anti`, `u128_sat_sub_mono`, `u128_sat_add_zero`, `tradeSettle_flat_fcOk`, `risk_from_zero` | propext, Quot.sound |
+| `mark_self` | propext |
+| `kani126_check`, `kani126_trade_ok`, `kani125_check`, `kani145_prefix`, `kani146_prefix`, `kani147_prefix`, `canon_rate_accrue` | propext |
+| `kani126_harness`, `kani125_harness`, `lifeCheck_sound`, `kani145_through_accrue` | propext, Quot.sound |
 
 No `sorry`, no custom axiom, no `native_decide`, no `bv_decide`.
 
@@ -106,6 +129,12 @@ No `sorry`, no custom axiom, no `native_decide`, no `bv_decide`.
 - Kani's `conservation_fast_no_funding` compares the vault with the SATURATING sum
   `c_tot + insurance`; the Lean statements prove the exact inequality, which implies it
   (`conservationFast_of_conserved`).
+- Harness 81 asserts initial margin after the trade for both sides. The trade's own check
+  (`tradeMarginChecks_iff`) requires initial margin only for a side whose risk increases
+  (maintenance margin otherwise); the harness's traders start flat, so both sides open and the
+  check is the initial one (`risk_from_zero`). The check measures equity before the commit (fee
+  credits before the fee is credited, capital clamped to `i128::MAX`); `harness81` shows the
+  committed equity is never below it, so the check carries over.
 - Harness 145 asserts conservation after the user's `touch_account_full` at any `oracle_2` and any
   funding rate; the proof needs no bound on either (Kani: `oracle_2 ∈ [8·10^5, 1.2·10^6]`,
   rate ∈ (−50, 50)).
