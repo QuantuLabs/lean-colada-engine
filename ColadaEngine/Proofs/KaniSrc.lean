@@ -10,6 +10,7 @@ import ColadaEngine.Spec.U256
 import ColadaEngine.Proofs.U256
 import ColadaEngine.Proofs.Rounding
 import ColadaEngine.Spec.Secure
+import ColadaEngine.Proofs.Funding
 
 namespace ColadaEngine.KaniSrc
 
@@ -440,5 +441,38 @@ theorem secure_fill_sell_bounds (x p ref v : Nat) (hp : 0 < p) (hx : 0 < x)
     by_cases h1 : (max w 1 + 1) * 2 ^ 32 ≤ min (p * 2 ^ 32) ref
     · exact Or.inr (Nat.lt_of_not_le (fun h2 => this ⟨h1, h2⟩))
     · exact Or.inl (Nat.lt_of_not_le h1)
+
+/-! ## Error precedence -/
+
+/-- `checked_price_bounds` (math.rs:297) reports a zero bound before an inverted band, for every
+    pair of prices (`conversion_validation_precedence`). -/
+theorem checkedPriceBounds_errors (lo hi : Nat) :
+    ((lo = 0 ∨ hi = 0) → checkedPriceBounds lo hi = .error .zeroPrice) ∧
+    (0 < lo → 0 < hi → hi < lo → checkedPriceBounds lo hi = .error .invertedPriceBounds) := by
+  unfold checkedPriceBounds
+  constructor
+  · intro h; rw [ite_eq_left h]
+  · intro h1 h2 h3
+    rw [ite_eq_right (by omega), ite_eq_left (show lo > hi from h3)]
+
+/-- An open requirement with unsupported decimals is refused with `InvalidDecimals` before any
+    other check, whatever the margin, prices and free atoms. -/
+theorem openPreHaircutRequirement_invalid_decimals (im free d : Nat) (pr : PriceBoundsQ64)
+    (hd : ¬ (6 ≤ d ∧ d ≤ 9)) :
+    openPreHaircutRequirement im pr d free = .error .invalidDecimals := by
+  have hs : collateralScale d = .error .invalidDecimals := by
+    unfold collateralScale; split <;> first | rfl | omega
+  unfold openPreHaircutRequirement
+  rw [hs]; rfl
+
+/-- `funded_net_and_capped` (math.rs:490) refuses with `OutOfEnvelope` a zero size, a size above
+    `2^44`, a zero entry or a zero exit price, whatever the indexes and allocation. -/
+theorem fundedNet_outOfEnvelope (size : Int) (entry exit : Nat) (cp cur : Int) (alloc : Nat)
+    (credit : Bool)
+    (h : size.natAbs = 0 ∨ 2 ^ 44 < size.natAbs ∨ entry = 0 ∨ exit = 0) :
+    Funding.fundedNet size entry exit cp cur alloc credit = .error .outOfEnvelope := by
+  unfold Funding.fundedNet
+  dsimp only
+  rw [ite_eq_left (by unfold Funding.FUNDED_MAX_ENTRY; exact h)]
 
 end ColadaEngine.KaniSrc
