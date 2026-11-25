@@ -240,3 +240,13 @@ import ColadaEngine.Percolator.Proofs.SpecMapSB2xE
 import ColadaEngine.Percolator.Proofs.SpecMapSB2xF
 import ColadaEngine.Percolator.Proofs.SpecMapSB2xG
 import ColadaEngine.Percolator.Proofs.SpecMapSB2xH
+import ColadaEngine.Percolator.Proofs.CrankFull
+import ColadaEngine.Percolator.Proofs.CrankFull2
+import ColadaEngine.Percolator.Proofs.CrankFull3
+import ColadaEngine.Percolator.Proofs.CrankFull4
+import ColadaEngine.Percolator.Proofs.CrankFull5
+import ColadaEngine.Percolator.Proofs.CrankFull6
+import ColadaEngine.Percolator.Proofs.CrankFull7
+import ColadaEngine.Percolator.Proofs.CrankFull8
+import ColadaEngine.Percolator.Proofs.CrankFull9
+import ColadaEngine.Percolator.Proofs.CrankFull10
