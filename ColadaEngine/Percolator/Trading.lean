@@ -73,34 +73,41 @@ end ColadaEngine.Percolator
 namespace ColadaEngine.Percolator.Local
 open ColadaEngine.Percolator
 
-/-- `colada.rs:1190` `settle_maintenance_fee` (local copy): charge `fee_per_slot × dt` against
-    fee credits, pay any resulting debt from capital into insurance, then refuse if a position is
-    left at or below maintenance margin. Returns the amount paid from capital.
-    `due as i128` and `pay as i128` are `as` casts (wrapping). -/
-def settle_maintenance_fee (M : Nat) (e : RiskEngine) (idx now_slot oracle_price : Nat) :
-    Result (RiskEngine × Nat) := do
-  if idx ≥ M || !is_used M e idx then throw .Unauthorized
-  let dt := u64_sat_sub now_slot (acc e idx).last_fee_slot
-  if dt = 0 then return (e, 0)
+/-- `colada.rs:1209–1240` (part of `settle_maintenance_fee`, local copy): with `dt > 0` slots
+    elapsed, charge `fee_per_slot × dt` against fee credits and pay any resulting debt from
+    capital into insurance. Returns the amount paid from capital. `due as i128` and `pay as i128`
+    are `as` casts (wrapping). -/
+def maintenanceFeeCharge (e : RiskEngine) (idx now_slot dt : Nat) : RiskEngine × Nat :=
   let due := u128_sat_mul e.params.maintenance_fee_per_slot dt
   let e := modAcc e idx fun a =>
     { a with last_fee_slot := now_slot,
              fee_credits := i128_sat_sub a.fee_credits (u128_as_i128 due) }
-  let (e, paid) :=
-    if (acc e idx).fee_credits < 0 then
-      let owed := neg_i128_to_u128 (acc e idx).fee_credits
-      let current_cap := (acc e idx).capital
-      let pay := min owed current_cap
-      let e := set_capital e idx (u128_sat_sub current_cap pay)
-      let e := creditInsurance e pay
-      let e := modAcc e idx fun a =>
-        { a with fee_credits := i128_sat_add a.fee_credits (u128_as_i128 pay) }
-      (e, pay)
-    else (e, 0)
-  if (acc e idx).position_size ≠ 0 then
-    if !is_above_maintenance_margin_mtm e (acc e idx) oracle_price then
-      throw .Undercollateralized
-  pure (e, paid)
+  if (acc e idx).fee_credits < 0 then
+    let owed := neg_i128_to_u128 (acc e idx).fee_credits
+    let current_cap := (acc e idx).capital
+    let pay := min owed current_cap
+    let e := set_capital e idx (u128_sat_sub current_cap pay)
+    let e := creditInsurance e pay
+    let e := modAcc e idx fun a =>
+      { a with fee_credits := i128_sat_add a.fee_credits (u128_as_i128 pay) }
+    (e, pay)
+  else (e, 0)
+
+/-- `colada.rs:1190` `settle_maintenance_fee` (local copy): charge the maintenance fee accrued
+    since `last_fee_slot` (`maintenanceFeeCharge`), then refuse if a position is left at or below
+    maintenance margin. Returns the amount paid from capital. -/
+def settle_maintenance_fee (M : Nat) (e : RiskEngine) (idx now_slot oracle_price : Nat) :
+    Result (RiskEngine × Nat) :=
+  if idx ≥ M || !is_used M e idx then .error .Unauthorized
+  else
+    let dt := u64_sat_sub now_slot (acc e idx).last_fee_slot
+    if dt = 0 then .ok (e, 0)
+    else
+      let r := maintenanceFeeCharge e idx now_slot dt
+      if (acc r.1 idx).position_size ≠ 0 ∧
+          !is_above_maintenance_margin_mtm r.1 (acc r.1 idx) oracle_price then
+        .error .Undercollateralized
+      else .ok r
 
 end ColadaEngine.Percolator.Local
 
@@ -186,7 +193,7 @@ def touch_account_full (M : Nat) (e : RiskEngine) (idx now_slot oracle_price : N
   let old_avail_gross := availGross (acc e idx)
   let e ← settle_mark_to_oracle M e idx oracle_price
   let new_avail_gross := availGross (acc e idx)
-  let e ← if new_avail_gross > old_avail_gross then update_warmup_slope M e idx else pure e
+  let e ← restartWarmupIf M e idx (decide (new_avail_gross > old_avail_gross))
   let (e, _) ← settle_maintenance_fee M e idx now_slot oracle_price
   let e ← settle_warmup_to_capital M e idx
   let e := pay_fee_debt_from_capital e idx
@@ -300,24 +307,26 @@ def tradeSettle (M : Nat) (e : RiskEngine) (lp_idx user_idx now_slot oracle_pric
   let e ← settle_mark_to_oracle M e lp_idx oracle_price
   let user_new_avail := availGross (acc e user_idx)
   let lp_new_avail := availGross (acc e lp_idx)
-  let e ← if user_new_avail > user_old_avail then update_warmup_slope M e user_idx else pure e
-  let e ← if lp_new_avail > lp_old_avail then update_warmup_slope M e lp_idx else pure e
+  let e ← restartWarmupIf M e user_idx (decide (user_new_avail > user_old_avail))
+  let e ← restartWarmupIf M e lp_idx (decide (lp_new_avail > lp_old_avail))
   let (e, _) ← settle_maintenance_fee M e user_idx now_slot oracle_price
   let (e, _) ← settle_maintenance_fee M e lp_idx now_slot oracle_price
   pure (e, user_new_avail, lp_new_avail)
 
-/-- `colada.rs:3076–3449`: a validated fill of `exec_size` at `exec_price`. `e` is the engine after
-    `tradeChecks` (positions as at line 3019). -/
-def tradeFill (M : Nat) (e : RiskEngine) (lp_idx user_idx now_slot oracle_price exec_price : Nat)
-    (exec_size : Int) : Result RiskEngine := do
-  let old_user_pos := (acc e user_idx).position_size
-  let old_lp_pos := (acc e lp_idx).position_size
-  let (e, user_new_avail, lp_new_avail) ← tradeSettle M e lp_idx user_idx now_slot oracle_price
-  -- 3125–3133: fee
-  let fee ← tradeFee e.params.trading_fee_bps exec_price exec_size
-  -- 3136–3184: new positions, trade PnL, fee from capital
-  let user := acc e user_idx
-  let lp := acc e lp_idx
+/-- The two legs of a fill as computed at `colada.rs:3136–3184`. -/
+structure TradeLegs where
+  new_user_position : Int
+  new_lp_position : Int
+  new_user_pnl : Int
+  new_lp_pnl : Int
+  new_user_capital : Nat
+  deriving DecidableEq, Repr
+
+/-- `colada.rs:3136–3184`: new positions (user `+exec_size`, LP `−exec_size`, checked and bounded
+    by `MAX_POSITION_ABS`), the trade PnL `t = (oracle − exec_price)·exec_size / 10^6` (truncated)
+    booked `+t` to the user and `−t` to the LP, and the fee taken from the user's capital. -/
+def tradeLegs (user lp : Account) (oracle_price exec_price fee : Nat) (exec_size : Int) :
+    Result TradeLegs := do
   let new_user_position ← okOr (i128_checked_add user.position_size exec_size) .Overflow
   let new_lp_position ← okOr (i128_checked_sub lp.position_size exec_size) .Overflow
   if saturating_abs_i128 new_user_position > (MAX_POSITION_ABS : Int) ∨
@@ -328,66 +337,78 @@ def tradeFill (M : Nat) (e : RiskEngine) (lp_idx user_idx now_slot oracle_price 
   let new_user_pnl ← okOr (i128_checked_add user.pnl trade_pnl) .Overflow
   let new_lp_pnl ← okOr (i128_checked_sub lp.pnl trade_pnl) .Overflow
   let new_user_capital ← okOr (u128_checked_sub user.capital fee) .InsufficientBalance
-  -- 3186–3222: projected haircut
-  let old_user_pnl_pos := posPart user.pnl
-  let new_user_pnl_pos := posPart new_user_pnl
-  let old_lp_pnl_pos := posPart lp.pnl
-  let new_lp_pnl_pos := posPart new_lp_pnl
-  let projected := projectPnlPosTot e.pnl_pos_tot old_user_pnl_pos new_user_pnl_pos
-    old_lp_pnl_pos new_lp_pnl_pos
+  pure { new_user_position, new_lp_position, new_user_pnl, new_lp_pnl, new_user_capital }
+
+/-- `colada.rs:3186–3348`: the post-trade margin checks with the haircut recomputed on the
+    projected `pnl_pos_tot`. -/
+def tradeMarginChecks (e : RiskEngine) (user lp : Account) (oracle_price : Nat) (g : TradeLegs) :
+    Result Unit := do
+  let projected := projectPnlPosTot e.pnl_pos_tot (posPart user.pnl) (posPart g.new_user_pnl)
+    (posPart lp.pnl) (posPart g.new_lp_pnl)
   let h := projectedHaircut e projected
-  -- 3224–3348: margin checks
-  if new_user_position ≠ 0 then
-    if tradeSideEquity h new_user_capital new_user_pnl user.fee_credits ≤
-        tradeMarginRequired e.params user.position_size new_user_position oracle_price then
+  if g.new_user_position ≠ 0 then
+    if tradeSideEquity h g.new_user_capital g.new_user_pnl user.fee_credits ≤
+        tradeMarginRequired e.params user.position_size g.new_user_position oracle_price then
       throw .Undercollateralized
-  if new_lp_position ≠ 0 then
-    if tradeSideEquity h lp.capital new_lp_pnl lp.fee_credits ≤
-        tradeMarginRequired e.params lp.position_size new_lp_position oracle_price then
+  if g.new_lp_position ≠ 0 then
+    if tradeSideEquity h lp.capital g.new_lp_pnl lp.fee_credits ≤
+        tradeMarginRequired e.params lp.position_size g.new_lp_position oracle_price then
       throw .Undercollateralized
-  -- 3350–3416: commit
+
+/-- `colada.rs:3381–3393` and `3402–3412`: move an incrementally maintained sum from `old_v` to
+    `new_v` — an increase is added saturating, a decrease is subtracted checked (`Overflow` if the
+    aggregate is smaller than the decrease). -/
+def deltaUpdate (v old_v new_v : Nat) : Result Nat :=
+  if new_v > old_v then .ok (u128_sat_add v (new_v - old_v))
+  else okOr (u128_checked_sub v (old_v - new_v)) .Overflow
+
+/-- `colada.rs:3350–3416`: commit both legs, the fee (user capital → insurance, also credited to
+    the user's `fee_credits`), and the aggregates `c_tot`, `pnl_pos_tot`, `total_open_interest`,
+    `net_lp_pos`, `lp_sum_abs`, `lp_max_abs`. `old_user_pos`/`old_lp_pos` are the positions read
+    at line 3019. -/
+def tradeCommit (e : RiskEngine) (lp_idx user_idx oracle_price fee : Nat)
+    (old_user_pos old_lp_pos : Int) (g : TradeLegs) : Result RiskEngine := do
+  let user := acc e user_idx
+  let lp := acc e lp_idx
   let insurance_fund : InsuranceFund :=
     { fee_revenue := add_u128 e.insurance_fund.fee_revenue fee
       balance := add_u128 e.insurance_fund.balance fee }
   let user' : Account :=
     { user with fee_credits := i128_sat_add user.fee_credits (u128_as_i128 fee),
-                pnl := new_user_pnl, position_size := new_user_position,
-                entry_price := oracle_price, capital := new_user_capital }
+                pnl := g.new_user_pnl, position_size := g.new_user_position,
+                entry_price := oracle_price, capital := g.new_user_capital }
   let lp' : Account :=
-    { lp with pnl := new_lp_pnl, position_size := new_lp_position, entry_price := oracle_price }
+    { lp with pnl := g.new_lp_pnl, position_size := g.new_lp_position,
+              entry_price := oracle_price }
   let e := setAcc (setAcc e user_idx user') lp_idx lp'
   let e := { e with insurance_fund := insurance_fund, c_tot := u128_sat_sub e.c_tot fee,
-                    pnl_pos_tot := projectPnlPosTot e.pnl_pos_tot old_user_pnl_pos
-                      new_user_pnl_pos old_lp_pnl_pos new_lp_pnl_pos }
+                    pnl_pos_tot := projectPnlPosTot e.pnl_pos_tot (posPart user.pnl)
+                      (posPart g.new_user_pnl) (posPart lp.pnl) (posPart g.new_lp_pnl) }
   let old_oi := (saturating_abs_i128 old_user_pos).toNat + (saturating_abs_i128 old_lp_pos).toNat
-  let new_oi :=
-    (saturating_abs_i128 new_user_position).toNat + (saturating_abs_i128 new_lp_position).toNat
-  let e ←
-    if new_oi > old_oi then
-      pure { e with total_open_interest := u128_sat_add e.total_open_interest (new_oi - old_oi) }
-    else do
-      let v ← okOr (u128_checked_sub e.total_open_interest (old_oi - new_oi)) .Overflow
-      pure { e with total_open_interest := v }
+  let new_oi := (saturating_abs_i128 g.new_user_position).toNat +
+    (saturating_abs_i128 g.new_lp_position).toNat
+  let oi ← deltaUpdate e.total_open_interest old_oi new_oi
+  let e := { e with total_open_interest := oi }
   let old_lp_abs := (saturating_abs_i128 old_lp_pos).toNat
-  let new_lp_abs := (saturating_abs_i128 new_lp_position).toNat
+  let new_lp_abs := (saturating_abs_i128 g.new_lp_position).toNat
   let net ← okOr ((i128_checked_sub e.net_lp_pos old_lp_pos).bind
-    (fun n => i128_checked_add n new_lp_position)) .Overflow
+    (fun n => i128_checked_add n g.new_lp_position)) .Overflow
   let e := { e with net_lp_pos := net }
-  let e ←
-    if new_lp_abs > old_lp_abs then
-      pure { e with lp_sum_abs := u128_sat_add e.lp_sum_abs (new_lp_abs - old_lp_abs) }
-    else do
-      let v ← okOr (u128_checked_sub e.lp_sum_abs (old_lp_abs - new_lp_abs)) .Overflow
-      pure { e with lp_sum_abs := v }
-  let e := { e with lp_max_abs := max e.lp_max_abs new_lp_abs }
-  -- 3418–3449: warmup restart, two-pass settlement, slopes
+  let sum_abs ← deltaUpdate e.lp_sum_abs old_lp_abs new_lp_abs
+  let e := { e with lp_sum_abs := sum_abs }
+  pure { e with lp_max_abs := max e.lp_max_abs new_lp_abs }
+
+/-- `colada.rs:3418–3449`: restart warmup if the trade raised `AvailGross`, settle losses of both
+    sides before any profit conversion, then recompute both warmup slopes. -/
+def tradeAfter (M : Nat) (e : RiskEngine) (lp_idx user_idx : Nat) (g : TradeLegs)
+    (user_new_avail lp_new_avail : Nat) : Result RiskEngine := do
   let user_post_trade_avail :=
-    if new_user_pnl > 0 then u128_sat_sub new_user_pnl.toNat (acc e user_idx).reserved_pnl else 0
+    if g.new_user_pnl > 0 then u128_sat_sub g.new_user_pnl.toNat (acc e user_idx).reserved_pnl
+    else 0
   let lp_post_trade_avail :=
-    if new_lp_pnl > 0 then u128_sat_sub new_lp_pnl.toNat (acc e lp_idx).reserved_pnl else 0
-  let e ← if user_post_trade_avail > user_new_avail then update_warmup_slope M e user_idx
-    else pure e
-  let e ← if lp_post_trade_avail > lp_new_avail then update_warmup_slope M e lp_idx else pure e
+    if g.new_lp_pnl > 0 then u128_sat_sub g.new_lp_pnl.toNat (acc e lp_idx).reserved_pnl else 0
+  let e ← restartWarmupIf M e user_idx (decide (user_post_trade_avail > user_new_avail))
+  let e ← restartWarmupIf M e lp_idx (decide (lp_post_trade_avail > lp_new_avail))
   let e ← settle_loss_only M e user_idx
   let e ← settle_loss_only M e lp_idx
   let e ← settle_warmup_to_capital M e user_idx
@@ -395,6 +416,18 @@ def tradeFill (M : Nat) (e : RiskEngine) (lp_idx user_idx now_slot oracle_price 
   let e ← update_warmup_slope M e user_idx
   update_warmup_slope M e lp_idx
 
+/-- `colada.rs:3076–3449`: a validated fill of `exec_size` at `exec_price`. `e` is the engine after
+    `tradeChecks` (positions as at line 3019). -/
+def tradeFill (M : Nat) (e : RiskEngine) (lp_idx user_idx now_slot oracle_price exec_price : Nat)
+    (exec_size : Int) : Result RiskEngine := do
+  let old_user_pos := (acc e user_idx).position_size
+  let old_lp_pos := (acc e lp_idx).position_size
+  let (e, user_new_avail, lp_new_avail) ← tradeSettle M e lp_idx user_idx now_slot oracle_price
+  let fee ← tradeFee e.params.trading_fee_bps exec_price exec_size
+  let g ← tradeLegs (acc e user_idx) (acc e lp_idx) oracle_price exec_price fee exec_size
+  tradeMarginChecks e (acc e user_idx) (acc e lp_idx) oracle_price g
+  let e ← tradeCommit e lp_idx user_idx oracle_price fee old_user_pos old_lp_pos g
+  tradeAfter M e lp_idx user_idx g user_new_avail lp_new_avail
 
 /-- `colada.rs:2978` `execute_trade`: the user trades `size` against the LP through `matcher`.
     Both accounts are settled to the oracle price, the fill's price difference to the oracle is

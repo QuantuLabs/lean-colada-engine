@@ -679,4 +679,251 @@ theorem deposit_vault {M : Nat} {e e' : RiskEngine} {idx amount now_slot : Nat}
   simp only [set_capital_vault, creditInsurance_vault, setAcc_vault, add_u128]
   exact u128_sat_add_eq hb.1
 
+
+/-- `e'` has the same position in every slot as `e`, the same slab size and the same open-interest
+    aggregate. -/
+structure SamePos (e e' : RiskEngine) : Prop where
+  pos : ∀ j, (acc e' j).position_size = (acc e j).position_size
+  size : e'.accounts.size = e.accounts.size
+  oi : e'.total_open_interest = e.total_open_interest
+
+theorem SamePos.refl (e : RiskEngine) : SamePos e e := ⟨fun _ => rfl, rfl, rfl⟩
+theorem SamePos.trans {a b c : RiskEngine} (h1 : SamePos a b) (h2 : SamePos b c) : SamePos a c :=
+  ⟨fun j => (h2.pos j).trans (h1.pos j), h2.size.trans h1.size, h2.oi.trans h1.oi⟩
+theorem SamePos.of_accounts {e e' : RiskEngine} (ha : e'.accounts = e.accounts)
+    (ho : e'.total_open_interest = e.total_open_interest) : SamePos e e' :=
+  ⟨fun j => by unfold acc; rw [ha], by rw [ha], ho⟩
+
+section
+variable {e : RiskEngine} {i : Nat}
+
+theorem modAcc_samePos {f : Account → Account} (hf : ∀ a, (f a).position_size = a.position_size) :
+    SamePos e (modAcc e i f) := by
+  refine ⟨fun j => ?_, by simp, rfl⟩
+  rw [acc_modAcc]; split
+  · rename_i h; obtain ⟨rfl, _⟩ := h; exact hf _
+  · rfl
+
+theorem set_pnl_samePos {p : Int} : SamePos e (set_pnl e i p) := by
+  refine ⟨fun j => ?_, by simp [set_pnl], rfl⟩
+  unfold set_pnl; dsimp only; rw [acc_modAcc]
+  by_cases hb : i = j ∧ i < e.accounts.size
+  · obtain ⟨rfl, hb2⟩ := hb
+    simp only [hb2, and_self, ite_true]; rfl
+  · simp only [hb, ite_false]; rfl
+theorem set_capital_samePos {c : Nat} : SamePos e (set_capital e i c) := by
+  refine ⟨fun j => ?_, by simp [set_capital], rfl⟩
+  unfold set_capital; dsimp only; rw [acc_modAcc]
+  by_cases hb : i = j ∧ i < e.accounts.size
+  · obtain ⟨rfl, hb2⟩ := hb
+    simp only [hb2, and_self, ite_true]; rfl
+  · simp only [hb, ite_false]; rfl
+theorem creditInsurance_samePos {p : Nat} : SamePos e (creditInsurance e p) :=
+  SamePos.of_accounts rfl rfl
+
+theorem pay_fee_debt_samePos : SamePos e (pay_fee_debt_from_capital e i) := by
+  unfold pay_fee_debt_from_capital; dsimp only
+  split
+  · split
+    · refine (set_capital_samePos.trans creditInsurance_samePos).trans (modAcc_samePos ?_)
+      intro _; rfl
+    · exact SamePos.refl _
+  · exact SamePos.refl _
+
+theorem lossPayStep_samePos : SamePos e (lossPayStep e i) := by
+  unfold lossPayStep; dsimp only
+  split
+  · exact set_capital_samePos.trans set_pnl_samePos
+  · exact SamePos.refl _
+
+theorem settleLossCore_samePos : SamePos e (settleLossCore e i) := by
+  unfold settleLossCore; dsimp only
+  split
+  · split
+    · exact lossPayStep_samePos.trans set_pnl_samePos
+    · exact lossPayStep_samePos
+  · exact SamePos.refl _
+
+theorem warmupConvertCore_samePos : SamePos e (warmupConvertCore e i) := by
+  unfold warmupConvertCore; dsimp only
+  split
+  · refine SamePos.trans (SamePos.trans ?_ (modAcc_samePos ?_)) (modAcc_samePos ?_)
+    rotate_left; (intro _; rfl); (intro _; rfl)
+    split
+    · exact (set_pnl_samePos.trans set_capital_samePos).trans pay_fee_debt_samePos
+    · exact SamePos.refl _
+  · exact SamePos.refl _
+
+end
+
+section
+variable {M : Nat} {e e' : RiskEngine} {i : Nat}
+
+theorem update_warmup_slope_samePos (h : update_warmup_slope M e i = .ok e') : SamePos e e' := by
+  unfold update_warmup_slope at h
+  split at h
+  · cases h
+  · cases h; exact modAcc_samePos fun _ => rfl
+
+theorem settle_loss_only_samePos (h : settle_loss_only M e i = .ok e') : SamePos e e' := by
+  unfold settle_loss_only at h
+  split at h
+  · cases h
+  · cases h; exact settleLossCore_samePos
+
+theorem settle_warmup_to_capital_samePos (h : settle_warmup_to_capital M e i = .ok e') :
+    SamePos e e' := by
+  rw [settle_warmup_to_capital_eq h]
+  exact settleLossCore_samePos.trans warmupConvertCore_samePos
+
+theorem fundingPayStep_samePos {d : Int} (h : fundingPayStep e i d = .ok e') : SamePos e e' := by
+  unfold fundingPayStep at h
+  split at h
+  · simp only [ex_bind_ok] at h
+    obtain ⟨_, _, h⟩ := h
+    split at h
+    all_goals (simp only [ex_bind_ok, ex_pure_ok] at h)
+    · obtain ⟨_, _, _, _, _, _, rfl⟩ := h; exact set_pnl_samePos
+    · obtain ⟨_, _, _, _, rfl⟩ := h; exact set_pnl_samePos
+  · simp only [ex_pure_ok] at h; subst h; exact SamePos.refl _
+
+theorem settle_account_funding_samePos (h : settle_account_funding e i = .ok e') :
+    SamePos e e' := by
+  unfold settle_account_funding at h
+  simp only [ex_bind_ok, ex_pure_ok] at h
+  obtain ⟨_, _, e1, h1, rfl⟩ := h
+  refine (fundingPayStep_samePos h1).trans (modAcc_samePos ?_)
+  intro _; rfl
+
+theorem settle_mark_to_oracle_samePos {o : Nat} (h : settle_mark_to_oracle M e i o = .ok e') :
+    SamePos e e' := by
+  unfold settle_mark_to_oracle at h
+  split at h
+  · cases h
+  split at h
+  · cases h; refine modAcc_samePos ?_; intro _; rfl
+  simp only [ex_bind_ok, ex_pure_ok] at h
+  obtain ⟨_, _, _, _, rfl⟩ := h
+  refine set_pnl_samePos.trans (modAcc_samePos ?_)
+  intro _; rfl
+
+theorem touch_account_samePos (h : touch_account M e i = .ok e') : SamePos e e' := by
+  unfold touch_account at h
+  split at h
+  · cases h
+  · exact settle_account_funding_samePos h
+
+end
+
+section
+variable {M : Nat} {e e' : RiskEngine} {i : Nat}
+
+theorem maintenanceFeeCharge_samePos {now dt : Nat} :
+    SamePos e (maintenanceFeeCharge e i now dt).1 := by
+  unfold maintenanceFeeCharge; dsimp only
+  have h0 : SamePos e (modAcc e i fun a =>
+      { a with last_fee_slot := now,
+               fee_credits := i128_sat_sub a.fee_credits
+                 (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) }) := by
+    refine modAcc_samePos ?_; intro _; rfl
+  split
+  · dsimp only
+    refine ((h0.trans set_capital_samePos).trans creditInsurance_samePos).trans (modAcc_samePos ?_)
+    intro _; rfl
+  · exact h0
+
+theorem settle_maintenance_fee_samePos {now o paid : Nat}
+    (h : settle_maintenance_fee M e i now o = .ok (e', paid)) : SamePos e e' := by
+  unfold settle_maintenance_fee at h
+  split at h
+  · cases h
+  dsimp only at h
+  split at h
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at h; rw [← h.1]; exact SamePos.refl _
+  split at h
+  · cases h
+  · simp only [Except.ok.injEq] at h
+    have : e' = (maintenanceFeeCharge e i now (u64_sat_sub now (acc e i).last_fee_slot)).1 := by
+      rw [h]
+    rw [this]; exact maintenanceFeeCharge_samePos
+
+theorem restartWarmupIf_samePos {b : Bool} (h : restartWarmupIf M e i b = .ok e') :
+    SamePos e e' := by
+  unfold restartWarmupIf at h
+  split at h
+  · exact update_warmup_slope_samePos h
+  · cases h; exact SamePos.refl _
+
+theorem tradeSettle_samePos {l u now o una lna : Nat}
+    (h : tradeSettle M e l u now o = .ok (e', una, lna)) : SamePos e e' := by
+  unfold tradeSettle at h
+  simp only [ex_bind_ok, ex_pure_ok, Prod.mk.injEq] at h
+  obtain ⟨e1, h1, e2, h2, e3, h3, e4, h4, e5, h5, e6, h6, ⟨e7, p7⟩, h7, ⟨e8, p8⟩, h8, he, _, _⟩ := h
+  subst he
+  exact (touch_account_samePos h1).trans <| (touch_account_samePos h2).trans <|
+    (settle_mark_to_oracle_samePos h3).trans <| (settle_mark_to_oracle_samePos h4).trans <|
+    (restartWarmupIf_samePos h5).trans <| (restartWarmupIf_samePos h6).trans <|
+    (settle_maintenance_fee_samePos h7).trans (settle_maintenance_fee_samePos h8)
+
+theorem tradeAfter_samePos {l u una lna : Nat} {g : TradeLegs}
+    (h : tradeAfter M e l u g una lna = .ok e') : SamePos e e' := by
+  unfold tradeAfter at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, e2, h2, e3, h3, e4, h4, e5, h5, e6, h6, e7, h7, h⟩ := h
+  exact (restartWarmupIf_samePos h1).trans <| (restartWarmupIf_samePos h2).trans <|
+    (settle_loss_only_samePos h3).trans <|
+    (settle_loss_only_samePos h4).trans <| (settle_warmup_to_capital_samePos h5).trans <|
+    (settle_warmup_to_capital_samePos h6).trans <| (update_warmup_slope_samePos h7).trans
+    (update_warmup_slope_samePos h)
+
+end
+
+theorem okOr_ok {α : Type} {o : Option α} {err : RiskError} {a : α} :
+    okOr o err = .ok a ↔ o = some a := by
+  cases o <;> simp [okOr]
+
+theorem i128_checked_add_some {a b c : Int} (h : i128_checked_add a b = some c) : c = a + b := by
+  unfold i128_checked_add chkI at h; split at h
+  · cases h; rfl
+  · cases h
+
+theorem i128_checked_sub_some {a b c : Int} (h : i128_checked_sub a b = some c) : c = a - b := by
+  unfold i128_checked_sub chkI at h; split at h
+  · cases h; rfl
+  · cases h
+
+/-- The legs of a fill: the user's position moves by exactly `+exec_size`, the LP's by exactly
+    `−exec_size`, both end within `MAX_POSITION_ABS`, and the trade PnL is booked `+t` / `−t`. -/
+theorem tradeLegs_ok {user lp : Account} {o p fee : Nat} {x : Int} {g : TradeLegs}
+    (h : tradeLegs user lp o p fee x = .ok g) :
+    g.new_user_position = user.position_size + x ∧ g.new_lp_position = lp.position_size - x ∧
+    saturating_abs_i128 g.new_user_position ≤ (MAX_POSITION_ABS : Int) ∧
+    saturating_abs_i128 g.new_lp_position ≤ (MAX_POSITION_ABS : Int) ∧
+    g.new_user_pnl - user.pnl = -(g.new_lp_pnl - lp.pnl) := by
+  unfold tradeLegs at h
+  simp only [ex_bind_ok, okOr_ok] at h
+  obtain ⟨nu, hnu, nl, hnl, h⟩ := h
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  rename_i hb
+  simp only [ex_bind_ok, okOr_ok, ex_pure_ok] at h
+  obtain ⟨_, _, _, _, t, _, pu, hpu, pl, hpl, c, _, rfl⟩ := h
+  have := i128_checked_add_some hnu
+  have := i128_checked_sub_some hnl
+  have := i128_checked_add_some hpu
+  have := i128_checked_sub_some hpl
+  simp only
+  refine ⟨by omega, by omega, by omega, by omega, by omega⟩
+
+theorem deltaUpdate_ok {v o n r : Nat} (h : deltaUpdate v o n = .ok r) :
+    (n > o → r = u128_sat_add v (n - o)) ∧ (¬ n > o → r + (o - n) = v) := by
+  unfold deltaUpdate at h
+  split at h
+  · cases h; exact ⟨fun _ => rfl, fun h' => absurd ‹_› h'⟩
+  · rw [okOr_ok] at h
+    unfold u128_checked_sub chkU at h
+    split at h
+    · cases h; refine ⟨fun h' => absurd h' ‹_›, fun _ => ?_⟩; omega
+    · cases h
+
 end ColadaEngine.Percolator
