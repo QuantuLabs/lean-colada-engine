@@ -2354,4 +2354,105 @@ theorem liquidate_side (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
       exact hj out E'' sE'
     · exact AllPost_throw_bind _ _ _ _ sE
 
+/-- Checked mark settlement (`settle_mark_to_oracle`) keeps conservation and the side conditions. -/
+theorem side_mark_checked (M : Nat) (e e' : RiskEngine) (idx o : Nat) (h : Side idx e)
+    (ht : settle_mark_to_oracle M e idx o = .ok e') : Side idx e' ∧ e'.vault = e.vault := by
+  unfold settle_mark_to_oracle at ht
+  split at ht
+  · cases ht
+  · split at ht
+    · injection ht with ht; subst ht
+      apply side_write _ _ _ _ ⟨h, rfl⟩ <;> rfl
+    · split at ht
+      · cases ht
+      · rename_i mark _
+        split at ht
+        · cases ht
+        · rename_i np hn
+          injection ht with ht; subst ht
+          apply side_write _ _ _ _ (side_set_pnl e idx np h (chkI_in hn)) <;> rfl
+
+/-- `settle_maintenance_fee` keeps conservation, the vault and the side conditions in every
+    outcome, including the `Undercollateralized` returned after the fee is written. -/
+theorem side_settle_maintenance (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (settle_maintenance_fee M idx now o) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold settle_maintenance_fee
+  refine AllPost_get_bind _ _ _ ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · exact AllPost_throw_bind _ _ _ _ ⟨h, rfl⟩
+  · show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ ⟨h, rfl⟩) (fun _ => ?_)
+    have hm := side_charge_maintenance e idx now (u64_sat_sub now (acct e idx).last_fee_slot) h
+    generalize charge_maintenance e idx now (u64_sat_sub now (acct e idx).last_fee_slot) = r at hm ⊢
+    obtain ⟨E1, paid⟩ := r
+    refine AllPost_set_bind _ _ _ _ hm ?_
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => AllPost_pure _ _ _ hm)
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_throw_bind _ _ _ _ hm) (fun _ => AllPost_pure _ _ _ hm)
+
+/-- `touch_account_full` (`colada.rs:2604`: funding, mark, warmup restart, maintenance fee,
+    warmup conversion, fee-debt sweep, margin check) never creates money: in every outcome the
+    vault is unchanged and conservation and the side conditions hold. Precondition: `Side` before. -/
+theorem side_touch_full (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (touch_account_full M idx now o) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold touch_account_full
+  refine AllPost_liftStep_bind _ _ _ _ ⟨h, rfl⟩ ?_
+  intro e1 h1
+  have ⟨s1, v1⟩ := side_set_slot e e1 idx now h h1
+  refine AllPost_liftStep_bind _ _ _ _ ⟨s1, v1⟩ ?_
+  intro e2 h2
+  have ⟨s2, v2⟩ := side_touch M e1 e2 idx s1 h2
+  refine AllPost_get_bind _ _ _ ?_
+  refine AllPost_liftStep_bind _ _ _ _ ⟨s2, v2.trans v1⟩ ?_
+  intro e3 h3
+  have ⟨s3, v3⟩ := side_mark_checked M e2 e3 idx o s2 h3
+  refine AllPost_get_bind _ _ _ ?_
+  have rest : ∀ E, Side idx E → E.vault = e.vault →
+      AllPost (do
+        let _ ← settle_maintenance_fee M idx now o
+        liftStep (fun e => settle_warmup_to_capital M e idx)
+        modify (fun e => pay_fee_debt_from_capital e idx)
+        let e ← get
+        if (acct e idx).position_size ≠ 0 then
+          if !is_above_maintenance_margin_mtm e (acct e idx) o then
+            throwR .Undercollateralized) E (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+    intro E sE vE
+    refine AllPost_bind_post _ _ _ _
+      (AllPost_weaken _ _ _ _ (side_settle_maintenance M idx now o E sE) (fun x hx => ⟨hx.1, hx.2.trans vE⟩)) ?_
+    intro _ E1 sE1
+    refine AllPost_liftStep_bind _ _ _ _ sE1 ?_
+    intro E2 hE2
+    have ⟨sE2, vE2⟩ := side_settle_warmup M E1 E2 idx sE1.1 hE2
+    refine AllPost_modify_bind _ _ _ _ ?_
+    have ⟨sE3, vE3⟩ := side_pay_fee_debt E2 idx sE2
+    refine AllPost_get_bind _ _ _ ?_
+    have q : Side idx (pay_fee_debt_from_capital E2 idx) ∧ (pay_fee_debt_from_capital E2 idx).vault = e.vault :=
+      ⟨sE3, vE3.trans (vE2.trans sE1.2)⟩
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => AllPost_pure _ _ _ q)
+    show AllPost (if _ then _ else _) _ _
+    exact AllPost_ite _ _ _ _ _ (fun _ => fun r e' hx => by cases hx; exact q) (fun _ => AllPost_pure _ _ _ q)
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · refine AllPost_liftStep_bind _ _ _ _ ⟨s3, v3.trans (v2.trans v1)⟩ ?_
+    intro e4 h4
+    have ⟨s4, v4⟩ := side_update_slope M e3 e4 idx s3 h4
+    exact rest e4 s4 (v4.trans (v3.trans (v2.trans v1)))
+  · exact rest e3 s3 (v3.trans (v2.trans v1))
+
+/-- The settlement before a force-realize close keeps conservation, the vault and the side
+    conditions in every outcome. -/
+theorem side_touch_force (M idx now o : Nat) (e : RiskEngine) (h : Side idx e) :
+    AllPost (touch_account_for_force_realize M idx now o) e (fun e' => Side idx e' ∧ e'.vault = e.vault) := by
+  unfold touch_account_for_force_realize
+  refine AllPost_liftStep_bind _ _ _ _ ⟨h, rfl⟩ ?_
+  intro e1 h1
+  have ⟨s1, v1⟩ := side_touch M e e1 idx h h1
+  refine AllPost_liftStep_bind _ _ _ _ ⟨s1, v1⟩ ?_
+  intro e2 h2
+  have ⟨s2, v2⟩ := side_mark_checked M e1 e2 idx o s1 h2
+  exact AllPost_weaken _ _ _ _ (side_fee_best_effort M e2 idx now s2) (fun x hx => ⟨hx.1, hx.2.trans (v2.trans v1)⟩)
+
 end ColadaEngine.Percolator
