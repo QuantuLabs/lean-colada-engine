@@ -136,4 +136,16 @@ theorem isMarginPairAdmissible_iff_marginPairAdmissible (i m : Nat) (enabled : B
   rw [isMarginPairAdmissible_iff, marginPairAdmissible_iff]
   cases enabled <;> simp <;> first | omega | (constructor <;> intro h <;> omega)
 
+/-- At any rate up to 100 % the requirement never fails: every `u64` notional gets its exact
+    ceiling (the `unwrap` of `kani_margin.rs::ceiling_property` succeeds for every `u64`
+    notional, not only `u16` ones). Hypotheses: the `u64` notional type, and a rate of at most
+    10 000 bps (the rates the admission table allows are 500, 200, 250, 100). -/
+theorem marginRequirementCeil_ok_of_rate_le (notional rate : Nat) (hn : notional ≤ U64_MAX)
+    (hr : rate ≤ 10000) :
+    marginRequirementCeil notional rate = .ok ((notional * rate + 9999) / 10000) := by
+  have hp : notional * rate ≤ U64_MAX * 10000 := Nat.mul_le_mul hn hr
+  rw [marginRequirementCeil_eq notional rate hn (by simp only [U16_MAX]; omega)]
+  have : (notional * rate + 9999) / 10000 ≤ U64_MAX := by simp only [U64_MAX] at *; omega
+  simp only [this, ite_true]
+
 end ColadaEngine

@@ -9,11 +9,6 @@ namespace ColadaEngine
 def LedgerView.nonfree (l : LedgerView) : Nat :=
   l.seedAtoms + l.allocatedUserAtomsTotal + l.backingAtoms + l.atomClaimsPayableTotal
 
-/-- Every field is a `u64` (the Rust field types). -/
-def LedgerView.InRange (l : LedgerView) : Prop :=
-  l.recognizedRawAtoms ≤ U64_MAX ∧ l.seedAtoms ≤ U64_MAX ∧ l.allocatedUserAtomsTotal ≤ U64_MAX ∧
-    l.backingAtoms ≤ U64_MAX ∧ l.atomClaimsPayableTotal ≤ U64_MAX ∧ l.vaultRawAtoms ≤ U64_MAX
-
 /-- Closed form of `free_user_atoms_total`: the vault check first, then `ArithmeticOverflow` when
     the four nonfree partitions do not add up within `u64` (whichever addition overflows first),
     then the subtraction. Holds for every input (the staged `checked_add`s overflow exactly when

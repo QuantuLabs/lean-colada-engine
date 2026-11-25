@@ -747,4 +747,14 @@ theorem sampledFloorUsdc_price100_d9 (F : Nat) (hF : F ≤ U128_MAX) :
   rewrite [e]
   simp only [n1, n2, ite_true, ite_false]
 
+/-- `kani_discovery.rs::robust_cap_tightens_with_deviation_and_safety` and
+    `zero_floor_or_zero_cap_parameters_rejected` for every positive floor with `floor × 10_000`
+    within `u128` (Kani: `u16` floors): the caps at deviation 50/100 bps and safety 2/4 are 100,
+    50 and 50 times the floor, and 10 000 times the floor at deviation 1 and safety 1. -/
+theorem floorCap_kani_families (f : Nat) (hf : 0 < f) (h : f * 10000 ≤ U128_MAX) :
+    floorCap f 50 2 = .ok (f * 100) ∧ floorCap f 100 2 = .ok (f * 50) ∧
+      floorCap f 50 4 = .ok (f * 50) ∧ floorCap f 1 1 = .ok (f * 10000) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    (rw [floorCap_ok f _ _ hf (by decide) (by decide) h]; congr 1; omega)
+
 end ColadaEngine
