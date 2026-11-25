@@ -3,10 +3,11 @@
 
   `docs/KANI.md` maps each of the 133 harnesses to the theorem that implies it. This file holds
   the theorems no other module had: the two confidence/dispersion compositions of `math.rs`
-  (specified here, since no other module specifies them) and the harness properties that
-  needed one more step on top of the existing lemmas.
+  (specified in `Spec/Compose.lean`) and the harness properties that needed one more step on
+  top of the existing lemmas.
 -/
 import ColadaEngine.Spec.U256
+import ColadaEngine.Spec.Compose
 import ColadaEngine.Proofs.U256
 import ColadaEngine.Proofs.Rounding
 import ColadaEngine.Proofs.Secure
@@ -16,35 +17,70 @@ namespace ColadaEngine.KaniSrc
 
 open ColadaEngine.Lemmas
 
-/-! ## Specifications -/
+/-! ## The specifications `Compose.composeDispersionBps` and `Compose.composeConfidenceBps`
+    (`Spec/Compose.lean`) as plain conditionals -/
 
-/-- `math.rs:240` `compose_dispersion_bps`: the dispersion of two independent sources in basis
-    points, `left + right + ⌈left·right / 10000⌉`, refused above 100 %.
-    Inputs are `u16`; the `u64` arithmetic is checked in the Rust order (product, `+ 9999`,
-    then the two sums), each failure reported as `U256Overflow`. -/
-def composeDispersionBps (left right : Nat) : Except MathError Nat :=
-  if U64_MAX < left * right then .error .u256Overflow
-  else if U64_MAX < left * right + (BPS - 1) then .error .u256Overflow
-  else
-    let cross := (left * right + (BPS - 1)) / BPS
-    if U64_MAX < left + right then .error .u256Overflow
-    else if U64_MAX < left + right + cross then .error .u256Overflow
-    else if BPS < left + right + cross then .error .outOfEnvelope
-    else .ok (left + right + cross)
+/-- `Compose.composeDispersionBps` (`math.rs:240`) as one conditional: the four `u64` checks in
+    the Rust order (product, `+ 9999`, the two sums), then the 100 % envelope. Holds for every
+    input; the closed form below then shows the four overflow exits are never taken. -/
+theorem composeDispersionBps_checks (l r : Nat) :
+    Compose.composeDispersionBps l r =
+      if U64_MAX < l * r then .error .u256Overflow
+      else if U64_MAX < l * r + (BPS - 1) then .error .u256Overflow
+      else
+        let cross := (l * r + (BPS - 1)) / BPS
+        if U64_MAX < l + r then .error .u256Overflow
+        else if U64_MAX < l + r + cross then .error .u256Overflow
+        else if BPS < l + r + cross then .error .outOfEnvelope
+        else .ok (l + r + cross) := by
+  unfold Compose.composeDispersionBps Compose.checkedU64
+  have e1 : BPS - 1 = 9999 := rfl
+  have e2 : (2 : Nat) ^ 64 = 18446744073709551616 := rfl
+  have e3 : U64_MAX = 18446744073709551615 := rfl
+  have e4 : BPS = 10000 := rfl
+  rw [e1, e2, e3, e4]
+  generalize l * r = P
+  generalize hq : (P + 9999) / 10000 = q
+  by_cases h1 : P < 18446744073709551616 <;>
+  by_cases h2 : P + 9999 < 18446744073709551616 <;>
+  by_cases h3 : l + r < 18446744073709551616 <;>
+  by_cases h4 : l + r + q < 18446744073709551616 <;>
+  by_cases h5 : 10000 < l + r + q <;>
+  simp only [hq, h1, h2, h3, h4, h5, ite_true, ite_false, bind, Except.bind, pure, Except.pure, throw,
+    throwThe, MonadExceptOf.throw, show (18446744073709551615 < P) ↔ ¬ P < 18446744073709551616 by omega,
+    show (18446744073709551615 < P + 9999) ↔ ¬ P + 9999 < 18446744073709551616 by omega,
+    show (18446744073709551615 < l + r) ↔ ¬ l + r < 18446744073709551616 by omega,
+    show (18446744073709551615 < l + r + q) ↔ ¬ l + r + q < 18446744073709551616 by omega,
+    not_true, not_false_eq_true]
 
-/-- `math.rs:221` `compose_confidence_bps`: the half-width of a `[lower, upper]` band around
-    `point`, in basis points of `point`, rounded up (a wider band is never reported narrower).
-    Inputs are `u128`. -/
-def composeConfidenceBps (point lower upper : Nat) : Except MathError Nat :=
-  if point = 0 ∨ lower = 0 ∨ point < lower ∨ upper < point then .error .invertedPriceBounds
-  else if point < lower then .error .u256Underflow
-  else if upper < point then .error .u256Underflow
-  else do
-    let deviation := max (point - lower) (upper - point)
-    let wide ← Spec.checkedMulU64 (Spec.fromU128 deviation) BPS
-    let c ← Spec.divCeilBounded wide (Spec.fromU128 point)
-    let b ← Spec.tryU64 c
-    if b ≤ 65535 then .ok b else .error .outOfEnvelope
+/-- `Compose.composeConfidenceBps` (`math.rs:221`) with the two `checked_sub` exits written out:
+    the `InvertedPriceBounds` check comes first, so both `U256Underflow` exits are dead; then
+    the `U256` multiply, the rounded-up division, `try_u64` and the `u16` envelope. Holds for
+    every input. -/
+theorem composeConfidenceBps_checks (point lower upper : Nat) :
+    Compose.composeConfidenceBps point lower upper =
+      if point = 0 ∨ lower = 0 ∨ point < lower ∨ upper < point then .error .invertedPriceBounds
+      else if point < lower then .error .u256Underflow
+      else if upper < point then .error .u256Underflow
+      else (do
+        let deviation := max (point - lower) (upper - point)
+        let wide ← Spec.checkedMulU64 (Spec.fromU128 deviation) BPS
+        let c ← Spec.divCeilBounded wide (Spec.fromU128 point)
+        let b ← Spec.tryU64 c
+        if b ≤ 65535 then .ok b else .error .outOfEnvelope : Except MathError Nat) := by
+  unfold Compose.composeConfidenceBps Compose.subU128 Compose.toU16
+  by_cases h : point = 0 ∨ lower = 0 ∨ lower > point ∨ point > upper
+  · have h' : point = 0 ∨ lower = 0 ∨ point < lower ∨ upper < point := h
+    simp [h, bind, Except.bind, throw, throwThe, MonadExceptOf.throw]
+  · have a : ¬ point < lower := by omega
+    have b : ¬ upper < point := by omega
+    have c : lower ≤ point := by omega
+    have d : point ≤ upper := by omega
+    have p0 : ¬ point = 0 := by omega
+    have l0 : ¬ lower = 0 := by omega
+    simp only [p0, l0, a, b, c, d, or_self, ite_false, ite_true, bind, Except.bind]
+    have e : ∀ v : Nat, (v < 2 ^ 16) = (v ≤ 65535) := fun v => propext (by omega)
+    simp only [e]
 
 /-! ## Dispersion -/
 
@@ -54,14 +90,15 @@ theorem bps_val : BPS = 10000 := rfl
     with `OutOfEnvelope` exactly when it exceeds 100 %. Precondition: both inputs are `u16`
     (the Rust parameter type). -/
 theorem composeDispersionBps_eq (l r : Nat) (hl : l < 2 ^ 16) (hr : r < 2 ^ 16) :
-    composeDispersionBps l r =
+    Compose.composeDispersionBps l r =
       if 10000 < l + r + ceilDiv (l * r) 10000 then .error .outOfEnvelope
       else .ok (l + r + ceilDiv (l * r) 10000) := by
   have hp : l * r ≤ (2 ^ 16) * (2 ^ 16) := Nat.mul_le_mul (Nat.le_of_lt hl) (Nat.le_of_lt hr)
   have h32 : (2 : Nat) ^ 16 * 2 ^ 16 = 4294967296 := by decide
   rw [h32] at hp
   have hu : U64_MAX = 18446744073709551615 := rfl
-  unfold composeDispersionBps ceilDiv
+  rw [composeDispersionBps_checks]
+  unfold ceilDiv
   rw [hu, bps_val]
   generalize l * r = P at hp ⊢
   have hc : (P + 10000 - 1) / 10000 = (P + (10000 - 1)) / 10000 := rfl
@@ -76,7 +113,7 @@ theorem composeDispersionBps_eq (l r : Nat) (hl : l < 2 ^ 16) (hr : r < 2 ^ 16) 
     when either source widens: a riskier source can never make the market look safer.
     (`composed_dispersion_nondecreasing_*` for all `u16` values, not only the fixed 0, 1, 4000.) -/
 theorem composeDispersionBps_ge_max (l r v : Nat) (hl : l < 2 ^ 16) (hr : r < 2 ^ 16)
-    (h : composeDispersionBps l r = .ok v) : max l r ≤ v ∧ v ≤ 10000 := by
+    (h : Compose.composeDispersionBps l r = .ok v) : max l r ≤ v ∧ v ≤ 10000 := by
   rw [composeDispersionBps_eq l r hl hr] at h
   split at h
   · cases h
@@ -85,8 +122,8 @@ theorem composeDispersionBps_ge_max (l r v : Nat) (hl : l < 2 ^ 16) (hr : r < 2 
 /-- Monotone in both sources: if the wider pair is accepted, the narrower pair is accepted too
     and composes to no more. -/
 theorem composeDispersionBps_mono (l r l' r' v' : Nat) (hl' : l' < 2 ^ 16) (hr' : r' < 2 ^ 16)
-    (hll : l ≤ l') (hrr : r ≤ r') (h' : composeDispersionBps l' r' = .ok v') :
-    ∃ v, composeDispersionBps l r = .ok v ∧ v ≤ v' := by
+    (hll : l ≤ l') (hrr : r ≤ r') (h' : Compose.composeDispersionBps l' r' = .ok v') :
+    ∃ v, Compose.composeDispersionBps l r = .ok v ∧ v ≤ v' := by
   have hl : l < 2 ^ 16 := Nat.lt_of_le_of_lt hll hl'
   have hr : r < 2 ^ 16 := Nat.lt_of_le_of_lt hrr hr'
   have hP : l * r ≤ l' * r' := Nat.mul_le_mul hll hrr
@@ -102,7 +139,7 @@ theorem composeDispersionBps_mono (l r l' r' v' : Nat) (hl' : l' < 2 ^ 16) (hr' 
 
 /-- Two sources of at most 40 % each always compose (the harness domain `b ≤ 4000` never fails). -/
 theorem composeDispersionBps_ok_le4000 (l r : Nat) (hl : l ≤ 4000) (hr : r ≤ 4000) :
-    ∃ v, composeDispersionBps l r = .ok v := by
+    ∃ v, Compose.composeDispersionBps l r = .ok v := by
   have hP : l * r ≤ 4000 * 4000 := Nat.mul_le_mul hl hr
   rw [composeDispersionBps_eq l r (by omega) (by omega)]
   unfold ceilDiv
@@ -115,7 +152,7 @@ theorem composeDispersionBps_ok_le4000 (l r : Nat) (hl : l ≤ 4000) (hr : r ≤
 theorem composed_dispersion_nondecreasing (f a b : Nat) (hf : f ≤ 4000) (hab : a ≤ b)
     (hb : b ≤ 4000) (left : Bool) :
     let (l0, r0, l1, r1) := if left then (a, f, b, f) else (f, a, f, b)
-    ∃ d0 d1, composeDispersionBps l0 r0 = .ok d0 ∧ composeDispersionBps l1 r1 = .ok d1 ∧
+    ∃ d0 d1, Compose.composeDispersionBps l0 r0 = .ok d0 ∧ Compose.composeDispersionBps l1 r1 = .ok d1 ∧
       d0 ≤ d1 ∧ max l0 r0 ≤ d0 ∧ max l1 r1 ≤ d1 ∧ d1 ≤ 10000 := by
   cases left <;> simp only [Bool.false_eq_true, ite_true, ite_false]
   · obtain ⟨d1, h1⟩ := composeDispersionBps_ok_le4000 f b hf hb
@@ -137,7 +174,7 @@ theorem composed_dispersion_nondecreasing (f a b : Nat) (hf : f ≤ 4000) (hab :
     `0 < lower ≤ point ≤ upper` (otherwise `InvertedPriceBounds`, see the definition). -/
 theorem composeConfidenceBps_eq (point lower upper : Nat) (hlo : 0 < lower) (hlp : lower ≤ point)
     (hpu : point ≤ upper) (hu : upper ≤ U128_MAX) :
-    composeConfidenceBps point lower upper =
+    Compose.composeConfidenceBps point lower upper =
       let c := ceilDiv (max (point - lower) (upper - point) * 10000) point
       if c < 2 ^ 64 then (if c ≤ 65535 then .ok c else .error .outOfEnvelope)
       else .error .invalidNarrowing := by
@@ -149,8 +186,7 @@ theorem composeConfidenceBps_eq (point lower upper : Nat) (hlo : 0 < lower) (hlp
   have hw : max (point - lower) (upper - point) * 10000 < 2 ^ 256 := by
     have hm : U128_MAX * 10000 < 2 ^ 256 := by unfold U128_MAX; decide
     exact Nat.lt_of_le_of_lt (Nat.mul_le_mul_right _ hdev) hm
-  unfold composeConfidenceBps
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  rw [composeConfidenceBps_checks, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   simp only [Spec.checkedMulU64, Spec.fromU128, bps_val, hw, ite_true, bind, Except.bind,
     Proofs.divCeilBounded_eq _ _ hw, Nat.pos_iff_ne_zero.1 hp, ite_false, Spec.tryU64]
   generalize ceilDiv (max (point - lower) (upper - point) * 10000) point = c
@@ -160,7 +196,7 @@ theorem composeConfidenceBps_eq (point lower upper : Nat) (hlo : 0 < lower) (hlp
     width covers the farther edge. -/
 theorem composeConfidenceBps_rounds_up (point lower upper c : Nat) (hlo : 0 < lower)
     (hlp : lower ≤ point) (hpu : point ≤ upper) (hu : upper ≤ U128_MAX)
-    (h : composeConfidenceBps point lower upper = .ok c) :
+    (h : Compose.composeConfidenceBps point lower upper = .ok c) :
     max (point - lower) (upper - point) * 10000 ≤ c * point ∧
       ∀ a, max (point - lower) (upper - point) * 10000 ≤ a * point → c ≤ a := by
   have hp : 0 < point := Nat.lt_of_lt_of_le hlo hlp
@@ -176,7 +212,7 @@ theorem composeConfidenceBps_rounds_up (point lower upper c : Nat) (hlo : 0 < lo
 /-- A band no wider on the upper side than the price itself has confidence at most 100 %. -/
 theorem composeConfidenceBps_le_bps (point lower upper c : Nat) (hlo : 0 < lower)
     (hlp : lower ≤ point) (hpu : point ≤ upper) (hu : upper ≤ U128_MAX)
-    (hup : upper - point ≤ point) (h : composeConfidenceBps point lower upper = .ok c) :
+    (hup : upper - point ≤ point) (h : Compose.composeConfidenceBps point lower upper = .ok c) :
     c ≤ 10000 := by
   have hp : 0 < point := Nat.lt_of_lt_of_le hlo hlp
   have := (composeConfidenceBps_rounds_up point lower upper c hlo hlp hpu hu h).2 10000
@@ -187,7 +223,7 @@ theorem composeConfidenceBps_le_bps (point lower upper c : Nat) (hlo : 0 < lower
 /-- The confidence is refused with `OutOfEnvelope` for a band whose upper edge is eight times
     the price (case 3 of `confidence_rounding_matches_symmetric_breaker_band`), for every price. -/
 theorem composeConfidenceBps_wide_band (point : Nat) (hp : 0 < point) (hu : 8 * point ≤ U128_MAX) :
-    composeConfidenceBps point point (8 * point) = .error .outOfEnvelope := by
+    Compose.composeConfidenceBps point point (8 * point) = .error .outOfEnvelope := by
   rw [composeConfidenceBps_eq point point (8 * point) hp (Nat.le_refl _) (by omega) hu]
   have hm : max (point - point) (8 * point - point) * 10000 = 70000 * point := by
     rw [Nat.sub_self, Nat.zero_max]; omega
@@ -198,14 +234,14 @@ theorem composeConfidenceBps_wide_band (point : Nat) (hp : 0 < point) (hu : 8 * 
 /-- Bands that are not ordered are refused with `InvertedPriceBounds` (cases 1 and 2). -/
 theorem composeConfidenceBps_inverted (point lower upper : Nat)
     (h : point = 0 ∨ lower = 0 ∨ point < lower ∨ upper < point) :
-    composeConfidenceBps point lower upper = .error .invertedPriceBounds := by
-  unfold composeConfidenceBps; rw [ite_eq_left h]
+    Compose.composeConfidenceBps point lower upper = .error .invertedPriceBounds := by
+  rw [composeConfidenceBps_checks, ite_eq_left h]
 
 /-- In a symmetric band of half-width `dev` around an integer price `base` (prices as Q64.64),
     the confidence is exactly `⌈10000·dev / base⌉`. -/
 theorem composeConfidenceBps_symmetric (base dev : Nat) (hd : dev < base)
     (hb : base + dev ≤ U64_MAX) :
-    composeConfidenceBps (base * 2 ^ 64) ((base - dev) * 2 ^ 64) ((base + dev) * 2 ^ 64) =
+    Compose.composeConfidenceBps (base * 2 ^ 64) ((base - dev) * 2 ^ 64) ((base + dev) * 2 ^ 64) =
       .ok (ceilDiv (10000 * dev) base) := by
   have hQ : 0 < (2 : Nat) ^ 64 := by decide
   have hbp : 0 < base := by omega
