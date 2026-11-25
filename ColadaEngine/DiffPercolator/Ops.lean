@@ -2,11 +2,9 @@
   Dispatch of a trace step to the model operation that specifies it.
 
   Imported model: `wt/g` (`Accounts`, `Fees`: state, accounts, fees) and `wt/i` (`Vault`,
-  `Trading`, `Utilities`: deposits, withdrawals, trading, utilities). The `wt/h` modules
-  (`Warmup`, `Funding`, `Liquidation`, `Crank`) cannot be imported in the same environment:
-  `Liquidation.touch_account_for_force_realize` is also defined by `Fees`, and the
-  `Local` helpers of `Warmup` (`is_used`, `set_pnl`, …) are also defined by `Utilities`.
-  Their ops are reported `not_wired` until the names are disjoint.
+  `Trading`, `Utilities`: deposits, withdrawals, trading, utilities). The `wt/h` ops
+  (`Warmup`, `Funding`, `Liquidation`, `Crank`) are dispatched by `OpsH.lean`; `tracecheck`
+  runs both dispatches.
 -/
 import ColadaEngine.DiffPercolator.Replay
 import ColadaEngine.Percolator.Fees
