@@ -652,4 +652,132 @@ theorem is_used_clear_used (M : Nat) (e : RiskEngine) (idx i : Nat) (hidx : idx 
     have h2 : is_used M e i = false := by simp [is_used, show i ≥ M by omega]
     rw [h1, h2]; simp
 
+/-! ## Free list -/
+
+/-- `FreeChain nf h l`: following `next_free` from `h` visits exactly the slots `l`, in order,
+    and then reaches the sentinel `u16::MAX` (the walk of Kani's `inv_structural` S3). -/
+inductive FreeChain (nf : Array Nat) : Nat → List Nat → Prop where
+  | nil : FreeChain nf U16_MAX []
+  | cons {i : Nat} {l : List Nat} : i ≠ U16_MAX → FreeChain nf (nf.getD i 0) l →
+      FreeChain nf i (i :: l)
+
+/-- The free-list invariant (Kani `inv_structural` S2–S3): the walk from `free_head` ends at the
+    sentinel, never repeats a slot (no cycle), visits only in-range unused slots, and visits all
+    of them (free + used = `MAX_ACCOUNTS`). -/
+def FreeListOK (M : Nat) (e : RiskEngine) : Prop :=
+  ∃ l, FreeChain e.next_free e.free_head l ∧ l.Nodup ∧
+    (∀ i ∈ l, i < M ∧ is_used M e i = false) ∧ l.length + (usedSlots M e).length = M
+
+theorem length_eq_sum_ones (l : List Nat) : l.length = (l.map (fun _ => (1 : Nat))).sum := by
+  induction l with
+  | nil => rfl
+  | cons x l ih => simp [ih]; omega
+
+theorem usedSlots_length_set_used {M : Nat} {e : RiskEngine} {idx : Nat} (hidx : idx < M)
+    (hsz : e.used.size = BITMAP_WORDS M) (hfree : is_used M e idx = false) :
+    (usedSlots M (set_used e idx)).length = (usedSlots M e).length + 1 := by
+  unfold usedSlots
+  rw [length_eq_sum_ones, length_eq_sum_ones]
+  exact sum_filter_insert_nat List.nodup_range (List.mem_range.2 hidx) (is_used M e)
+    (is_used M (set_used e idx)) hfree (by rw [is_used_set_used M e idx idx hidx hsz]; simp)
+    (fun i hi => by rw [is_used_set_used M e idx i hidx hsz]; simp [hi]) _
+
+theorem usedSlots_length_clear_used {M : Nat} {e : RiskEngine} {idx : Nat} (hidx : idx < M)
+    (hsz : e.used.size = BITMAP_WORDS M) (hu : is_used M e idx = true) :
+    (usedSlots M (clear_used e idx)).length + 1 = (usedSlots M e).length := by
+  unfold usedSlots
+  rw [length_eq_sum_ones, length_eq_sum_ones]
+  exact (sum_filter_insert_nat List.nodup_range (List.mem_range.2 hidx)
+    (is_used M (clear_used e idx)) (is_used M e)
+    (by rw [is_used_clear_used M e idx idx hidx hsz]; simp) hu
+    (fun i hi => by rw [is_used_clear_used M e idx i hidx hsz]; simp [hi]) _).symm
+
+theorem FreeChain.set_other {nf : Array Nat} {h : Nat} {l : List Nat} (c : FreeChain nf h l)
+    {idx v : Nat} (hn : idx ∉ l) : FreeChain (nf.setIfInBounds idx v) h l := by
+  induction c with
+  | nil => exact .nil
+  | @cons i l hi _ ih =>
+    have hne : i ≠ idx := fun he => hn (he ▸ List.mem_cons_self)
+    have hl : idx ∉ l := fun hm => hn (List.mem_cons_of_mem _ hm)
+    refine .cons hi ?_
+    have : (nf.setIfInBounds idx v).getD i 0 = nf.getD i 0 := by
+      simp only [Array.getD_eq_getD_getElem?, Array.getElem?_setIfInBounds, Ne.symm hne, ite_false]
+    rw [this]; exact ih hl
+
+theorem FreeChain.cons_inv {nf : Array Nat} {h : Nat} {l : List Nat} (c : FreeChain nf h l)
+    (hne : h ≠ U16_MAX) : ∃ tail, l = h :: tail ∧ FreeChain nf (nf.getD h 0) tail := by
+  cases c with
+  | nil => exact absurd rfl hne
+  | cons _ ht => exact ⟨_, rfl, ht⟩
+
+theorem is_used_congr {M : Nat} {e1 e2 : RiskEngine} (h : e1.used = e2.used) (i : Nat) :
+    is_used M e1 i = is_used M e2 i := by unfold is_used; rw [h]
+
+/-- Allocation hands out an in-range slot that was free, marks exactly that slot used, and
+    leaves a valid free list: a slot holding an account is never handed out again. Hypothesis:
+    the bitmap has its Rust length (`RiskEngine.WF`). -/
+theorem alloc_slot_fresh {M : Nat} {e e' : RiskEngine} {idx : Nat} (hfl : FreeListOK M e)
+    (hsz : e.used.size = BITMAP_WORDS M) (h : alloc_slot e = .ok (e', idx)) :
+    idx < M ∧ is_used M e idx = false ∧ is_used M e' idx = true ∧
+    (∀ i, i ≠ idx → is_used M e' i = is_used M e i) ∧ FreeListOK M e' := by
+  unfold alloc_slot at h
+  split at h
+  · cases h
+  rename_i hne
+  simp only [Except.ok.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl⟩ := h
+  obtain ⟨l, hc, hnd, hmem, hlen⟩ := hfl
+  obtain ⟨tail, rfl, htail⟩ := hc.cons_inv hne
+  have ⟨hlt, hfree⟩ := hmem e.free_head List.mem_cons_self
+  generalize hE : ({ set_used { e with free_head := e.next_free.getD e.free_head 0 } e.free_head with
+    num_used_accounts := _ } : RiskEngine) = E
+  have hU : E.used = (set_used e e.free_head).used := by rw [← hE]; rfl
+  have hu : ∀ i, is_used M E i = (is_used M e i || decide (i = e.free_head)) := fun i => by
+    rw [is_used_congr hU, is_used_set_used M e e.free_head i hlt hsz]
+  have hnf : E.next_free = e.next_free := by rw [← hE]; rfl
+  have hfh : E.free_head = e.next_free.getD e.free_head 0 := by rw [← hE]; rfl
+  refine ⟨hlt, hfree, by rw [hu]; simp, fun i hi => by rw [hu]; simp [hi], ?_⟩
+  rw [List.nodup_cons] at hnd
+  refine ⟨tail, by rw [hnf, hfh]; exact htail, hnd.2, fun i hi => ?_, ?_⟩
+  · have hi' := hmem i (List.mem_cons_of_mem _ hi)
+    refine ⟨hi'.1, ?_⟩
+    rw [hu]; simp only [hi'.2, Bool.false_or, decide_eq_false_iff_not]
+    exact fun he => hnd.1 (he ▸ hi)
+  · have h1 := usedSlots_length_set_used hlt hsz hfree
+    rw [usedSlots_congr hU, h1]
+    simp only [List.length_cons] at hlen
+    omega
+
+/-- Freeing a used slot clears exactly that slot and pushes it on a still-valid free list (no
+    cycle, no duplicate, every free slot listed). Hypotheses: `idx` is a used slab index, the
+    arrays have their Rust lengths (`RiskEngine.WF`), and `MAX_ACCOUNTS ≤ u16::MAX` so no slot
+    index equals the sentinel (true for 4, 64 and 4096). -/
+theorem free_slot_freelist {M : Nat} {e : RiskEngine} {idx : Nat} (hfl : FreeListOK M e)
+    (hsz : e.used.size = BITMAP_WORDS M) (hnfs : e.next_free.size = M) (hM : M ≤ U16_MAX)
+    (hidx : idx < M) (hu : is_used M e idx = true) :
+    is_used M (free_slot e idx) idx = false ∧
+    (∀ i, i ≠ idx → is_used M (free_slot e idx) i = is_used M e i) ∧
+    FreeListOK M (free_slot e idx) := by
+  obtain ⟨l, hc, hnd, hmem, hlen⟩ := hfl
+  have hU : (free_slot e idx).used = (clear_used e idx).used := rfl
+  have hus : ∀ i, is_used M (free_slot e idx) i = (is_used M e i && !decide (i = idx)) := fun i => by
+    rw [is_used_congr hU, is_used_clear_used M e idx i hidx hsz]
+  have hnotin : idx ∉ l := fun hm => by have := (hmem idx hm).2; rw [hu] at this; cases this
+  refine ⟨by rw [hus]; simp, fun i hi => by rw [hus]; simp [hi], idx :: l, ?_, ?_, ?_, ?_⟩
+  · show FreeChain (e.next_free.setIfInBounds idx e.free_head) idx (idx :: l)
+    refine .cons (by unfold Percolator.U16_MAX at *; omega) ?_
+    have : (e.next_free.setIfInBounds idx e.free_head).getD idx 0 = e.free_head := by
+      simp [Array.getD_eq_getD_getElem?, Array.getElem?_setIfInBounds, hnfs, hidx]
+    rw [this]; exact hc.set_other hnotin
+  · exact List.nodup_cons.2 ⟨hnotin, hnd⟩
+  · intro i hi
+    rcases List.mem_cons.1 hi with rfl | hi
+    · exact ⟨hidx, by rw [hus]; simp⟩
+    · have := hmem i hi
+      exact ⟨this.1, by rw [hus]; simp [this.2]⟩
+  · have h1 := usedSlots_length_clear_used hidx hsz hu
+    rw [usedSlots_congr hU]
+    simp only [List.length_cons]
+    omega
+
 end ColadaEngine.Percolator
