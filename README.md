@@ -45,6 +45,13 @@ In plain terms, for every value of the Rust types:
 `docs/KANI.md` maps the 133 Kani harnesses of `src/` to the Lean theorem that proves the same
 property for every value, including the 22 that Kani could not finish at full width.
 
+The engine's two written specifications are mapped clause by clause. `docs/SPEC_MAP_SA.md`
+covers the numerical contract of `src/` (`spec.md`, 119 clauses): 77 have a theorem for every
+value, 18 a theorem under a stated hypothesis, 18 are descriptive, and for 6 the theorem states
+the function's exact behaviour where the sentence is less precise. `docs/SPEC_MAP_SB.md` covers
+the state machine (`percolator/spec.md`, 159 clauses); its first lines give the current counts,
+including the clauses that have no theorem yet.
+
 ## How "identical to the Rust" is established
 
 1. **Refinement proofs.** `Limbs/U256.lean` mirrors the Rust `U256` limb for limb;
