@@ -8,23 +8,13 @@
   `Local` helpers of `Warmup` (`is_used`, `set_pnl`, …) are also defined by `Utilities`.
   Their ops are reported `not_wired` until the names are disjoint.
 -/
-import ColadaEngine.DiffPercolator.Codec
+import ColadaEngine.DiffPercolator.Replay
 import ColadaEngine.Percolator.Fees
 import ColadaEngine.Percolator.Vault
 
 namespace ColadaEngine.DiffPercolator
 
 open Lean ColadaEngine.Percolator
-
-/-- The 30 mutating ops of `docs/TRACES.md`. -/
-def allOps : List String :=
-  ["init_in_place", "set_pnl", "set_capital", "recompute_aggregates", "add_user", "add_lp",
-   "settle_maintenance_fee", "set_owner", "set_reserved_pnl", "deposit_fee_credits",
-   "add_fee_credits", "set_risk_reduction_threshold", "close_account", "garbage_collect_dust",
-   "keeper_crank", "liquidate_at_oracle", "update_warmup_slope", "accrue_funding",
-   "set_funding_rate_for_next_interval", "accrue_funding_with_rate", "touch_account",
-   "settle_mark_to_oracle", "touch_account_full", "deposit", "withdraw", "execute_trade",
-   "settle_loss_only", "settle_warmup_to_capital", "top_up_insurance_fund", "advance_slot"]
 
 /-- Which model branch owns each op (for attributing a divergence). -/
 def owner (op : String) : String :=
@@ -37,21 +27,6 @@ def owner (op : String) : String :=
   else if ["update_warmup_slope", "touch_account", "settle_mark_to_oracle",
       "touch_account_full"].contains op then "wt/h (run: wt/i Local copy)"
   else "wt/i"
-
-/-- What a model operation produced: its outcome and, on `ok`, the new state. -/
-structure Applied where
-  out : Outcome
-  state : Option RiskEngine
-
-def okWith (e : RiskEngine) (v : Json) : Applied := { out := .ok v, state := some e }
-def errWith (err : RiskError) : Applied := { out := .err (errName err), state := none }
-
-def ofResult {α : Type} (r : Result α) (f : α → RiskEngine × Json) : Applied :=
-  match r with
-  | .ok a => let (e, v) := f a; okWith e v
-  | .error err => errWith err
-
-def unitR (r : Result RiskEngine) : Applied := ofResult r fun e => (e, .null)
 
 /-- The scripted matcher: returns the step's `fill`, whatever its arguments. -/
 def scriptedMatcher (fill : Json) : D MatchingEngine := do
@@ -126,16 +101,6 @@ def applyOp (M : Nat) (e : RiskEngine) (op : String) (a : Json) : D (Option Appl
   | "advance_slot" => pure (some <| okWith (advance_slot e (← fnat a "slots")) .null)
   | _ => pure none
 
-/-- Step 0: `new` (panics when `sanitize_params` asserts) or `init_in_place` on a zero engine. -/
-def applyInit (M : Nat) (op : String) (a : Json) : D Applied := do
-  let p ← decodeParams (← jget a "params")
-  match op with
-  | "new" =>
-    match RiskEngine.new M p with
-    | some e => pure (okWith e .null)
-    | none => pure { out := .panic, state := none }
-  | "init_in_place" => pure (unitR (init_in_place M (zeroEngine M) p))
-  | _ => throw s!"bad step 0 op {op}"
 
 /-- A `view.*` reader on the current state: its outcome, or `none` if not wired
     (`withdrawable_pnl`, `compute_liquidation_close_amount` live in `wt/h`). -/
@@ -165,5 +130,8 @@ def applyView (M : Nat) (e : RiskEngine) (op : String) (a : Json) : D (Option Ou
   | "view.check_conservation" =>
     pure (some (.ok (.bool (check_conservation M e (← fnat a "oracle_price")))))
   | _ => pure none
+
+/-- The `wt/g` + `wt/i` dispatch run by `tracecheck`. -/
+def dispatchGI : Dispatch := { op := applyOp, view := applyView, owner := owner }
 
 end ColadaEngine.DiffPercolator

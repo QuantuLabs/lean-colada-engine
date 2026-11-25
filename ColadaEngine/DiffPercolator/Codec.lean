@@ -297,4 +297,33 @@ def Outcome.same : Outcome → Outcome → Bool
 def jsNat (n : Nat) : Json := .str (toString n)
 def jsInt (n : Int) : Json := .str (toString n)
 
+/-- What a model operation produced: its outcome and, on `ok`, the new state. -/
+structure Applied where
+  out : Outcome
+  state : Option RiskEngine
+  /-- On `err` / `panic`: whether the model had changed the state before failing (only for the
+      operations whose model exposes that state), compared with `rolled_back_state_differed`. -/
+  failDiffered : Option Bool := none
+
+def okWith (e : RiskEngine) (v : Json) : Applied := { out := .ok v, state := some e }
+def errWith (err : RiskError) : Applied := { out := .err (errName err), state := none }
+
+def ofResult {α : Type} (r : Result α) (f : α → RiskEngine × Json) : Applied :=
+  match r with
+  | .ok a => let (e, v) := f a; okWith e v
+  | .error err => errWith err
+
+def unitR (r : Result RiskEngine) : Applied := ofResult r fun e => (e, .null)
+
+/-- Step 0: `new` (panics when `sanitize_params` asserts) or `init_in_place` on a zero engine. -/
+def applyInit (M : Nat) (op : String) (a : Json) : D Applied := do
+  let p ← decodeParams (← jget a "params")
+  match op with
+  | "new" =>
+    match RiskEngine.new M p with
+    | some e => pure (okWith e .null)
+    | none => pure { out := .panic, state := none }
+  | "init_in_place" => pure (unitR (init_in_place M (zeroEngine M) p))
+  | _ => throw s!"bad step 0 op {op}"
+
 end ColadaEngine.DiffPercolator
