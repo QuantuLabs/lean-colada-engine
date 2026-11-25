@@ -2882,4 +2882,67 @@ theorem set_risk_reduction_threshold_WF {M : Nat} {e : RiskEngine} {t : Nat} (h 
   have hp : e.params.WF := by obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h; exact h3
   exact WF_set_params h (RiskParams.WF_set_risk_reduction_threshold hp ht)
 
+/-- `add_user` keeps every field within its Rust width. -/
+theorem add_user_WF {M : Nat} {e e' : RiskEngine} {fee idx : Nat} (h : RiskEngine.WF M e)
+    (hr : add_user e fee = .ok (e', idx)) : RiskEngine.WF M e' :=
+  add_account_WF h ZERO32_WF ZERO32_WF hr
+
+/-- `add_lp` keeps every field within its Rust width. Hypotheses: the matcher keys are 32-byte
+    keys (the `[u8; 32]` arguments). -/
+theorem add_lp_WF {M : Nat} {e e' : RiskEngine} {prog ctx : Bytes32} {fee idx : Nat}
+    (h : RiskEngine.WF M e) (hp : prog.WF) (hc : ctx.WF) (hr : add_lp e prog ctx fee = .ok (e', idx)) :
+    RiskEngine.WF M e' :=
+  add_account_WF h hp hc hr
+
+theorem StResult.bind_WF {M : Nat} {α β : Type} {r : StResult α} {f : RiskEngine → α → StResult β}
+    (hr : RiskEngine.WF M r.1) (hf : ∀ e a, RiskEngine.WF M e → RiskEngine.WF M (f e a).1) :
+    RiskEngine.WF M (r.bind f).1 := by
+  unfold StResult.bind
+  split
+  · exact hf _ _ hr
+  · exact hr
+
+theorem ofResult_best_effort_WF {M : Nat} {e : RiskEngine} {idx now : Nat} (h : RiskEngine.WF M e)
+    (hnow : InU 64 now) :
+    RiskEngine.WF M (StResult.ofResult e (settle_maintenance_fee_best_effort_for_crank M e idx now)).1 := by
+  unfold StResult.ofResult
+  split
+  · rename_i hr; exact settle_best_effort_WF h hnow hr
+  · exact h
+
+/-- The force-realize touch keeps every field within its Rust width, even when it stops on an
+    error, provided the out-of-range steps do. Hypothesis: `now` is a `u64`. -/
+theorem touch_account_for_force_realize_WF {M : Nat}
+    {touch_account : RiskEngine → Nat → StResult Unit}
+    {settle_mark_to_oracle : RiskEngine → Nat → Nat → StResult Unit}
+    (hT : ∀ e i, RiskEngine.WF M e → RiskEngine.WF M (touch_account e i).1)
+    (hS : ∀ e i p, RiskEngine.WF M e → RiskEngine.WF M (settle_mark_to_oracle e i p).1)
+    {e : RiskEngine} {idx now oracle : Nat} (h : RiskEngine.WF M e) (hnow : InU 64 now) :
+    RiskEngine.WF M (touch_account_for_force_realize M touch_account settle_mark_to_oracle e idx now oracle).1 := by
+  unfold touch_account_for_force_realize
+  refine StResult.bind_WF (hT e idx h) fun e1 _ h1 => ?_
+  refine StResult.bind_WF (hS e1 idx oracle h1) fun e2 _ h2 => ?_
+  exact StResult.bind_WF (ofResult_best_effort_WF h2 hnow) fun _ _ h3 => h3
+
+/-- The liquidation touch keeps every field within its Rust width, even when it stops on an
+    error, provided the out-of-range steps do. Hypothesis: `now` is a `u64`. -/
+theorem touch_account_for_liquidation_WF {M : Nat}
+    {touch_account : RiskEngine → Nat → StResult Unit}
+    {settle_mark : RiskEngine → Nat → Nat → StResult Unit}
+    {update_warmup_slope : RiskEngine → Nat → StResult Unit}
+    (hT : ∀ e i, RiskEngine.WF M e → RiskEngine.WF M (touch_account e i).1)
+    (hS : ∀ e i p, RiskEngine.WF M e → RiskEngine.WF M (settle_mark e i p).1)
+    (hW : ∀ e i, RiskEngine.WF M e → RiskEngine.WF M (update_warmup_slope e i).1)
+    {e : RiskEngine} {idx now oracle : Nat} (h : RiskEngine.WF M e) (hnow : InU 64 now) :
+    RiskEngine.WF M (touch_account_for_liquidation M touch_account settle_mark update_warmup_slope
+      e idx now oracle).1 := by
+  unfold touch_account_for_liquidation
+  refine StResult.bind_WF (hT e idx h) fun e1 _ h1 => ?_
+  refine StResult.bind_WF (hS e1 idx oracle h1) fun e2 _ h2 => ?_
+  refine StResult.bind_WF ?_ fun e3 _ h3 => ?_
+  · split
+    · exact hW e2 idx h2
+    · exact h2
+  · exact StResult.bind_WF (ofResult_best_effort_WF h3 hnow) fun _ _ h4 => h4
+
 end ColadaEngine.Percolator
