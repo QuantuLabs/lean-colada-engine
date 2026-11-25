@@ -6,6 +6,7 @@
 import ColadaEngine.Spec.Compose
 import ColadaEngine.Proofs.U256
 import ColadaEngine.Proofs.Rounding
+import ColadaEngine.Spec.Secure
 
 set_option linter.unusedSimpArgs false
 
@@ -370,5 +371,66 @@ theorem composeDispersionBps_mono {l r l' r' v' : Nat} (hl' : l' < 2 ^ 16) (hr' 
     refine ⟨stacked l r, ?_, hs⟩
     rw [composeDispersionBps_eq hl hr, ite_eq_left_of_eq_true _ _ (eq_true (by omega))]
   · cases h'
+
+/-! ## Confidence and the open breaker -/
+
+/-- The distance between the oracle price `p` (in Q32) and the reference, as the breaker of
+    `secure_breaker_allows_open_sides` (math.rs:633) computes it. -/
+def breakerDiff (p refQ32 : Nat) : Nat :=
+  if p * 2 ^ 32 ≤ refQ32 then refQ32 - p * 2 ^ 32 else p * 2 ^ 32 - refQ32
+
+/-- The open breaker and the composed confidence agree exactly: an open is allowed (either
+    side) exactly when the band `reference ± |price − reference|`, composed by
+    `compose_confidence_bps`, is at most 500 bps wide. No price the confidence calls within
+    5 % is refused, and none it calls wider is let through.
+    Hypotheses: `diff < reference` (a distance of at least the reference makes the band's
+    lower bound 0, which `compose_confidence_bps` refuses and the breaker refuses too, see
+    `breaker_refuses_far`), and `reference + diff < 2^128` (both bounds are `u128`). -/
+theorem breaker_iff_confidence {p r : Nat} (buy : Bool) (hd : breakerDiff p r < r)
+    (hu : r + breakerDiff p r < 2 ^ 128) :
+    Secure.breakerAllowsOpen p r buy = true ↔
+      ∃ b, composeConfidenceBps r (r - breakerDiff p r) (r + breakerDiff p r) = .ok b ∧
+        b ≤ Secure.BREAKER_BPS := by
+  have hr : 0 < r := by omega
+  have hb : Secure.breakerAllowsOpen p r buy = true ↔ breakerDiff p r * 10000 ≤ 500 * r := by
+    unfold Secure.breakerAllowsOpen Secure.breakerAllowsOpenSides Secure.BREAKER_BOTH_SIDES
+      Secure.BREAKER_BPS breakerDiff
+    simp
+  rw [hb]
+  generalize breakerDiff p r = x at *
+  have hv : Valid r (r - x) (r + x) := ⟨by omega, by omega, by omega⟩
+  have hw : width r (r - x) (r + x) = ceilDiv (x * BPS) r := by
+    unfold width deviation
+    rw [show r - (r - x) = x by omega, show r + x - r = x by omega, Nat.max_self]
+  have hc := ceil_le_iff (x * BPS) r 500 hr
+  unfold BPS at hc hw
+  constructor
+  · intro h
+    refine ⟨width r (r - x) (r + x), (composeConfidenceBps_ok_iff hu).2 ⟨hv, ?_, rfl⟩, ?_⟩
+    · rw [hw]; have := hc.2 (by omega); omega
+    · rw [hw]; unfold Secure.BREAKER_BPS; exact hc.2 (by omega)
+  · intro ⟨b, h, hb5⟩
+    obtain ⟨-, -, rfl⟩ := (composeConfidenceBps_ok_iff hu).1 h
+    rw [hw] at hb5
+    unfold Secure.BREAKER_BPS at hb5
+    have := hc.1 hb5
+    omega
+
+/-- A price at least one full reference away from the reference is always refused by the
+    breaker (and its band has a zero lower bound, refused by `compose_confidence_bps`). -/
+theorem breaker_refuses_far {p r : Nat} (buy : Bool) (hr : 0 < r) (hd : r ≤ breakerDiff p r) :
+    Secure.breakerAllowsOpen p r buy = false ∧
+      composeConfidenceBps r (r - breakerDiff p r) (r + breakerDiff p r) =
+        .error .invertedPriceBounds := by
+  constructor
+  · have : ¬ breakerDiff p r * 10000 ≤ 500 * r := by omega
+    unfold breakerDiff at this
+    unfold Secure.breakerAllowsOpen Secure.breakerAllowsOpenSides Secure.BREAKER_BOTH_SIDES
+      Secure.BREAKER_BPS
+    simp only [Bool.not_true, Bool.false_and, Bool.or_false, decide_eq_false_iff_not]
+    exact this
+  · unfold composeConfidenceBps
+    rw [ite_eq_left_of_eq_true _ _ (eq_true (by omega))]
+    rfl
 
 end ColadaEngine.Compose
