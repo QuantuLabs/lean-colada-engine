@@ -83,7 +83,19 @@ Two `wt/g` operations take a function argument for something defined elsewhere.
 * `matcher_called` (`execute_trade`): the model does not say whether it called the matcher.
 * `rolled_back_state_differed` for operations whose model returns only `Result` (on an error the
   model returns no state).
-* The production build (`MAX_ACCOUNTS = 4096`) and the Kani build (`MAX_ACCOUNTS = 4`). The
-  traces come from the 64-account build. The model takes `M` from each header, so the same code
-  would check a production run. However, `--no-default-features` does not compile at present:
-  `diff/src/percolator_trace.rs` draws `add_fee_credits`, which that build removes.
+* The Kani build (`MAX_ACCOUNTS = 4`), which is not buildable outside Kani.
+
+## Production account count
+
+The model and the vector checker take `MAX_ACCOUNTS` from each file's header, so the same
+executable checks a production build (`MAX_ACCOUNTS = 4096`, 29 operations: `add_fee_credits`
+does not exist there):
+
+```bash
+(cd diff && cargo build --release --no-default-features --bin percolator-vectors)
+diff/target/release/percolator-vectors --out D4096 --steps 2000
+.lake/build/bin/tracecheck D4096
+```
+
+A 2,000-step run (about 260 MB of traces, each step records 4096 accounts) replays with no
+mismatch.

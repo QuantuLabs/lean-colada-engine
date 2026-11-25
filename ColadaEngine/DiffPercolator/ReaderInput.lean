@@ -84,16 +84,16 @@ def initEngine (M : Nat) (nz : Json) : D RiskEngine := do
 def unitOutcome (r : Result Unit) : Outcome :=
   match r with | .ok () => .ok .null | .error err => .err (errName err)
 
-/-- Wrap a model reader evaluator as a vector-file evaluator (`MAX_ACCOUNTS = 64`, the default
-    build); both members of the pair are the model. -/
-def readerFileEvaluator (ev : Nat → String → Json → D (Option Outcome)) (name : String) :
+/-- Wrap a model reader evaluator as a vector-file evaluator for a build with `M` accounts;
+    both members of the pair are the model. -/
+def readerFileEvaluator (ev : Nat → String → Json → D (Option Outcome)) (M : Nat) (name : String) :
     Option (Json → D (Option (Outcome × Outcome))) :=
   if !name.startsWith "percolator." then none else
   let fn : String := ((name.drop "percolator.".length).dropRight ".jsonl".length).toString
-  match ev MAX_ACCOUNTS_TEST fn .null with
+  match ev M fn .null with
   | .ok none => none
   | _ => some fun j => do
-    match ← ev MAX_ACCOUNTS_TEST fn j with
+    match ← ev M fn j with
     | some o => pure (some (o, o))
     | none => pure none
 

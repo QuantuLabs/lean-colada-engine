@@ -155,14 +155,17 @@ def evaluator (name : String) : Option (Json → D (Option (Outcome × Outcome))
   else none
 
 /-- Check one vector file: `some (count, mismatches, first mismatch)` or `none` if the
-    function is not wired. A vector mismatches if the meaning OR the representation differs
+    function is not wired. `MAX_ACCOUNTS` is read from the file's header (64 if absent). A vector mismatches if the meaning OR the representation differs
     (for the engine readers both members of the pair are the model). -/
-def checkVectorFile (evaluatorFor : String → Option (Json → D (Option (Outcome × Outcome))))
+def checkVectorFile (evaluatorFor : Nat → String → Option (Json → D (Option (Outcome × Outcome))))
     (path : System.FilePath) : IO (Option (Nat × Nat × String)) := do
   let name := path.fileName.getD ""
-  let some ev := evaluatorFor name | pure none
   let h ← IO.FS.Handle.mk path .read
-  let _ ← h.getLine
+  let header ← h.getLine
+  let M : Nat := match (Json.parse header >>= fun j => fnat j "max_accounts") with
+    | .ok m => m
+    | .error _ => MAX_ACCOUNTS_TEST
+  let some ev := evaluatorFor M name | pure none
   let mut cnt := 0
   let mut bad := 0
   let mut first := ""

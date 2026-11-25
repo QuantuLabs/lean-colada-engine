@@ -476,6 +476,7 @@ fn gen_op(c: &mut Ctx, e: &RiskEngine, name: &'static str) -> Step {
             let (i, a, s) = (c.idx(e), c.amount(), c.slot(e));
             st!(obj(&[("idx", q(i)), ("amount", q(a)), ("now_slot", q(s))]), move |e: &mut RiskEngine| r_unit(catch(|| e.deposit_fee_credits(i, a, s))))
         }
+        #[cfg(feature = "percolator-64")]
         "add_fee_credits" => {
             let (i, a) = (c.idx(e), c.amount());
             st!(obj(&[("idx", q(i)), ("amount", q(a))]), move |e: &mut RiskEngine| r_unit(catch(|| e.add_fee_credits(i, a))))

@@ -10,7 +10,7 @@ namespace ColadaEngine.DiffPercolator
 
 open Lean ColadaEngine.Percolator
 
-/-- Model evaluator for a reader vector file (`M` = the file's `max_accounts`, 64 here). -/
+/-- Model evaluator for a reader vector file (`M` = the file's `max_accounts`). -/
 def evalReader (M : Nat) (fn : String) (j : Json) : D (Option Outcome) := do
   match fn with
   | "RiskEngine.account_equity" => pure (some (.ok (jsNat (account_equity (← accountFrom j)))))
@@ -67,7 +67,7 @@ def evalReader (M : Nat) (fn : String) (j : Json) : D (Option Outcome) := do
   | _ => pure none
 
 /-- The reader evaluator for a vector file name. -/
-def readerEvaluator : String → Option (Json → D (Option (Outcome × Outcome))) :=
+def readerEvaluator : Nat → String → Option (Json → D (Option (Outcome × Outcome))) :=
   readerFileEvaluator evalReader
 
 end ColadaEngine.DiffPercolator

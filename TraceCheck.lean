@@ -13,7 +13,7 @@ open ColadaEngine.DiffPercolator
 def main (argv : List String) : IO UInt32 := do
   let dir := argv.headD "vectors"
   IO.println "== wt/g + wt/i"
-  let bad ← runAll dispatchGI (checkVectorFile fun n => (evaluator n).orElse fun _ => readerEvaluator n) dir
+  let bad ← runAll dispatchGI (checkVectorFile fun M n => (evaluator n).orElse fun _ => readerEvaluator M n) dir
   IO.println "== wt/h"
   let badH ← runAll dispatchH (checkVectorFile (readerFileEvaluator evalReaderH)) dir
   return if bad + badH > 0 then 1 else 0
