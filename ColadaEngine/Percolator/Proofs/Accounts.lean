@@ -2945,4 +2945,17 @@ theorem touch_account_for_liquidation_WF {M : Nat}
     · exact h2
   · exact StResult.bind_WF (ofResult_best_effort_WF h3 hnow) fun _ _ h4 => h4
 
+/-- When the vault covers all capital plus insurance, `signed_residual` (`colada.rs:959`)
+    reports the market solvent with exactly the surplus `V − (C_tot + I)`: Kani's accounting
+    check `inv_accounting` follows from conservation. Hypothesis: the vault is a `u128`
+    (`RiskEngine.WF`). -/
+theorem signed_residual_of_conservation {e : RiskEngine} (h : Conservation e)
+    (hv : e.vault ≤ U128_MAX) :
+    signed_residual e.vault e.c_tot e.insurance_fund.balance =
+      (true, e.vault - (e.c_tot + e.insurance_fund.balance)) := by
+  unfold Conservation at h
+  unfold signed_residual
+  rw [u128_sat_add_eq (by omega)]
+  simp [h]
+
 end ColadaEngine.Percolator

@@ -130,7 +130,7 @@ for NoOpMatcher`, `impl RiskEngine`). Their items are listed above.
 | Rust function (file:line) | Lean spec | Theorems | Status | Kani harness settled |
 |---|---|---|---|---|
 | `colada.rs:735` `new` | `RiskEngine.new` | `new_inv`, `empty_slab_inv`, `initial_chain` | proven | `proof_inv_holds_for_new_engine` (generalized to every `params` and every `M ≤ u16::MAX`) |
-| `colada.rs:789` `init_in_place` | `init_in_place` | `init_in_place_inv` (hypotheses: zeroed memory, see Open) | proven | `proof_init_in_place_satisfies_inv` (that harness calls `new`, see Differences) |
+| `colada.rs:789` `init_in_place` | `init_in_place` | `init_in_place_inv` (hypotheses: zeroed memory, see Differences) | proven | `proof_init_in_place_satisfies_inv` (that harness calls `new`, see Differences) |
 | `colada.rs:836–855` bitmap | `is_used`, `set_used`, `clear_used` | `is_used_iff`, `is_used_set_used`, `is_used_clear_used` | proven | — |
 | `colada.rs:857`, `:872` walks | `for_each_used(_mut)`, `used_indices` | `used_indices_eq` (exactly the used slots, ascending, once each) | proven | — |
 | `colada.rs:894` `set_pnl` | `set_pnl` | `set_pnl_aggregates`, `set_pnl_inv` (hypothesis `pnl_pos_tot + max(new,0) ≤ u128::MAX`) | proven | `proof_set_pnl_maintains_pnl_pos_tot`, `proof_set_pnl_preserves_conservation` |
@@ -162,6 +162,45 @@ for NoOpMatcher`, `impl RiskEngine`). Their items are listed above.
 The Kani harnesses are concrete small states; each Lean theorem quantifies over every state
 that satisfies its hypotheses.
 
+### Width invariant (`RiskEngine.WF`)
+
+`RiskEngine.WF M e`: every field fits its Rust type, and the arrays have their Rust lengths.
+It is preserved by every operation in the range. Each theorem's hypotheses are the Rust
+argument types: `now : u64`, `idx : u16`, `owner` and the matcher keys are `[u8; 32]`,
+`reserved_pnl : u64`, `new_threshold : u128`, and `RiskParams` fields within their widths.
+
+| Operation | Theorem |
+|---|---|
+| `new` | `new_WF` |
+| `init_in_place` | `init_in_place_WF` |
+| `sanitize_params` | `sanitize_params_WF` |
+| `set_pnl` | `set_pnl_WF` |
+| `set_capital` | `set_capital_WF` |
+| `set_used` | `WF_set_used` |
+| `clear_used` | `WF_clear_used` |
+| `alloc_slot` | `alloc_slot_WF` |
+| `add_user` | `add_user_WF` (via `add_account_WF`) |
+| `add_lp` | `add_lp_WF` (via `add_account_WF`) |
+| fee charge | `charge_maintenance_fee_WF` |
+| `settle_maintenance_fee` | `settle_maintenance_fee_WF` |
+| best-effort fee | `settle_best_effort_WF` |
+| `pay_fee_debt_from_capital` | `pay_fee_debt_from_capital_WF` |
+| touch for force-realize | `touch_account_for_force_realize_WF` (conditional) |
+| touch for liquidation | `touch_account_for_liquidation_WF` (conditional) |
+| `set_owner` | `set_owner_WF` |
+| `set_reserved_pnl` | `set_reserved_pnl_WF` |
+| `deposit_fee_credits` | `deposit_fee_credits_WF` |
+| `add_fee_credits` | `add_fee_credits_WF` |
+| `set_risk_reduction_threshold` | `set_risk_reduction_threshold_WF` |
+| `set_current_slot_monotonic` | `set_current_slot_monotonic_WF` |
+| `free_slot` | `free_slot_WF` |
+| `close_account` | `close_account_WF` (conditional on `touch_account_full`) |
+| `garbage_collect_dust` | `garbage_collect_dust_WF` (via `gc_visit_WF`, `gc_scan_WF`, `free_fold_WF`) |
+
+The generated field lemmas `WF_set_<field>`, `Account.WF_set_<field>` and
+`RiskParams.WF_set_<field>` are helpers: each says that writing one in-width field keeps the
+record in width.
+
 ### Functions that mutate state before a later check can fail
 
 - `add_user` / `add_lp` credit the vault and insurance (`colada.rs:1079–1081`,
@@ -188,14 +227,10 @@ that satisfies its hypotheses.
 
 ## Open
 
-- **Width preservation (`RiskEngine.WF`) for every operation.**
-  - Statement: `RiskEngine.WF M e → op … e = .ok e' → RiskEngine.WF M e'`.
-  - What is proven: only the width facts used by the proofs (`vault ≤ u128::MAX` in
-    `SlabInv`; `pnl_pos_tot ≤ u128::MAX` carried through `garbage_collect_dust`).
-  - Not attempted for the other 31 fields within the time box.
-- **Kani `inv_accounting` stated with `signed_residual`.** The Lean `Conservation` is the plain
-  inequality `c_tot + insurance ≤ vault`. The equivalence with the `signed_residual` form
-  (which uses a saturating obligations sum) is not proven.
+- **Kani `inv_accounting` (`signed_residual` solvent) implies `Conservation`.**
+  - Statement tried: `(signed_residual e.vault e.c_tot e.insurance_fund.balance).1 = true → Conservation e`.
+  - It does not hold when `c_tot + insurance > u128::MAX` (the obligations sum saturates), so
+    it is not committed. The converse, `signed_residual_of_conservation`, is proven.
 - **`set_pnl` without the no-overflow hypothesis.**
   - Statement tried: `AggregatesExact M e → is_used M e idx → AggregatesExact M (set_pnl e idx new)`.
   - It does not hold in general, so it is not committed. The committed theorem carries the
@@ -212,12 +247,13 @@ that satisfies its hypotheses.
 
 ## Axioms
 
-`#print axioms` was run on all 138 theorems of `Proofs/Accounts.lean` and `Bitmap.lean`:
+`#print axioms` was run on all 258 theorems of `Proofs/Accounts.lean` and `Bitmap.lean`
+(about 60 of them are generated field-update helpers):
 
-- 5 depend on no axiom.
-- 29 depend on `[propext]`.
-- 43 depend on `[propext, Quot.sound]`.
-- 61 depend on `[propext, Classical.choice, Quot.sound]`.
+- 75 depend on no axiom.
+- 33 depend on `[propext]`.
+- 73 depend on `[propext, Quot.sound]`.
+- 77 depend on `[propext, Classical.choice, Quot.sound]`.
 
 No `sorryAx` and no project axiom.
 
@@ -229,6 +265,10 @@ No `sorryAx` and no project axiom.
   guard (`:789–809`).
 - Kani `inv_structural` S0 requires `params.max_accounts == MAX_ACCOUNTS`. `sanitize_params`
   (`:679`) accepts any smaller value. `SlabInv` has no such restriction.
+- Kani `inv_accounting` (A1) is the `signed_residual` test, whose obligations sum
+  `c_tot + insurance` saturates at `u128::MAX`. Lean `Conservation` uses the exact sum.
+  `signed_residual_of_conservation` gives one direction. The other direction fails for
+  `vault = c_tot = u128::MAX`, `insurance = 1`.
 - Kani `inv_aggregates` compares the aggregates with saturating sums. `AggregatesExact` uses
   exact sums, and `recompute_aggregates_sums` states when the two agree (both totals
   `≤ u128::MAX`).
