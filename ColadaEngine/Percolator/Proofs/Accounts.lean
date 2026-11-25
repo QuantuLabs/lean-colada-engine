@@ -2513,4 +2513,207 @@ theorem free_slot_WF {M : Nat} {e : RiskEngine} {idx : Nat} (h : RiskEngine.WF M
   have hfh : InU 16 E1.free_head := by rw [← hE1]; have := WF_free_head h; exact this
   exact WF_set_num_used_accounts (WF_set_free_head (WF_set_next_free W1 hfh) hidx) (InU16_sat_sub _ _)
 
+theorem WF_current_slot {M : Nat} {e : RiskEngine} (h : RiskEngine.WF M e) : InU 64 e.current_slot := by
+  obtain ⟨-, -, -, h4, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -⟩ := h; exact h4
+theorem WF_funding_index {M : Nat} {e : RiskEngine} (h : RiskEngine.WF M e) :
+    InI 128 e.funding_index_qpb_e6 := by
+  obtain ⟨-, -, -, -, h5, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -⟩ := h; exact h5
+theorem WF_next_account_id {M : Nat} {e : RiskEngine} (h : RiskEngine.WF M e) :
+    InU 64 e.next_account_id := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h28, -, -, -, -, -⟩ := h; exact h28
+theorem WF_next_free_getD {M : Nat} {e : RiskEngine} (h : RiskEngine.WF M e) (k : Nat) :
+    InU 16 (e.next_free.getD k 0) := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h31, -, -⟩ := h
+  rw [Array.getD_eq_getD_getElem?]
+  by_cases hk : k < e.next_free.size
+  · rw [Array.getElem?_eq_getElem hk]; exact h31 _ (Array.getElem_mem hk)
+  · rw [Array.getElem?_eq_none (by omega)]; unfold InU; decide
+
+/-- Allocating a slot keeps every field within its Rust width. -/
+theorem alloc_slot_WF {M : Nat} {e e' : RiskEngine} {idx : Nat} (h : RiskEngine.WF M e)
+    (hr : alloc_slot e = .ok (e', idx)) : RiskEngine.WF M e' := by
+  unfold alloc_slot at hr
+  split at hr
+  · cases hr
+  simp only [Except.ok.injEq, Prod.mk.injEq] at hr
+  rw [← hr.1]
+  exact WF_set_num_used_accounts (WF_set_used (WF_set_free_head h (WF_next_free_getD h _)))
+    (InU16_sat_add _ _)
+
+theorem InI128_zero : InI 128 0 := by unfold InI; decide
+theorem InU64_zero : InU 64 0 := by unfold InU; decide
+theorem InU128_zero : InU 128 0 := by unfold InU; decide
+
+theorem as_u8_InU (k : AccountKind) : InU 8 k.as_u8 := by
+  cases k <;> (unfold InU AccountKind.as_u8; decide)
+
+theorem ZERO32_WF : ZERO32.WF := by
+  unfold Bytes32.WF ZERO32; simp
+
+/-- Opening an account keeps every field within its Rust width. Hypotheses: the matcher keys
+    are 32-byte keys (the `[u8; 32]` arguments of `add_lp`; `add_user` passes zeros). -/
+theorem add_account_WF {M : Nat} {e e' : RiskEngine} {kind : AccountKind} {prog ctx : Bytes32}
+    {fee idx : Nat} (h : RiskEngine.WF M e) (hp : prog.WF) (hc : ctx.WF)
+    (hr : add_account e kind prog ctx fee = .ok (e', idx)) : RiskEngine.WF M e' := by
+  simp only [add_account] at hr
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  rename_i e2 i2 halloc
+  have W1 := WF_set_insurance_fund
+    (v := ({ balance := u128_sat_add e.insurance_fund.balance e.params.new_account_fee, fee_revenue := u128_sat_add e.insurance_fund.fee_revenue e.params.new_account_fee } : InsuranceFund))
+    (WF_set_vault h (InU128_sat_add e.vault fee)) ⟨InU128_sat_add _ _, InU128_sat_add _ _⟩
+  have W2 := alloc_slot_WF W1 halloc
+  have W3 := WF_set_next_account_id W2 (InU64_sat_add e2.next_account_id 1)
+  have ha : Account.WF
+      { kind := kind.as_u8, account_id := e2.next_account_id, capital := u128_sat_sub fee e.params.new_account_fee,
+        pnl := 0, reserved_pnl := 0, warmup_started_at_slot := e2.current_slot, warmup_slope_per_step := 0,
+        position_size := 0, entry_price := 0, funding_index := e2.funding_index_qpb_e6,
+        matcher_program := prog, matcher_context := ctx, owner := ZERO32, fee_credits := 0,
+        last_fee_slot := e2.current_slot } :=
+    ⟨WF_next_account_id W2, InU128_sat_sub _ _, as_u8_InU kind, InI128_zero,
+     InU64_zero, WF_current_slot W2, InU128_zero, InI128_zero,
+     InU64_zero, WF_funding_index W2, hp, hc, ZERO32_WF, InI128_zero,
+     WF_current_slot W2⟩
+  have W4 := WF_setAcct (idx := i2) W3 ha
+  simp only [Except.ok.injEq, Prod.mk.injEq] at hr
+  rw [← hr.1]
+  split
+  · exact WF_set_c_tot W4 (InU128_sat_add _ _)
+  · exact W4
+
+theorem gc_snap_WF {M : Nat} {e : RiskEngine} {idx : Nat} (h : RiskEngine.WF M e) :
+    RiskEngine.WF M (gc_snap_and_writeoff e idx) := by
+  unfold gc_snap_and_writeoff
+  dsimp only
+  obtain ⟨e2, he2, W2⟩ : ∃ e2,
+      (if (acct e idx).funding_index ≠ e.funding_index_qpb_e6 then
+        setAcct e idx { acct e idx with funding_index := e.funding_index_qpb_e6 } else e) = e2 ∧
+      RiskEngine.WF M e2 := by
+    split
+    · exact ⟨_, rfl, WF_setAcct_self h (fun a => { a with funding_index := e.funding_index_qpb_e6 })
+        (fun _ ha => Account.WF_set_funding_index ha (WF_funding_index h))⟩
+    · exact ⟨_, rfl, h⟩
+  rw [he2]
+  split
+  · exact set_pnl_WF W2 InI128_zero
+  · exact W2
+
+theorem gc_visit_WF {M : Nat} {e : RiskEngine} {idx : Nat} (h : RiskEngine.WF M e) :
+    RiskEngine.WF M (gc_visit M e idx).1 := by
+  unfold gc_visit
+  dsimp only
+  split
+  · exact h
+  split
+  · exact h
+  generalize hE1 : swallowState (settle_maintenance_fee_best_effort_for_crank M e idx e.current_slot) e = e1
+  have W1 : RiskEngine.WF M e1 := by
+    rw [← hE1]; unfold swallowState
+    split
+    · rename_i hr; exact settle_best_effort_WF h (WF_current_slot h) hr
+    · exact h
+  split
+  · exact W1
+  · exact gc_snap_WF W1
+
+theorem gc_scan_WF {M start : Nat} (hM : 0 < M) : ∀ (offs : List Nat) (e : RiskEngine) (q : List Nat),
+    RiskEngine.WF M e → (∀ j ∈ q, j < M) →
+    RiskEngine.WF M (gc_scan M start offs e q).1 ∧ ∀ j ∈ (gc_scan M start offs e q).2, j < M := by
+  intro offs
+  induction offs with
+  | nil => intro e q h hq; exact ⟨h, hq⟩
+  | cons o rest ih =>
+    intro e q h hq
+    simp only [gc_scan]
+    split
+    · exact ⟨h, hq⟩
+    have hidx : (start + o) &&& ACCOUNT_IDX_MASK M < M :=
+      Nat.lt_of_le_of_lt Nat.and_le_right (by unfold ACCOUNT_IDX_MASK; omega)
+    have W1 := gc_visit_WF (idx := (start + o) &&& ACCOUNT_IDX_MASK M) h
+    generalize gc_visit M e ((start + o) &&& ACCOUNT_IDX_MASK M) = v at W1
+    obtain ⟨e1, b⟩ := v
+    cases b
+    · simp only [Bool.false_eq_true, ↓reduceIte]; exact ih e1 q W1 hq
+    · simp only [↓reduceIte]
+      refine ih e1 _ W1 fun j hj => ?_
+      rw [List.mem_append, List.mem_singleton] at hj
+      rcases hj with hj | hj
+      · exact hq j hj
+      · rw [hj]; exact hidx
+
+theorem free_fold_WF {M : Nat} : ∀ (q : List Nat) (e : RiskEngine), RiskEngine.WF M e →
+    (∀ j ∈ q, InU 16 j) → RiskEngine.WF M (q.foldl free_slot e) := by
+  intro q
+  induction q with
+  | nil => intro e h _; exact h
+  | cons i t ih =>
+    intro e h hq
+    exact ih _ (free_slot_WF h (hq i List.mem_cons_self)) (fun j hj => hq j (List.mem_cons_of_mem _ hj))
+
+/-- Dust collection keeps every field within its Rust width. Hypothesis:
+    `0 < MAX_ACCOUNTS ≤ u16::MAX` (`colada.rs:28–41`). -/
+theorem garbage_collect_dust_WF {M : Nat} {e : RiskEngine} (h : RiskEngine.WF M e) (hM0 : 0 < M)
+    (hM : M ≤ U16_MAX) : RiskEngine.WF M (garbage_collect_dust M e).1 := by
+  obtain ⟨g1, g2⟩ := gc_scan_WF (start := e.gc_cursor) hM0 (List.range (min ACCOUNTS_PER_CRANK M)) e [] h
+    (by simp)
+  unfold garbage_collect_dust
+  dsimp only
+  generalize gc_scan M e.gc_cursor (List.range (min ACCOUNTS_PER_CRANK M)) e [] = res at g1 g2 ⊢
+  obtain ⟨e1, q⟩ := res
+  exact free_fold_WF q _ (WF_set_gc_cursor g1 (InU16_usize_as_u16 _))
+    (fun j hj => by have := g2 j hj; unfold InU; unfold Percolator.U16_MAX at hM; omega)
+
+/-- Closing an account keeps every field within its Rust width, provided the full touch
+    (outside this range) does. Hypotheses: `now` is a `u64`; `MAX_ACCOUNTS ≤ u16::MAX`. -/
+theorem close_account_WF {M : Nat}
+    {touch_full : RiskEngine → Nat → Nat → Nat → Result RiskEngine}
+    (htouch : ∀ e0 e1 : RiskEngine, ∀ i n o : Nat, RiskEngine.WF M e0 →
+      touch_full e0 i n o = .ok e1 → RiskEngine.WF M e1)
+    (hM : M ≤ U16_MAX) {e e' : RiskEngine} {idx now oracle c : Nat} (h : RiskEngine.WF M e)
+    (hnow : InU 64 now) (hr : close_account M touch_full e idx now oracle = .ok (e', c)) :
+    RiskEngine.WF M e' := by
+  unfold close_account at hr
+  split at hr
+  · cases hr
+  rename_i e0 hslot
+  have W0 := set_current_slot_monotonic_WF h hnow hslot
+  split at hr
+  · cases hr
+  rename_i hcond
+  have hidx : InU 16 idx := by
+    have : idx < M := by
+      cases hc : decide (idx < M)
+      · simp_all
+      · simpa using hc
+    unfold InU; unfold Percolator.U16_MAX at hM; omega
+  split at hr
+  · cases hr
+  rename_i e1 htf
+  have W1 := htouch _ _ _ _ _ W0 htf
+  split at hr
+  · cases hr
+  dsimp only at hr
+  generalize he2 : (if (acct e1 idx).fee_credits < 0 then
+      setAcct e1 idx { acct e1 idx with fee_credits := 0 } else e1) = e2 at hr
+  have W2 : RiskEngine.WF M e2 := by
+    rw [← he2]; split
+    · exact WF_setAcct_self W1 (fun a => { a with fee_credits := 0 })
+        (fun _ ha => Account.WF_set_fee_credits ha InI128_zero)
+    · exact W1
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  split at hr
+  · cases hr
+  simp only [Except.ok.injEq, Prod.mk.injEq] at hr
+  rw [← hr.1]
+  exact free_slot_WF (set_capital_WF (WF_set_vault W2 (InU128_sat_sub _ _)) InU128_zero) hidx
+
 end ColadaEngine.Percolator
