@@ -3153,4 +3153,135 @@ theorem best_effort_maintenance_WF (M idx now : Nat) (e e' : RiskEngine) (p : Na
       simp only at h1
       rw [← h1]; exact hw
 
+/-- Helper: in a well-formed engine every index below `MAX_ACCOUNTS` is a slot. -/
+theorem WF_idx (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e) (hi : idx < M) :
+    idx < e.accounts.size := by rw [WF_size M e h]; exact hi
+
+/-- `pay_fee_debt_from_capital` (`colada.rs:1319`) keeps the engine well formed (every written
+    amount saturates). Precondition: `idx < MAX_ACCOUNTS`. -/
+theorem pay_fee_debt_WF (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
+    (hi : idx < M) : RiskEngine.WF M (pay_fee_debt_from_capital e idx) := by
+  unfold pay_fee_debt_from_capital
+  dsimp only
+  split
+  · split
+    · apply WF_fee_credits
+      · apply WF_insurance
+        exact set_capital_WF M e idx _ h (WF_idx M e idx h hi) (satU_lt 128 _)
+      · simp only [set_capital, setAcct_size]; exact WF_idx M e idx h hi
+    · exact h
+  · exact h
+
+/-- The loss half of `settle_warmup_to_capital` keeps the engine well formed. Precondition:
+    `idx < MAX_ACCOUNTS`. -/
+theorem warmLoss_WF (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
+    (hi : idx < M) : RiskEngine.WF M (warmLoss e idx) := by
+  have hi0 := WF_idx M e idx h hi
+  have hc : InU 128 (acct e idx).capital := (acct_WF M e idx h hi0).2.1
+  unfold warmLoss
+  dsimp only
+  split
+  · have h1 : ∀ E : RiskEngine, RiskEngine.WF M E →
+        RiskEngine.WF M (if (acct E idx).pnl < 0 then set_pnl E idx 0 else E) := by
+      intro E hE
+      split
+      · exact set_pnl_WF M E idx 0 hE (WF_idx M E idx hE hi) (by unfold InI; decide)
+      · exact hE
+    apply h1
+    split
+    · have h2 := set_capital_WF M e idx ((acct e idx).capital - min (neg_i128_to_u128 (acct e idx).pnl) (acct e idx).capital) h hi0
+        (by unfold InU at hc ⊢; omega)
+      exact set_pnl_WF M _ idx _ h2 (WF_idx M _ idx h2 hi) (satI_InI _)
+    · exact h
+  · exact h
+
+/-- Helper: writing a `u64` start slot and a `u128` slope keeps the engine well formed. -/
+theorem WF_started_slope (M : Nat) (e : RiskEngine) (idx t s : Nat) (h : RiskEngine.WF M e)
+    (hi : idx < e.accounts.size) (ht : InU 64 t) (hs : InU 128 s) :
+    RiskEngine.WF M (setAcct e idx { acct e idx with warmup_started_at_slot := t, warmup_slope_per_step := s }) := by
+  apply setAcct_WF _ _ _ _ h
+  have ha := acct_WF M e idx h hi
+  unfold Account.WF at *
+  obtain ⟨b1, b2, b3, b4, b5, _, _, b8, b9, b10, b11, b12, b13, b14, b15⟩ := ha
+  exact ⟨b1, b2, b3, b4, b5, ht, hs, b8, b9, b10, b11, b12, b13, b14, b15⟩
+
+/-- Helper: the warmup slope `avail / period` (or `avail`) fits `u128` when `avail` does. -/
+theorem slope_InU (period n : Nat) (hn : InU 128 n) :
+    InU 128 (if period > 0 then n / period else n) := by
+  unfold InU at *
+  split
+  · exact Nat.lt_of_le_of_lt (Nat.div_le_self _ _) hn
+  · exact hn
+
+/-- The profit half of `settle_warmup_to_capital` keeps the engine well formed: the converted
+    amount never exceeds the positive PnL, so `pnl − x` stays an `i128`; capital and the
+    aggregates saturate. Precondition: `idx < MAX_ACCOUNTS`. -/
+theorem warmProfit_WF (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
+    (hi : idx < M) (hw : warmProfit e idx = .ok e') : RiskEngine.WF M e' := by
+  have hi0 := WF_idx M e idx h hi
+  have hp : InI 128 (acct e idx).pnl := (acct_WF M e idx h hi0).2.2.2.1
+  unfold warmProfit at hw
+  by_cases hpos : (acct e idx).pnl > 0
+  · rw [if_pos hpos] at hw
+    injection hw with hw
+    subst hw
+    have hX : (min (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (warmup_cap_for e (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (acct e idx).warmup_slope_per_step (u64_sat_sub e.current_slot (acct e idx).warmup_started_at_slot))) ≤ (acct e idx).pnl.toNat := by
+      have h1 := Nat.min_le_left (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (warmup_cap_for e (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (acct e idx).warmup_slope_per_step (u64_sat_sub e.current_slot (acct e idx).warmup_started_at_slot))
+      have h2 : u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl ≤ (acct e idx).pnl.toNat := by
+        unfold u128_sat_sub satU; split <;> (try split) <;> omega
+      omega
+    generalize (min (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (warmup_cap_for e (u128_sat_sub (acct e idx).pnl.toNat (acct e idx).reserved_pnl) (acct e idx).warmup_slope_per_step (u64_sat_sub e.current_slot (acct e idx).warmup_started_at_slot))) = X at hX ⊢
+    have hmid : ∀ E : RiskEngine, RiskEngine.WF M E →
+        RiskEngine.WF M
+          (let E := setAcct E idx { acct E idx with warmup_started_at_slot := E.current_slot }
+           let new_pnl := (acct E idx).pnl
+           let new_avail := if new_pnl > 0 then u128_sat_sub new_pnl.toNat (acct E idx).reserved_pnl else 0
+           let slope := if E.params.warmup_period_slots > 0 then new_avail / E.params.warmup_period_slots else new_avail
+           setAcct E idx { acct E idx with warmup_slope_per_step := slope }) := by
+      intro E hE
+      have hiE := WF_idx M E idx hE hi
+      have hcs : InU 64 E.current_slot := hE.2.2.2.1
+      have h1 : RiskEngine.WF M (setAcct E idx { acct E idx with warmup_started_at_slot := E.current_slot }) := by
+        apply setAcct_WF _ _ _ _ hE
+        have ha := acct_WF M E idx hE hiE
+        unfold Account.WF at *
+        obtain ⟨b1, b2, b3, b4, b5, _, b7, b8, b9, b10, b11, b12, b13, b14, b15⟩ := ha
+        exact ⟨b1, b2, b3, b4, b5, hcs, b7, b8, b9, b10, b11, b12, b13, b14, b15⟩
+      dsimp only
+      apply setAcct_WF _ _ _ _ h1
+      have ha := acct_WF M _ idx h1 (WF_idx M _ idx h1 hi)
+      unfold Account.WF at *
+      obtain ⟨b1, b2, b3, b4, b5, b6, _, b8, b9, b10, b11, b12, b13, b14, b15⟩ := ha
+      refine ⟨b1, b2, b3, b4, b5, b6, ?_, b8, b9, b10, b11, b12, b13, b14, b15⟩
+      apply slope_InU
+      split
+      · exact satU_lt 128 _
+      · unfold InU; exact Nat.two_pow_pos 128
+    apply hmid
+    split
+    · split
+      rename_i hx hn hd hheq
+      dsimp only
+      have hin : InI 128 ((acct e idx).pnl - (X : Int)) := by unfold InI at hp ⊢; omega
+      have h1 := set_pnl_WF M e idx _ h hi0 hin
+      apply pay_fee_debt_WF M _ idx _ hi
+      apply set_capital_WF M _ idx _ h1 (WF_idx M _ idx h1 hi)
+      unfold add_u128 u128_sat_add; exact satU_lt 128 _
+    · exact h
+  · rw [if_neg hpos] at hw
+    injection hw with hw
+    subst hw
+    exact h
+
+/-- `settle_warmup_to_capital` (`colada.rs:3490`) keeps the engine well formed. No
+    precondition. -/
+theorem settle_warmup_WF (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
+    (hw : settle_warmup_to_capital M e idx = .ok e') : RiskEngine.WF M e' := by
+  rw [settle_warmup_split] at hw
+  split at hw
+  · cases hw
+  · rename_i hu
+    have hi : idx < M := is_used_lt (by simpa using hu)
+    exact warmProfit_WF M _ e' idx (warmLoss_WF M e idx h hi) hi hw
+
 end ColadaEngine.Percolator
