@@ -2054,4 +2054,463 @@ theorem settle_warmup_to_capital_for_crank_inv {M : Nat}
     SlabInv M (settle_warmup_to_capital_for_crank settle_warmup_to_capital e idx) :=
   hW e idx hinv
 
+/-! ## Width invariant (`RiskEngine.WF`) -/
+
+theorem WF_set_vault {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 128 v) :
+    RiskEngine.WF M { e with vault := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨hv, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_insurance_fund {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InsuranceFund.WF v) :
+    RiskEngine.WF M { e with insurance_fund := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, hv, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_params {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : RiskParams.WF v) :
+    RiskEngine.WF M { e with params := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, hv, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_current_slot {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 64 v) :
+    RiskEngine.WF M { e with current_slot := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, hv, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_funding_index_qpb_e6 {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InI 128 v) :
+    RiskEngine.WF M { e with funding_index_qpb_e6 := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, hv, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_last_funding_slot {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 64 v) :
+    RiskEngine.WF M { e with last_funding_slot := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, hv, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_funding_rate_bps_per_slot_last {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InI 64 v) :
+    RiskEngine.WF M { e with funding_rate_bps_per_slot_last := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, hv, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_last_crank_slot {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 64 v) :
+    RiskEngine.WF M { e with last_crank_slot := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, hv, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_max_crank_staleness_slots {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 64 v) :
+    RiskEngine.WF M { e with max_crank_staleness_slots := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, hv, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_total_open_interest {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 128 v) :
+    RiskEngine.WF M { e with total_open_interest := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, hv, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_c_tot {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 128 v) :
+    RiskEngine.WF M { e with c_tot := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, hv, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_pnl_pos_tot {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 128 v) :
+    RiskEngine.WF M { e with pnl_pos_tot := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, hv, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_liq_cursor {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 16 v) :
+    RiskEngine.WF M { e with liq_cursor := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, hv, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_gc_cursor {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 16 v) :
+    RiskEngine.WF M { e with gc_cursor := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, hv, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_last_full_sweep_start_slot {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 64 v) :
+    RiskEngine.WF M { e with last_full_sweep_start_slot := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, hv, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_last_full_sweep_completed_slot {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 64 v) :
+    RiskEngine.WF M { e with last_full_sweep_completed_slot := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, hv, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_crank_cursor {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 16 v) :
+    RiskEngine.WF M { e with crank_cursor := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, hv, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_sweep_start_idx {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 16 v) :
+    RiskEngine.WF M { e with sweep_start_idx := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, hv, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_lifetime_liquidations {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 64 v) :
+    RiskEngine.WF M { e with lifetime_liquidations := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, hv, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_lifetime_force_realize_closes {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 64 v) :
+    RiskEngine.WF M { e with lifetime_force_realize_closes := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, hv, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_net_lp_pos {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InI 128 v) :
+    RiskEngine.WF M { e with net_lp_pos := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, hv, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_lp_sum_abs {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 128 v) :
+    RiskEngine.WF M { e with lp_sum_abs := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, hv, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_lp_max_abs {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 128 v) :
+    RiskEngine.WF M { e with lp_max_abs := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, hv, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_lp_max_abs_sweep {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 128 v) :
+    RiskEngine.WF M { e with lp_max_abs_sweep := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, hv, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_num_used_accounts {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 16 v) :
+    RiskEngine.WF M { e with num_used_accounts := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, hv, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_next_account_id {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 64 v) :
+    RiskEngine.WF M { e with next_account_id := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, hv, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_free_head {M : Nat} {e : RiskEngine} {v : _} (h : RiskEngine.WF M e) (hv : InU 16 v) :
+    RiskEngine.WF M { e with free_head := v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, hv, h30, h31, h32, h33⟩
+
+theorem Account.WF_set_account_id {a : Account} {v : _} (h : a.WF) (hv : InU 64 v) :
+    ({ a with account_id := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨hv, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem Account.WF_set_capital {a : Account} {v : _} (h : a.WF) (hv : InU 128 v) :
+    ({ a with capital := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, hv, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem Account.WF_set_kind {a : Account} {v : _} (h : a.WF) (hv : InU 8 v) :
+    ({ a with kind := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, hv, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem Account.WF_set_pnl {a : Account} {v : _} (h : a.WF) (hv : InI 128 v) :
+    ({ a with pnl := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, hv, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem Account.WF_set_reserved_pnl {a : Account} {v : _} (h : a.WF) (hv : InU 64 v) :
+    ({ a with reserved_pnl := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, hv, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem Account.WF_set_warmup_started_at_slot {a : Account} {v : _} (h : a.WF) (hv : InU 64 v) :
+    ({ a with warmup_started_at_slot := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, hv, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem Account.WF_set_warmup_slope_per_step {a : Account} {v : _} (h : a.WF) (hv : InU 128 v) :
+    ({ a with warmup_slope_per_step := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, hv, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem Account.WF_set_position_size {a : Account} {v : _} (h : a.WF) (hv : InI 128 v) :
+    ({ a with position_size := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, hv, h9, h10, h11, h12, h13, h14, h15⟩
+
+theorem Account.WF_set_entry_price {a : Account} {v : _} (h : a.WF) (hv : InU 64 v) :
+    ({ a with entry_price := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, hv, h10, h11, h12, h13, h14, h15⟩
+
+theorem Account.WF_set_funding_index {a : Account} {v : _} (h : a.WF) (hv : InI 128 v) :
+    ({ a with funding_index := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, hv, h11, h12, h13, h14, h15⟩
+
+theorem Account.WF_set_matcher_program {a : Account} {v : _} (h : a.WF) (hv : Bytes32.WF v) :
+    ({ a with matcher_program := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, hv, h12, h13, h14, h15⟩
+
+theorem Account.WF_set_matcher_context {a : Account} {v : _} (h : a.WF) (hv : Bytes32.WF v) :
+    ({ a with matcher_context := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, hv, h13, h14, h15⟩
+
+theorem Account.WF_set_owner {a : Account} {v : _} (h : a.WF) (hv : Bytes32.WF v) :
+    ({ a with owner := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, hv, h14, h15⟩
+
+theorem Account.WF_set_fee_credits {a : Account} {v : _} (h : a.WF) (hv : InI 128 v) :
+    ({ a with fee_credits := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, hv, h15⟩
+
+theorem Account.WF_set_last_fee_slot {a : Account} {v : _} (h : a.WF) (hv : InU 64 v) :
+    ({ a with last_fee_slot := v } : Account).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, hv⟩
+
+theorem empty_account_WF : empty_account.WF := by
+  unfold empty_account Account.WF Bytes32.WF ZERO32 InU InI
+  simp [AccountKind.as_u8]
+
+theorem acct_WF {M : Nat} {e : RiskEngine} (h : RiskEngine.WF M e) (idx : Nat) : (acct e idx).WF := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  unfold acct
+  rw [Array.getD_eq_getD_getElem?]
+  by_cases hi : idx < e.accounts.size
+  · rw [Array.getElem?_eq_getElem hi]; exact h33 _ (Array.getElem_mem hi)
+  · rw [Array.getElem?_eq_none (by omega)]; exact empty_account_WF
+
+theorem WF_setAcct {M : Nat} {e : RiskEngine} {idx : Nat} {a : Account} (h : RiskEngine.WF M e)
+    (ha : a.WF) : RiskEngine.WF M (setAcct e idx a) := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, by show (e.accounts.setIfInBounds idx a).size = M; rw [Array.size_setIfInBounds]; exact h32, fun x hx => (Array.mem_or_eq_of_mem_setIfInBounds hx).elim (h33 x) (fun he => he ▸ ha)⟩
+
+theorem word_or_bit_lt {w b : Nat} (hw : w < 2 ^ 64) : w ||| u64_bit b < 2 ^ 64 :=
+  Nat.or_lt_two_pow hw (Nat.mod_lt _ (Nat.two_pow_pos 64))
+
+theorem used_word_lt {e : RiskEngine} (h26 : ∀ w ∈ e.used, InU 64 w) (k : Nat) :
+    e.used.getD k 0 < 2 ^ 64 := by
+  rw [Array.getD_eq_getD_getElem?]
+  by_cases hk : k < e.used.size
+  · rw [Array.getElem?_eq_getElem hk]; exact h26 _ (Array.getElem_mem hk)
+  · rw [Array.getElem?_eq_none (by omega)]; decide
+
+theorem WF_set_used {M : Nat} {e : RiskEngine} {idx : Nat} (h : RiskEngine.WF M e) :
+    RiskEngine.WF M (set_used e idx) := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, by show (e.used.setIfInBounds _ _).size = _; rw [Array.size_setIfInBounds]; exact h25, fun x hx => (Array.mem_or_eq_of_mem_setIfInBounds hx).elim (h26 x) (fun he => he ▸ word_or_bit_lt (used_word_lt h26 _)), h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_clear_used {M : Nat} {e : RiskEngine} {idx : Nat} (h : RiskEngine.WF M e) :
+    RiskEngine.WF M (clear_used e idx) := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, by show (e.used.setIfInBounds _ _).size = _; rw [Array.size_setIfInBounds]; exact h25, fun x hx => (Array.mem_or_eq_of_mem_setIfInBounds hx).elim (h26 x) (fun he => he ▸ Nat.lt_of_le_of_lt Nat.and_le_left (used_word_lt h26 _)), h27, h28, h29, h30, h31, h32, h33⟩
+
+theorem WF_set_next_free {M : Nat} {e : RiskEngine} {idx v : Nat} (h : RiskEngine.WF M e) (hv : InU 16 v) :
+    RiskEngine.WF M { e with next_free := e.next_free.setIfInBounds idx v } := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, by show (e.next_free.setIfInBounds idx v).size = M; rw [Array.size_setIfInBounds]; exact h30, fun x hx => (Array.mem_or_eq_of_mem_setIfInBounds hx).elim (h31 x) (fun he => he ▸ hv), h32, h33⟩
+
+theorem InU128_sat_add (a b : Nat) : InU 128 (u128_sat_add a b) := by
+  unfold InU u128_sat_add satU; split <;> (try split) <;> omega
+theorem InU128_sat_sub (a b : Nat) : InU 128 (u128_sat_sub a b) := by
+  unfold InU u128_sat_sub satU; split <;> (try split) <;> omega
+theorem InU64_sat_add (a b : Nat) : InU 64 (u64_sat_add a b) := by
+  unfold InU u64_sat_add satU; split <;> (try split) <;> omega
+theorem InU16_sat_add (a b : Nat) : InU 16 (u16_sat_add a b) := by
+  unfold InU u16_sat_add satU; split <;> (try split) <;> omega
+theorem InU16_sat_sub (a b : Nat) : InU 16 (u16_sat_sub a b) := by
+  unfold InU u16_sat_sub satU; split <;> (try split) <;> omega
+theorem InI128_satI (x : Int) : InI 128 (satI 128 x) := by
+  unfold InI satI; split <;> (try split) <;> omega
+theorem InU16_usize_as_u16 (x : Nat) : InU 16 (usize_as_u16 x) := by
+  unfold InU usize_as_u16 wrapU; omega
+
+theorem WF_setAcct_self {M : Nat} {e : RiskEngine} {idx : Nat} (h : RiskEngine.WF M e)
+    (f : Account → Account) (hf : ∀ a : Account, a.WF → (f a).WF) :
+    RiskEngine.WF M (setAcct e idx (f (acct e idx))) :=
+  WF_setAcct h (hf _ (acct_WF h idx))
+
+/-- Writing an account's PnL keeps every field within its Rust width. Hypothesis: the new
+    PnL is an `i128` (the argument type, `colada.rs:894`). -/
+theorem set_pnl_WF {M : Nat} {e : RiskEngine} {idx : Nat} {new : Int} (h : RiskEngine.WF M e)
+    (hn : InI 128 new) : RiskEngine.WF M (set_pnl e idx new) := by
+  unfold set_pnl
+  exact WF_setAcct_self (WF_set_pnl_pos_tot h (InU128_sat_sub _ _)) (fun a => { a with pnl := new })
+    (fun _ ha => Account.WF_set_pnl ha hn)
+
+/-- Writing an account's capital keeps every field within its Rust width. Hypothesis: the new
+    capital is a `u128` (the argument type, `colada.rs:909`). -/
+theorem set_capital_WF {M : Nat} {e : RiskEngine} {idx new : Nat} (h : RiskEngine.WF M e)
+    (hn : InU 128 new) : RiskEngine.WF M (set_capital e idx new) := by
+  unfold set_capital
+  dsimp only
+  refine WF_setAcct_self (WF_set_c_tot h ?_) (fun a => { a with capital := new })
+    (fun _ ha => Account.WF_set_capital ha hn)
+  split
+  · exact InU128_sat_add _ _
+  · exact InU128_sat_sub _ _
+
+/-- Charging the maintenance fee keeps every field within its Rust width. Hypothesis: `now` is
+    a `u64` (the slot argument). -/
+theorem charge_maintenance_fee_WF {M : Nat} {e : RiskEngine} {idx now dt : Nat}
+    (h : RiskEngine.WF M e) (hnow : InU 64 now) :
+    RiskEngine.WF M (charge_maintenance_fee e idx now dt).1 := by
+  have W1 := WF_setAcct_self (idx := idx) h (fun a => { a with last_fee_slot := now })
+    (fun _ ha => Account.WF_set_last_fee_slot ha hnow)
+  have W2 := WF_setAcct_self (idx := idx) W1
+    (fun a => { a with fee_credits := i128_sat_sub a.fee_credits (u128_as_i128 (u128_sat_mul e.params.maintenance_fee_per_slot dt)) })
+    (fun _ ha => Account.WF_set_fee_credits ha (InI128_satI _))
+  unfold charge_maintenance_fee
+  dsimp only
+  split
+  · refine WF_setAcct_self (WF_set_insurance_fund (set_capital_WF W2 (InU128_sat_sub _ _))
+      ⟨InU128_sat_add _ _, InU128_sat_add _ _⟩) (fun a => { a with fee_credits := _ })
+      (fun _ ha => Account.WF_set_fee_credits ha (InI128_satI _))
+  · exact W2
+
+/-- The crank's best-effort fee charge keeps every field within its Rust width. Hypothesis:
+    `now` is a `u64` (the slot argument). -/
+theorem settle_best_effort_WF {M : Nat} {e e' : RiskEngine} {idx now paid : Nat}
+    (h : RiskEngine.WF M e) (hnow : InU 64 now)
+    (hr : settle_maintenance_fee_best_effort_for_crank M e idx now = .ok (e', paid)) :
+    RiskEngine.WF M e' := by
+  unfold settle_maintenance_fee_best_effort_for_crank at hr
+  split at hr
+  · cases hr
+  dsimp only at hr
+  split at hr
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at hr; rw [← hr.1]; exact h
+  · simp only [Except.ok.injEq] at hr
+    have he : e' = (charge_maintenance_fee e idx now (u64_sat_sub now (acct e idx).last_fee_slot)).1 := by
+      rw [hr]
+    rw [he]; exact charge_maintenance_fee_WF h hnow
+
+/-- `settle_maintenance_fee` keeps every field within its Rust width whenever it succeeds.
+    Hypothesis: `now` is a `u64` (the slot argument). -/
+theorem settle_maintenance_fee_WF {M : Nat} {is_above_mm : RiskEngine → Account → Nat → Bool}
+    {e e' : RiskEngine} {idx now oracle paid : Nat} (h : RiskEngine.WF M e) (hnow : InU 64 now)
+    (hr : settle_maintenance_fee M is_above_mm e idx now oracle = .ok (e', paid)) :
+    RiskEngine.WF M e' := by
+  unfold settle_maintenance_fee at hr
+  split at hr
+  · cases hr
+  dsimp only at hr
+  split at hr
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at hr; rw [← hr.1]; exact h
+  · split at hr
+    · cases hr
+    · simp only [Except.ok.injEq, Prod.mk.injEq] at hr; rw [← hr.1]
+      exact charge_maintenance_fee_WF h hnow
+
+/-- Paying fee debt from capital keeps every field within its Rust width. -/
+theorem pay_fee_debt_from_capital_WF {M : Nat} {e : RiskEngine} {idx : Nat} (h : RiskEngine.WF M e) :
+    RiskEngine.WF M (pay_fee_debt_from_capital e idx) := by
+  unfold pay_fee_debt_from_capital
+  split
+  · dsimp only
+    split
+    · exact WF_setAcct_self (WF_set_insurance_fund (set_capital_WF h (InU128_sat_sub _ _))
+        ⟨InU128_sat_add _ _, InU128_sat_add _ _⟩) (fun a => { a with fee_credits := _ })
+        (fun _ ha => Account.WF_set_fee_credits ha (InI128_satI _))
+    · exact h
+  · exact h
+
+/-- Installing an owner keeps every field within its Rust width. Hypothesis: `owner` is a
+    32-byte key (the `[u8; 32]` argument). -/
+theorem set_owner_WF {M : Nat} {e e' : RiskEngine} {idx : Nat} {caller owner : Bytes32}
+    (h : RiskEngine.WF M e) (hown : owner.WF) (hr : set_owner M e idx caller owner = .ok e') :
+    RiskEngine.WF M e' := by
+  unfold set_owner at hr
+  split at hr; · cases hr
+  split at hr; · cases hr
+  dsimp only at hr
+  by_cases hauth : (if (acct e idx).owner = ZERO32 then caller = owner else caller = (acct e idx).owner)
+  · rw [if_neg (fun hn => hn hauth)] at hr
+    simp only [Except.ok.injEq] at hr; rw [← hr]
+    exact WF_setAcct_self h (fun a => { a with owner := owner }) (fun _ ha => Account.WF_set_owner ha hown)
+  · rw [if_pos hauth] at hr; cases hr
+
+/-- Reserving PnL keeps every field within its Rust width. Hypothesis: the reserve is a `u64`
+    (the argument type, `colada.rs:1407`). -/
+theorem set_reserved_pnl_WF {M : Nat} {e e' : RiskEngine} {idx r : Nat} (h : RiskEngine.WF M e)
+    (hrv : InU 64 r) (hr : set_reserved_pnl M e idx r = .ok e') : RiskEngine.WF M e' := by
+  unfold set_reserved_pnl at hr
+  split at hr; · cases hr
+  split at hr; · cases hr
+  simp only [Except.ok.injEq] at hr; rw [← hr]
+  exact WF_setAcct_self h (fun a => { a with reserved_pnl := r })
+    (fun _ ha => Account.WF_set_reserved_pnl ha hrv)
+
+/-- Test-only credit top-up keeps every field within its Rust width. -/
+theorem add_fee_credits_WF {M : Nat} {e e' : RiskEngine} {idx amount : Nat} (h : RiskEngine.WF M e)
+    (hr : add_fee_credits M e idx amount = .ok e') : RiskEngine.WF M e' := by
+  unfold add_fee_credits at hr
+  split at hr; · cases hr
+  simp only [Except.ok.injEq] at hr; rw [← hr]
+  exact WF_setAcct_self h (fun a => { a with fee_credits := _ })
+    (fun _ ha => Account.WF_set_fee_credits ha (InI128_satI _))
+
+/-- Advancing the clock keeps every field within its Rust width. Hypothesis: `now` is a `u64`. -/
+theorem set_current_slot_monotonic_WF {M : Nat} {e e' : RiskEngine} {now : Nat}
+    (h : RiskEngine.WF M e) (hnow : InU 64 now) (hr : set_current_slot_monotonic e now = .ok e') :
+    RiskEngine.WF M e' := by
+  unfold set_current_slot_monotonic at hr
+  split at hr
+  · cases hr
+  · simp only [Except.ok.injEq] at hr; rw [← hr]; exact WF_set_current_slot h hnow
+
+theorem chk_some_InI {a : Nat} {b x : Int}
+    (h : (i128_try_from_u128 a).bind (i128_checked_add b) = some x) : InI 128 x := by
+  unfold i128_try_from_u128 at h
+  split at h
+  · simp only [Option.bind_some, i128_checked_add, chkI] at h
+    split at h
+    · simp only [Option.some.injEq] at h; subst h; unfold InI; assumption
+    · cases h
+  · cases h
+
+/-- A fee-credit deposit keeps every field within its Rust width. Hypothesis: `now` is a `u64`. -/
+theorem deposit_fee_credits_WF {M : Nat} {e e' : RiskEngine} {idx amount now : Nat}
+    (h : RiskEngine.WF M e) (hnow : InU 64 now) (hr : deposit_fee_credits M e idx amount now = .ok e') :
+    RiskEngine.WF M e' := by
+  unfold deposit_fee_credits at hr
+  by_cases hc0 : idx ≥ M ∨ !is_used M e idx
+  · rw [if_pos hc0] at hr; exact absurd hr (by simp)
+  rw [if_neg hc0] at hr
+  cases hopt : (i128_try_from_u128 amount).bind (i128_checked_add (acct e idx).fee_credits) with
+  | none => rw [hopt] at hr; exact absurd hr (by simp)
+  | some nc =>
+    rw [hopt] at hr
+    have hnc := chk_some_InI hopt
+    cases hci : check_inflow e amount amount 0 0 with
+    | error err => rw [hci] at hr; exact absurd hr (by simp)
+    | ok u =>
+      rw [hci] at hr
+      cases hslot : set_current_slot_monotonic e now with
+      | error err => rw [hslot] at hr; exact absurd hr (by simp)
+      | ok e1 =>
+        rw [hslot] at hr
+        have W1 := set_current_slot_monotonic_WF h hnow hslot
+        have he1 : e1 = { e with current_slot := now } := by
+          unfold set_current_slot_monotonic at hslot
+          by_cases hn : now < e.current_slot
+          · rw [if_pos hn] at hslot; exact absurd hslot (by simp)
+          · rw [if_neg hn] at hslot; simp only [Except.ok.injEq] at hslot; exact hslot.symm
+        subst he1
+        simp only [Except.ok.injEq] at hr; rw [← hr]
+        exact WF_setAcct_self (WF_set_insurance_fund (WF_set_vault W1 (InU128_sat_add _ _))
+          ⟨InU128_sat_add _ _, InU128_sat_add _ _⟩) (fun a => { a with fee_credits := nc })
+          (fun _ ha => Account.WF_set_fee_credits ha hnc)
+
+theorem WF_free_head {M : Nat} {e : RiskEngine} (h : RiskEngine.WF M e) : InU 16 e.free_head := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h29, -, -, -, -⟩ := h; exact h29
+
+/-- Freeing a slot keeps every field within its Rust width. Hypothesis: the slot index is a
+    `u16` (the argument type, `colada.rs:1546`). -/
+theorem free_slot_WF {M : Nat} {e : RiskEngine} {idx : Nat} (h : RiskEngine.WF M e) (hidx : InU 16 idx) :
+    RiskEngine.WF M (free_slot e idx) := by
+  simp only [free_slot]
+  generalize hE1 : clear_used (setAcct e idx empty_account) idx = E1
+  have W1 : RiskEngine.WF M E1 := hE1 ▸ WF_clear_used (WF_setAcct h empty_account_WF)
+  have hfh : InU 16 E1.free_head := by rw [← hE1]; have := WF_free_head h; exact this
+  exact WF_set_num_used_accounts (WF_set_free_head (WF_set_next_free W1 hfh) hidx) (InU16_sat_sub _ _)
+
 end ColadaEngine.Percolator
