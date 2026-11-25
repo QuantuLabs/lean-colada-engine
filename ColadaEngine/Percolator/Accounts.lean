@@ -1,6 +1,6 @@
 /-
   Engine construction, parameter sanitizing, small validators, slot allocation and account
-  creation (`colada.rs:653–1170`).
+  creation (`colada.rs:656–1170`).
 
   A Rust `assert!` / index panic aborts the transaction; functions that can panic return
   `Option` with `none` for the panic.
@@ -9,7 +9,7 @@ import ColadaEngine.Percolator.Aggregates
 
 namespace ColadaEngine.Percolator
 
-/-- `colada.rs:653` `sanitize_params`: panics (`none`) unless maintenance ≤ initial margin and
+/-- `colada.rs:657` `sanitize_params`: panics (`none`) unless maintenance ≤ initial margin and
     both fee rates are ≤ 100 %; then floors the warmup period at one slot and clamps the funding
     cap (≤ 100 bps/slot), the crank staleness (< warmup period), `max_accounts`
     (≤ `MAX_ACCOUNTS`) and the execution-price deviation (≤ 100 %). -/
@@ -124,7 +124,7 @@ def init_in_place (M : Nat) (e : RiskEngine) (params : RiskParams) : Result Risk
                    max_crank_staleness_slots := params.max_crank_staleness_slots
                    next_free := initial_next_free M }
 
-/-- `colada.rs:1023` `alloc_slot`: pop the free-list head and mark it used; `Overflow` when
+/-- `colada.rs:1005` `alloc_slot`: pop the free-list head and mark it used; `Overflow` when
     the free list is empty (`free_head = u16::MAX`). -/
 def alloc_slot (e : RiskEngine) : Result (RiskEngine × Nat) :=
   if e.free_head = U16_MAX then .error .Overflow
@@ -135,7 +135,7 @@ def alloc_slot (e : RiskEngine) : Result (RiskEngine × Nat) :=
     let e := { e with num_used_accounts := u16_sat_add e.num_used_accounts 1 }
     .ok (e, idx)
 
-/-- `colada.rs:1050` `check_inflow`: `Overflow` unless vault + amount, insurance + fee,
+/-- `colada.rs:1030` `check_inflow`: `Overflow` unless vault + amount, insurance + fee,
     fee revenue + fee, `c_tot` + capital credit and the account's capital + credit all fit
     in `u128`. -/
 def check_inflow (e : RiskEngine) (amount to_insurance to_capital capital : Nat) : Result Unit :=

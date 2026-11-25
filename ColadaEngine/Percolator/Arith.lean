@@ -191,27 +191,27 @@ def u64_bit (b : Nat) : Nat := (1 <<< b) % 2 ^ 64
 
 /-! ## Math helpers of `colada.rs` (lines 503–586) -/
 
-/-- `colada.rs:510` `add_u128`: saturating sum. -/
+/-- `colada.rs:507` `add_u128`: saturating sum. -/
 def add_u128 (a b : Nat) : Nat := u128_sat_add a b
-/-- `colada.rs:515` `sub_u128`: saturating difference (floors at zero). -/
+/-- `colada.rs:512` `sub_u128`: saturating difference (floors at zero). -/
 def sub_u128 (a b : Nat) : Nat := u128_sat_sub a b
-/-- `colada.rs:520` `mul_u128`: saturating product. -/
+/-- `colada.rs:517` `mul_u128`: saturating product. -/
 def mul_u128 (a b : Nat) : Nat := u128_sat_mul a b
--- `colada.rs:525` `div_u128` returns `Result`, so it is defined in `Types.lean` after `RiskError`.
+-- `colada.rs:522` `div_u128` returns `Result`, so it is defined in `Types.lean` after `RiskError`.
 
-/-- `colada.rs:535` `clamp_pos_i128`: the positive part of a signed amount. -/
+/-- `colada.rs:531` `clamp_pos_i128`: the positive part of a signed amount. -/
 def clamp_pos_i128 (v : Int) : Nat := if v > 0 then v.toNat else 0
 
-/-- `colada.rs:558` `neg_i128_to_u128`: the magnitude of a negative amount (`i128::MIN ↦ 2^127`).
+/-- `colada.rs:564` `neg_i128_to_u128`: the magnitude of a negative amount (`i128::MIN ↦ 2^127`).
     For `v ≥ 0` the Rust `debug_assert!` is compiled out in release; `(-v) as u128` then wraps:
     `0 ↦ 0`, `v > 0 ↦ 2^128 - v`. -/
 def neg_i128_to_u128 (v : Int) : Nat :=
   if v = I128_MIN then (I128_MAX.toNat) + 1 else i128_as_u128 (-v)
 
-/-- `colada.rs:545` `clamp_neg_i128` (dead code in Rust): magnitude of the negative part. -/
+/-- `colada.rs:541` `clamp_neg_i128` (dead code in Rust): magnitude of the negative part. -/
 def clamp_neg_i128 (v : Int) : Nat := if v < 0 then neg_i128_to_u128 v else 0
 
-/-- `colada.rs:550` `saturating_abs_i128`: `|v|`, with `i128::MIN ↦ i128::MAX`. -/
+/-- `colada.rs:551` `saturating_abs_i128`: `|v|`, with `i128::MIN ↦ i128::MAX`. -/
 def saturating_abs_i128 (v : Int) : Int := if v = I128_MIN then I128_MAX else v.natAbs
 
 /-- `colada.rs:578` `u128_to_i128_clamped`: an unsigned amount as signed, clamped at `i128::MAX`. -/

@@ -11,13 +11,13 @@ import ColadaEngine.Percolator.Arith
 
 namespace ColadaEngine.Percolator
 
-/-! ## Constants (`colada.rs:24–67`) -/
+/-! ## Constants (`colada.rs:24–70`) -/
 
-/-- `colada.rs:27` `MAX_ACCOUNTS` under `cfg(kani)`. -/
+/-- `colada.rs:28` `MAX_ACCOUNTS` under `cfg(kani)`. -/
 def MAX_ACCOUNTS_KANI : Nat := 4
-/-- `colada.rs:30` `MAX_ACCOUNTS` under `feature = "test"` (and not kani). -/
+/-- `colada.rs:31` `MAX_ACCOUNTS` under `feature = "test"` (and not kani). -/
 def MAX_ACCOUNTS_TEST : Nat := 64
-/-- `colada.rs:33` `MAX_ACCOUNTS` in production (neither kani nor `test`). -/
+/-- `colada.rs:34` `MAX_ACCOUNTS` in production (neither kani nor `test`). -/
 def MAX_ACCOUNTS_PROD : Nat := 4096
 
 /-- The build configuration that selects `MAX_ACCOUNTS` (`cfg(kani)` wins over `test`). -/
@@ -33,28 +33,28 @@ def Build.maxAccounts : Build → Nat
   | .test => MAX_ACCOUNTS_TEST
   | .prod => MAX_ACCOUNTS_PROD
 
-/-- `colada.rs:36` `BITMAP_WORDS = (MAX_ACCOUNTS + 63) / 64`. -/
+/-- `colada.rs:37` `BITMAP_WORDS = (MAX_ACCOUNTS + 63) / 64`. -/
 def BITMAP_WORDS (M : Nat) : Nat := (M + 63) / 64
-/-- `colada.rs:37` `MAX_ROUNDING_SLACK = MAX_ACCOUNTS as u128`. -/
+/-- `colada.rs:38` `MAX_ROUNDING_SLACK = MAX_ACCOUNTS as u128`. -/
 def MAX_ROUNDING_SLACK (M : Nat) : Nat := M
-/-- `colada.rs:39` `ACCOUNT_IDX_MASK = MAX_ACCOUNTS - 1`. -/
+/-- `colada.rs:40` `ACCOUNT_IDX_MASK = MAX_ACCOUNTS - 1`. -/
 def ACCOUNT_IDX_MASK (M : Nat) : Nat := M - 1
-/-- `colada.rs:40` the compile-time assertion `MAX_ACCOUNTS.is_power_of_two()`. -/
+/-- `colada.rs:41` the compile-time assertion `MAX_ACCOUNTS.is_power_of_two()`. -/
 def MaxAccountsOk (M : Nat) : Prop := ∃ k, M = 2 ^ k ∧ M ≤ 2 ^ 16
 
-/-- `colada.rs:44` `ABSOLUTE_MAX_FUNDING_RATE_BPS_PER_SLOT`. -/
+/-- `colada.rs:45` `ABSOLUTE_MAX_FUNDING_RATE_BPS_PER_SLOT`. -/
 def ABSOLUTE_MAX_FUNDING_RATE_BPS_PER_SLOT : Nat := 100
-/-- `colada.rs:48` `GC_CLOSE_BUDGET` (u32). -/
+/-- `colada.rs:49` `GC_CLOSE_BUDGET` (u32). -/
 def GC_CLOSE_BUDGET : Nat := 32
-/-- `colada.rs:52` `ACCOUNTS_PER_CRANK` (u16). -/
+/-- `colada.rs:53` `ACCOUNTS_PER_CRANK` (u16). -/
 def ACCOUNTS_PER_CRANK : Nat := 256
-/-- `colada.rs:56` `LIQ_BUDGET_PER_CRANK` (u16). -/
+/-- `colada.rs:57` `LIQ_BUDGET_PER_CRANK` (u16). -/
 def LIQ_BUDGET_PER_CRANK : Nat := 120
-/-- `colada.rs:60` `FORCE_REALIZE_BUDGET_PER_CRANK` (u16). -/
+/-- `colada.rs:61` `FORCE_REALIZE_BUDGET_PER_CRANK` (u16). -/
 def FORCE_REALIZE_BUDGET_PER_CRANK : Nat := 32
-/-- `colada.rs:64` `MAX_ORACLE_PRICE` (u64): `10^15`. -/
+/-- `colada.rs:65` `MAX_ORACLE_PRICE` (u64): `10^15`. -/
 def MAX_ORACLE_PRICE : Nat := 1000000000000000
-/-- `colada.rs:69` `MAX_POSITION_ABS` (u128): `10^20`. -/
+/-- `colada.rs:70` `MAX_POSITION_ABS` (u128): `10^20`. -/
 def MAX_POSITION_ABS : Nat := 100000000000000000000
 
 /-! ## Byte arrays -/
@@ -83,7 +83,7 @@ def AccountKind.as_u8 : AccountKind → Nat
 
 /-! ## `Account` (`colada.rs:106`) -/
 
-/-- `colada.rs:106` `Account`: one slot of the slab (user or LP). -/
+/-- `colada.rs:107` `Account`: one slot of the slab (user or LP). -/
 structure Account where
   /-- `u64`: unique id, never recycled. -/
   account_id : Nat
@@ -125,14 +125,14 @@ def Account.WF (a : Account) : Prop :=
   a.matcher_program.WF ∧ a.matcher_context.WF ∧ a.owner.WF ∧ InI 128 a.fee_credits ∧
   InU 64 a.last_fee_slot
 
-/-- `colada.rs:171` `Account::is_lp`. -/
+/-- `colada.rs:180` `Account::is_lp`. -/
 def Account.is_lp (a : Account) : Bool := a.kind == AccountKind.LP.as_u8
-/-- `colada.rs:176` `Account::is_user`. -/
+/-- `colada.rs:185` `Account::is_user`. -/
 def Account.is_user (a : Account) : Bool := a.kind == AccountKind.User.as_u8
-/-- `colada.rs:181` `Account::has_valid_kind`. -/
+/-- `colada.rs:190` `Account::has_valid_kind`. -/
 def Account.has_valid_kind (a : Account) : Bool := a.is_user || a.is_lp
 
-/-- `colada.rs:187` `empty_account`: the all-zero slot (kind byte 0 = User). -/
+/-- `colada.rs:196` `empty_account`: the all-zero slot (kind byte 0 = User). -/
 def empty_account : Account where
   account_id := 0
   capital := 0
@@ -154,7 +154,7 @@ instance : Inhabited Account := ⟨empty_account⟩
 
 /-! ## `InsuranceFund`, `ClosedOutcome` -/
 
-/-- `colada.rs:209` `InsuranceFund`. -/
+/-- `colada.rs:219` `InsuranceFund`. -/
 structure InsuranceFund where
   /-- `U128`: insurance balance. -/
   balance : Nat
@@ -164,7 +164,7 @@ structure InsuranceFund where
 
 def InsuranceFund.WF (f : InsuranceFund) : Prop := InU 128 f.balance ∧ InU 128 f.fee_revenue
 
-/-- `colada.rs:219` `ClosedOutcome`. -/
+/-- `colada.rs:229` `ClosedOutcome`. -/
 structure ClosedOutcome where
   /-- `u128` -/
   abs_pos : Nat
@@ -183,7 +183,7 @@ def ClosedOutcome.WF (o : ClosedOutcome) : Prop :=
 
 /-! ## `RiskParams` (`colada.rs:235`) -/
 
-/-- `colada.rs:235` `RiskParams`. -/
+/-- `colada.rs:245` `RiskParams`. -/
 structure RiskParams where
   /-- `u64` -/
   warmup_period_slots : Nat
@@ -228,7 +228,7 @@ def RiskParams.WF (p : RiskParams) : Prop :=
 
 /-! ## `RiskEngine` (`colada.rs:315`) -/
 
-/-- `colada.rs:315` `RiskEngine`: the whole market state (one Solana account). -/
+/-- `colada.rs:313` `RiskEngine`: the whole market state (one Solana account). -/
 structure RiskEngine where
   /-- `U128`: tokens held by the vault. -/
   vault : Nat
@@ -311,7 +311,7 @@ def RiskEngine.WF (M : Nat) (e : RiskEngine) : Prop :=
 
 /-! ## `RiskError` (`colada.rs:430`) -/
 
-/-- `colada.rs:430` `RiskError`, same variants in the same order. -/
+/-- `colada.rs:439` `RiskError`, same variants in the same order. -/
 inductive RiskError where
   | InsufficientBalance
   | Undercollateralized
@@ -325,10 +325,10 @@ inductive RiskError where
   | AccountKindMismatch
   deriving DecidableEq, Repr
 
-/-- `colada.rs:462` `Result<T> = core::result::Result<T, RiskError>`. -/
+/-- `colada.rs:471` `Result<T> = core::result::Result<T, RiskError>`. -/
 abbrev Result (α : Type) := Except RiskError α
 
-/-- `colada.rs:525` `div_u128`: `Overflow` on a zero divisor, else the floor quotient. -/
+/-- `colada.rs:522` `div_u128`: `Overflow` on a zero divisor, else the floor quotient. -/
 def div_u128 (a b : Nat) : Result Nat :=
   if b = 0 then .error .Overflow else .ok (a / b)
 
@@ -349,7 +349,7 @@ example : div_u128 7 2 = .ok 3 := rfl
 
 /-! ## `CrankOutcome` (`colada.rs:466`) -/
 
-/-- `colada.rs:466` `CrankOutcome`. -/
+/-- `colada.rs:475` `CrankOutcome`. -/
 structure CrankOutcome where
   /-- `bool` -/
   advanced : Bool
@@ -382,9 +382,9 @@ def CrankOutcome.WF (o : CrankOutcome) : Prop :=
   InU 32 o.num_gc_closed ∧ InU 16 o.force_realize_closed ∧ InU 16 o.force_realize_errors ∧
   InU 16 o.last_cursor
 
-/-! ## Matching engine (`colada.rs:592–647`) -/
+/-! ## Matching engine (`colada.rs:589–651`) -/
 
-/-- `colada.rs:594` `TradeExecution`. -/
+/-- `colada.rs:592` `TradeExecution`. -/
 structure TradeExecution where
   /-- `u64` -/
   price : Nat
@@ -399,7 +399,7 @@ def TradeExecution.WF (t : TradeExecution) : Prop := InU 64 t.price ∧ InI 128 
 abbrev MatchingEngine :=
   Bytes32 → Bytes32 → Nat → Nat → Int → Result TradeExecution
 
-/-- `colada.rs:632` `NoOpMatcher`: fills the requested size at the oracle price. -/
+/-- `colada.rs:633` `NoOpMatcher`: fills the requested size at the oracle price. -/
 def NoOpMatcher : MatchingEngine :=
   fun _ _ _ oracle_price size => .ok { price := oracle_price, size := size }
 
