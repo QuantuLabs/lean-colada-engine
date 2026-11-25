@@ -8,6 +8,7 @@
 import ColadaEngine.Percolator.Crank
 import ColadaEngine.Percolator.Vault
 import ColadaEngine.Percolator.Fees
+import ColadaEngine.Percolator.I128
 
 namespace ColadaEngine.Percolator
 
@@ -279,5 +280,113 @@ theorem keeper_local_warmup_cap_for_copy_eq : @KeeperLocal.warmup_cap_for = @Loc
     equal the root model). -/
 theorem keeper_local_pay_fee_debt_from_capital_copy_eq : @KeeperLocal.pay_fee_debt_from_capital = @Local.pay_fee_debt_from_capital := by
   rw [keeper_pay_fee_debt_from_capital_copy_eq, local_pay_fee_debt_from_capital_copy_eq]
+
+/-! ## `Arith` (machine-word helpers of the model) against `I128.lean` (the meaning of the
+  deployed `I128`/`U128` methods, proven to refine the limb code) -/
+
+/-- `i128.rs:67` `saturating_add`: `i128_sat_add` (Arith) is `I128::saturating_add` for every pair of
+    integers: a saturating PnL or fee-credit update clamps exactly as the deployed wrapper does. -/
+theorem link_i128_sat_add (a b : Int) : i128_sat_add a b = I128.saturatingAdd a b := by
+  simp only [i128_sat_add, satI, I128.saturatingAdd, I128.clamp, I128.MIN, I128.MAX]
+  split <;> (try split) <;> (try split) <;> (try split) <;> omega
+
+/-- `saturating_sub`: `i128_sat_sub` is `I128::saturating_sub` for every pair of integers. -/
+theorem link_i128_sat_sub (a b : Int) : i128_sat_sub a b = I128.saturatingSub a b := by
+  simp only [i128_sat_sub, satI, I128.saturatingSub, I128.clamp, I128.MIN, I128.MAX]
+  split <;> (try split) <;> (try split) <;> (try split) <;> omega
+
+/-- `i128_sat_mul` is the clamped product `I128::mul` for every pair of integers. -/
+theorem link_i128_sat_mul (a b : Int) : i128_sat_mul a b = I128.mul a b := by
+  simp only [i128_sat_mul, satI, I128.mul, I128.clamp, I128.MIN, I128.MAX]
+  split <;> (try split) <;> (try split) <;> (try split) <;> omega
+
+/-- `i128_sat_neg` is `I128::neg` (clamped negation: `-MIN` gives `MAX`) for every integer. -/
+theorem link_i128_sat_neg (a : Int) : i128_sat_neg a = I128.neg a := by
+  simp only [i128_sat_neg, satI, I128.neg, I128.clamp, I128.MIN, I128.MAX]
+  split <;> (try split) <;> (try split) <;> (try split) <;> omega
+
+/-- `i128_sat_abs` is `I128::abs` (clamped: `|MIN|` gives `MAX`) for every integer. -/
+theorem link_i128_sat_abs (a : Int) : i128_sat_abs a = I128.abs a := by
+  simp only [i128_sat_abs, satI, I128.abs, I128.clamp, I128.MIN, I128.MAX]
+  split <;> (try split) <;> (try split) <;> (try split) <;> omega
+
+/-- `i128_unsigned_abs` is `I128::unsigned_abs` for every integer. -/
+theorem link_i128_unsigned_abs (a : Int) : i128_unsigned_abs a = I128.unsignedAbs a := rfl
+
+/-- `i128_checked_add` is `I128::checked_add`: the same sum, `none` exactly when it leaves `i128`. -/
+theorem link_i128_checked_add (a b : Int) : i128_checked_add a b = I128.checkedAdd a b := by
+  simp only [i128_checked_add, chkI, I128.checkedAdd, I128.checked]
+  split <;> split <;> (try simp only [I128.InRange, I128.MIN, I128.MAX] at *) <;> first | rfl | omega
+
+/-- `i128_checked_sub` is `I128::checked_sub` for every pair of integers. -/
+theorem link_i128_checked_sub (a b : Int) : i128_checked_sub a b = I128.checkedSub a b := by
+  simp only [i128_checked_sub, chkI, I128.checkedSub, I128.checked]
+  split <;> split <;> (try simp only [I128.InRange, I128.MIN, I128.MAX] at *) <;> first | rfl | omega
+
+/-- `i128_checked_mul` is `I128::checked_mul`: a funding or mark product overflows in the model
+    exactly when it overflows in the deployed wrapper. -/
+theorem link_i128_checked_mul (a b : Int) : i128_checked_mul a b = I128.checkedMul a b := by
+  simp only [i128_checked_mul, chkI, I128.checkedMul, I128.checked]
+  split <;> split <;> (try simp only [I128.InRange, I128.MIN, I128.MAX] at *) <;> first | rfl | omega
+
+/-- `i128_checked_div` is `I128::checked_div` (truncating; `none` on zero or `MIN / -1`). -/
+theorem link_i128_checked_div (a b : Int) : i128_checked_div a b = I128.checkedDiv a b := by
+  simp only [i128_checked_div, chkI, I128.checkedDiv, I128.checked]
+  by_cases hb : b = 0
+  · simp [hb]
+  · simp only [hb, if_false]
+    split <;> split <;> (try simp only [I128.InRange, I128.MIN, I128.MAX] at *) <;> first | rfl | omega
+
+/-- `u128_sat_add` is `U128::saturating_add` for every pair of naturals: a capital or vault credit
+    saturates exactly as the deployed wrapper does. -/
+theorem link_u128_sat_add (a b : Nat) : u128_sat_add a b = U128.saturatingAdd a b := by
+  simp only [u128_sat_add, satU, U128.saturatingAdd, U128.MAX]
+  by_cases h : a + b ≤ 2 ^ 128 - 1
+  · simp only [h, if_true]; split <;> (try split) <;> omega
+  · simp only [h, if_false]; split <;> (try split) <;> omega
+
+/-- `u128_sat_mul` is `U128::saturating_mul` for every pair of naturals. -/
+theorem link_u128_sat_mul (a b : Nat) : u128_sat_mul a b = U128.saturatingMul a b := by
+  simp only [u128_sat_mul, satU, U128.saturatingMul, U128.MAX]
+  by_cases h : a * b ≤ 2 ^ 128 - 1
+  · simp only [h, if_true]; split <;> (try split) <;> omega
+  · simp only [h, if_false]; split <;> (try split) <;> omega
+
+/-- `u128_sat_sub` is `U128::saturating_sub` when the minuend is a `u128` (`a ≤ u128::MAX`: every
+    stored amount is a Rust `u128`). Without it they differ: `u128_sat_sub (2^128) 0 = 2^128 - 1`
+    (Arith clamps) but `U128.saturatingSub (2^128) 0 = 2^128`; no Rust value reaches that input. -/
+theorem link_u128_sat_sub (a b : Nat) (ha : a ≤ U128_MAX) :
+    u128_sat_sub a b = U128.saturatingSub a b := by
+  simp only [U128_MAX] at ha
+  simp only [u128_sat_sub, satU, U128.saturatingSub]
+  split <;> (try split) <;> omega
+
+/-- `u128_checked_add` is `U128::checked_add`: `none` exactly when the sum leaves `u128`. -/
+theorem link_u128_checked_add (a b : Nat) : u128_checked_add a b = U128.checkedAdd a b := by
+  simp only [u128_checked_add, chkU, U128.checkedAdd, U128.checked]
+  split <;> split <;> (try simp only [U128.InRange, U128.MAX] at *) <;> first | rfl | (congr 1; omega) | omega
+
+/-- `u128_checked_sub` is `U128::checked_sub` when the minuend is a `u128` (`a ≤ u128::MAX`, as
+    for every stored amount); for `a = 2^128`, `b = 0` Arith gives `none`, the wrapper `some`. -/
+theorem link_u128_checked_sub (a b : Nat) (ha : a ≤ U128_MAX) :
+    u128_checked_sub a b = U128.checkedSub a b := by
+  simp only [U128_MAX] at ha
+  simp only [u128_checked_sub, chkU, U128.checkedSub]
+  split
+  · rw [if_pos (by omega)]; congr 1; omega
+  · rw [if_neg (by omega)]
+
+/-- `u128_checked_mul` is `U128::checked_mul` for every pair of naturals. -/
+theorem link_u128_checked_mul (a b : Nat) : u128_checked_mul a b = U128.checkedMul a b := by
+  simp only [u128_checked_mul, chkU, U128.checkedMul, U128.checked]
+  split <;> split <;> (try simp only [U128.InRange, U128.MAX] at *) <;> first | rfl | (congr 1; omega) | omega
+
+/-- `u128_checked_div` is `U128::checked_div` (`none` on a zero divisor). -/
+theorem link_u128_checked_div (a b : Nat) : u128_checked_div a b = U128.checkedDiv a b := rfl
+
+/-- `u128_wrapping_add` is `U128::wrapping_add` (sum modulo `2^128`) for every pair of naturals. -/
+theorem link_u128_wrapping_add (a b : Nat) : u128_wrapping_add a b = U128.wrappingAdd a b := by
+  simp only [u128_wrapping_add, wrapU, U128.wrappingAdd]
+  omega
 
 end ColadaEngine.Percolator
