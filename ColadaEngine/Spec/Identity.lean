@@ -1,10 +1,11 @@
 /-
   The identity price, the authenticated quote cap, and the remaining declarations of `math.rs`
   that carry no computation: type aliases, `U256` constants, the derived equality.
-  Rust source: colada-engine/src/math.rs:5-37, 264-270, 460-478, 526 (commit 5a45cbd).
+  Rust source: colada-engine/src/math.rs:5-37, 264-270, 460-478, 526, 538 (commit 5a45cbd).
 -/
 import ColadaEngine.Spec.Convert
 import ColadaEngine.Limbs.U256
+import ColadaEngine.Spec.Secure
 
 namespace ColadaEngine.Identity
 
@@ -45,6 +46,10 @@ def limbsMax : Limbs.U256 := ⟨0xFFFFFFFFFFFFFFFF, 0xFFFFFFFFFFFFFFFF, 0xFFFFFF
 
 /-- `SECURE_IM_FLOOR_BPS` (math.rs:526): the initial-margin floor of a secure market, 50 %. -/
 def SECURE_IM_FLOOR_BPS : Nat := 5000
+
+/-- `#[derive(Default)]` of `SecureReferenceVNext` (math.rs:538): the never-set reference,
+    not lifted, price 0, slot 0, unix time 0. -/
+def secureReferenceDefault : Secure.Reference := ⟨false, 0, 0, 0⟩
 
 /-! ## `AuthenticatedQuoteCap` (math.rs:264-270) -/
 
