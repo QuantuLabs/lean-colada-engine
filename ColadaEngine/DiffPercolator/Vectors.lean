@@ -157,10 +157,10 @@ def evaluator (name : String) : Option (Json → D (Option (Outcome × Outcome))
 /-- Check one vector file: `some (count, mismatches, first mismatch)` or `none` if the
     function is not wired. A vector mismatches if the meaning OR the representation differs
     (for the engine readers both members of the pair are the model). -/
-def checkVectorFile (extra : String → Option (Json → D (Option (Outcome × Outcome))))
+def checkVectorFile (evaluatorFor : String → Option (Json → D (Option (Outcome × Outcome))))
     (path : System.FilePath) : IO (Option (Nat × Nat × String)) := do
   let name := path.fileName.getD ""
-  let some ev := (evaluator name).orElse fun _ => extra name | pure none
+  let some ev := evaluatorFor name | pure none
   let h ← IO.FS.Handle.mk path .read
   let _ ← h.getLine
   let mut cnt := 0

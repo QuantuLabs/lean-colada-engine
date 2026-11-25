@@ -6,6 +6,7 @@
   being linked into `tracecheck`.
 -/
 import ColadaEngine.DiffPercolator.Replay
+import ColadaEngine.DiffPercolator.ReaderInput
 import ColadaEngine.Percolator.Crank
 
 namespace ColadaEngine.DiffPercolator
@@ -68,6 +69,17 @@ def applyViewH (_M : Nat) (e : RiskEngine) (op : String) (a : Json) : D (Option 
   | "view.require_fresh_crank" => pure (some (unitOut (require_fresh_crank e (← fnat a "now_slot"))))
   | "view.require_recent_full_sweep" =>
     pure (some (unitOut (require_recent_full_sweep e (← fnat a "now_slot"))))
+  | _ => pure none
+
+/-- The `wt/h` readers with a vector file. -/
+def evalReaderH (M : Nat) (fn : String) (j : Json) : D (Option Outcome) := do
+  match fn with
+  | "RiskEngine.withdrawable_pnl" =>
+    pure (some (.ok (jsNat (withdrawable_pnl (← engineFrom M j) (← accountFrom j)))))
+  | "RiskEngine.compute_liquidation_close_amount" =>
+    let (n, full) := compute_liquidation_close_amount (← engineFrom M j) (← accountFrom j)
+      (← fnat j "oracle_price")
+    pure (some (.ok (.arr #[jsNat n, .bool full])))
   | _ => pure none
 
 /-- The `wt/h` dispatch. -/
