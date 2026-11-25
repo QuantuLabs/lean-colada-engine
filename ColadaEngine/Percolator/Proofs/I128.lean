@@ -10,8 +10,9 @@ For every method of `I128` / `U128` in `percolator/src/i128.rs`:
 * hence the two `cfg` variants agree, and a property Kani proved on the newtype carries over
   to the deployed type for these methods.
 
-No `bv_decide`, `native_decide` or `decide` on large terms is used: every proof is by core
-`BitVec` / `Int` / `Nat` lemmas, `simp` and `omega`.
+No SAT-backed or compiler-trusting tactic is used: every proof is by core `BitVec` / `Int` /
+`Nat` lemmas, `simp`, `omega` and kernel `decide` on closed constants, so every theorem
+depends only on `propext`, `Classical.choice` and `Quot.sound`.
 -/
 set_option linter.unusedSimpArgs false
 
@@ -214,7 +215,7 @@ theorem prim_saturatingAbs (a : BitVec 128) :
     (i128SaturatingAbs a).toInt = I128.clamp (a.toInt.natAbs : Int) := by
   unfold i128SaturatingAbs i128IsNeg
   by_cases hn : a.toInt < 0
-  · simp only [hn, decide_true, if_true, prim_saturatingNeg]; congr 1; omega
+  · simp only [hn, decide_true, ite_true, prim_saturatingNeg]; congr 1; omega
   · have ha := bv_toInt_inRange a
     have hr : I128.InRange (a.toInt.natAbs : Int) := by unfold I128.InRange at *; omega
     simp only [hn, decide_false]; rw [I128.clamp_of_inRange hr]; simp; omega
@@ -274,7 +275,7 @@ theorem prim_unsignedAbs (a : BitVec 128) : (i128UnsignedAbs a).toNat = a.toInt.
   have hc := BitVec.toInt_eq_toNat_cond a
   have hl := a.isLt
   by_cases hn : a.toInt < 0
-  · simp only [hn, decide_true, if_true, BitVec.toNat_neg]
+  · simp only [hn, decide_true, ite_true, BitVec.toNat_neg]
     split at hc <;> simp at * <;> omega
   · simp only [hn, decide_false]
     split at hc <;> simp at * <;> omega
@@ -1116,6 +1117,160 @@ theorem agree_misc (x : U128Bpf) (v : BitVec 128) (w : BitVec 64) :
     x.debugFmt = x.toKani.debugFmt ∧ x.displayFmt = x.toKani.displayFmt := by
   refine ⟨by decide, by decide, toKani_new v, toKani_new v, toKani_new v,
     toKani_new _, rfl, by decide, rfl, rfl⟩
+
+end U128Bpf
+
+/-! ## What the wrappers guarantee about amounts -/
+
+/-- A saturating signed result is exactly one of: the true value (when it fits), `MAX` (when
+the true value is above), `MIN` (when it is below). Nothing else can be stored. -/
+theorem I128.clamp_cases (z : Int) :
+    (I128.clamp z = z ∧ I128.InRange z) ∨ (I128.clamp z = I128.MAX ∧ I128.MAX < z) ∨
+    (I128.clamp z = I128.MIN ∧ z < I128.MIN) := by
+  by_cases h1 : z < I128.MIN
+  · exact Or.inr (Or.inr ⟨I128.clamp_of_lt h1, h1⟩)
+  · by_cases h2 : I128.MAX < z
+    · exact Or.inr (Or.inl ⟨I128.clamp_of_gt h2, h2⟩)
+    · have h : I128.InRange z := ⟨Int.not_lt.mp h1, Int.not_lt.mp h2⟩
+      exact Or.inl ⟨I128.clamp_of_inRange h, h⟩
+
+/-- A wrapped signed result is an `i128`, and equals the true value whenever that fits. -/
+theorem I128.wrap_inRange (z : Int) : I128.InRange (I128.wrap z) := by
+  unfold I128.wrap I128.InRange I128.MIN I128.MAX; omega
+/-- `wrapping_add` changes nothing when the true sum fits. -/
+theorem I128.wrap_of_inRange {z : Int} (h : I128.InRange z) : I128.wrap z = z := by
+  unfold I128.InRange I128.MIN I128.MAX at h; unfold I128.wrap; omega
+
+namespace I128Bpf
+
+/-- `checked_add` refuses exactly when the true sum is not an `i128`; otherwise it stores the
+exact sum. A signed balance updated through it can neither wrap nor be clamped. -/
+theorem checkedAdd_eq_none_iff (x : I128Bpf) (r : BitVec 128) :
+    x.checkedAdd r = none ↔ ¬ I128.InRange (x.toInt + r.toInt) := by
+  have h := checkedAdd_spec x r
+  unfold I128.checkedAdd I128.checked at h
+  by_cases hr : I128.InRange (x.toInt + r.toInt) <;> cases hc : x.checkedAdd r <;> simp_all
+/-- `checked_sub` refuses exactly when the true difference is not an `i128`. -/
+theorem checkedSub_eq_none_iff (x : I128Bpf) (r : BitVec 128) :
+    x.checkedSub r = none ↔ ¬ I128.InRange (x.toInt - r.toInt) := by
+  have h := checkedSub_spec x r
+  unfold I128.checkedSub I128.checked at h
+  by_cases hr : I128.InRange (x.toInt - r.toInt) <;> cases hc : x.checkedSub r <;> simp_all
+/-- `checked_mul` refuses exactly when the true product is not an `i128`. -/
+theorem checkedMul_eq_none_iff (x : I128Bpf) (r : BitVec 128) :
+    x.checkedMul r = none ↔ ¬ I128.InRange (x.toInt * r.toInt) := by
+  have h := checkedMul_spec x r
+  unfold I128.checkedMul I128.checked at h
+  by_cases hr : I128.InRange (x.toInt * r.toInt) <;> cases hc : x.checkedMul r <;> simp_all
+/-- `checked_div` refuses exactly for a zero divisor and for `MIN / -1`, the only quotient
+that leaves `i128`; every other quotient is returned exactly (rounded toward zero). -/
+theorem checkedDiv_eq_none_iff (x : I128Bpf) (r : BitVec 128) :
+    x.checkedDiv r = none ↔ r.toInt = 0 ∨ (x.toInt = I128.MIN ∧ r.toInt = -1) := by
+  have h := checkedDiv_spec x r
+  unfold I128.checkedDiv I128.checked at h
+  by_cases h0 : r.toInt = 0
+  · simp only [h0, ite_true] at h
+    cases hc : x.checkedDiv r <;> simp_all
+  · by_cases hx : x.toInt = I128.MIN ∧ r.toInt = -1
+    · have hq : ¬ I128.InRange (x.toInt.tdiv r.toInt) := by
+        rw [hx.1, hx.2]; simp [I128.InRange, I128.MIN, I128.MAX, Int.tdiv_neg, Int.tdiv_one]
+      cases hc : x.checkedDiv r <;> simp_all
+    · have hq := tdiv_inRange (toInt_inRange x) h0 hx
+      cases hc : x.checkedDiv r <;> simp_all
+
+/-- `saturating_add` (and the `+` operator) stores the exact sum when it fits, exactly `MAX`
+when the sum is above, exactly `MIN` when below. -/
+theorem saturatingAdd_cases (x : I128Bpf) (r : BitVec 128) :
+    let s := x.toInt + r.toInt
+    ((x.saturatingAdd r).toInt = s ∧ I128.InRange s) ∨
+    ((x.saturatingAdd r).toInt = I128.MAX ∧ I128.MAX < s) ∨
+    ((x.saturatingAdd r).toInt = I128.MIN ∧ s < I128.MIN) := by
+  rw [saturatingAdd_spec]; exact I128.clamp_cases _
+/-- `saturating_sub` (and the `-` operator) stores the exact difference when it fits, exactly
+`MAX` when above, exactly `MIN` when below. -/
+theorem saturatingSub_cases (x : I128Bpf) (r : BitVec 128) :
+    let s := x.toInt - r.toInt
+    ((x.saturatingSub r).toInt = s ∧ I128.InRange s) ∨
+    ((x.saturatingSub r).toInt = I128.MAX ∧ I128.MAX < s) ∨
+    ((x.saturatingSub r).toInt = I128.MIN ∧ s < I128.MIN) := by
+  rw [saturatingSub_spec]; exact I128.clamp_cases _
+/-- The `*` operator stores the exact product when it fits, exactly `MAX` when above, exactly
+`MIN` when below. -/
+theorem mul_cases (x : I128Bpf) (r : BitVec 128) :
+    let s := x.toInt * r.toInt
+    ((x.mul r).toInt = s ∧ I128.InRange s) ∨ ((x.mul r).toInt = I128.MAX ∧ I128.MAX < s) ∨
+    ((x.mul r).toInt = I128.MIN ∧ s < I128.MIN) := by
+  rw [mul_spec]; exact I128.clamp_cases _
+
+/-- Negating the most negative amount gives `MAX`: a debt of `2^127` flips to a credit of
+`2^127 - 1`, one unit short. Every other amount negates exactly. -/
+theorem neg_MIN : MIN.neg = MAX := by
+  rw [eq_iff_toInt_eq, neg_spec, toInt_MIN, toInt_MAX]; decide
+/-- `abs(MIN)` is `MAX`, one unit short of the true magnitude. -/
+theorem abs_MIN : MIN.abs = MAX := by
+  rw [eq_iff_toInt_eq, abs_spec, toInt_MIN, toInt_MAX]; decide
+/-- Away from `MIN`, unary `-` is exact. -/
+theorem neg_exact (x : I128Bpf) (h : x ≠ MIN) : x.neg.toInt = -x.toInt := by
+  rw [neg_spec]
+  have hr := toInt_inRange x
+  have hm : x.toInt ≠ I128.MIN := fun e => h (eq_iff_toInt_eq.mpr (e.trans toInt_MIN.symm))
+  apply I128.clamp_of_inRange
+  unfold I128.InRange I128.MIN I128.MAX at *; omega
+/-- `unsigned_abs(MIN)` is exactly `2^127`: unlike `abs`, it loses nothing. -/
+theorem unsignedAbs_MIN : MIN.unsignedAbs.toNat = 2 ^ 127 := by
+  rw [unsignedAbs_spec, toInt_MIN]; decide
+/-- The order on stored values is the order on the amounts they hold. -/
+theorem cmp_eq_lt_iff (x y : I128Bpf) : x.cmp y = .lt ↔ x.toInt < y.toInt := by
+  rw [cmp_spec]; exact Int.compare_eq_lt
+
+end I128Bpf
+
+namespace U128Bpf
+
+/-- `checked_add` refuses exactly when the true sum exceeds `u128::MAX`. -/
+theorem checkedAdd_eq_none_iff (x : U128Bpf) (r : BitVec 128) :
+    x.checkedAdd r = none ↔ U128.MAX < x.toNat + r.toNat := by
+  have h := checkedAdd_spec x r
+  unfold U128.checkedAdd U128.checked U128.InRange at h
+  by_cases hr : x.toNat + r.toNat ≤ U128.MAX <;> cases hc : x.checkedAdd r <;> simp_all <;> omega
+/-- `checked_sub` refuses exactly when more is taken than the amount holds: no unsigned
+balance can be driven below zero through it. -/
+theorem checkedSub_eq_none_iff (x : U128Bpf) (r : BitVec 128) :
+    x.checkedSub r = none ↔ x.toNat < r.toNat := by
+  have h := checkedSub_spec x r
+  unfold U128.checkedSub at h
+  by_cases hr : r.toNat ≤ x.toNat <;> cases hc : x.checkedSub r <;> simp_all <;> omega
+/-- `checked_mul` refuses exactly when the true product exceeds `u128::MAX`. -/
+theorem checkedMul_eq_none_iff (x : U128Bpf) (r : BitVec 128) :
+    x.checkedMul r = none ↔ U128.MAX < x.toNat * r.toNat := by
+  have h := checkedMul_spec x r
+  unfold U128.checkedMul U128.checked U128.InRange at h
+  by_cases hr : x.toNat * r.toNat ≤ U128.MAX <;> cases hc : x.checkedMul r <;> simp_all <;> omega
+/-- `checked_div` refuses exactly a zero divisor. -/
+theorem checkedDiv_eq_none_iff (x : U128Bpf) (r : BitVec 128) :
+    x.checkedDiv r = none ↔ r.toNat = 0 := by
+  have h := checkedDiv_spec x r
+  unfold U128.checkedDiv at h
+  by_cases hr : r.toNat = 0 <;> cases hc : x.checkedDiv r <;> simp_all
+/-- `/` panics exactly on a zero divisor. -/
+theorem div_panics_iff (x : U128Bpf) (r : BitVec 128) :
+    (∃ e, x.div r = .error e) ↔ r.toNat = 0 := by
+  have h := div_spec x r
+  unfold U128.div at h
+  by_cases hr : r.toNat = 0 <;> cases hc : x.div r <;> simp_all [Except.map]
+  exact ⟨.divideByZero, trivial⟩
+/-- The `-` operator (and `saturating_sub`) takes more than the amount holds silently: the
+result is `0`, not an error. Callers must compare first (as `close_account` does). -/
+theorem sub_of_lt (x : U128Bpf) (r : BitVec 128) (h : x.toNat < r.toNat) : (x.sub r).toNat = 0 := by
+  rw [sub_spec]; unfold U128.sub; omega
+/-- The `+` operator (and `saturating_add`) stops at `u128::MAX`: an amount pushed past it
+is silently capped. -/
+theorem add_of_gt (x : U128Bpf) (r : BitVec 128) (h : U128.MAX < x.toNat + r.toNat) :
+    (x.add r).toNat = U128.MAX := by
+  rw [add_spec]; unfold U128.add; simp [Nat.not_le.mpr h]
+/-- The order on stored values is the order on the amounts they hold. -/
+theorem cmp_eq_lt_iff (x y : U128Bpf) : x.cmp y = .lt ↔ x.toNat < y.toNat := by
+  rw [cmp_spec]; exact Nat.compare_eq_lt
 
 end U128Bpf
 end ColadaEngine.Percolator
