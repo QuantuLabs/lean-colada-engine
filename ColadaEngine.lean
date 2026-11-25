@@ -193,3 +193,4 @@ import ColadaEngine.Percolator.Proofs.CrankCanon3
 import ColadaEngine.Percolator.Proofs.CrankCanon4
 import ColadaEngine.Percolator.Proofs.CrankCanon5
 import ColadaEngine.Percolator.Proofs.CrankCanon6
+import ColadaEngine.Percolator.Proofs.CrankCanon7
