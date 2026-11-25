@@ -169,6 +169,12 @@ def meet : Support → Support → Support
   | a, none => a
   | none, b => b
 
+/-- discovery.rs:124, `common.is_none_or(|(start, end)| end.checked_sub(start).is_none_or(|span|
+    span < 120))`: no common window, an inverted one, or one shorter than 120 s. -/
+def Discovery.tooShort : Support → Bool
+  | none => true
+  | some (start, «end») => decide («end» < start) || decide («end» - start < 120)
+
 /-- `overlap` (discovery.rs:109): the common window of priced legs. Point legs are ignored;
     when a sampled leg takes part with another leg, every leg must have a window and the common
     window must last at least 120 s. -/
@@ -181,10 +187,7 @@ def overlap (legs : List (Support × Bool)) : Except DiscoveryError Support :=
     if sampled then .error bad else .ok none
   else
   let common := real.foldl (fun acc leg => meet acc leg.1) none
-  let tooShort := match common with
-    | none => true
-    | some (start, «end») => if «end» < start then true else decide («end» - start < 120)
-  if sampled && tooShort then .error bad else .ok common
+  if sampled && Discovery.tooShort common then .error bad else .ok common
 
 /-- `depth_multiple_bps` (discovery.rs:132): a single contributing row gets the quarter multiple,
     any other count (including zero) the full multiple. -/
