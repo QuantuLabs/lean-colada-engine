@@ -78,4 +78,238 @@ theorem fill_eq_checked (x p refQ32 : Nat) (buy : Bool) (v : Nat)
   cases buy <;> simp only [Bool.false_eq_true, ite_true, ite_false] at h ⊢ <;>
     (repeat' split at h) <;> (try cases h) <;> (repeat' split) <;> first | rfl | omega
 
+
+/-! ## Rounding helpers (generic, positive divisors) -/
+
+theorem ceilDiv_le_iff {a b k : Nat} (hb : 0 < b) : ceilDiv a b ≤ k ↔ a ≤ k * b := by
+  unfold ceilDiv
+  constructor
+  · intro h
+    have h2 : ¬ (k + 1 ≤ (a + b - 1) / b) := by omega
+    rw [Nat.le_div_iff_mul_le hb, Nat.succ_mul] at h2
+    omega
+  · intro h
+    have : ¬ (k + 1 ≤ (a + b - 1) / b) := by
+      rw [Nat.le_div_iff_mul_le hb, Nat.succ_mul]; omega
+    omega
+
+theorem le_ceilDiv_mul {a b : Nat} (hb : 0 < b) : a ≤ ceilDiv a b * b :=
+  (ceilDiv_le_iff hb).1 (Nat.le_refl _)
+
+theorem ceilDiv_ceilDiv {a b c : Nat} (hb : 0 < b) (hc : 0 < c) :
+    ceilDiv (ceilDiv a b) c = ceilDiv a (b * c) := by
+  have hbc : 0 < b * c := Nat.mul_pos hb hc
+  have key : ∀ k, ceilDiv (ceilDiv a b) c ≤ k ↔ ceilDiv a (b * c) ≤ k := by
+    intro k
+    rw [ceilDiv_le_iff hc, ceilDiv_le_iff hb, ceilDiv_le_iff hbc, Nat.mul_assoc, Nat.mul_comm c b]
+  exact Nat.le_antisymm ((key _).2 (Nat.le_refl _)) ((key _).1 (Nat.le_refl _))
+
+theorem ceilDiv_mono {a a' b : Nat} (h : a ≤ a') : ceilDiv a b ≤ ceilDiv a' b := by
+  unfold ceilDiv; exact Nat.div_le_div_right (by omega)
+
+theorem ceilDiv_max {a a' b : Nat} : ceilDiv (max a a') b = max (ceilDiv a b) (ceilDiv a' b) := by
+  rcases Nat.le_total a a' with h | h
+  · rw [Nat.max_eq_right h, Nat.max_eq_right (ceilDiv_mono h)]
+  · rw [Nat.max_eq_left h, Nat.max_eq_left (ceilDiv_mono h)]
+
+theorem div_min {a a' b : Nat} : min a a' / b = min (a / b) (a' / b) := by
+  rcases Nat.le_total a a' with h | h
+  · rw [Nat.min_eq_left h, Nat.min_eq_left (Nat.div_le_div_right h)]
+  · rw [Nat.min_eq_right h, Nat.min_eq_right (Nat.div_le_div_right h)]
+
+
+/-! ## Secure fill: exact closed forms -/
+
+/-- The exact buy fill price: the larger of the oracle-or-reference price `s / 2^32` and the
+    quote rescaled to it `s·x / (p·2^32)`, each rounded up once. -/
+def buyValue (x p refQ32 : Nat) : Nat :=
+  max (ceilDiv (max (p * 2 ^ 32) refQ32) (2 ^ 32))
+    (ceilDiv (max (p * 2 ^ 32) refQ32 * x) (max p 1 * 2 ^ 32))
+
+/-- The exact sell fill price before the floor of 1: the smaller of the oracle-or-reference
+    price `s / 2^32` and the quote rescaled to it `s·x / (p·2^32)`, each rounded down once. -/
+def sellValue (x p refQ32 : Nat) : Nat :=
+  min (min (p * 2 ^ 32) refQ32 / 2 ^ 32)
+    (min (p * 2 ^ 32) refQ32 * x / (max p 1 * 2 ^ 32))
+
+theorem ite_lt_max (s q : Nat) : (if s < q then q else s) = max s q := by
+  rw [Nat.max_def]; split <;> split <;> omega
+
+theorem ite_lt_min (s q : Nat) : (if q < s then q else s) = min q s := by
+  rw [Nat.min_def]; split <;> split <;> omega
+
+theorem buy_round_once (x p refQ32 : Nat) :
+    ceilDiv (if max (p * 2 ^ 32) refQ32 < ceilDiv (max (p * 2 ^ 32) refQ32 * x) (max p 1)
+      then ceilDiv (max (p * 2 ^ 32) refQ32 * x) (max p 1) else max (p * 2 ^ 32) refQ32) (2 ^ 32)
+      = buyValue x p refQ32 := by
+  rw [ite_lt_max, ceilDiv_max, ceilDiv_ceilDiv (by omega) (by decide)]
+  rfl
+
+theorem sell_round_once (x p refQ32 : Nat) :
+    (if min (p * 2 ^ 32) refQ32 * x / max p 1 < min (p * 2 ^ 32) refQ32
+      then min (p * 2 ^ 32) refQ32 * x / max p 1 else min (p * 2 ^ 32) refQ32) / 2 ^ 32
+      = sellValue x p refQ32 := by
+  rw [ite_lt_min, div_min, Nat.div_div_eq_div_mul, Nat.min_comm]
+  rfl
+
+/-- Exact closed form of a checked buy (math.rs:612): the double rounding of the Rust (first by
+    `p`, then by `2^32`) loses nothing against a single upward rounding, and the only failures are
+    a 256-bit product overflow and a fill price above `u64::MAX`. Settles the exact-value half of
+    `secure_fill_checked_directional_rounding_bounds_*` (buy) for every input. -/
+theorem checkedFill_buy_closed (x p refQ32 : Nat) :
+    checkedFill x p refQ32 true =
+      if U256_MAX < max (p * 2 ^ 32) refQ32 * x then .error .u256Overflow
+      else if U64_MAX < buyValue x p refQ32 then .error .invalidNarrowing
+      else .ok (buyValue x p refQ32) := by
+  unfold checkedFill
+  simp only [ite_true, buy_round_once]
+
+/-- Exact closed form of a checked sell (math.rs:612), floored at 1 atom. -/
+theorem checkedFill_sell_closed (x p refQ32 : Nat) :
+    checkedFill x p refQ32 false =
+      if U256_MAX < min (p * 2 ^ 32) refQ32 * x then .error .u256Overflow
+      else if U64_MAX < sellValue x p refQ32 then .error .invalidNarrowing
+      else .ok (max (sellValue x p refQ32) 1) := by
+  unfold checkedFill
+  simp only [Bool.false_eq_true, ite_false, sell_round_once]
+
+/-- Exact closed form of the saturating buy (math.rs:589). -/
+theorem fill_buy_closed (x p refQ32 : Nat) :
+    fill x p refQ32 true =
+      if U256_MAX < max (p * 2 ^ 32) refQ32 * x then U64_MAX
+      else if U64_MAX < buyValue x p refQ32 then U64_MAX else buyValue x p refQ32 := by
+  unfold fill
+  simp only [ite_true, buy_round_once]
+
+/-- Exact closed form of the saturating sell (math.rs:589). -/
+theorem fill_sell_closed (x p refQ32 : Nat) :
+    fill x p refQ32 false =
+      if U256_MAX < min (p * 2 ^ 32) refQ32 * x then 1
+      else max (if U64_MAX < sellValue x p refQ32 then U64_MAX else sellValue x p refQ32) 1 := by
+  unfold fill
+  simp only [Bool.false_eq_true, ite_false, sell_round_once]
+
+
+/-! ## Secure fill: never better for the trader -/
+
+theorem q32_pos : 0 < 2 ^ 32 := by decide
+
+/-- A successful checked buy pays exactly `buyValue`. -/
+theorem checkedFill_buy_ok {x p refQ32 v : Nat} (h : checkedFill x p refQ32 true = .ok v) :
+    v = buyValue x p refQ32 ∧ v ≤ U64_MAX := by
+  rw [checkedFill_buy_closed] at h
+  by_cases h1 : U256_MAX < max (p * 2 ^ 32) refQ32 * x
+  · simp [h1] at h
+  · by_cases h2 : U64_MAX < buyValue x p refQ32
+    · simp [h1, h2] at h
+    · simp only [h1, h2, ite_false, Except.ok.injEq] at h
+      exact ⟨h.symm, by omega⟩
+
+/-- A successful checked sell receives exactly `max sellValue 1`. -/
+theorem checkedFill_sell_ok {x p refQ32 v : Nat} (h : checkedFill x p refQ32 false = .ok v) :
+    v = max (sellValue x p refQ32) 1 ∧ sellValue x p refQ32 ≤ U64_MAX := by
+  rw [checkedFill_sell_closed] at h
+  by_cases h1 : U256_MAX < min (p * 2 ^ 32) refQ32 * x
+  · simp [h1] at h
+  · by_cases h2 : U64_MAX < sellValue x p refQ32
+    · simp [h1, h2] at h
+    · simp only [h1, h2, ite_false, Except.ok.injEq] at h
+      exact ⟨h.symm, by omega⟩
+
+/-- The buy value is at least the oracle price, at least the reference, and at least the quote
+    rescaled from the oracle to the worse of the two (in Q32 cross-multiplied form). -/
+theorem buyValue_bounds (x p refQ32 : Nat) :
+    p ≤ buyValue x p refQ32 ∧ refQ32 ≤ buyValue x p refQ32 * 2 ^ 32 ∧
+      max (p * 2 ^ 32) refQ32 * x ≤ buyValue x p refQ32 * (max p 1 * 2 ^ 32) := by
+  have hpd : 0 < max p 1 * 2 ^ 32 := Nat.mul_pos (by omega) q32_pos
+  have a := le_ceilDiv_mul (a := max (p * 2 ^ 32) refQ32) q32_pos
+  have b := le_ceilDiv_mul (a := max (p * 2 ^ 32) refQ32 * x) hpd
+  have m1 := Nat.le_max_left (ceilDiv (max (p * 2 ^ 32) refQ32) (2 ^ 32))
+    (ceilDiv (max (p * 2 ^ 32) refQ32 * x) (max p 1 * 2 ^ 32))
+  have m2 := Nat.le_max_right (ceilDiv (max (p * 2 ^ 32) refQ32) (2 ^ 32))
+    (ceilDiv (max (p * 2 ^ 32) refQ32 * x) (max p 1 * 2 ^ 32))
+  unfold buyValue
+  generalize ceilDiv (max (p * 2 ^ 32) refQ32) (2 ^ 32) = c1 at a m1 m2 ⊢
+  generalize ceilDiv (max (p * 2 ^ 32) refQ32 * x) (max p 1 * 2 ^ 32) = c2 at b m1 m2 ⊢
+  generalize max c1 c2 = v at m1 m2 ⊢
+  have hs1 := Nat.le_max_left (p * 2 ^ 32) refQ32
+  have hs2 := Nat.le_max_right (p * 2 ^ 32) refQ32
+  have e1 : c1 * 2 ^ 32 ≤ v * 2 ^ 32 := Nat.mul_le_mul_right _ m1
+  have e2 : c2 * (max p 1 * 2 ^ 32) ≤ v * (max p 1 * 2 ^ 32) := Nat.mul_le_mul_right _ m2
+  refine ⟨Nat.le_of_mul_le_mul_right (Nat.le_trans hs1 (Nat.le_trans a e1)) q32_pos,
+    Nat.le_trans hs2 (Nat.le_trans a e1), Nat.le_trans b e2⟩
+
+/-- `buyValue` is the cheapest price meeting both bounds: any price `w` that covers the oracle and
+    the reference and the rescaled quote is at least `buyValue` (the rounding is up by less than one
+    atom, never more). -/
+theorem buyValue_least (x p refQ32 w : Nat) (h1 : max (p * 2 ^ 32) refQ32 ≤ w * 2 ^ 32)
+    (h2 : max (p * 2 ^ 32) refQ32 * x ≤ w * (max p 1 * 2 ^ 32)) : buyValue x p refQ32 ≤ w := by
+  have hpd : 0 < max p 1 * 2 ^ 32 := Nat.mul_pos (by omega) q32_pos
+  exact Nat.max_le.2 ⟨(ceilDiv_le_iff q32_pos).2 h1, (ceilDiv_le_iff hpd).2 h2⟩
+
+/-- A successful secure buy never pays less than the oracle price `p`, the reference `ref/2^32`,
+    or the quote `x` (for a nonzero oracle price), and pays at least the quote rescaled to the worse
+    of oracle and reference: the trader can never buy below either price. `0 < p` is only needed
+    for `x ≤ v` (with `p = 0` the Rust divides by `max p 1`). -/
+theorem checkedFill_buy {x p refQ32 v : Nat} (h : checkedFill x p refQ32 true = .ok v) :
+    p ≤ v ∧ refQ32 ≤ v * 2 ^ 32 ∧ max (p * 2 ^ 32) refQ32 * x ≤ v * (max p 1 * 2 ^ 32) ∧
+      (0 < p → x ≤ v) := by
+  obtain ⟨rfl, -⟩ := checkedFill_buy_ok h
+  obtain ⟨b1, b2, b3⟩ := buyValue_bounds x p refQ32
+  refine ⟨b1, b2, b3, fun hp => ?_⟩
+  have hm : max p 1 = p := by omega
+  rw [hm] at b3
+  have hs : p * 2 ^ 32 * x ≤ max (p * 2 ^ 32) refQ32 * x :=
+    Nat.mul_le_mul_right _ (Nat.le_max_left _ _)
+  have h3 := Nat.le_trans hs b3
+  rw [Nat.mul_comm (p * 2 ^ 32) x] at h3
+  exact Nat.le_of_mul_le_mul_right h3 (Nat.mul_pos hp q32_pos)
+
+/-- The sell value is at most the oracle price, at most the reference, and at most the quote
+    rescaled from the oracle to the worse of the two. -/
+theorem sellValue_bounds (x p refQ32 : Nat) :
+    sellValue x p refQ32 * 2 ^ 32 ≤ min (p * 2 ^ 32) refQ32 ∧
+      sellValue x p refQ32 * (max p 1 * 2 ^ 32) ≤ min (p * 2 ^ 32) refQ32 * x := by
+  have hpd : 0 < max p 1 * 2 ^ 32 := Nat.mul_pos (by omega) q32_pos
+  unfold sellValue
+  constructor
+  · exact (Nat.le_div_iff_mul_le q32_pos).1 (Nat.min_le_left _ _)
+  · exact (Nat.le_div_iff_mul_le hpd).1 (Nat.min_le_right _ _)
+
+/-- `sellValue` is the best price meeting both bounds. -/
+theorem sellValue_greatest (x p refQ32 w : Nat) (h1 : w * 2 ^ 32 ≤ min (p * 2 ^ 32) refQ32)
+    (h2 : w * (max p 1 * 2 ^ 32) ≤ min (p * 2 ^ 32) refQ32 * x) : w ≤ sellValue x p refQ32 := by
+  have hpd : 0 < max p 1 * 2 ^ 32 := Nat.mul_pos (by omega) q32_pos
+  exact Nat.le_min.2 ⟨(Nat.le_div_iff_mul_le q32_pos).2 h1, (Nat.le_div_iff_mul_le hpd).2 h2⟩
+
+/-- A successful secure sell always pays at least one atom, and apart from that one-atom floor
+    never receives more than the oracle price `p`, the reference `ref/2^32`, the quote `x`, or the
+    quote rescaled to the worse of oracle and reference: the trader can never sell above either
+    price. -/
+theorem checkedFill_sell {x p refQ32 v : Nat} (h : checkedFill x p refQ32 false = .ok v) :
+    1 ≤ v ∧ (v = 1 ∨ (v ≤ p ∧ v * 2 ^ 32 ≤ refQ32 ∧ v ≤ x ∧
+      v * (max p 1 * 2 ^ 32) ≤ min (p * 2 ^ 32) refQ32 * x)) := by
+  obtain ⟨rfl, -⟩ := checkedFill_sell_ok h
+  obtain ⟨b1, b2⟩ := sellValue_bounds x p refQ32
+  refine ⟨Nat.le_max_right _ _, ?_⟩
+  generalize hw : sellValue x p refQ32 = w at b1 b2
+  by_cases hw1 : w ≤ 1
+  · left; omega
+  · right
+    have hm : max w 1 = w := by omega
+    rw [hm]
+    have hpos : 0 < p := by
+      rcases Nat.eq_zero_or_pos p with h0 | h0
+      · subst h0; simp at b1; omega
+      · exact h0
+    have hpm : max p 1 = p := by omega
+    have c1 : w * 2 ^ 32 ≤ p * 2 ^ 32 := Nat.le_trans b1 (Nat.min_le_left _ _)
+    have c3 : min (p * 2 ^ 32) refQ32 * x ≤ p * 2 ^ 32 * x :=
+      Nat.mul_le_mul_right _ (Nat.min_le_left _ _)
+    rw [hpm] at b2
+    have c4 := Nat.le_trans b2 c3
+    rw [Nat.mul_comm (p * 2 ^ 32) x] at c4
+    exact ⟨Nat.le_of_mul_le_mul_right c1 q32_pos, Nat.le_trans b1 (Nat.min_le_right _ _),
+      Nat.le_of_mul_le_mul_right c4 (Nat.mul_pos hpos q32_pos), by rw [hpm]; exact b2⟩
+
 end ColadaEngine.Secure
