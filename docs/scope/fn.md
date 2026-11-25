@@ -22,6 +22,8 @@ Model: `ColadaEngine/Percolator/Trading.lean` (`execute_trade`, `tradeSettle`, `
   between settled traders keeps `canonical_inv`, every hypothesis on the input.
 - `Proofs/TradeCanon13.lean` — the after-commit phase never credits a trader
   (`tradeAfter_pnl_le`); an uncovered reserve stays uncovered (`tradeAfter_reserve_uncovered`).
+- `Proofs/TradeCanon14.lean`, `Proofs/TradeCanon15.lean` — `TradeReserveOk` is necessary
+  (`tradeFill_reserve_necessary`, `execute_trade_reserve_necessary`).
 - `Kani/FinalFN.lean`, `FinalFNb.lean`, `FinalFNc.lean`, `FinalFNd.lean`, `FinalFNe.lean`,
   `FinalFNf.lean`, `FinalFNg.lean`, `FinalFNh.lean`, `FinalFNi.lean` — harnesses 79, 96, 122, 94,
   117, 118, 119.
@@ -46,6 +48,9 @@ the PnL after the commit matters, because the after-commit phase settles a loss 
 (`warmupConvertCore_res`). It is also necessary for PA1 after the trade: the after-commit phase
 leaves each trader's PnL at most `max(pnl_commit, 0)` (`tradeAfter_pnl_le`), so a reserve above the
 positive part of the written PnL is still above it afterwards (`tradeAfter_reserve_uncovered`).
+Lifted to the trade: `execute_trade_reserve_necessary` — if `canonical_inv` holds before and the
+per-account part holds after a trade that fills, the fill's settlement and legs covered both
+reserves. So for the fill that happens, `TradeReserveOk` is exactly the condition.
 `tradeReserveOk_of_zero` discharges it when both reserves are 0, the case of every Kani harness.
 
 ## Main statement
@@ -79,6 +84,7 @@ the trade's own checks, `colada.rs:2999–3006`, `3146`) and open-interest room.
 | `settle_warmup_to_capital` profit branch (`colada.rs:3515–3562`) | `warmupConvertCore` | `warmupConvertCore_res` | proven | — |
 | after-commit phase (`colada.rs:3428–3449`) | `tradeAfter` | `after_side`, `tradeAfter_pa` | proven under `TradeReserveOk` | — |
 | after-commit phase, upper bound (`colada.rs:3428–3449`) | `tradeAfter` | `after_side_pnl_le`, `tradeAfter_pnl_le`, `tradeAfter_reserve_uncovered` | proven | — (necessity of `TradeReserveOk`) |
+| `execute_trade` / fill, necessity (`colada.rs:2978`, `3076–3449`) | `execute_trade`, `tradeFill` | `tradeFill_reserve_necessary`, `execute_trade_reserve_necessary` | proven | — (necessity of `TradeReserveOk`) |
 | fill (`colada.rs:3076–3449`) | `tradeFill`, `tradeLegs` | `tradeFill_pa`, `tradeLegs_pnl_bounds` | proven under `TradeReserveOk` | — |
 | `execute_trade` (`colada.rs:2978`) | `execute_trade` | `execute_trade_perAccount`, `execute_trade_canon`, `execute_trade_canon_noReserve`, `execute_trade_used` | proven under `NoSat` and `TradeReserveOk` | `canonical_inv` part of 79, 94, 96, 117–122 |
 | settlement of flat traders (`colada.rs:3079–3122`) | `tradeSettle` | `tradeSettle_flat`, `touch_account_flat`, `settle_mark_flat` (+ `*_samePnl`) | proven | — |
@@ -104,11 +110,10 @@ the trade's own checks, `colada.rs:2999–3006`, `3146`) and open-interest room.
 
 ## Open
 
-- **Necessity of `TradeReserveOk` at the level of `execute_trade`.** Proven at the after-commit
-  phase (`tradeAfter_reserve_uncovered`: from the commit's state, an uncovered reserve stays
-  uncovered). Not lifted through `tradeFill`/`execute_trade` to the form
-  `CanonInv M e' → TradeReserveOk …`: that needs the commit's state to carry `g.new_user_pnl`
-  (`tradeCommit`) and the reserve unchanged (`tradeSettle_sameRes`, `tradeCommit_sameRes`).
+- **Necessity of `TradeReserveOk` as a universal statement.** `execute_trade_reserve_necessary`
+  gives the bound for the fill that happened; `TradeReserveOk` quantifies over every settlement and
+  fee, which coincide with it because the model is deterministic, but the equivalence
+  `CanonInv M e' ↔ TradeReserveOk …` is not stated as one theorem.
 - **`NoSat` for a fill away from the oracle between traders with open positions, or with unsettled
   funding**: `noSat_settled_at_oracle` covers the oracle price with settled funding (every
   `NoOpMatcher` trade after a trade); the general case adds the fill term of `noSat_flat` and the
@@ -136,7 +141,7 @@ the trade's own checks, `colada.rs:2999–3006`, `3146`) and open-interest room.
 | `FN.h79_ready`, `FN.h96_all_ok`, `FN.h122_ready`, `FN.h94_check`, `FN.h117_ready` (`decide +kernel`) | propext |
 | `FN.kani117`, `FN.kani118_at_oracles`, `FN.kani119_steps34_at_oracles`, `FN.kani79_ok_at_oracles`, `noSat_settled_at_oracle`, `settle_mark_bounded`, `noop_open_state` | propext, Classical.choice, Quot.sound |
 | `FN.touch_settled_noop`, `touch_account_settled`, `execute_trade_oracle_le` | propext, Quot.sound |
-| `execute_trade_noop_settled_canon`, `FN.kani117_ok_at_oracles`, `after_side_pnl_le`, `tradeAfter_pnl_le`, `tradeAfter_reserve_uncovered` | propext, Classical.choice, Quot.sound |
+| `execute_trade_noop_settled_canon`, `FN.kani117_ok_at_oracles`, `after_side_pnl_le`, `tradeAfter_pnl_le`, `tradeAfter_reserve_uncovered`, `tradeFill_reserve_necessary`, `execute_trade_reserve_necessary` | propext, Classical.choice, Quot.sound |
 
 No `sorryAx`, no custom axiom, no `native_decide`, no `bv_decide`.
 
