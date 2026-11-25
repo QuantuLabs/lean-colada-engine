@@ -15,6 +15,7 @@ open ColadaEngine.Limbs (U256)
 
 private theorem lt64 (x : UInt64) : x.toNat < 2 ^ 64 := x.toNat_lt
 
+/-- Every limb value is a 256-bit amount. -/
 theorem U256.toNat_lt (x : U256) : x.toNat < 2 ^ 256 := by
   have := lt64 x.l0; have := lt64 x.l1; have := lt64 x.l2; have := lt64 x.l3
   simp only [U256.toNat]; omega
@@ -409,7 +410,8 @@ private theorem shlStep_spec (r c : UInt64) (hc : c.toNat ≤ 1) :
     rw [h1, ← Nat.two_pow_add_eq_or_of_lt (by omega : c.toNat < 2 ^ 1)]
   · simp
 
-/-- The remainder shift of the division doubles the remainder whenever its top bit is clear. -/
+/-- The remainder shift of the division doubles the remainder whenever its top bit is clear
+(inside the loop the remainder is always below `2^255`, see `divLoop_correct`). -/
 theorem shl1_toNat (x : U256) (h : x.toNat < 2 ^ 255) : (U256.shl1 x).toNat = 2 * x.toNat := by
   have := lt64 x.l0; have := lt64 x.l1; have := lt64 x.l2; have := lt64 x.l3
   have z : (0 : UInt64).toNat = 0 := rfl
@@ -434,7 +436,8 @@ private theorem get_set (q : U256) (i j : Nat) (hi : i < 4) (hj : j < 4) (v : UI
   have hj' : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
   rcases hi' with rfl | rfl | rfl | rfl <;> rcases hj' with rfl | rfl | rfl | rfl <;> rfl
 
-/-- Setting quotient bit `k` adds `2^k` when the quotient is a multiple of `2^(k+1)`. -/
+/-- Setting quotient bit `k` adds `2^k` when the quotient is a multiple of `2^(k+1)` (the loop
+only sets bit `k < 256` after bits `k+1…` are final and bits `≤ k` are still zero). -/
 theorem orBit_toNat (q : U256) (k : Nat) (hk : k < 256) (hq : q.toNat % 2 ^ (k + 1) = 0) :
     (U256.orBit q k).toNat = q.toNat + 2 ^ k := by
   have hor : (U256.orBit q k).toNat = q.toNat ||| 2 ^ k := by

@@ -19,7 +19,8 @@ private theorem hQ : Q64 = 2 ^ 64 := rfl
 
 /-- `mul_q64_floor` returns exactly `⌊left·right / 2^64⌋` for every pair of non-zero `u128`
 whenever that fits in `u128`, refuses with `InvalidNarrowing` exactly when it does not, and
-refuses a zero operand with `ZeroPrice`. The 256-bit product itself never overflows. -/
+refuses a zero operand with `ZeroPrice`. The 256-bit product itself never overflows.
+`l`, `r` are bounded because they are Rust `u128`. -/
 theorem mulQ64Floor_eq (l r : Nat) (hl : l < 2 ^ 128) (hr : r < 2 ^ 128) :
     Spec.mulQ64Floor l r =
       if l = 0 ∨ r = 0 then .error .zeroPrice
@@ -37,7 +38,8 @@ theorem mulQ64Floor_eq (l r : Nat) (hl : l < 2 ^ 128) (hr : r < 2 ^ 128) :
 
 /-- `mul_q64_ceil` returns exactly `⌈left·right / 2^64⌉` for every pair of non-zero `u128`
 whenever that fits in `u128`, refuses with `InvalidNarrowing` exactly when it does not, and
-refuses a zero operand with `ZeroPrice`. Its checked `+1` never overflows. -/
+refuses a zero operand with `ZeroPrice`. Its checked `+1` never overflows.
+`l`, `r` are bounded because they are Rust `u128`. -/
 theorem mulQ64Ceil_eq (l r : Nat) (hl : l < 2 ^ 128) (hr : r < 2 ^ 128) :
     Spec.mulQ64Ceil l r =
       if l = 0 ∨ r = 0 then .error .zeroPrice
