@@ -1924,4 +1924,26 @@ theorem withdraw_conserved {M : Nat} {e e' : RiskEngine} {idx amount now o : Nat
     ⟨⟨hc.cons, hc.cap, hc.vault⟩, ⟨hp.pp, hp.max⟩⟩
   exact withdrawCommit_conserved (touch_account_full_consAt c1 h2) h
 
+
+/-- **Settling a loss keeps the vault solvent.** A loss only moves capital out (to cover negative
+    PnL), so the vault still covers capital plus insurance. Hypothesis `hc` as in
+    `withdraw_conserved`. -/
+theorem settle_loss_only_conserved {M : Nat} {e e' : RiskEngine} {idx : Nat} (hc : ConsAt e idx)
+    (h : settle_loss_only M e idx = .ok e') : ConsAt e' idx := by
+  unfold settle_loss_only at h
+  split at h
+  · cases h
+  · cases h; exact settleLossCore_consAt hc
+
+/-- **Converting matured profit keeps the vault solvent.** Profit enters capital only up to the
+    haircut share of the vault's surplus, so the vault still covers capital plus insurance.
+    Hypotheses: `hc` as in `withdraw_conserved`; `hp` — the account's positive PnL is part of
+    `pnl_pos_tot` (`set_pnl` maintains it). -/
+theorem settle_warmup_to_capital_conserved {M : Nat} {e e' : RiskEngine} {idx : Nat}
+    (hc : ConsAt e idx) (hp : posPart (acc e idx).pnl ≤ e.pnl_pos_tot)
+    (h : settle_warmup_to_capital M e idx = .ok e') : ConsAt e' idx := by
+  rw [settle_warmup_to_capital_eq h]
+  exact warmupConvertCore_consAt (settleLossCore_consAt hc) (settleLossCore_pp hp)
+
+
 end ColadaEngine.Percolator

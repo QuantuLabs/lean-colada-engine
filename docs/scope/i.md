@@ -14,7 +14,7 @@ Generated with `awk 'NR>=2676 && NR<=3692' colada.rs | grep -nE "fn |const |stru
 | Rust function (file:line) | Lean spec | Theorems | Status | Kani harness settled |
 |---|---|---|---|---|
 | `deposit` colada.rs:2684 | `deposit`, `depositFeeCore` (Vault.lean) | `deposit_vault`, `deposit_consAt`, `deposit_samePos`, `oi_exact_preserved` | modelled, proven | `fast_i2_deposit_preserves_conservation` (for every state with `Conserved` and the account's capital/PnL inside the aggregates); frame part of `fast_frame_deposit_only_mutates_one_account_vault_and_warmup` for positions and OI |
-| `withdraw` colada.rs:2747 | `withdraw`, `withdrawCommit`, `withdrawEquityAfter` | `withdrawCommit_ok`, `withdraw_spec`, `withdraw_samePos`, `oi_exact_preserved` | modelled, proven | `withdrawal_requires_sufficient_balance`, `withdrawal_rejects_if_below_initial_margin_at_oracle`, `withdrawal_maintains_margin_above_maintenance` (all inputs) |
+| `withdraw` colada.rs:2747 | `withdraw`, `withdrawCommit`, `withdrawEquityAfter` | `withdrawCommit_ok`, `withdraw_spec`, `withdraw_conserved`, `withdraw_samePos`, `oi_exact_preserved` | modelled, proven | `withdrawal_requires_sufficient_balance`, `withdrawal_rejects_if_below_initial_margin_at_oracle`, `withdrawal_maintains_margin_above_maintenance` (all inputs); conservation part of `fast_i2_withdraw_preserves_conservation` |
 | `account_equity` colada.rs:2877 | `account_equity` | spot checks | modelled | — |
 | `account_equity_mtm_at_oracle` colada.rs:2892 | `account_equity_mtm_at_oracle`, `payDebt3` | spot checks | modelled | — |
 | `is_above_margin_bps_mtm` colada.rs:2924 | `is_above_margin_bps_mtm`, `notionalAt` | spot checks | modelled | — |
@@ -22,8 +22,8 @@ Generated with `awk 'NR>=2676 && NR<=3692' colada.rs | grep -nE "fn |const |stru
 | `liq_priority_score` colada.rs:2953 | `liq_priority_score` | spot checks | modelled | — |
 | `execute_trade` colada.rs:2978 | `execute_trade` = `tradeChecks` → matcher → `validateExecution` → `tradeFill` (`tradeSettle`, `tradeFee`, `tradeLegs`, `tradeMarginChecks`, `tradeCommit`, `tradeAfter`) | `execute_trade_rejects_invalid_execution`, `execute_trade_positions`, `execute_trade_oi`, `execute_trade_vault`, `tradeFill_fee`, `tradeMarginChecks_iff`, `tradeLegs_ok`, `tradeChecks_ok`, `validateExecution_ok` | modelled, proven (conservation open) | `fast_frame_execute_trade_only_mutates_two_accounts` (positions), `proof_execute_trade_margin_enforcement`, `proof_trade_pnl_zero_sum` (any execution price, stage level), `proof_trade_creates_funding_settled_positions` not settled |
 | closure `eff_pos_pnl_inline` colada.rs:3212 | `effPosInline`, `projectedHaircut`, `tradeSideEquity` | inside `tradeMarginChecks_iff` | modelled | — |
-| `settle_loss_only` colada.rs:3458 | `settle_loss_only`, `settleLossCore`, `lossPayStep` | `settleLossCore_consAt`, `settle_loss_only_samePos`, `settle_loss_only_vault` | modelled, proven | `proof_settle_loss_only_preserves_inv` (conservation part) |
-| `settle_warmup_to_capital` colada.rs:3490 | `settle_warmup_to_capital`, `warmupConvertCore` | `warmupConvertCore_consAt`, `settle_warmup_to_capital_vault`, `settle_warmup_to_capital_samePos` | modelled, proven | conservation part of `proof_settle_warmup_preserves_inv` |
+| `settle_loss_only` colada.rs:3458 | `settle_loss_only`, `settleLossCore`, `lossPayStep` | `settle_loss_only_conserved`, `settle_loss_only_samePos`, `settle_loss_only_vault` | modelled, proven | `proof_settle_loss_only_preserves_inv` (conservation part) |
+| `settle_warmup_to_capital` colada.rs:3490 | `settle_warmup_to_capital`, `warmupConvertCore` | `settle_warmup_to_capital_conserved`, `settle_warmup_to_capital_vault`, `settle_warmup_to_capital_samePos` | modelled, proven | conservation part of `proof_settle_warmup_preserves_inv` |
 | `top_up_insurance_fund` colada.rs:3573 | `top_up_insurance_fund` | `top_up_spec`, `top_up_wf`, `top_up_samePos` | modelled, proven | `fast_valid_preserved_by_top_up_insurance_fund` (field ranges), `proof_top_up_insurance_preserves_inv` (conservation part) |
 | `check_conservation` colada.rs:3601 | `check_conservation`, `ConservationAcc`, `conservationStep` | spot checks | modelled | — |
 | `advance_slot` colada.rs:3689 | `advance_slot` | `advance_slot_wf`, `advance_slot_samePos` | modelled, proven | — |
@@ -49,17 +49,17 @@ same chain; the explicit form only keeps proofs small.
 | Invariant | Preserved by (proven) |
 |---|---|
 | `OIExact M e` (`total_open_interest = Σ_{j<M} |position_j|`) with `PosBounded` | `deposit`, `withdraw`, `execute_trade`, `settle_loss_only`, `settle_warmup_to_capital`, `top_up_insurance_fund`, `advance_slot` (`oi_exact_preserved`) |
-| `Conserved` (`c_tot + insurance ≤ vault`) | `deposit` (`deposit_consAt`), `top_up_insurance_fund` (`top_up_spec`), `settleLossCore` / `warmupConvertCore` steps |
+| `Conserved` (`c_tot + insurance ≤ vault`) | `deposit` (`deposit_consAt`), `withdraw` (`withdraw_conserved`), `top_up_insurance_fund` (`top_up_spec`), `settle_loss_only`, `settle_warmup_to_capital`; `advance_slot` touches none of its fields |
 | `RiskEngine.WF` | `top_up_insurance_fund`, `advance_slot` |
 | `vault` unchanged | `execute_trade` (`execute_trade_vault`), `touch_account_full`, `settle_loss_only`, `settle_warmup_to_capital` |
 
 ## Open
 
-- `Conserved` through `execute_trade` and `withdraw`: not proven. Needs conservation through
-  funding, mark-to-oracle and maintenance-fee settlement (`touch_account`,
-  `settle_mark_to_oracle`, `settle_maintenance_fee`, other ranges) and exact `c_tot` / `pnl_pos_tot`
-  bookkeeping in `tradeCommit`. Statement tried: `Conserved e → execute_trade … = .ok e' →
-  Conserved e'`.
+- `Conserved` through `execute_trade`: not proven. The single-account step lemmas (`CP`) do not
+  compose across two accounts: after one side's settlement the other side needs
+  `cap_u + cap_l ≤ c_tot` and `posPart pnl_u + posPart pnl_l ≤ pnl_pos_tot`, and the saturating
+  `pnl_pos_tot` update does not keep the second without a bound on the aggregate. Statement tried:
+  `Conserved e → execute_trade … = .ok e' → Conserved e'`.
 - `RiskEngine.WF` through `deposit`, `withdraw`, `execute_trade`, `settle_*`: not proven (needs
   `Account.WF` range facts for every settlement step).
 - "A deposit raises capital by exactly the amount": false as stated for the Rust. The deposit pays
@@ -73,9 +73,9 @@ same chain; the explicit form only keeps proofs small.
 
 ## Axioms
 
-Every theorem was checked with `#print axioms`. All 116 depend only on Lean's standard axioms:
-35 on `propext`; 55 on `propext, Quot.sound`; 12 on `propext, Classical.choice, Quot.sound`;
-14 on none. No `sorryAx`, no custom axiom.
+Every theorem was checked with `#print axioms`. All 135 depend only on Lean's standard axioms:
+38 on `propext`; 67 on `propext, Quot.sound`; 15 on `propext, Classical.choice, Quot.sound`;
+15 on none. No `sorryAx`, no custom axiom.
 
 ## Differences found between the Rust and the earlier draft or the Kani statements
 
