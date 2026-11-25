@@ -214,3 +214,5 @@ import ColadaEngine.Percolator.Kani.FinalFNj
 import ColadaEngine.Percolator.Kani.FinalFNk
 import ColadaEngine.Percolator.Kani.FinalFNl
 import ColadaEngine.Percolator.Kani.FinalFNm
+import ColadaEngine.Percolator.Proofs.SpecMapSB
+import ColadaEngine.Percolator.Proofs.SpecMapSB2
