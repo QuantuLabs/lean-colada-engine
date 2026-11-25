@@ -399,4 +399,9 @@ example (e : RiskEngine) (h : e.params.liquidation_fee_bps = 100) :
   simp [liquidation_fee_for_abs, h, mul_u128, u128_sat_mul, satU, u128_add_strict,
     u128_checked_add, chkU]
 
+-- The names these helpers had before the merge (`Local.*`), kept as aliases.
+namespace Local
+export KeeperLocal (payDebt account_equity_mtm_at_oracle is_above_margin_bps_mtm is_above_maintenance_margin_mtm charge_maintenance settle_maintenance_fee_best_effort_for_crank avail_gross_of)
+end Local
+
 end ColadaEngine.Percolator
