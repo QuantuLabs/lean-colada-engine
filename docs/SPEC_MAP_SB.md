@@ -11,7 +11,7 @@ Theorems added for this map are in `Percolator/Proofs/SpecMapSB.lean`,
 `Percolator/Proofs/SpecMapSB2.lean`, `Percolator/Proofs/SpecMapSB3.lean` and `Percolator/Proofs/SpecMapSB2x*.lean`. Per-clause notes, open statements and axioms:
 `docs/scope/sb.md` and `docs/scope/sb2.md`.
 
-**159 clauses: 59 proven, 33 proven under a stated hypothesis, 18 with a weaker theorem only, 3 without a theorem, 27 descriptive, 19 marked `differs`.**
+**159 clauses: 59 proven, 33 proven under a stated hypothesis, 17 with a weaker theorem only, 3 without a theorem, 27 descriptive, 20 marked `differs`.**
 
 Status meanings:
 - `proven`: a theorem states the clause for every value.
@@ -80,7 +80,7 @@ Status meanings:
 | Warmup.2 | `AvailGross_i = max(PNL_i, 0) − R_i`. | 3517, 2363 | `i5_warmup_bounded_by_pnl` (Percolator/Kani/Part1b.lean); `warmup_slope_floor` (Percolator/Kani/Part1b.lean) | proven |
 | Warmup.3 | `elapsed = s − w_start` (saturating); `cap = w_slope · elapsed`; `WarmableGross = min(AvailGross, cap)`. | `warmup_cap_for` 720 | `warmup_cap_before_period` (Percolator/Proofs/SpecMapSB.lean); `warmup_cap_after_period` (Percolator/Proofs/SpecMapSB.lean); `warmup_cap_for_le` (Percolator/Proofs/Accounts.lean) | differs: see lane result |
 | Warmup.4 | Slope rule: `AvailGross == 0 → 0`, else `floor(AvailGross / T)`; `w_start = current_slot`. | `update_warmup_slope` 2354 | `warmup_slope_floor` (Percolator/Kani/Part1b.lean) | proven under a stated hypothesis: `T > 0` (`sanitize_params`), PnL an `i128` |
-| Warmup.5 | The slope update runs after any change that increases `AvailGross` and after any conversion. | 2624, 3415–3452, 3547–3561 | `warmup_slope_floor` (Percolator/Kani/Part1b.lean) | weaker theorem only: the update itself; that every increasing path calls it is the definitions' order |
+| Warmup.5 | The slope update runs after any change that increases `AvailGross` and after any conversion. | 2624, 3415–3452, 3547–3561 | `warmup_slope_floor` (Percolator/Kani/Part1b.lean); `touch_account_full_steps` (Percolator/Proofs/SpecMapSB2xC.lean); `tradeAfter_steps` (Percolator/Proofs/SpecMapSB2xD.lean); `conversion_restarts_clock` (Percolator/Proofs/SpecMapSB2xF.lean) | differs: see lane result |
 | Warmup.6 | If `AvailGross < T` the slope MAY be 0; the profit then stays non-convertible until the full warmup period elapses. | 3546, 3555, 720 | `warmup_cap_after_period` (Percolator/Proofs/SpecMapSB.lean); `warmup_cap_prorata` (Percolator/Proofs/SpecMapSB.lean) | differs: see lane result |
 | Warmup.7 | Mark profit: the slope MUST be updated before profit conversion. | `touch_account_full` 2622–2640 | `touch_account_full_steps` (Percolator/Proofs/SpecMapSB2xC.lean) | proven |
 | Loss.1 | `need = −PNL_i`, `pay = min(need, C_i)`, `C_i −= pay`, `PNL_i += pay`. | `settle_loss_only` 3458, 3497 | `neg_pnl_settles_immediately` (Percolator/Kani/Part1d.lean) | proven under a stated hypothesis: PnL an `i128` |

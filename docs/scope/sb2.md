@@ -60,5 +60,5 @@ Notes:
 
 ## Differences found between the Rust and the earlier draft or the Kani statements
 
-- None against the draft or the Kani statements. One clause of `spec.md` (Bounds.1) is not enforced
-  on two public entry points; recorded in the lane result.
+- None against the draft or the Kani statements. Two clauses of `spec.md` (Bounds.1, Warmup.5) are
+  not what the code does; both are marked `differs: see lane result` in the map.
