@@ -240,3 +240,4 @@ import ColadaEngine.Percolator.Proofs.CrankFull5
 import ColadaEngine.Percolator.Proofs.CrankFull6
 import ColadaEngine.Percolator.Proofs.CrankFull7
 import ColadaEngine.Percolator.Proofs.CrankFull8
+import ColadaEngine.Percolator.Proofs.CrankFull9
