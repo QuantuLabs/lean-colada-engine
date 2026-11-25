@@ -98,9 +98,9 @@ No `sorry`, `native_decide`, `bv_decide`, `axiom`, `partial`, `unsafe`, `opaque`
   (initial margin 10 % of a notional of 5·10^19 and 10^20, capital 10^18), proven exactly.
 - 120 at price 1: the notional `100 · 1 / 10^6` floors to 0, so `tradeFee` (`Trading.lean:215`)
   charges no fee and insurance stays 10 000; at 10^6 the fee is 1, at 10^15 it is 10^8.
-- 122: the price-deviation check floors `diff · 10 000 / oracle`, so a fill 100 000 below the
-  oracle passes for every oracle ≥ 999 001 (deviation 1 000 bps after flooring, actual
-  1.0009 %), not only from 10^6 as the 10 % reading suggests.
+- 122: the deviation is computed in whole bps, floored (`⌊diff · 10 000 / oracle⌋`), so the
+  boundary of the refused range is oracle 999 000, not 10^6: from 999 001 the fill
+  100 000 below the oracle is admitted.
 - 118/119: the symbolic `funding_rate` of the harness does not reach any account in the crank it
   is passed to (it is stored for the next interval), so these harnesses exercise funding
   settlement only with a zero index move.
