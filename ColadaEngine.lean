@@ -189,3 +189,4 @@ import ColadaEngine.Percolator.Kani.FinalFOm
 import ColadaEngine.Percolator.Kani.FinalFOn
 import ColadaEngine.Percolator.Proofs.CrankCanon
 import ColadaEngine.Percolator.Proofs.CrankCanon2
+import ColadaEngine.Percolator.Proofs.CrankCanon3
