@@ -214,3 +214,8 @@ import ColadaEngine.Percolator.Kani.FinalFNj
 import ColadaEngine.Percolator.Kani.FinalFNk
 import ColadaEngine.Percolator.Kani.FinalFNl
 import ColadaEngine.Percolator.Kani.FinalFNm
+import ColadaEngine.Percolator.Proofs.LiqCanon
+import ColadaEngine.Percolator.Proofs.LiqCanon2
+import ColadaEngine.Percolator.Proofs.LiqCanon3
+import ColadaEngine.Percolator.Proofs.LiqCanon4
+import ColadaEngine.Percolator.Proofs.LiqCanon5
