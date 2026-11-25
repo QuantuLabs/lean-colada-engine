@@ -1294,4 +1294,113 @@ theorem crank_loop_orbit (M now o : Nat) (fra : Bool) (hM : MaxAccountsOk M) (fu
         · exact OkPost_pure _ _ ⟨1, by omega, h1⟩
         · exact hrec _ h1
 
+/-- Helper. -/
+theorem exec_get (e : RiskEngine) : (get : EngM RiskEngine).exec e = (.ok e, e) := rfl
+/-- Helper. -/
+theorem exec_set (e e' : RiskEngine) : (set e' : EngM PUnit).exec e = (.ok (), e') := rfl
+
+/-- Helper: `charge_liquidation_fee_delta` in closed form (panic when the fee formula overflows;
+    no write when nothing is due or the account has no capital). -/
+theorem charge_fee_exec (idx t o paid : Nat) (e : RiskEngine) :
+    (charge_liquidation_fee_delta idx t o paid).exec e =
+      match liquidation_fee_for_abs e t o with
+      | none => (.error .panic, e)
+      | some raw =>
+        if u128_sat_sub (min raw e.params.liquidation_fee_cap) paid = 0 then (.ok paid, e)
+        else if min (u128_sat_sub (min raw e.params.liquidation_fee_cap) paid) (acct e idx).capital = 0 then (.ok paid, e)
+        else
+          let pay := min (u128_sat_sub (min raw e.params.liquidation_fee_cap) paid) (acct e idx).capital
+          let e1 := set_capital e idx (u128_sat_sub (acct e idx).capital pay)
+          (.ok (u128_sat_add paid pay), { e1 with insurance_fund :=
+            { balance := u128_sat_add e1.insurance_fund.balance pay,
+              fee_revenue := u128_sat_add e1.insurance_fund.fee_revenue pay } }) := by
+  rw [charge_liquidation_fee_delta, exec_bind, exec_get]
+  dsimp only
+  rw [exec_bind]
+  cases hf : liquidation_fee_for_abs e t o with
+  | none => rfl
+  | some raw =>
+    rw [strict, exec_pure]
+    dsimp only
+    split
+    · rfl
+    · split
+      · rfl
+      · rw [exec_bind, exec_set]; rfl
+
+/-- Helper: a computed liquidation fee fits `u128`. -/
+theorem liq_fee_lt (e : RiskEngine) (t o raw : Nat) (h : liquidation_fee_for_abs e t o = some raw) :
+    raw < 2 ^ 128 := by
+  unfold liquidation_fee_for_abs at h
+  dsimp only at h
+  split at h
+  · cases hc : u128_add_strict (mul_u128 (mul_u128 t o / 1000000) e.params.liquidation_fee_bps) 9999 with
+    | none => rw [hc] at h; cases h
+    | some v =>
+      rw [hc] at h
+      simp only [Option.map] at h
+      cases h
+      unfold u128_add_strict u128_checked_add chkU at hc
+      split at hc
+      · cases hc; omega
+      · cases hc
+  · cases h; exact Nat.two_pow_pos 128
+
+/-- The liquidation fee moves money from the account's capital to insurance and nothing else:
+    the vault is unchanged, conservation holds afterwards, the capital falls by exactly the
+    increment `r − paid` that insurance receives, and the total charged over the liquidation
+    never exceeds `liquidation_fee_cap` (or the amount already paid). Preconditions:
+    conservation before; the vault is a `u128`; the account's capital is part of `c_tot`; `idx`
+    is a slot of the slab. -/
+theorem charge_liq_fee_cons (idx t o paid r : Nat) (e e' : RiskEngine) (hc : Cons e)
+    (hv : e.vault < 2 ^ 128) (hcap : (acct e idx).capital ≤ e.c_tot) (hi : idx < e.accounts.size)
+    (h : (charge_liquidation_fee_delta idx t o paid).exec e = (.ok r, e')) :
+    Cons e' ∧ e'.vault = e.vault ∧ paid ≤ r ∧
+    (acct e' idx).capital + (r - paid) = (acct e idx).capital ∧
+    e'.insurance_fund.balance = e.insurance_fund.balance + (r - paid) ∧
+    r ≤ max paid e.params.liquidation_fee_cap := by
+  rw [charge_fee_exec] at h
+  cases hf : liquidation_fee_for_abs e t o with
+  | none => rw [hf] at h; cases h
+  | some raw =>
+    rw [hf] at h
+    have hraw := liq_fee_lt e t o raw hf
+    dsimp only at h
+    split at h
+    · cases h; exact ⟨hc, rfl, Nat.le_refl _, by omega, by omega, Nat.le_max_left _ _⟩
+    · rename_i hd
+      split at h
+      · cases h; exact ⟨hc, rfl, Nat.le_refl _, by omega, by omega, Nat.le_max_left _ _⟩
+      · rename_i hp
+        cases h
+        generalize hT : min raw e.params.liquidation_fee_cap = T at hd hp
+        have hT1 : T ≤ raw := by rw [← hT]; exact Nat.min_le_left _ _
+        have hT2 : T ≤ e.params.liquidation_fee_cap := by rw [← hT]; exact Nat.min_le_right _ _
+        have hdl : u128_sat_sub T paid = T - paid := sat_sub_eq _ _ (by omega)
+        rw [hdl] at hd hp ⊢
+        generalize hP : min (T - paid) (acct e idx).capital = pay at hp ⊢
+        have hP1 : pay ≤ T - paid := by rw [← hP]; exact Nat.min_le_left _ _
+        have hP2 : pay ≤ (acct e idx).capital := by rw [← hP]; exact Nat.min_le_right _ _
+        unfold Cons at hc
+        have hcl : u128_sat_sub (acct e idx).capital pay = (acct e idx).capital - pay := sat_sub_eq _ _ (by omega)
+        rw [hcl]
+        have ⟨v1, i1, _, _, a1, c1⟩ := set_capital_parts e idx ((acct e idx).capital - pay) hi
+        rw [if_neg (by omega)] at c1
+        have hc1 : u128_sat_sub e.c_tot ((acct e idx).capital - ((acct e idx).capital - pay)) = e.c_tot - pay := by
+          rw [sat_sub_eq _ _ (by omega)]; omega
+        rw [hc1] at c1
+        generalize set_capital e idx ((acct e idx).capital - pay) = e1 at v1 i1 a1 c1
+        have hr : u128_sat_add paid pay = paid + pay := sat_add_eq _ _ (by omega)
+        have hi2 : u128_sat_add e1.insurance_fund.balance pay = e.insurance_fund.balance + pay := by
+          rw [i1]; exact sat_add_eq _ _ (by omega)
+        rw [hr]
+        refine ⟨?_, v1, by omega, ?_, ?_, ?_⟩
+        · show e1.c_tot + u128_sat_add e1.insurance_fund.balance pay ≤ e1.vault
+          rw [hi2, c1, v1]; omega
+        · show (acct e1 idx).capital + (paid + pay - paid) = _
+          rw [a1]; show (acct e idx).capital - pay + (paid + pay - paid) = _; omega
+        · show u128_sat_add e1.insurance_fund.balance pay = _
+          rw [hi2]; omega
+        · omega
+
 end ColadaEngine.Percolator
