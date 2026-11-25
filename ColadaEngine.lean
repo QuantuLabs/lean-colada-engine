@@ -158,3 +158,4 @@ import ColadaEngine.Percolator.Proofs.TradeCanon
 import ColadaEngine.Percolator.Proofs.TradeCanon2
 import ColadaEngine.Percolator.Proofs.TradeCanon3
 import ColadaEngine.Percolator.Proofs.TradeCanon4
+import ColadaEngine.Percolator.Proofs.TradeCanon5
