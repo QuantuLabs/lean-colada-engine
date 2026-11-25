@@ -187,3 +187,4 @@ import ColadaEngine.Percolator.Kani.FinalFOk
 import ColadaEngine.Percolator.Kani.FinalFOl
 import ColadaEngine.Percolator.Kani.FinalFOm
 import ColadaEngine.Percolator.Kani.FinalFOn
+import ColadaEngine.Percolator.Proofs.LiqCanon
