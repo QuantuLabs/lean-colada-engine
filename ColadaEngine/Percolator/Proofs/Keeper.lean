@@ -1403,4 +1403,204 @@ theorem charge_liq_fee_cons (idx t o paid r : Nat) (e e' : RiskEngine) (hc : Con
           rw [hi2]; omega
         · omega
 
+/-- `Q` holds on the state an engine method leaves, whatever its outcome (`Ok`, `Err` after
+    partial writes — kept by swallowing callers — or panic). -/
+def AllPost {α : Type} (m : EngM α) (e : RiskEngine) (Q : RiskEngine → Prop) : Prop :=
+  ∀ r e', m.exec e = (r, e') → Q e'
+
+/-- Helper. -/
+theorem AllPost_pure {α : Type} (a : α) (e : RiskEngine) (Q : RiskEngine → Prop) (h : Q e) :
+    AllPost (pure a) e Q := by
+  intro r e' hx; rw [exec_pure] at hx; cases hx; exact h
+
+/-- Helper: `AllPost` through a bind (the first step's failure state must satisfy `Q`). -/
+theorem AllPost_bind {α β : Type} (m : EngM α) (f : α → EngM β) (e : RiskEngine) (Q : RiskEngine → Prop)
+    (hm : AllPost m e Q) (hf : ∀ a e1, m.exec e = (.ok a, e1) → AllPost (f a) e1 Q) :
+    AllPost (m >>= f) e Q := by
+  intro r e' hx
+  rw [exec_bind] at hx
+  cases h1 : m.exec e with
+  | mk r1 e1 =>
+    rw [h1] at hx
+    cases r1 with
+    | ok a => exact hf a e1 h1 r e' hx
+    | error x => cases hx; exact hm _ _ h1
+
+/-- Helper. -/
+theorem AllPost_get_bind {β : Type} (f : RiskEngine → EngM β) (e : RiskEngine) (Q : RiskEngine → Prop)
+    (h : AllPost (f e) e Q) : AllPost (get >>= f) e Q := by
+  intro r e' hx; rw [exec_bind, exec_get] at hx; exact h r e' hx
+
+/-- Helper. -/
+theorem AllPost_set_bind {β : Type} (x : RiskEngine) (f : PUnit → EngM β) (e : RiskEngine) (Q : RiskEngine → Prop)
+    (hx : Q x) (h : AllPost (f ()) x Q) : AllPost (set x >>= f) e Q := by
+  intro r e' hy; rw [exec_bind, exec_set] at hy; exact h r e' hy
+
+/-- Helper. -/
+theorem AllPost_set (x : RiskEngine) (e : RiskEngine) (Q : RiskEngine → Prop)
+    (hx : Q x) : AllPost (set x : EngM PUnit) e Q := by
+  intro r e' hy; rw [exec_set] at hy; cases hy; exact hx
+
+/-- Helper. -/
+theorem AllPost_someOr_bind {α β : Type} (o : Option α) (err : RiskError) (f : α → EngM β) (e : RiskEngine)
+    (Q : RiskEngine → Prop) (he : Q e) (h : ∀ a, o = some a → AllPost (f a) e Q) :
+    AllPost (someOr o err >>= f) e Q := by
+  cases ho : o with
+  | none => intro r e' hy; rw [exec_bind] at hy; cases hy; exact he
+  | some a => intro r e' hy; rw [exec_bind] at hy; exact h a ho r e' hy
+
+/-- Helper. -/
+theorem AllPost_liftStep_bind {β : Type} (g : RiskEngine → Result RiskEngine) (f : Unit → EngM β) (e : RiskEngine)
+    (Q : RiskEngine → Prop) (he : Q e) (h : ∀ e1, g e = .ok e1 → AllPost (f ()) e1 Q) :
+    AllPost (liftStep g >>= f) e Q := by
+  intro r e' hy
+  rw [exec_bind] at hy
+  unfold liftStep at hy
+  rw [exec_bind, exec_get] at hy
+  dsimp only at hy
+  cases hg : g e with
+  | ok e1 => rw [hg] at hy; exact h e1 hg r e' hy
+  | error x => rw [hg] at hy; cases hy; exact he
+
+/-- The tail of `oracle_close_position_core` (`colada.rs:2227–2239`), verbatim. -/
+def closeTail (M idx abs_pos : Nat) (mark_pnl : Int) (cap_before : Nat) : EngM ClosedOutcome := do
+  liftStep (fun e => settle_warmup_to_capital M e idx)
+  let e ← get
+  if (acct e idx).pnl < 0 then set (set_pnl e idx 0)
+  let e ← get
+  return { abs_pos := abs_pos, mark_pnl := mark_pnl, cap_before := cap_before,
+           cap_after := (acct e idx).capital, position_was_closed := true }
+
+/-- The writes of `oracle_close_position_core` after the mark (`colada.rs:2196–2239`), verbatim. -/
+def closeRest (M idx o : Nat) (e : RiskEngine) (pos : Int) (abs_pos cap_before : Nat) (mark_pnl : Int) :
+    EngM ClosedOutcome := do
+  let new_pnl := i128_sat_add (acct e idx).pnl mark_pnl
+  let e := set_pnl e idx new_pnl
+  let e := setAcct e idx { acct e idx with position_size := 0, entry_price := o }
+  set e
+  let oi ← someOr (u128_checked_sub e.total_open_interest abs_pos) .Overflow
+  let e := { e with total_open_interest := oi }
+  set e
+  if (acct e idx).is_lp then
+    let n ← someOr (i128_checked_sub e.net_lp_pos pos) .Overflow
+    set { e with net_lp_pos := n }
+    let e ← get
+    let s ← someOr (u128_checked_sub e.lp_sum_abs abs_pos) .Overflow
+    set { e with lp_sum_abs := s }
+  closeTail M idx abs_pos mark_pnl cap_before
+
+/-- Helper: `oracle_close_position_core` is the read and mark followed by `closeRest` (by `rfl`). -/
+theorem close_core_split (M idx o : Nat) :
+    oracle_close_position_core M idx o = (do
+      let e ← get
+      if (acct e idx).position_size = 0 then return ClosedOutcome.noClose (acct e idx).capital
+      closeRest M idx o e (acct e idx).position_size (saturating_abs_i128 (acct e idx).position_size).toNat
+        (acct e idx).capital
+        (match mark_pnl_for_position (acct e idx).position_size (acct e idx).entry_price o with
+          | .ok p => p
+          | .error _ => -u128_to_i128_clamped (acct e idx).capital)) := rfl
+
+/-- Helper: the warmup settlement and negative-PnL write-off at the end of a close keep
+    conservation in every outcome. -/
+theorem closeTail_cons (M idx abs : Nat) (mk : Int) (cap V : Nat) (E : RiskEngine) (hc : Cons E)
+    (hV : E.vault = V) (hv : V < 2 ^ 128) (hcap : (acct E idx).capital ≤ E.c_tot)
+    (hppt : clamp_pos_i128 (acct E idx).pnl ≤ E.pnl_pos_tot) (hi : idx < E.accounts.size)
+    (hp : InI 128 (acct E idx).pnl) :
+    AllPost (closeTail M idx abs mk cap) E (fun e' => Cons e' ∧ e'.vault = V) := by
+  unfold closeTail
+  refine AllPost_liftStep_bind _ _ _ _ ⟨hc, hV⟩ ?_
+  intro e1 h1
+  have ⟨hc1, hv1⟩ := settle_warmup_cons M E e1 idx hc (hV ▸ hv) hcap hppt hi hp h1
+  refine AllPost_get_bind _ _ _ ?_
+  dsimp only
+  split
+  · refine AllPost_set_bind _ _ _ _ ⟨hc1, hv1.trans hV⟩ ?_
+    refine AllPost_get_bind _ _ _ ?_
+    exact AllPost_pure _ _ _ ⟨hc1, hv1.trans hV⟩
+  · refine AllPost_get_bind _ _ _ ?_
+    exact AllPost_pure _ _ _ ⟨hc1, hv1.trans hV⟩
+
+/-- Helper: a saturated `i128` fits `i128`. -/
+theorem satI_inI (x : Int) : InI 128 (satI 128 x) := by
+  unfold satI InI; split <;> (try split) <;> omega
+
+/-- Helper: after `set_pnl`, the account's positive PnL is still part of `pnl_pos_tot`. -/
+theorem set_pnl_clamp (e : RiskEngine) (idx : Nat) (P : Int) (hP : InI 128 P) (hp : InI 128 (acct e idx).pnl)
+    (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot) (hlt : e.pnl_pos_tot < 2 ^ 128) :
+    clamp_pos_i128 P ≤ (set_pnl e idx P).pnl_pos_tot := by
+  show clamp_pos_i128 P ≤ u128_sat_sub (u128_sat_add e.pnl_pos_tot (if P > 0 then P.toNat else 0))
+    (if (acct e idx).pnl > 0 then (acct e idx).pnl.toNat else 0)
+  unfold clamp_pos_i128 at hppt ⊢
+  unfold InI at hP hp
+  have ho : (if (acct e idx).pnl > 0 then (acct e idx).pnl.toNat else 0) < 2 ^ 127 := by split <;> omega
+  have hn : (if P > 0 then P.toNat else 0) < 2 ^ 127 := by split <;> omega
+  generalize (if (acct e idx).pnl > 0 then (acct e idx).pnl.toNat else 0) = a at ho hppt ⊢
+  generalize (if P > 0 then P.toNat else 0) = b at hn ⊢
+  unfold u128_sat_sub u128_sat_add satU
+  split <;> (try split) <;> (try split) <;> (try split) <;> omega
+
+/-- Helper: the writes of a close after the mark keep conservation in every outcome. -/
+theorem closeRest_cons (M idx o : Nat) (e : RiskEngine) (pos : Int) (abs cap : Nat) (mk : Int)
+    (hc : Cons e) (hv : e.vault < 2 ^ 128) (hcap : (acct e idx).capital ≤ e.c_tot)
+    (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot) (hlt : e.pnl_pos_tot < 2 ^ 128)
+    (hi : idx < e.accounts.size) (hp : InI 128 (acct e idx).pnl) :
+    AllPost (closeRest M idx o e pos abs cap mk) e (fun e' => Cons e' ∧ e'.vault = e.vault) := by
+  unfold closeRest
+  generalize hP : i128_sat_add (acct e idx).pnl mk = P
+  have hPin : InI 128 P := by rw [← hP]; exact satI_inI _
+  have ⟨v1, _, c1, s1, a1, _, _⟩ := set_pnl_parts e idx P hi
+  have hcl := set_pnl_clamp e idx P hPin hp hppt hlt
+  have hi1 : idx < (set_pnl e idx P).accounts.size := by rw [s1]; exact hi
+  have hX : ∀ X, X = setAcct (set_pnl e idx P) idx
+        { acct (set_pnl e idx P) idx with position_size := 0, entry_price := o } →
+      Cons X ∧ X.vault = e.vault ∧ (acct X idx).capital ≤ X.c_tot ∧
+      clamp_pos_i128 (acct X idx).pnl ≤ X.pnl_pos_tot ∧ idx < X.accounts.size ∧ InI 128 (acct X idx).pnl := by
+    intro X hX
+    have ax : acct X idx = { acct (set_pnl e idx P) idx with position_size := 0, entry_price := o } := by
+      rw [hX]; exact acct_setAcct_ne _ _ idx _ hi1
+    have hcapX : (acct X idx).capital = (acct e idx).capital := by rw [ax]; show (acct (set_pnl e idx P) idx).capital = _; rw [a1]
+    have hpnlX : (acct X idx).pnl = P := by rw [ax]; show (acct (set_pnl e idx P) idx).pnl = _; rw [a1]
+    have hcX : X.c_tot = e.c_tot := by rw [hX]; exact c1
+    have hvX : X.vault = e.vault := by rw [hX]; exact v1
+    have hpX : X.pnl_pos_tot = (set_pnl e idx P).pnl_pos_tot := by rw [hX]; rfl
+    have hsX : X.accounts.size = e.accounts.size := by rw [hX, ← s1]; exact (setAcct_parts _ _ _).2.2.2
+    have hiX : X.insurance_fund = e.insurance_fund := by rw [hX]; rfl
+    refine ⟨?_, hvX, by rw [hcapX, hcX]; exact hcap, by rw [hpnlX, hpX]; exact hcl, by rw [hsX]; exact hi,
+      by rw [hpnlX]; exact hPin⟩
+    unfold Cons at *; rw [hcX, hvX, hiX]; exact hc
+  obtain ⟨hcX, hvX, hcapX, hpptX, hiX, hpX⟩ := hX _ rfl
+  refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+  refine AllPost_someOr_bind _ _ _ _ _ ⟨hcX, hvX⟩ ?_
+  intro oi _
+  refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+  dsimp only
+  split
+  · refine AllPost_someOr_bind _ _ _ _ _ ⟨hcX, hvX⟩ ?_
+    intro n _
+    refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+    refine AllPost_get_bind _ _ _ ?_
+    refine AllPost_someOr_bind _ _ _ _ _ ⟨hcX, hvX⟩ ?_
+    intro sm _
+    refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+    exact closeTail_cons M idx abs mk cap e.vault _ hcX hvX hv hcapX hpptX hiX hpX
+  · exact closeTail_cons M idx abs mk cap e.vault _ hcX hvX hv hcapX hpptX hiX hpX
+
+/-- Closing a whole position at the oracle (`oracle_close_position_core`, used by every
+    liquidation and force-close) never creates money, whatever the outcome: on `Ok`, on the late
+    `Overflow` returned after pnl and position are already written (and kept by the crank, which
+    swallows it), or on a panic, the vault is unchanged and `c_tot + insurance ≤ vault` still
+    holds. Preconditions: conservation before; the vault and `pnl_pos_tot` are `u128`; the
+    account's capital is part of `c_tot` and its positive PnL part of `pnl_pos_tot`; `idx` is a
+    slot of the slab; the PnL is an `i128` (`Account.WF`). -/
+theorem close_core_cons (M idx o : Nat) (e : RiskEngine)
+    (hc : Cons e) (hv : e.vault < 2 ^ 128) (hcap : (acct e idx).capital ≤ e.c_tot)
+    (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot) (hlt : e.pnl_pos_tot < 2 ^ 128)
+    (hi : idx < e.accounts.size) (hp : InI 128 (acct e idx).pnl) :
+    AllPost (oracle_close_position_core M idx o) e (fun e' => Cons e' ∧ e'.vault = e.vault) := by
+  rw [close_core_split]
+  refine AllPost_get_bind _ _ _ ?_
+  split
+  · exact AllPost_pure _ _ _ ⟨hc, rfl⟩
+  · exact closeRest_cons M idx o e _ _ _ _ hc hv hcap hppt hlt hi hp
+
 end ColadaEngine.Percolator
