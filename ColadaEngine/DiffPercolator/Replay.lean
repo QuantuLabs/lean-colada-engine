@@ -179,6 +179,9 @@ def runAll (d : Dispatch) (vec : System.FilePath → IO (Option (Nat × Nat × S
   let traces := names.filter fun n => n.startsWith "percolator.trace." && n.endsWith ".jsonl"
   let vecs := names.filter fun n => n.startsWith "percolator." && !n.startsWith "percolator.trace."
     && n.endsWith ".jsonl"
+  if traces.isEmpty && vecs.isEmpty then
+    IO.println s!"no percolator vector or trace file in {dir}"
+    return 1
   let mut vecChecked := 0
   let mut vecMismatches := 0
   let mut unchecked : Array String := #[]
