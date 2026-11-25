@@ -3359,4 +3359,80 @@ theorem init_in_place_PAI {M : Nat} {e e' : RiskEngine} {params : RiskParams}
   rw [is_used_of_words_zero hw i] at hi'
   cases hi'
 
+theorem StResult.bind_PAI {M : Nat} {α β : Type} {r : StResult α} {f : RiskEngine → α → StResult β}
+    (hr : PerAccountInv M r.1) (hf : ∀ e a, PerAccountInv M e → PerAccountInv M (f e a).1) :
+    PerAccountInv M (r.bind f).1 := by
+  unfold StResult.bind
+  split
+  · exact hf _ _ hr
+  · exact hr
+
+theorem ofResult_best_effort_PAI {M : Nat} {e : RiskEngine} {idx now : Nat} (h : PerAccountInv M e) :
+    PerAccountInv M (StResult.ofResult e (settle_maintenance_fee_best_effort_for_crank M e idx now)).1 := by
+  unfold StResult.ofResult
+  split
+  · rename_i hr; exact settle_best_effort_PAI h hr
+  · exact h
+
+/-- The force-realize touch keeps the per-account invariant, even when it stops on an error,
+    provided the out-of-range steps do. -/
+theorem touch_account_for_force_realize_PAI {M : Nat}
+    {touch_account : RiskEngine → Nat → StResult Unit}
+    {settle_mark_to_oracle : RiskEngine → Nat → Nat → StResult Unit}
+    (hT : ∀ e i, PerAccountInv M e → PerAccountInv M (touch_account e i).1)
+    (hS : ∀ e i p, PerAccountInv M e → PerAccountInv M (settle_mark_to_oracle e i p).1)
+    {e : RiskEngine} {idx now oracle : Nat} (h : PerAccountInv M e) :
+    PerAccountInv M (touch_account_for_force_realize M touch_account settle_mark_to_oracle e idx now oracle).1 := by
+  unfold touch_account_for_force_realize
+  refine StResult.bind_PAI (hT e idx h) fun e1 _ h1 => ?_
+  refine StResult.bind_PAI (hS e1 idx oracle h1) fun e2 _ h2 => ?_
+  exact StResult.bind_PAI (ofResult_best_effort_PAI h2) fun _ _ h3 => h3
+
+/-- The liquidation touch keeps the per-account invariant, even when it stops on an error,
+    provided the out-of-range steps do. -/
+theorem touch_account_for_liquidation_PAI {M : Nat}
+    {touch_account : RiskEngine → Nat → StResult Unit}
+    {settle_mark : RiskEngine → Nat → Nat → StResult Unit}
+    {update_warmup_slope : RiskEngine → Nat → StResult Unit}
+    (hT : ∀ e i, PerAccountInv M e → PerAccountInv M (touch_account e i).1)
+    (hS : ∀ e i p, PerAccountInv M e → PerAccountInv M (settle_mark e i p).1)
+    (hW : ∀ e i, PerAccountInv M e → PerAccountInv M (update_warmup_slope e i).1)
+    {e : RiskEngine} {idx now oracle : Nat} (h : PerAccountInv M e) :
+    PerAccountInv M (touch_account_for_liquidation M touch_account settle_mark update_warmup_slope
+      e idx now oracle).1 := by
+  unfold touch_account_for_liquidation
+  refine StResult.bind_PAI (hT e idx h) fun e1 _ h1 => ?_
+  refine StResult.bind_PAI (hS e1 idx oracle h1) fun e2 _ h2 => ?_
+  refine StResult.bind_PAI ?_ fun e3 _ h3 => ?_
+  · split
+    · exact hW e2 idx h2
+    · exact h2
+  · exact StResult.bind_PAI (ofResult_best_effort_PAI h3) fun _ _ h4 => h4
+
+theorem foldl_free_slot_gc_cursor : ∀ (q : List Nat) (e : RiskEngine),
+    (q.foldl free_slot e).gc_cursor = e.gc_cursor := by
+  intro q
+  induction q with
+  | nil => intro e; rfl
+  | cons i t ih => intro e; rw [List.foldl_cons, ih]; rfl
+
+/-- After dust collection the GC cursor points at a slot (Kani `inv_structural` S4).
+    Hypotheses: `MAX_ACCOUNTS` is a power of two (`colada.rs:41`) and at most `2^16`. -/
+theorem garbage_collect_dust_cursor {M : Nat} {e : RiskEngine} (hpow : ∃ k, M = 2 ^ k)
+    (hM : M ≤ 2 ^ 16) : (garbage_collect_dust M e).1.gc_cursor < M := by
+  obtain ⟨k, rfl⟩ := hpow
+  have hpos : 0 < 2 ^ k := Nat.two_pow_pos k
+  unfold garbage_collect_dust
+  dsimp only
+  generalize gc_scan (2 ^ k) e.gc_cursor (List.range (min ACCOUNTS_PER_CRANK (2 ^ k))) e [] = res
+  obtain ⟨e1, q⟩ := res
+  dsimp only
+  rw [foldl_free_slot_gc_cursor]
+  show usize_as_u16 ((e.gc_cursor + min ACCOUNTS_PER_CRANK (2 ^ k)) &&& ACCOUNT_IDX_MASK (2 ^ k)) < 2 ^ k
+  have hlt : (e.gc_cursor + min ACCOUNTS_PER_CRANK (2 ^ k)) &&& ACCOUNT_IDX_MASK (2 ^ k) < 2 ^ k :=
+    Nat.lt_of_le_of_lt Nat.and_le_right (by unfold ACCOUNT_IDX_MASK; omega)
+  generalize (e.gc_cursor + min ACCOUNTS_PER_CRANK (2 ^ k)) &&& ACCOUNT_IDX_MASK (2 ^ k) = x at hlt ⊢
+  unfold usize_as_u16 wrapU
+  omega
+
 end ColadaEngine.Percolator
