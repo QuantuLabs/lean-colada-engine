@@ -1,5 +1,5 @@
 /-
-  O(1) aggregate helpers and the haircut ratio (`colada.rs:893–1000`), plus the account-level
+  O(1) aggregate helpers and the haircut ratio (`colada.rs:890–1000`), plus the account-level
   sums those aggregates must equal (what a full recomputation over the used slots gives).
 -/
 import ColadaEngine.Percolator.Bitmap
@@ -42,13 +42,13 @@ def recompute_aggregates (M : Nat) (e : RiskEngine) : RiskEngine :=
     (0, 0)
   { e with c_tot := c, pnl_pos_tot := p }
 
-/-- `colada.rs:953` `signed_residual`: `vault − (c_tot + insurance)` as (sign, magnitude);
+/-- `colada.rs:959` `signed_residual`: `vault − (c_tot + insurance)` as (sign, magnitude);
     the obligations sum saturates at `u128::MAX`. -/
 def signed_residual (vault c_tot insurance : Nat) : Bool × Nat :=
   let obligations := u128_sat_add c_tot insurance
   if vault ≥ obligations then (true, vault - obligations) else (false, obligations - vault)
 
-/-- `colada.rs:936` `haircut_ratio`: the fraction `h_num / h_den` of positive PnL that the
+/-- `colada.rs:938` `haircut_ratio`: the fraction `h_num / h_den` of positive PnL that the
     vault surplus over capital and insurance can pay; `(1, 1)` when nobody has profit. -/
 def haircut_ratio (e : RiskEngine) : Nat × Nat :=
   if e.pnl_pos_tot = 0 then (1, 1)
@@ -57,7 +57,7 @@ def haircut_ratio (e : RiskEngine) : Nat × Nat :=
     let residual_u := if solvent then residual else 0
     (min residual_u e.pnl_pos_tot, e.pnl_pos_tot)
 
-/-- `colada.rs:966` `effective_pos_pnl`: an account's positive PnL after the haircut,
+/-- `colada.rs:971` `effective_pos_pnl`: an account's positive PnL after the haircut,
     `floor(pnl · h_num / h_den)` with a saturating product. -/
 def effective_pos_pnl (e : RiskEngine) (pnl : Int) : Nat :=
   if pnl ≤ 0 then 0
@@ -66,7 +66,7 @@ def effective_pos_pnl (e : RiskEngine) (pnl : Int) : Nat :=
     let (h_num, h_den) := haircut_ratio e
     if h_den = 0 then pos_pnl else mul_u128 pos_pnl h_num / h_den
 
-/-- `colada.rs:984` `effective_equity`: `max(0, capital + min(pnl, 0) + haircut positive pnl)`,
+/-- `colada.rs:987` `effective_equity`: `max(0, capital + min(pnl, 0) + haircut positive pnl)`,
     each term clamped to `i128` and summed with saturating `i128` additions. -/
 def effective_equity (e : RiskEngine) (a : Account) : Nat :=
   let cap_i := u128_to_i128_clamped a.capital

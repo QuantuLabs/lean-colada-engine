@@ -1,6 +1,6 @@
 /-
   Maintenance fees, the crank's touch helpers, owner / reserved-PnL setters, fee credits,
-  the risk-reduction threshold, account closing and dust collection (`colada.rs:1172–1648`).
+  the risk-reduction threshold, account closing and dust collection (`colada.rs:1172–1645`).
 
   Functions defined in `colada.rs` after line 1648 (`touch_account`, `settle_mark_to_oracle`,
   `settle_mark_to_oracle_best_effort`, `update_warmup_slope`, `settle_warmup_to_capital`,
@@ -12,7 +12,7 @@ import ColadaEngine.Percolator.Accounts
 namespace ColadaEngine.Percolator
 
 /-- The fee charge shared by `settle_maintenance_fee` and its crank variant, once `dt > 0`
-    (`colada.rs:1208–1240` = `:1272–1303`): `due = fee_per_slot · dt` (saturating) is taken
+    (`colada.rs:1205–1240` = `:1269–1303`): `due = fee_per_slot · dt` (saturating) is taken
     from the fee credits (`due as i128`, a WRAPPING cast), then any debt is paid from capital
     into the insurance fund. Returns the new state and the amount paid from capital. -/
 def charge_maintenance_fee (e : RiskEngine) (idx now_slot dt : Nat) : RiskEngine × Nat :=
@@ -33,7 +33,7 @@ def charge_maintenance_fee (e : RiskEngine) (idx now_slot dt : Nat) : RiskEngine
     (e, pay)
   else (e, 0)
 
-/-- `colada.rs:1187` `settle_maintenance_fee`: charge the maintenance fee accrued since the
+/-- `colada.rs:1190` `settle_maintenance_fee`: charge the maintenance fee accrued since the
     account's last settlement; `Undercollateralized` if the account then holds a position below
     maintenance margin. Mutates BEFORE that check (rolled back by the runtime; every Rust caller
     propagates with `?`). `is_above_mm` is `is_above_maintenance_margin_mtm(account, price)`. -/
@@ -49,7 +49,7 @@ def settle_maintenance_fee (M : Nat) (is_above_mm : RiskEngine → Account → N
         .error .Undercollateralized
       else .ok (e, paid)
 
-/-- `colada.rs:1255` `settle_maintenance_fee_best_effort_for_crank`: the same charge with no
+/-- `colada.rs:1257` `settle_maintenance_fee_best_effort_for_crank`: the same charge with no
     margin check; fails only (with `Unauthorized`, before any mutation) on an unused slot. -/
 def settle_maintenance_fee_best_effort_for_crank (M : Nat) (e : RiskEngine) (idx now_slot : Nat) :
     Result (RiskEngine × Nat) :=
@@ -59,13 +59,13 @@ def settle_maintenance_fee_best_effort_for_crank (M : Nat) (e : RiskEngine) (idx
     if dt = 0 then .ok (e, 0)
     else .ok (charge_maintenance_fee e idx now_slot dt)
 
-/-- `colada.rs:1311` `settle_warmup_to_capital_for_crank`: run `settle_warmup_to_capital` and
+/-- `colada.rs:1310` `settle_warmup_to_capital_for_crank`: run `settle_warmup_to_capital` and
     ignore its error (`let _ =`), KEEPING whatever it mutated before failing. -/
 def settle_warmup_to_capital_for_crank (settle_warmup_to_capital : RiskEngine → Nat → StResult Unit)
     (e : RiskEngine) (idx : Nat) : RiskEngine :=
   (settle_warmup_to_capital e idx).1
 
-/-- `colada.rs:1320` `pay_fee_debt_from_capital`: sweep capital into insurance to pay down a
+/-- `colada.rs:1319` `pay_fee_debt_from_capital`: sweep capital into insurance to pay down a
     negative fee-credit balance (no new fee, no slot change). -/
 def pay_fee_debt_from_capital (e : RiskEngine) (idx : Nat) : RiskEngine :=
   if (acct e idx).fee_credits < 0 ∧ (acct e idx).capital ≠ 0 then
@@ -94,7 +94,7 @@ def StResult.ofResult {α : Type} (e : RiskEngine) (r : Result (RiskEngine × α
   | .ok (e', a) => (e', .ok a)
   | .error err => (e, .error err)
 
-/-- `colada.rs:1343` `touch_account_for_force_realize`: settle funding, mark to oracle and fees
+/-- `colada.rs:1340` `touch_account_for_force_realize`: settle funding, mark to oracle and fees
     (no margin check). Each step's error propagates (`?`, including on the fee step despite its
     `let _ =`), and the state reached so far is kept: the crank calls it with `.is_ok()`. -/
 def touch_account_for_force_realize (M : Nat)
@@ -106,11 +106,11 @@ def touch_account_for_force_realize (M : Nat)
   (StResult.ofResult e (settle_maintenance_fee_best_effort_for_crank M e idx now_slot)).bind
     fun e _ => (e, .ok ())
 
-/-- `colada.rs:1359` `avail_gross_of`: positive PnL not reserved for pending withdrawals. -/
+/-- `colada.rs:1355` `avail_gross_of`: positive PnL not reserved for pending withdrawals. -/
 def avail_gross_of (e : RiskEngine) (idx : Nat) : Nat :=
   u128_sat_sub (clamp_pos_i128 (acct e idx).pnl) (acct e idx).reserved_pnl
 
-/-- `colada.rs:1366` `touch_account_for_liquidation`: settle funding, best-effort mark (and
+/-- `colada.rs:1362` `touch_account_for_liquidation`: settle funding, best-effort mark (and
     restart the warmup slope if available profit grew), then fees with no margin check. The
     crank calls it with `let _ =`, so the state reached before an error is kept. -/
 def touch_account_for_liquidation (M : Nat)
@@ -126,7 +126,7 @@ def touch_account_for_liquidation (M : Nat)
   (StResult.ofResult e (settle_maintenance_fee_best_effort_for_crank M e idx now_slot)).bind
     fun e _ => (e, .ok ())
 
-/-- `colada.rs:1390` `set_owner`: install `owner` (non-zero). An unowned account accepts only
+/-- `colada.rs:1385` `set_owner`: install `owner` (non-zero). An unowned account accepts only
     `caller = owner`; an owned one only its current owner as caller. -/
 def set_owner (M : Nat) (e : RiskEngine) (idx : Nat) (caller owner : Bytes32) : Result RiskEngine :=
   if idx ≥ M ∨ !is_used M e idx then .error .Unauthorized
@@ -138,14 +138,14 @@ def set_owner (M : Nat) (e : RiskEngine) (idx : Nat) (caller owner : Bytes32) : 
     if ¬ authorized then .error .Unauthorized
     else .ok (setAcct e idx { acct e idx with owner := owner })
 
-/-- `colada.rs:1412` `set_reserved_pnl`: reserve part of the positive PnL
+/-- `colada.rs:1407` `set_reserved_pnl`: reserve part of the positive PnL
     (`InsufficientBalance` if more than the positive PnL). -/
 def set_reserved_pnl (M : Nat) (e : RiskEngine) (idx reserved_pnl : Nat) : Result RiskEngine :=
   if idx ≥ M ∨ !is_used M e idx then .error .Unauthorized
   else if reserved_pnl > clamp_pos_i128 (acct e idx).pnl then .error .InsufficientBalance
   else .ok (setAcct e idx { acct e idx with reserved_pnl := reserved_pnl })
 
-/-- `colada.rs:1431` `deposit_fee_credits`: the wrapper has moved `amount` tokens into the vault;
+/-- `colada.rs:1426` `deposit_fee_credits`: the wrapper has moved `amount` tokens into the vault;
     they are booked to the insurance fund at once and credited to the account as prepaid fees.
     Checks, in order: used slot (`Unauthorized`), credit fits `i128` (`Overflow`), inflow fits
     (`Overflow`), clock monotonic (`Unauthorized`). -/
@@ -182,7 +182,7 @@ def set_risk_reduction_threshold (e : RiskEngine) (new_threshold : Nat) : RiskEn
 /-- `colada.rs:1474` `risk_reduction_threshold`. -/
 def risk_reduction_threshold (e : RiskEngine) : Nat := e.params.risk_reduction_threshold
 
-/-- `colada.rs:1544` `free_slot`: wipe the slot, clear its bit and push it on the free list. -/
+/-- `colada.rs:1546` `free_slot`: wipe the slot, clear its bit and push it on the free list. -/
 def free_slot (e : RiskEngine) (idx : Nat) : RiskEngine :=
   let e := setAcct e idx empty_account
   let e := clear_used e idx
@@ -222,7 +222,21 @@ def close_account (M : Nat)
               let e := free_slot e idx
               .ok (e, capital)
 
-/-- One iteration of the `garbage_collect_dust` scan (`colada.rs:1576–1635`) on slot `idx`:
+/-- The state after a call whose error is swallowed (`let _ = …`): the new state on success,
+    the old one on error. -/
+def swallowState {α : Type} (r : Result (RiskEngine × α)) (e : RiskEngine) : RiskEngine :=
+  match r with
+  | .ok (e', _) => e'
+  | .error _ => e
+
+/-- `colada.rs:1620–1628` (inside `garbage_collect_dust`): a dust slot about to be freed gets
+    its funding index snapped to the global one and its negative PnL written off. -/
+def gc_snap_and_writeoff (e : RiskEngine) (idx : Nat) : RiskEngine :=
+  let e := if (acct e idx).funding_index ≠ e.funding_index_qpb_e6 then
+    setAcct e idx { acct e idx with funding_index := e.funding_index_qpb_e6 } else e
+  if (acct e idx).pnl < 0 then set_pnl e idx 0 else e
+
+/-- One iteration of the `garbage_collect_dust` scan (`colada.rs:1578–1634`) on slot `idx`:
     returns the new state and whether the slot is queued for freeing. -/
 def gc_visit (M : Nat) (e : RiskEngine) (idx : Nat) : RiskEngine × Bool :=
   let block := idx >>> 6
@@ -230,17 +244,11 @@ def gc_visit (M : Nat) (e : RiskEngine) (idx : Nat) : RiskEngine × Bool :=
   if e.used.getD block 0 &&& u64_bit bit = 0 then (e, false)
   else if (acct e idx).is_lp then (e, false)
   else
-    let e := match settle_maintenance_fee_best_effort_for_crank M e idx e.current_slot with
-      | .ok (e', _) => e'
-      | .error _ => e
+    let e := swallowState (settle_maintenance_fee_best_effort_for_crank M e idx e.current_slot) e
     let a := acct e idx
     if a.position_size ≠ 0 ∨ a.capital ≠ 0 ∨ a.reserved_pnl ≠ 0 ∨ a.pnl > 0 ∨ a.fee_credits > 0 then
       (e, false)
-    else
-      let e := if (acct e idx).funding_index ≠ e.funding_index_qpb_e6 then
-        setAcct e idx { acct e idx with funding_index := e.funding_index_qpb_e6 } else e
-      let e := if (acct e idx).pnl < 0 then set_pnl e idx 0 else e
-      (e, true)
+    else (gc_snap_and_writeoff e idx, true)
 
 /-- The scan loop of `garbage_collect_dust` over `offsets`, stopping once
     `GC_CLOSE_BUDGET` slots are queued (the check at the top of each iteration). -/

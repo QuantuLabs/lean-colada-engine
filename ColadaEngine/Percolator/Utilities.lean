@@ -194,23 +194,32 @@ def update_warmup_slope (M : Nat) (e : RiskEngine) (idx : Nat) : Result RiskEngi
     .ok (modAcc e idx fun a => { a with warmup_slope_per_step := slope,
                                          warmup_started_at_slot := cs })
 
+/-- `colada.rs:2486–2517`: the funding payment `position × ΔF / 10^6`, rounded up when the
+    account pays and truncated when it receives, booked into PnL (only when `ΔF ≠ 0` and the
+    account has a position). -/
+def fundingPayStep (e : RiskEngine) (idx : Nat) (delta_f : Int) : Result RiskEngine :=
+  if delta_f ≠ 0 ∧ (acc e idx).position_size ≠ 0 then do
+    let raw ← okOr (i128_checked_mul (acc e idx).position_size delta_f) .Overflow
+    let payment ←
+      if raw > 0 then do
+        let r ← okOr (i128_checked_add raw 999999) .Overflow
+        okOr (i128_checked_div r 1000000) .Overflow
+      else okOr (i128_checked_div raw 1000000) .Overflow
+    let new_pnl ← okOr (i128_checked_sub (acc e idx).pnl payment) .Overflow
+    pure (set_pnl e idx new_pnl)
+  else pure e
+
+/-- `if grew { self.update_warmup_slope(idx)?; }`: the conditional warmup restart written inline
+    in `touch_account_full` (2624) and `execute_trade` (3112, 3115, 3433, 3436). -/
+def restartWarmupIf (M : Nat) (e : RiskEngine) (idx : Nat) (grew : Bool) : Result RiskEngine :=
+  if grew then update_warmup_slope M e idx else .ok e
+
 /-- `colada.rs:2479` `settle_account_funding`: charge (round up) or credit (truncate) the
     funding accrued since the account's snapshot, then take the new snapshot. -/
 def settle_account_funding (e : RiskEngine) (idx : Nat) : Result RiskEngine := do
   let global_fi := e.funding_index_qpb_e6
-  let a := acc e idx
-  let delta_f ← okOr (i128_checked_sub global_fi a.funding_index) .Overflow
-  let e ←
-    if delta_f ≠ 0 ∧ a.position_size ≠ 0 then do
-      let raw ← okOr (i128_checked_mul a.position_size delta_f) .Overflow
-      let payment ←
-        if raw > 0 then do
-          let r ← okOr (i128_checked_add raw 999999) .Overflow
-          okOr (i128_checked_div r 1000000) .Overflow
-        else okOr (i128_checked_div raw 1000000) .Overflow
-      let new_pnl ← okOr (i128_checked_sub (acc e idx).pnl payment) .Overflow
-      pure (set_pnl e idx new_pnl)
-    else pure e
+  let delta_f ← okOr (i128_checked_sub global_fi (acc e idx).funding_index) .Overflow
+  let e ← fundingPayStep e idx delta_f
   pure (modAcc e idx fun a => { a with funding_index := global_fi })
 
 /-- `colada.rs:2523` `touch_account`: settle funding for a used account. -/
@@ -220,14 +229,16 @@ def touch_account (M : Nat) (e : RiskEngine) (idx : Nat) : Result RiskEngine :=
 /-- `colada.rs:2539` `settle_mark_to_oracle`: realise the mark PnL into `pnl` and move the
     entry price to the oracle price. -/
 def settle_mark_to_oracle (M : Nat) (e : RiskEngine) (idx oracle_price : Nat) :
-    Result RiskEngine := do
-  if idx ≥ M || !is_used M e idx then throw .AccountNotFound
-  if (acc e idx).position_size = 0 then
-    return modAcc e idx fun a => { a with entry_price := oracle_price }
-  let mark ← mark_pnl_for_position (acc e idx).position_size (acc e idx).entry_price oracle_price
-  let new_pnl ← okOr (i128_checked_add (acc e idx).pnl mark) .Overflow
-  let e := set_pnl e idx new_pnl
-  pure (modAcc e idx fun a => { a with entry_price := oracle_price })
+    Result RiskEngine :=
+  if idx ≥ M || !is_used M e idx then .error .AccountNotFound
+  else if (acc e idx).position_size = 0 then
+    .ok (modAcc e idx fun a => { a with entry_price := oracle_price })
+  else do
+    let mark ←
+      mark_pnl_for_position (acc e idx).position_size (acc e idx).entry_price oracle_price
+    let new_pnl ← okOr (i128_checked_add (acc e idx).pnl mark) .Overflow
+    let e := set_pnl e idx new_pnl
+    pure (modAcc e idx fun a => { a with entry_price := oracle_price })
 
 end ColadaEngine.Percolator.Local
 

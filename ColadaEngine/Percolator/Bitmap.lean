@@ -1,5 +1,5 @@
 /-
-  Occupancy bitmap of the slab (`colada.rs:835–893`).
+  Occupancy bitmap of the slab (`colada.rs:836–886`).
   Slot `idx` lives in word `idx >> 6`, bit `idx & 63`. Array reads use `getD` (a Rust
   out-of-bounds index would panic; under `RiskEngine.WF` with `idx < MAX_ACCOUNTS` it cannot
   happen) and array writes use `setIfInBounds`.
@@ -8,7 +8,7 @@ import ColadaEngine.Percolator.Types
 
 namespace ColadaEngine.Percolator
 
-/-- `colada.rs:835` `is_used`: whether slot `idx` holds an account (`false` beyond the slab). -/
+/-- `colada.rs:836` `is_used`: whether slot `idx` holds an account (`false` beyond the slab). -/
 def is_used (M : Nat) (e : RiskEngine) (idx : Nat) : Bool :=
   if idx ≥ M then false
   else
@@ -16,13 +16,13 @@ def is_used (M : Nat) (e : RiskEngine) (idx : Nat) : Bool :=
     let b := idx &&& 63
     ((e.used.getD w 0 >>> b) &&& 1) == 1
 
-/-- `colada.rs:844` `set_used`: mark slot `idx` occupied. -/
+/-- `colada.rs:845` `set_used`: mark slot `idx` occupied. -/
 def set_used (e : RiskEngine) (idx : Nat) : RiskEngine :=
   let w := idx >>> 6
   let b := idx &&& 63
   { e with used := e.used.setIfInBounds w (e.used.getD w 0 ||| u64_bit b) }
 
-/-- `colada.rs:850` `clear_used`: mark slot `idx` free. -/
+/-- `colada.rs:851` `clear_used`: mark slot `idx` free. -/
 def clear_used (e : RiskEngine) (idx : Nat) : RiskEngine :=
   let w := idx >>> 6
   let b := idx &&& 63
@@ -32,7 +32,7 @@ def clear_used (e : RiskEngine) (idx : Nat) : RiskEngine :=
     `trailing_zeros` / `w &= w - 1` loop). -/
 def word_bits (w : Nat) : List Nat := (List.range 64).filter (fun b => (w % 2 ^ 64).testBit b)
 
-/-- The slots visited by `for_each_used` / `for_each_used_mut` (`colada.rs:856`, `:871`), in
+/-- The slots visited by `for_each_used` / `for_each_used_mut` (`colada.rs:857`, `:872`), in
     visiting order: words in order, bits lowest first, indices `≥ MAX_ACCOUNTS` skipped. -/
 def used_indices (M : Nat) (used : Array Nat) : List Nat :=
   (used.toList.zipIdx).flatMap fun (w, block) =>
@@ -52,11 +52,11 @@ example : word_bits_loop 0b101100 = word_bits 0b101100 := by decide
 example : word_bits_loop (2 ^ 63 + 1) = word_bits (2 ^ 63 + 1) := by decide
 example : word_bits (2 ^ 63 + 1) = [0, 63] := by decide
 
-/-- `colada.rs:871` `for_each_used`: fold `f` over the used slots in visiting order. -/
+/-- `colada.rs:872` `for_each_used`: fold `f` over the used slots in visiting order. -/
 def for_each_used {σ : Type} (M : Nat) (e : RiskEngine) (f : Nat → Account → σ → σ) (s : σ) : σ :=
   (used_indices M e.used).foldl (fun s idx => f idx (e.accounts.getD idx default) s) s
 
-/-- `colada.rs:856` `for_each_used_mut`: visit the used slots in order; `f` may rewrite the
+/-- `colada.rs:857` `for_each_used_mut`: visit the used slots in order; `f` may rewrite the
     account and update caller state `σ` (the closure's captured variables). -/
 def for_each_used_mut {σ : Type} (M : Nat) (e : RiskEngine)
     (f : Nat → Account → σ → Account × σ) (s : σ) : RiskEngine × σ :=
@@ -66,7 +66,7 @@ def for_each_used_mut {σ : Type} (M : Nat) (e : RiskEngine)
       ({ es.1 with accounts := es.1.accounts.setIfInBounds idx a' }, s'))
     (e, s)
 
-/-- `colada.rs:1037` `count_used`: number of used slots (`count += 1` on a `u64`; at most
+/-- `colada.rs:1018` `count_used`: number of used slots (`count += 1` on a `u64`; at most
     `MAX_ACCOUNTS`, so it never overflows). -/
 def count_used (M : Nat) (e : RiskEngine) : Nat :=
   for_each_used M e (fun _ _ c => c + 1) 0
