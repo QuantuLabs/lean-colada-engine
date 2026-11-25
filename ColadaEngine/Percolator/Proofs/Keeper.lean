@@ -1225,4 +1225,73 @@ theorem settle_warmup_cons (M : Nat) (e e' : RiskEngine) (idx : Nat) (hc : Cons 
     · rw [hnn hn] at h
       exact warmProfit_cons e e' idx hc hv hcap hppt hi h
 
+/-- The crank's step `(idx + 1) & (MAX_ACCOUNTS − 1)` (`colada.rs:1867`) is the cyclic successor
+    `(idx + 1) mod MAX_ACCOUNTS`. Precondition: `MAX_ACCOUNTS` is a power of two ≤ 2^16 (the
+    compile-time assertion at `colada.rs:40`). -/
+theorem mask_succ (M : Nat) (hM : MaxAccountsOk M) (i : Nat) :
+    (i + 1) &&& ACCOUNT_IDX_MASK M = (i + 1) % M := by
+  obtain ⟨k, rfl, _⟩ := hM
+  unfold ACCOUNT_IDX_MASK
+  exact Nat.and_two_pow_sub_one_eq_mod _ _
+
+/-- Helper. -/
+theorem mod_small (r m M : Nat) (hr : r < M) (hm : m < M) :
+    (r + m) % M = if r + m < M then r + m else r + m - M := by
+  split
+  · exact Nat.mod_eq_of_lt (by assumption)
+  · rw [Nat.mod_eq_sub_mod (by omega)]; exact Nat.mod_eq_of_lt (by omega)
+
+/-- Walking the slab cyclically from any start, each of the `MAX_ACCOUNTS` slots is reached at
+    exactly one step among the first `MAX_ACCOUNTS`: a full sweep visits every slot, and so every
+    account, exactly once. -/
+theorem orbit_exactly_once (M start j : Nat) (hM : 0 < M) (hj : j < M) :
+    ∃ n, n < M ∧ (start + n) % M = j ∧ ∀ m, m < M → (start + m) % M = j → m = n := by
+  have hr : start % M < M := Nat.mod_lt _ hM
+  have key : ∀ m, (start + m) % M = (start % M + m) % M := fun m => (Nat.mod_add_mod start M m).symm
+  generalize start % M = r at hr key
+  refine ⟨if r ≤ j then j - r else j + M - r, by split <;> omega, ?_, ?_⟩
+  · rw [key, mod_small r _ M hr (by split <;> omega)]
+    split <;> split <;> omega
+  · intro m hm h
+    rw [key, mod_small r m M hr hm] at h
+    split at h <;> split <;> omega
+
+/-- The scanning loop of `keeper_crank` moves the cursor by exactly one slot per iteration:
+    after `n ≤ fuel` iterations it is at `(start + n) mod MAX_ACCOUNTS`, and the slots it
+    scanned are `start, start + 1, …, start + n − 1` (mod `MAX_ACCOUNTS`). With the fuel
+    `MAX_ACCOUNTS` used by `keeper_crank`, `orbit_exactly_once` makes these slots pairwise
+    distinct: no account is processed twice in one crank, and consecutive cranks (the cursor is
+    stored at `colada.rs:1879`) continue the same cyclic order, so a sweep visits each slot
+    once. Preconditions: `MAX_ACCOUNTS` is a power of two ≤ 2^16 (`colada.rs:40`); the starting
+    cursor is a slot (`crank_cursor` starts at 0 and is only written from this loop,
+    `crank_loop_idx`). -/
+theorem crank_loop_orbit (M now o : Nat) (fra : Bool) (hM : MaxAccountsOk M) (fuel : Nat) :
+    ∀ s : CrankLoop, s.idx < M →
+      OkPost (crank_loop M now o fra fuel s) (fun r => ∃ n, n ≤ fuel ∧ r.idx = (s.idx + n) % M) := by
+  induction fuel with
+  | zero => intro s hs; exact OkPost_pure _ _ ⟨0, Nat.le_refl _, (Nat.mod_eq_of_lt hs).symm⟩
+  | succ fuel ih =>
+    intro s hs
+    have hpos : 0 < M := by obtain ⟨k, rfl, _⟩ := hM; exact Nat.two_pow_pos k
+    have hrec : ∀ s2 : CrankLoop, s2.idx = (s.idx + 1) % M →
+        OkPost (crank_loop M now o fra fuel s2) (fun r => ∃ n, n ≤ fuel + 1 ∧ r.idx = (s.idx + n) % M) := by
+      intro s2 h2
+      refine OkPost_mono _ _ _ (ih s2 (by rw [h2]; exact Nat.mod_lt _ hpos)) (fun r ⟨n, hn, hr⟩ => ⟨n + 1, by omega, ?_⟩)
+      rw [hr, h2, Nat.mod_add_mod, Nat.add_assoc, Nat.add_comm 1 n]
+    have h1 : (s.idx + 1) &&& ACCOUNT_IDX_MASK M = (s.idx + 1) % M := mask_succ M hM s.idx
+    simp only [crank_loop]
+    split
+    · exact OkPost_pure _ _ ⟨0, Nat.zero_le _, (Nat.mod_eq_of_lt hs).symm⟩
+    · apply OkPost_bind; intro w
+      split
+      · apply OkPost_bind; intro x
+        apply OkPost_bind; intro g
+        split
+        · exact OkPost_pure _ _ ⟨1, by omega, h1⟩
+        · exact hrec _ h1
+      · apply OkPost_bind; intro g
+        split
+        · exact OkPost_pure _ _ ⟨1, by omega, h1⟩
+        · exact hrec _ h1
+
 end ColadaEngine.Percolator
