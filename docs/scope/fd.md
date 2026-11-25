@@ -59,6 +59,17 @@ Every theorem reuses the lemmas already on `main` (wt/g `setAcct_inert_inv`,
   (the open item above), then fees, both legs' position/PnL writes and the OI/LP aggregates.
   81's end-to-end initial-margin assertion additionally needs `tradeMarginChecks_iff` tied to
   `is_above_margin_bps_mtm` on the committed state.
+- **80, the route that avoids `CanonInv`**: Kani's assertion is only
+  `c_tot + insurance ≤ vault` after the trade and two `touch_account`s. Statement to prove:
+  `u ≠ l → c_tot + insurance ≤ vault → (acct e u).capital + (acct e l).capital ≤ c_tot →
+  vault < 2^128 → execute_trade M m e l u now o d = .ok e' → touch_account M e' u = .ok e1 →
+  touch_account M e1 l = .ok e2 → c_tot₂ + insurance₂ ≤ vault₂`. The per-account `ConsAt`/`TInv`
+  lemmas (wt/i, R3b) carry `capital_i ≤ c_tot` for ONE account; each step on `u` must also keep
+  `capital_u + capital_l ≤ c_tot`, which needs every step lemma restated with the exact
+  `c_tot` change (`c_tot' + capital_i = c_tot + capital_i'`, true without saturation: decreases are
+  bounded by `capital_i ≤ c_tot`, the profit conversion by the vault surplus). With
+  `Part1P3c`'s frame lemmas (`tradeSettle_fr`, `tradeCommit_fr`, `tradeAfter_fr`) for the other
+  account, this is the shortest path; not done in this round.
 - **86 (liquidation), 89 (keeper crank)**: not started; both settle accounts with positions (the
   first open item) and 89 iterates over the slab.
 
