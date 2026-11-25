@@ -4,3 +4,7 @@ defaultTargets = ["ColadaEngine"]
 
 [[lean_lib]]
 name = "ColadaEngine"
+
+[[lean_exe]]
+name = "tracecheck"
+root = "TraceCheck"
