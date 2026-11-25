@@ -11,7 +11,7 @@ Theorems added for this map are in `Percolator/Proofs/SpecMapSB.lean`,
 `Percolator/Proofs/SpecMapSB2.lean`, `Percolator/Proofs/SpecMapSB3.lean` and `Percolator/Proofs/SpecMapSB2x*.lean`. Per-clause notes, open statements and axioms:
 `docs/scope/sb.md` and `docs/scope/sb2.md`.
 
-**159 clauses: 59 proven, 33 proven under a stated hypothesis, 17 with a weaker theorem only, 3 without a theorem, 27 descriptive, 20 marked `differs`.**
+**159 clauses: 59 proven, 33 proven under a stated hypothesis, 19 with a weaker theorem only, 1 without a theorem, 27 descriptive, 20 marked `differs`.**
 
 Status meanings:
 - `proven`: a theorem states the clause for every value.
@@ -28,7 +28,7 @@ Status meanings:
 | Goals.2 | Profits from short-lived oracle distortion MUST NOT be withdrawable immediately; they are time-gated by warmup and capped by system backing. | `warmup_cap_for` 720, `withdraw` 2747 | `warmup_cap_prorata` (Percolator/Proofs/SpecMapSB.lean); `nothing_vests_at_start` (Percolator/Kani/Part1b.lean); `withdraw_unvested_refused` (Percolator/Kani/Part1P3d.lean); `haircut_y_le` (Percolator/Proofs/Trading.lean) | proven under a stated hypothesis: warmup period > 0 (`sanitize_params`) |
 | Goals.3 | When undercollateralized, haircuts MUST apply to junior profit claims before any protected principal. | `effective_pos_pnl` 971, `haircut_ratio` 938 | `effective_pos_pnl_le` (Percolator/Proofs/Accounts.lean); `effective_pos_pnl_lt_when_underbacked` (Percolator/Kani/Part3.lean); `haircut_payout` (Percolator/Proofs/Keeper.lean) | proven |
 | Goals.4 | The engine MUST NOT create withdrawable claims exceeding vault tokens, except a bounded rounding slack. | conservation across operations | `deposit_consAt` (Percolator/Proofs/Trading.lean); `withdraw_conserved` (Percolator/Proofs/Trading.lean); `execute_trade_slab` (Percolator/Proofs/TradeInvFill.lean); `sum_effective_pos_pnl_le_residual` (Percolator/Kani/Part3.lean) | proven under a stated hypothesis: the aggregates are exact on the input (`SlabInv` / `ConsAt`) |
-| Goals.5 | Liveness: no 'all OI = 0' or admin recovery needed; a profitable LP position MUST NOT block accounting progress. | whole engine | — | no theorem |
+| Goals.5 | Liveness: no 'all OI = 0' or admin recovery needed; a profitable LP position MUST NOT block accounting progress. | whole engine | `crank_conversion_progress` (Percolator/Proofs/SpecMapSB2xH.lean); `keeper_crank_progress` (Percolator/Kani/FinalFKc.lean) | weaker theorem only: matured profit always converts in full on a crank visit, whatever the open interest, and every successful crank advances its cursor; that the crank call itself succeeds is not stated (`keeper_crank_wedged`) |
 | Goals.6 | No zombie poisoning: accounting progress (warmup conversion) MUST occur without the owner calling user ops. | `keeper_crank` 1787, `settle_warmup_to_capital` 3546 | `warmup_cap_after_period` (Percolator/Proofs/SpecMapSB.lean); `settle_warmup_to_capital_for_crank_inv` (Percolator/Proofs/Accounts.lean) | differs: see lane result |
 | Units.1 | `u128` amounts are quote-token atomic units. | types | — | descriptive |
 | Units.2 | `i128` signed amounts are realized PnL in the same unit. | types | — | descriptive |
@@ -175,7 +175,7 @@ Status meanings:
 | Test.1 | Required test: `V ≥ C_tot + I` and `Σ PNL_eff_pos ≤ max(0, V − C_tot − I)`. | tests | `sum_effective_pos_pnl_le_residual` (Percolator/Kani/Part3.lean); `withdraw_conserved` (Percolator/Proofs/Trading.lean) | proven under a stated hypothesis: see Haircut.3, Round.1 |
 | Test.2 | Inflated PnL cannot be withdrawn before warmup maturity. | tests | `withdraw_unvested_refused` (Percolator/Kani/Part1P3d.lean); `warmup_cap_prorata` (Percolator/Proofs/SpecMapSB.lean) | proven |
 | Test.3 | Winners' conversions are haircutted; their principal is unaffected. | tests | `effective_pos_pnl_lt_when_underbacked` (Percolator/Kani/Part3.lean); `settle_warmup_frame` (Percolator/Kani/Part1d.lean) | proven |
-| Test.4 | Liveness with OI > 0. | tests | — | no theorem |
+| Test.4 | Liveness with OI > 0. | tests | `crank_conversion_progress` (Percolator/Proofs/SpecMapSB2xH.lean); `keeper_crank_progress` (Percolator/Kani/FinalFKc.lean) | weaker theorem only: matured profit always converts in full on a crank visit, whatever the open interest, and every successful crank advances its cursor; that the crank call itself succeeds is not stated (`keeper_crank_wedged`) |
 | Test.5 | Rounding bound across many positive accounts. | tests | `rounding_slack_bound` (Percolator/Kani/FinalFE107.lean) | proven under a stated hypothesis: see Round.3 |
 | Test.6 | Zombie regression: crank conversion reduces `PNL_pos_tot` over time. | tests | — | differs: see lane result |
 | Test.7 | Fee-debt sweep after conversion (no fee bypass). | tests | `pay_fee_debt_exact` (Percolator/Proofs/SpecMapSB2.lean) | proven under a stated hypothesis: `fee_credits > i128::MIN` |

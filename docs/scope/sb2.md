@@ -12,6 +12,7 @@ Every theorem is about the executable definitions the trace replay runs (`Percol
 - `Percolator/Proofs/SpecMapSB2xC.lean` — Equity.6, Haircut.5, Bounds.1, Touch.4, Warmup.7.
 - `Percolator/Proofs/SpecMapSB2xD.lean` — Trade.8 on `tradeAfter`, Trade.1 on `execute_trade`.
 - `Percolator/Proofs/SpecMapSB2xF.lean` — Conv.5 on `warmupConvertCore`.
+- `Percolator/Proofs/SpecMapSB2xH.lean` — Goals.5, Test.4: conversion progress on a crank visit.
 - `Percolator/Proofs/SpecMapSB2xG.lean` — Goals.1 frames: liquidation and one crank visit write no other account (`FrP` of `Kani/FinalFLe.lean`).
 - `Percolator/Proofs/SpecMapSB2xE.lean` — Liq.3 (loss part) on `oracle_close_position_core`.
 
@@ -29,6 +30,7 @@ Every theorem is about the executable definitions the trace replay runs (`Percol
 | `execute_trade` gates, `colada.rs:3001, 3022–3031` | `tradeChecks` (`Percolator/Trading.lean`) | `execute_trade_fresh` | proven, no hypothesis | — |
 | `settle_warmup_to_capital` clock restart, `colada.rs:3546–3561` | `warmupConvertCore` (`Percolator/Trading.lean`) | `conversion_restarts_clock`, `pf_fields` | proven (slot inside the slab, `PNL_i > 0`) | — |
 | `liquidate_at_oracle` 2242; crank visit 1773–1858 | `liquidate_at_oracle`, `crank_visit` | `liquidate_Fr2`, `crank_visit_Fr` (helpers `closeRest_Fr2`, `close_core_Fr2`, `sliceRest_Fr2`, `slice_core_Fr2`, `touch_force_Fr`, `frP_mark`, `frP_warmup_crank`) | proven, no hypothesis, every outcome; Goals.1 stays `weaker` (dust collection not covered) | extends the one-slot frame of harnesses 59/60/66/67 (`FinalFLe`) to the whole liquidation and the crank visit |
+| `settle_warmup_to_capital` (crank copy), `colada.rs:3490`, called at 1786 | `KeeperLocal.settle_warmup_to_capital` (`Percolator/Warmup.lean`) | `crank_conversion_progress`, `pay_fee_pnl`, `acct_setAcct_pnl` | proven (slot in the slab, PnL an `i128`, nothing reserved, `elapsed ≥ T`); Goals.5/Test.4 stay `weaker` | — |
 | `touch_account_full`, `colada.rs:2604–2650` | `Local.touch_account_full` (`Percolator/Trading.lean`) | `touch_account_full_steps` | proven, no hypothesis | — |
 
 Notes:
@@ -42,7 +44,8 @@ Notes:
 
 ## Open
 
-- Goals.5, Test.4 (liveness), Conv.6 (order independence up to rounding): not attempted in this lane's time box.
+- Conv.6 (order independence up to rounding): not attempted. Goals.5/Test.4: that `keeper_crank` itself
+  succeeds is not stated; `keeper_crank_wedged` (Keeper.lean) shows a state where it never does.
 - Liq.3 for the partial close (`oracle_close_position_slice_core`) and the statement that the
   conversion and fee-debt sweep follow the close: not stated. Goals.1 (frame for liquidation and the crank), Agg.3, Warmup.5 and the other weaker rows
   are unchanged; Goals.1 lacks only the dust collection's frame.
@@ -55,7 +58,7 @@ Notes:
 | Theorem | Axioms |
 |---|---|
 | `keeper_crank_funding`, `keeper_crank_rate_next_interval_only`, `settle_mark_leaves_zero_mark`, `withdraw_oracle_bounds`, `keeper_crank_oracle_bounds`, `liquidate_oracle_bounds` | propext, Classical.choice, Quot.sound |
-| `liquidate_Fr2`, `crank_visit_Fr`, `f_crank_loop`, `f_liquidate`, `accrue_FR`, `effective_full_of_no_profit`, `execute_trade_oracle_bounds`, `touch_account_full_steps`, `tradeAfter_steps`, `execute_trade_fresh`, `close_core_no_loss`, `conversion_restarts_clock` | propext, Quot.sound |
+| `crank_conversion_progress`, `liquidate_Fr2`, `crank_visit_Fr`, `f_crank_loop`, `f_liquidate`, `accrue_FR`, `effective_full_of_no_profit`, `execute_trade_oracle_bounds`, `touch_account_full_steps`, `tradeAfter_steps`, `execute_trade_fresh`, `close_core_no_loss`, `conversion_restarts_clock` | propext, Quot.sound |
 | `mark_at_entry`, `haircut_one_of_no_profit` | propext |
 
 ## Differences found between the Rust and the earlier draft or the Kani statements
