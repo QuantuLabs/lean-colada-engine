@@ -9,7 +9,7 @@
 import ColadaEngine.Spec.U256
 import ColadaEngine.Proofs.U256
 import ColadaEngine.Proofs.Rounding
-import ColadaEngine.Spec.Secure
+import ColadaEngine.Proofs.Secure
 import ColadaEngine.Proofs.Funding
 
 namespace ColadaEngine.KaniSrc
@@ -474,5 +474,129 @@ theorem fundedNet_outOfEnvelope (size : Int) (entry exit : Nat) (cp cur : Int) (
   unfold Funding.fundedNet
   dsimp only
   rw [ite_eq_left (by unfold Funding.FUNDED_MAX_ENTRY; exact h)]
+
+/-! ## Secure reference step -/
+
+/-- The allowed movement of one non-frozen step, as `referenceStepAt` (math.rs:554) computes it. -/
+def stepDelta (rate : Nat) (r : Secure.Reference) (slot : Nat) (unix : Int) : Nat :=
+  r.refQ32 * min (rate * min ((max (max Secure.I64_MIN (min Secure.I64_MAX (unix - r.unix))) 0).toNat
+    * 1000) ((slot - r.slot) * Secure.SLOT_MS)) (Secure.STEP_CAP_BPS * Secure.HOUR_MS) /
+    (10000 * Secure.HOUR_MS)
+
+theorem referenceStepAt_unfold (rate : Nat) (r : Secure.Reference) (p slot : Nat) (unix : Int)
+    (mode : Secure.StepMode) (hf : mode ≠ .frozen) :
+    Secure.referenceStepAt rate r p slot unix mode =
+      if r.refQ32 - stepDelta rate r slot unix ≤ p * 2 ^ 32 ∧
+          p * 2 ^ 32 ≤ min (r.refQ32 + stepDelta rate r slot unix) Secure.P_MAX_Q32 then
+        ⟨r.lifted, p * 2 ^ 32, max r.slot slot, max r.unix unix⟩
+      else if stepDelta rate r slot unix = 0 ∧ mode = .fresh then r
+      else ⟨r.lifted, Secure.clampNat (p * 2 ^ 32) (r.refQ32 - stepDelta rate r slot unix)
+        (min (r.refQ32 + stepDelta rate r slot unix) Secure.P_MAX_Q32), max r.slot slot,
+        max r.unix unix⟩ := by
+  unfold Secure.referenceStepAt
+  rw [ite_eq_right hf]
+  rfl
+
+/-- With no elapsed time on either clock the allowed movement is zero. -/
+theorem stepDelta_zero (rate : Nat) (r : Secure.Reference) (slot : Nat) (unix : Int)
+    (hz : slot ≤ r.slot ∨ unix ≤ r.unix) : stepDelta rate r slot unix = 0 := by
+  unfold stepDelta
+  have h : min ((max (max Secure.I64_MIN (min Secure.I64_MAX (unix - r.unix))) 0).toNat * 1000)
+      ((slot - r.slot) * Secure.SLOT_MS) = 0 := by
+    rcases hz with h | h
+    · have : slot - r.slot = 0 := by omega
+      rw [this, Nat.zero_mul, Nat.min_zero]
+    · have : (max (max Secure.I64_MIN (min Secure.I64_MAX (unix - r.unix))) 0).toNat = 0 := by
+        unfold Secure.I64_MIN Secure.I64_MAX; omega
+      rw [this, Nat.zero_mul, Nat.zero_min]
+  rw [h, Nat.mul_zero, Nat.zero_min, Nat.mul_zero, Nat.zero_div]
+
+/-- A step with no elapsed time on one of the two clocks never moves the reference: it is kept
+    with its timestamps (frozen, or fresh away from the price), or re-stamped at the new clocks
+    (open, or a price equal to the reference). Settles `secure_reference_frozen_and_zero_elapsed`
+    for every reference, price and clock. Hypotheses: `r.refQ32 ≤ P_MAX_Q32` (every reference
+    the step writes satisfies it) and clocks that do not go backwards (the caller passes the
+    current slot and unix time). -/
+theorem referenceStep_zero_elapsed (rate : Nat) (r : Secure.Reference) (p slot : Nat) (unix : Int)
+    (mode : Secure.StepMode) (hr : r.refQ32 ≤ Secure.P_MAX_Q32) (hs : r.slot ≤ slot)
+    (hu : r.unix ≤ unix) (hz : slot = r.slot ∨ unix = r.unix) :
+    (Secure.referenceStepAt rate r p slot unix mode).refQ32 = r.refQ32 ∧
+    (Secure.referenceStepAt rate r p slot unix mode).lifted = r.lifted ∧
+    ((mode = .frozen ∨ (mode = .fresh ∧ p * 2 ^ 32 ≠ r.refQ32)) →
+      (Secure.referenceStepAt rate r p slot unix mode).slot = r.slot ∧
+      (Secure.referenceStepAt rate r p slot unix mode).unix = r.unix) ∧
+    (¬ (mode = .frozen ∨ (mode = .fresh ∧ p * 2 ^ 32 ≠ r.refQ32)) →
+      (Secure.referenceStepAt rate r p slot unix mode).slot = slot ∧
+      (Secure.referenceStepAt rate r p slot unix mode).unix = unix) := by
+  by_cases hf : mode = .frozen
+  · subst hf
+    rw [Secure.referenceStepAt_frozen]
+    exact ⟨rfl, rfl, fun _ => ⟨rfl, rfl⟩, fun h => absurd (Or.inl rfl) h⟩
+  · have hd : stepDelta rate r slot unix = 0 :=
+      stepDelta_zero rate r slot unix (by omega)
+    have hms : max r.slot slot = slot := Nat.max_eq_right hs
+    have hmu : max r.unix unix = unix := Int.max_eq_right hu
+    have hmin : min r.refQ32 Secure.P_MAX_Q32 = r.refQ32 := Nat.min_eq_left hr
+    rw [referenceStepAt_unfold rate r p slot unix mode hf, hd, Nat.sub_zero, Nat.add_zero, hmin,
+      hms, hmu]
+    by_cases hpq : r.refQ32 ≤ p * 2 ^ 32 ∧ p * 2 ^ 32 ≤ r.refQ32
+    · rw [ite_eq_left hpq]
+      have he : p * 2 ^ 32 = r.refQ32 := by omega
+      refine ⟨he, rfl, fun h => ?_, fun _ => ⟨rfl, rfl⟩⟩
+      rcases h with h | h
+      · exact absurd h hf
+      · exact absurd he h.2
+    · rw [ite_eq_right hpq]
+      have hne : p * 2 ^ 32 ≠ r.refQ32 := by omega
+      cases mode with
+      | frozen => exact absurd rfl hf
+      | fresh =>
+        rw [ite_eq_left ⟨rfl, rfl⟩]
+        exact ⟨rfl, rfl, fun _ => ⟨rfl, rfl⟩, fun h => absurd (Or.inr ⟨rfl, hne⟩) h⟩
+      | «open» =>
+        have hno : ¬ (0 = 0 ∧ Secure.StepMode.open = Secure.StepMode.fresh) := by
+          intro h; cases h.2
+        rw [ite_eq_right hno]
+        refine ⟨?_, rfl, fun h => ?_, fun _ => ⟨rfl, rfl⟩⟩
+        · show Secure.clampNat _ _ _ = _
+          unfold Secure.clampNat; split <;> (try split) <;> omega
+        · rcases h with h | ⟨h, _⟩ <;> cases h
+
+/-- A non-frozen step with elapsed time moves the reference by exactly the allowed movement
+    `stepDelta` toward a price outside the band, jumps to a price inside it, and re-stamps the
+    clocks. With `referenceStepAt_props` (at most 1 %, never past the price) this settles
+    `secure_reference_nonzero_elapsed_rate_and_step_cap_*`: their rate bound is `stepDelta` at the
+    harness's elapsed times. Hypotheses: clocks that do not go backwards. -/
+theorem referenceStep_moves_exactly (rate : Nat) (r : Secure.Reference) (p slot : Nat)
+    (unix : Int) (mode : Secure.StepMode) (hf : mode ≠ .frozen) (hs : r.slot ≤ slot)
+    (hu : r.unix ≤ unix) (hd : 0 < stepDelta rate r slot unix) :
+    (Secure.referenceStepAt rate r p slot unix mode).slot = slot ∧
+    (Secure.referenceStepAt rate r p slot unix mode).unix = unix ∧
+    (Secure.referenceStepAt rate r p slot unix mode).lifted = r.lifted ∧
+    (p * 2 ^ 32 < r.refQ32 - stepDelta rate r slot unix →
+      (Secure.referenceStepAt rate r p slot unix mode).refQ32 = r.refQ32 - stepDelta rate r slot unix) ∧
+    (r.refQ32 + stepDelta rate r slot unix ≤ Secure.P_MAX_Q32 →
+      r.refQ32 + stepDelta rate r slot unix < p * 2 ^ 32 →
+      (Secure.referenceStepAt rate r p slot unix mode).refQ32 = r.refQ32 + stepDelta rate r slot unix) ∧
+    (r.refQ32 - stepDelta rate r slot unix ≤ p * 2 ^ 32 →
+      p * 2 ^ 32 ≤ min (r.refQ32 + stepDelta rate r slot unix) Secure.P_MAX_Q32 →
+      (Secure.referenceStepAt rate r p slot unix mode).refQ32 = p * 2 ^ 32) := by
+  have hms : max r.slot slot = slot := Nat.max_eq_right hs
+  have hmu : max r.unix unix = unix := Int.max_eq_right hu
+  rw [referenceStepAt_unfold rate r p slot unix mode hf, hms, hmu]
+  generalize stepDelta rate r slot unix = D at hd ⊢
+  have hno : ¬ (D = 0 ∧ mode = .fresh) := fun h => by omega
+  rw [ite_eq_right hno]
+  by_cases hin : r.refQ32 - D ≤ p * 2 ^ 32 ∧ p * 2 ^ 32 ≤ min (r.refQ32 + D) Secure.P_MAX_Q32
+  · rw [ite_eq_left hin]
+    refine ⟨rfl, rfl, rfl, fun h => by omega, fun h1 h2 => by omega, fun _ _ => rfl⟩
+  · rw [ite_eq_right hin]
+    refine ⟨rfl, rfl, rfl, fun h => ?_, fun h1 h2 => ?_, fun h1 h2 => absurd ⟨h1, h2⟩ hin⟩
+    · show Secure.clampNat _ _ _ = _
+      unfold Secure.clampNat; rw [ite_eq_left h]
+    · show Secure.clampNat _ _ _ = _
+      unfold Secure.clampNat
+      rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+      omega
 
 end ColadaEngine.KaniSrc
