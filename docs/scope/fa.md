@@ -4,6 +4,7 @@ Rust: `percolator/tests/kani.rs` and `percolator/src/colada.rs` of the public cr
 
 | # | Harness | Rust function (file:line) | Lean specification | Theorems (file) | Status | Hypotheses beyond the harness's own |
 |---|---|---|---|---|---|---|
+| 11 | `pnl_withdrawal_requires_warmup` (kani.rs:936) | `withdraw` colada.rs:2747 | `withdraw`, `withdrawCommit` (Vault.lean) | `withdraw_unvested_insufficient` (Kani/FinalFA4.lean); with `nothing_vests_at_start` (Part1b), `withdraw_unvested_refused` (Part1P3d) | partly proven: nothing vests at slot 0; never succeeds; and the error is exactly `InsufficientBalance` once the guards and the full settlement pass; open: the full settlement's success for the harness's flat account | `ht` the full settlement succeeds; guards `hcs`, `ho`, `hfresh`, `hsweep`, `hused` (the harness's new engine at slot 0) |
 | 23 | `fast_frame_deposit_only_mutates_one_account_vault_and_warmup` (kani.rs:1410) | `deposit` colada.rs:2684 | `deposit`, `depositFeeCore` (Vault.lean) | `deposit_insurance_unchanged`, `depositFeeCore_zero`, `keeps_settle_warmup`, `keeps_warmupConvert`, `keeps_settleLoss` (Kani/FinalFA2.lean); with `deposit_frame` (Part1c) | proven: frame and vault (`deposit_frame`); insurance unchanged under the harness's own `test_params` (`maintenance_fee_per_slot = 0`) | `hfee` fee 0 (the harness's `test_params`); `hc0` credits ≥ 0 (fresh account) |
 | 42 | `proof_fee_credits_never_inflate_from_settle` (kani.rs:2215) | `settle_maintenance_fee` colada.rs:1190 | `settle_maintenance_fee`, `charge_maintenance_fee` (Fees.lean) | `fee_credits_never_inflate_flat`, `settle_flat_ok`, `due_lt` (Kani/FinalFA1.lean); reuses `fee_credits_never_inflate` (Part1P2) | proven under a stated hypothesis: `maintenance_fee_per_slot < 2^63` | `hfee` (the harness: fee 1); `hc0` credits ≥ 0 (the harness: 0) |
 | 43 | `proof_settle_maintenance_deducts_correctly` (kani.rs:2246) | `settle_maintenance_fee` colada.rs:1190 | same | `settle_maintenance_deducts_flat`, `charge_keeps` (Kani/FinalFA1.lean); reuses `settle_maintenance_deducts_exactly` (Part1P2) | proven under a stated hypothesis: `maintenance_fee_per_slot < 2^63` | `hfee`; `hins` insurance + capital ≤ u128::MAX (conservation) |
@@ -16,6 +17,11 @@ credits never rise (42). The lane-P2 hypothesis `fee · elapsed < 2^127` is now 
 `maintenance_fee_per_slot < 2^63` and the elapsed time being a `u64` (`u64_sat_sub_lt`, `due_lt`).
 
 ## Open
+
+- 11: `touch_account_full M {e with current_slot := now} idx now o = .ok et` for a used, flat account whose funding
+  snapshot equals the global index (the harness's fresh account). Each step (funding settlement with a zero index move,
+  mark settlement of a flat position, warmup restart, fee settlement of a flat account, warmup conversion) succeeds on a
+  used slot; the lemma chain (position stays 0, slot stays used) was not written in this round.
 
 - 44, 45: the no-panic half of `is_ok()`. Statement tried: for the harnesses' engines,
   `(keeper_crank …).exec e ≠ (.error .panic, _)`. It needs, under `RiskEngine.WF`: every `usedWord`/`accountAt` index
@@ -34,6 +40,8 @@ credits never rise (42). The lane-P2 hypothesis `fee · elapsed < 2^127` is now 
 
 | `keeper_crank_no_risk_error` | propext, Classical.choice, Quot.sound |
 | `accrue_zero_rate_ok`, `fd0` | propext, Quot.sound |
+
+| `withdraw_unvested_insufficient` | propext |
 
 No `bv_decide`, no `native_decide`.
 

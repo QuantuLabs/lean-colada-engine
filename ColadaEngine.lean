@@ -97,3 +97,4 @@ import ColadaEngine.Percolator.Kani.Part3R5
 import ColadaEngine.Percolator.Kani.FinalFA1
 import ColadaEngine.Percolator.Kani.FinalFA2
 import ColadaEngine.Percolator.Kani.FinalFA3
+import ColadaEngine.Percolator.Kani.FinalFA4
