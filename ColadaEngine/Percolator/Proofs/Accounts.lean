@@ -1970,4 +1970,88 @@ theorem count_used_eq {M : Nat} {e : RiskEngine} (ha : AggregatesExact M e) :
   rw [used_indices_eq, foldl_succ_eq e, ha.2.2.2.2.2.2]
   omega
 
+/-! ## Remaining small operations -/
+
+/-- Test-only credit top-up: it changes only the account's fee credits, so the books
+    (capital, profit, positions, vault, insurance) stay consistent. -/
+theorem add_fee_credits_inv {M : Nat} {e e' : RiskEngine} {idx amount : Nat}
+    (hinv : SlabInv M e) (h : add_fee_credits M e idx amount = .ok e') : SlabInv M e' := by
+  unfold add_fee_credits at h
+  split at h
+  · cases h
+  have hu : is_used M e idx = true := by simp_all
+  simp only [Except.ok.injEq] at h; rw [← h]
+  exact setAcct_inert_inv hinv hu rfl rfl rfl rfl
+
+/-- Changing the admin risk-reduction threshold moves no money and no account. -/
+theorem set_risk_reduction_threshold_inv {M : Nat} {e : RiskEngine} {t : Nat} (hinv : SlabInv M e) :
+    SlabInv M (set_risk_reduction_threshold e t) := hinv
+
+/-- Advancing the clock moves no money and no account. -/
+theorem set_current_slot_monotonic_inv {M : Nat} {e e' : RiskEngine} {now : Nat}
+    (hinv : SlabInv M e) (h : set_current_slot_monotonic e now = .ok e') : SlabInv M e' := by
+  unfold set_current_slot_monotonic at h
+  split at h
+  · cases h
+  · simp only [Except.ok.injEq] at h; rw [← h]; exact hinv
+
+theorem StResult.bind_inv {M : Nat} {α β : Type} {r : StResult α} {f : RiskEngine → α → StResult β}
+    (hr : SlabInv M r.1) (hf : ∀ e a, SlabInv M e → SlabInv M (f e a).1) : SlabInv M (r.bind f).1 := by
+  unfold StResult.bind
+  split
+  · exact hf _ _ hr
+  · exact hr
+
+theorem ofResult_best_effort_inv {M : Nat} {e : RiskEngine} {idx now : Nat} (hinv : SlabInv M e) :
+    SlabInv M (StResult.ofResult e (settle_maintenance_fee_best_effort_for_crank M e idx now)).1 := by
+  unfold StResult.ofResult
+  split
+  · rename_i hr; exact settle_maintenance_fee_best_effort_inv hinv hr
+  · exact hinv
+
+/-- The force-realize touch keeps the books consistent, even when it stops on an error,
+    provided the funding and mark-to-market steps (outside this range: `touch_account`,
+    `settle_mark_to_oracle`) do; its own fee step is proven here. -/
+theorem touch_account_for_force_realize_inv {M : Nat}
+    {touch_account : RiskEngine → Nat → StResult Unit}
+    {settle_mark_to_oracle : RiskEngine → Nat → Nat → StResult Unit}
+    (hT : ∀ e i, SlabInv M e → SlabInv M (touch_account e i).1)
+    (hS : ∀ e i p, SlabInv M e → SlabInv M (settle_mark_to_oracle e i p).1)
+    {e : RiskEngine} {idx now oracle : Nat} (hinv : SlabInv M e) :
+    SlabInv M (touch_account_for_force_realize M touch_account settle_mark_to_oracle e idx now oracle).1 := by
+  unfold touch_account_for_force_realize
+  refine StResult.bind_inv (hT e idx hinv) fun e1 _ h1 => ?_
+  refine StResult.bind_inv (hS e1 idx oracle h1) fun e2 _ h2 => ?_
+  exact StResult.bind_inv (ofResult_best_effort_inv h2) fun _ _ h3 => h3
+
+/-- The liquidation touch keeps the books consistent, even when it stops on an error,
+    provided the funding, mark-to-market and warmup-slope steps (outside this range) do. -/
+theorem touch_account_for_liquidation_inv {M : Nat}
+    {touch_account : RiskEngine → Nat → StResult Unit}
+    {settle_mark : RiskEngine → Nat → Nat → StResult Unit}
+    {update_warmup_slope : RiskEngine → Nat → StResult Unit}
+    (hT : ∀ e i, SlabInv M e → SlabInv M (touch_account e i).1)
+    (hS : ∀ e i p, SlabInv M e → SlabInv M (settle_mark e i p).1)
+    (hW : ∀ e i, SlabInv M e → SlabInv M (update_warmup_slope e i).1)
+    {e : RiskEngine} {idx now oracle : Nat} (hinv : SlabInv M e) :
+    SlabInv M (touch_account_for_liquidation M touch_account settle_mark update_warmup_slope
+      e idx now oracle).1 := by
+  unfold touch_account_for_liquidation
+  refine StResult.bind_inv (hT e idx hinv) fun e1 _ h1 => ?_
+  refine StResult.bind_inv (hS e1 idx oracle h1) fun e2 _ h2 => ?_
+  refine StResult.bind_inv ?_ fun e3 _ h3 => ?_
+  · split
+    · exact hW e2 idx h2
+    · exact h2
+  · exact StResult.bind_inv (ofResult_best_effort_inv h3) fun _ _ h4 => h4
+
+/-- The crank's warmup wrapper keeps the books consistent whenever the warmup settlement
+    (outside this range) does, including the state it leaves on a swallowed error. -/
+theorem settle_warmup_to_capital_for_crank_inv {M : Nat}
+    {settle_warmup_to_capital : RiskEngine → Nat → StResult Unit}
+    (hW : ∀ e i, SlabInv M e → SlabInv M (settle_warmup_to_capital e i).1)
+    {e : RiskEngine} {idx : Nat} (hinv : SlabInv M e) :
+    SlabInv M (settle_warmup_to_capital_for_crank settle_warmup_to_capital e idx) :=
+  hW e idx hinv
+
 end ColadaEngine.Percolator
