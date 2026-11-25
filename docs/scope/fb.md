@@ -97,7 +97,7 @@ No `sorry`, `native_decide`, `bv_decide` or added axiom.
   settlement may repay fee debt from capital). Both are named preconditions.
 - **58 / 60**: the open-interest assertion holds on every path that returns `Ok(true)`, including
   the partial close failing with `Overflow` and retried as a full close from the partly written
-  state, and the post-fee follow-up close; open interest never rises on any `Ok` path.
+  state, and the post-fee follow-up close.
 - **61 / 62**: `kani61_fee_to_insurance` (Q4) kept "the fee formula does not overflow" as a
   hypothesis; the constructor's `sanitize_params` (colada.rs:662, `liquidation_fee_bps ≤ 10_000`)
   implies it for every closed size and oracle price, so it is now a theorem

@@ -394,9 +394,8 @@ attribute [local irreducible] tryR liftStep charge_liquidation_fee_delta oracle_
   oracle_close_position_slice_core touch_account_for_liquidation in
 /-- **Harnesses 58 and 60, open interest.** Whenever `liquidate_at_oracle` (`colada.rs:2242`)
     succeeds and reports that it liquidated (`Ok(true)`), the engine's total open interest is
-    strictly lower than before: a liquidation that claims to have acted always takes exposure off
-    the book, so a keeper can never be paid for a liquidation that left the market's open
-    interest where it was. On every other path (`Ok(false)`, errors) open interest never rises.
+    strictly lower than before: a liquidation that reports success (and is counted by the crank
+    as one) always takes exposure off the book.
     Holds for every engine state, every `MAX_ACCOUNTS`, slot and oracle price, on the full-close,
     partial-close, `Overflow`-fallback and post-fee fallback paths. No precondition. -/
 theorem liquidate_at_oracle_oi_decreases (M idx now o : Nat) (e e' : RiskEngine)
