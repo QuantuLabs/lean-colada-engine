@@ -1233,4 +1233,162 @@ theorem deposit_fee_credits_inv {M : Nat} {e e' : RiskEngine} {idx amount now : 
           · show u128_sat_add e.vault amount ≤ U128_MAX; rw [u128_sat_add_eq hc.1]; exact hc.1
         exact setAcct_inert_inv hinv' hu rfl rfl rfl rfl
 
+/-! ## Opening an account -/
+
+/-- Marking a free slot used and writing an account into it adds exactly that account's term
+    to every slot sum. -/
+theorem slotSum_insert {M : Nat} {e E : RiskEngine} {idx : Nat} {a : Account} (g : Account → Nat)
+    (hidx : idx < M) (hfree : is_used M e idx = false)
+    (hU : ∀ i, is_used M E i = (is_used M e i || decide (i = idx)))
+    (hA : ∀ i, acct E i = if i = idx then a else acct e i) :
+    slotSum M E g = slotSum M e g + g a := by
+  unfold slotSum usedSlots
+  have hq : (List.range M).filter (is_used M E) = (List.range M).filter (fun i => is_used M e i || decide (i = idx)) :=
+    List.filter_congr (fun i _ => hU i)
+  have hmap : ((List.range M).filter (is_used M e)).map (fun i => g (acct E i)) =
+      ((List.range M).filter (is_used M e)).map (fun i => g (acct e i)) := by
+    apply List.map_congr_left
+    intro i hi
+    rw [List.mem_filter] at hi
+    have : i ≠ idx := fun he => by subst he; rw [hfree] at hi; exact Bool.false_ne_true hi.2
+    rw [hA i]; simp [this]
+  rw [hq, sum_filter_insert_nat List.nodup_range (List.mem_range.2 hidx) (is_used M e) _ hfree
+    (by simp) (fun i hi => by simp [hi])]
+  rw [hmap, hA idx]; simp
+
+theorem slotSumI_insert {M : Nat} {e E : RiskEngine} {idx : Nat} {a : Account} (g : Account → Int)
+    (hidx : idx < M) (hfree : is_used M e idx = false)
+    (hU : ∀ i, is_used M E i = (is_used M e i || decide (i = idx)))
+    (hA : ∀ i, acct E i = if i = idx then a else acct e i) :
+    slotSumI M E g = slotSumI M e g + g a := by
+  unfold slotSumI usedSlots
+  have hq : (List.range M).filter (is_used M E) = (List.range M).filter (fun i => is_used M e i || decide (i = idx)) :=
+    List.filter_congr (fun i _ => hU i)
+  have hmap : ((List.range M).filter (is_used M e)).map (fun i => g (acct E i)) =
+      ((List.range M).filter (is_used M e)).map (fun i => g (acct e i)) := by
+    apply List.map_congr_left
+    intro i hi
+    rw [List.mem_filter] at hi
+    have : i ≠ idx := fun he => by subst he; rw [hfree] at hi; exact Bool.false_ne_true hi.2
+    rw [hA i]; simp [this]
+  rw [hq, sum_filter_insert_int List.nodup_range (List.mem_range.2 hidx) (is_used M e) _ hfree
+    (by simp) (fun i hi => by simp [hi])]
+  rw [hmap, hA idx]; simp
+
+/-- The aggregates stay exact when a free slot becomes used with an account that has no PnL
+    and no position, and `c_tot` grows by its capital. -/
+theorem aggregates_insert {M : Nat} {e E : RiskEngine} {idx : Nat} {a : Account}
+    (ha : AggregatesExact M e) (hidx : idx < M) (hfree : is_used M e idx = false)
+    (hU : ∀ i, is_used M E i = (is_used M e i || decide (i = idx)))
+    (hA : ∀ i, acct E i = if i = idx then a else acct e i)
+    (hp0 : a.pnl = 0) (hpos0 : a.position_size = 0)
+    (hC : E.c_tot = e.c_tot + a.capital) (hP : E.pnl_pos_tot = e.pnl_pos_tot)
+    (hO : E.total_open_interest = e.total_open_interest) (hL : E.net_lp_pos = e.net_lp_pos)
+    (hLA : E.lp_sum_abs = e.lp_sum_abs) (hLM : E.lp_max_abs = e.lp_max_abs)
+    (hN : E.num_used_accounts = e.num_used_accounts + 1)
+    (hlen : (usedSlots M E).length = (usedSlots M e).length + 1) : AggregatesExact M E := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := ha
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold sum_capital; rw [slotSum_insert _ hidx hfree hU hA, hC, h1]; rfl
+  · unfold sum_pos_pnl; rw [slotSum_insert _ hidx hfree hU hA, hP, h2, hp0]; rfl
+  · unfold sum_abs_pos; rw [slotSum_insert _ hidx hfree hU hA, hO, h3, hpos0]; rfl
+  · unfold sum_lp_pos; rw [slotSumI_insert _ hidx hfree hU hA, hL, h4, hpos0]; simp; rfl
+  · unfold sum_lp_abs; rw [slotSum_insert _ hidx hfree hU hA, hLA, h5, hpos0]; simp; rfl
+  · intro i hi hl
+    rw [hLM]
+    rw [mem_usedSlots, hU] at hi
+    rw [hA] at hl ⊢
+    by_cases hii : i = idx
+    · simp only [hii, ite_true, hpos0, Int.natAbs_zero]; exact Nat.zero_le _
+    · simp only [hii, ite_false, decide_false, Bool.or_false] at hl hi ⊢
+      exact h6 i (mem_usedSlots.2 hi) hl
+  · rw [hN, hlen, h7]
+
+theorem FreeListOK_congr {M : Nat} {e1 e2 : RiskEngine} (h : FreeListOK M e1)
+    (hn : e1.next_free = e2.next_free) (hh : e1.free_head = e2.free_head) (hu : e1.used = e2.used) :
+    FreeListOK M e2 := by
+  obtain ⟨l, hc, hnd, hm, hl⟩ := h
+  refine ⟨l, hn ▸ hh ▸ hc, hnd, fun i hi => ?_, by rw [usedSlots_congr hu.symm]; exact hl⟩
+  rw [is_used_congr hu.symm]; exact hm i hi
+
+theorem u128_sat_add_le_max (a b : Nat) : u128_sat_add a b ≤ U128_MAX := by
+  unfold u128_sat_add satU Percolator.U128_MAX
+  split <;> (try split) <;> omega
+
+/-- Opening an account (user or LP) keeps the whole slab invariant: the new account occupies a
+    slot that was free, enters every aggregate exactly once (with its excess payment as
+    capital), the free list stays valid and the vault still covers capital plus insurance.
+    Hypothesis `MAX_ACCOUNTS ≤ u16::MAX`: the slot count must fit the `u16` counter
+    `num_used_accounts` (`colada.rs:1023`); production has 4096. -/
+theorem add_account_inv {M : Nat} {e e' : RiskEngine} {kind : AccountKind} {prog ctx : Bytes32}
+    {fee idx : Nat} (hinv : SlabInv M e) (hM : M ≤ U16_MAX)
+    (h : add_account e kind prog ctx fee = .ok (e', idx)) :
+    SlabInv M e' ∧ is_used M e idx = false ∧ is_used M e' idx = true := by
+  have hcons' := add_account_conservation hinv.2.1 h
+  obtain ⟨ha, hcons, hf, hs, hus, hnf, hvm⟩ := hinv
+  simp only [add_account] at h
+  split at h
+  · cases h
+  split at h
+  · cases h
+  split at h
+  · cases h
+  rename_i hci
+  have hc := check_inflow_ok hci
+  split at h
+  · cases h
+  rename_i e2 i2 halloc
+  obtain ⟨hlt, hfree, -, -, hfl2⟩ := alloc_slot_fresh (M := M) (by exact hf) (by exact hus) halloc
+  unfold alloc_slot at halloc
+  split at halloc
+  · cases halloc
+  simp only [Except.ok.injEq, Prod.mk.injEq] at halloc
+  obtain ⟨rfl, rfl⟩ := halloc
+  simp only [Except.ok.injEq, Prod.mk.injEq] at h
+  obtain ⟨he', rfl⟩ := h
+  have hsz : e.free_head < e.accounts.size := hs ▸ hlt
+  have hexc : u128_sat_sub fee e.params.new_account_fee = fee - e.params.new_account_fee :=
+    u128_sat_sub_eq (by unfold Percolator.U128_MAX at hc ⊢; omega)
+  have hU' : e'.used = (set_used e e.free_head).used := by rw [← he']; split <;> rfl
+  have hNF : e'.next_free = e.next_free := by rw [← he']; split <;> rfl
+  have hFH : e'.free_head = e.next_free.getD e.free_head 0 := by rw [← he']; split <;> rfl
+  obtain ⟨a, hAcc, hp0, hpos0, hcap⟩ : ∃ a : Account,
+      e'.accounts = (setAcct e e.free_head a).accounts ∧ a.pnl = 0 ∧ a.position_size = 0 ∧
+      a.capital = fee - e.params.new_account_fee := by
+    rw [← he']; split <;> exact ⟨_, rfl, rfl, rfl, hexc⟩
+  have hC : e'.c_tot = e.c_tot + a.capital := by
+    rw [hcap, ← hexc, ← he']
+    split
+    · exact u128_sat_add_eq hc.2.2.2.1
+    · rename_i hn
+      show e.c_tot = e.c_tot + u128_sat_sub fee e.params.new_account_fee
+      omega
+  have hV : e'.vault = u128_sat_add e.vault fee := by rw [← he']; split <;> rfl
+  have hUi : ∀ i, is_used M e' i = (is_used M e i || decide (i = e.free_head)) := fun i => by
+    rw [is_used_congr hU']; exact is_used_set_used M e e.free_head i hlt hus
+  have hAi : ∀ i, acct e' i = if i = e.free_head then a else acct e i := fun i => by
+    have : acct e' i = acct (setAcct e e.free_head a) i := by unfold acct; rw [hAcc]
+    rw [this]; exact acct_setAcct e e.free_head i a hsz
+  have hlen : (usedSlots M e').length = (usedSlots M e).length + 1 := by
+    rw [usedSlots_congr hU']; exact usedSlots_length_set_used hlt hus hfree
+  have hfl' : FreeListOK M e' := FreeListOK_congr hfl2 hNF.symm hFH.symm hU'.symm
+  have hlenM : (usedSlots M e).length + 1 ≤ M := by
+    obtain ⟨l, -, -, -, hl4⟩ := hfl'
+    omega
+  have hN : e'.num_used_accounts = e.num_used_accounts + 1 := by
+    have : e'.num_used_accounts = u16_sat_add e.num_used_accounts 1 := by
+      rw [← he']; split <;> rfl
+    rw [this, ha.2.2.2.2.2.2]
+    unfold u16_sat_add satU
+    unfold U16_MAX at hM
+    split <;> (try split) <;> omega
+  refine ⟨⟨aggregates_insert ha hlt hfree hUi hAi hp0 hpos0 hC
+      (by rw [← he']; split <;> rfl) (by rw [← he']; split <;> rfl)
+      (by rw [← he']; split <;> rfl) (by rw [← he']; split <;> rfl)
+      (by rw [← he']; split <;> rfl) hN hlen,
+    hcons', hfl',
+    by rw [hAcc, size_setAcct, hs], by rw [hU']; unfold set_used; simp [hus],
+    by rw [hNF, hnf], by rw [hV]; exact u128_sat_add_le_max _ _⟩, hfree, ?_⟩
+  rw [hUi]; simp
+
 end ColadaEngine.Percolator
