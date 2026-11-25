@@ -145,3 +145,12 @@ import ColadaEngine.Percolator.Proofs.SettleInv2
 import ColadaEngine.Percolator.Proofs.SettleInv3
 import ColadaEngine.Percolator.Proofs.SettleInv4
 import ColadaEngine.Percolator.Proofs.SettleInv5
+import ColadaEngine.Percolator.Proofs.TradeInvPair
+import ColadaEngine.Percolator.Proofs.TradeInvCommit
+import ColadaEngine.Percolator.Proofs.TradeInvSettle
+import ColadaEngine.Percolator.Proofs.TradeInvKind
+import ColadaEngine.Percolator.Proofs.TradeInvPhases
+import ColadaEngine.Percolator.Proofs.TradeInvAfter
+import ColadaEngine.Percolator.Proofs.TradeInvFill
+import ColadaEngine.Percolator.Proofs.TradeInvNoSat
+import ColadaEngine.Percolator.Proofs.TradeInvCrank
