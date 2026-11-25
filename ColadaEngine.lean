@@ -154,3 +154,6 @@ import ColadaEngine.Percolator.Proofs.TradeInvAfter
 import ColadaEngine.Percolator.Proofs.TradeInvFill
 import ColadaEngine.Percolator.Proofs.TradeInvNoSat
 import ColadaEngine.Percolator.Proofs.TradeInvCrank
+import ColadaEngine.Percolator.Kani.FinalFO
+import ColadaEngine.Percolator.Kani.FinalFOb
+import ColadaEngine.Percolator.Kani.FinalFOc
