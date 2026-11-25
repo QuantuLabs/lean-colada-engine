@@ -465,6 +465,81 @@ theorem creditedQuoteE6Wide_mono_price {a p p' d c c' : Nat} (hpp : p ≤ p')
   unfold CF_BPS BPS; omega
 
 
+/-! ## Sweep properties of the conversions -/
+
+/-- The credit is exactly half the floored value, rounded down. -/
+theorem creditedQuoteE6Wide_half {a p d c : Nat} (h : creditedQuoteE6Wide a p d = .ok c) :
+    ∃ v, quoteE6FloorWide a p d = .ok v ∧ c = v / 2 := by
+  obtain ⟨v, hv, rfl⟩ := creditedQuoteE6Wide_ok h
+  exact ⟨v, hv, by unfold CF_BPS BPS; omega⟩
+
+/-- Debit and payout of the same quote differ by at most one atom, and are equal exactly when
+    the quote is a whole number of atoms. -/
+theorem debit_sub_payout {q p d c b s : Nat} (hc : atomsDebitCeilWide q p d = .ok c)
+    (hb : atomsPayoutFloorWide q p d = .ok b) (hs : collateralScale d = .ok s) :
+    (c = b ∨ c = b + 1) ∧ (c = b ↔ c * (p * E6) = q * (s * Q64)) := by
+  have ⟨h1, h2⟩ := atomsDebitCeilWide_rounds_up hc hs
+  have ⟨h3, h4⟩ := atomsPayoutFloorWide_rounds_down hb hs
+  obtain ⟨_, _, hp, _⟩ := atomsPayoutFloorWide_ok hb
+  have hP := P_pos hp
+  have hbc : b ≤ c := Nat.le_of_mul_le_mul_right (Nat.le_trans h3 h1) hP
+  have hcb : c ≤ b + 1 := lt_succ_mul (d := p * E6) (by rw [Nat.succ_mul (b + 1)]; omega)
+  refine ⟨by omega, ⟨fun e => ?_, fun e => ?_⟩⟩
+  · subst e; exact Nat.le_antisymm (by omega) h1
+  · rw [← e] at h4; exact Nat.le_antisymm (lt_succ_mul h4) hbc
+
+/-- A larger quote never pays out or debits fewer atoms. -/
+theorem atoms_mono_quote {q q' p d c c' b b' : Nat} (hqq : q ≤ q')
+    (hc : atomsDebitCeilWide q p d = .ok c) (hc' : atomsDebitCeilWide q' p d = .ok c')
+    (hb : atomsPayoutFloorWide q p d = .ok b) (hb' : atomsPayoutFloorWide q' p d = .ok b') :
+    c ≤ c' ∧ b ≤ b' := by
+  obtain ⟨s, hs, hp, rfl⟩ := atomsDebitCeilWide_ok hc
+  obtain ⟨s1, hs1, _, rfl⟩ := atomsDebitCeilWide_ok hc'
+  obtain ⟨s2, hs2, _, rfl⟩ := atomsPayoutFloorWide_ok hb
+  obtain ⟨s3, hs3, _, rfl⟩ := atomsPayoutFloorWide_ok hb'
+  cases scale_unique hs hs1; cases scale_unique hs hs2; cases scale_unique hs hs3
+  refine ⟨(ceil_le_iff _ _ _ (P_pos hp)).mpr ?_, Nat.div_le_div_right (Nat.mul_le_mul_right _ hqq)⟩
+  exact Nat.le_trans (Nat.mul_le_mul_right _ hqq) (ceil_bounds _ _ (P_pos hp)).1
+
+/-- A higher price never pays out or debits more atoms for the same quote. -/
+theorem atoms_antitone_price {q p p' d c c' b b' : Nat} (hpp : p ≤ p')
+    (hc : atomsDebitCeilWide q p d = .ok c) (hc' : atomsDebitCeilWide q p' d = .ok c')
+    (hb : atomsPayoutFloorWide q p d = .ok b) (hb' : atomsPayoutFloorWide q p' d = .ok b') :
+    c' ≤ c ∧ b' ≤ b := by
+  have ⟨s, hs, hp, _⟩ := atomsDebitCeilWide_ok hc
+  have hpe : p * E6 ≤ p' * E6 := Nat.mul_le_mul_right E6 hpp
+  have ⟨h1, _⟩ := atomsDebitCeilWide_rounds_up hc hs
+  have ⟨h3, _⟩ := atomsPayoutFloorWide_rounds_down hb' hs
+  refine ⟨atomsDebitCeilWide_least hc' hs
+      (Nat.le_trans h1 (Nat.mul_le_mul_left c hpe)),
+    atomsPayoutFloorWide_greatest hb hs (Nat.le_trans (Nat.mul_le_mul_left b' hpe) h3)⟩
+
+theorem scale_mono {d d' s s' : Nat} (hd : d ≤ d') (hs : collateralScale d = .ok s)
+    (hs' : collateralScale d' = .ok s') : s ≤ s' := by
+  unfold collateralScale at hs hs'
+  split at hs <;> split at hs' <;> simp_all <;> omega
+
+/-- The same atoms are worth less (or equal) when the token has more decimals. -/
+theorem quoteE6FloorWide_antitone_decimals {a p d d' v v' : Nat} (hd : d ≤ d')
+    (h : quoteE6FloorWide a p d = .ok v) (h' : quoteE6FloorWide a p d' = .ok v') : v' ≤ v := by
+  obtain ⟨s, hs, _, rfl⟩ := quoteE6FloorWide_ok h
+  obtain ⟨s', hs', _, rfl⟩ := quoteE6FloorWide_ok h'
+  exact Nat.div_le_div_left (Nat.mul_le_mul_right Q64 (scale_mono hd hs hs')) (D_pos hs)
+
+/-- The same quote needs more (or equal) atoms when the token has more decimals. -/
+theorem atoms_mono_decimals {q p d d' c c' b b' : Nat} (hd : d ≤ d')
+    (hc : atomsDebitCeilWide q p d = .ok c) (hc' : atomsDebitCeilWide q p d' = .ok c')
+    (hb : atomsPayoutFloorWide q p d = .ok b) (hb' : atomsPayoutFloorWide q p d' = .ok b') :
+    c ≤ c' ∧ b ≤ b' := by
+  have ⟨s, hs, hp, _⟩ := atomsDebitCeilWide_ok hc
+  have ⟨s', hs', _, _⟩ := atomsDebitCeilWide_ok hc'
+  have hD : q * (s * Q64) ≤ q * (s' * Q64) :=
+    Nat.mul_le_mul_left q (Nat.mul_le_mul_right Q64 (scale_mono hd hs hs'))
+  have ⟨h1, _⟩ := atomsDebitCeilWide_rounds_up hc' hs'
+  have ⟨h3, _⟩ := atomsPayoutFloorWide_rounds_down hb hs
+  exact ⟨atomsDebitCeilWide_least hc hs (Nat.le_trans hD h1),
+    atomsPayoutFloorWide_greatest hb' hs' (Nat.le_trans h3 hD)⟩
+
 /-! ## Opening: the requirement is exact -/
 
 /-- A successful `open_pre_haircut_requirement` asks for a pre-haircut value of exactly twice
