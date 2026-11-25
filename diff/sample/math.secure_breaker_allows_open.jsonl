@@ -1,0 +1,21 @@
+{"seed":"5219190295961122601","function":"math.secure_breaker_allows_open","engine_commit":"5a45cbd","count":"20000"}
+{"in":{"p":"9997","ref_q32":"4412882931132","buy":true},"out":{"ok":false}}
+{"in":{"p":"17877166756283982251","ref_q32":"68274235302190175189039020594699441179","buy":false},"out":{"panic":"attempt to multiply with overflow"}}
+{"in":{"p":"17524406870024074036","ref_q32":"79228162514264337586779691785","buy":true},"out":{"ok":true}}
+{"in":{"p":"72609416","ref_q32":"297004818940271765","buy":false},"out":{"ok":false}}
+{"in":{"p":"922337203685477579","ref_q32":"79228162514264337586304423970","buy":true},"out":{"ok":false}}
+{"in":{"p":"100000001","ref_q32":"22989567975635662077579044236","buy":true},"out":{"ok":false}}
+{"in":{"p":"3689348814741910324","ref_q32":"340282366920938463463374607431768211454","buy":true},"out":{"panic":"attempt to multiply with overflow"}}
+{"in":{"p":"15902256539492","ref_q32":"340282366920938463463374607431768211454","buy":true},"out":{"panic":"attempt to multiply with overflow"}}
+{"in":{"p":"5248","ref_q32":"21463020503075","buy":false},"out":{"ok":false}}
+{"in":{"p":"950001","ref_q32":"4294961137277018","buy":false},"out":{"ok":true}}
+{"in":{"p":"29","ref_q32":"134701824537","buy":true},"out":{"ok":false}}
+{"in":{"p":"1","ref_q32":"17936606147","buy":true},"out":{"ok":false}}
+{"in":{"p":"9498","ref_q32":"42941903456370","buy":false},"out":{"ok":false}}
+{"in":{"p":"1050000004","ref_q32":"4294967303470478040","buy":false},"out":{"ok":false}}
+{"in":{"p":"10000","ref_q32":"429496730036236456","buy":false},"out":{"ok":false}}
+{"in":{"p":"950002","ref_q32":"4294984000147405","buy":true},"out":{"ok":false}}
+{"in":{"p":"2","ref_q32":"6457109056","buy":false},"out":{"ok":false}}
+{"in":{"p":"15165928561202075754","ref_q32":"42934203481630","buy":true},"out":{"ok":false}}
+{"in":{"p":"463397523557705499","ref_q32":"2095028640766036516119725237","buy":true},"out":{"ok":false}}
+{"in":{"p":"9499997","ref_q32":"42949668946427623","buy":false},"out":{"ok":false}}
