@@ -84,5 +84,6 @@ Two `wt/g` operations take a function argument for something defined elsewhere.
 * `rolled_back_state_differed` for operations whose model returns only `Result` (on an error the
   model returns no state).
 * The production build (`MAX_ACCOUNTS = 4096`) and the Kani build (`MAX_ACCOUNTS = 4`). The
-  traces come from the 64-account build. The model takes `M` from each header, so a
-  `--no-default-features` run is checked by the same code.
+  traces come from the 64-account build. The model takes `M` from each header, so the same code
+  would check a production run. However, `--no-default-features` does not compile at present:
+  `diff/src/percolator_trace.rs` draws `add_fee_credits`, which that build removes.
