@@ -472,4 +472,126 @@ theorem breaker_no_overflow {p refQ32 : Nat} (hp : p ≤ U64_MAX) (hr : refQ32 �
     Nat.le_trans (Nat.mul_le_mul_right _ (dist_le _ _ _ hpq hr)) k1,
     Nat.le_trans (Nat.mul_le_mul_left _ hr) k2⟩
 
+
+/-! ## Reference step: bound invariant, exact amount, overflow and panic -/
+
+/-- The step numerator of math.rs:561: rate times elapsed milliseconds (the smaller of wall-clock
+    and slot time), capped at 1 % of an hour's worth. -/
+def stepNum (rate : Nat) (r : Reference) (slot : Nat) (unix : Int) : Nat :=
+  min (rate * min ((max (max I64_MIN (min I64_MAX (unix - r.unix))) 0).toNat * 1000)
+    ((slot - r.slot) * SLOT_MS)) (STEP_CAP_BPS * HOUR_MS)
+
+/-- `delta` of math.rs:562: the most the reference may move in this step. -/
+def stepDelta (rate : Nat) (r : Reference) (slot : Nat) (unix : Int) : Nat :=
+  r.refQ32 * stepNum rate r slot unix / (10000 * HOUR_MS)
+
+/-- The inductive invariant: a step from a reference at most `P_MAX_Q32` with a `u64` price writes
+    a reference at most `P_MAX_Q32` again. This is what keeps the Rust's unchecked `u128`
+    arithmetic and its `clamp` safe on every later step (`referenceStepAt_no_overflow`,
+    `stepPanics_never`). -/
+theorem referenceStepAt_le_pmax (rate : Nat) (r : Reference) (p slot : Nat) (unix : Int)
+    (mode : StepMode) (hr : r.refQ32 ≤ P_MAX_Q32) (hp : p ≤ U64_MAX) :
+    (referenceStepAt rate r p slot unix mode).refQ32 ≤ P_MAX_Q32 :=
+  (referenceStepAt_props rate r p slot unix mode hr hp).1.2.2.2.2
+
+/-- The step moves the reference by at most `stepDelta` in either direction (the rate-limited
+    amount, itself at most 1 %, `delta_cap`). Hypothesis `r.refQ32 ≤ P_MAX_Q32`: see
+    `referenceStepAt_le_pmax`. -/
+theorem referenceStepAt_within (rate : Nat) (r : Reference) (p slot : Nat) (unix : Int)
+    (mode : StepMode) (hr : r.refQ32 ≤ P_MAX_Q32) :
+    r.refQ32 - stepDelta rate r slot unix ≤ (referenceStepAt rate r p slot unix mode).refQ32 ∧
+    (referenceStepAt rate r p slot unix mode).refQ32 ≤ r.refQ32 + stepDelta rate r slot unix := by
+  unfold referenceStepAt
+  by_cases hf : mode = .frozen
+  · simp only [hf, ite_true]; omega
+  · simp only [hf, ite_false]
+    unfold stepDelta stepNum
+    generalize r.refQ32 * min (rate * min ((max (max I64_MIN (min I64_MAX (unix - r.unix))) 0).toNat
+      * 1000) ((slot - r.slot) * SLOT_MS)) (STEP_CAP_BPS * HOUR_MS) / (10000 * HOUR_MS) = d
+    generalize p * 2 ^ 32 = pq
+    have m1 := Nat.min_le_left (r.refQ32 + d) P_MAX_Q32
+    have m3 : r.refQ32 ≤ min (r.refQ32 + d) P_MAX_Q32 := Nat.le_min.2 ⟨by omega, hr⟩
+    generalize min (r.refQ32 + d) P_MAX_Q32 = hi at m1 m3 ⊢
+    split
+    · dsimp only; omega
+    · split
+      · omega
+      · dsimp only; unfold clampNat; repeat' split
+        all_goals omega
+
+/-- Below 30 minutes of elapsed time the 2 %-per-hour rate is exact: the step amount is
+    `floor(ref · ms / 180,000,000)` for `ms` elapsed milliseconds (the formula of the Kani harness
+    `secure_reference_nonzero_elapsed_rate_and_step_cap_*`, here for every reference and time). -/
+theorem delta_rate_exact (ref ms : Nat) (h : RATE_BPS_PER_HOUR * ms ≤ STEP_CAP_BPS * HOUR_MS) :
+    ref * min (RATE_BPS_PER_HOUR * ms) (STEP_CAP_BPS * HOUR_MS) / (10000 * HOUR_MS) =
+      ref * ms / 180000000 := by
+  rw [Nat.min_eq_left h]
+  unfold RATE_BPS_PER_HOUR HOUR_MS
+  rw [Nat.mul_left_comm, show 10000 * 3600000 = 200 * 180000000 by decide,
+    Nat.mul_div_mul_left _ _ (by decide : 0 < 200)]
+
+/-- From 30 minutes on, the 1 % cap binds: the step amount is `floor(ref / 100)`. -/
+theorem delta_capped_exact (ref ms : Nat) (h : STEP_CAP_BPS * HOUR_MS ≤ RATE_BPS_PER_HOUR * ms) :
+    ref * min (RATE_BPS_PER_HOUR * ms) (STEP_CAP_BPS * HOUR_MS) / (10000 * HOUR_MS) = ref / 100 := by
+  rw [Nat.min_eq_right h]
+  unfold STEP_CAP_BPS HOUR_MS
+  rw [show 10000 * 3600000 = 100 * 360000000 by decide, show 100 * 3600000 = 1 * 360000000 by decide,
+    ← Nat.mul_assoc, Nat.mul_div_mul_right _ _ (by decide : 0 < 360000000), Nat.mul_one]
+
+/-- With a reference at most `P_MAX_Q32` the two `u128` operations of the step that depend on the
+    reference, `r.ref_q32 * num` and `r.ref_q32 + delta` (math.rs:562-563), cannot overflow. -/
+theorem referenceStepAt_no_overflow (rate : Nat) (r : Reference) (slot : Nat) (unix : Int)
+    (hr : r.refQ32 ≤ P_MAX_Q32) :
+    r.refQ32 * stepNum rate r slot unix ≤ U128_MAX ∧ r.refQ32 + stepDelta rate r slot unix ≤ U128_MAX := by
+  have hn : stepNum rate r slot unix ≤ STEP_CAP_BPS * HOUR_MS := Nat.min_le_right _ _
+  have k1 : P_MAX_Q32 * (STEP_CAP_BPS * HOUR_MS) ≤ U128_MAX := by decide
+  have k2 : P_MAX_Q32 + P_MAX_Q32 ≤ U128_MAX := by decide
+  have dc := delta_cap r.refQ32 _ hn
+  have hd : stepDelta rate r slot unix ≤ r.refQ32 := by unfold stepDelta; omega
+  exact ⟨Nat.le_trans (Nat.mul_le_mul hr hn) k1, by omega⟩
+
+/-- The exact condition under which the Rust step panics in `Ord::clamp` (`min > max`): the
+    clamp is reached (not frozen, the price outside `[lo, hi]`, not a fresh step with zero
+    movement) and `hi < lo`. The specification's `clampNat` returns a value there instead, so the
+    specification is the Rust exactly when this does not hold. -/
+def stepPanics (rate : Nat) (r : Reference) (p slot : Nat) (unix : Int) (mode : StepMode) : Prop :=
+  mode ≠ .frozen ∧
+  ¬ (r.refQ32 - stepDelta rate r slot unix ≤ p * 2 ^ 32 ∧
+      p * 2 ^ 32 ≤ min (r.refQ32 + stepDelta rate r slot unix) P_MAX_Q32) ∧
+  ¬ (stepDelta rate r slot unix = 0 ∧ mode = .fresh) ∧
+  min (r.refQ32 + stepDelta rate r slot unix) P_MAX_Q32 < r.refQ32 - stepDelta rate r slot unix
+
+/-- A reference at most `P_MAX_Q32` never makes the step panic. -/
+theorem stepPanics_never (rate : Nat) (r : Reference) (p slot : Nat) (unix : Int) (mode : StepMode)
+    (hr : r.refQ32 ≤ P_MAX_Q32) : ¬ stepPanics rate r p slot unix mode := by
+  intro ⟨_, _, _, h⟩
+  rw [Nat.min_def] at h; split at h <;> omega
+
+/-- Above the bound the Rust does panic: when the reference minus the allowed move still exceeds
+    `P_MAX_Q32`, the range `[lo, hi]` is empty and every non-frozen step except a zero-move fresh
+    one reaches the inverted `clamp` (715 of the 20,000 differential vectors on `main`). -/
+theorem stepPanics_above (rate : Nat) (r : Reference) (p slot : Nat) (unix : Int) (mode : StepMode)
+    (h : P_MAX_Q32 < r.refQ32 - stepDelta rate r slot unix) (hm : mode ≠ .frozen)
+    (hz : ¬ (stepDelta rate r slot unix = 0 ∧ mode = .fresh)) : stepPanics rate r p slot unix mode := by
+  have hhi := Nat.min_le_right (r.refQ32 + stepDelta rate r slot unix) P_MAX_Q32
+  refine ⟨hm, ?_, hz, by omega⟩
+  intro ⟨h1, h2⟩; omega
+
+/-- A sequence of steps (prices, slots, unix times, modes) applied from a reference. -/
+def stepChain (r : Reference) : List (Nat × Nat × Int × StepMode) → Reference
+  | [] => r
+  | (p, slot, unix, mode) :: rest => stepChain (referenceStep r p slot unix mode) rest
+
+/-- Any sequence of steps with `u64` prices from a reference at most `P_MAX_Q32` (in particular
+    from any reference the program has ever written) stays at most `P_MAX_Q32` and never panics. -/
+theorem stepChain_safe (r : Reference) (l : List (Nat × Nat × Int × StepMode))
+    (hr : r.refQ32 ≤ P_MAX_Q32) (hp : ∀ i ∈ l, i.1 ≤ U64_MAX) :
+    (stepChain r l).refQ32 ≤ P_MAX_Q32 := by
+  induction l generalizing r with
+  | nil => exact hr
+  | cons i rest ih =>
+    obtain ⟨p, slot, unix, mode⟩ := i
+    exact ih _ (referenceStepAt_le_pmax _ r p slot unix mode hr (hp _ (List.mem_cons_self ..)))
+      (fun j hj => hp j (List.mem_cons_of_mem _ hj))
+
 end ColadaEngine.Secure
