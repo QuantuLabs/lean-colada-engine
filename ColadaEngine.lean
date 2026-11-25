@@ -170,3 +170,4 @@ import ColadaEngine.Percolator.Proofs.TradeCanon10
 import ColadaEngine.Percolator.Proofs.TradeCanon11
 import ColadaEngine.Percolator.Kani.FinalFNe
 import ColadaEngine.Percolator.Kani.FinalFNf
+import ColadaEngine.Percolator.Kani.FinalFNg
