@@ -197,6 +197,42 @@ argument types: `now : u64`, `idx : u16`, `owner` and the matcher keys are `[u8;
 | `close_account` | `close_account_WF` (conditional on `touch_account_full`) |
 | `garbage_collect_dust` | `garbage_collect_dust_WF` (via `gc_visit_WF`, `gc_scan_WF`, `free_fold_WF`) |
 
+### Per-account invariant (Kani `inv_per_account`)
+
+`PerAccountInv M e` requires every used account to satisfy:
+
+- PA1: `reserved_pnl ≤ max(pnl, 0)`.
+- PA2: `pnl ≠ i128::MIN` and `position_size ≠ i128::MIN`.
+- PA4: `warmup_slope_per_step ≠ u128::MAX`.
+
+| Operation | Theorem | Hypotheses |
+|---|---|---|
+| `new` | `new_PAI` | — |
+| `init_in_place` | `init_in_place_PAI` | — |
+| fee charge | `charge_maintenance_fee_PAI` | — |
+| `settle_maintenance_fee` | `settle_maintenance_fee_PAI` | — |
+| best-effort fee | `settle_best_effort_PAI` | — |
+| `pay_fee_debt_from_capital` | `pay_fee_debt_from_capital_PAI` | — |
+| `set_owner` | `set_owner_PAI` | — |
+| `set_reserved_pnl` | `set_reserved_pnl_PAI` | — (the Rust check enforces PA1) |
+| `deposit_fee_credits` | `deposit_fee_credits_PAI` | — |
+| `add_fee_credits` | `add_fee_credits_PAI` | — |
+| `set_risk_reduction_threshold` | `set_risk_reduction_threshold_PAI` | — |
+| `set_current_slot_monotonic` | `set_current_slot_monotonic_PAI` | — |
+| `set_capital` | `set_capital_PAI` | — |
+| `set_pnl` | `set_pnl_PAI` | the new PnL covers the reserve and is not `i128::MIN`: the caller's obligation, since `set_pnl` checks nothing |
+| `free_slot` | `free_slot_PAI` | — |
+| `add_user` / `add_lp` | `add_account_PAI` | `SlabInv` |
+| `garbage_collect_dust` | `garbage_collect_dust_PAI` | as for `garbage_collect_dust_inv` |
+| `close_account` | `close_account_PAI` | the touch keeps both invariants |
+| touch wrappers | `touch_account_for_force_realize_PAI`, `touch_account_for_liquidation_PAI` | the callees keep the invariant |
+
+PA3 ("an LP has a non-zero owner") is skipped by Kani itself, and it does not hold: `add_lp`
+writes a zero owner (`colada.rs:1163`).
+
+`garbage_collect_dust_cursor` proves that after a dust collection the GC cursor indexes a slot
+(Kani `inv_structural` S4).
+
 The generated field lemmas `WF_set_<field>`, `Account.WF_set_<field>` and
 `RiskParams.WF_set_<field>` are helpers: each says that writing one in-width field keeps the
 record in width.
@@ -247,13 +283,13 @@ record in width.
 
 ## Axioms
 
-`#print axioms` was run on all 258 theorems of `Proofs/Accounts.lean` and `Bitmap.lean`
+`#print axioms` was run on all 291 theorems of `Proofs/Accounts.lean` and `Bitmap.lean`
 (about 60 of them are generated field-update helpers):
 
 - 75 depend on no axiom.
-- 33 depend on `[propext]`.
-- 73 depend on `[propext, Quot.sound]`.
-- 77 depend on `[propext, Classical.choice, Quot.sound]`.
+- 52 depend on `[propext]`.
+- 80 depend on `[propext, Quot.sound]`.
+- 84 depend on `[propext, Classical.choice, Quot.sound]`.
 
 No `sorryAx` and no project axiom.
 
@@ -275,6 +311,8 @@ No `sorryAx` and no project axiom.
 - `garbage_collect_dust` relies on `MAX_ACCOUNTS` being a power of two (`:41`): with any other
   mask a scan window could visit a slot twice and free it twice. This assertion is the
   `hpow` hypothesis of `garbage_collect_dust_inv`.
+- The Kani PA3 comment says the owner is "set during add_lp"; `add_lp` writes `[0; 32]`
+  (`colada.rs:1163`).
 - Rust `add_user` and `add_lp` are the same function except for the kind byte and the matcher
   keys. Lean models both through the shared body `add_account`.
 - The Kani harnesses fix concrete states (fee 1 per slot, one dust account, …). The Lean
