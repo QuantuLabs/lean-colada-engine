@@ -1332,4 +1332,165 @@ theorem oi_exact_preserved {M : Nat} {e : RiskEngine} (hM : e.accounts.size = M)
     fun _ _ h => k (settle_loss_only_samePos h), fun _ _ h => k (settle_warmup_to_capital_samePos h),
     fun _ _ _ h => k (top_up_samePos h), fun _ => k advance_slot_samePos⟩
 
+
+section
+variable {M : Nat} {e e' : RiskEngine} {i : Nat}
+
+theorem fundingPayStep_vault {d : Int} (h : fundingPayStep e i d = .ok e') : e'.vault = e.vault := by
+  unfold fundingPayStep at h
+  split at h
+  · simp only [ex_bind_ok] at h
+    obtain ⟨_, _, h⟩ := h
+    split at h
+    all_goals (simp only [ex_bind_ok, ex_pure_ok] at h)
+    · obtain ⟨_, _, _, _, _, _, rfl⟩ := h; rfl
+    · obtain ⟨_, _, _, _, rfl⟩ := h; rfl
+  · simp only [ex_pure_ok] at h; subst h; rfl
+
+theorem touch_account_vault (h : touch_account M e i = .ok e') : e'.vault = e.vault := by
+  unfold touch_account at h
+  split at h
+  · cases h
+  · unfold settle_account_funding at h
+    simp only [ex_bind_ok, ex_pure_ok] at h
+    obtain ⟨_, _, e1, h1, rfl⟩ := h
+    exact (modAcc_vault).trans (fundingPayStep_vault h1)
+
+theorem settle_mark_to_oracle_vault {o : Nat} (h : settle_mark_to_oracle M e i o = .ok e') :
+    e'.vault = e.vault := by
+  unfold settle_mark_to_oracle at h
+  split at h
+  · cases h
+  split at h
+  · cases h; rfl
+  simp only [ex_bind_ok, ex_pure_ok] at h
+  obtain ⟨_, _, _, _, rfl⟩ := h
+  rfl
+
+theorem update_warmup_slope_vault (h : update_warmup_slope M e i = .ok e') : e'.vault = e.vault := by
+  unfold update_warmup_slope at h
+  split at h
+  · cases h
+  · cases h; rfl
+
+theorem restartWarmupIf_vault {b : Bool} (h : restartWarmupIf M e i b = .ok e') :
+    e'.vault = e.vault := by
+  unfold restartWarmupIf at h
+  split at h
+  · exact update_warmup_slope_vault h
+  · cases h; rfl
+
+theorem settle_maintenance_fee_vault {now o paid : Nat}
+    (h : settle_maintenance_fee M e i now o = .ok (e', paid)) : e'.vault = e.vault := by
+  unfold settle_maintenance_fee at h
+  split at h
+  · cases h
+  dsimp only at h
+  split at h
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at h; rw [← h.1]
+  split at h
+  · cases h
+  · simp only [Except.ok.injEq] at h
+    have : e' = (maintenanceFeeCharge e i now (u64_sat_sub now (acc e i).last_fee_slot)).1 := by
+      rw [h]
+    rw [this]; unfold maintenanceFeeCharge; dsimp only; split <;> rfl
+
+theorem touch_account_full_vault {now o : Nat} (h : touch_account_full M e i now o = .ok e') :
+    e'.vault = e.vault := by
+  unfold touch_account_full at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, e2, h2, e3, h3, e4, h4, ⟨e5, p5⟩, h5, e6, h6, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  have s : (pay_fee_debt_from_capital e6 i).vault = e.vault := by
+    rw [vault_pay_fee_debt, settle_warmup_to_capital_vault h6, settle_maintenance_fee_vault h5,
+      restartWarmupIf_vault h4, settle_mark_to_oracle_vault h3, touch_account_vault h2]
+  split at h
+  · split at h
+    · cases h
+    · simp only [ex_pure_ok] at h; exact h ▸ s
+  · simp only [ex_pure_ok] at h; exact h ▸ s
+end
+
+theorem acc_set_capital_self {e : RiskEngine} {i c : Nat} (hi : i < e.accounts.size) :
+    acc (set_capital e i c) i = { acc e i with capital := c } := by
+  unfold set_capital; dsimp only; rw [acc_modAcc]
+  rw [ite_cond_eq_true _ _ (eq_true ⟨rfl, hi⟩)]; rfl
+
+theorem withdrawCommit_ok {e e' : RiskEngine} {idx amount o : Nat}
+    (hi : idx < e.accounts.size) (h : withdrawCommit e idx amount o = .ok e') :
+    amount ≤ (acc e idx).capital ∧
+    (acc e' idx).capital = sub_u128 (acc e idx).capital amount ∧
+    e'.vault = sub_u128 e.vault amount ∧
+    ((acc e idx).position_size ≠ 0 →
+      mul_u128 (notionalAt (acc e idx).position_size o) e.params.initial_margin_bps / 10000 ≤
+      withdrawEquityAfter e (sub_u128 (acc e idx).capital amount) (acc e idx).pnl
+        (acc e idx).position_size (acc e idx).entry_price (acc e idx).fee_credits o) ∧
+    ((acc e' idx).position_size ≠ 0 → is_above_maintenance_margin_mtm e' (acc e' idx) o = true) := by
+  unfold withdrawCommit at h
+  dsimp only at h
+  split at h
+  · cases h
+  rename_i h1
+  split at h
+  · cases h
+  rename_i h2
+  split at h
+  · cases h
+  rename_i h3
+  cases h
+  refine ⟨by omega, ?_, rfl, fun hp => by
+    simp only [not_and, Nat.not_lt] at h2; exact h2 hp, fun hp => ?_⟩
+  · show (acc (set_capital e idx _) idx).capital = _
+    rw [acc_set_capital_self hi]
+  · simp only [not_and, Bool.not_eq_true', Bool.not_eq_false] at h3
+    exact h3 hp
+
+/-- **A withdrawal pays out at most the settled capital, takes exactly that amount from the
+    vault, and never leaves a position under margin.** After full settlement (`et`), the amount is
+    at most the account's capital, the account's capital drops by exactly the amount, the vault
+    drops by exactly the amount, the account had initial margin on the post-withdrawal equity, and
+    any remaining position is strictly above maintenance margin.
+    Hypotheses: `hM` and `hv` are parts of `RiskEngine.WF` (slab of `M` slots; `vault` is a
+    `u128`). The capital equality is stated for a `u128` settled capital (the Rust field type). -/
+theorem withdraw_spec {M : Nat} {e e' : RiskEngine} {idx amount now o : Nat}
+    (hM : e.accounts.size = M) (hv : e.vault < 2 ^ 128)
+    (h : withdraw M e idx amount now o = .ok e') :
+    ∃ et, touch_account_full M { e with current_slot := now } idx now o = .ok et ∧
+      amount ≤ (acc et idx).capital ∧
+      ((acc et idx).capital < 2 ^ 128 → (acc e' idx).capital + amount = (acc et idx).capital) ∧
+      e'.vault = e.vault - amount ∧
+      ((acc et idx).position_size ≠ 0 →
+        mul_u128 (notionalAt (acc et idx).position_size o) et.params.initial_margin_bps / 10000 ≤
+        withdrawEquityAfter et (sub_u128 (acc et idx).capital amount) (acc et idx).pnl
+          (acc et idx).position_size (acc et idx).entry_price (acc et idx).fee_credits o) ∧
+      ((acc e' idx).position_size ≠ 0 →
+        is_above_maintenance_margin_mtm e' (acc e' idx) o = true) := by
+  unfold withdraw at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨_, _, _, _, h⟩ := h
+  split at h
+  · simp [ex_throw_bind_ok] at h
+  rename_i hu
+  simp only [ex_bind_ok] at h
+  obtain ⟨et, ht, h⟩ := h
+  have hi : idx < et.accounts.size := by
+    rw [(touch_account_full_samePos ht).size]
+    simp only [Bool.not_eq_true', Bool.not_eq_false] at hu
+    have := is_used_lt (by simpa using hu); show idx < e.accounts.size; omega
+  obtain ⟨ha, hc, hvv, him, hmm⟩ := withdrawCommit_ok hi h
+  refine ⟨et, ht, ha, fun hc' => ?_, ?_, him, hmm⟩
+  · rw [hc, sub_u128, u128_sat_sub_spec hc']; omega
+  · rw [hvv, sub_u128, touch_account_full_vault ht, u128_sat_sub_spec hv]
+
 end ColadaEngine.Percolator
