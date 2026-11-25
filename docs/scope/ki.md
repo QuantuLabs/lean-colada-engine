@@ -31,9 +31,9 @@ All 27 files, 472 theorems. Adaptations, names only:
   bridge theorems `local_set_pnl_eq`, `local_setAcct_eq`, `local_acct_eq`, `local_is_used_eq`
   (`Part3c`) still prove the copies equal to the wt/g definitions by `rfl`.
 - Every other file built unchanged; wt/i's copies keep the namespace `Local`.
-- Docstrings of three hypotheses (`fee_credits_never_inflate`, `settle_maintenance_deducts_exactly`,
-  `settle_maintenance_fee_no_mint`, and `residual_lt_sum_effective_add_count`'s `hfit`) were
-  reworded to state where each precondition comes from; the statements are unchanged.
+- The hypothesis docstrings of four theorems (`fee_credits_never_inflate`,
+  `settle_maintenance_deducts_exactly`, `settle_maintenance_fee_no_mint`, and the `hfit` paragraph
+  above `sum_eq_zero_of_count_zero` in `Part3.lean`) were reworded to state where each precondition comes from; the statements are unchanged.
 
 Not carried: none.
 
