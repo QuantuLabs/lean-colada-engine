@@ -131,22 +131,28 @@ def cmp (self other : Int) : Ordering := compare self other
 /-- `impl PartialOrd for I128` (`i128.rs:167`, `i128.rs:379`): always `Some (cmp ..)`. -/
 def partialCmp (self other : Int) : Option Ordering := some (cmp self other)
 
-/-- `impl Add<i128> for I128` (`i128.rs:182`, `i128.rs:871`): `+` SATURATES. -/
+/-- `impl Add<i128> for I128` (`i128.rs:182`, `i128.rs:871`): `+` SATURATES.
+`type Output = Self` (`i128.rs:870`) of `fn add`: the result has the operand's type. -/
 def add (self rhs : Int) : Int := clamp (self + rhs)
 
-/-- `impl Add<I128> for I128` (`i128.rs:190`, `i128.rs:879`): `+` SATURATES. -/
+/-- `impl Add<I128> for I128` (`i128.rs:190`, `i128.rs:879`): `+` SATURATES.
+`type Output = Self` (`i128.rs:878`) of `fn add`: the result has the operand's type. -/
 def addI128 (self rhs : Int) : Int := clamp (self + rhs)
 
-/-- `impl Sub<i128> for I128` (`i128.rs:198`, `i128.rs:887`): `-` SATURATES. -/
+/-- `impl Sub<i128> for I128` (`i128.rs:198`, `i128.rs:887`): `-` SATURATES.
+`type Output = Self` (`i128.rs:886`) of `fn sub`: the result has the operand's type. -/
 def sub (self rhs : Int) : Int := clamp (self - rhs)
 
-/-- `impl Sub<I128> for I128` (`i128.rs:206`, `i128.rs:895`): `-` SATURATES. -/
+/-- `impl Sub<I128> for I128` (`i128.rs:206`, `i128.rs:895`): `-` SATURATES.
+`type Output = Self` (`i128.rs:894`) of `fn sub`: the result has the operand's type. -/
 def subI128 (self rhs : Int) : Int := clamp (self - rhs)
 
-/-- `impl Mul<i128> for I128` (`i128.rs:903`, on-chain variant only): `*` SATURATES. -/
+/-- `impl Mul<i128> for I128` (`i128.rs:903`, on-chain variant only): `*` SATURATES.
+`type Output = Self` (`i128.rs:902`) of `fn mul`: the result has the operand's type. -/
 def mul (self rhs : Int) : Int := clamp (self * rhs)
 
-/-- `impl Neg for I128` (`i128.rs:214`, `i128.rs:911`): `-self` clamped, so `-MIN = MAX`. -/
+/-- `impl Neg for I128` (`i128.rs:214`, `i128.rs:911`): `-self` clamped, so `-MIN = MAX`.
+`type Output = Self` (`i128.rs:910`) of `fn neg`: the result has the operand's type. -/
 def neg (self : Int) : Int := clamp (-self)
 
 /-- `impl AddAssign<i128> for I128` (`i128.rs:221`, `i128.rs:918`): `*self = *self + rhs`. -/
@@ -248,32 +254,40 @@ def cmp (self other : Nat) : Ordering := compare self other
 /-- `impl PartialOrd for U128` (`i128.rs:537`, `i128.rs:776`): always `Some (cmp ..)`. -/
 def partialCmp (self other : Nat) : Option Ordering := some (cmp self other)
 
-/-- `impl Add<u128> for U128` (`i128.rs:552`, `i128.rs:792`): `+` SATURATES at `u128::MAX`. -/
+/-- `impl Add<u128> for U128` (`i128.rs:552`, `i128.rs:792`): `+` SATURATES at `u128::MAX`.
+`type Output = Self` (`i128.rs:791`) of `fn add`: the result has the operand's type. -/
 def add (self rhs : Nat) : Nat := if self + rhs ≤ MAX then self + rhs else MAX
 
-/-- `impl Add<U128> for U128` (`i128.rs:560`, `i128.rs:800`): `+` SATURATES at `u128::MAX`. -/
+/-- `impl Add<U128> for U128` (`i128.rs:560`, `i128.rs:800`): `+` SATURATES at `u128::MAX`.
+`type Output = Self` (`i128.rs:799`) of `fn add`: the result has the operand's type. -/
 def addU128 (self rhs : Nat) : Nat := if self + rhs ≤ MAX then self + rhs else MAX
 
 /-- `impl Sub<u128> for U128` (`i128.rs:568`, `i128.rs:808`): `-` SATURATES at zero, so taking
-more than the balance silently leaves 0 instead of failing. -/
+more than the balance silently leaves 0 instead of failing.
+`type Output = Self` (`i128.rs:807`) of `fn sub`: the result has the operand's type. -/
 def sub (self rhs : Nat) : Nat := self - rhs
 
-/-- `impl Sub<U128> for U128` (`i128.rs:576`, `i128.rs:816`): `-` SATURATES at zero. -/
+/-- `impl Sub<U128> for U128` (`i128.rs:576`, `i128.rs:816`): `-` SATURATES at zero.
+`type Output = Self` (`i128.rs:815`) of `fn sub`: the result has the operand's type. -/
 def subU128 (self rhs : Nat) : Nat := self - rhs
 
-/-- `impl Mul<u128> for U128` (`i128.rs:584`, `i128.rs:824`): `*` SATURATES at `u128::MAX`. -/
+/-- `impl Mul<u128> for U128` (`i128.rs:584`, `i128.rs:824`): `*` SATURATES at `u128::MAX`.
+`type Output = Self` (`i128.rs:823`) of `fn mul`: the result has the operand's type. -/
 def mul (self rhs : Nat) : Nat := if self * rhs ≤ MAX then self * rhs else MAX
 
-/-- `impl Mul<U128> for U128` (`i128.rs:592`, `i128.rs:832`): `*` SATURATES at `u128::MAX`. -/
+/-- `impl Mul<U128> for U128` (`i128.rs:592`, `i128.rs:832`): `*` SATURATES at `u128::MAX`.
+`type Output = Self` (`i128.rs:831`) of `fn mul`: the result has the operand's type. -/
 def mulU128 (self rhs : Nat) : Nat := if self * rhs ≤ MAX then self * rhs else MAX
 
 /-- `impl Div<u128> for U128` (`i128.rs:600`, `i128.rs:840`): floor quotient; a zero divisor
-PANICS. -/
+PANICS.
+`type Output = Self` (`i128.rs:839`) of `fn div`: the result has the operand's type. -/
 def div (self rhs : Nat) : Except RustPanic Nat :=
   if rhs = 0 then .error .divideByZero else .ok (self / rhs)
 
 /-- `impl Div<U128> for U128` (`i128.rs:608`, `i128.rs:848`): floor quotient; a zero divisor
-PANICS. -/
+PANICS.
+`type Output = Self` (`i128.rs:847`) of `fn div`: the result has the operand's type. -/
 def divU128 (self rhs : Nat) : Except RustPanic Nat :=
   if rhs = 0 then .error .divideByZero else .ok (self / rhs)
 

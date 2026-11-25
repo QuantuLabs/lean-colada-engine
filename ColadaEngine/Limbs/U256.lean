@@ -28,8 +28,24 @@ namespace U256
 def toNat (x : U256) : Nat :=
   x.l0.toNat + 2 ^ 64 * x.l1.toNat + 2 ^ 128 * x.l2.toNat + 2 ^ 192 * x.l3.toNat
 
+/-- `math.rs:35` `U256::ZERO`: `Self([0; 4])`. -/
 def ZERO : U256 := ⟨0, 0, 0, 0⟩
+/-- `math.rs:36` `U256::ONE`: `Self([1, 0, 0, 0])`. -/
 def ONE : U256 := ⟨1, 0, 0, 0⟩
+/-- `math.rs:37` `U256::MAX`: `Self([u64::MAX; 4])`. -/
+def MAX : U256 := ⟨0xFFFFFFFFFFFFFFFF, 0xFFFFFFFFFFFFFFFF, 0xFFFFFFFFFFFFFFFF, 0xFFFFFFFFFFFFFFFF⟩
+
+/-- The limb constant `ZERO` that the division starts from and compares the divisor and the
+remainder against is the amount 0. -/
+theorem ZERO_toNat : ZERO.toNat = 0 := rfl
+
+/-- The limb constant `ONE` that the ceiling division and the remainder update add is the
+amount 1, so a rounded-up quotient is exactly one unit above the floor. -/
+theorem ONE_toNat : ONE.toNat = 1 := rfl
+
+/-- The limb constant `MAX`, which `secure_fill` (math.rs:597) falls back to when the division
+fails, is the amount `2^256 - 1`, the largest a `U256` holds. -/
+theorem MAX_toNat : MAX.toNat = U256_MAX := rfl
 
 /-- `self.0[i]`. -/
 def get (x : U256) : Nat → UInt64

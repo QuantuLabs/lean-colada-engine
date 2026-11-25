@@ -10,6 +10,15 @@ import ColadaEngine.Spec.Basic
 
 namespace ColadaEngine.Spec
 
+/-- `math.rs:35` `U256::ZERO`: the wide amount zero (all four limbs `0`). -/
+def ZERO : Nat := 0
+
+/-- `math.rs:36` `U256::ONE`: the wide amount one (limbs `[1, 0, 0, 0]`). -/
+def ONE : Nat := 1
+
+/-- `math.rs:37` `U256::MAX`: the largest wide amount, `2^256 - 1` (all four limbs `u64::MAX`). -/
+def MAX : Nat := U256_MAX
+
 /-- `math.rs:39` `U256::from_u64`: a `u64` amount widened to 256 bits, value unchanged. -/
 def fromU64 (v : Nat) : Nat := v
 

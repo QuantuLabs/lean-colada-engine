@@ -24,12 +24,19 @@ def I128_MAX : Int := 2 ^ 127 - 1
 
 /-- `FUNDING_RATE_UNIT_SLOTS` (funding.rs:9): the rate is quoted per 9000 slots. -/
 def UNIT_SLOTS : Int := 9000
+/-- `Q64_ONE_I128` (funding.rs:11): one unit of a Q64.64 funding rate or index, as an `i128`. -/
+def Q64_ONE_I128 : Int := 2 ^ 64
+
 /-- `FUNDING_DEADBAND_Q32` (funding.rs:12) = (2^32 / 10000) * 5, about 0.05 %. -/
 def DEADBAND_Q32 : Int := (2 ^ 32 / 10000) * 5
 /-- `MAX_FUNDING_PREMIUM_Q32` (funding.rs:13) = (2^32 / 10000) * 300, about 3 %. -/
 def MAX_PREMIUM_Q32 : Int := (2 ^ 32 / 10000) * 300
 /-- `FUNDING_RATE_CAP_Q64_64` (funding.rs:14) = (2^64 / 10000) * 10, about 0.1 % per 9000 slots. -/
 def RATE_CAP : Int := (2 ^ 64 / 10000) * 10
+
+/-- The 0.1 % cap this file uses is exactly the Rust expression `(Q64_ONE_I128 / 10_000) * 10`
+(funding.rs:14), integer division included: the cap a trader is charged against is the Rust one. -/
+theorem rateCap_eq : RATE_CAP = (Q64_ONE_I128 / 10000) * 10 := by decide
 
 /-- A `checked_*` i128 result: `Overflow` outside `[-2^127, 2^127 - 1]`. -/
 def ckI128 (x : Int) : Except FundingError Int :=
@@ -66,12 +73,29 @@ def fundingRate (p : Int) : Except FundingError Int :=
 
 /-- funding.rs:17 `FundingIndexStep`. -/
 structure IndexStep where
+  /-- funding.rs:18 `cumulative_funding_index_q64_64`: the cumulative funding paid per unit of
+  position since the market opened, Q64.64. -/
   index : Int
+  /-- funding.rs:19 `funding_rate_q64_64_per_9000_slots`: the rate in force, Q64.64 per 9000
+  slots. -/
   rate : Int
+  /-- funding.rs:20 `funding_index_pre_division_remainder`: the part of `rate * elapsed` not yet
+  divided into the index, carried to the next accrual so no funding is lost to rounding. -/
   carry : Int
+  /-- funding.rs:21 `last_funding_accrual_slot`: the slot funding was last accrued to. -/
   lastSlot : Nat
+  /-- funding.rs:22 `changed`: whether the step moved anything. -/
   changed : Bool
   deriving DecidableEq, Repr
+
+/-- funding.rs:18 `FundingIndexStep::cumulative_funding_index_q64_64`, under its Rust name. -/
+abbrev IndexStep.cumulative_funding_index_q64_64 (s : IndexStep) : Int := s.index
+/-- funding.rs:19 `FundingIndexStep::funding_rate_q64_64_per_9000_slots`, under its Rust name. -/
+abbrev IndexStep.funding_rate_q64_64_per_9000_slots (s : IndexStep) : Int := s.rate
+/-- funding.rs:20 `FundingIndexStep::funding_index_pre_division_remainder`, under its Rust name. -/
+abbrev IndexStep.funding_index_pre_division_remainder (s : IndexStep) : Int := s.carry
+/-- funding.rs:21 `FundingIndexStep::last_funding_accrual_slot`, under its Rust name. -/
+abbrev IndexStep.last_funding_accrual_slot (s : IndexStep) : Nat := s.lastSlot
 
 /-- funding.rs:59 `funding_index_step_q64_64`: advances the cumulative funding index by
     `rate * slots / 9000`, rounding toward zero, and keeps the exact remainder as a carry for
