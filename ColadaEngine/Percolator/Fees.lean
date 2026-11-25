@@ -222,6 +222,20 @@ def close_account (M : Nat)
               let e := free_slot e idx
               .ok (e, capital)
 
+/-- The state after a call whose error is swallowed (`let _ = …`): the new state on success,
+    the old one on error. -/
+def swallowState {α : Type} (r : Result (RiskEngine × α)) (e : RiskEngine) : RiskEngine :=
+  match r with
+  | .ok (e', _) => e'
+  | .error _ => e
+
+/-- `colada.rs:1620–1628` (inside `garbage_collect_dust`): a dust slot about to be freed gets
+    its funding index snapped to the global one and its negative PnL written off. -/
+def gc_snap_and_writeoff (e : RiskEngine) (idx : Nat) : RiskEngine :=
+  let e := if (acct e idx).funding_index ≠ e.funding_index_qpb_e6 then
+    setAcct e idx { acct e idx with funding_index := e.funding_index_qpb_e6 } else e
+  if (acct e idx).pnl < 0 then set_pnl e idx 0 else e
+
 /-- One iteration of the `garbage_collect_dust` scan (`colada.rs:1578–1634`) on slot `idx`:
     returns the new state and whether the slot is queued for freeing. -/
 def gc_visit (M : Nat) (e : RiskEngine) (idx : Nat) : RiskEngine × Bool :=
@@ -230,17 +244,11 @@ def gc_visit (M : Nat) (e : RiskEngine) (idx : Nat) : RiskEngine × Bool :=
   if e.used.getD block 0 &&& u64_bit bit = 0 then (e, false)
   else if (acct e idx).is_lp then (e, false)
   else
-    let e := match settle_maintenance_fee_best_effort_for_crank M e idx e.current_slot with
-      | .ok (e', _) => e'
-      | .error _ => e
+    let e := swallowState (settle_maintenance_fee_best_effort_for_crank M e idx e.current_slot) e
     let a := acct e idx
     if a.position_size ≠ 0 ∨ a.capital ≠ 0 ∨ a.reserved_pnl ≠ 0 ∨ a.pnl > 0 ∨ a.fee_credits > 0 then
       (e, false)
-    else
-      let e := if (acct e idx).funding_index ≠ e.funding_index_qpb_e6 then
-        setAcct e idx { acct e idx with funding_index := e.funding_index_qpb_e6 } else e
-      let e := if (acct e idx).pnl < 0 then set_pnl e idx 0 else e
-      (e, true)
+    else (gc_snap_and_writeoff e idx, true)
 
 /-- The scan loop of `garbage_collect_dust` over `offsets`, stopping once
     `GC_CLOSE_BUDGET` slots are queued (the check at the top of each iteration). -/

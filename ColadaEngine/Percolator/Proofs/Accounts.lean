@@ -1391,4 +1391,282 @@ theorem add_account_inv {M : Nat} {e e' : RiskEngine} {kind : AccountKind} {prog
     by rw [hNF, hnf], by rw [hV]; exact u128_sat_add_le_max _ _⟩, hfree, ?_⟩
   rw [hUi]; simp
 
+/-! ## Dust collection -/
+
+theorem SlabInv_frame {M : Nat} {e e' : RiskEngine} (hinv : SlabInv M e) (ha : AggregatesExact M e')
+    (hc : Conservation e') (hu : e'.used = e.used) (hn : e'.next_free = e.next_free)
+    (hh : e'.free_head = e.free_head) (hs : e'.accounts.size = e.accounts.size)
+    (hv : e'.vault = e.vault) : SlabInv M e' := by
+  obtain ⟨-, -, hf, hs0, hus, hnf, hvm⟩ := hinv
+  refine ⟨ha, hc, FreeListOK_congr hf hn.symm hh.symm hu.symm, ?_, ?_, ?_, ?_⟩
+  · rw [hs]; exact hs0
+  · rw [hu]; exact hus
+  · rw [hn]; exact hnf
+  · rw [hv]; exact hvm
+
+/-- Writing an account's PnL keeps the slab invariant, provided the new profit total fits
+    in `u128` (`set_pnl` saturates otherwise, `colada.rs:898`). -/
+theorem set_pnl_inv {M : Nat} {e : RiskEngine} {idx : Nat} {new : Int} (hinv : SlabInv M e)
+    (hu : is_used M e idx = true) (hno : e.pnl_pos_tot + clamp_pos_i128 new ≤ U128_MAX) :
+    SlabInv M (set_pnl e idx new) :=
+  SlabInv_frame hinv
+    (set_pnl_aggregates (by rw [hinv.2.2.2.1]; exact is_used_lt hu) hu hinv.1 hno)
+    hinv.2.1 rfl rfl rfl (setAcct_size _ _ _) rfl
+
+theorem acct_setAcct_ne (e : RiskEngine) (idx j : Nat) (a : Account) (hj : j ≠ idx) :
+    acct (setAcct e idx a) j = acct e j := by
+  unfold acct setAcct
+  simp only [Array.getD_eq_getD_getElem?, Array.getElem?_setIfInBounds]
+  simp [Ne.symm hj]
+
+theorem charge_maintenance_fee_frame (e : RiskEngine) (idx now dt : Nat) :
+    (charge_maintenance_fee e idx now dt).1.used = e.used ∧
+    (charge_maintenance_fee e idx now dt).1.pnl_pos_tot = e.pnl_pos_tot ∧
+    ∀ j, j ≠ idx → acct (charge_maintenance_fee e idx now dt).1 j = acct e j := by
+  unfold charge_maintenance_fee
+  dsimp only
+  split
+  · refine ⟨rfl, rfl, fun j hj => ?_⟩
+    simp only [set_capital, setAcct, acct, Array.getD_eq_getD_getElem?, Array.getElem?_setIfInBounds,
+      Ne.symm hj, ite_false]
+  · refine ⟨rfl, rfl, fun j hj => ?_⟩
+    simp only [acct_setAcct_ne _ _ _ _ hj]
+
+theorem settle_best_effort_frame {M : Nat} {e e' : RiskEngine} {idx now paid : Nat}
+    (h : settle_maintenance_fee_best_effort_for_crank M e idx now = .ok (e', paid)) :
+    e'.used = e.used ∧ e'.pnl_pos_tot = e.pnl_pos_tot ∧ ∀ j, j ≠ idx → acct e' j = acct e j := by
+  unfold settle_maintenance_fee_best_effort_for_crank at h
+  split at h
+  · cases h
+  dsimp only at h
+  split at h
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at h; rw [← h.1]; exact ⟨rfl, rfl, fun _ _ => rfl⟩
+  · simp only [Except.ok.injEq] at h
+    have he : e' = (charge_maintenance_fee e idx now (u64_sat_sub now (acct e idx).last_fee_slot)).1 := by
+      rw [h]
+    rw [he]; exact charge_maintenance_fee_frame e idx now _
+
+theorem and_u64_bit_ne_zero {w b : Nat} (hb : b < 64) (h : w &&& u64_bit b ≠ 0) :
+    w.testBit b = true := by
+  cases hw : w.testBit b
+  · exfalso; apply h
+    apply Nat.eq_of_testBit_eq; intro j
+    rw [Nat.testBit_and, testBit_u64_bit b j hb]
+    by_cases hj : b = j
+    · subst hj; simp [hw]
+    · simp [hj]
+  · rfl
+
+theorem u128_sat_sub_le_max (a b : Nat) : u128_sat_sub a b ≤ U128_MAX := by
+  unfold u128_sat_sub satU Percolator.U128_MAX
+  split <;> (try split) <;> omega
+
+theorem acct_set_pnl_self (e : RiskEngine) (idx : Nat) (v : Int) (hsz : idx < e.accounts.size) :
+    acct (set_pnl e idx v) idx = { acct e idx with pnl := v } :=
+  acct_setAcct_self _ idx _ hsz
+
+/-- The write-off step of dust collection keeps the slab invariant and leaves the account with
+    zero PnL, the same capital and the same position. Hypotheses: the slot is used and its PnL
+    is not positive (`garbage_collect_dust` checks both first, `colada.rs:1588`, `:1612`);
+    `pnl_pos_tot` fits in `u128` (it is a `u128` field, `RiskEngine.WF`). -/
+theorem gc_snap_spec {M : Nat} {e : RiskEngine} {idx : Nat} (hinv : SlabInv M e)
+    (hP : e.pnl_pos_tot ≤ U128_MAX) (hu : is_used M e idx = true) (hpnl : (acct e idx).pnl ≤ 0) :
+    SlabInv M (gc_snap_and_writeoff e idx) ∧ (gc_snap_and_writeoff e idx).pnl_pos_tot ≤ U128_MAX ∧
+    (gc_snap_and_writeoff e idx).used = e.used ∧
+    (∀ j, j ≠ idx → acct (gc_snap_and_writeoff e idx) j = acct e j) ∧
+    (acct (gc_snap_and_writeoff e idx) idx).capital = (acct e idx).capital ∧
+    (acct (gc_snap_and_writeoff e idx) idx).pnl = 0 ∧
+    (acct (gc_snap_and_writeoff e idx) idx).position_size = (acct e idx).position_size := by
+  have hsz : idx < e.accounts.size := by rw [hinv.2.2.2.1]; exact is_used_lt hu
+  unfold gc_snap_and_writeoff
+  dsimp only
+  obtain ⟨e2, he2, hinv2, hU2, hF2, hc2, hp2, hpos2, hP2⟩ : ∃ e2,
+      (if (acct e idx).funding_index ≠ e.funding_index_qpb_e6 then
+        setAcct e idx { acct e idx with funding_index := e.funding_index_qpb_e6 } else e) = e2 ∧
+      SlabInv M e2 ∧ e2.used = e.used ∧ (∀ j, j ≠ idx → acct e2 j = acct e j) ∧
+      (acct e2 idx).capital = (acct e idx).capital ∧ (acct e2 idx).pnl = (acct e idx).pnl ∧
+      (acct e2 idx).position_size = (acct e idx).position_size ∧ e2.pnl_pos_tot ≤ U128_MAX := by
+    split
+    · refine ⟨_, rfl, setAcct_inert_inv hinv hu rfl rfl rfl rfl, rfl,
+        fun j hj => acct_setAcct_ne _ _ _ _ hj, ?_, ?_, ?_, hP⟩ <;> rw [acct_setAcct_self e idx _ hsz]
+    · exact ⟨_, rfl, hinv, rfl, fun _ _ => rfl, rfl, rfl, rfl, hP⟩
+  rw [he2]
+  have hu2 : is_used M e2 idx = true := by rw [is_used_congr hU2]; exact hu
+  have hsz2 : idx < e2.accounts.size := by rw [hinv2.2.2.2.1]; exact is_used_lt hu2
+  split
+  · refine ⟨set_pnl_inv hinv2 hu2 (by rw [show clamp_pos_i128 0 = 0 by decide]; omega),
+      u128_sat_sub_le_max _ _, hU2, fun j hj => ?_, ?_, ?_, ?_⟩
+    · rw [← hF2 j hj]; exact acct_setAcct_ne _ _ _ _ hj
+    · rw [acct_set_pnl_self _ _ _ hsz2]; exact hc2
+    · rw [acct_set_pnl_self _ _ _ hsz2]
+    · rw [acct_set_pnl_self _ _ _ hsz2]; exact hpos2
+  · rename_i hneg
+    exact ⟨hinv2, hP2, hU2, hF2, hc2, by omega, hpos2⟩
+
+/-- A slot queued for freeing: used, with no capital, no PnL and no position. -/
+def Dust (M : Nat) (e : RiskEngine) (j : Nat) : Prop :=
+  is_used M e j = true ∧ (acct e j).capital = 0 ∧ (acct e j).pnl = 0 ∧ (acct e j).position_size = 0
+
+theorem Dust.transport {M : Nat} {e e' : RiskEngine} {j : Nat} (h : Dust M e j)
+    (hu : e'.used = e.used) (ha : acct e' j = acct e j) : Dust M e' j := by
+  refine ⟨by rw [is_used_congr hu]; exact h.1, ?_⟩
+  rw [ha]; exact h.2
+
+/-- One visit of the dust scan keeps the slab invariant, touches only slot `idx` (and never
+    the bitmap), and queues `idx` only if it is a used slot left with no capital, PnL or
+    position. Hypotheses: `idx < MAX_ACCOUNTS` (the scan masks it, `colada.rs:1583`);
+    `pnl_pos_tot` fits in `u128` (`RiskEngine.WF`). -/
+theorem gc_visit_spec {M : Nat} {e : RiskEngine} {idx : Nat} (hinv : SlabInv M e)
+    (hP : e.pnl_pos_tot ≤ U128_MAX) (hidx : idx < M) :
+    SlabInv M (gc_visit M e idx).1 ∧ (gc_visit M e idx).1.pnl_pos_tot ≤ U128_MAX ∧
+    (gc_visit M e idx).1.used = e.used ∧
+    (∀ j, j ≠ idx → acct (gc_visit M e idx).1 j = acct e j) ∧
+    ((gc_visit M e idx).2 = true → Dust M (gc_visit M e idx).1 idx) := by
+  unfold gc_visit
+  dsimp only
+  by_cases hb : e.used.getD (idx >>> 6) 0 &&& u64_bit (idx &&& 63) = 0
+  · rw [if_pos hb]; exact ⟨hinv, hP, rfl, fun _ _ => rfl, fun h => by cases h⟩
+  rw [if_neg hb]
+  have hu : is_used M e idx = true := by
+    have h63 : idx &&& 63 = idx % 64 := Nat.and_two_pow_sub_one_eq_mod idx 6
+    have h6 : idx >>> 6 = idx / 64 := Nat.shiftRight_eq_div_pow idx 6
+    rw [h63, h6] at hb
+    exact (is_used_iff M e idx).2 ⟨hidx, and_u64_bit_ne_zero (Nat.mod_lt _ (by decide)) hb⟩
+  by_cases hl : (acct e idx).is_lp = true
+  · rw [if_pos hl]; exact ⟨hinv, hP, rfl, fun _ _ => rfl, fun h => by cases h⟩
+  rw [if_neg hl]
+  generalize hE1 : swallowState (settle_maintenance_fee_best_effort_for_crank M e idx e.current_slot) e = e1
+  have ⟨hinv1, hP1, hU1, hF1⟩ : SlabInv M e1 ∧ e1.pnl_pos_tot ≤ U128_MAX ∧ e1.used = e.used ∧
+      ∀ j, j ≠ idx → acct e1 j = acct e j := by
+    rw [← hE1]; unfold swallowState
+    split
+    · rename_i hr
+      obtain ⟨a1, a2, a3⟩ := settle_best_effort_frame hr
+      exact ⟨settle_maintenance_fee_best_effort_inv hinv hr, by rw [a2]; exact hP, a1, a3⟩
+    · exact ⟨hinv, hP, rfl, fun _ _ => rfl⟩
+  have hu1 : is_used M e1 idx = true := by rw [is_used_congr hU1]; exact hu
+  by_cases hd : (acct e1 idx).position_size ≠ 0 ∨ (acct e1 idx).capital ≠ 0 ∨
+      (acct e1 idx).reserved_pnl ≠ 0 ∨ (acct e1 idx).pnl > 0 ∨ (acct e1 idx).fee_credits > 0
+  · rw [if_pos hd]; exact ⟨hinv1, hP1, hU1, hF1, fun h => by cases h⟩
+  rw [if_neg hd]
+  have hpos : (acct e1 idx).position_size = 0 := by omega
+  have hcap : (acct e1 idx).capital = 0 := by omega
+  obtain ⟨s1, s2, s3, s4, s5, s6, s7⟩ := gc_snap_spec hinv1 hP1 hu1 (by omega)
+  refine ⟨s1, s2, s3.trans hU1, fun j hj => (s4 j hj).trans (hF1 j hj),
+    fun _ => ⟨by rw [is_used_congr s3]; exact hu1, by rw [s5]; exact hcap, s6, by rw [s7]; exact hpos⟩⟩
+
+theorem gc_scan_spec {M start : Nat} (hM : 0 < M) : ∀ (offs : List Nat) (e : RiskEngine) (q : List Nat),
+    SlabInv M e → e.pnl_pos_tot ≤ U128_MAX → q.Nodup → (∀ j ∈ q, Dust M e j) →
+    (offs.map (fun o => (start + o) &&& ACCOUNT_IDX_MASK M)).Nodup →
+    (∀ o ∈ offs, (start + o) &&& ACCOUNT_IDX_MASK M ∉ q) →
+    SlabInv M (gc_scan M start offs e q).1 ∧ (gc_scan M start offs e q).2.Nodup ∧
+    ∀ j ∈ (gc_scan M start offs e q).2, Dust M (gc_scan M start offs e q).1 j := by
+  intro offs
+  induction offs with
+  | nil => intro e q hinv _ hq hd _ _; exact ⟨hinv, hq, hd⟩
+  | cons o rest ih =>
+    intro e q hinv hP hq hd hn hnq
+    simp only [gc_scan]
+    split
+    · exact ⟨hinv, hq, hd⟩
+    have hidx : (start + o) &&& ACCOUNT_IDX_MASK M < M :=
+      Nat.lt_of_le_of_lt Nat.and_le_right (by unfold ACCOUNT_IDX_MASK; omega)
+    obtain ⟨v1, v2, v3, v4, v5⟩ := gc_visit_spec hinv hP hidx
+    generalize hv : gc_visit M e ((start + o) &&& ACCOUNT_IDX_MASK M) = v at v1 v2 v3 v4 v5
+    obtain ⟨e1, b⟩ := v
+    simp only [List.map_cons, List.nodup_cons, List.mem_map] at hn
+    have hnot : (start + o) &&& ACCOUNT_IDX_MASK M ∉ q := hnq o List.mem_cons_self
+    have hold : ∀ j ∈ q, Dust M e1 j := fun j hj =>
+      Dust.transport (hd j hj) v3 (v4 j (fun he => hnot (he ▸ hj)))
+    cases b
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      exact ih e1 q v1 v2 hq hold hn.2 (fun o' ho' => hnq o' (List.mem_cons_of_mem _ ho'))
+    · simp only [↓reduceIte]
+      apply ih e1 _ v1 v2
+      · rw [List.nodup_append]
+        refine ⟨hq, by simp, ?_⟩
+        intro a ha b' hb' hab
+        simp only [List.mem_singleton] at hb'
+        exact hnot (by rw [← hb', ← hab]; exact ha)
+      · intro j hj
+        rw [List.mem_append, List.mem_singleton] at hj
+        rcases hj with hj | hj
+        · exact hold j hj
+        · subst hj; exact v5 rfl
+      · exact hn.2
+      · intro o' ho'
+        have h1 := hnq o' (List.mem_cons_of_mem _ ho')
+        have h2 : (start + o') &&& ACCOUNT_IDX_MASK M ≠ (start + o) &&& ACCOUNT_IDX_MASK M :=
+          fun he => hn.1 ⟨o', ho', he⟩
+        simp only [List.mem_append, List.mem_singleton, not_or]; exact ⟨h1, h2⟩
+
+/-- Freeing a list of distinct dust slots one after the other keeps the slab invariant. -/
+theorem free_fold_inv {M : Nat} (hM : M ≤ U16_MAX) : ∀ (q : List Nat) (e : RiskEngine),
+    SlabInv M e → q.Nodup → (∀ j ∈ q, Dust M e j) → SlabInv M (q.foldl free_slot e) := by
+  intro q
+  induction q with
+  | nil => intro e hinv _ _; exact hinv
+  | cons h t ih =>
+    intro e hinv hq hd
+    rw [List.nodup_cons] at hq
+    obtain ⟨d1, d2, d3, d4⟩ := hd h List.mem_cons_self
+    have hsz : h < e.accounts.size := by rw [hinv.2.2.2.1]; exact is_used_lt d1
+    apply ih (free_slot e h) (free_slot_inv hinv hM d1 d2 (by rw [d3]; decide) d4) hq.2
+    intro j hj
+    have hne : j ≠ h := fun he => hq.1 (he ▸ hj)
+    have hU : (free_slot e h).used = (clear_used e h).used := rfl
+    obtain ⟨j1, j2, j3, j4⟩ := hd j (List.mem_cons_of_mem _ hj)
+    have ha := acct_free_slot_other e h j hsz hne
+    refine ⟨?_, by rw [ha]; exact j2, by rw [ha]; exact j3, by rw [ha]; exact j4⟩
+    rw [is_used_congr hU, is_used_clear_used M e h j (is_used_lt d1) hinv.2.2.2.2.1, j1]
+    simp [hne]
+
+theorem add_mod_inj {s a b m : Nat} (ha : a < m) (hb : b < m) (h : (s + a) % m = (s + b) % m) :
+    a = b := by
+  rcases Nat.lt_trichotomy a b with hab | hab | hab
+  · have := Nat.sub_mod_eq_zero_of_mod_eq h.symm
+    rw [show s + b - (s + a) = b - a by omega, Nat.mod_eq_of_lt (by omega)] at this
+    omega
+  · exact hab
+  · have := Nat.sub_mod_eq_zero_of_mod_eq h
+    rw [show s + a - (s + b) = a - b by omega, Nat.mod_eq_of_lt (by omega)] at this
+    omega
+
+theorem nodup_map_of_inj_on {f : Nat → Nat} : ∀ {l : List Nat}, l.Nodup →
+    (∀ a ∈ l, ∀ b ∈ l, f a = f b → a = b) → (l.map f).Nodup
+  | [], _, _ => List.nodup_nil
+  | x :: t, hl, hf => by
+    rw [List.nodup_cons] at hl
+    rw [List.map_cons, List.nodup_cons]
+    refine ⟨fun hm => ?_, nodup_map_of_inj_on hl.2
+      (fun a ha b hb => hf a (List.mem_cons_of_mem _ ha) b (List.mem_cons_of_mem _ hb))⟩
+    obtain ⟨y, hy, hxy⟩ := List.mem_map.1 hm
+    exact hl.1 ((hf x List.mem_cons_self y (List.mem_cons_of_mem _ hy) hxy.symm) ▸ hy)
+
+/-- Dust collection keeps the whole slab invariant: it only charges fees (capital to
+    insurance), writes off negative PnL of empty accounts and frees slots holding nothing, each
+    at most once. Hypotheses: `MAX_ACCOUNTS` is a power of two (the compile-time assertion,
+    `colada.rs:41`), so the masked scan never visits a slot twice; `MAX_ACCOUNTS ≤ u16::MAX`
+    (see `free_slot_freelist`); `pnl_pos_tot` fits in `u128` (`RiskEngine.WF`). -/
+theorem garbage_collect_dust_inv {M : Nat} {e : RiskEngine} (hinv : SlabInv M e)
+    (hpow : ∃ k, M = 2 ^ k) (hM : M ≤ U16_MAX) (hP : e.pnl_pos_tot ≤ U128_MAX) :
+    SlabInv M (garbage_collect_dust M e).1 := by
+  obtain ⟨k, rfl⟩ := hpow
+  have hpos : 0 < 2 ^ k := Nat.two_pow_pos k
+  have hn : ((List.range (min ACCOUNTS_PER_CRANK (2 ^ k))).map
+      (fun o => (e.gc_cursor + o) &&& ACCOUNT_IDX_MASK (2 ^ k))).Nodup := by
+    refine nodup_map_of_inj_on List.nodup_range ?_
+    intro a ha b hb hab
+    simp only [List.mem_range] at ha hb
+    unfold ACCOUNT_IDX_MASK at hab
+    rw [Nat.and_two_pow_sub_one_eq_mod, Nat.and_two_pow_sub_one_eq_mod] at hab
+    exact add_mod_inj (by omega) (by omega) hab
+  obtain ⟨g1, g2, g3⟩ := gc_scan_spec hpos _ e [] hinv hP List.nodup_nil (by simp) hn (by simp)
+  unfold garbage_collect_dust
+  dsimp only
+  generalize gc_scan (2 ^ k) e.gc_cursor (List.range (min ACCOUNTS_PER_CRANK (2 ^ k))) e [] = res
+    at g1 g2 g3 ⊢
+  obtain ⟨e1, q⟩ := res
+  exact free_fold_inv hM q _ g1 g2 g3
+
 end ColadaEngine.Percolator
