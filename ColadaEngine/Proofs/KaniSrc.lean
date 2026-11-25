@@ -599,4 +599,39 @@ theorem referenceStep_moves_exactly (rate : Nat) (r : Secure.Reference) (p slot 
       rw [ite_eq_right (by omega), ite_eq_left (by omega)]
       omega
 
+/-! ## Long idle funding -/
+
+/-- After 65535 idle slots at any capped funding rate (every rate `fundingRate` returns, see
+    `Funding.fundingRate_props`), the funding settled by a position of any size is at most
+    `|size| / 125 + 1` quote atoms: the cap (0.1 % per 9000 slots) over fewer than eight periods
+    can never charge or pay more. Settles `funding_long_idle_pnl_bounded` for every `i64` size and
+    `i64` premium (the harness checks `i16` sizes and `i32` premiums). -/
+theorem funding_long_idle_pnl_bounded (size rate : Int) (s : Funding.IndexStep) (pnl : Int)
+    (rem : Nat) (hr : -Funding.RATE_CAP ≤ rate ∧ rate ≤ Funding.RATE_CAP)
+    (hs : Funding.indexStep 0 0 0 65535 rate = .ok s)
+    (hp : Funding.fundingPnl size 0 s.index 0 = .ok (pnl, rem)) :
+    pnl.natAbs ≤ size.natAbs / 125 + 1 := by
+  have inv := Funding.indexStep_invariant 0 0 0 65535 rate s (by decide) hs
+  have ex := Funding.fundingPnl_exact size 0 s.index 0 pnl rem (by unfold U64_MAX; decide) hp
+  have hcap : Funding.RATE_CAP = 18446744073709550 := (Funding.rate_consts).2.2
+  rw [hcap] at hr
+  have hu : (U64_MAX : Nat) = 18446744073709551615 := rfl
+  rw [hu] at ex
+  have hI : s.index.natAbs * 125 ≤ 18446744073709551616 := by
+    have h1 := inv.1
+    have h2 := inv.2.2.2.2.2.1
+    have h3 := inv.2.2.2.2.2.2
+    have h4 := inv.2.1
+    have h5 := inv.2.2.1
+    have e : ((65535 : Nat) : Int) = 65535 := rfl
+    rw [e] at h1 h2 h3
+    omega
+  have hM : (size * s.index).natAbs * 125 ≤ size.natAbs * 18446744073709551616 := by
+    rw [Int.natAbs_mul, Nat.mul_assoc]
+    exact Nat.mul_le_mul_left _ hI
+  have hM' := Int.ofNat_le.mpr hM
+  rw [Int.natCast_mul, Int.natCast_mul] at hM'
+  generalize size * s.index = M at hM' ex
+  omega
+
 end ColadaEngine.KaniSrc
