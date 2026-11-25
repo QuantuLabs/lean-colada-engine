@@ -221,4 +221,41 @@ theorem settle_mark_best_effort_canonBut {M : Nat} {e e' : RiskEngine} {i o : Na
   rw [Q6.local_modAcc_eq]
   exact ⟨setAcct_canonBut c1 hu1 rfl rfl rfl rfl c1.2.2.2.2, hu1⟩
 
+/-- The keeper model's maintenance-fee charge (`charge_maintenance`, the body of colada.rs:1190
+    and 1257, `Liquidation.lean`) is `charge_maintenance_fee` (`Fees.lean`). -/
+theorem keeper_charge_eq : KeeperLocal.charge_maintenance = charge_maintenance_fee := rfl
+
+/-- The keeper model's `update_warmup_slope` (colada.rs:2354, `Warmup.lean`, called by the
+    liquidation touch) is the trading model's. -/
+theorem keeper_update_warmup_slope_eq (M : Nat) (e : RiskEngine) (i : Nat) :
+    Percolator.update_warmup_slope M e i = Local.update_warmup_slope M e i := by
+  unfold Percolator.update_warmup_slope Local.update_warmup_slope
+  simp only [acc_eq_acct, show KeeperLocal.acct = acct from rfl, show KeeperLocal.setAcct = setAcct from rfl,
+    show KeeperLocal.is_used = is_used from rfl, local_is_used_eq, Q6.local_modAcc_eq]
+
+/-- The liquidation touch's best-effort maintenance fee
+    (`settle_maintenance_fee_best_effort_for_crank`, colada.rs:1257) keeps `CanonBut`, the account's
+    PnL and its reserve: it moves only capital, fee credits, the fee slot and the insurance fund. -/
+theorem fee_best_effort_canonBut {M : Nat} {e e' : RiskEngine} {i now pay : Nat}
+    (h : CanonBut M e i) (hu : is_used M e i = true)
+    (ht : KeeperLocal.settle_maintenance_fee_best_effort_for_crank M e i now = .ok (e', pay)) :
+    CanonBut M e' i ∧ is_used M e' i = true ∧ (acct e' i).pnl = (acct e i).pnl ∧
+      (acct e' i).reserved_pnl = (acct e i).reserved_pnl := by
+  unfold KeeperLocal.settle_maintenance_fee_best_effort_for_crank at ht
+  split at ht
+  · cases ht
+  dsimp only at ht
+  split at ht
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at ht
+    rw [← ht.1]; exact ⟨h, hu, rfl, rfl⟩
+  · simp only [Except.ok.injEq] at ht
+    rw [keeper_charge_eq] at ht
+    have he' : e' = (charge_maintenance_fee e i now
+        (u64_sat_sub now (KeeperLocal.acct e i).last_fee_slot)).1 := by rw [ht]
+    rw [he']
+    obtain ⟨fu, -, -⟩ := charge_maintenance_fee_frame e i now
+      (u64_sat_sub now (KeeperLocal.acct e i).last_fee_slot)
+    exact ⟨charge_canonBut h hu, by rw [is_used_congr fu]; exact hu,
+      (charge_maintenance_fee_keeps e i now _).1, (charge_maintenance_fee_keeps e i now _).2.2⟩
+
 end ColadaEngine.Percolator.FS
