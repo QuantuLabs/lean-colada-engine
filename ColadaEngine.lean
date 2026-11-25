@@ -145,3 +145,4 @@ import ColadaEngine.Percolator.Proofs.SettleInv2
 import ColadaEngine.Percolator.Proofs.SettleInv3
 import ColadaEngine.Percolator.Proofs.SettleInv4
 import ColadaEngine.Percolator.Proofs.SettleInv5
+import ColadaEngine.Percolator.Proofs.CrankInv
