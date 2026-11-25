@@ -157,7 +157,14 @@ for NoOpMatcher`, `impl RiskEngine`). Their items are listed above.
 | `colada.rs:1489` `close_account` | same | `close_account_spec`: the result keeps `SlabInv`; the payout equals the capital, which leaves both the vault and `c_tot`; insurance is unchanged; the slot is freed and empty | proven (conditional on `touch_account_full`) | `proof_close_account_preserves_inv`, `proof_close_account_structural_integrity` |
 | `colada.rs:1546` `free_slot` | same | `free_slot_freelist`, `free_slot_inv`, `slotSum_free_slot` | proven | — |
 | `colada.rs:1568` `garbage_collect_dust` | same | `gc_visit_spec`, `gc_scan_spec`, `free_fold_inv`, `garbage_collect_dust_inv` | proven | `proof_gc_dust_preserves_inv`, `proof_gc_dust_structural_integrity`, `fast_valid_preserved_by_garbage_collect_dust` |
-| `colada.rs:657` `sanitize_params`, validators, `warmup_cap_for`, `signed_residual`, `avail_gross_of`, `risk_reduction_threshold` | same | `#eval` spot checks only | modelled | — |
+| `colada.rs:657` `sanitize_params` | same | `sanitize_params_policy` (margin, fees, warmup ≥ 1, staleness < warmup, caps), `sanitize_params_WF` | proven | — |
+| `colada.rs:693` `validate_funding_rate` | same | `validate_funding_rate_ok_iff` | proven | — |
+| `colada.rs:701` `validate_exec_price_deviation` | same | `validate_exec_price_deviation_ok_iff` (prices `u64`) | proven | `proof_gap2_rejects_extreme_deviation_matcher` (one instance) |
+| `colada.rs:720` `warmup_cap_for` | same | `warmup_cap_for_le` | proven | — |
+| `colada.rs:959` `signed_residual` | same | `signed_residual_of_conservation` | proven | Kani `inv_accounting` |
+| `colada.rs:1355` `avail_gross_of` | same | `avail_gross_of_le` | proven | — |
+| `colada.rs:685` `effective_max_funding_rate_bps_per_slot`, `:1474` `risk_reduction_threshold` | same | (getters; used in the theorems above) | modelled | — |
+| Kani `inv_structural` S1–S3 | — | `slab_inv_structural`, `garbage_collect_dust_cursor` (S4 for `gc_cursor`) | proven | `canonical_inv` structural part |
 
 The Kani harnesses are concrete small states; each Lean theorem quantifies over every state
 that satisfies its hypotheses.

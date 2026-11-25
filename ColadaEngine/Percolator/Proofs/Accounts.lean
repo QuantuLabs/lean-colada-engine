@@ -3453,4 +3453,98 @@ theorem slab_inv_structural {M : Nat} {e : RiskEngine} (hinv : SlabInv M e) :
   · exact Or.inl he
   · exact Or.inr (hm _ List.mem_cons_self).1
 
+/-! ## Parameters, validators and small helpers -/
+
+/-- Sanitized parameters respect the engine's policy: maintenance margin ≤ initial margin,
+    trading and liquidation fees ≤ 100 %, a warmup of at least one slot, a crank staleness
+    below the warmup period, a funding cap ≤ 100 bps/slot, at most `MAX_ACCOUNTS` accounts and
+    an execution-price band ≤ 100 %. Hypothesis: the warmup period is a `u64` (its type). -/
+theorem sanitize_params_policy {M : Nat} {p p' : RiskParams} (hw : InU 64 p.warmup_period_slots)
+    (h : sanitize_params M p = some p') :
+    p'.maintenance_margin_bps ≤ p'.initial_margin_bps ∧ p'.trading_fee_bps ≤ 10000 ∧
+    p'.liquidation_fee_bps ≤ 10000 ∧ 1 ≤ p'.warmup_period_slots ∧
+    p'.max_crank_staleness_slots < p'.warmup_period_slots ∧
+    p'.max_funding_rate_bps_per_slot ≤ ABSOLUTE_MAX_FUNDING_RATE_BPS_PER_SLOT ∧
+    p'.max_accounts ≤ as_u64 M ∧ p'.max_exec_deviation_bps ≤ 10000 := by
+  unfold sanitize_params at h
+  split at h
+  · cases h
+  rename_i h1
+  split at h
+  · cases h
+  rename_i h2
+  simp only [Option.some.injEq] at h
+  rw [← h]
+  have hw' : InU 64 (if p.warmup_period_slots = 0 then { p with warmup_period_slots := 1 } else p).warmup_period_slots := by
+    split <;> simp_all [InU]
+  generalize hq : (if p.warmup_period_slots = 0 then { p with warmup_period_slots := 1 } else p) = q at hw'
+  have hq1 : 1 ≤ q.warmup_period_slots ∧ q.maintenance_margin_bps = p.maintenance_margin_bps ∧
+      q.initial_margin_bps = p.initial_margin_bps ∧ q.trading_fee_bps = p.trading_fee_bps ∧
+      q.liquidation_fee_bps = p.liquidation_fee_bps := by
+    rw [← hq]; split
+    · exact ⟨Nat.le_refl _, rfl, rfl, rfl, rfl⟩
+    · rename_i hz; exact ⟨by omega, rfl, rfl, rfl, rfl⟩
+  obtain ⟨hq1, hm, hi, ht, hl⟩ := hq1
+  simp only
+  refine ⟨by omega, by omega, by omega, hq1, ?_, Nat.min_le_right _ _, Nat.min_le_right _ _,
+    Nat.min_le_right _ _⟩
+  have : u64_sat_sub q.warmup_period_slots 1 = q.warmup_period_slots - 1 := by
+    unfold u64_sat_sub satU; unfold InU at hw'; split <;> (try split) <;> omega
+  have := Nat.min_le_right q.max_crank_staleness_slots (u64_sat_sub q.warmup_period_slots 1)
+  omega
+
+/-- The vested part of a warming-up profit never exceeds the profit available. -/
+theorem warmup_cap_for_le (e : RiskEngine) (avail slope elapsed : Nat) :
+    warmup_cap_for e avail slope elapsed ≤ avail := by
+  unfold warmup_cap_for
+  split
+  · omega
+  · dsimp only; split
+    · omega
+    · exact Nat.min_le_left _ _
+
+/-- A funding rate is accepted exactly when its magnitude is within the configured cap, itself
+    never above 100 bps/slot. -/
+theorem validate_funding_rate_ok_iff (e : RiskEngine) (rate : Int) :
+    validate_funding_rate e rate = .ok () ↔
+      rate.natAbs ≤ min e.params.max_funding_rate_bps_per_slot ABSOLUTE_MAX_FUNDING_RATE_BPS_PER_SLOT := by
+  unfold validate_funding_rate effective_max_funding_rate_bps_per_slot i64_unsigned_abs
+  split
+  · constructor
+    · intro h; cases h
+    · intro h; omega
+  · constructor
+    · intro _; omega
+    · intro _; rfl
+
+/-- A fill price is accepted exactly when its distance from the oracle, in floor basis points
+    of the oracle price, is within the configured band. Hypotheses: the prices are `u64`
+    (their types), so the `· 10⁴` product cannot saturate. -/
+theorem validate_exec_price_deviation_ok_iff (e : RiskEngine) (oracle exec : Nat)
+    (ho : InU 64 oracle) (hx : InU 64 exec) :
+    validate_exec_price_deviation e oracle exec = .ok () ↔
+      (u64_abs_diff oracle exec) * 10000 / oracle ≤ e.params.max_exec_deviation_bps := by
+  have hd : u64_abs_diff oracle exec < 2 ^ 64 := by
+    unfold u64_abs_diff; unfold InU at ho hx; split <;> omega
+  have hm : mul_u128 (u64_abs_diff oracle exec) 10000 = u64_abs_diff oracle exec * 10000 := by
+    unfold mul_u128 u128_sat_mul satU; split
+    · omega
+    · split <;> omega
+  unfold validate_exec_price_deviation
+  dsimp only
+  rw [hm]
+  split
+  · constructor
+    · intro h; cases h
+    · intro h; omega
+  · constructor
+    · intro _; omega
+    · intro _; rfl
+
+/-- The profit available for warmup is never more than the positive PnL. -/
+theorem avail_gross_of_le (e : RiskEngine) (idx : Nat) :
+    avail_gross_of e idx ≤ clamp_pos_i128 (acct e idx).pnl := by
+  unfold avail_gross_of
+  exact u128_sat_sub_le _ _
+
 end ColadaEngine.Percolator
