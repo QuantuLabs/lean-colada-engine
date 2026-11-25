@@ -527,4 +527,300 @@ theorem liquidation_remainder_meets_target (e : RiskEngine) (a : Account) (o c :
   simp only [hab]
   simpa using hm
 
+/-- Helper: writing an `i128` index and a `u64` slot keeps the engine well formed. -/
+theorem WF_funding_fields (M : Nat) (e : RiskEngine) (fi : Int) (s : Nat)
+    (h : RiskEngine.WF M e) (hfi : InI 128 fi) (hs : InU 64 s) :
+    RiskEngine.WF M { e with funding_index_qpb_e6 := fi, last_funding_slot := s } := by
+  unfold RiskEngine.WF at *
+  obtain ⟨h1, h2, h3, h4, _, _, h7⟩ := h
+  exact ⟨h1, h2, h3, h4, hfi, hs, h7⟩
+
+/-- Helper: writing an `i64` rate keeps the engine well formed. -/
+theorem WF_rate_field (M : Nat) (e : RiskEngine) (r : Int)
+    (h : RiskEngine.WF M e) (hr : InI 64 r) :
+    RiskEngine.WF M { e with funding_rate_bps_per_slot_last := r } := by
+  unfold RiskEngine.WF at *
+  obtain ⟨h1, h2, h3, h4, h5, h6, _, h8⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, hr, h8⟩
+
+/-- `accrue_funding` preserves `RiskEngine.WF`: the index it writes is checked to fit `i128`.
+    Precondition: `now_slot` is a `u64` (its Rust type). -/
+theorem accrue_funding_WF (M : Nat) (e e' : RiskEngine) (now o : Nat)
+    (hwf : RiskEngine.WF M e) (hnow : InU 64 now)
+    (h : accrue_funding e now o = .ok e') : RiskEngine.WF M e' := by
+  have hfi : InI 128 e.funding_index_qpb_e6 := hwf.2.2.2.2.1
+  unfold accrue_funding at h
+  simp only at h
+  by_cases h1 : now < e.last_funding_slot
+  · simp only [h1, ↓reduceIte] at h; cases h
+  · simp only [h1, ↓reduceIte] at h
+    by_cases h2 : u64_sat_sub now e.last_funding_slot = 0
+    · simp only [h2, ↓reduceIte] at h; cases h; exact hwf
+    · simp only [h2, ↓reduceIte] at h
+      by_cases h3 : o = 0 ∨ o > MAX_ORACLE_PRICE
+      · simp only [h3, ↓reduceIte] at h; cases h
+      · simp only [h3, ↓reduceIte] at h
+        cases hv : validate_funding_rate e e.funding_rate_bps_per_slot_last with
+        | error => simp only [hv] at h; cases h
+        | ok u =>
+          cases u
+          simp only [hv] at h
+          by_cases h4 : u64_sat_sub now e.last_funding_slot > FUNDING_MAX_DT
+          · simp only [h4, ↓reduceIte] at h
+            by_cases h5 : e.funding_rate_bps_per_slot_last = 0
+            · rw [if_pos h5] at h; cases h
+              exact WF_funding_fields M e _ now hwf hfi hnow
+            · simp only [h5, ↓reduceIte] at h; cases h
+          · simp only [h4, ↓reduceIte] at h
+            generalize funding_delta (↑o) e.funding_rate_bps_per_slot_last ↑(u64_sat_sub now e.last_funding_slot) = od at h
+            cases od with
+            | none => simp only at h; cases h
+            | some delta =>
+              simp only at h
+              cases ha : i128_checked_add e.funding_index_qpb_e6 delta with
+              | none => simp only [ha] at h; cases h
+              | some fi =>
+                simp only [ha] at h; cases h
+                have := (chkI_some' ha)
+                exact WF_funding_fields M e fi now hwf this hnow
+where
+  chkI_some' {a b r : Int} (h : i128_checked_add a b = some r) : InI 128 r := by
+    unfold i128_checked_add chkI at h; split at h <;> simp_all [InI]
+
+/-- `set_funding_rate_for_next_interval` preserves `RiskEngine.WF`. Precondition: the rate is
+    an `i64` (its Rust type). -/
+theorem set_funding_rate_WF (M : Nat) (e e' : RiskEngine) (r : Int)
+    (hwf : RiskEngine.WF M e) (hr : InI 64 r)
+    (h : set_funding_rate_for_next_interval e r = .ok e') : RiskEngine.WF M e' := by
+  unfold set_funding_rate_for_next_interval at h
+  cases hv : validate_funding_rate e r with
+  | error => simp only [hv] at h; cases h
+  | ok u => cases u; simp only [hv] at h; cases h; exact WF_rate_field M e r hwf hr
+
+/-- Helper: writing a well-formed account keeps the engine well formed. -/
+theorem setAcct_WF (M : Nat) (e : RiskEngine) (idx : Nat) (a : Account)
+    (h : RiskEngine.WF M e) (ha : a.WF) : RiskEngine.WF M (setAcct e idx a) := by
+  unfold RiskEngine.WF at *
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33⟩ := h
+  refine ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, by simp [setAcct, a32], ?_⟩
+  intro x hx
+  rcases Array.mem_or_eq_of_mem_setIfInBounds hx with hx | hx
+  · exact a33 x hx
+  · exact hx ▸ ha
+
+/-- Helper: every slot of a well-formed engine holds a well-formed account. -/
+theorem acct_WF (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
+    (hi : idx < e.accounts.size) : (acct e idx).WF := by
+  have : acct e idx = e.accounts[idx] := by simp [acct, Array.getD_eq_getD_getElem?, hi]
+  rw [this]
+  exact h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 _ (Array.getElem_mem hi)
+
+/-- Helper: a saturated value fits its width. -/
+theorem satU_lt (w : Nat) (x : Int) : satU w x < 2 ^ w := by
+  unfold satU
+  have : 0 < 2 ^ w := Nat.two_pow_pos w
+  split
+  · omega
+  · split <;> omega
+
+/-- Helper: `set_pnl` with an `i128` value keeps the engine well formed. -/
+theorem set_pnl_WF (M : Nat) (e : RiskEngine) (idx : Nat) (p : Int)
+    (h : RiskEngine.WF M e) (hi : idx < e.accounts.size) (hp : InI 128 p) :
+    RiskEngine.WF M (set_pnl e idx p) := by
+  unfold set_pnl
+  apply setAcct_WF
+  · unfold RiskEngine.WF at *
+    obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33⟩ := h
+    exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, satU_lt 128 _, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33⟩
+  · have ha := acct_WF M e idx h hi
+    unfold Account.WF at *
+    obtain ⟨b1, b2, b3, _, b5⟩ := ha
+    exact ⟨b1, b2, b3, hp, b5⟩
+
+/-- Helper: a used slot is below `MAX_ACCOUNTS`. -/
+theorem is_used_lt {M : Nat} {e : RiskEngine} {idx : Nat} (h : is_used M e idx = true) : idx < M := by
+  unfold is_used at h; split at h
+  · simp at h
+  · omega
+
+/-- `touch_account` preserves `RiskEngine.WF`: the new PnL is a checked `i128` subtraction and
+    the aggregate `pnl_pos_tot` saturates within `u128`. No precondition. -/
+theorem touch_account_WF (M : Nat) (e e' : RiskEngine) (idx : Nat)
+    (hwf : RiskEngine.WF M e) (h : touch_account M e idx = .ok e') : RiskEngine.WF M e' := by
+  have hsz : e.accounts.size = M := hwf.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have hfi : InI 128 e.funding_index_qpb_e6 := hwf.2.2.2.2.1
+  unfold touch_account at h
+  split at h
+  · cases h
+  · rename_i hu
+    have hi : idx < e.accounts.size := by
+      rw [hsz]; exact is_used_lt (by simpa using hu)
+    unfold settle_account_funding at h
+    simp only at h
+    cases hs : i128_checked_sub e.funding_index_qpb_e6 (acct e idx).funding_index with
+    | none => simp only [hs] at h; cases h
+    | some delta_f =>
+      simp only [hs] at h
+      have finish : ∀ e0 : RiskEngine, RiskEngine.WF M e0 → idx < e0.accounts.size →
+          RiskEngine.WF M (setAcct e0 idx { acct e0 idx with funding_index := e.funding_index_qpb_e6 }) := by
+        intro e0 h0 hi0
+        apply setAcct_WF M e0 idx _ h0
+        have ha := acct_WF M e0 idx h0 hi0
+        unfold Account.WF at *
+        obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, _, b11⟩ := ha
+        exact ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, hfi, b11⟩
+      by_cases hc : delta_f ≠ 0 ∧ (acct e idx).position_size ≠ 0
+      · rw [if_pos hc] at h
+        cases hp : funding_payment (acct e idx).position_size delta_f with
+        | none => simp only [hp] at h; cases h
+        | some payment =>
+          cases hq : i128_checked_sub (acct e idx).pnl payment with
+          | none => simp only [hp, hq] at h; cases h
+          | some new_pnl =>
+            simp only [hp, hq] at h; cases h
+            have hin : InI 128 new_pnl := by
+              unfold i128_checked_sub chkI at hq; split at hq <;> simp_all [InI]
+            apply finish _ (set_pnl_WF M e idx new_pnl hwf hi hin)
+            simp [set_pnl, setAcct, hi]
+      · rw [if_neg hc] at h
+        simp only at h; cases h
+        exact finish e hwf hi
+
+/-- The three balances conservation is about. -/
+def money (e : RiskEngine) : Nat × Nat × InsuranceFund := (e.vault, e.c_tot, e.insurance_fund)
+
+/-- Helper. -/
+theorem money_setAcct (e : RiskEngine) (idx : Nat) (a : Account) : money (setAcct e idx a) = money e := rfl
+/-- Helper. -/
+theorem money_set_pnl (e : RiskEngine) (idx : Nat) (p : Int) : money (set_pnl e idx p) = money e := rfl
+
+/-- Funding settlement moves PnL only: the vault, total capital and insurance are unchanged, so
+    `c_tot + insurance ≤ vault` is preserved. No precondition. -/
+theorem touch_account_money (M : Nat) (e e' : RiskEngine) (idx : Nat)
+    (h : touch_account M e idx = .ok e') : money e' = money e := by
+  unfold touch_account at h
+  split at h
+  · cases h
+  · unfold settle_account_funding at h
+    simp only at h
+    cases hs : i128_checked_sub e.funding_index_qpb_e6 (acct e idx).funding_index with
+    | none => simp only [hs] at h; cases h
+    | some delta_f =>
+      simp only [hs] at h
+      by_cases hc : delta_f ≠ 0 ∧ (acct e idx).position_size ≠ 0
+      · rw [if_pos hc] at h
+        cases hp : funding_payment (acct e idx).position_size delta_f with
+        | none => simp only [hp] at h; cases h
+        | some payment =>
+          cases hq : i128_checked_sub (acct e idx).pnl payment with
+          | none => simp only [hp, hq] at h; cases h
+          | some new_pnl => simp only [hp, hq] at h; cases h; rfl
+      · rw [if_neg hc] at h
+        simp only at h; cases h; rfl
+
+/-- Accruing the global funding index moves no money. No precondition. -/
+theorem accrue_funding_money (e e' : RiskEngine) (now o : Nat)
+    (h : accrue_funding e now o = .ok e') : money e' = money e := by
+  unfold accrue_funding at h
+  simp only at h
+  repeat' (first | (split at h) | (cases h; rfl) | (cases h))
+
+/-- Mark-to-oracle settlement moves PnL only (vault, total capital, insurance unchanged).
+    No precondition. -/
+theorem settle_mark_to_oracle_money (M : Nat) (e e' : RiskEngine) (idx o : Nat)
+    (h : settle_mark_to_oracle M e idx o = .ok e') : money e' = money e := by
+  unfold settle_mark_to_oracle at h
+  split at h
+  · cases h
+  · split at h
+    · cases h; rfl
+    · split at h
+      · cases h
+      · split at h
+        · cases h
+        · cases h; rfl
+
+/-- Restarting warmup moves no money. No precondition. -/
+theorem update_warmup_slope_money (M : Nat) (e e' : RiskEngine) (idx : Nat)
+    (h : update_warmup_slope M e idx = .ok e') : money e' = money e := by
+  unfold update_warmup_slope at h
+  split at h
+  · cases h
+  · cases h; rfl
+
+/-- `P` holds of every value `m` returns with `Ok` (from any state). -/
+def OkPost {α : Type} (m : EngM α) (P : α → Prop) : Prop :=
+  ∀ e a e', m.exec e = (.ok a, e') → P a
+
+/-- Helper: running `pure`. -/
+theorem exec_pure {α : Type} (a : α) (e : RiskEngine) : (pure a : EngM α).exec e = (.ok a, e) := rfl
+
+/-- Helper: running a bind. -/
+theorem exec_bind {α β : Type} (m : EngM α) (f : α → EngM β) (e : RiskEngine) :
+    (m >>= f).exec e =
+      match m.exec e with
+      | (.ok a, s) => (f a).exec s
+      | (.error x, s) => (.error x, s) := by
+  simp only [EngM.exec, bind, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.run, StateT.bind,
+    StateT.run]
+  cases (m e) with
+  | mk r s => cases r <;> rfl
+
+/-- Helper. -/
+theorem OkPost_pure {α : Type} (a : α) (P : α → Prop) (h : P a) : OkPost (pure a) P := by
+  intro e b e' hx
+  rw [exec_pure] at hx
+  cases hx; exact h
+
+/-- Helper: a postcondition of the continuation holds for the bind, whatever the first step does. -/
+theorem OkPost_bind {α β : Type} (m : EngM α) (f : α → EngM β) (P : β → Prop)
+    (h : ∀ a, OkPost (f a) P) : OkPost (m >>= f) P := by
+  intro e b e' hx
+  rw [exec_bind] at hx
+  generalize m.exec e = r at hx
+  obtain ⟨r, s⟩ := r
+  cases r with
+  | ok a => exact h a s b e' hx
+  | error x => cases hx
+
+/-- Helper. -/
+theorem OkPost_mono {α : Type} (m : EngM α) (P Q : α → Prop) (h : OkPost m P) (hPQ : ∀ a, P a → Q a) :
+    OkPost m Q := fun e a e' hx => hPQ a (h e a e' hx)
+
+/-- Helper: `x & (MAX_ACCOUNTS − 1)` is a slot index. -/
+theorem mask_lt (x M : Nat) (hM : 0 < M) : x &&& ACCOUNT_IDX_MASK M < M := by
+  have := @Nat.and_le_right x (M - 1)
+  unfold ACCOUNT_IDX_MASK; omega
+
+/-- The crank's cursor never leaves the slab: after the scanning loop of `keeper_crank` the
+    index (written to `crank_cursor`, `colada.rs:1879`) is either the starting cursor (no slot
+    scanned) or `< MAX_ACCOUNTS`, because every step masks it with `MAX_ACCOUNTS − 1`.
+    Precondition: `MAX_ACCOUNTS > 0` (it is 4, 64 or 4096). -/
+theorem crank_loop_idx (M now o : Nat) (fra : Bool) (hM : 0 < M) (fuel : Nat) :
+    ∀ s, OkPost (crank_loop M now o fra fuel s) (fun r => r.idx = s.idx ∨ r.idx < M) := by
+  induction fuel with
+  | zero => intro s; exact OkPost_pure _ _ (Or.inl rfl)
+  | succ fuel ih =>
+    intro s
+    simp only [crank_loop]
+    split
+    · exact OkPost_pure _ _ (Or.inl rfl)
+    · apply OkPost_bind; intro w
+      have hrec : ∀ s2 : CrankLoop, s2.idx < M →
+          OkPost (crank_loop M now o fra fuel s2) (fun r => r.idx = s.idx ∨ r.idx < M) := by
+        intro s2 h2
+        exact OkPost_mono _ _ _ (ih s2) (fun r hr => Or.inr (by rcases hr with h | h
+                                                                · rw [h]; exact h2
+                                                                · exact h))
+      split
+      · apply OkPost_bind; intro x
+        apply OkPost_bind; intro g
+        split
+        · exact OkPost_pure _ _ (Or.inr (mask_lt _ _ hM))
+        · exact hrec _ (mask_lt _ _ hM)
+      · apply OkPost_bind; intro g
+        split
+        · exact OkPost_pure _ _ (Or.inr (mask_lt _ _ hM))
+        · exact hrec _ (mask_lt _ _ hM)
+
 end ColadaEngine.Percolator
