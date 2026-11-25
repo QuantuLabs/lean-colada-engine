@@ -3901,4 +3901,177 @@ theorem crank_loop_WF (M now o : Nat) (fra : Bool) (hM : 0 < M) (hn : InU 64 now
       exact hrest s.idx s2 E2 h2
     · exact hrest s.idx { s with slots_scanned := s.slots_scanned + 1 } E1 s1
 
+/-- Helper: snapshotting the global funding index on an account keeps the engine well formed. -/
+theorem WF_funding_index (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
+    (hi : idx < e.accounts.size) :
+    RiskEngine.WF M (setAcct e idx { acct e idx with funding_index := e.funding_index_qpb_e6 }) := by
+  apply setAcct_WF _ _ _ _ h
+  have ha := acct_WF M e idx h hi
+  unfold Account.WF at *
+  obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, _, b11⟩ := ha
+  exact ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, h.2.2.2.2.1, b11⟩
+
+/-- The dust scan of `garbage_collect_dust` (`colada.rs:1578–1634`) leaves a well-formed engine in
+    every outcome. Precondition: `MAX_ACCOUNTS > 0`. -/
+theorem gc_scan_WF (M start : Nat) (hM : 0 < M) (l : List Nat) :
+    ∀ (acc : List Nat) (e : RiskEngine), RiskEngine.WF M e →
+      AllPost (gc_scan M start l acc) e (RiskEngine.WF M) := by
+  induction l with
+  | nil => intro acc e hc; exact AllPost_pure _ _ _ hc
+  | cons offset rest ih =>
+    intro acc e hc
+    have hi : (start + offset) &&& ACCOUNT_IDX_MASK M < M := mask_lt _ _ hM
+    simp only [gc_scan]
+    split
+    · exact AllPost_pure _ _ _ hc
+    refine AllPost_bind_post _ _ _ _ (AllPost_usedWord _ _ _ hc) ?_
+    intro w E1 h1
+    split
+    · exact ih _ _ h1
+    refine AllPost_bind_post _ _ _ _ (AllPost_accountAt _ _ _ h1) ?_
+    intro a E2 h2
+    split
+    · exact ih _ _ h2
+    refine AllPost_get_bind _ _ _ ?_
+    have tail : ∀ E4, RiskEngine.WF M E4 → AllPost (do
+        let a ← accountAt ((start + offset) &&& ACCOUNT_IDX_MASK M)
+        if (!isDust a) = true then gc_scan M start rest acc
+        else do
+          let e ← get
+          if (acct e ((start + offset) &&& ACCOUNT_IDX_MASK M)).funding_index ≠ e.funding_index_qpb_e6 then
+            set (setAcct e ((start + offset) &&& ACCOUNT_IDX_MASK M)
+              { acct e ((start + offset) &&& ACCOUNT_IDX_MASK M) with funding_index := e.funding_index_qpb_e6 })
+          let e ← get
+          if (acct e ((start + offset) &&& ACCOUNT_IDX_MASK M)).pnl < 0 then
+            set (set_pnl e ((start + offset) &&& ACCOUNT_IDX_MASK M) 0)
+          gc_scan M start rest (acc ++ [(start + offset) &&& ACCOUNT_IDX_MASK M])) E4 (RiskEngine.WF M) := by
+      intro E4 h4
+      refine AllPost_bind_post _ _ _ _ (AllPost_accountAt _ _ _ h4) ?_
+      intro a E5 h5
+      split
+      · exact ih _ _ h5
+      refine AllPost_get_bind _ _ _ ?_
+      have hpnl : ∀ E6, RiskEngine.WF M E6 → AllPost (do
+          let e ← get
+          if (acct e ((start + offset) &&& ACCOUNT_IDX_MASK M)).pnl < 0 then
+            set (set_pnl e ((start + offset) &&& ACCOUNT_IDX_MASK M) 0)
+          gc_scan M start rest (acc ++ [(start + offset) &&& ACCOUNT_IDX_MASK M])) E6 (RiskEngine.WF M) := by
+        intro E6 h6
+        refine AllPost_get_bind _ _ _ ?_
+        split
+        · have h7 := set_pnl_WF M E6 _ 0 h6 (WF_idx M E6 _ h6 hi) (by unfold InI; decide)
+          refine AllPost_set_bind _ _ _ _ h7 ?_
+          exact ih _ _ h7
+        · exact ih _ _ h6
+      split
+      · have h6 := WF_funding_index M E5 _ h5 (WF_idx M E5 _ h5 hi)
+        refine AllPost_set_bind _ _ _ _ h6 ?_
+        exact hpnl _ h6
+      · exact hpnl _ h5
+    split
+    · rename_i e' p heq
+      have hX := best_effort_maintenance_WF M _ _ E2 e' p h2 h2.2.2.2.1 heq
+      refine AllPost_set_bind _ _ _ _ hX ?_
+      exact tail _ hX
+    · exact tail _ h2
+
+/-- Every slot the dust scan selects for freeing is `< MAX_ACCOUNTS` (it is masked). -/
+theorem gc_scan_lt (M start : Nat) (hM : 0 < M) (l : List Nat) :
+    ∀ (acc : List Nat) (E : RiskEngine), (∀ x ∈ acc, x < M) →
+      OkSt (gc_scan M start l acc) E (fun a _ => ∀ x ∈ a, x < M) := by
+  induction l with
+  | nil => intro acc E hacc; exact OkSt_pure _ _ _ hacc
+  | cons offset rest ih =>
+    intro acc E hacc
+    have happ : ∀ x ∈ acc ++ [(start + offset) &&& ACCOUNT_IDX_MASK M], x < M := by
+      intro x hx
+      rcases List.mem_append.mp hx with hx | hx
+      · exact hacc x hx
+      · rw [List.mem_singleton.mp hx]; exact mask_lt _ _ hM
+    simp only [gc_scan]
+    repeat' first
+      | exact OkSt_pure _ _ _ hacc
+      | exact ih _ _ hacc
+      | exact ih _ _ happ
+      | (refine OkSt_bind _ _ _ _ ?_; intro _ _ _)
+      | split
+
+/-- Helper: the blank account is well formed. -/
+theorem empty_account_WF : empty_account.WF := by
+  unfold Account.WF empty_account
+  have hz : ZERO32.WF := by
+    unfold Bytes32.WF ZERO32
+    refine ⟨Array.size_replicate .., ?_⟩
+    intro x hx
+    rw [(Array.mem_replicate.mp hx).2]; decide
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    by decide, by decide, hz, hz, hz, by decide, by decide⟩
+
+/-- Helper: `Array.modify` with a property-preserving function keeps the property of every element. -/
+theorem modify_mem {a : Array Nat} {i : Nat} {f : Nat → Nat} {P : Nat → Prop}
+    (ha : ∀ x ∈ a, P x) (hf : ∀ x, P x → P (f x)) : ∀ x ∈ a.modify i f, P x := by
+  intro x hx
+  rcases Array.mem_iff_getElem.mp hx with ⟨j, hj, rfl⟩
+  rw [Array.getElem_modify]
+  have hj' : j < a.size := by simpa using hj
+  split
+  · exact hf _ (ha _ (Array.getElem_mem hj'))
+  · exact ha _ (Array.getElem_mem hj')
+
+/-- `free_slot` (`colada.rs:1546`) keeps the engine well formed: the cleared bitmap word stays a
+    `u64`, the slot index becomes the `u16` free-list head. Preconditions: `idx < MAX_ACCOUNTS ≤
+    2^16`. -/
+theorem free_slot_WF (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
+    (hi : idx < M) (hM : M ≤ 2 ^ 16) : RiskEngine.WF M (free_slot e idx) := by
+  have h1 := setAcct_WF M e idx empty_account h empty_account_WF
+  unfold free_slot clear_used
+  generalize setAcct e idx empty_account = E at h1 ⊢
+  dsimp only
+  unfold RiskEngine.WF at *
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33⟩ := h1
+  refine ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, ?_, ?_, ?_, a28, ?_, ?_, ?_, a32, a33⟩
+  · simp [a25]
+  · exact modify_mem (i := idx >>> 6) (f := fun w => w &&& u64_not (u64_bit (idx &&& 63))) a26
+      (fun x hx => by unfold InU at *; exact Nat.lt_of_le_of_lt Nat.and_le_left hx)
+  · show u16_sat_sub _ _ < 2 ^ 16; unfold u16_sat_sub; exact satU_lt 16 _
+  · show idx < 2 ^ 16; omega
+  · simp [a30]
+  · intro x hx
+    rcases Array.mem_or_eq_of_mem_setIfInBounds hx with hx | hx
+    · exact a31 x hx
+    · rw [hx]; exact a29
+
+/-- Freeing a list of slots below `MAX_ACCOUNTS` keeps the engine well formed. -/
+theorem foldl_free_WF (M : Nat) (hM : M ≤ 2 ^ 16) (l : List Nat) :
+    ∀ e : RiskEngine, RiskEngine.WF M e → (∀ x ∈ l, x < M) → RiskEngine.WF M (l.foldl free_slot e) := by
+  induction l with
+  | nil => intro e h _; exact h
+  | cons i rest ih =>
+    intro e h hl
+    rw [List.foldl_cons]
+    exact ih _ (free_slot_WF M e i h (hl i (by simp)) hM) (fun x hx => hl x (by simp [hx]))
+
+/-- `garbage_collect_dust` (`colada.rs:1568`) leaves a well-formed engine in every outcome.
+    Precondition: `MAX_ACCOUNTS` is a power of two at most `2^16` (`MaxAccountsOk`). -/
+theorem gc_WF (M : Nat) (hMk : MaxAccountsOk M) (e : RiskEngine) (h : RiskEngine.WF M e) :
+    AllPost (garbage_collect_dust M) e (RiskEngine.WF M) := by
+  have hM : 0 < M := by obtain ⟨k, rfl, _⟩ := hMk; exact Nat.two_pow_pos k
+  have hM16 : M ≤ 2 ^ 16 := by obtain ⟨k, rfl, hk⟩ := hMk; exact hk
+  unfold garbage_collect_dust
+  refine AllPost_get_bind _ _ _ ?_
+  refine AllPost_bind _ _ _ _ (gc_scan_WF M _ hM _ _ e h) ?_
+  intro l E1 hx
+  have w1 := gc_scan_WF M _ hM _ _ e h _ _ hx
+  have hl := gc_scan_lt M _ hM _ [] e (by simp) l E1 hx
+  refine AllPost_modify_bind _ _ _ _ ?_
+  refine AllPost_modify_bind _ _ _ _ ?_
+  refine AllPost_pure _ _ _ ?_
+  apply foldl_free_WF M hM16 l _ _ hl
+  unfold RiskEngine.WF at *
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, _, a15⟩ := w1
+  refine ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, ?_, a15⟩
+  show usize_as_u16 _ < 2 ^ 16
+  unfold usize_as_u16 wrapU
+  omega
+
 end ColadaEngine.Percolator
