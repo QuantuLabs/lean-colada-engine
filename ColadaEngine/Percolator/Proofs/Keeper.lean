@@ -1603,4 +1603,124 @@ theorem close_core_cons (M idx o : Nat) (e : RiskEngine)
   · exact AllPost_pure _ _ _ ⟨hc, rfl⟩
   · exact closeRest_cons M idx o e _ _ _ _ hc hv hcap hppt hlt hi hp
 
+/-- The writes of `oracle_close_position_slice_core` after the mark (`colada.rs:2093–2160`),
+    verbatim; its tail is `closeTail`. -/
+def sliceRest (M idx o close_abs : Nat) (e : RiskEngine) (pos : Int) (current_abs_pos cap_before : Nat)
+    (mark_pnl : Int) : EngM ClosedOutcome := do
+  let new_pnl := i128_sat_add (acct e idx).pnl mark_pnl
+  let e := set_pnl e idx new_pnl
+  let new_abs_pos := u128_sat_sub current_abs_pos close_abs
+  let e := setAcct e idx { acct e idx with
+    position_size := if pos > 0 then (new_abs_pos : Int) else -(new_abs_pos : Int) }
+  set e
+  let oi ← someOr (u128_checked_sub e.total_open_interest close_abs) .Overflow
+  let e := { e with total_open_interest := oi }
+  set e
+  if (acct e idx).is_lp then
+    let new_pos := (acct e idx).position_size
+    let n ← someOr ((i128_checked_sub e.net_lp_pos pos).bind (fun v => i128_checked_add v new_pos))
+      .Overflow
+    set { e with net_lp_pos := n }
+    let e ← get
+    let s ← someOr (u128_checked_sub e.lp_sum_abs close_abs) .Overflow
+    set { e with lp_sum_abs := s }
+  closeTail M idx close_abs mark_pnl cap_before
+
+/-- Helper: `oracle_close_position_slice_core` is the read, the delegation to the full close and the mark, followed by `sliceRest` (by `rfl`). -/
+theorem slice_core_split (M idx o c : Nat) :
+    oracle_close_position_slice_core M idx o c = (do
+      let e ← get
+      let pos := (acct e idx).position_size
+      let current_abs_pos := (saturating_abs_i128 pos).toNat
+      if c = 0 ∨ current_abs_pos = 0 then return ClosedOutcome.noClose (acct e idx).capital
+      if c ≥ current_abs_pos then return ← oracle_close_position_core M idx o
+      let entry := (acct e idx).entry_price
+      let cap_before := (acct e idx).capital
+      let diff : Int := if pos > 0 then i128_sat_sub o entry else i128_sat_sub entry o
+      sliceRest M idx o c e pos current_abs_pos cap_before
+        (match (i128_checked_mul diff c).bind (fun v => i128_checked_div v 1000000) with
+          | some p => p
+          | none => -u128_to_i128_clamped cap_before)) := rfl
+
+/-- Helper. -/
+theorem AllPost_ite {α : Type} (c : Prop) [Decidable c] (a b : EngM α) (e : RiskEngine) (Q : RiskEngine → Prop)
+    (ha : c → AllPost a e Q) (hb : ¬c → AllPost b e Q) : AllPost (if c then a else b) e Q := by
+  split
+  · exact ha (by assumption)
+  · exact hb (by assumption)
+
+/-- Helper: writing the closed account (PnL through `set_pnl`, capital unchanged) keeps the
+    per-account side conditions of conservation. -/
+theorem write_inv (e : RiskEngine) (idx : Nat) (P : Int) (a : Account)
+    (hc : Cons e) (hcap : (acct e idx).capital ≤ e.c_tot)
+    (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot) (hlt : e.pnl_pos_tot < 2 ^ 128)
+    (hi : idx < e.accounts.size) (hp : InI 128 (acct e idx).pnl) (hPin : InI 128 P)
+    (hac : a.capital = (acct e idx).capital) (hap : a.pnl = P) :
+    let X := setAcct (set_pnl e idx P) idx a
+    Cons X ∧ X.vault = e.vault ∧ (acct X idx).capital ≤ X.c_tot ∧
+      clamp_pos_i128 (acct X idx).pnl ≤ X.pnl_pos_tot ∧ idx < X.accounts.size ∧ InI 128 (acct X idx).pnl := by
+  intro X
+  have ⟨v1, i1, c1, s1, _, _, _⟩ := set_pnl_parts e idx P hi
+  have hcl := set_pnl_clamp e idx P hPin hp hppt hlt
+  have hi1 : idx < (set_pnl e idx P).accounts.size := by rw [s1]; exact hi
+  have ax : acct X idx = a := acct_setAcct_ne _ _ idx _ hi1
+  have hsX : X.accounts.size = e.accounts.size := by rw [← s1]; exact (setAcct_parts _ _ _).2.2.2
+  refine ⟨?_, v1, ?_, ?_, by rw [hsX]; exact hi, by rw [ax, hap]; exact hPin⟩
+  · show (set_pnl e idx P).c_tot + (set_pnl e idx P).insurance_fund.balance ≤ (set_pnl e idx P).vault
+    rw [c1, i1, v1]; exact hc
+  · rw [ax, hac]; show _ ≤ (set_pnl e idx P).c_tot; rw [c1]; exact hcap
+  · rw [ax, hap]; exact hcl
+
+/-- Helper: the writes of a partial close after the mark keep conservation in every outcome. -/
+theorem sliceRest_cons (M idx o c : Nat) (e : RiskEngine) (pos : Int) (cur cap : Nat) (mk : Int)
+    (hc : Cons e) (hv : e.vault < 2 ^ 128) (hcap : (acct e idx).capital ≤ e.c_tot)
+    (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot) (hlt : e.pnl_pos_tot < 2 ^ 128)
+    (hi : idx < e.accounts.size) (hp : InI 128 (acct e idx).pnl) :
+    AllPost (sliceRest M idx o c e pos cur cap mk) e (fun e' => Cons e' ∧ e'.vault = e.vault) := by
+  unfold sliceRest
+  generalize hP : i128_sat_add (acct e idx).pnl mk = P
+  have hPin : InI 128 P := by rw [← hP]; exact satI_inI _
+  have ⟨_, _, _, _, a1, _, _⟩ := set_pnl_parts e idx P hi
+  obtain ⟨hcX, hvX, hcapX, hpptX, hiX, hpX⟩ := write_inv e idx P
+    { acct (set_pnl e idx P) idx with
+      position_size := if pos > 0 then ((u128_sat_sub cur c : Nat) : Int) else -((u128_sat_sub cur c : Nat) : Int) }
+    hc hcap hppt hlt hi hp hPin
+    (by show (acct (set_pnl e idx P) idx).capital = _; rw [a1])
+    (by show (acct (set_pnl e idx P) idx).pnl = _; rw [a1])
+  refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+  refine AllPost_someOr_bind _ _ _ _ _ ⟨hcX, hvX⟩ ?_
+  intro oi _
+  refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · show AllPost (someOr _ _ >>= _) _ _
+    refine AllPost_someOr_bind _ _ _ _ _ ⟨hcX, hvX⟩ ?_
+    intro n _
+    refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+    refine AllPost_get_bind _ _ _ ?_
+    refine AllPost_someOr_bind _ _ _ _ _ ⟨hcX, hvX⟩ ?_
+    intro sm _
+    refine AllPost_set_bind _ _ _ _ ⟨hcX, hvX⟩ ?_
+    exact closeTail_cons M idx c mk cap e.vault _ hcX hvX hv hcapX hpptX hiX hpX
+  · exact closeTail_cons M idx c mk cap e.vault _ hcX hvX hv hcapX hpptX hiX hpX
+
+/-- A partial liquidation close (`oracle_close_position_slice_core`, which `liquidate_at_oracle`
+    runs first and whose `Overflow` it catches before retrying a full close on the partly written
+    state) never creates money, whatever the outcome: the vault is unchanged and
+    `c_tot + insurance ≤ vault` still holds. Preconditions as in `close_core_cons`. -/
+theorem slice_core_cons (M idx o c : Nat) (e : RiskEngine)
+    (hc : Cons e) (hv : e.vault < 2 ^ 128) (hcap : (acct e idx).capital ≤ e.c_tot)
+    (hppt : clamp_pos_i128 (acct e idx).pnl ≤ e.pnl_pos_tot) (hlt : e.pnl_pos_tot < 2 ^ 128)
+    (hi : idx < e.accounts.size) (hp : InI 128 (acct e idx).pnl) :
+    AllPost (oracle_close_position_slice_core M idx o c) e (fun e' => Cons e' ∧ e'.vault = e.vault) := by
+  rw [slice_core_split]
+  refine AllPost_get_bind _ _ _ ?_
+  dsimp only
+  split
+  · exact AllPost_pure _ _ _ ⟨hc, rfl⟩
+  · split
+    · have hcore := close_core_cons M idx o e hc hv hcap hppt hlt hi hp
+      exact hcore
+    · exact sliceRest_cons M idx o c e _ _ _ _ hc hv hcap hppt hlt hi hp
+
 end ColadaEngine.Percolator
