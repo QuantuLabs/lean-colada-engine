@@ -3397,4 +3397,177 @@ theorem touch_full_WF (M idx now o : Nat) (e : RiskEngine) (h : RiskEngine.WF M 
     exact rest e4 (update_slope_WF M e3 e4 idx w3 h4)
   · exact rest e3 w3
 
+/-- Helper: a successful checked `u128` operation returns a `u128`. -/
+theorem chkU128_in {x : Int} {r : Nat} (h : chkU 128 x = some r) : InU 128 r := by
+  unfold chkU at h; split at h
+  · cases h; unfold InU; omega
+  · cases h
+
+/-- Helper: a `u128` open interest keeps the engine well formed. -/
+theorem WF_oi (M : Nat) (E : RiskEngine) (v : Nat) (h : RiskEngine.WF M E) (hv : InU 128 v) :
+    RiskEngine.WF M { E with total_open_interest := v } := by
+  unfold RiskEngine.WF at *
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, _, a11⟩ := h
+  exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, hv, a11⟩
+
+/-- Helper: an `i128` net LP position keeps the engine well formed. -/
+theorem WF_netlp (M : Nat) (E : RiskEngine) (v : Int) (h : RiskEngine.WF M E) (hv : InI 128 v) :
+    RiskEngine.WF M { E with net_lp_pos := v } := by
+  unfold RiskEngine.WF at *
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, _, a22⟩ := h
+  exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, hv, a22⟩
+
+/-- Helper: a `u128` LP absolute sum keeps the engine well formed. -/
+theorem WF_lpsum (M : Nat) (E : RiskEngine) (v : Nat) (h : RiskEngine.WF M E) (hv : InU 128 v) :
+    RiskEngine.WF M { E with lp_sum_abs := v } := by
+  unfold RiskEngine.WF at *
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, _, a23⟩ := h
+  exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, hv, a23⟩
+
+/-- Helper: an `i128` position and a `u64` entry keep the engine well formed. -/
+theorem WF_pos_entry (M : Nat) (e : RiskEngine) (idx : Nat) (p : Int) (o : Nat) (h : RiskEngine.WF M e)
+    (hi : idx < e.accounts.size) (hp : InI 128 p) (ho : InU 64 o) :
+    RiskEngine.WF M (setAcct e idx { acct e idx with position_size := p, entry_price := o }) := by
+  apply setAcct_WF _ _ _ _ h
+  have ha := acct_WF M e idx h hi
+  unfold Account.WF at *
+  obtain ⟨b1, b2, b3, b4, b5, b6, b7, _, _, b10, b11, b12, b13, b14, b15⟩ := ha
+  exact ⟨b1, b2, b3, b4, b5, b6, b7, hp, ho, b10, b11, b12, b13, b14, b15⟩
+
+/-- Helper: an `i128` position keeps the engine well formed. -/
+theorem WF_pos (M : Nat) (e : RiskEngine) (idx : Nat) (p : Int) (h : RiskEngine.WF M e)
+    (hi : idx < e.accounts.size) (hp : InI 128 p) :
+    RiskEngine.WF M (setAcct e idx { acct e idx with position_size := p }) := by
+  apply setAcct_WF _ _ _ _ h
+  have ha := acct_WF M e idx h hi
+  unfold Account.WF at *
+  obtain ⟨b1, b2, b3, b4, b5, b6, b7, _, b9, b10, b11, b12, b13, b14, b15⟩ := ha
+  exact ⟨b1, b2, b3, b4, b5, b6, b7, hp, b9, b10, b11, b12, b13, b14, b15⟩
+
+/-- Helper: the end of a close keeps the engine well formed in every outcome. -/
+theorem closeTail_WF (M idx abs : Nat) (mk : Int) (cap : Nat) (E : RiskEngine)
+    (h : RiskEngine.WF M E) (hi : idx < M) :
+    AllPost (closeTail M idx abs mk cap) E (RiskEngine.WF M) := by
+  unfold closeTail
+  refine AllPost_liftStep_bind _ _ _ _ h ?_
+  intro e1 h1
+  have w1 := settle_warmup_WF M E e1 idx h h1
+  refine AllPost_get_bind _ _ _ ?_
+  dsimp only
+  split
+  · have w2 := set_pnl_WF M e1 idx 0 w1 (WF_idx M e1 idx w1 hi) (by unfold InI; decide)
+    refine AllPost_set_bind _ _ _ _ w2 ?_
+    refine AllPost_get_bind _ _ _ ?_
+    exact AllPost_pure _ _ _ w2
+  · refine AllPost_get_bind _ _ _ ?_
+    exact AllPost_pure _ _ _ w1
+
+/-- Helper: the writes of a full close keep the engine well formed in every outcome (open
+    interest and LP aggregates are checked, PnL saturates). -/
+theorem closeRest_WF (M idx o : Nat) (e : RiskEngine) (pos : Int) (abs cap : Nat) (mk : Int)
+    (h : RiskEngine.WF M e) (hi : idx < M) (ho : InU 64 o) :
+    AllPost (closeRest M idx o e pos abs cap mk) e (RiskEngine.WF M) := by
+  unfold closeRest
+  generalize hP : i128_sat_add (acct e idx).pnl mk = P
+  have hPin : InI 128 P := by rw [← hP]; exact satI_InI _
+  have w1 := set_pnl_WF M e idx P h (WF_idx M e idx h hi) hPin
+  have hX := WF_pos_entry M _ idx 0 o w1 (WF_idx M _ idx w1 hi) (by unfold InI; decide) ho
+  refine AllPost_set_bind _ _ _ _ hX ?_
+  refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+  intro oi hoi
+  have hY := WF_oi M _ oi hX (chkU128_in hoi)
+  refine AllPost_set_bind _ _ _ _ hY ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · refine AllPost_someOr_bind _ _ _ _ _ hY ?_
+    intro n hn
+    have hZ := WF_netlp M _ n hY (chkI_in hn)
+    refine AllPost_set_bind _ _ _ _ hZ ?_
+    refine AllPost_get_bind _ _ _ ?_
+    refine AllPost_someOr_bind _ _ _ _ _ hZ ?_
+    intro sm hsm
+    have hW := WF_lpsum M _ sm hZ (chkU128_in hsm)
+    refine AllPost_set_bind _ _ _ _ hW ?_
+    exact closeTail_WF M idx abs mk cap _ hW hi
+  · exact closeTail_WF M idx abs mk cap _ hY hi
+
+/-- `oracle_close_position_core` (`colada.rs:2162`) leaves a well-formed engine in EVERY outcome,
+    including the late `Overflow` after the PnL and position writes. Preconditions: `idx <
+    MAX_ACCOUNTS`; the oracle is a `u64` (its Rust type). -/
+theorem close_core_WF (M idx o : Nat) (e : RiskEngine) (h : RiskEngine.WF M e) (hi : idx < M)
+    (ho : InU 64 o) : AllPost (oracle_close_position_core M idx o) e (RiskEngine.WF M) := by
+  rw [close_core_split]
+  refine AllPost_get_bind _ _ _ ?_
+  split
+  · exact AllPost_pure _ _ _ h
+  · exact closeRest_WF M idx o e _ _ _ _ h hi ho
+
+/-- Helper: `saturating_abs` of an `i128` is at most `i128::MAX`. -/
+theorem sat_abs_le (v : Int) (hv : InI 128 v) : (saturating_abs_i128 v).toNat ≤ 2 ^ 127 - 1 := by
+  unfold saturating_abs_i128 InI at *
+  have h127 : (2 : Int) ^ (128 - 1) = 170141183460469231731687303715884105728 := by rfl
+  rw [h127] at hv
+  have h2 : (2 : Nat) ^ 127 = 170141183460469231731687303715884105728 := by rfl
+  rw [h2]
+  split
+  · simp [I128_MAX]
+  · rename_i hne
+    unfold I128_MIN at hne
+    have : v ≠ -170141183460469231731687303715884105728 := by simpa using hne
+    omega
+
+/-- Helper: the writes of a partial close keep the engine well formed in every outcome; the
+    remaining position `±(|pos| − close)` stays an `i128`. -/
+theorem sliceRest_WF (M idx o c : Nat) (e : RiskEngine) (pos : Int) (cur cap : Nat) (mk : Int)
+    (h : RiskEngine.WF M e) (hi : idx < M) (hcur : cur ≤ 2 ^ 127 - 1) :
+    AllPost (sliceRest M idx o c e pos cur cap mk) e (RiskEngine.WF M) := by
+  unfold sliceRest
+  generalize hP : i128_sat_add (acct e idx).pnl mk = P
+  have hPin : InI 128 P := by rw [← hP]; exact satI_InI _
+  have w1 := set_pnl_WF M e idx P h (WF_idx M e idx h hi) hPin
+  have hn : u128_sat_sub cur c ≤ cur := by unfold u128_sat_sub satU; split <;> (try split) <;> omega
+  have hpin : InI 128 (if pos > 0 then ((u128_sat_sub cur c : Nat) : Int) else -((u128_sat_sub cur c : Nat) : Int)) := by
+    have h127 : (2 : Int) ^ (128 - 1) = 170141183460469231731687303715884105728 := by rfl
+    have h2 : (2 : Nat) ^ 127 = 170141183460469231731687303715884105728 := by rfl
+    rw [h2] at hcur
+    unfold InI; rw [h127]; split <;> omega
+  have hX := WF_pos M _ idx _ w1 (WF_idx M _ idx w1 hi) hpin
+  refine AllPost_set_bind _ _ _ _ hX ?_
+  refine AllPost_someOr_bind _ _ _ _ _ hX ?_
+  intro oi hoi
+  have hY := WF_oi M _ oi hX (chkU128_in hoi)
+  refine AllPost_set_bind _ _ _ _ hY ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · show AllPost (someOr _ _ >>= _) _ _
+    refine AllPost_someOr_bind _ _ _ _ _ hY ?_
+    intro n hn2
+    have hnI : InI 128 n := by
+      cases hs : i128_checked_sub _ pos with
+      | none => rw [hs] at hn2; cases hn2
+      | some v => rw [hs] at hn2; exact chkI_in hn2
+    have hZ := WF_netlp M _ n hY hnI
+    refine AllPost_set_bind _ _ _ _ hZ ?_
+    refine AllPost_get_bind _ _ _ ?_
+    refine AllPost_someOr_bind _ _ _ _ _ hZ ?_
+    intro sm hsm
+    have hW := WF_lpsum M _ sm hZ (chkU128_in hsm)
+    refine AllPost_set_bind _ _ _ _ hW ?_
+    exact closeTail_WF M idx c mk cap _ hW hi
+  · exact closeTail_WF M idx c mk cap _ hY hi
+
+/-- `oracle_close_position_slice_core` (`colada.rs:2056`) leaves a well-formed engine in EVERY
+    outcome. Preconditions as for the full close. -/
+theorem slice_core_WF (M idx o c : Nat) (e : RiskEngine) (h : RiskEngine.WF M e) (hi : idx < M)
+    (ho : InU 64 o) : AllPost (oracle_close_position_slice_core M idx o c) e (RiskEngine.WF M) := by
+  rw [slice_core_split]
+  refine AllPost_get_bind _ _ _ ?_
+  dsimp only
+  split
+  · exact AllPost_pure _ _ _ h
+  · split
+    · exact close_core_WF M idx o e h hi ho
+    · exact sliceRest_WF M idx o c e _ _ _ _ h hi
+        (sat_abs_le _ (acct_WF M e idx h (WF_idx M e idx h hi)).2.2.2.2.2.2.2.1)
+
 end ColadaEngine.Percolator
