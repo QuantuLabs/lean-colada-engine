@@ -6,6 +6,7 @@
 -/
 import ColadaEngine.Limbs.Convert
 import ColadaEngine.Proofs.U256
+import ColadaEngine.Proofs.Partition
 
 namespace ColadaEngine.Proofs.ConvertRefines
 
@@ -284,5 +285,101 @@ theorem displayedSubatomImpairmentBoundQuoteE6_refines (prices : PriceBoundsQ64)
   refine bind_ref U256.toNat _ (by rw [mulU64, fromU128_toNat _ hp]; rfl) (fun num => ?_)
   refine bind_ref U256.toNat _ (by rw [shl, fromU64_toNat]) (fun den => ?_)
   exact divCeil num den
+
+/-! ### The headline theorems, for the limb code
+
+Each corollary below transports a theorem of `Proofs/Rounding.lean` or `Proofs/Partition.lean`
+from the `Nat` specification to the limb code through the refinement above. `p < 2 ^ 128` is
+the Rust `u128` type of the price; `Limbs.collateralScale d = .ok s` names the scale of the
+decimals the call accepted. Notation: `D = s * 2^64`, `P = price * 10^6`. -/
+
+theorem ok_of_ref {α σ ε : Type} {f : α → σ} {m : Except ε α} {m' : Except ε σ} {r : α}
+    (href : m.map f = m') (h : m = .ok r) : m' = .ok (f r) := by
+  rw [← href, h]; rfl
+
+theorem scale_ok {d : UInt8} {s : UInt64} (h : Limbs.collateralScale d = .ok s) :
+    collateralScale d.toNat = .ok s.toNat := ok_of_ref (collateralScale_refines d) h
+
+/-- The quote value the limbs compute for `atoms` is never above their exact value: a user is
+never credited a fraction of a quote unit their atoms are not worth. -/
+theorem limb_quote_rounds_down {a : UInt64} {p : Nat} {d : UInt8} {v : U256} {s : UInt64}
+    (hp : p < 2 ^ 128) (h : Limbs.quoteE6FloorWide a p d = .ok v)
+    (hs : Limbs.collateralScale d = .ok s) :
+    v.toNat * (s.toNat * Q64) ≤ a.toNat * (p * E6) ∧
+      a.toNat * (p * E6) < (v.toNat + 1) * (s.toNat * Q64) :=
+  quoteE6FloorWide_rounds_down (ok_of_ref (quoteE6FloorWide_refines a p hp d) h) (scale_ok hs)
+
+/-- Payout never overpays: the atoms the limbs pay for a quote amount are worth at most that
+amount, and one atom more would be worth more. -/
+theorem limb_payout_never_overpays {q : U256} {p : Nat} {d : UInt8} {b : U256} {s : UInt64}
+    (hp : p < 2 ^ 128) (h : Limbs.atomsPayoutFloorWide q p d = .ok b)
+    (hs : Limbs.collateralScale d = .ok s) :
+    b.toNat * (p * E6) ≤ q.toNat * (s.toNat * Q64) ∧
+      q.toNat * (s.toNat * Q64) < (b.toNat + 1) * (p * E6) :=
+  atomsPayoutFloorWide_rounds_down (ok_of_ref (atomsPayoutFloorWide_refines q p hp d) h)
+    (scale_ok hs)
+
+/-- Debit always covers: the atoms the limbs take for a quote amount are worth at least that
+amount, and one atom fewer would not be. -/
+theorem limb_debit_always_covers {q : U256} {p : Nat} {d : UInt8} {c : U256} {s : UInt64}
+    (hp : p < 2 ^ 128) (h : Limbs.atomsDebitCeilWide q p d = .ok c)
+    (hs : Limbs.collateralScale d = .ok s) :
+    q.toNat * (s.toNat * Q64) ≤ c.toNat * (p * E6) ∧
+      c.toNat * (p * E6) < q.toNat * (s.toNat * Q64) + p * E6 :=
+  atomsDebitCeilWide_rounds_up (ok_of_ref (atomsDebitCeilWide_refines q p hp d) h) (scale_ok hs)
+
+/-- The margin credit the limbs compute is at most half the atoms' exact value. -/
+theorem limb_credit_rounds_down {a : UInt64} {p : Nat} {d : UInt8} {c : U256} {s : UInt64}
+    (hp : p < 2 ^ 128) (h : Limbs.creditedQuoteE6Wide a p d = .ok c)
+    (hs : Limbs.collateralScale d = .ok s) :
+    2 * c.toNat * (s.toNat * Q64) ≤ a.toNat * (p * E6) ∧
+      a.toNat * (p * E6) < (2 * c.toNat + 2) * (s.toNat * Q64) :=
+  creditedQuoteE6Wide_rounds_down (ok_of_ref (creditedQuoteE6Wide_refines a p hp d) h)
+    (scale_ok hs)
+
+/-- The partition the limbs compute conserves the loss: covered plus uncovered is the loss. -/
+theorem limb_partition_conserves {loss : UInt64} {pr : PriceBoundsQ64} {d : UInt8}
+    {e : UInt64} {r : Limbs.FinalDebitPartition} (hp : pr.pLo < 2 ^ 128)
+    (h : Limbs.finalDebitPartition loss pr d e = .ok r) :
+    r.coveredLossQuoteE6.toNat + r.uncoveredLossQuoteE6.toNat = loss.toNat :=
+  finalDebitPartition_conserves (ok_of_ref (finalDebitPartition_refines loss pr hp d e) h)
+
+/-- The limbs never debit more atoms than were eligible. -/
+theorem limb_partition_debit_le_eligible {loss : UInt64} {pr : PriceBoundsQ64} {d : UInt8}
+    {e : UInt64} {r : Limbs.FinalDebitPartition} (hp : pr.pLo < 2 ^ 128)
+    (h : Limbs.finalDebitPartition loss pr d e = .ok r) :
+    r.debitedAtoms.toNat ≤ e.toNat :=
+  finalDebitPartition_debit_le_eligible (ok_of_ref (finalDebitPartition_refines loss pr hp d e) h)
+
+/-- The covered loss the limbs book is backed: the debited atoms are worth at least it at
+`p_lo`. -/
+theorem limb_partition_covered_backed {loss : UInt64} {pr : PriceBoundsQ64} {d : UInt8}
+    {e : UInt64} {r : Limbs.FinalDebitPartition} {s : UInt64} (hp : pr.pLo < 2 ^ 128)
+    (h : Limbs.finalDebitPartition loss pr d e = .ok r) (hs : Limbs.collateralScale d = .ok s) :
+    r.coveredLossQuoteE6.toNat * (s.toNat * Q64) ≤ r.debitedAtoms.toNat * (pr.pLo * E6) :=
+  finalDebitPartition_covered_backed (ok_of_ref (finalDebitPartition_refines loss pr hp d e) h)
+    (scale_ok hs)
+
+/-- The open requirement the limbs compute is exact: twice the initial margin, and the fewest
+atoms whose credit at `p_lo` reaches the initial margin. -/
+theorem limb_open_requirement_exact {im : UInt64} {pr : PriceBoundsQ64} {d : UInt8}
+    {free : UInt64} {r : Limbs.OpenRequirement} (hp : pr.pLo < 2 ^ 128)
+    (h : Limbs.openPreHaircutRequirement im pr d free = .ok r) :
+    r.requiredPreHaircutQuoteE6Wide.toNat = 2 * im.toNat ∧
+    (∃ c, creditedQuoteE6Wide r.requiredAllocationAtoms.toNat pr.pLo d.toNat = .ok c ∧
+      im.toNat ≤ c) ∧
+    (∀ a c, creditedQuoteE6Wide a pr.pLo d.toNat = .ok c → im.toNat ≤ c →
+      r.requiredAllocationAtoms.toNat ≤ a) :=
+  openPreHaircutRequirement_exact
+    (ok_of_ref (openPreHaircutRequirement_refines im pr hp d free) h) (by unfold U128_MAX; omega)
+
+/-- The display bound the limbs compute is one atom's value at `p_hi`, rounded up. -/
+theorem limb_display_bound {pr : PriceBoundsQ64} {d : UInt8} {b : U256} {s : UInt64}
+    (hp : pr.pHi < 2 ^ 128) (h : Limbs.displayedSubatomImpairmentBoundQuoteE6 pr d = .ok b)
+    (hs : Limbs.collateralScale d = .ok s) :
+    pr.pHi * E6 ≤ b.toNat * (s.toNat * Q64) ∧
+      b.toNat * (s.toNat * Q64) < pr.pHi * E6 + s.toNat * Q64 :=
+  displayedSubatomImpairmentBoundQuoteE6_bounds
+    (ok_of_ref (displayedSubatomImpairmentBoundQuoteE6_refines pr hp d) h) (scale_ok hs)
 
 end ColadaEngine.Proofs.ConvertRefines
