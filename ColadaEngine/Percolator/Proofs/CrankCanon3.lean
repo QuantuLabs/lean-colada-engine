@@ -182,8 +182,9 @@ macro "kq_step" : tactic => `(tactic| first
       warmup, liquidation or force-realize, LP tracking) that succeeds keeps `CanonInv ∧ R`. This
       is where the liquidation's own theorem and the room for each PnL write are consumed.
     The sweep-completion step sets `lp_max_abs := lp_max_abs_sweep` (`colada.rs:1875`); there the
-    LP maximum clause of `CanonInv` needs the accumulator to bound every LP position, which no
-    hypothesis on the input implies, so the statement is for a sweep that does not complete. -/
+    LP maximum clause of `CanonInv` holds when the accumulator bounds every LP position, which
+    `CanonInv` on the input does not state, so the statement is for a sweep that does not
+    complete in this call. -/
 theorem keeper_crank_canon {M caller now o : Nat} {rate : Int} {ap : Bool} (R : RiskEngine → Prop)
     (hpow : ∃ k, M = 2 ^ k) (hM16 : M ≤ U16_MAX)
     (hRs : ∀ e e', R e → Same e e' → R e')
