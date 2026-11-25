@@ -1657,4 +1657,29 @@ theorem top_up_spec {e e' : RiskEngine} {amount : Nat} {b : Bool}
   intro hc
   unfold Conserved at *; dsimp only; omega
 
+
+/-- **A top-up keeps the engine well-formed.** Every field stays inside its Rust integer type and
+    the slab shape is unchanged. -/
+theorem top_up_wf {M : Nat} {e e' : RiskEngine} {amount : Nat} {b : Bool}
+    (hw : RiskEngine.WF M e) (h : top_up_insurance_fund e amount = .ok (e', b)) :
+    RiskEngine.WF M e' := by
+  unfold top_up_insurance_fund at h
+  simp only [ex_bind_ok, ex_pure_ok, Prod.mk.injEq] at h
+  obtain ⟨_, hin, rfl, rfl⟩ := h
+  have hb := check_inflow_ok hin
+  obtain ⟨h1, ⟨h2a, h2b⟩, rest⟩ := hw
+  refine ⟨?_, ⟨?_, h2b⟩, rest⟩
+  · show add_u128 e.vault amount < 2 ^ 128
+    rw [add_u128, u128_sat_add_eq hb.1]; exact hb.1
+  · show add_u128 e.insurance_fund.balance amount < 2 ^ 128
+    rw [add_u128, u128_sat_add_eq hb.2.1]; exact hb.2.1
+
+/-- **Advancing the clock keeps the engine well-formed** (the slot saturates at `u64::MAX`). -/
+theorem advance_slot_wf {M : Nat} {e : RiskEngine} {s : Nat} (hw : RiskEngine.WF M e) :
+    RiskEngine.WF M (advance_slot e s) := by
+  obtain ⟨h1, h2, h3, _, rest⟩ := hw
+  refine ⟨h1, h2, h3, ?_, rest⟩
+  show u64_sat_add e.current_slot s < 2 ^ 64
+  unfold u64_sat_add satU; split <;> (try split) <;> omega
+
 end ColadaEngine.Percolator
