@@ -332,6 +332,18 @@ abbrev Result (α : Type) := Except RiskError α
 def div_u128 (a b : Nat) : Result Nat :=
   if b = 0 then .error .Overflow else .ok (a / b)
 
+/-- A result paired with the engine state reached when the function returned. Used for the
+    functions whose errors some Rust caller swallows (`let _ = …`, `.is_ok()`): there the
+    mutations made before the failing check are NOT rolled back, so the model must keep them. -/
+abbrev StResult (α : Type) := RiskEngine × Result α
+
+/-- The error-only view of a state-carrying result (what a caller that propagates with `?`
+    observes: on `Err` the runtime rolls the whole instruction back). -/
+def StResult.toResult {α : Type} (r : StResult α) : Except RiskError (RiskEngine × α) :=
+  match r.2 with
+  | .ok a => .ok (r.1, a)
+  | .error err => .error err
+
 example : div_u128 7 0 = .error .Overflow := rfl
 example : div_u128 7 2 = .ok 3 := rfl
 
