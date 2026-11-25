@@ -2598,4 +2598,237 @@ theorem side_crank_visit (M idx now o : Nat) (fra : Bool) (s : CrankLoop) (e : R
     intro n E6 s6
     exact hj4 _ _ _ s6
 
+/-- One crank loop run (`colada.rs:1765–1876`) entered with budget left and fewer than
+    `MAX_ACCOUNTS` slots scanned returns, on success, a cursor that is a real slot index
+    (`< MAX_ACCOUNTS`), so the next crank resumes at an account that exists. -/
+theorem crank_loop_idx_lt (M now o : Nat) (fra : Bool) (hM : 0 < M) (fuel : Nat) (s : CrankLoop)
+    (hp : s.accounts_processed < ACCOUNTS_PER_CRANK) (hs : s.slots_scanned < M) :
+    OkPost (crank_loop M now o fra (fuel + 1) s) (fun r => r.idx < M) := by
+  simp only [crank_loop]
+  rw [if_neg (by simp only [Bool.not_eq_true', decide_eq_false_iff_not]; omega)]
+  apply OkPost_bind; intro w
+  have hrec : ∀ s2 : CrankLoop, s2.idx < M → OkPost (crank_loop M now o fra fuel s2) (fun r => r.idx < M) := by
+    intro s2 h2
+    exact OkPost_mono _ _ _ (crank_loop_idx M now o fra hM fuel s2) (fun r hr => by
+      rcases hr with h | h
+      · rw [h]; exact h2
+      · exact h)
+  split
+  · apply OkPost_bind; intro x
+    apply OkPost_bind; intro g
+    split
+    · exact OkPost_pure _ _ (mask_lt _ _ hM)
+    · exact hrec _ (mask_lt _ _ hM)
+  · apply OkPost_bind; intro g
+    split
+    · exact OkPost_pure _ _ (mask_lt _ _ hM)
+    · exact hrec _ (mask_lt _ _ hM)
+
+/-- Helper: reading a bitmap word (or panicking past it) moves no money and writes nothing. -/
+theorem AllPost_usedWord (b : Nat) (e : RiskEngine) (Q : RiskEngine → Prop) (he : Q e) :
+    AllPost (usedWord b) e Q := by
+  unfold usedWord
+  refine AllPost_get_bind _ _ _ ?_
+  split
+  · exact AllPost_pure _ _ _ he
+  · exact AllPost_panic _ _ he
+
+/-- Charging the maintenance fee of one account never moves the crank cursor. -/
+theorem charge_maintenance_cursor (e : RiskEngine) (idx now dt : Nat) :
+    (charge_maintenance e idx now dt).1.crank_cursor = e.crank_cursor := by
+  unfold charge_maintenance; dsimp only; split <;> rfl
+
+/-- The crank's best-effort maintenance settlement of one account never moves the crank cursor,
+    in every outcome. -/
+theorem settle_for_crank_cursor (M : Nat) (e e' : RiskEngine) (idx now p : Nat)
+    (h : settle_maintenance_fee_best_effort_for_crank M e idx now = .ok (e', p)) : e'.crank_cursor = e.crank_cursor := by
+  unfold settle_maintenance_fee_best_effort_for_crank at h
+  split at h
+  · cases h
+  · dsimp only at h
+    split at h
+    · injection h with h; cases h; rfl
+    · injection h with h
+      have := charge_maintenance_cursor e idx now (u64_sat_sub now (acct e idx).last_fee_slot)
+      rw [h] at this; exact this
+
+/-- The dust scan of `garbage_collect_dust` (`colada.rs:1568–1638`) never moves the crank cursor,
+    in every outcome, whatever slots it visits. -/
+theorem gc_scan_cursor (M start c : Nat) (l : List Nat) :
+    ∀ (acc : List Nat) (e : RiskEngine), e.crank_cursor = c →
+      AllPost (gc_scan M start l acc) e (fun e' => e'.crank_cursor = c) := by
+  induction l with
+  | nil => intro acc e hc; exact AllPost_pure _ _ _ hc
+  | cons offset rest ih =>
+    intro acc e hc
+    simp only [gc_scan]
+    split
+    · exact AllPost_pure _ _ _ hc
+    refine AllPost_bind_post _ _ _ _ (AllPost_usedWord _ _ _ hc) ?_
+    intro w E1 h1
+    split
+    · exact ih _ _ h1
+    refine AllPost_bind_post _ _ _ _ (AllPost_accountAt _ _ _ h1) ?_
+    intro a E2 h2
+    split
+    · exact ih _ _ h2
+    refine AllPost_get_bind _ _ _ ?_
+    split
+    · rename_i e' p heq
+      have hX : e'.crank_cursor = c := (settle_for_crank_cursor M _ e' _ _ p heq).trans h2
+      refine AllPost_set_bind _ _ _ _ hX ?_
+      refine AllPost_bind_post _ _ _ _ (AllPost_accountAt _ _ _ hX) ?_
+      intro a E4 h4
+      split
+      · exact ih _ _ h4
+      refine AllPost_get_bind _ _ _ ?_
+      split
+      · refine AllPost_set_bind _ _ _ _ h4 ?_
+        refine AllPost_get_bind _ _ _ ?_
+        split
+        · refine AllPost_set_bind _ _ _ _ h4 ?_
+          exact ih _ _ h4
+        · exact ih _ _ h4
+      · refine AllPost_get_bind _ _ _ ?_
+        split
+        · refine AllPost_set_bind _ _ _ _ h4 ?_
+          exact ih _ _ h4
+        · exact ih _ _ h4
+    · refine AllPost_bind_post _ _ _ _ (AllPost_accountAt _ _ _ h2) ?_
+      intro a E4 h4
+      split
+      · exact ih _ _ h4
+      refine AllPost_get_bind _ _ _ ?_
+      split
+      · refine AllPost_set_bind _ _ _ _ h4 ?_
+        refine AllPost_get_bind _ _ _ ?_
+        split
+        · refine AllPost_set_bind _ _ _ _ h4 ?_
+          exact ih _ _ h4
+        · exact ih _ _ h4
+      · refine AllPost_get_bind _ _ _ ?_
+        split
+        · refine AllPost_set_bind _ _ _ _ h4 ?_
+          exact ih _ _ h4
+        · exact ih _ _ h4
+
+/-- Freeing dust slots (returning them to the free list) never moves the crank cursor. -/
+theorem foldl_free_cursor (l : List Nat) : ∀ e : RiskEngine, (l.foldl free_slot e).crank_cursor = e.crank_cursor := by
+  induction l with
+  | nil => intro e; rfl
+  | cons i rest ih => intro e; rw [List.foldl_cons, ih]; rfl
+
+/-- `garbage_collect_dust` (`colada.rs:1568`) leaves the crank cursor where the sweep put it, in
+    every outcome: garbage collection cannot make the next crank skip or repeat accounts. -/
+theorem gc_cursor_frame (M : Nat) (e : RiskEngine) :
+    AllPost (garbage_collect_dust M) e (fun e' => e'.crank_cursor = e.crank_cursor) := by
+  unfold garbage_collect_dust
+  refine AllPost_get_bind _ _ _ ?_
+  refine AllPost_bind_post _ _ _ _ (gc_scan_cursor M _ _ _ _ e rfl) ?_
+  intro l E1 h1
+  refine AllPost_modify_bind _ _ _ _ ?_
+  refine AllPost_modify_bind _ _ _ _ ?_
+  refine AllPost_pure _ _ _ ?_
+  rw [foldl_free_cursor]; exact h1
+
+/-- `P` holds of the result and the state of every `Ok` run of `m` from `e`. -/
+def OkSt {α : Type} (m : EngM α) (e : RiskEngine) (P : α → RiskEngine → Prop) : Prop :=
+  ∀ a e', m.exec e = (.ok a, e') → P a e'
+
+/-- Helper. -/
+theorem OkSt_bind {α β : Type} (m : EngM α) (f : α → EngM β) (e : RiskEngine) (P : β → RiskEngine → Prop)
+    (h : ∀ a e1, m.exec e = (.ok a, e1) → OkSt (f a) e1 P) : OkSt (m >>= f) e P := by
+  intro b e' hx
+  rw [exec_bind] at hx
+  cases h1 : m.exec e with
+  | mk r e1 =>
+    rw [h1] at hx
+    cases r with
+    | ok a => exact h a e1 h1 b e' hx
+    | error x => cases hx
+
+/-- Helper. -/
+theorem OkSt_pure {α : Type} (a : α) (e : RiskEngine) (P : α → RiskEngine → Prop) (h : P a e) :
+    OkSt (pure a) e P := by
+  intro b e' hx; rw [exec_pure] at hx; cases hx; exact h
+
+/-- Helper. -/
+theorem OkSt_ite {α : Type} (c : Prop) [Decidable c] (a b : EngM α) (e : RiskEngine) (P : α → RiskEngine → Prop)
+    (ha : c → OkSt a e P) (hb : ¬c → OkSt b e P) : OkSt (if c then a else b) e P := by
+  split
+  · exact ha (by assumption)
+  · exact hb (by assumption)
+
+/-- Helper. -/
+theorem OkSt_modify_bind {β : Type} (g : RiskEngine → RiskEngine) (f : PUnit → EngM β) (E : RiskEngine)
+    (P : β → RiskEngine → Prop) (h : OkSt (f ()) (g E) P) : OkSt (modify g >>= f) E P := by
+  intro b e' hx; rw [exec_bind] at hx; exact h b e' hx
+
+/-- The `as u16` cast of the cursor (`colada.rs:1870`) is exact for any slot index of a market
+    with at most `2^16` accounts, so storing the cursor never wraps it to another account. -/
+theorem usize_as_u16_lt (x M : Nat) (hM : MaxAccountsOk M) (h : x < M) : usize_as_u16 x = x := by
+  obtain ⟨k, rfl, hk⟩ := hM
+  unfold usize_as_u16 wrapU
+  have : x < 2 ^ 16 := Nat.lt_of_lt_of_le h hk
+  omega
+
+/-- Helper. -/
+theorem OkSt_get_bind {β : Type} (f : RiskEngine → EngM β) (E : RiskEngine) (P : β → RiskEngine → Prop)
+    (h : OkSt (f E) E P) : OkSt (get >>= f) E P := by
+  intro b e' hx; rw [exec_bind, exec_get] at hx; exact h b e' hx
+
+/-- Helper. -/
+theorem OkSt_set_bind {β : Type} (x : RiskEngine) (f : PUnit → EngM β) (E : RiskEngine)
+    (P : β → RiskEngine → Prop) (h : OkSt (f ()) x P) : OkSt (set x >>= f) E P := by
+  intro b e' hx; rw [exec_bind, exec_set] at hx; exact h b e' hx
+
+/-- Helper: an `Err` never satisfies an `Ok`-only obligation. -/
+theorem OkSt_throw_bind {α β : Type} (err : RiskError) (f : α → EngM β) (E : RiskEngine)
+    (P : β → RiskEngine → Prop) : OkSt (throwR err >>= f) E P := by
+  intro b e' hx; rw [exec_bind] at hx; cases hx
+
+/-- The loop as `keeper_crank` starts it (nothing processed, nothing scanned, fuel
+    `MAX_ACCOUNTS`) returns a cursor that survives the `u16` cast as a real slot index. -/
+theorem crank_loop_sweep_idx_lt (M now o : Nat) (fra : Bool) (hM : MaxAccountsOk M) (s0 s : CrankLoop)
+    (E E' : RiskEngine) (h0 : s0.accounts_processed = 0) (h1 : s0.slots_scanned = 0)
+    (hs : (crank_loop M now o fra M s0).exec E = (.ok s, E')) : usize_as_u16 s.idx < M := by
+  have hpos : 0 < M := by obtain ⟨k, rfl, _⟩ := hM; exact Nat.two_pow_pos k
+  obtain ⟨m, hm⟩ : ∃ m, M = m + 1 := ⟨M - 1, by omega⟩
+  have h := crank_loop_idx_lt M now o fra hpos m s0 (by rw [h0]; decide) (by rw [h1]; exact hpos)
+  rw [← hm] at h
+  have hlt := h E s E' hs
+  rw [usize_as_u16_lt _ _ hM hlt]; exact hlt
+
+set_option hygiene false in
+macro "kc_step" : tactic => `(tactic| first
+  | (with_reducible refine OkSt_modify_bind _ _ _ _ ?_)
+  | (with_reducible refine OkSt_get_bind _ _ _ ?_)
+  | (with_reducible refine OkSt_set_bind _ _ _ _ ?_)
+  | (with_reducible refine OkSt_throw_bind _ _ _ _)
+  | (with_reducible refine OkSt_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_))
+  | (with_reducible show OkSt (crank_loop _ _ _ _ _ _ >>= _) _ _
+     with_reducible refine OkSt_bind _ _ _ _ ?_
+     intro s Es hs
+     have hc := crank_loop_sweep_idx_lt _ _ _ _ ‹MaxAccountsOk _› _ _ _ _ rfl rfl hs)
+  | (with_reducible show OkSt (garbage_collect_dust _ >>= _) _ _
+     with_reducible refine OkSt_bind _ _ _ _ ?_
+     intro n E7 h7
+     with_reducible refine OkSt_get_bind _ _ _ ?_
+     exact OkSt_pure _ _ _ ⟨by rw [gc_cursor_frame _ _ _ _ h7]; exact hc, rfl⟩)
+  | (with_reducible refine OkSt_bind _ _ _ _ ?_
+     intro _ _ _))
+
+/-- Every successful `keeper_crank` (`colada.rs:1703`) stores a crank cursor that is a real slot
+    (`< MAX_ACCOUNTS`) and reports exactly that cursor in `last_cursor`: after any crank, the next
+    one resumes at an existing account, and keepers see where it is. Precondition: the slab
+    size is a power of two at most `2^16` (`MaxAccountsOk`, the `MAX_ACCOUNTS` constraint of
+    `colada.rs` that the `ACCOUNT_IDX_MASK` wrap relies on). -/
+theorem keeper_crank_cursor (M caller now o : Nat) (rate : Int) (ap : Bool) (hM : MaxAccountsOk M)
+    (e : RiskEngine) :
+    OkSt (keeper_crank M caller now o rate ap) e
+      (fun r e' => e'.crank_cursor < M ∧ r.last_cursor = e'.crank_cursor) := by
+  unfold keeper_crank
+  simp only
+  repeat' kc_step
+
 end ColadaEngine.Percolator
