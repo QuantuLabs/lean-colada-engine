@@ -124,3 +124,5 @@ import ColadaEngine.Percolator.Kani.FinalFBb
 import ColadaEngine.Percolator.Kani.FinalFBc
 import ColadaEngine.Percolator.Kani.FinalFBd
 import ColadaEngine.Percolator.Kani.FinalFBe
+import ColadaEngine.Percolator.Proofs.CrankNP
+import ColadaEngine.Percolator.Proofs.CrankNP2
