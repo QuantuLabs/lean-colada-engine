@@ -206,4 +206,40 @@ theorem liquidate_canon {M : Nat} {e e' : RiskEngine} {idx now o : Nat} {b : Boo
       exact fin_modify hc4 h
     · simp only [hb, Bool.false_eq_true, ↓reduceIte] at h
       exact fin_modify hc2 h
+/-- The size of a signed sum is at most the sum of the sizes. -/
+theorem natAbs_sum_le (L : List Nat) (f : Nat → Int) :
+    ((L.map f).sum).natAbs ≤ (L.map (fun i => (f i).natAbs)).sum := by
+  induction L with
+  | nil => simp
+  | cons x t ih =>
+    simp only [List.map_cons, List.sum_cons]
+    exact Nat.le_trans (Int.natAbs_add_le _ _) (Nat.add_le_add_left ih _)
+
+/-- In a canonical engine the net LP position is at most the LP gross position, which is at most
+    the total open interest. -/
+theorem lp_abs_le_oi {M : Nat} {e : RiskEngine} (hinv : CanonInv M e) :
+    e.net_lp_pos.natAbs ≤ e.lp_sum_abs ∧ e.lp_sum_abs ≤ e.total_open_interest := by
+  obtain ⟨-, -, hoi, hnet, hla, -, -⟩ := hinv.1.1
+  rw [hnet, hla, hoi]
+  unfold sum_lp_pos sum_lp_abs sum_abs_pos slotSumI slotSum
+  refine ⟨?_, TradeInv.sum_map_le (fun x _ => by dsimp only; split <;> omega)⟩
+  refine Nat.le_trans (natAbs_sum_le _ _) (Nat.le_of_eq ?_)
+  congr 1; apply List.map_congr_left; intro i _; dsimp only; split <;> rfl
+
+/-- **Discharge of the size conjuncts of `LiqHyp` from one simple bound.** In a canonical engine
+    whose total open interest is below `2^126` units (with every position at most
+    `MAX_POSITION_ABS = 10^20 < 2^67`, this holds for any `MAX_ACCOUNTS < 2^59`), a used account's
+    position is below `2^127` in absolute value, the open interest and the LP gross position fit a
+    `u128`, the net LP position fits an `i128`, and the LP room `LpRoom` holds. The liquidation
+    touch keeps the invariant (`touch_for_liquidation_canon`), so this applies to the state after
+    the touch. -/
+theorem liqHyp_bounds {M : Nat} {e : RiskEngine} {idx : Nat} (hinv : CanonInv M e)
+    (hu : is_used M e idx = true) (hoi : e.total_open_interest < 2 ^ 126) :
+    (acct e idx).position_size.natAbs < 2 ^ 127 ∧ e.total_open_interest ≤ U128_MAX ∧
+      e.lp_sum_abs ≤ U128_MAX ∧ InI 128 e.net_lp_pos ∧ LpRoom e idx := by
+  obtain ⟨hn, hl⟩ := lp_abs_le_oi hinv
+  have hp : (acct e idx).position_size.natAbs ≤ e.total_open_interest := by
+    rw [hinv.1.1.2.2.1]; exact le_slotSum M e idx (fun a => a.position_size.natAbs) hu
+  unfold LpRoom InI Percolator.U128_MAX
+  refine ⟨by omega, by omega, by omega, ⟨by omega, by omega⟩, fun _ => ⟨by omega, by omega⟩⟩
 end ColadaEngine.Percolator.FR
