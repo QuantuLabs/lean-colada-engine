@@ -20,6 +20,7 @@ def withdrawPre (M : Nat) (e : RiskEngine) (idx now_slot oracle_price : Nat) : R
   if !Local.is_used M e idx then throw .AccountNotFound
   Local.touch_account_full M e idx now_slot oracle_price
 
+/-- `withdraw` is its settlement prefix followed by `withdrawCommit` (the amount is read only by the commit). -/
 theorem withdraw_eq_pre (M : Nat) (e : RiskEngine) (idx amount now o : Nat) :
     withdraw M e idx amount now o =
       (withdrawPre M e idx now o >>= fun e' => withdrawCommit e' idx amount o) := by
@@ -41,6 +42,7 @@ theorem withdraw_eq_pre (M : Nat) (e : RiskEngine) (idx amount now o : Nat) :
           show (if _ then _ else _) = (if _ then _ else _) >>= _
           split <;> rfl
 
+/-- Helper: writing capital leaves the position of the slot unchanged. -/
 theorem acc_setcap_pos (e : RiskEngine) (idx c : Nat) :
     (Local.acc (Local.set_capital e idx c) idx).position_size = (Local.acc e idx).position_size := by
   unfold Local.set_capital Local.modAcc Local.setAcc Local.acc
@@ -87,6 +89,7 @@ def h29PreOf (S : Option (RiskEngine × Nat)) (d : Nat) : Bool :=
     and price 10^6 succeeds and leaves the account flat with its whole deposit as capital. -/
 def h29Pre (d : Nat) : Bool := h29PreOf (h29Setup d) d
 
+/-- Helper: what a successful `h29PreOf` check says. -/
 theorem h29PreOf_sound {S : Option (RiskEngine × Nat)} {d : Nat} (h : h29PreOf S d = true) :
     ∃ e u e1, S = some (e, u) ∧ withdrawPre 4 e u 0 1000000 = .ok e1 ∧
       (Local.acc e1 u).position_size = 0 ∧ (Local.acc e1 u).capital = d := by
@@ -103,6 +106,7 @@ theorem h29PreOf_sound {S : Option (RiskEngine × Nat)} {d : Nat} (h : h29PreOf 
 /-- The deposits `a + 1 .. a + n`. -/
 def h29Chunk (a n : Nat) : Bool := (List.range n).all (fun k => h29Pre (a + k + 1))
 
+/-- Helper: reading one deposit out of a checked chunk. -/
 theorem h29Chunk_get {a n d : Nat} (h : h29Chunk a n = true) (h1 : a < d) (h2 : d ≤ a + n) :
     h29Pre d = true := by
   unfold h29Chunk at h
@@ -110,27 +114,48 @@ theorem h29Chunk_get {a n d : Nat} (h : h29Chunk a n = true) (h1 : a < d) (h2 : 
   have := h (d - a - 1) (by omega)
   rwa [show a + (d - a - 1) + 1 = d by omega] at this
 
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c0 : h29Chunk 0 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c1 : h29Chunk 500 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c2 : h29Chunk 1000 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c3 : h29Chunk 1500 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c4 : h29Chunk 2000 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c5 : h29Chunk 2500 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c6 : h29Chunk 3000 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c7 : h29Chunk 3500 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c8 : h29Chunk 4000 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c9 : h29Chunk 4500 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c10 : h29Chunk 5000 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c11 : h29Chunk 5500 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c12 : h29Chunk 6000 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c13 : h29Chunk 6500 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c14 : h29Chunk 7000 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c15 : h29Chunk 7500 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c16 : h29Chunk 8000 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c17 : h29Chunk 8500 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c18 : h29Chunk 9000 500 = true := by decide +kernel
+/-- Helper: one chunk of 500 deposits, checked by the kernel. -/
 theorem h29c19 : h29Chunk 9500 499 = true := by decide +kernel
 
+/-- Helper: the deposits of one quarter of the range. -/
 theorem h29g0 {d : Nat} (h0 : 0 < d) (h1 : d ≤ 2500) (h2 : d < 10000) : h29Pre d = true := by
   by_cases c0 : d ≤ 500
   · exact h29Chunk_get h29c0 (by omega) c0
@@ -142,6 +167,7 @@ theorem h29g0 {d : Nat} (h0 : 0 < d) (h1 : d ≤ 2500) (h2 : d < 10000) : h29Pre
   · exact h29Chunk_get h29c3 (by omega) c3
   exact h29Chunk_get h29c4 (by omega) (by omega)
 
+/-- Helper: the deposits of one quarter of the range. -/
 theorem h29g1 {d : Nat} (h0 : 2500 < d) (h1 : d ≤ 5000) (h2 : d < 10000) : h29Pre d = true := by
   by_cases c5 : d ≤ 3000
   · exact h29Chunk_get h29c5 (by omega) c5
@@ -153,6 +179,7 @@ theorem h29g1 {d : Nat} (h0 : 2500 < d) (h1 : d ≤ 5000) (h2 : d < 10000) : h29
   · exact h29Chunk_get h29c8 (by omega) c8
   exact h29Chunk_get h29c9 (by omega) (by omega)
 
+/-- Helper: the deposits of one quarter of the range. -/
 theorem h29g2 {d : Nat} (h0 : 5000 < d) (h1 : d ≤ 7500) (h2 : d < 10000) : h29Pre d = true := by
   by_cases c10 : d ≤ 5500
   · exact h29Chunk_get h29c10 (by omega) c10
@@ -164,6 +191,7 @@ theorem h29g2 {d : Nat} (h0 : 5000 < d) (h1 : d ≤ 7500) (h2 : d < 10000) : h29
   · exact h29Chunk_get h29c13 (by omega) c13
   exact h29Chunk_get h29c14 (by omega) (by omega)
 
+/-- Helper: the deposits of one quarter of the range. -/
 theorem h29g3 {d : Nat} (h0 : 7500 < d) (h1 : d ≤ 10000) (h2 : d < 10000) : h29Pre d = true := by
   by_cases c15 : d ≤ 8000
   · exact h29Chunk_get h29c15 (by omega) c15
@@ -175,6 +203,7 @@ theorem h29g3 {d : Nat} (h0 : 7500 < d) (h1 : d ≤ 10000) (h2 : d < 10000) : h2
   · exact h29Chunk_get h29c18 (by omega) c18
   exact h29Chunk_get h29c19 (by omega) (by omega)
 
+/-- Every deposit `0 < d < 10 000` passes the check (20 kernel-checked chunks of 500). -/
 theorem h29Pre_range {d : Nat} (h0 : 0 < d) (h1 : d < 10000) : h29Pre d = true := by
   by_cases g0 : d ≤ 2500
   · exact h29g0 h0 g0 h1

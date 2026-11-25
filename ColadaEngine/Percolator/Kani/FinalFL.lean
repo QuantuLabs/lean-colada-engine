@@ -42,6 +42,7 @@ def liqHarness (setup : Option (RiskEngine × Nat)) (now o : Nat) (pre : RiskEng
       | _ => false)
   | none => false
 
+/-- Helper: what a successful `liqHarness` run says. -/
 theorem liqHarness_sound {s : Option (RiskEngine × Nat)} {now o : Nat} {pre : RiskEngine → Bool}
     {post : RiskEngine → RiskEngine → Nat → Bool} (h : liqHarness s now o pre post = true) :
     ∃ e u e', s = some (e, u) ∧ pre e = true ∧

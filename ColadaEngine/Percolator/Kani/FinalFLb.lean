@@ -21,6 +21,7 @@ def validB (e : RiskEngine) : Bool :=
   (List.range 4).all (fun i => !is_used 4 e i ||
     decide (((acct e i).reserved_pnl : Int) ≤ max (acct e i).pnl 0))
 
+/-- Helper: the kernel-checkable condition implies `KaniValid 4`. -/
 theorem validB_sound {e : RiskEngine} (h : validB e = true) : KaniValid 4 e := by
   simp only [validB, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, List.all_eq_true,
     List.mem_range, Bool.not_eq_true'] at h
@@ -65,6 +66,7 @@ def h30All : Bool :=
       (List.range 99).all (fun k => h30Ok e user lp ((k : Int) + 1) && h30Ok e user lp (-((k : Int) + 1)))
   | none => false
 
+/-- Every admissible trade size of harness 30 passes (kernel evaluation). -/
 theorem h30All_true : h30All = true := by decide +kernel
 
 /-- **Harness 30 holds for every trade size it admits**: on the harness's user/LP engine

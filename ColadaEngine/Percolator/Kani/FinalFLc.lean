@@ -17,6 +17,7 @@ namespace KaniFL
 def InsI (K : Nat) (e : RiskEngine) : Prop :=
   K ≤ e.insurance_fund.balance ∧ e.insurance_fund.balance < 2 ^ 128
 
+/-- Helper: `InsI` depends only on the insurance balance. -/
 theorem insI_congr {K : Nat} {e e' : RiskEngine}
     (h : e'.insurance_fund.balance = e.insurance_fund.balance) (hI : InsI K e) : InsI K e' := by
   unfold InsI at *; rw [h]; exact hI
@@ -32,6 +33,7 @@ theorem insI_credit {K : Nat} (e : RiskEngine) (p r : Nat) (hI : InsI K e) :
   · omega
   · split <;> omega
 
+/-- Helper: a saturating `u128` credit never lowers a `u128` balance. -/
 theorem insB_credit {K b p : Nat} (hI : K ≤ b ∧ b < 2 ^ 128) :
     K ≤ u128_sat_add b p ∧ u128_sat_add b p < 2 ^ 128 := by
   unfold u128_sat_add satU
@@ -39,21 +41,26 @@ theorem insB_credit {K b p : Nat} (hI : K ≤ b ∧ b < 2 ^ 128) :
   · omega
   · split <;> omega
 
+/-- Helper: writing capital leaves insurance unchanged. -/
 theorem ins_set_capital (e : RiskEngine) (i c : Nat) :
     (set_capital e i c).insurance_fund = e.insurance_fund := rfl
 
+/-- Helper: writing PnL leaves insurance unchanged. -/
 theorem ins_set_pnl (e : RiskEngine) (i : Nat) (p : Int) :
     (set_pnl e i p).insurance_fund = e.insurance_fund := rfl
 
+/-- Helper: writing an account leaves insurance unchanged. -/
 theorem ins_setAcct (e : RiskEngine) (i : Nat) (a : Account) :
     (setAcct e i a).insurance_fund = e.insurance_fund := rfl
 
 /-! ## Per-step frames -/
 
+/-- Helper: the clock write leaves insurance unchanged. -/
 theorem ins_set_slot (e e' : RiskEngine) (now : Nat) (h : set_current_slot_monotonic e now = .ok e') :
     e'.insurance_fund = e.insurance_fund := by
   unfold set_current_slot_monotonic at h; vpure
 
+/-- Helper: funding settlement of one account leaves insurance unchanged. -/
 theorem ins_touch (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : touch_account M e idx = .ok e') :
     e'.insurance_fund = e.insurance_fund := by
   unfold touch_account at h
@@ -76,15 +83,18 @@ theorem ins_touch (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : touch_account M
       · rw [if_neg hc] at h
         simp only at h; cases h; rfl
 
+/-- Helper: the warmup slope update leaves insurance unchanged. -/
 theorem ins_slope (M : Nat) (e e' : RiskEngine) (idx : Nat) (h : update_warmup_slope M e idx = .ok e') :
     e'.insurance_fund = e.insurance_fund := by
   unfold update_warmup_slope at h; vpure
 
+/-- Helper: best-effort mark settlement leaves insurance unchanged. -/
 theorem ins_mark_be (M : Nat) (e e' : RiskEngine) (idx o : Nat)
     (h : settle_mark_to_oracle_best_effort M e idx o = .ok e') :
     e'.insurance_fund = e.insurance_fund := by
   unfold settle_mark_to_oracle_best_effort at h; vpure
 
+/-- Helper: sweeping fee debt from capital only credits insurance. -/
 theorem insI_pay_fee {K : Nat} (e : RiskEngine) (idx : Nat) (hI : InsI K e) :
     InsI K (pay_fee_debt_from_capital e idx) := by
   unfold pay_fee_debt_from_capital; dsimp only; split
@@ -93,12 +103,14 @@ theorem insI_pay_fee {K : Nat} (e : RiskEngine) (idx : Nat) (hI : InsI K e) :
     · exact hI
   · exact hI
 
+/-- Helper: the loss half of warmup settlement leaves insurance unchanged. -/
 theorem ins_warmLoss (e : RiskEngine) (idx : Nat) :
     (warmLoss e idx).insurance_fund = e.insurance_fund := by
   unfold warmLoss; dsimp only; split
   · split <;> (try split) <;> rfl
   · rfl
 
+/-- Helper: warmup settlement (`colada.rs:3490`) only credits insurance. -/
 theorem insI_warmup {K M : Nat} (e e' : RiskEngine) (idx : Nat) (hI : InsI K e)
     (h : KeeperLocal.settle_warmup_to_capital M e idx = .ok e') : InsI K e' := by
   rw [settle_warmup_split] at h
@@ -121,6 +133,7 @@ theorem insI_warmup {K M : Nat} (e e' : RiskEngine) (idx : Nat) (hI : InsI K e)
     · rw [if_neg hpos] at h
       injection h with h; subst h; exact hL
 
+/-- Helper: the maintenance charge only credits insurance. -/
 theorem insI_charge_maint {K : Nat} (e : RiskEngine) (idx now dt : Nat) (hI : InsI K e) :
     InsI K (charge_maintenance e idx now dt).1 := by
   unfold charge_maintenance; dsimp only; split
@@ -129,6 +142,7 @@ theorem insI_charge_maint {K : Nat} (e : RiskEngine) (idx now dt : Nat) (hI : In
     exact insB_credit hI
   · exact insI_congr rfl hI
 
+/-- Helper: the best-effort maintenance charge only credits insurance. -/
 theorem insI_best_effort {K M : Nat} (e e' : RiskEngine) (idx now p : Nat) (hI : InsI K e)
     (h : settle_maintenance_fee_best_effort_for_crank M e idx now = .ok (e', p)) : InsI K e' := by
   unfold settle_maintenance_fee_best_effort_for_crank at h
@@ -171,6 +185,7 @@ macro "kins_step" : tactic => `(tactic| first
   | (with_reducible refine AllPost_bind_post _ _ _ _ (AllPost_strict _ _ _ (by assumption)) (fun _ _ _ => ?_))
   | split)
 
+/-- Helper: the best-effort fee step keeps `InsI` in every outcome. -/
 theorem fee_Ins (M idx now K : Nat) (E : RiskEngine) (h : InsI K E) :
     AllPost (fee_best_effortM M idx now) E (InsI K) := by
   unfold fee_best_effortM
@@ -180,6 +195,7 @@ theorem fee_Ins (M idx now K : Nat) (E : RiskEngine) (h : InsI K E) :
     exact AllPost_set _ _ _ (insI_best_effort E e' idx now paid h heq)
   · intro r e' hx; cases hx; exact h
 
+/-- Helper: `touch_account_for_liquidation` keeps `InsI` in every outcome. -/
 theorem touch_liq_Ins (M idx now o K : Nat) (E : RiskEngine) (h : InsI K E) :
     AllPost (touch_account_for_liquidation M idx now o) E (InsI K) := by
   unfold touch_account_for_liquidation
@@ -189,11 +205,13 @@ theorem touch_liq_Ins (M idx now o K : Nat) (E : RiskEngine) (h : InsI K E) :
     | exact fee_Ins _ _ _ _ _ (by assumption)
     | refine AllPost_bind_post _ _ _ _ (fee_Ins _ _ _ _ _ (by assumption)) (fun _ _ _ => ?_))
 
+/-- Helper: the tail of a close keeps `InsI` in every outcome. -/
 theorem closeTail_Ins (M idx ab : Nat) (mk : Int) (cb K : Nat) (E : RiskEngine) (h : InsI K E) :
     AllPost (closeTail M idx ab mk cb) E (InsI K) := by
   unfold closeTail
   repeat' kins_step
 
+/-- Helper: the writes of a whole close after the mark keep `InsI`. -/
 theorem closeRest_Ins (M idx o : Nat) (e : RiskEngine) (pos : Int) (ab cb : Nat) (mk : Int) (K : Nat)
     (E : RiskEngine) (h : InsI K E) (_he : InsI K e) :
     AllPost (closeRest M idx o e pos ab cb mk) E (InsI K) := by
@@ -202,6 +220,7 @@ theorem closeRest_Ins (M idx o : Nat) (e : RiskEngine) (pos : Int) (ab cb : Nat)
     | kins_step
     | exact closeTail_Ins _ _ _ _ _ _ _ (by assumption))
 
+/-- Helper: `oracle_close_position_core` keeps `InsI` in every outcome. -/
 theorem close_core_Ins (M idx o K : Nat) (E : RiskEngine) (h : InsI K E) :
     AllPost (oracle_close_position_core M idx o) E (InsI K) := by
   rw [close_core_split]
@@ -209,6 +228,7 @@ theorem close_core_Ins (M idx o K : Nat) (E : RiskEngine) (h : InsI K E) :
   refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ h) (fun _ => ?_)
   exact closeRest_Ins _ _ _ _ _ _ _ _ _ _ h h
 
+/-- Helper: the writes of a partial close after the mark keep `InsI`. -/
 theorem sliceRest_Ins (M idx o c : Nat) (e : RiskEngine) (pos : Int) (cur cb : Nat) (mk : Int) (K : Nat)
     (E : RiskEngine) (h : InsI K E) (_he : InsI K e) :
     AllPost (sliceRest M idx o c e pos cur cb mk) E (InsI K) := by
@@ -217,6 +237,7 @@ theorem sliceRest_Ins (M idx o c : Nat) (e : RiskEngine) (pos : Int) (cur cb : N
     | kins_step
     | exact closeTail_Ins _ _ _ _ _ _ _ (by assumption))
 
+/-- Helper: `oracle_close_position_slice_core` keeps `InsI` in every outcome. -/
 theorem slice_core_Ins (M idx o c K : Nat) (E : RiskEngine) (h : InsI K E) :
     AllPost (oracle_close_position_slice_core M idx o c) E (InsI K) := by
   rw [slice_core_split]
@@ -229,6 +250,7 @@ theorem slice_core_Ins (M idx o c K : Nat) (E : RiskEngine) (h : InsI K E) :
       | exact AllPost_bind_post _ _ _ _ (close_core_Ins _ _ _ _ _ h) (fun _ _ h' => AllPost_pure _ _ _ h')
   · exact sliceRest_Ins _ _ _ _ _ _ _ _ _ _ _ h h
 
+/-- Helper: `charge_liquidation_fee_delta` keeps `InsI` in every outcome. -/
 theorem charge_fee_Ins (idx t o paid K : Nat) (E : RiskEngine) (h : InsI K E) :
     AllPost (charge_liquidation_fee_delta idx t o paid) E (InsI K) := by
   unfold charge_liquidation_fee_delta
