@@ -17,6 +17,8 @@ import ColadaEngine.Spec.Secure
 import ColadaEngine.Spec.Margin
 import ColadaEngine.Spec.Solvency
 import ColadaEngine.Spec.Discovery
+import ColadaEngine.Spec.Compose
+import ColadaEngine.Spec.Identity
 
 namespace ColadaEngine.Diff
 
@@ -67,6 +69,14 @@ def refInDomain (refQ32 : Nat) : Bool := decide (refQ32 ≤ Secure.P_MAX_Q32)
 
 def secureNote : String :=
   "total function; precondition ref_q32 <= P_MAX_Q32 (Spec/Secure.lean) excludes the panic rows"
+
+/-- A `[u8; 32]` mint: an array of 32 decimal strings, each below 256. -/
+def mintF (j : Json) (k : String) : Except String Identity.Mint := do
+  let a ← field j k >>= arr
+  let bytes ← a.mapM fun b => do
+    let n ← asNat b
+    if n < 256 then .ok (UInt8.ofNat n) else .error s!"byte out of range: {n}"
+  if h : bytes.size = 32 then .ok ⟨bytes, h⟩ else .error "mint is not 32 bytes"
 
 def mathWires : List Wire := [
   { name := "math.U256.from_u64"
@@ -181,7 +191,21 @@ def mathWires : List Wire := [
     run := fun i => do
       spec (okJ (.bool (Secure.breakerAllowsOpen (← natF i "p") (← natF i "ref_q32") (← boolF i "buy"))))
     domain := fun i => do .ok (refInDomain (← natF i "ref_q32"))
-    domainNote := secureNote }
+    domainNote := secureNote },
+  { name := "math.compose_confidence_bps"
+    run := fun i => do
+      spec (mathU256 (Compose.composeConfidenceBps (← natF i "point") (← natF i "lower")
+        (← natF i "upper"))) },
+  { name := "math.compose_dispersion_bps"
+    run := fun i => do
+      spec (mathU256 (Compose.composeDispersionBps (← natF i "left") (← natF i "right"))) },
+  { name := "math.AuthenticatedQuoteCap.from_authenticated_parent"
+    run := fun i => do
+      spec (okJ (nat (Identity.AuthenticatedQuoteCap.fromAuthenticatedParent (← natF i "value")).val)) },
+  { name := "math.identity_price_bounds_by_address_equality"
+    run := fun i => do
+      spec (outcome mathErr priceBoundsJ (Identity.identityPriceBoundsByAddressEquality
+        (← mintF i "collateral_mint") (← mintF i "quote_mint") (← natF i "authenticated_mint_decimals"))) }
 ]
 
 /-! ### funding -/
