@@ -107,7 +107,7 @@ theorem VI_sweepmax {M : Nat} {e : RiskEngine} (h : VI M e) (n : Nat) :
     `MAX_ACCOUNTS`, slot, state and loop state: from a state satisfying `CanonInv ∧ CrankRoom`,
     every successful `crank_visit` (`colada.rs:1773–1858`) ends in one, given
     - `hpre`: the visit's settlement prefix (funding, then the warmup conversion,
-      `colada.rs:1779–1786`) keeps the invariant;
+      `colada.rs:1785–1786`) keeps the invariant;
     - `hliq`: `liquidate_at_oracle` (`colada.rs:2242`) keeps it on every exit that does not
       panic (the crank counts an `Err` and continues from the state the call left);
     - `htl`, `htf`, `hclose`: likewise for `touch_account_for_liquidation`,
