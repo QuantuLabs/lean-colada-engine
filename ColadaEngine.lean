@@ -222,3 +222,5 @@ import ColadaEngine.Percolator.Proofs.LiqCanon5
 import ColadaEngine.Percolator.Proofs.SpecMapSB
 import ColadaEngine.Percolator.Proofs.SpecMapSB2
 import ColadaEngine.Percolator.Proofs.SpecMapSB3
+import ColadaEngine.Proofs.SpecMapSA
+import ColadaEngine.Proofs.SpecMapSA2
