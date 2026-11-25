@@ -100,3 +100,6 @@ import ColadaEngine.Percolator.Kani.FinalFF3
 import ColadaEngine.Percolator.Kani.FinalFF4
 import ColadaEngine.Percolator.Proofs.TradeInvPair
 import ColadaEngine.Percolator.Proofs.TradeInvCommit
+import ColadaEngine.Percolator.Proofs.TradeInvSettle
+import ColadaEngine.Percolator.Proofs.TradeInvKind
+import ColadaEngine.Percolator.Proofs.TradeInvPhases
