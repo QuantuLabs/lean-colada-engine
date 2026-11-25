@@ -104,3 +104,4 @@ import ColadaEngine.Percolator.Kani.FinalFDc
 import ColadaEngine.Percolator.Proofs.SettleInv
 import ColadaEngine.Percolator.Proofs.SettleInv2
 import ColadaEngine.Percolator.Proofs.SettleInv3
+import ColadaEngine.Percolator.Proofs.SettleInv4
