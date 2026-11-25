@@ -2974,4 +2974,34 @@ theorem charge_maintenance_wrap_credits (e : RiskEngine) (idx now dt : Nat)
   rw [acct_setAcct_same _ _ _ h1]
   exact ⟨rfl, trivial⟩
 
+/-- Finding 7 (`colada.rs:2373`), arithmetic core: the `debug_assert!` condition
+    `slope > 0 || avail_gross < period` holds exactly when `period > 0` or there is profit to vest.
+    It cannot fire for a nonzero period. It does fire for `period = 0` with no profit. -/
+theorem warmup_assert_iff (period ag : Nat) :
+    ((if period > 0 then ag / period else ag) > 0 ∨ ag < period) ↔ (period > 0 ∨ ag > 0) := by
+  by_cases hp : period > 0
+  · rw [if_pos hp]
+    refine ⟨fun _ => Or.inl hp, fun _ => ?_⟩
+    by_cases ha : ag < period
+    · exact Or.inr ha
+    · exact Or.inl (Nat.div_pos (by omega) hp)
+  · rw [if_neg hp]; omega
+
+/-- Finding 7 on the specification: for the slope `update_warmup_slope` (`colada.rs:2354`)
+    stores, the debug assertion holds iff the warmup period is nonzero or the account has profit
+    to vest. `sanitize_params` forces `period ≥ 1` (`colada.rs:666–667`), so on any sanitized
+    market the assertion checks nothing. Precondition: `idx` is a real slot. -/
+theorem update_warmup_slope_assert (M : Nat) (e e' : RiskEngine) (idx : Nat)
+    (hidx : idx < e.accounts.size) (h : update_warmup_slope M e idx = .ok e') :
+    let ag := sub_u128 (clamp_pos_i128 (acct e idx).pnl) (acct e idx).reserved_pnl
+    ((acct e' idx).warmup_slope_per_step > 0 ∨ ag < e.params.warmup_period_slots) ↔
+      (e.params.warmup_period_slots > 0 ∨ ag > 0) := by
+  intro ag
+  unfold update_warmup_slope at h
+  split at h
+  · cases h
+  · cases h
+    rw [acct_setAcct_same _ _ _ hidx]
+    exact warmup_assert_iff _ _
+
 end ColadaEngine.Percolator
