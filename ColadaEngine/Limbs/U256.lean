@@ -191,3 +191,26 @@ def tryU64 (x : U256) : Except MathError UInt64 :=
 end U256
 
 end ColadaEngine.Limbs
+
+namespace ColadaEngine.Limbs
+
+/-- `math.rs:192` `mul_q64_floor`, limb for limb (`left`, `right` are Rust `u128`). -/
+def mulQ64Floor (left right : Nat) : Except MathError Nat :=
+  if left = 0 ∨ right = 0 then .error .zeroPrice
+  else do
+    let product ← (U256.fromU128 left).checkedMulU128 right
+    let value : U256 := ⟨product.l1, product.l2, product.l3, 0⟩
+    if value.l2 != 0 || value.l3 != 0 then .error .invalidNarrowing
+    else .ok (value.l0.toNat ||| (value.l1.toNat <<< 64))
+
+/-- `math.rs:204` `mul_q64_ceil`, limb for limb. -/
+def mulQ64Ceil (left right : Nat) : Except MathError Nat :=
+  if left = 0 ∨ right = 0 then .error .zeroPrice
+  else do
+    let product ← (U256.fromU128 left).checkedMulU128 right
+    let value : U256 := ⟨product.l1, product.l2, product.l3, 0⟩
+    let value ← if product.l0 != 0 then value.checkedAdd U256.ONE else .ok value
+    if value.l2 != 0 || value.l3 != 0 then .error .invalidNarrowing
+    else .ok (value.l0.toNat ||| (value.l1.toNat <<< 64))
+
+end ColadaEngine.Limbs

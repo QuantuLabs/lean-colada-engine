@@ -685,6 +685,22 @@ theorem divCeilBounded_refines (n d : U256) :
     · rw [ite_eq_right hr, ite_eq_right (fun h' => hr ((zero_iff r).2 h')), checkedAdd_refines]
       rfl
 
+/-- `ceilDiv` is the floor quotient plus one exactly when the division is not exact. -/
+theorem ceilDiv_eq (N D : Nat) (hD : 0 < D) :
+    ceilDiv N D = N / D + (if N % D = 0 then 0 else 1) := by
+  have hdm := Nat.div_add_mod N D
+  have hml := Nat.mod_lt N hD
+  unfold ceilDiv
+  by_cases hr : N % D = 0
+  · rw [ite_eq_left hr, Nat.add_zero]
+    apply Nat.div_eq_of_lt_le
+    · rw [Nat.mul_comm]; omega
+    · rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm]; omega
+  · rw [ite_eq_right hr]
+    apply Nat.div_eq_of_lt_le
+    · rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm]; omega
+    · rw [Nat.add_mul, Nat.add_mul, Nat.one_mul, Nat.mul_comm]; omega
+
 /-- Closed form of `div_ceil_bounded` on the specification: for every 256-bit numerator and
 non-zero divisor it is exactly `⌈N / D⌉`; a zero divisor is refused with `ZeroDenominator`. -/
 theorem divCeilBounded_eq (N D : Nat) (hN : N < 2 ^ 256) :
@@ -696,17 +712,7 @@ theorem divCeilBounded_eq (N D : Nat) (hN : N < 2 ^ 256) :
   · simp only [hD, ite_false, bind, Except.bind]
     have hdm := Nat.div_add_mod N D
     have hml := Nat.mod_lt N (Nat.pos_of_ne_zero hD)
-    have hc : ceilDiv N D = N / D + (if N % D = 0 then 0 else 1) := by
-      unfold ceilDiv
-      by_cases hr : N % D = 0
-      · rw [ite_eq_left hr, Nat.add_zero]
-        apply Nat.div_eq_of_lt_le
-        · rw [Nat.mul_comm]; omega
-        · rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm]; omega
-      · rw [ite_eq_right hr]
-        apply Nat.div_eq_of_lt_le
-        · rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm]; omega
-        · rw [Nat.add_mul, Nat.add_mul, Nat.one_mul, Nat.mul_comm]; omega
+    have hc := ceilDiv_eq N D (Nat.pos_of_ne_zero hD)
     by_cases hr : N % D = 0
     · simp only [hr, ite_true, hc, Nat.add_zero]
     · simp only [hr, ite_false, hc, Spec.checkedAdd]
