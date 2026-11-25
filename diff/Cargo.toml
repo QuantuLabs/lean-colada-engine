@@ -1,0 +1,17 @@
+[package]
+name = "colada-engine-vectors"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "Deterministic input/output vectors of colada-engine for the Lean differential test"
+
+[dependencies]
+colada-engine = { path = "../../colada-engine" }
+
+[profile.release]
+overflow-checks = true
+debug-assertions = false
+panic = "unwind"
+
+[workspace]
