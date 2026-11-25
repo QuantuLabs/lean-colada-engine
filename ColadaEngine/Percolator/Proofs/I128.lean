@@ -1305,6 +1305,17 @@ is silently capped. -/
 theorem add_of_gt (x : U128Bpf) (r : BitVec 128) (h : U128.MAX < x.toNat + r.toNat) :
     (x.add r).toNat = U128.MAX := by
   rw [add_spec]; unfold U128.add; simp [Nat.not_le.mpr h]
+/-- The property of Kani harness `saturating_arithmetic_prevents_overflow` (which only checks
+the primitive `u128`), proved here for the deployed `U128` wrapper: a saturating credit never
+lowers either amount, and a saturating debit never raises the balance. -/
+theorem saturating_monotone (x : U128Bpf) (r : BitVec 128) :
+    x.toNat ≤ (x.saturatingAdd r).toNat ∧ r.toNat ≤ (x.saturatingAdd r).toNat ∧
+    (x.saturatingSub r).toNat ≤ x.toNat := by
+  rw [saturatingAdd_spec, saturatingSub_spec]
+  have hx := toNat_inRange x
+  have hr : r.toNat ≤ U128.MAX := by have := r.isLt; unfold U128.MAX; omega
+  unfold U128.saturatingAdd U128.saturatingSub U128.InRange at *
+  by_cases h : x.toNat + r.toNat ≤ U128.MAX <;> simp [h] <;> omega
 /-- The order on stored values is the order on the amounts they hold. -/
 theorem cmp_eq_lt_iff (x y : U128Bpf) : x.cmp y = .lt ↔ x.toNat < y.toNat := by
   rw [cmp_spec]; exact Nat.compare_eq_lt
