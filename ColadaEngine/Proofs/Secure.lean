@@ -594,4 +594,17 @@ theorem stepChain_safe (r : Reference) (l : List (Nat × Nat × Int × StepMode)
     exact ih _ (referenceStepAt_le_pmax _ r p slot unix mode hr (hp _ (List.mem_cons_self ..)))
       (fun j hj => hp j (List.mem_cons_of_mem _ hj))
 
+
+/-- A differential vector of `main` (`diff/sample/math.secure_reference_step.jsonl`) on which the
+    Rust panics `min > max`: an `Open` step from a reference above `P_MAX_Q32` with a slot earlier
+    than the stored one (zero allowed movement). -/
+theorem stepPanics_vector : stepPanics 200 ⟨true, 945228797002606842953818353979, 8628474613279768,
+    -268435457⟩ 17069736459245831626 8628474613279690 (-268429973) .open := by
+  have hd : stepDelta 200 ⟨true, 945228797002606842953818353979, 8628474613279768, -268435457⟩
+      8628474613279690 (-268429973) = 0 := by decide
+  apply stepPanics_above
+  · rw [hd]; decide
+  · decide
+  · rw [hd]; decide
+
 end ColadaEngine.Secure
