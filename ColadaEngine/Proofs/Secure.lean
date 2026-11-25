@@ -385,4 +385,91 @@ theorem checkedFill_sell_in_range {x p refQ32 : Nat} (hx : x ≤ U64_MAX) (hp : 
   simp only [hf, hv, ite_false]
   exact ⟨trivial, trivial⟩
 
+
+/-! ## The open breaker -/
+
+/-- `|a - ref|` as the Rust's `u128::abs_diff`. -/
+theorem band_iff (a ref : Nat) :
+    (if a ≤ ref then ref - a else a - ref) * 10000 ≤ 500 * ref ↔
+      ref * 9500 ≤ a * 10000 ∧ a * 10000 ≤ ref * 10500 := by
+  split <;> omega
+
+/-- The breaker (math.rs:625, both sides guarded) allows an open exactly when the oracle price is
+    within 5 % of the reference on either side, whatever the trade direction: `0.95·ref ≤ p·2^32 ≤
+    1.05·ref`. Settles `confidence_rounding_matches_symmetric_breaker_band_*` (its breaker half)
+    for every price and reference, not only integral references `20k` with `k ≤ 32`. -/
+theorem breakerAllowsOpen_iff (p refQ32 : Nat) (buy : Bool) :
+    breakerAllowsOpen p refQ32 buy = true ↔
+      refQ32 * 9500 ≤ p * 2 ^ 32 * 10000 ∧ p * 2 ^ 32 * 10000 ≤ refQ32 * 10500 := by
+  unfold breakerAllowsOpen breakerAllowsOpenSides BREAKER_BOTH_SIDES BREAKER_BPS
+  simp only [Bool.not_true, Bool.false_and, Bool.or_false, decide_eq_true_eq]
+  exact band_iff _ _
+
+theorem band_mono (a b ref : Nat)
+    (hd : (if b ≤ ref then ref - b else b - ref) ≤ (if a ≤ ref then ref - a else a - ref))
+    (h : ref * 9500 ≤ a * 10000 ∧ a * 10000 ≤ ref * 10500) :
+    ref * 9500 ≤ b * 10000 ∧ b * 10000 ≤ ref * 10500 :=
+  (band_iff b ref).1 (Nat.le_trans (Nat.mul_le_mul_right _ hd) ((band_iff a ref).2 h))
+
+/-- A price closer to the reference than an allowed one is allowed too: if an open at `p` passes
+    the breaker, so does an open at any price `p'` whose distance to the reference is no larger. -/
+theorem breakerAllowsOpen_mono {p p' refQ32 : Nat} {buy buy' : Bool}
+    (hd : (if p' * 2 ^ 32 ≤ refQ32 then refQ32 - p' * 2 ^ 32 else p' * 2 ^ 32 - refQ32) ≤
+      (if p * 2 ^ 32 ≤ refQ32 then refQ32 - p * 2 ^ 32 else p * 2 ^ 32 - refQ32))
+    (h : breakerAllowsOpen p refQ32 buy = true) : breakerAllowsOpen p' refQ32 buy' = true := by
+  rw [breakerAllowsOpen_iff] at h ⊢
+  exact band_mono _ _ _ hd h
+
+theorem dist_between (a b ref : Nat) (hb : (a ≤ b ∧ b ≤ ref) ∨ (ref ≤ b ∧ b ≤ a)) :
+    (if b ≤ ref then ref - b else b - ref) ≤ (if a ≤ ref then ref - a else a - ref) := by
+  split <;> split <;> omega
+
+/-- Moving the price toward the reference never trips the breaker: if `p` passes and `p'` lies
+    between `p` and the reference, `p'` passes. -/
+theorem breakerAllowsOpen_between {p p' refQ32 : Nat} {buy buy' : Bool}
+    (hb : (p ≤ p' ∧ p' * 2 ^ 32 ≤ refQ32) ∨ (refQ32 ≤ p' * 2 ^ 32 ∧ p' ≤ p))
+    (h : breakerAllowsOpen p refQ32 buy = true) : breakerAllowsOpen p' refQ32 buy' = true := by
+  refine breakerAllowsOpen_mono (dist_between _ _ _ ?_) h
+  rcases hb with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact .inl ⟨Nat.mul_le_mul_right _ h1, h2⟩
+  · exact .inr ⟨h1, Nat.mul_le_mul_right _ h2⟩
+
+theorem oneSided_core (a ref : Nat) (buy : Bool) :
+    (decide ((if a ≤ ref then ref - a else a - ref) * 10000 ≤ 500 * ref) ||
+      (!false && !(if buy then decide (a < ref) else decide (ref < a)))) = true ↔
+      ((ref * 9500 ≤ a * 10000 ∧ a * 10000 ≤ ref * 10500) ∨
+        (if buy then ref ≤ a else a ≤ ref)) := by
+  cases buy <;> simp only [Bool.or_eq_true, decide_eq_true_eq, Bool.not_false, Bool.true_and,
+    Bool.not_eq_true', decide_eq_false_iff_not, Bool.false_eq_true, ite_true, ite_false,
+    Nat.not_lt, band_iff]
+
+/-- In one-sided mode (`both_sides = false`, not the deployed setting) a buy at or above the
+    reference and a sell at or below it are always allowed; the 5 % band still applies to the other
+    side. -/
+theorem breakerOneSided_iff (p refQ32 : Nat) (buy : Bool) :
+    breakerAllowsOpenSides p refQ32 buy false = true ↔
+      ((refQ32 * 9500 ≤ p * 2 ^ 32 * 10000 ∧ p * 2 ^ 32 * 10000 ≤ refQ32 * 10500) ∨
+        (if buy then refQ32 ≤ p * 2 ^ 32 else p * 2 ^ 32 ≤ refQ32)) :=
+  oneSided_core (p * 2 ^ 32) refQ32 buy
+
+theorem dist_le (a ref m : Nat) (ha : a ≤ m) (hr : ref ≤ m) :
+    (if a ≤ ref then ref - a else a - ref) ≤ m := by
+  split <;> omega
+
+/-- For a `u64` price and a reference at most `P_MAX_Q32` (every reference a step writes,
+    `referenceStepAt_le_pmax`), none of the three `u128` operations of the breaker overflows:
+    the shift `p << 32`, `abs_diff · 10000` and `500 · ref`. The Rust panics (`attempt to multiply
+    with overflow`, 954 of the 20,000 differential vectors) only for references beyond what a step
+    can produce. -/
+theorem breaker_no_overflow {p refQ32 : Nat} (hp : p ≤ U64_MAX) (hr : refQ32 ≤ P_MAX_Q32) :
+    p * 2 ^ 32 ≤ U128_MAX ∧
+    (if p * 2 ^ 32 ≤ refQ32 then refQ32 - p * 2 ^ 32 else p * 2 ^ 32 - refQ32) * 10000 ≤ U128_MAX ∧
+    BREAKER_BPS * refQ32 ≤ U128_MAX := by
+  have hpq := u64_q32_le_pmax hp
+  have k1 : P_MAX_Q32 * 10000 ≤ U128_MAX := by decide
+  have k2 : BREAKER_BPS * P_MAX_Q32 ≤ U128_MAX := by decide
+  exact ⟨Nat.le_trans hpq pmax_le_u128,
+    Nat.le_trans (Nat.mul_le_mul_right _ (dist_le _ _ _ hpq hr)) k1,
+    Nat.le_trans (Nat.mul_le_mul_left _ hr) k2⟩
+
 end ColadaEngine.Secure
