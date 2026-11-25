@@ -3435,4 +3435,22 @@ theorem garbage_collect_dust_cursor {M : Nat} {e : RiskEngine} (hpow : ∃ k, M 
   unfold usize_as_u16 wrapU
   omega
 
+theorem FreeChain.head_cases {nf : Array Nat} {h : Nat} {l : List Nat} (c : FreeChain nf h l) :
+    (h = U16_MAX ∧ l = []) ∨ ∃ t, l = h :: t := by
+  cases c with
+  | nil => exact Or.inl ⟨rfl, rfl⟩
+  | cons _ _ => exact Or.inr ⟨_, rfl⟩
+
+/-- Kani `inv_structural` S1–S3 follow from the slab invariant: the used-slot counter equals
+    the bitmap count, the free-list head is the sentinel or a slot index, and the free list is
+    acyclic, disjoint from the used slots and lists every free slot. -/
+theorem slab_inv_structural {M : Nat} {e : RiskEngine} (hinv : SlabInv M e) :
+    count_used M e = e.num_used_accounts ∧ (e.free_head = U16_MAX ∨ e.free_head < M) ∧
+    FreeListOK M e := by
+  refine ⟨count_used_eq hinv.1, ?_, hinv.2.2.1⟩
+  obtain ⟨l, hc, -, hm, -⟩ := hinv.2.2.1
+  rcases hc.head_cases with ⟨he, -⟩ | ⟨t, rfl⟩
+  · exact Or.inl he
+  · exact Or.inr (hm _ List.mem_cons_self).1
+
 end ColadaEngine.Percolator
