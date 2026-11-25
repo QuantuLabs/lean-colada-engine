@@ -34,8 +34,7 @@ theorem chkI_of_InI {x : Int} (h : InI 128 x) : chkI 128 x = some x := by
 /-- The LP room hypothesis: for an LP account, `net_lp_pos` minus its position is an `i128`
     (`net_lp_pos.checked_sub(pos)`, colada.rs:2124 and 2205, does not overflow). It holds whenever
     every used `|position| ≤ MAX_POSITION_ABS` and `MAX_ACCOUNTS · MAX_POSITION_ABS < 2^127`, since
-    `net_lp_pos − pos` is then the sum of the other LP positions (`lpRoom_of_bounds` would discharge it;
-    see `docs/scope/fr.md`). -/
+    `net_lp_pos − pos` is then the sum of the other LP positions (see `docs/scope/fr.md`). -/
 def LpRoom (e : RiskEngine) (idx : Nat) : Prop :=
   (acct e idx).is_lp = true → InI 128 (e.net_lp_pos - (acct e idx).position_size)
 
