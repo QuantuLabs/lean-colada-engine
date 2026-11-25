@@ -110,20 +110,25 @@ theorem U128Bpf.eq_iff_toNat_eq {x y : U128Bpf} : x = y ↔ x.toNat = y.toNat :=
 
 /-! ## Primitive `i128` methods against the meaning -/
 
+/-- A value that fits is stored unchanged by a saturating operation. -/
 theorem I128.clamp_of_inRange {z : Int} (h : I128.InRange z) : I128.clamp z = z := by
   simp only [I128.InRange, I128.clamp, I128.MIN, I128.MAX] at *
   by_cases h1 : z < -2 ^ 127 <;> by_cases h2 : 2 ^ 127 - 1 < z <;> simp [h1, h2] <;> omega
+/-- A value below `i128::MIN` is stored as exactly `MIN`. -/
 theorem I128.clamp_of_lt {z : Int} (h : z < I128.MIN) : I128.clamp z = I128.MIN := by
   simp only [I128.clamp, I128.MIN, I128.MAX] at *
   by_cases h1 : z < -2 ^ 127 <;> by_cases h2 : 2 ^ 127 - 1 < z <;> simp [h1, h2] <;> omega
+/-- A value above `i128::MAX` is stored as exactly `MAX`. -/
 theorem I128.clamp_of_gt {z : Int} (h : I128.MAX < z) : I128.clamp z = I128.MAX := by
   simp only [I128.clamp, I128.MIN, I128.MAX] at *
   by_cases h1 : z < -2 ^ 127 <;> by_cases h2 : 2 ^ 127 - 1 < z <;> simp [h1, h2] <;> omega
 
+/-- Reducing modulo `2^128` does not change a value that fits in `i128`. -/
 theorem bmod128_of_inRange {z : Int} (h : I128.InRange z) : z.bmod (2 ^ 128) = z := by
   unfold I128.InRange I128.MIN I128.MAX at h
   apply Int.bmod_eq_of_le <;> simp <;> omega
 
+/-- Every primitive `i128` value lies in `[MIN, MAX]`. -/
 theorem bv_toInt_inRange (a : BitVec 128) : I128.InRange a.toInt := by
   have h1 := BitVec.le_toInt a
   have h2 := @BitVec.toInt_lt 128 a
@@ -131,13 +136,16 @@ theorem bv_toInt_inRange (a : BitVec 128) : I128.InRange a.toInt := by
   simp at h1 h2
   omega
 
+/-- The `overflowing_*` flag is clear exactly when the true result fits (fitting side). -/
 theorem noOverflow {z : Int} (h : I128.InRange z) :
     (decide (z ≥ 2 ^ (128 - 1)) || decide (z < -2 ^ (128 - 1))) = false := by
   unfold I128.InRange I128.MIN I128.MAX at h; simp; omega
+/-- The `overflowing_*` flag is set exactly when the true result does not fit. -/
 theorem overflow {z : Int} (h : ¬ I128.InRange z) :
     (decide (z ≥ 2 ^ (128 - 1)) || decide (z < -2 ^ (128 - 1))) = true := by
   unfold I128.InRange I128.MIN I128.MAX at h; simp; omega
 
+/-- A `checked_*` built on an overflow flag returns the true result when it fits, nothing otherwise. -/
 theorem map_checked (z : Int) (r : BitVec 128) (hr : r.toInt = z.bmod (2 ^ 128)) :
     (if (decide (z ≥ 2 ^ (128 - 1)) || decide (z < -2 ^ (128 - 1))) = true then none
       else some r).map BitVec.toInt = I128.checked z := by
@@ -146,21 +154,27 @@ theorem map_checked (z : Int) (r : BitVec 128) (hr : r.toInt = z.bmod (2 ^ 128))
   · rw [noOverflow h]; simp [h, hr, bmod128_of_inRange h]
   · rw [overflow h]; simp [h]
 
+/-- `i128::checked_add` returns the true sum or nothing. -/
 theorem prim_checkedAdd (a b : BitVec 128) :
     (i128CheckedAdd a b).map BitVec.toInt = I128.checked (a.toInt + b.toInt) :=
   map_checked _ _ (BitVec.toInt_add a b)
+/-- `i128::checked_sub` returns the true difference or nothing. -/
 theorem prim_checkedSub (a b : BitVec 128) :
     (i128CheckedSub a b).map BitVec.toInt = I128.checked (a.toInt - b.toInt) :=
   map_checked _ _ BitVec.toInt_sub
+/-- `i128::checked_mul` returns the true product or nothing. -/
 theorem prim_checkedMul (a b : BitVec 128) :
     (i128CheckedMul a b).map BitVec.toInt = I128.checked (a.toInt * b.toInt) :=
   map_checked _ _ (BitVec.toInt_mul a b)
 
+/-- `i128::MIN` is `-2^127`. -/
 theorem toInt_i128Min : i128Min.toInt = I128.MIN := by
   simp [i128Min, BitVec.toInt_intMin, I128.MIN]
+/-- `i128::MAX` is `2^127 - 1`. -/
 theorem toInt_i128Max : i128Max.toInt = I128.MAX := by
   simp [i128Max, BitVec.toInt_intMax, I128.MAX]
 
+/-- `i128::saturating_add` (case split on the sign of `rhs`) is the true sum clamped to the bounds. -/
 theorem prim_saturatingAdd (a b : BitVec 128) :
     (i128SaturatingAdd a b).toInt = I128.clamp (a.toInt + b.toInt) := by
   have ha := bv_toInt_inRange a; have hb := bv_toInt_inRange b
@@ -175,6 +189,7 @@ theorem prim_saturatingAdd (a b : BitVec 128) :
     · simp [hn, toInt_i128Min, I128.clamp_of_lt (show a.toInt + b.toInt < I128.MIN by unfold I128.MIN; omega)]
     · simp [hn, toInt_i128Max, I128.clamp_of_gt (show I128.MAX < a.toInt + b.toInt by unfold I128.MAX; omega)]
 
+/-- `i128::saturating_sub` (case split on the sign of `rhs`) is the true difference clamped. -/
 theorem prim_saturatingSub (a b : BitVec 128) :
     (i128SaturatingSub a b).toInt = I128.clamp (a.toInt - b.toInt) := by
   have ha := bv_toInt_inRange a; have hb := bv_toInt_inRange b
@@ -188,6 +203,7 @@ theorem prim_saturatingSub (a b : BitVec 128) :
     · simp [hn, toInt_i128Min, I128.clamp_of_lt (show a.toInt - b.toInt < I128.MIN by unfold I128.MIN; omega)]
     · simp [hn, toInt_i128Max, I128.clamp_of_gt (show I128.MAX < a.toInt - b.toInt by unfold I128.MAX; omega)]
 
+/-- `i128::saturating_mul` (case split on the signs) is the true product clamped: same signs can only overflow upward, different signs only downward. -/
 theorem prim_saturatingMul (a b : BitVec 128) :
     (i128SaturatingMul a b).toInt = I128.clamp (a.toInt * b.toInt) := by
   unfold i128SaturatingMul i128CheckedMul BitVec.smulOverflow
@@ -207,10 +223,12 @@ theorem prim_saturatingMul (a b : BitVec 128) :
     · have hp := Int.mul_nonneg (Int.not_lt.mp ha) (Int.not_lt.mp hb)
       simp [ha, hb, toInt_i128Max, I128.clamp_of_gt (show I128.MAX < a.toInt * b.toInt by unfold I128.MAX; omega)]
 
+/-- `i128::saturating_neg` is `-x` clamped, so only `-MIN` is affected. -/
 theorem prim_saturatingNeg (a : BitVec 128) :
     (i128SaturatingNeg a).toInt = I128.clamp (-a.toInt) := by
   unfold i128SaturatingNeg; rw [prim_saturatingSub]; simp
 
+/-- `i128::saturating_abs` is `|x|` clamped, so only `|MIN|` is affected. -/
 theorem prim_saturatingAbs (a : BitVec 128) :
     (i128SaturatingAbs a).toInt = I128.clamp (a.toInt.natAbs : Int) := by
   unfold i128SaturatingAbs i128IsNeg
@@ -220,6 +238,7 @@ theorem prim_saturatingAbs (a : BitVec 128) :
     have hr : I128.InRange (a.toInt.natAbs : Int) := by unfold I128.InRange at *; omega
     simp only [hn, decide_false]; rw [I128.clamp_of_inRange hr]; simp; omega
 
+/-- A quotient rounded toward zero fits in `i128` unless it is `MIN / -1`: the only overflow of signed division. -/
 theorem tdiv_inRange {a b : Int} (ha : I128.InRange a) (hb : b ≠ 0) (hx : ¬ (a = I128.MIN ∧ b = -1)) :
     I128.InRange (a.tdiv b) := by
   unfold I128.InRange I128.MIN I128.MAX at *
@@ -231,6 +250,7 @@ theorem tdiv_inRange {a b : Int} (ha : I128.InRange a) (hb : b ≠ 0) (hx : ¬ (
     rcases h1 with rfl | rfl
     · simp [Int.tdiv_one]; omega
     · simp [Int.tdiv_neg, Int.tdiv_one]; omega
+/-- `Ord::cmp` on `i128` is the integer order. -/
 theorem prim_cmp (a b : BitVec 128) : i128Cmp a b = compare a.toInt b.toInt := by
   unfold i128Cmp
   by_cases h1 : a.toInt < b.toInt
@@ -245,6 +265,7 @@ theorem prim_cmp (a b : BitVec 128) : i128Cmp a b = compare a.toInt b.toInt := b
     · have hne : a ≠ b := fun h => h2 (h ▸ rfl)
       have hgt : compare a.toInt b.toInt = .gt := Int.compare_eq_gt.mpr (by omega)
       simp [hs, hne, hgt]
+/-- `i128::checked_div` (zero and `MIN / -1` guards) returns the true quotient rounded toward zero, or nothing exactly when that quotient does not exist or does not fit. -/
 theorem prim_checkedDiv (a b : BitVec 128) :
     (i128CheckedDiv a b).map BitVec.toInt = I128.checkedDiv a.toInt b.toInt := by
   unfold i128CheckedDiv I128.checkedDiv
@@ -270,6 +291,7 @@ theorem prim_checkedDiv (a b : BitVec 128) :
         cases h0 : (b == 0) <;> cases h1 : (a == i128Min) <;> cases h2 : (b == -1) <;> simp_all
       rw [hbeq]
       simp [hb', I128.checked, hr, BitVec.toInt_sdiv_of_ne_or_ne a b hne]
+/-- `i128::unsigned_abs` is the exact magnitude, `2^127` included. -/
 theorem prim_unsignedAbs (a : BitVec 128) : (i128UnsignedAbs a).toNat = a.toInt.natAbs := by
   unfold i128UnsignedAbs i128IsNeg
   have hc := BitVec.toInt_eq_toNat_cond a
@@ -279,20 +301,15 @@ theorem prim_unsignedAbs (a : BitVec 128) : (i128UnsignedAbs a).toNat = a.toInt.
     split at hc <;> simp at * <;> omega
   · simp only [hn, decide_false]
     split at hc <;> simp at * <;> omega
+/-- `i128::wrapping_add` is the true sum reduced into `[MIN, MAX]` modulo `2^128`. -/
 theorem prim_wrappingAdd (a b : BitVec 128) :
     (i128WrappingAdd a b).toInt = I128.wrap (a.toInt + b.toInt) := by
   unfold i128WrappingAdd I128.wrap; rw [BitVec.toInt_add]; simp only [Int.bmod_def]; split <;> omega
+/-- `i64 as i128` keeps the value. -/
 theorem prim_i64 (v : BitVec 64) : (i64AsI128 v).toInt = v.toInt :=
   BitVec.toInt_signExtend_of_le (by decide)
 
-/-- limb predicates -/
-theorem msb_get (x : I128Bpf) : x.get.msb = x.hi.toBitVec.msb := by
-  simp [BitVec.msb_eq_getLsbD_last, I128Bpf.get, u64As128, BitVec.getLsbD_or, BitVec.getLsbD_shiftLeft, BitVec.getLsbD_setWidth]
-
-theorem isNegative_eq (x : I128Bpf) : x.isNegative = decide (x.get.toInt < 0) := by
-  unfold I128Bpf.isNegative
-  rw [← BitVec.msb_eq_toInt, ← BitVec.msb_eq_toInt, msb_get]
-
+/-- An unsigned `checked_*` built on an overflow flag returns the true result when it fits, nothing otherwise. -/
 theorem U_map_checked (z : Nat) (r : BitVec 128) (hr : r.toNat = z % 2 ^ 128) :
     (if decide (z ≥ 2 ^ 128) = true then none else some r).map BitVec.toNat = U128.checked z := by
   unfold U128.checked U128.InRange U128.MAX
@@ -303,12 +320,15 @@ theorem U_map_checked (z : Nat) (r : BitVec 128) (hr : r.toNat = z % 2 ^ 128) :
     simp only [h, h', decide_false, ite_true, ite_false, Option.map_some, hr]
     simp only [Bool.false_eq_true, ite_false, Option.map_some, hr]
     congr 1; omega
+/-- `u128::checked_add` returns the true sum or nothing. -/
 theorem U_prim_checkedAdd (a b : BitVec 128) :
     (u128CheckedAdd a b).map BitVec.toNat = U128.checkedAdd a.toNat b.toNat :=
   U_map_checked _ _ (BitVec.toNat_add a b)
+/-- `u128::checked_mul` returns the true product or nothing. -/
 theorem U_prim_checkedMul (a b : BitVec 128) :
     (u128CheckedMul a b).map BitVec.toNat = U128.checkedMul a.toNat b.toNat :=
   U_map_checked _ _ (BitVec.toNat_mul a b)
+/-- `u128::checked_sub` returns the true difference or nothing when it would be negative. -/
 theorem U_prim_checkedSub (a b : BitVec 128) :
     (u128CheckedSub a b).map BitVec.toNat = U128.checkedSub a.toNat b.toNat := by
   unfold u128CheckedSub BitVec.usubOverflow U128.checkedSub
@@ -320,6 +340,7 @@ theorem U_prim_checkedSub (a b : BitVec 128) :
     simp only [h, h', decide_false, Bool.false_eq_true, ite_true, ite_false, Option.map_some,
       BitVec.toNat_sub]
     congr 1; omega
+/-- `u128::checked_div` returns the floor quotient or nothing on a zero divisor. -/
 theorem U_prim_checkedDiv (a b : BitVec 128) :
     (u128CheckedDiv a b).map BitVec.toNat = U128.checkedDiv a.toNat b.toNat := by
   unfold u128CheckedDiv U128.checkedDiv
@@ -328,6 +349,7 @@ theorem U_prim_checkedDiv (a b : BitVec 128) :
   · have : b.toNat ≠ 0 := fun h' => h (BitVec.eq_of_toNat_eq (by simpa using h'))
     have hb : (b == 0) = false := by simpa using h
     simp only [hb, this, Bool.false_eq_true, ite_false, Option.map_some, BitVec.toNat_udiv]
+/-- `u128` division returns the floor quotient and panics exactly on a zero divisor. -/
 theorem U_prim_div (a b : BitVec 128) :
     (u128Div a b).map BitVec.toNat = U128.div a.toNat b.toNat := by
   unfold u128Div U128.div
@@ -338,6 +360,7 @@ theorem U_prim_div (a b : BitVec 128) :
     simp only [hb, this, Bool.false_eq_true, ite_false]
     show Except.ok (a / b).toNat = _
     rw [BitVec.toNat_udiv]
+/-- `u128::saturating_add` caps the true sum at `u128::MAX`. -/
 theorem U_prim_saturatingAdd (a b : BitVec 128) :
     (u128SaturatingAdd a b).toNat = U128.saturatingAdd a.toNat b.toNat := by
   unfold u128SaturatingAdd U128.saturatingAdd
@@ -355,6 +378,7 @@ theorem U_prim_saturatingAdd (a b : BitVec 128) :
     by_cases hle : a.toNat + b.toNat ≤ U128.MAX
     · simp [hle] at h; simp [hle, h]
     · simp [hle] at h
+/-- `u128::saturating_sub` floors the true difference at zero. -/
 theorem U_prim_saturatingSub (a b : BitVec 128) :
     (u128SaturatingSub a b).toNat = U128.saturatingSub a.toNat b.toNat := by
   unfold u128SaturatingSub U128.saturatingSub
@@ -363,6 +387,7 @@ theorem U_prim_saturatingSub (a b : BitVec 128) :
   cases hc : u128CheckedSub a b with
   | none => rw [hc] at h; simp at h; simp; omega
   | some r => rw [hc] at h; simp at h; simp; omega
+/-- `u128::saturating_mul` caps the true product at `u128::MAX`. -/
 theorem U_prim_saturatingMul (a b : BitVec 128) :
     (u128SaturatingMul a b).toNat = U128.saturatingMul a.toNat b.toNat := by
   unfold u128SaturatingMul U128.saturatingMul
@@ -380,9 +405,11 @@ theorem U_prim_saturatingMul (a b : BitVec 128) :
     by_cases hle : a.toNat * b.toNat ≤ U128.MAX
     · simp [hle] at h; simp [hle, h]
     · simp [hle] at h
+/-- `u128::wrapping_add` is the true sum modulo `2^128`. -/
 theorem U_prim_wrappingAdd (a b : BitVec 128) :
     (u128WrappingAdd a b).toNat = U128.wrappingAdd a.toNat b.toNat := by
   simp [u128WrappingAdd, U128.wrappingAdd, BitVec.toNat_add]
+/-- `Ord::cmp` on `u128` is the integer order. -/
 theorem U_prim_cmp (a b : BitVec 128) : u128Cmp a b = compare a.toNat b.toNat := by
   unfold u128Cmp
   by_cases h1 : a.toNat < b.toNat
@@ -398,12 +425,14 @@ theorem U_prim_cmp (a b : BitVec 128) : u128Cmp a b = compare a.toNat b.toNat :=
     · have hne : a ≠ b := fun h => h2 (h ▸ rfl)
       have hgt : compare a.toNat b.toNat = .gt := Nat.compare_eq_gt.mpr (by omega)
       simp [hs, hne, hgt]
+/-- `u64 as u128` keeps the value. -/
 theorem U_prim_u64 (v : BitVec 64) : (u64AsU128 v).toNat = v.toNat := by
   simp [u64AsU128]; have := v.isLt; omega
 
 /-! ## The deployed `I128` (`[u64; 2]`) computes the meaning -/
 namespace I128Bpf
 
+/-- Storing then reading an optional result changes nothing. -/
 private theorem map_new_toInt (o : Option (BitVec 128)) :
     (o.map new).map toInt = o.map BitVec.toInt := by
   cases o <;> simp
@@ -548,6 +577,7 @@ end I128Bpf
 /-! ## The deployed `U128` (`[u64; 2]`) computes the meaning -/
 namespace U128Bpf
 
+/-- Storing then reading an optional result changes nothing. -/
 private theorem map_new_toNat (o : Option (BitVec 128)) :
     (o.map new).map toNat = o.map BitVec.toNat := by
   cases o <;> simp
@@ -679,6 +709,7 @@ theorem mul_spec (x : U128Bpf) (r : BitVec 128) : (x.mul r).toNat = U128.mul x.t
 /-- `* U128` saturates at `u128::MAX`. -/
 theorem mulU128_spec (x r : U128Bpf) : (x.mulU128 r).toNat = U128.mulU128 x.toNat r.toNat := by
   rw [mulU128, toNat_new, U_prim_saturatingMul]; rfl
+/-- Storing then reading a division result changes nothing. -/
 private theorem map_new_div (e : Except RustPanic (BitVec 128)) :
     (e.map new).map toNat = e.map BitVec.toNat := by
   cases e <;> simp [Except.map]
@@ -702,6 +733,7 @@ end U128Bpf
 /-! ## The Kani newtypes compute the same meaning -/
 namespace I128Kani
 
+/-- Storing then reading an optional result changes nothing. -/
 private theorem map_new_toInt (o : Option (BitVec 128)) :
     (o.map new).map toInt = o.map BitVec.toInt := by
   cases o <;> rfl
@@ -795,6 +827,7 @@ end I128Kani
 
 namespace U128Kani
 
+/-- Storing then reading an optional result changes nothing. -/
 private theorem map_new_toNat (o : Option (BitVec 128)) :
     (o.map new).map toNat = o.map BitVec.toNat := by
   cases o <;> rfl
@@ -927,8 +960,10 @@ namespace I128Bpf
 theorem toKani_injective {x y : I128Bpf} (h : x.toKani = y.toKani) : x = y := by
   have : x.get = y.get := congrArg I128Kani.val h
   rw [← new_get x, ← new_get y, this]
+/-- Splitting into halves then reading as the Kani newtype is the Kani `new`. -/
 @[simp] theorem toKani_new (v : BitVec 128) : (new v).toKani = I128Kani.new v := by
   simp [toKani, get_new, I128Kani.new]
+/-- Storing an optional result then reading it as the Kani newtype is the Kani `new`. -/
 private theorem map_toKani (o : Option (BitVec 128)) :
     (o.map new).map toKani = o.map I128Kani.new := by
   cases o <;> simp
@@ -1022,8 +1057,10 @@ namespace U128Bpf
 theorem toKani_injective {x y : U128Bpf} (h : x.toKani = y.toKani) : x = y := by
   have : x.get = y.get := congrArg U128Kani.val h
   rw [← new_get x, ← new_get y, this]
+/-- Splitting into halves then reading as the Kani newtype is the Kani `new`. -/
 @[simp] theorem toKani_new (v : BitVec 128) : (new v).toKani = U128Kani.new v := by
   simp [toKani, get_new, U128Kani.new]
+/-- Storing an optional result then reading it as the Kani newtype is the Kani `new`. -/
 private theorem map_toKani (o : Option (BitVec 128)) :
     (o.map new).map toKani = o.map U128Kani.new := by
   cases o <;> simp
