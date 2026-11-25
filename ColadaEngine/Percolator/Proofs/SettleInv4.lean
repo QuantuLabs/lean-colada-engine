@@ -1,7 +1,7 @@
 /-
   The keeper model's funding settlement (`Funding.lean`, called by `liquidate_at_oracle` and
-  `keeper_crank`) is the trading model's, so the settlement theorems of `SettleInv.lean` hold on
-  the liquidation and crank paths.
+  `keeper_crank`) and checked mark settlement (`Liquidation.lean`) are the trading model's, so the
+  settlement theorems of `SettleInv.lean` hold on the liquidation and crank paths.
 -/
 import ColadaEngine.Percolator.Proofs.SettleInv3
 
@@ -89,5 +89,58 @@ theorem keeper_touch_account_canon {M : Nat} {e e' : RiskEngine} {i : Nat} (hinv
     CanonInv M e' ∧ is_used M e' i = true ∧ e'.vault = e.vault ∧ e'.c_tot = e.c_tot ∧
       e'.insurance_fund = e.insurance_fund :=
   touch_account_canon hinv hroom (by rw [← keeper_touch_account_eq]; exact h) hok
+
+/-- The keeper model's `mark_pnl_for_position` (colada.rs:1910, `Liquidation.lean`) is the trading
+    model's (`Utilities.lean`). -/
+theorem mark_pnl_eq (pos : Int) (entry oracle : Nat) :
+    Percolator.mark_pnl_for_position pos entry oracle = Local.mark_pnl_for_position pos entry oracle := by
+  unfold Percolator.mark_pnl_for_position Local.mark_pnl_for_position
+  split
+  · rfl
+  · dsimp only
+    cases i128_checked_mul (if pos > 0 then i128_sat_sub oracle entry else i128_sat_sub entry oracle)
+      (saturating_abs_i128 pos) with
+    | none => rfl
+    | some v =>
+      dsimp only
+      unfold Local.okOr
+      cases i128_checked_div v 1000000 <;> rfl
+
+/-- **The crank's force-realize step and the keeper's full settlement realise the mark with the
+    same function as the trading path**: the keeper model's checked `settle_mark_to_oracle`
+    (colada.rs:2539, `Liquidation.lean`, called by `touch_account_for_force_realize`, colada.rs:1340)
+    equals `Local.settle_mark_to_oracle`, so every `settle_mark_to_oracle` theorem above holds for
+    it. -/
+theorem keeper_settle_mark_eq (M : Nat) (e : RiskEngine) (i o : Nat) :
+    Percolator.settle_mark_to_oracle M e i o = Local.settle_mark_to_oracle M e i o := by
+  unfold Percolator.settle_mark_to_oracle Local.settle_mark_to_oracle
+  simp only [acc_eq_acct, show KeeperLocal.acct = acct from rfl,
+    show KeeperLocal.set_pnl = Percolator.set_pnl from rfl, show KeeperLocal.setAcct = setAcct from rfl,
+    show KeeperLocal.is_used = is_used from rfl, local_is_used_eq, mark_pnl_eq, Q6.local_modAcc_eq,
+    Q6.local_set_pnl_eq]
+  by_cases h1 : M ≤ i
+  · simp [h1]
+  · cases h2 : is_used M e i
+    · simp
+    · simp only [h2, Bool.not_true, ge_iff_le, h1, decide_false, Bool.or_false, false_or,
+        Bool.false_eq_true, ↓reduceIte, or_false]
+      split
+      · rfl
+      · cases Local.mark_pnl_for_position (acct e i).position_size (acct e i).entry_price o with
+        | error err => rfl
+        | ok mark =>
+          simp only [bind, Except.bind, Local.okOr, pure, Except.pure]
+          cases i128_checked_add (acct e i).pnl mark <;> rfl
+
+/-- **The keeper's mark step keeps the canonical invariant**: `settle_mark_canon` for the keeper
+    model's `settle_mark_to_oracle`; the vault, `c_tot` and the insurance fund do not move.
+    Hypotheses: as `settle_mark_canon` (`hroom` no saturation of the positive-PnL aggregate; `hok`
+    PA1/PA2 for the realised PnL). -/
+theorem keeper_settle_mark_canon {M : Nat} {e e' : RiskEngine} {i o : Nat} (hinv : CanonInv M e)
+    (hroom : PnlPosRoom e) (h : Percolator.settle_mark_to_oracle M e i o = .ok e')
+    (hok : PnlOk e i (acct e' i).pnl) :
+    CanonInv M e' ∧ is_used M e' i = true ∧ e'.vault = e.vault ∧ e'.c_tot = e.c_tot ∧
+      e'.insurance_fund = e.insurance_fund :=
+  settle_mark_canon hinv hroom (by rw [← keeper_settle_mark_eq]; exact h) hok
 
 end ColadaEngine.Percolator.FS
