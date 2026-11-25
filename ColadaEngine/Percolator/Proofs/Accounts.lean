@@ -780,4 +780,125 @@ theorem free_slot_freelist {M : Nat} {e : RiskEngine} {idx : Nat} (hfl : FreeLis
     simp only [List.length_cons]
     omega
 
+/-! ## Conservation: fees -/
+
+theorem acct_setAcct_same {e : RiskEngine} {idx : Nat} {a : Account} (h : idx < e.accounts.size) :
+    acct (setAcct e idx a) idx = a := acct_setAcct_self e idx a h
+
+theorem setAcct_vault (e : RiskEngine) (i : Nat) (a : Account) : (setAcct e i a).vault = e.vault := rfl
+theorem setAcct_c_tot (e : RiskEngine) (i : Nat) (a : Account) : (setAcct e i a).c_tot = e.c_tot := rfl
+theorem setAcct_insurance (e : RiskEngine) (i : Nat) (a : Account) :
+    (setAcct e i a).insurance_fund = e.insurance_fund := rfl
+theorem setAcct_used (e : RiskEngine) (i : Nat) (a : Account) : (setAcct e i a).used = e.used := rfl
+theorem setAcct_size (e : RiskEngine) (i : Nat) (a : Account) :
+    (setAcct e i a).accounts.size = e.accounts.size := Array.size_setIfInBounds
+
+/-- What the fee charge does to the money totals: the vault is untouched, `c_tot` drops by
+    exactly the amount paid from capital, and insurance rises by at most that amount.
+    Hypotheses: the account's capital is part of `c_tot` (true when the aggregates are exact) and
+    `c_tot` is a `u128`. -/
+theorem charge_maintenance_fee_money {e : RiskEngine} {idx now dt : Nat}
+    (hsz : idx < e.accounts.size) (hcap : (acct e idx).capital ≤ e.c_tot) (hct : e.c_tot ≤ U128_MAX) :
+    (charge_maintenance_fee e idx now dt).1.vault = e.vault ∧
+    (charge_maintenance_fee e idx now dt).1.c_tot + (charge_maintenance_fee e idx now dt).2 = e.c_tot ∧
+    (charge_maintenance_fee e idx now dt).1.insurance_fund.balance ≤
+      e.insurance_fund.balance + (charge_maintenance_fee e idx now dt).2 := by
+  unfold charge_maintenance_fee
+  dsimp only
+  split
+  · simp only [set_capital, setAcct_vault, setAcct_c_tot, setAcct_insurance, acct_setAcct_same,
+      setAcct_size, hsz]
+    have hc : (acct e idx).capital ≤ U128_MAX := Nat.le_trans hcap hct
+    generalize hp : min (neg_i128_to_u128 _) (acct e idx).capital = pay
+    have hpay : pay ≤ (acct e idx).capital := by rw [← hp]; exact Nat.min_le_right _ _
+    rw [u128_sat_sub_eq hc]
+    refine ⟨trivial, ?_, u128_sat_add_le _ _⟩
+    split
+    · rw [u128_sat_add_eq (by omega)]; omega
+    · rw [u128_sat_sub_eq hct]; omega
+  · exact ⟨rfl, rfl, Nat.le_add_right _ _⟩
+
+/-- Charging the maintenance fee preserves conservation (`V ≥ C_tot + I`): what leaves capital
+    enters insurance, nothing more. -/
+theorem charge_maintenance_fee_conservation {e : RiskEngine} {idx now dt : Nat}
+    (hsz : idx < e.accounts.size) (hcap : (acct e idx).capital ≤ e.c_tot) (hct : e.c_tot ≤ U128_MAX)
+    (h : Conservation e) : Conservation (charge_maintenance_fee e idx now dt).1 := by
+  have ⟨h1, h2, h3⟩ := charge_maintenance_fee_money (now := now) (dt := dt) hsz hcap hct
+  unfold Conservation at *
+  omega
+
+/-- The invariant this file proves preserved: exact aggregates, conservation, the free list,
+    plus the array lengths and `u128` range of `c_tot` that `RiskEngine.WF` states. -/
+def SlabInv (M : Nat) (e : RiskEngine) : Prop :=
+  AggregatesExact M e ∧ Conservation e ∧ FreeListOK M e ∧ e.accounts.size = M ∧
+  e.used.size = BITMAP_WORDS M ∧ e.next_free.size = M ∧ e.c_tot ≤ U128_MAX
+
+theorem cap_le_c_tot {M : Nat} {e : RiskEngine} {idx : Nat} (h : AggregatesExact M e)
+    (hu : is_used M e idx = true) : (acct e idx).capital ≤ e.c_tot :=
+  h.1 ▸ le_slotSum M e idx (·.capital) hu
+
+theorem is_used_lt {M : Nat} {e : RiskEngine} {idx : Nat} (hu : is_used M e idx = true) : idx < M := by
+  unfold is_used at hu
+  by_cases h : idx < M
+  · exact h
+  · simp [show idx ≥ M by omega] at hu
+
+/-- The fee charge preserves the whole slab invariant. -/
+theorem charge_maintenance_fee_inv {M : Nat} {e : RiskEngine} {idx now dt : Nat}
+    (hinv : SlabInv M e) (hu : is_used M e idx = true) :
+    SlabInv M (charge_maintenance_fee e idx now dt).1 := by
+  obtain ⟨ha, hc, hf, hs, hus, hnf, hct⟩ := hinv
+  have hsz : idx < e.accounts.size := hs ▸ is_used_lt hu
+  have ⟨m1, m2, m3⟩ := charge_maintenance_fee_money (now := now) (dt := dt) hsz (cap_le_c_tot ha hu) hct
+  have hU : (charge_maintenance_fee e idx now dt).1.used = e.used := by
+    unfold charge_maintenance_fee; dsimp only; split <;> rfl
+  have hN : (charge_maintenance_fee e idx now dt).1.next_free = e.next_free := by
+    unfold charge_maintenance_fee; dsimp only; split <;> rfl
+  have hH : (charge_maintenance_fee e idx now dt).1.free_head = e.free_head := by
+    unfold charge_maintenance_fee; dsimp only; split <;> rfl
+  have hS : (charge_maintenance_fee e idx now dt).1.accounts.size = e.accounts.size := by
+    unfold charge_maintenance_fee; dsimp only
+    split <;> simp only [set_capital, setAcct_size]
+  refine ⟨charge_maintenance_fee_aggregates hsz hu ha hct,
+    charge_maintenance_fee_conservation hsz (cap_le_c_tot ha hu) hct hc, ?_, hS ▸ hs, hU ▸ hus,
+    hN ▸ hnf, by omega⟩
+  obtain ⟨l, hl1, hl2, hl3, hl4⟩ := hf
+  refine ⟨l, hN ▸ hH ▸ hl1, hl2, fun i hi => ?_, ?_⟩
+  · rw [is_used_congr hU]; exact hl3 i hi
+  · rw [usedSlots_congr hU]; exact hl4
+
+/-- `settle_maintenance_fee_best_effort_for_crank` preserves the slab invariant. -/
+theorem settle_maintenance_fee_best_effort_inv {M : Nat} {e e' : RiskEngine} {idx now paid : Nat}
+    (hinv : SlabInv M e)
+    (h : settle_maintenance_fee_best_effort_for_crank M e idx now = .ok (e', paid)) : SlabInv M e' := by
+  unfold settle_maintenance_fee_best_effort_for_crank at h
+  split at h
+  · cases h
+  rename_i hcond
+  have hu : is_used M e idx = true := by simp_all
+  dsimp only at h
+  split at h
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at h; rw [← h.1]; exact hinv
+  · simp only [Except.ok.injEq] at h
+    have := charge_maintenance_fee_inv (now := now) (dt := u64_sat_sub now (acct e idx).last_fee_slot) hinv hu
+    rw [h] at this; exact this
+
+/-- `settle_maintenance_fee` preserves the slab invariant whenever it succeeds (whatever the
+    margin predicate). -/
+theorem settle_maintenance_fee_inv {M : Nat} {is_above_mm : RiskEngine → Account → Nat → Bool}
+    {e e' : RiskEngine} {idx now oracle paid : Nat} (hinv : SlabInv M e)
+    (h : settle_maintenance_fee M is_above_mm e idx now oracle = .ok (e', paid)) : SlabInv M e' := by
+  unfold settle_maintenance_fee at h
+  split at h
+  · cases h
+  rename_i hcond
+  have hu : is_used M e idx = true := by simp_all
+  dsimp only at h
+  split at h
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at h; rw [← h.1]; exact hinv
+  · split at h
+    · cases h
+    · simp only [Except.ok.injEq, Prod.mk.injEq] at h; rw [← h.1]
+      exact charge_maintenance_fee_inv hinv hu
+
 end ColadaEngine.Percolator
