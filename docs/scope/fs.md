@@ -9,7 +9,7 @@ Kani's `canonical_inv` (`Part2Q3.lean`: `SlabInv` ∧ `CrankBounds` ∧ `PerAcco
   definitions, the funding and mark steps. Build: `lake build ColadaEngine.Percolator.Proofs.SettleInv`.
 - `SettleInv2.lean` — imports `SettleInv`; the warmup restart, the loss settlement and the full settlement
   `touch_account_full`. Build: `lake build ColadaEngine.Percolator.Proofs.SettleInv2`.
-- `SettleInv3.lean` — imports `SettleInv2`; `withdraw`. Build:
+- `SettleInv3.lean` — imports `SettleInv2`; `withdraw`, `settle_maintenance_fee`. Build:
   `lake build ColadaEngine.Percolator.Proofs.SettleInv3`.
 - `SettleInv4.lean` — imports `SettleInv3`; the keeper model's funding, checked mark, warmup and fee
   steps equal the trading model's; the saturating mark and the best-effort fee. Build:
@@ -34,6 +34,8 @@ Kani's `canonical_inv` (`Part2Q3.lean`: `SlabInv` ∧ `CrankBounds` ∧ `PerAcco
 | `set_pnl` (colada.rs:894) after a checked PnL computation | `Local.set_pnl` | `FS.pnlWrite_frame`, `FS.pnlWrite_canon`, `FS.pnlStep_acct` | proven | (step lemma) |
 | `update_warmup_slope` (colada.rs:2354), the conditional restart (2624) | `Local.update_warmup_slope`, `Local.restartWarmupIf` | `FS.slope_write_canon`, `FS.restartWarmupIf_canon`, `FS.restartWarmupIf_canonBut` | proven | (step lemma) |
 | `charge_maintenance` (colada.rs:1205–1240) between the PnL writes | `charge_maintenance_fee` (Fees.lean) | `FS.charge_slope`, `FS.charge_canonBut` | proven | (step lemma) |
+| `settle_maintenance_fee` (colada.rs:1190) | `Local.settle_maintenance_fee` (Trading.lean) | `FS.settle_maintenance_fee_canon` (with `FD.charge_maintenance_fee_canon`, FinalFDc.lean) | proven, every position | fee step of 138 / 83 |
+| `settle_warmup_to_capital` profit branch (colada.rs:3515–3562) | `warmupConvertCore`, `settle_warmup_to_capital` (Trading.lean) | `Q6.settle_warmup_positive_canon` (Part2Q6e.lean, unchanged; no position hypothesis) | proven | 87 |
 | `settle_warmup_to_capital` loss branch (colada.rs:3496–3511) | `lossPayStep`, `settleLossCore`, `settle_warmup_to_capital` (Trading.lean) | `FS.lossPayStep_slab`, `FS.settleLossCore_slab`, `FS.settle_warmup_loss_canon` | proven, every loss down to `i128::MIN` | (step lemma; 88 needs PnL above `i128::MIN`, see `Q6.settle_warmup_negative_canon`) |
 | the funding and mark steps between the PnL writes | as above | `FS.CanonBut`, `FS.canonBut_of_canon`, `FS.canon_of_canonBut`, `FS.setAcct_canonBut`, `FS.pnlWrite_canonBut`, `FS.touch_account_canonBut`, `FS.settle_mark_canonBut` | proven | (step lemmas: no condition on the PnL written) |
 | `touch_account_full` (colada.rs:2604) | `Local.touch_account_full` (Trading.lean) | `FS.touch_account_full_canon` | proven | 138 `proof_touch_account_full_preserves_inv` (kani.rs:7327); settlement half of 83 with a position |
@@ -112,6 +114,7 @@ positions: each step lemma composes with the frame lemmas of `Part1P3c.lean` for
 | `FS.fundingPayStep_eq`, `FS.settle_account_funding_eq` | propext, Quot.sound |
 | `FS.keeper_touch_account_eq`, `FS.keeper_touch_account_canon`, `FS.keeper_settle_mark_eq`, `FS.keeper_settle_mark_canon` | propext, Classical.choice, Quot.sound |
 | `FS.keeper_charge_eq` | none (`rfl`) |
+| `FS.settle_maintenance_fee_canon` | propext, Classical.choice, Quot.sound |
 | `FS.liq_touch_steps` | propext |
 | `FS.settle_mark_best_effort_shape`, `FS.settle_mark_best_effort_canon`, `FS.settle_mark_best_effort_canonBut`, `FS.settle_mark_best_effort_acct`, `FS.keeper_update_warmup_slope_eq`, `FS.fee_best_effort_canonBut`, `FS.touch_for_liquidation_canon` | propext, Classical.choice, Quot.sound |
 
