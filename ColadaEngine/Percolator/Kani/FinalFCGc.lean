@@ -115,7 +115,7 @@ theorem gc_scan_append (M start : Nat) : ∀ (l1 l2 : List Nat) (e : RiskEngine)
       obtain ⟨e1, b⟩ := v
       exact gc_scan_append M start rest l2 e1 _
 
-theorem gc_scan_len (M start : Nat) : ∀ (l : List Nat) (e : RiskEngine) (q : List Nat),
+theorem gc_scan_queue_len (M start : Nat) : ∀ (l : List Nat) (e : RiskEngine) (q : List Nat),
     (gc_scan M start l e q).2.length ≤ q.length + l.length
   | [], _, _ => by simp [gc_scan]
   | o :: rest, e, q => by
@@ -125,7 +125,7 @@ theorem gc_scan_len (M start : Nat) : ∀ (l : List Nat) (e : RiskEngine) (q : L
     · rw [if_neg h]
       generalize gc_visit M e ((start + o) &&& ACCOUNT_IDX_MASK M) = v
       obtain ⟨e1, b⟩ := v
-      have := gc_scan_len M start rest e1
+      have := gc_scan_queue_len M start rest e1
         (if b = true then q ++ [(start + o) &&& ACCOUNT_IDX_MASK M] else q)
       cases b <;> simp at this ⊢ <;> omega
 
@@ -362,7 +362,7 @@ theorem gc_frees_ready_dust {M : Nat} (e : RiskEngine) (hM : 0 < M)
     rw [hr, List.range_add, List.range_succ, gc_scan_append, gc_scan_append]
     apply gc_scan_mem
     have h1 := gc_scan_ready M e.gc_cursor j (List.range o) e [] (Or.inr h)
-    have hl := gc_scan_len M e.gc_cursor (List.range o) e []
+    have hl := gc_scan_queue_len M e.gc_cursor (List.range o) e []
     generalize gc_scan M e.gc_cursor (List.range o) e [] = res at h1 hl
     obtain ⟨e1, q⟩ := res
     simp only [List.length_nil, List.length_range, Nat.zero_add] at hl
