@@ -155,3 +155,6 @@ import ColadaEngine.Percolator.Proofs.TradeInvFill
 import ColadaEngine.Percolator.Proofs.TradeInvNoSat
 import ColadaEngine.Percolator.Proofs.TradeInvCrank
 import ColadaEngine.Percolator.Proofs.TradeCanon
+import ColadaEngine.Percolator.Proofs.TradeCanon2
+import ColadaEngine.Percolator.Proofs.TradeCanon3
+import ColadaEngine.Percolator.Proofs.TradeCanon4
