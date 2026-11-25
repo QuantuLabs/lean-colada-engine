@@ -1,0 +1,6 @@
+name = "lean-colada-engine"
+version = "0.1.0"
+defaultTargets = ["ColadaEngine"]
+
+[[lean_lib]]
+name = "ColadaEngine"

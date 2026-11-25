@@ -1,0 +1,7 @@
+lean-colada-engine
+Copyright 2026 QuantuLabs
+
+Lean 4 specifications and proofs for the money arithmetic of colada-engine
+(https://github.com/QuantuLabs/colada-engine), which includes software derived
+from Percolator (https://github.com/aeyakovenko/percolator) by Anatoly Yakovenko
+and contributors, licensed under the Apache License, Version 2.0.
