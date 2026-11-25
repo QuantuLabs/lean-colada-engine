@@ -2831,4 +2831,74 @@ theorem keeper_crank_cursor (M caller now o : Nat) (rate : Int) (ap : Bool) (hM 
   simp only
   repeat' kc_step
 
+/-- Finding 1 (`colada.rs:2419`): once more than `31_536_000` slots have passed since the last
+    accrual while the stored rate is nonzero, `accrue_funding` fails for every oracle price and at
+    every later slot. No funding can ever be charged again, and the stored rate cannot be
+    reset through this path. -/
+theorem accrue_funding_wedge (e : RiskEngine) (now o : Nat)
+    (hdt : e.last_funding_slot + FUNDING_MAX_DT < now) (hr : e.funding_rate_bps_per_slot_last ≠ 0) :
+    ∃ err, accrue_funding e now o = .error err := by
+  have hd : u64_sat_sub now e.last_funding_slot > FUNDING_MAX_DT := by
+    unfold u64_sat_sub satU FUNDING_MAX_DT at *
+    split
+    · omega
+    · split <;> omega
+  unfold accrue_funding
+  rw [if_neg (by omega), if_neg (by omega)]
+  split
+  · exact ⟨_, rfl⟩
+  · dsimp only
+    split
+    · exact ⟨_, rfl⟩
+    · first
+        | (rw [if_pos hd, if_neg hr]; exact ⟨_, rfl⟩)
+        | (rw [if_neg hr]; exact ⟨_, rfl⟩)
+
+/-- Helper: a successful `liftStep g` is exactly a successful `g`. -/
+theorem liftStep_exec_ok (g : RiskEngine → Result RiskEngine) (e e' : RiskEngine) (a : Unit)
+    (h : (liftStep g).exec e = (.ok a, e')) : g e = .ok e' := by
+  unfold liftStep at h
+  rw [exec_bind, exec_get] at h
+  dsimp only at h
+  cases hg : g e with
+  | ok x => rw [hg, exec_set] at h; cases h; rfl
+  | error err => rw [hg] at h; cases h
+
+/-- Finding 1 at the entry point: in that state `keeper_crank` (`colada.rs:1703`, accrual at
+    :1730 before the rate update at :1734) never succeeds, whatever the caller, the oracle and
+    the new rate. Every later slot satisfies the same hypothesis, so the crank is blocked for
+    good, and with it every operation gated by `require_fresh_crank`. Hypotheses: exactly the
+    wedge condition (elapsed slots above the cap, nonzero stored rate); nothing else. -/
+theorem keeper_crank_wedged (M caller now o : Nat) (rate : Int) (ap : Bool) (e : RiskEngine)
+    (hdt : e.last_funding_slot + FUNDING_MAX_DT < now) (hr : e.funding_rate_bps_per_slot_last ≠ 0) :
+    OkSt (keeper_crank M caller now o rate ap) e (fun _ _ => False) := by
+  unfold keeper_crank
+  simp only
+  refine OkSt_ite _ _ _ _ _ (fun _ => OkSt_throw_bind _ _ _ _) (fun _ => ?_)
+  refine OkSt_bind _ _ _ _ ?_
+  intro _ E1 h1
+  have h1' := liftStep_exec_ok _ _ _ _ h1
+  have hE1 : E1.last_funding_slot = e.last_funding_slot ∧
+      E1.funding_rate_bps_per_slot_last = e.funding_rate_bps_per_slot_last := by
+    unfold set_current_slot_monotonic at h1'
+    split at h1'
+    · cases h1'
+    · cases h1'; exact ⟨rfl, rfl⟩
+  have key : ∀ E2 : RiskEngine, E2.last_funding_slot = e.last_funding_slot →
+      E2.funding_rate_bps_per_slot_last = e.funding_rate_bps_per_slot_last →
+      ∀ a E3, (liftStep fun e => accrue_funding e now o).exec E2 = (.ok a, E3) → False := by
+    intro E2 h2a h2b a E3 h3
+    have h3' := liftStep_exec_ok _ _ _ _ h3
+    obtain ⟨err, herr⟩ := accrue_funding_wedge E2 now o (by rw [h2a]; exact hdt) (by rw [h2b]; exact hr)
+    rw [herr] at h3'; cases h3'
+  refine OkSt_get_bind _ _ _ ?_
+  refine OkSt_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · refine OkSt_set_bind _ _ _ _ ?_
+    refine OkSt_bind _ _ _ _ ?_
+    intro _ E3 h3
+    exact (key _ (by exact hE1.1) (by exact hE1.2) _ _ h3).elim
+  · refine OkSt_bind _ _ _ _ ?_
+    intro _ E3 h3
+    exact (key _ (by exact hE1.1) (by exact hE1.2) _ _ h3).elim
+
 end ColadaEngine.Percolator
