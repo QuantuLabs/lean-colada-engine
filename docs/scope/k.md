@@ -24,7 +24,7 @@ of the Percolator-derived state machine must reproduce. Format: `docs/TRACES.md`
   directed setup is still to write), `init_in_place: Overflow` in a trace (only reachable on an
   all-zero engine; hit in `percolator.RiskEngine.init_in_place` vectors).
 - Candidate unreachability theorem: `close_account` cannot return `Undercollateralized` from
-  its `pnl < 0` branch (`colada.rs:1528`) after `touch_account_full` succeeded, because
+  its `pnl < 0` branch (`colada.rs:1522`) after `touch_account_full` succeeded, because
   `settle_warmup_to_capital` zeroes any negative PnL left after capital (`:3510`). The trace
   reports only the variant, not the line, so this is not settled by the traces.
 - Unreachable inner error: `alloc_slot` `Overflow` (`:1006`): `num_used_accounts < max_accounts
@@ -49,5 +49,5 @@ None: no Lean in this scope.
 - The `I128`/`U128` used by Kani (`cfg(kani)`, `i128.rs:20-232`, `394-640`) is a different
   type from the one the program runs (`[u64; 2]`, `i128.rs:236-392`, `640-928`); the Kani
   version has no `I128: Mul<i128>`. The vectors pin the program's version.
-- `execute_trade` credits the trading fee to the user's `fee_credits` (`colada.rs:3338`) after
+- `execute_trade` credits the trading fee to the user's `fee_credits` (`colada.rs:3350`) after
   taking it from capital: the fee pre-pays later maintenance fees.

@@ -3,6 +3,10 @@
 version = 4
 
 [[package]]
+name = "colada"
+version = "0.1.0"
+
+[[package]]
 name = "colada-engine"
 version = "0.1.0"
 
@@ -10,5 +14,6 @@ version = "0.1.0"
 name = "colada-engine-vectors"
 version = "0.1.0"
 dependencies = [
+ "colada",
  "colada-engine",
 ]
