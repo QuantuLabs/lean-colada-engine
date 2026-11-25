@@ -3724,4 +3724,181 @@ theorem liquidate_WF (M idx now o : Nat) (e : RiskEngine) (h : RiskEngine.WF M e
       exact hj out E'' sE'
     · exact AllPost_throw_bind _ _ _ _ sE
 
+/-- Helper: reading an account yields an account of the slab (or panics). -/
+theorem AllPost_accountAt_bind {β : Type} (idx : Nat) (f : Account → EngM β) (E : RiskEngine)
+    (Q : RiskEngine → Prop) (he : Q E) (h : ∀ a, a ∈ E.accounts → AllPost (f a) E Q) :
+    AllPost (accountAt idx >>= f) E Q := by
+  intro r e' hx
+  unfold accountAt at hx
+  rw [exec_bind, exec_bind, exec_get] at hx
+  dsimp only at hx
+  cases hg : E.accounts[idx]? with
+  | none => rw [hg] at hx; cases hx; exact he
+  | some a =>
+    rw [hg] at hx
+    exact h a (Array.mem_of_getElem? hg) r e' hx
+
+/-- `touch_account_for_force_realize` (`colada.rs:1340`) leaves a well-formed engine in every
+    outcome. Preconditions: `now` and the oracle are `u64`. -/
+theorem touch_force_WF (M idx now o : Nat) (e : RiskEngine) (h : RiskEngine.WF M e) (hn : InU 64 now)
+    (ho : InU 64 o) : AllPost (touch_account_for_force_realize M idx now o) e (RiskEngine.WF M) := by
+  unfold touch_account_for_force_realize
+  refine AllPost_liftStep_bind _ _ _ _ h ?_
+  intro e1 h1
+  have w1 := touch_account_WF M e e1 idx h h1
+  refine AllPost_liftStep_bind _ _ _ _ w1 ?_
+  intro e2 h2
+  exact fee_best_effortM_WF M idx now e2 (settle_mark_WF M e1 e2 idx o w1 ho h2) hn
+
+/-- The crank's warmup conversion (`colada.rs:1310`, error ignored) keeps the engine well
+    formed. -/
+theorem warmup_for_crank_WF (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e) :
+    RiskEngine.WF M (settle_warmup_to_capital_for_crank M e idx) := by
+  unfold settle_warmup_to_capital_for_crank
+  split
+  · rename_i e' heq; exact settle_warmup_WF M e e' idx h heq
+  · exact h
+
+/-- One crank visit (`colada.rs:1773–1858`) leaves a well-formed engine in every outcome:
+    every swallowed error, liquidation, dust force-close, force-realize, the lifetime counters and
+    the LP sweep maximum stay within their widths. Preconditions: the slot is `< MAX_ACCOUNTS`
+    (the loop masks it); `now` and the oracle are `u64` (the crank validates the oracle). -/
+theorem crank_visit_WF (M idx now o : Nat) (fra : Bool) (s : CrankLoop) (e : RiskEngine)
+    (h : RiskEngine.WF M e) (hi : idx < M) (hn : InU 64 now) (ho : InU 64 o) :
+    AllPost (crank_visit M idx now o fra s) e (RiskEngine.WF M) := by
+  unfold crank_visit
+  lift_lets
+  intro j1 j2 j3
+  have hj2 : ∀ u s E, RiskEngine.WF M E → AllPost (j2 u s) E (RiskEngine.WF M) := by
+    intro u s E sE
+    simp only [j2]
+    refine AllPost_accountAt_bind _ _ _ _ sE ?_
+    intro a ha
+    have aW : a.WF := sE.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 a ha
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => AllPost_pure _ _ _ sE)
+    refine AllPost_modify_bind _ _ _ _ ?_
+    refine AllPost_pure _ _ _ ?_
+    have hp : InI 128 a.position_size := aW.2.2.2.2.2.2.2.1
+    have hab : InU 128 (i128_unsigned_abs a.position_size) := by
+      unfold i128_unsigned_abs InU InI at *
+      have h127 : (2 : Int) ^ (128 - 1) = 170141183460469231731687303715884105728 := by rfl
+      have h128 : (2 : Nat) ^ 128 = 340282366920938463463374607431768211456 := by rfl
+      rw [h127] at hp; rw [h128]; omega
+    unfold RiskEngine.WF at *
+    obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24x, a25⟩ := sE
+    refine ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, ?_, a25⟩
+    show max _ _ < 2 ^ 128
+    unfold InU at a24x hab
+    omega
+  clear_value j2
+  have hj3 : ∀ u s E, RiskEngine.WF M E → AllPost (j3 u s) E (RiskEngine.WF M) := by
+    intro u s E sE
+    simp only [j3]
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj2 _ _ _ sE)
+    refine AllPost_bind_post _ _ _ _ (AllPost_accountAt idx E _ sE) ?_
+    intro a E1 s1
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj2 _ _ _ s1)
+    refine AllPost_tryR_bind _ _ _ _ (touch_force_WF M idx now o E1 s1 hn ho) ?_
+    intro r E2 s2
+    split
+    · refine AllPost_tryR_bind _ _ _ _ (close_core_WF M idx o E2 s2 hi ho) ?_
+      intro r3 E3 s3
+      split
+      · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E3 _ s3) ?_
+        intro n E4 s4
+        refine AllPost_modify_bind _ _ _ _ ?_
+        refine hj2 _ _ _ ?_
+        unfold RiskEngine.WF at *
+        obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, _, a21⟩ := s4
+        exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, by show u64_sat_add _ _ < 2 ^ 64; unfold u64_sat_add; exact satU_lt 64 _, a21⟩
+      · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E3 _ s3) ?_
+        intro n E4 s4
+        exact hj2 _ _ _ s4
+    · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E2 _ s2) ?_
+      intro n E4 s4
+      exact hj2 _ _ _ s4
+  clear_value j3
+  lift_lets
+  intro j4
+  have hj4 : ∀ u s E, RiskEngine.WF M E → AllPost (j4 u s) E (RiskEngine.WF M) := by
+    intro u s E sE
+    simp only [j4]
+    refine AllPost_bind_post _ _ _ _ (AllPost_accountAt idx E _ sE) ?_
+    intro a E1 s1
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj3 _ _ _ s1)
+    refine AllPost_get_bind _ _ _ ?_
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj3 _ _ _ s1)
+    refine AllPost_tryR_bind _ _ _ _ (touch_liq_WF M idx now o E1 s1 hn ho) ?_
+    intro r E2 s2
+    refine AllPost_tryR_bind _ _ _ _ (close_core_WF M idx o E2 s2 hi ho) ?_
+    intro r3 E3 s3
+    refine AllPost_modify_bind _ _ _ _ ?_
+    refine hj3 _ _ _ ?_
+    unfold RiskEngine.WF at *
+    obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, _, a21⟩ := s3
+    exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, by show u64_sat_add _ _ < 2 ^ 64; unfold u64_sat_add; exact satU_lt 64 _, a21⟩
+  clear_value j4
+  refine AllPost_tryR_bind _ _ _ _ (fee_best_effortM_WF M idx now e h hn) ?_
+  intro r E1 s1
+  refine AllPost_tryR_bind _ _ _ _
+    (AllPost_liftStep _ E1 _ s1 (fun e2 h2 => touch_account_WF M E1 e2 idx s1 h2)) ?_
+  intro r2 E2 s2
+  refine AllPost_modify_bind _ _ _ _ ?_
+  have s3 := warmup_for_crank_WF M E2 idx s2
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj3 _ _ _ s3)
+  refine AllPost_bind_post _ _ _ _ (AllPost_accountAt idx _ _ s3) ?_
+  intro a E4 s4
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => hj4 _ _ _ s4)
+  refine AllPost_tryR_bind _ _ _ _ (liquidate_WF M idx now o E4 s4 hn) ?_
+  intro r5 E5 s5
+  split
+  · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E5 _ s5) ?_
+    intro n E6 s6
+    exact hj4 _ _ _ s6
+  · exact hj4 _ _ _ s5
+  · refine AllPost_bind_post _ _ _ _ (AllPost_strict _ E5 _ s5) ?_
+    intro n E6 s6
+    exact hj4 _ _ _ s6
+
+/-- The crank loop (`colada.rs:1765–1876`) leaves a well-formed engine in every outcome, for any
+    fuel. Preconditions: the starting index is `< MAX_ACCOUNTS` (true after any crank,
+    `keeper_crank_cursor`, and at initialisation); `now` and the oracle are `u64`. -/
+theorem crank_loop_WF (M now o : Nat) (fra : Bool) (hM : 0 < M) (hn : InU 64 now) (ho : InU 64 o) :
+    ∀ fuel (s : CrankLoop) (E : RiskEngine), RiskEngine.WF M E → s.idx < M →
+      AllPost (crank_loop M now o fra fuel s) E (RiskEngine.WF M) := by
+  intro fuel
+  induction fuel with
+  | zero => intro s E hE _; exact AllPost_pure _ _ _ hE
+  | succ fuel ih =>
+    intro s E hE hs
+    simp only [crank_loop]
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ hE) (fun _ => ?_)
+    refine AllPost_bind_post _ _ _ _ (AllPost_usedWord _ E _ hE) ?_
+    intro w E1 s1
+    have hrest : ∀ (i : Nat) (s2 : CrankLoop) E2, RiskEngine.WF M E2 →
+        AllPost (do
+          let __do_lift ← get
+          if (i + 1) &&& ACCOUNT_IDX_MASK M = __do_lift.sweep_start_idx ∧ s2.slots_scanned > 0 then
+            pure { s2 with idx := (i + 1) &&& ACCOUNT_IDX_MASK M, sweep_complete := true }
+          else crank_loop M now o fra fuel { s2 with idx := (i + 1) &&& ACCOUNT_IDX_MASK M })
+          E2 (RiskEngine.WF M) := by
+      intro i s2 E2 h2
+      refine AllPost_get_bind _ _ _ ?_
+      show AllPost (if _ then _ else _) _ _
+      refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ h2) (fun _ => ?_)
+      exact ih _ _ h2 (mask_lt _ _ hM)
+    split
+    · refine AllPost_bind_post _ _ _ _ (crank_visit_WF M s.idx now o fra _ E1 s1 hs hn ho) ?_
+      intro s2 E2 h2
+      exact hrest s.idx s2 E2 h2
+    · exact hrest s.idx { s with slots_scanned := s.slots_scanned + 1 } E1 s1
+
 end ColadaEngine.Percolator
