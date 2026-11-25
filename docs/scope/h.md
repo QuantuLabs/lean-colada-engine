@@ -97,10 +97,12 @@ uses are in `Types.lean`).
 | `update_warmup_slope` :2354 (`debug_assert!` :2373) | same | `warmup_assert_iff`, `update_warmup_slope_assert`: the assertion holds iff `period > 0` or profit to vest; vacuous after `sanitize_params` (Finding 7) | proven | — |
 | `mark_pnl_for_position` :1910 (design note :69, `?` at :2584) | same | `mark_pnl_no_overflow`: within `|pos| ≤ 10^20` and prices `≤ 10^15` the mark is exact and never `Overflow` | proven | — |
 | `RiskEngine.WF` (every field within its Rust width, slab and bitmap sizes) | all monadic operations | preserved in EVERY outcome by `keeper_crank_WF` (:1703), `liquidate_WF` (:2242), `touch_full_WF` (:2604), `crank_loop_WF`, `crank_visit_WF`, `gc_WF` (:1568), `close_core_WF` (:2162), `slice_core_WF` (:2056), `charge_fee_WF` (:2011), `touch_liq_WF` (:1362), `touch_force_WF` (:1340), `settle_maintenance_WF` (:1190); on success by `settle_warmup_WF` (:3490), `charge_maintenance_WF`, `best_effort_maintenance_WF` (:1257), `pay_fee_debt_WF` (:1319), `settle_mark_WF` (:2539), `mark_best_effort_WF` (:2574), `update_slope_WF` (:2354), `set_slot_WF` (:711), `free_slot_WF` (:1546). Preconditions: `MaxAccountsOk M`; `now`, oracle `u64`, rate `i64` (their Rust types) | proven | — |
+| vault frame | all monadic operations | `keeper_crank_V`, `liquidate_V`, `crank_visit_V`, `crank_loop_V`, `gc_V`, `close_core_V`, `slice_core_V`, `charge_fee_V`, `touch_liq_V`, `touch_force_V`, `fee_V`, `v_warmup`, …: the vault is unchanged in EVERY outcome, with no precondition | proven | — |
 
 ## Open
 
-- Conservation across a whole `keeper_crank`: each step is proven (`accrue_funding_money`,
+- Conservation across a whole `keeper_crank`: the vault part is proven (`keeper_crank_V`: the vault
+  never changes, any outcome); each step is proven (`accrue_funding_money`,
   `side_fee_best_effort` for the caller, `side_crank_visit` for every visit), but chaining two
   visits of DIFFERENT slots needs, for the second slot, `capital ≤ c_tot` and
   `max(pnl,0) ≤ pnl_pos_tot` after the first slot changed `c_tot`/`pnl_pos_tot`. That follows only
@@ -121,9 +123,9 @@ uses are in `Types.lean`).
 
 ## Axioms
 
-`#print axioms` for each of the 237 theorems of `Proofs/Keeper.lean` (scratch file under
-`TMPDIR`; output in `lane-h/tmp/axioms.txt`): 75 use `[propext, Classical.choice, Quot.sound]`,
-60 `[propext, Quot.sound]`, 45 `[propext]`, 57 no axiom. No `sorryAx`, no `Lean.ofReduceBool`;
+`#print axioms` for each of the 263 theorems of `Proofs/Keeper.lean` (scratch file under
+`TMPDIR`; output in `lane-h/tmp/axioms.txt`): 78 use `[propext, Classical.choice, Quot.sound]`,
+66 `[propext, Quot.sound]`, 55 `[propext]`, 63 no axiom. No `sorryAx`, no `Lean.ofReduceBool`;
 no `native_decide`, no `bv_decide`.
 
 ## Proof technique notes
@@ -139,7 +141,10 @@ no `native_decide`, no `bv_decide`.
   hit the heartbeat limit by unfolding `crank_loop`.
 - `keeper_crank_WF` uses the `kw_step` macro: each step's well-formedness fact is found by
   `assumption` once `refine` has fixed the state. The whole `Proofs/Keeper.lean` build peaks at
-  0.96 GB RSS; every single proof stays under 0.5 GB.
+  1.1 GB RSS; every single proof stays under 0.61 GB.
+- The vault frames use the `kv_step` macro. Every record write preserves `vault` definitionally,
+  so the new state's fact is the old hypothesis (`assumption` up to defeq). Only `liftStep`
+  results and the helper functions need lemmas (`v_*`).
 - `closeRest`, `closeTail` and `sliceRest` are verbatim pieces of the Rust bodies. The
   `close_core_split` and `slice_core_split` theorems show by `rfl` that the specification is
   their composition, so the theorems are about the specification itself.
