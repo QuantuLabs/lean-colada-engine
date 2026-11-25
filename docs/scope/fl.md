@@ -11,6 +11,9 @@ Rust: `colada-engine/percolator` at commit 5a45cbd. Lean, namespace
   through `liquidate_at_oracle`, every state, every outcome (harness 61, whole operation).
 - `ColadaEngine/Percolator/Kani/FinalFLd.lean` (imports `FinalFL`): harness 29, `is_ok()` half,
   for every deposit and withdrawal it admits.
+- `ColadaEngine/Percolator/Kani/FinalFLe.lean` (imports `FinalFLc`): one-slot frames (`FrP`: no
+  other account, the bitmap and the funding index unchanged) of the liquidation's steps, for
+  the general-state conservation fold.
 
 The harness fixtures are rebuilt step by step from the harness source (`RiskEngine::new` with
 `test_params` = `kaniTestParams` of FinalFF, `add_user`/`add_lp`, `deposit`, the direct field
@@ -36,6 +39,7 @@ the `AllPost` calculus, `close_core_split`, `slice_core_split`, `closeRest`, `sl
 | `settle_warmup_to_capital` (colada.rs:3490), `pay_fee_debt_from_capital` (colada.rs:1319) | `KeeperLocal.settle_warmup_to_capital`, `pay_fee_debt_from_capital` (Warmup.lean) | `insI_warmup`, `ins_warmLoss`, `insI_pay_fee` | proven | 61 |
 | `oracle_close_position_core` (colada.rs:2162), `oracle_close_position_slice_core` (colada.rs:2056) | idem (Liquidation.lean) | `close_core_Ins`, `slice_core_Ins`, `closeRest_Ins`, `sliceRest_Ins`, `closeTail_Ins` | proven | 61 |
 | `charge_liquidation_fee_delta` (colada.rs:2011) | idem | `charge_fee_Ins` | proven | 61 |
+| `touch_account_for_liquidation` (colada.rs:1362), close tail, `charge_liquidation_fee_delta` (colada.rs:2011) | idem | `touch_liq_Fr`, `fee_Fr`, `closeTail_Fr`, `charge_fee_Fr`; step frames `frP_set_slot`, `frP_touch`, `frP_slope`, `frP_mark_be`, `frP_warmup`, `frP_warmLoss`, `frP_pay_fee`, `frP_charge_maint`, `frP_best_effort` (FinalFLe) | proven, every state, every outcome | 59, 60, 66, 67 (piece of the every-state fold; see Open) |
 | `execute_trade` (colada.rs:2978) | `execute_trade` (Trading.lean) | `kani30_harness`, `h30All_true`, `validB_sound` (FinalFLb) | proven for every admissible size | 30 |
 | `withdraw` (colada.rs:2747) | `withdraw` (Vault.lean) | `withdraw_eq_pre` (= settlement prefix `withdrawPre` then `withdrawCommit`), `withdrawCommit_ok_flat`, `kani29_withdraw_ok` (FinalFLd) | proven for every admissible value | 29 (`is_ok()` half) |
 
@@ -73,6 +77,13 @@ use `DEFAULT_ORACLE = 1_000_000` (`kani.rs:29`), equal to the liquidation price 
   `Local.usedIndices`/`conservationStep` under a change confined to one slot (the liquidation
   writes only slot `idx` and globals) plus a per-step ledger `capital + settled PnL + mark +
   insurance` through the `AllPost` walk of `liquidate_Ins`; not written in the time box.
+  Done towards it: the one-slot frames of FinalFLe (touch, fee, close tail, liquidation fee).
+  Missing: the same frame through `closeRest`/`sliceRest` (the writes of a close after the mark)
+  and the whole `liquidate_at_oracle`. Tried: the `kfr_step` walk of FinalFLe (the `kins_step`
+  walk of FinalFLc with `FrP idx E0` as postcondition); on `closeRest`/`sliceRest` it exceeds
+  1 600 000 heartbeats in `whnf` (the alternatives of the step macro try to unify the
+  full-record write `{ e with total_open_interest := oi }` against `pure`/`setAcct`), so these
+  two need a hand-written walk with explicit frame terms.
 - **61, exact whole-operation delta for every state.** Proven: insurance never decreases
   (`kani61_insurance_never_decreases`) and the first fee charge is exact (FinalFBb). Not proven:
   `Δbalance = Δfee_revenue` or `Δinsurance = maintenance paid + liquidation fees paid`. The walk
@@ -88,6 +99,8 @@ use `DEFAULT_ORACLE = 1_000_000` (`kani.rs:29`), equal to the liquidation price 
 | `kani30_harness` | propext, Quot.sound |
 | `kani29_withdraw_ok`, `withdraw_eq_pre`, `withdrawCommit_ok_flat` | propext, Quot.sound |
 | `kani61_insurance_never_decreases`, `liquidate_Ins` | propext, Classical.choice, Quot.sound |
+| `touch_liq_Fr`, `charge_fee_Fr` | propext, Quot.sound |
+| `closeTail_Fr`, `fee_Fr` | propext |
 
 No `bv_decide`, no `native_decide`: the fixtures are evaluated by the kernel (`decide +kernel`).
 Build cost: FinalFLd's 20 kernel chunks of 500 deposits take ~43 s and peak at ~1.1 GB (one chunk
