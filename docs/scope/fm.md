@@ -8,7 +8,8 @@ Rust: `colada-engine/percolator` at commit 5a45cbd (`src/colada.rs`, `tests/kani
 - `ColadaEngine/Percolator/Proofs/CrankInv.lean` — namespace `ColadaEngine.Percolator.FM`; imports
   `Proofs/SettleInv5`. Build: `lake build ColadaEngine.Percolator.Proofs.CrankInv`.
 - `ColadaEngine/Percolator/Kani/FinalFM.lean` (86), `FinalFMb.lean` (89), `FinalFMc.lean` (97),
-  `FinalFMd.lean` + `FinalFMd1.lean` … `FinalFMd10.lean` + `FinalFMe.lean` (95), `FinalFMf.lean` (56) —
+  `FinalFMd.lean` + `FinalFMd1.lean` … `FinalFMd10.lean` + `FinalFMe.lean` (95), `FinalFMf.lean` (56 within bounds),
+  `FinalFMg.lean` (56 for every state, in namespace `ColadaEngine.Percolator.KaniFM` too) —
   namespace `ColadaEngine.Percolator.KaniFM`. Build: `lake build ColadaEngine.Percolator.Kani.FinalFMe`
   (and likewise for the others). The ten `FinalFMd<k>` files hold the kernel-checked chunks of
   harness 95 (49 chunks of 100 deposits each, about 75 s and 0.9 GB per file); every chunk file sets
@@ -23,7 +24,7 @@ Rust: `colada-engine/percolator` at commit 5a45cbd (`src/colada.rs`, `tests/kani
 | `keeper_crank` (colada.rs:1700) | `keeper_crank` (Crank.lean) | `KaniFM.kani89_keeper_crank_preserves_inv` (FinalFMb.lean) | proven within the harness's bounds (every `now ∈ [100, 200]`) | 89 `proof_keeper_crank_preserves_inv` (kani.rs:4416): INV and `last_crank_slot = now`, `Ok` forced |
 | `deposit` → `keeper_crank` → `withdraw` | `deposit`, `keeper_crank`, `withdraw` | `KaniFM.kani95_sequence_deposit_crank_withdraw` (FinalFMe.lean); `KaniFM.canon_of_same`, `KaniFM.sameView_sound`, `KaniFM.h95CheckOf_sound`, `KaniFM.allFrom_append` (FinalFMd.lean); `FD.deposit_canon`, `FD.withdraw_flat_canon`, `KaniFL.withdrawCommit_ok_flat` (existing) | proven within the harness's bounds (every deposit `1000 < d < 50 000`, every withdrawal `0 < w < d/2`) | 95 `proof_sequence_deposit_crank_withdraw` (kani.rs:4649): INV at each of the four points, each call succeeds |
 | `keeper_crank` with a funding rate | `keeper_crank` | `KaniFM.kani97_crank_with_funding_preserves_inv` (FinalFMc.lean) | proven within the harness's bounds (every rate `−100 < r < 100`) | 97 `proof_crank_with_funding_preserves_inv` (kani.rs:4755): INV before and after, `Ok`, `last_crank_slot = 100` |
-| `keeper_crank` maintenance charge | `keeper_crank` | `KaniFM.kani56_crank_charges_elapsed_slots` (FinalFMf.lean) | proven within the harness's bounds (every `now ∈ [1, 1000]`) | 56 `proof_keeper_crank_charges_elapsed_slots_without_forgiveness` (kani.rs:2699): `Ok`, `slots_forgiven = 0`, `last_fee_slot = now`, `caller_settle_ok` and `Δinsurance = now` |
+| `keeper_crank` maintenance charge | `keeper_crank` | `KaniFM.kani56_crank_charges_elapsed_slots` (FinalFMf.lean); `KaniFM.kani56_whole_crank`, `KaniFM.fee_step`, `KaniFM.H56_after_fee`, `KaniFM.accrue_Fr`, `KaniFM.setRate_Fr`, `KaniFM.charge_frame2` (FinalFMg.lean), on `KaniFK.crank_loop_H56`, `KaniFK.gc_ins`, `kani56_charge_exact` | insurance delta proven for every value (every `MAX_ACCOUNTS`, state, slot, oracle and rate, with the harness's one flat fee-free account as hypothesis); every assertion proven within the harness's bounds (every `now ∈ [1, 1000]`) | 56 `proof_keeper_crank_charges_elapsed_slots_without_forgiveness` (kani.rs:2699): `Ok`, `slots_forgiven = 0`, `last_fee_slot = now`, `caller_settle_ok` and `Δinsurance = now` |
 
 ## Statements
 
@@ -44,6 +45,16 @@ Rust: `colada-engine/percolator` at commit 5a45cbd (`src/colada.rs`, `tests/kani
   deposit, crank and withdrawal returns `Ok` and `CanonInv 4` holds at all four points.
 - `KaniFM.kani56_crank_charges_elapsed_slots`: for `0 < now ≤ 1000`, `Ok`, `slots_forgiven = 0`,
   `last_fee_slot = now`, `caller_settle_ok = true`, `insurance' = insurance + now`.
+- `KaniFM.kani56_whole_crank`: for `0 < M`, `caller < M`, `is_used M e caller`, `Single M caller e.used`
+  (no other slot used), the caller flat with `fee_credits = 0` and `last_fee_slot ≤ now`, `now < 2^64`,
+  the bounds of `kani56_charge_exact` on `fee × (now − last_fee_slot)`, and `crank_cursor < M`: every
+  `(keeper_crank M caller now o rate ap).exec e = (.ok out, e')` has
+  `e'.insurance = e.insurance + fee_per_slot × (now − last_fee_slot)`. The prologue (clock, sweep start,
+  `accrue_funding`, `set_funding_rate_for_next_interval`, `last_crank_slot`) keeps the accounts, the
+  bitmap, the insurance fund, the parameters and the cursor (`accrue_Fr`, `setRate_Fr`, `scm_eq`); the
+  caller's fee is exactly `charge_maintenance` over the elapsed slots (`fee_step`) and establishes the
+  loop invariant (`H56_after_fee`); the scan and the dust pass then move no insurance
+  (`crank_loop_H56`, `gc_ins`).
 - `KaniFM.canon_of_same`: a state that agrees with a `CanonInv` state on the accounts, the bitmap,
   the free list, the aggregates, the vault, the insurance balance and the account cap, with its
   cursors in range, satisfies `CanonInv` (for every `M`).
@@ -68,9 +79,10 @@ Rust: `colada-engine/percolator` at commit 5a45cbd (`src/colada.rs`, `tests/kani
   reserve; no crank step does) together with `pnl_pos_tot + 2^127 ≤ u128::MAX + 1`-style room;
   the second part is not preserved by a step that raises one account's PnL while others hold
   positive PnL, so it must be assumed at every visited state. Not stated as a theorem.
-- **56 for every value** (`Δinsurance = fee × dt` over the whole crank for every state): the
-  prologue frames listed in `docs/scope/fk.md` remain; the within-bounds proof above covers the
-  harness.
+- **56, the other assertions for every state**: `slots_forgiven = 0` is `kani56_crank_no_forgiveness`
+  (Part2Q4) and `Ok` is `keeper_crank_is_ok` (FinalFK); `last_fee_slot = now` after the whole crank is
+  carried by the loop invariant `H56` up to the dust pass but not stated after it (`gc_ins` states only
+  insurance). Within the harness's bounds every assertion is proven (FinalFMf).
 
 ## Axioms
 
@@ -82,7 +94,9 @@ Rust: `colada-engine/percolator` at commit 5a45cbd (`src/colada.rs`, `tests/kani
 | `KaniFM.canon_of_same` | propext |
 | `KaniFM.kani89_keeper_crank_preserves_inv`, `KaniFM.kani97_crank_with_funding_preserves_inv` | propext, Classical.choice, Quot.sound |
 | `KaniFM.kani95_sequence_deposit_crank_withdraw` | propext, Classical.choice, Quot.sound |
-| `KaniFM.kani56_crank_charges_elapsed_slots` | propext, Classical.choice, Quot.sound |
+| `KaniFM.kani56_crank_charges_elapsed_slots`, `KaniFM.kani56_whole_crank` | propext, Classical.choice, Quot.sound |
+| `KaniFM.fee_step`, `KaniFM.accrue_Fr` | propext |
+| `KaniFM.H56_after_fee` | propext, Quot.sound |
 
 No `sorry`, `native_decide`, `bv_decide`. The within-bounds proofs use `decide +kernel` (the kernel
 evaluates the model; no compiler trust).
@@ -100,6 +114,8 @@ evaluates the model; no compiler trust).
 - Harness 56's insurance assertion is conditional on `caller_settle_ok`; on the harness's state the
   caller's settlement succeeds for every `now`, so the Lean statement asserts it and the exact delta
   unconditionally.
+- Harness 56's whole-crank insurance delta (left open in `docs/scope/fk.md`) holds for every state with
+  the harness's account as hypothesis; nothing beyond the setting is needed.
 - Harness 138 needs no hypothesis beyond its own setting: the no-saturation and reserve hypotheses
   of `FS.touch_account_full_canon` follow from one used account and a zero reserve.
 - The earlier draft (`formal-aristotle2/lemmas/Colada.lean`) states no lemma on liquidation or the
