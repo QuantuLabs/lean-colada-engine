@@ -47,4 +47,31 @@ theorem withdraw_canon {M : Nat} {e e' ef em : RiskEngine} {idx amount now o : N
   have hvt : et.vault = e.vault := touch_account_full_vault (e := { e with current_slot := now }) ht
   exact ⟨c', by rw [hv, hvt], et, ht, hcap⟩
 
+/-- **Settling the maintenance fee of an account that holds a position keeps the whole canonical
+    invariant** (`settle_maintenance_fee`, colada.rs:1190): the fee accrued since the account's
+    last fee slot is charged against its fee credits and any debt is paid from capital into
+    insurance; PnL, reserve and position do not move, and the margin check after it only refuses.
+    Hypothesis: `hinv` — `canonical_inv` before. -/
+theorem settle_maintenance_fee_canon {M : Nat} {e e' : RiskEngine} {i now o fee : Nat}
+    (hinv : CanonInv M e) (h : Local.settle_maintenance_fee M e i now o = .ok (e', fee)) :
+    CanonInv M e' := by
+  unfold Local.settle_maintenance_fee at h
+  split at h
+  · cases h
+  rename_i hc
+  have hu : is_used M e i = true := by
+    rw [← local_is_used_eq]; revert hc; cases Local.is_used M e i <;> simp
+  have hsz : i < e.accounts.size := hinv.1.2.2.2.1 ▸ is_used_lt hu
+  dsimp only at h
+  split at h
+  · simp only [Except.ok.injEq, Prod.mk.injEq] at h; rw [← h.1]; exact hinv
+  split at h
+  · cases h
+  simp only [Except.ok.injEq] at h
+  rw [FD.maintenanceFeeCharge_eq hsz] at h
+  have he' : e' = (charge_maintenance_fee e i now
+      (u64_sat_sub now (Local.acc e i).last_fee_slot)).1 := by rw [h]
+  rw [he']
+  exact FD.charge_maintenance_fee_canon hinv hu
+
 end ColadaEngine.Percolator.FS
