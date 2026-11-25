@@ -266,34 +266,35 @@ def tradeMarginRequired (p : RiskParams) (old_pos new_pos : Int) (oracle_price :
     oracle price and requested size in bounds, LP and user kinds, and the full-sweep freshness
     gate when the REQUEST grows either side's absolute position. -/
 def tradeChecks (M : Nat) (e : RiskEngine) (lp_idx user_idx now_slot oracle_price : Nat)
-    (size : Int) : Result Unit := do
-  require_fresh_crank e now_slot
-  if !is_used M e lp_idx || !is_used M e user_idx then throw .AccountNotFound
-  if oracle_price = 0 ∨ oracle_price > MAX_ORACLE_PRICE then throw .Overflow
-  if size = 0 ∨ size = I128_MIN then throw .Overflow
-  if saturating_abs_i128 size > (MAX_POSITION_ABS : Int) then throw .Overflow
-  if !(acc e lp_idx).is_lp then throw .AccountKindMismatch
-  if !(acc e user_idx).is_user then throw .AccountKindMismatch
-  let old_user_pos := (acc e user_idx).position_size
-  let old_lp_pos := (acc e lp_idx).position_size
-  let new_user_pos := i128_sat_add old_user_pos size
-  let new_lp_pos := i128_sat_sub old_lp_pos size
-  let user_inc := decide (saturating_abs_i128 new_user_pos > saturating_abs_i128 old_user_pos)
-  let lp_inc := decide (saturating_abs_i128 new_lp_pos > saturating_abs_i128 old_lp_pos)
-  if user_inc || lp_inc then require_recent_full_sweep e now_slot
+    (size : Int) : Result Unit :=
+  require_fresh_crank e now_slot >>= fun _ =>
+  if !is_used M e lp_idx || !is_used M e user_idx then .error .AccountNotFound
+  else if oracle_price = 0 ∨ oracle_price > MAX_ORACLE_PRICE then .error .Overflow
+  else if size = 0 ∨ size = I128_MIN then .error .Overflow
+  else if saturating_abs_i128 size > (MAX_POSITION_ABS : Int) then .error .Overflow
+  else if !(acc e lp_idx).is_lp then .error .AccountKindMismatch
+  else if !(acc e user_idx).is_user then .error .AccountKindMismatch
+  else
+    let old_user_pos := (acc e user_idx).position_size
+    let old_lp_pos := (acc e lp_idx).position_size
+    let new_user_pos := i128_sat_add old_user_pos size
+    let new_lp_pos := i128_sat_sub old_lp_pos size
+    let user_inc := decide (saturating_abs_i128 new_user_pos > saturating_abs_i128 old_user_pos)
+    let lp_inc := decide (saturating_abs_i128 new_lp_pos > saturating_abs_i128 old_lp_pos)
+    if user_inc || lp_inc then require_recent_full_sweep e now_slot else .ok ()
 
 /-- `colada.rs:3046–3074`: the trust boundary on the matcher's output. `false` is the no-fill
     early return (`exec_size == 0`, `Ok(())`); `true` lets the fill proceed. -/
 def validateExecution (e : RiskEngine) (oracle_price : Nat) (size : Int) (x : TradeExecution) :
-    Result Bool := do
-  if x.price = 0 ∨ x.price > MAX_ORACLE_PRICE then throw .InvalidMatchingEngine
-  validate_exec_price_deviation e oracle_price x.price
-  if x.size = 0 then return false
-  if x.size = I128_MIN then throw .InvalidMatchingEngine
-  if saturating_abs_i128 x.size > (MAX_POSITION_ABS : Int) then throw .InvalidMatchingEngine
-  if decide (x.size > 0) != decide (size > 0) then throw .InvalidMatchingEngine
-  if saturating_abs_i128 x.size > saturating_abs_i128 size then throw .InvalidMatchingEngine
-  pure true
+    Result Bool :=
+  if x.price = 0 ∨ x.price > MAX_ORACLE_PRICE then .error .InvalidMatchingEngine
+  else validate_exec_price_deviation e oracle_price x.price >>= fun _ =>
+  if x.size = 0 then .ok false
+  else if x.size = I128_MIN then .error .InvalidMatchingEngine
+  else if saturating_abs_i128 x.size > (MAX_POSITION_ABS : Int) then .error .InvalidMatchingEngine
+  else if decide (x.size > 0) != decide (size > 0) then .error .InvalidMatchingEngine
+  else if saturating_abs_i128 x.size > saturating_abs_i128 size then .error .InvalidMatchingEngine
+  else .ok true
 
 /-- `colada.rs:3079–3122`: funding, mark-to-oracle, warmup restart and maintenance fees for both
     sides. Returns the engine and both sides' `AvailGross` after the mark. -/

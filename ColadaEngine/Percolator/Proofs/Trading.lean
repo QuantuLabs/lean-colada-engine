@@ -146,7 +146,7 @@ theorem validateExecution_invalid {e : RiskEngine} {oracle_price : Nat} {size : 
   unfold ExecutionInvalid at hx
   unfold validateExecution validate_exec_price_deviation
   by_cases h1 : x.price = 0 ∨ x.price > MAX_ORACLE_PRICE
-  · simp [h1]; rfl
+  · simp [h1]
   simp only [h1, ite_false]
   by_cases h2 : mul_u128 (u64_abs_diff oracle_price x.price) 10000 / oracle_price >
       e.params.max_exec_deviation_bps
@@ -162,13 +162,13 @@ theorem validateExecution_invalid {e : RiskEngine} {oracle_price : Nat} {size : 
     · exact h
   simp only [h2, hs0, ite_false, bind, Except.bind]
   by_cases h3 : x.size = I128_MIN
-  · simp [h3]; rfl
+  · simp [h3]
   by_cases h4 : saturating_abs_i128 x.size > (MAX_POSITION_ABS : Int)
-  · simp [h3, h4]; rfl
+  · simp [h3, h4]
   by_cases h5 : decide (x.size > 0) ≠ decide (size > 0)
   · simp only [h3, h4, ite_false]
     have h5' : (decide (x.size > 0) != decide (size > 0)) = true := by simpa using h5
-    simp only [h5', ite_true]; rfl
+    simp only [h5', ite_true]
   have h6 : saturating_abs_i128 x.size > saturating_abs_i128 size := by
     rcases hs with h | h | h | h
     · exact absurd h h3
@@ -177,7 +177,7 @@ theorem validateExecution_invalid {e : RiskEngine} {oracle_price : Nat} {size : 
     · exact h
   simp only [h3, h4, ite_false]
   have h5' : (decide (x.size > 0) != decide (size > 0)) = false := by simpa using h5
-  simp only [h5', Bool.false_eq_true, ite_false, h6, ite_true]; rfl
+  simp only [h5', Bool.false_eq_true, ite_false, h6, ite_true]
 
 /-- **Matcher trust boundary.** Whatever the matching engine is, if it answers the call
     `execute_trade` makes with an invalid execution, the trade fails: no state change is committed,
@@ -925,5 +925,154 @@ theorem deltaUpdate_ok {v o n r : Nat} (h : deltaUpdate v o n = .ok r) :
     split at h
     · cases h; refine ⟨fun h' => absurd h' ‹_›, fun _ => ?_⟩; omega
     · cases h
+
+
+theorem is_used_lt {M : Nat} {e : RiskEngine} {i : Nat} (h : is_used M e i = true) : i < M := by
+  unfold is_used at h; split at h
+  · cases h
+  · omega
+
+theorem tradeChecks_ok {M : Nat} {e : RiskEngine} {l u now o : Nat} {size : Int}
+    (h : tradeChecks M e l u now o size = .ok ()) :
+    l < M ∧ u < M ∧ u ≠ l ∧ (acc e l).is_lp = true := by
+  unfold tradeChecks at h
+  obtain ⟨_, _, h⟩ := ex_bind_ok.mp h
+  simp only [Bool.or_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true] at h
+  split at h
+  · cases h
+  rename_i h1
+  split at h
+  · cases h
+  split at h
+  · cases h
+  split at h
+  · cases h
+  split at h
+  · cases h
+  rename_i h2
+  split at h
+  · cases h
+  rename_i h3
+  simp only [not_or, Bool.not_eq_false] at h1 h2 h3
+  refine ⟨is_used_lt h1.1, is_used_lt h1.2, fun hul => ?_, h2⟩
+  subst hul
+  simp [Account.is_lp, Account.is_user, AccountKind.as_u8] at h2 h3
+  omega
+
+@[simp] theorem setAcc_accounts_size {e : RiskEngine} {i : Nat} {a : Account} :
+    (setAcc e i a).accounts.size = e.accounts.size := by simp [setAcc]
+
+theorem acc_setAcc_self {e : RiskEngine} {i : Nat} {a : Account} (hi : i < e.accounts.size) :
+    acc (setAcc e i a) i = a := by rw [acc_setAcc]; simp [hi]
+
+theorem acc_setAcc_ne {e : RiskEngine} {i j : Nat} {a : Account} (hij : i ≠ j) :
+    acc (setAcc e i a) j = acc e j := by rw [acc_setAcc]; simp [hij]
+
+/-- After the commit the user's and LP's positions are the computed legs, every other slot keeps
+    its position, and the open-interest aggregate moved by the delta of the two sides. -/
+theorem tradeCommit_pos {e e' : RiskEngine} {l u o fee : Nat} {ou ol : Int} {g : TradeLegs}
+    (hul : u ≠ l) (hu : u < e.accounts.size) (hl : l < e.accounts.size)
+    (h : tradeCommit e l u o fee ou ol g = .ok e') :
+    e'.accounts.size = e.accounts.size ∧
+    (acc e' u).position_size = g.new_user_position ∧
+    (acc e' l).position_size = g.new_lp_position ∧
+    (∀ j, j ≠ u → j ≠ l → (acc e' j).position_size = (acc e j).position_size) ∧
+    deltaUpdate e.total_open_interest
+      ((saturating_abs_i128 ou).toNat + (saturating_abs_i128 ol).toNat)
+      ((saturating_abs_i128 g.new_user_position).toNat +
+        (saturating_abs_i128 g.new_lp_position).toNat) = .ok e'.total_open_interest := by
+  unfold tradeCommit at h
+  simp only [ex_bind_ok, okOr_ok, ex_pure_ok] at h
+  obtain ⟨oi, hoi, net, _, sa, _, rfl⟩ := h
+  refine ⟨by simp, ?_, ?_, ?_, by simpa using hoi⟩
+  · show (acc (setAcc (setAcc e u _) l _) u).position_size = _
+    rw [acc_setAcc_ne (Ne.symm hul), acc_setAcc_self hu]
+  · show (acc (setAcc (setAcc e u _) l _) l).position_size = _
+    rw [acc_setAcc_self (by simpa using hl)]
+  · intro j hju hjl
+    show (acc (setAcc (setAcc e u _) l _) j).position_size = _
+    rw [acc_setAcc_ne (Ne.symm hjl), acc_setAcc_ne (Ne.symm hju)]
+
+theorem validateExecution_ok {e : RiskEngine} {o : Nat} {size : Int} {x : TradeExecution}
+    {b : Bool} (h : validateExecution e o size x = .ok b) :
+    (b = false → x.size = 0) ∧
+    (b = true → saturating_abs_i128 x.size ≤ saturating_abs_i128 size ∧ (0 < x.size ↔ 0 < size)) := by
+  unfold validateExecution at h
+  split at h
+  · cases h
+  obtain ⟨_, _, h⟩ := ex_bind_ok.mp h
+  split at h
+  · cases h; simp_all
+  split at h
+  · cases h
+  split at h
+  · cases h
+  split at h
+  · cases h
+  rename_i hs
+  split at h
+  · cases h
+  cases h
+  refine ⟨by simp, fun _ => ⟨by omega, ?_⟩⟩
+  simp only [bne_iff_ne, ne_eq, Decidable.not_not, decide_eq_decide] at hs
+  exact hs
+
+/-- A filled trade's stage chain, unpacked: the engine after the clock advance and the checks,
+    the settled engine, the legs and the committed engine. -/
+theorem tradeFill_pos {M : Nat} {e e' : RiskEngine} {l u now o p : Nat} {x : Int}
+    (hul : u ≠ l) (hu : u < e.accounts.size) (hl : l < e.accounts.size)
+    (h : tradeFill M e l u now o p x = .ok e') :
+    e'.accounts.size = e.accounts.size ∧
+    (acc e' u).position_size = (acc e u).position_size + x ∧
+    (acc e' l).position_size = (acc e l).position_size - x ∧
+    (∀ j, j ≠ u → j ≠ l → (acc e' j).position_size = (acc e j).position_size) := by
+  unfold tradeFill at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨⟨e2, una, lna⟩, h2, fee, _, g, hg, _, _, e3, h3, h4⟩ := h
+  have s2 := tradeSettle_samePos h2
+  have s4 := tradeAfter_samePos h4
+  obtain ⟨hgu, hgl, -, -, -⟩ := tradeLegs_ok hg
+  obtain ⟨hz, h3u, h3l, h3o, -⟩ :=
+    tradeCommit_pos hul (s2.size ▸ hu) (s2.size ▸ hl) h3
+  refine ⟨by rw [s4.size, hz, s2.size], ?_, ?_, fun j hju hjl => ?_⟩
+  · rw [s4.pos, h3u, hgu, s2.pos]
+  · rw [s4.pos, h3l, hgl, s2.pos]
+  · rw [s4.pos, h3o j hju hjl, s2.pos]
+
+/-- **A trade is zero-sum in positions.** Whatever the matcher returns, a successful
+    `execute_trade` moves the user's position by some `d` and the LP's by exactly `−d`, leaves every
+    other account's position untouched, and `d` is never larger than the requested size nor in the
+    opposite direction (`d = 0` is the matcher's no-fill).
+    Hypothesis `hM`: part of `RiskEngine.WF` — the slab holds exactly `M` slots, fixed at
+    initialisation. -/
+theorem execute_trade_positions {M : Nat} {matcher : MatchingEngine} {e e' : RiskEngine}
+    {l u now o : Nat} {size : Int}
+    (hM : e.accounts.size = M)
+    (h : execute_trade M matcher e l u now o size = .ok e') :
+    ∃ d : Int, saturating_abs_i128 d ≤ saturating_abs_i128 size ∧ (d = 0 ∨ (0 < d ↔ 0 < size)) ∧
+      (acc e' u).position_size = (acc e u).position_size + d ∧
+      (acc e' l).position_size = (acc e l).position_size - d ∧
+      ∀ j, j ≠ u → j ≠ l → (acc e' j).position_size = (acc e j).position_size := by
+  unfold execute_trade at h
+  simp only [ex_bind_ok] at h
+  obtain ⟨e1, h1, _, hc, x, _, b, hb, h⟩ := h
+  unfold set_current_slot_monotonic at h1
+  split at h1
+  · cases h1
+  cases h1
+  obtain ⟨hl, hu, hul, _⟩ := tradeChecks_ok hc
+  have hv := validateExecution_ok hb
+  cases b with
+  | false =>
+    simp only [Bool.not_false, ite_true] at h
+    cases h
+    refine ⟨0, ?_, Or.inl rfl, by unfold acc; simp, by unfold acc; simp, fun _ _ _ => rfl⟩
+    unfold saturating_abs_i128 I128_MIN I128_MAX
+    split <;> split <;> omega
+  | true =>
+    simp only [Bool.not_true, Bool.false_eq_true, ite_false] at h
+    obtain ⟨hab, hsg⟩ := hv.2 rfl
+    obtain ⟨-, hpu, hpl, hpo⟩ := tradeFill_pos hul (by simp; omega) (by simp; omega) h
+    exact ⟨x.size, hab, Or.inr hsg, hpu, hpl, hpo⟩
 
 end ColadaEngine.Percolator
