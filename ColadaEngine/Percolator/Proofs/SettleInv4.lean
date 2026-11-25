@@ -1,7 +1,8 @@
 /-
   The keeper model's funding settlement (`Funding.lean`, called by `liquidate_at_oracle` and
   `keeper_crank`) and checked mark settlement (`Liquidation.lean`) are the trading model's, so the
-  settlement theorems of `SettleInv.lean` hold on the liquidation and crank paths.
+  settlement theorems of `SettleInv.lean` hold on the liquidation and crank paths; the saturating
+  mark step of the liquidation touch keeps the invariant as well.
 -/
 import ColadaEngine.Percolator.Proofs.SettleInv3
 
@@ -142,5 +143,82 @@ theorem keeper_settle_mark_canon {M : Nat} {e e' : RiskEngine} {i o : Nat} (hinv
     CanonInv M e' ∧ is_used M e' i = true ∧ e'.vault = e.vault ∧ e'.c_tot = e.c_tot ∧
       e'.insurance_fund = e.insurance_fund :=
   settle_mark_canon hinv hroom (by rw [← keeper_settle_mark_eq]; exact h) hok
+
+/-- What a successful saturating mark settlement does (`settle_mark_to_oracle_best_effort`,
+    colada.rs:2574): a PnL write with an `i128` value (the saturated sum, or nothing when the
+    position is flat), then the entry price moves to the oracle. -/
+theorem settle_mark_best_effort_shape {M : Nat} {e e' : RiskEngine} {i o : Nat}
+    (h : settle_mark_to_oracle_best_effort M e i o = .ok e') :
+    is_used M e i = true ∧ ∃ e1, PnlWrite e e1 i ∧
+      e' = Local.modAcc e1 i fun a => { a with entry_price := o } := by
+  unfold settle_mark_to_oracle_best_effort at h
+  simp only [show KeeperLocal.acct = acct from rfl, show KeeperLocal.set_pnl = Percolator.set_pnl from rfl,
+    show KeeperLocal.setAcct = setAcct from rfl, show KeeperLocal.is_used = is_used from rfl] at h
+  split at h
+  · cases h
+  rename_i hu
+  have hu' : is_used M e i = true := by
+    revert hu; cases is_used M e i <;> simp
+  refine ⟨hu', ?_⟩
+  split at h
+  · cases h
+    exact ⟨e, Or.inl rfl, by rw [Q6.local_modAcc_eq]⟩
+  · split at h
+    · cases h
+    · cases h
+      exact ⟨_, Or.inr ⟨_, InI128_satI _, rfl⟩, by rw [Q6.local_modAcc_eq, Q6.local_set_pnl_eq]; rfl⟩
+
+/-- **The liquidation's saturating mark step keeps the whole canonical invariant** (the mark step of
+    `touch_account_for_liquidation`, colada.rs:1362, inside harness 86): the mark PnL enters PnL
+    through `set_pnl` with a saturating add, the entry price moves to the oracle, and the vault,
+    `c_tot` and the insurance fund do not move.
+    Hypotheses: as `settle_mark_canon` (`hroom` no saturation of the positive-PnL aggregate; `hok`
+    PA1/PA2 for the realised PnL). -/
+theorem settle_mark_best_effort_canon {M : Nat} {e e' : RiskEngine} {i o : Nat}
+    (hinv : CanonInv M e) (hroom : PnlPosRoom e)
+    (h : settle_mark_to_oracle_best_effort M e i o = .ok e') (hok : PnlOk e i (acct e' i).pnl) :
+    CanonInv M e' ∧ is_used M e' i = true ∧ e'.vault = e.vault ∧ e'.c_tot = e.c_tot ∧
+      e'.insurance_fund = e.insurance_fund := by
+  obtain ⟨hu, e1, hw, rfl⟩ := settle_mark_best_effort_shape h
+  have hsz : i < e.accounts.size := hinv.1.2.2.2.1 ▸ is_used_lt hu
+  have hfr := pnlWrite_frame hsz hw
+  have hsz1 : i < e1.accounts.size := by
+    rcases hfr with h' | rfl
+    · rw [h'.2.1]; exact hsz
+    · exact hsz
+  have hu1 : is_used M e1 i = true := by
+    rcases hfr with h' | rfl
+    · rw [is_used_congr h'.1]; exact hu
+    · exact hu
+  have hp1 := acct_modAcc_self (f := fun a => { a with entry_price := o }) hsz1
+  rw [hp1] at hok
+  have c1 := pnlWrite_canon hinv hu hroom hw hok
+  refine ⟨modAcc_inert_canon c1 hu1 (fun a => ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩), hu1, ?_, ?_, ?_⟩
+  · rcases hfr with h' | rfl
+    · exact h'.2.2.1
+    · rfl
+  · rcases hfr with h' | rfl
+    · exact h'.2.2.2.1
+    · rfl
+  · rcases hfr with h' | rfl
+    · exact h'.2.2.2.2.1
+    · rfl
+
+/-- The saturating mark step keeps `CanonBut` with no condition on the PnL it writes (the form the
+    liquidation touch composes, as `settle_mark_canonBut` for the checked step). -/
+theorem settle_mark_best_effort_canonBut {M : Nat} {e e' : RiskEngine} {i o : Nat}
+    (h : CanonBut M e i) (hroom : PnlPosRoom e)
+    (ht : settle_mark_to_oracle_best_effort M e i o = .ok e') :
+    CanonBut M e' i ∧ is_used M e' i = true := by
+  obtain ⟨hu, e1, hw, rfl⟩ := settle_mark_best_effort_shape ht
+  have hsz : i < e.accounts.size := h.1.2.2.2.1 ▸ is_used_lt hu
+  have hfr := pnlWrite_frame hsz hw
+  have hu1 : is_used M e1 i = true := by
+    rcases hfr with h' | rfl
+    · rw [is_used_congr h'.1]; exact hu
+    · exact hu
+  have c1 := pnlWrite_canonBut h hu hroom hw
+  rw [Q6.local_modAcc_eq]
+  exact ⟨setAcct_canonBut c1 hu1 rfl rfl rfl rfl c1.2.2.2.2, hu1⟩
 
 end ColadaEngine.Percolator.FS
