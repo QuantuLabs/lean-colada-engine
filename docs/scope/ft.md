@@ -10,6 +10,8 @@ Model: `ColadaEngine/Percolator/Trading.lean` (`execute_trade`, `tradeFill`, `tr
   settlement phase (funding, mark, warmup restart, maintenance fee) and the kinds it keeps.
 - `Proofs/TradeInvAfter.lean` — the after-commit phase.
 - `Proofs/TradeInvFill.lean` — `NoSat`, the fill and `execute_trade` end to end.
+- `Proofs/TradeInvNoSat.lean` — the open-interest clause of `NoSat` from position bounds.
+- `Proofs/TradeInvCrank.lean` — `CrankBounds` through `execute_trade`.
 
 The method: carry `SlabInv` (exact aggregates + conservation + free list) through every step.
 While the aggregates are exact, the capital and positive PnL of BOTH traders are inside `c_tot`
@@ -65,27 +67,32 @@ one bound after the commit covers the whole after-commit phase.
 | commit (`colada.rs:3350–3416`) | `tradeCommit` | `tradeCommit_slab`, `tradeCommit_ppt`, `tradeCommit_pnl`, `projectPnlPosTot_exact`, `deltaUpdate_exact`, `sat_abs_toNat` | proven (room for `pnl_pos_tot` and open interest) | 117–122 (commit) |
 | fill (`colada.rs:3076–3449`) | `tradeFill` | `tradeFill_slab` | proven under `NoSat` | 117–122 |
 | `execute_trade` end to end (`colada.rs:2978`) | `execute_trade` | `execute_trade_slab`, `execute_trade_conserved` | proven under `NoSat` and PA2 of the two traders | 94, 95, 98, 117, 118, 119, 122 (slab invariant and conservation part) |
-| `execute_trade` with `PerAccountInv` / `CanonInv` | `CanonInv` | — | open | — |
+| `NoSat.oi` from input bounds | `NoSat` | `noSat_oi_of_bounds`, `sum_map_le_mul` | proven | — |
+| `execute_trade` and `CrankBounds` (`max_accounts`, cursors) | `CrankBounds` | `execute_trade_crankBounds`, `cb_tradeFill`, `cb_tradeSettle`, `cb_tradeCommit`, `cb_tradeAfter`, step lemmas `cb_*` | proven, no hypothesis | `canonical_inv` structural part of 94, 95, 98, 117–122 |
+| `execute_trade` with `PerAccountInv` (hence `CanonInv`) | `PerAccountInv`, `CanonInv` | — | open | — |
 
 ## Open
 
-- **`NoSat` from input bounds.** `oi` is already an input bound. For `settle` and `fill` the
+- **`NoSat` from input bounds.** `oi` follows from per-account position bounds
+  (`noSat_oi_of_bounds`: every used `|position| ≤ MAX_POSITION_ABS` and
+  `(M + 2)·MAX_POSITION_ABS ≤ u128::MAX`). For `settle` and `fill` the
   target is: if the input `pnl_pos_tot` plus twice a bound on each PnL change of the trade is at
   most `2^127`, then `NoSat`. The PnL changes are funding (`|pos|·ΔF/10^6`), mark
   (`|pos|·|oracle − entry|/10^6`) and the fill (`|exec_size|·|oracle − exec_price|/10^6`); the
   pieces are `funding_payment_bounds` and `mark_pnl_exact` in `Proofs/Keeper.lean`. Not written
   in this scope.
-- **`PerAccountInv` (hence `CanonInv`) through `execute_trade`.** Target statement:
+- **`PerAccountInv` (hence `CanonInv`) through `execute_trade`.** `SlabInv` (`execute_trade_slab`)
+  and `CrankBounds` (`execute_trade_crankBounds`) are proven; `PerAccountInv` is not. Target:
   `CanonInv M e → (acct e u).reserved_pnl = 0 → (acct e l).reserved_pnl = 0 → NoSat … →
   execute_trade M m e l u now o size = .ok e' → CanonInv M e'`. The statement takes a
   hypothesis on both traders' `reserved_pnl` (`reserved_pnl = 0` is the case of every Kani
-  harness). `CrankBounds` and PA2/PA4 through each step are not written in this scope.
+  harness). PA1, PA2 and PA4 for the two traders through each step are not written in this scope.
 - **Item 4 (error paths).** The model's `execute_trade` returns no engine on error (`Except`),
   so there is nothing to state at this level.
 
 ## Axioms
 
-`#print axioms` (scratch files `ax.lean`, `ax2.lean`, `ax3.lean` under the lane TMPDIR):
+`#print axioms` (scratch files `ax.lean`, `ax2.lean`, `ax3.lean`, `ax4.lean`, `ax5.lean` under the lane TMPDIR):
 
 | theorem | axioms |
 |---|---|
@@ -99,6 +106,10 @@ one bound after the commit covers the whole after-commit phase.
 | `two_le_sum_map`, `settleLossCore_ppt_le_max`, `projectPnlPosTot_exact`, `deltaUpdate_exact`, `sum_map_le` | propext, Quot.sound |
 | `sameSlab_settleLossCore`, `sat_abs_toNat` | propext |
 | `posPart_eq_clamp` | none |
+| `execute_trade_crankBounds`, `cb_tradeFill`, `cb_tradeAfter`, `cb_settle_warmup`, `cb_settle_loss_only` | propext, Classical.choice, Quot.sound |
+| `cb_tradeCommit`, `cb_tradeSettle`, `cb_settle_mark`, `cb_touch_account`, `cb_fundingPayStep`, `noSat_oi_of_bounds`, `sum_map_le_mul` | propext, Quot.sound |
+| `cb_settle_maintenance_fee` | propext |
+| `cb_maintenanceFeeCharge`, `cb_restartWarmupIf`, `cb_update_warmup_slope` | none |
 
 No `sorryAx`, no custom axiom, no `native_decide`, no `bv_decide`.
 
