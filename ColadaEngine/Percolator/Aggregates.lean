@@ -81,24 +81,26 @@ def effective_equity (e : RiskEngine) (a : Account) : Nat :=
     sums over exactly this list. -/
 def usedSlots (M : Nat) (e : RiskEngine) : List Nat := (List.range M).filter (is_used M e)
 
-/-- Accounts of the used slots. -/
-def usedAccounts (M : Nat) (e : RiskEngine) : List Account :=
-  (usedSlots M e).map (acct e)
+/-- `Σ g(account)` over the used slots (exact, unbounded). -/
+def slotSum (M : Nat) (e : RiskEngine) (g : Account → Nat) : Nat :=
+  ((usedSlots M e).map (fun i => g (acct e i))).sum
 
-/-- `Σ capital` over used slots (exact). -/
-def sum_capital (M : Nat) (e : RiskEngine) : Nat := ((usedAccounts M e).map (·.capital)).sum
-/-- `Σ max(pnl, 0)` over used slots (exact). -/
-def sum_pos_pnl (M : Nat) (e : RiskEngine) : Nat :=
-  ((usedAccounts M e).map (fun a => clamp_pos_i128 a.pnl)).sum
-/-- `Σ |position_size|` over used slots (exact). -/
-def sum_abs_pos (M : Nat) (e : RiskEngine) : Nat :=
-  ((usedAccounts M e).map (fun a => a.position_size.natAbs)).sum
-/-- `Σ position_size` over used LP slots (exact). -/
+/-- `Σ g(account)` over the used slots, signed. -/
+def slotSumI (M : Nat) (e : RiskEngine) (g : Account → Int) : Int :=
+  ((usedSlots M e).map (fun i => g (acct e i))).sum
+
+/-- `Σ capital` over used slots. -/
+def sum_capital (M : Nat) (e : RiskEngine) : Nat := slotSum M e (·.capital)
+/-- `Σ max(pnl, 0)` over used slots. -/
+def sum_pos_pnl (M : Nat) (e : RiskEngine) : Nat := slotSum M e (fun a => clamp_pos_i128 a.pnl)
+/-- `Σ |position_size|` over used slots. -/
+def sum_abs_pos (M : Nat) (e : RiskEngine) : Nat := slotSum M e (fun a => a.position_size.natAbs)
+/-- `Σ position_size` over used LP slots. -/
 def sum_lp_pos (M : Nat) (e : RiskEngine) : Int :=
-  (((usedAccounts M e).filter (·.is_lp)).map (·.position_size)).sum
-/-- `Σ |position_size|` over used LP slots (exact). -/
+  slotSumI M e (fun a => if a.is_lp then a.position_size else 0)
+/-- `Σ |position_size|` over used LP slots. -/
 def sum_lp_abs (M : Nat) (e : RiskEngine) : Nat :=
-  (((usedAccounts M e).filter (·.is_lp)).map (fun a => a.position_size.natAbs)).sum
+  slotSum M e (fun a => if a.is_lp then a.position_size.natAbs else 0)
 
 /-- Every O(1) aggregate equals the exact account-level quantity it tracks:
     `c_tot`, `pnl_pos_tot`, `total_open_interest` (the three of Kani's `inv_aggregates`),
@@ -108,7 +110,7 @@ def AggregatesExact (M : Nat) (e : RiskEngine) : Prop :=
   e.c_tot = sum_capital M e ∧ e.pnl_pos_tot = sum_pos_pnl M e ∧
   e.total_open_interest = sum_abs_pos M e ∧ e.net_lp_pos = sum_lp_pos M e ∧
   e.lp_sum_abs = sum_lp_abs M e ∧
-  (∀ a ∈ (usedAccounts M e).filter (·.is_lp), a.position_size.natAbs ≤ e.lp_max_abs) ∧
+  (∀ i ∈ usedSlots M e, (acct e i).is_lp → (acct e i).position_size.natAbs ≤ e.lp_max_abs) ∧
   e.num_used_accounts = (usedSlots M e).length
 
 /-- The primary conservation inequality (`spec.md` §3.1 and §7 item 1, Kani `inv_accounting`):
