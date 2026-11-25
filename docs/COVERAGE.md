@@ -8,14 +8,14 @@ An item is covered when a Lean specification (not a theorem) carries the Rust `f
 
 | file | items | covered | missing |
 |---|---:|---:|---:|
-| `src/math.rs` | 94 | 88 | 6 |
+| `src/math.rs` | 94 | 94 | 0 |
 | `src/funding.rs` | 22 | 22 | 0 |
 | `src/margin.rs` | 15 | 15 | 0 |
 | `src/solvency.rs` | 11 | 11 | 0 |
 | `src/discovery.rs` | 27 | 27 | 0 |
-| `percolator/src/colada.rs` | 208 | 0 | 208 |
+| `percolator/src/colada.rs` | 208 | 207 | 1 |
 | `percolator/src/i128.rs` | 88 | 88 | 0 |
-| **total** | 465 | 251 | 214 |
+| **total** | 465 | 464 | 1 |
 
 Orphans: 0. Excluded by `cfg`: 133.
 
@@ -23,100 +23,100 @@ Orphans: 0. Excluded by `cfg`: 133.
 
 | Rust item | kind | line | Lean declaration | Lean file | limb | thms |
 |---|---|---:|---|---|---|---:|
-| `CollateralAtoms` | type | 5 | `ColadaEngine.CollateralAtoms` | ColadaEngine/Spec/Basic.lean |  | 0 |
-| `QuoteE6` | type | 6 | `ColadaEngine.QuoteE6` | ColadaEngine/Spec/Basic.lean |  | 0 |
-| `QuoteE6Wide` | type | 7 | `ColadaEngine.QuoteE6Wide` | ColadaEngine/Spec/Basic.lean |  | 0 |
-| `SignedQuoteE6` | type | 8 | `ColadaEngine.SignedQuoteE6` | ColadaEngine/Spec/Basic.lean |  | 0 |
-| `PriceQ64` | type | 9 | `ColadaEngine.PriceQ64` | ColadaEngine/Spec/Basic.lean |  | 0 |
-| `Q64_ONE` | const | 11 | `ColadaEngine.Q64` (name) | ColadaEngine/Spec/Basic.lean |  | 51 |
-| `QUOTE_E6_SCALE` | const | 12 | `ColadaEngine.E6` (name) | ColadaEngine/Spec/Basic.lean |  | 41 |
-| `BPS_DENOMINATOR` | const | 13 | `ColadaEngine.BPS` (name) | ColadaEngine/Spec/Basic.lean |  | 9 |
-| `COLLATERAL_FACTOR_BPS` | const | 14 | `ColadaEngine.CF_BPS` (name) | ColadaEngine/Spec/Basic.lean |  | 9 |
-| `MathError` | enum | 17 | `ColadaEngine.MathError` (name) | ColadaEngine/Spec/Basic.lean |  | 3 |
-| `MathError::InvalidDecimals` | variant | 18 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 3 |
-| `MathError::ZeroPrice` | variant | 19 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 3 |
-| `MathError::InvertedPriceBounds` | variant | 20 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 3 |
-| `MathError::DefaultValueRejected` | variant | 21 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 3 |
-| `MathError::IdentityAddressMismatch` | variant | 22 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 3 |
-| `MathError::OutOfEnvelope` | variant | 23 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 3 |
-| `MathError::U256Overflow` | variant | 24 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 3 |
-| `MathError::U256Underflow` | variant | 25 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 3 |
-| `MathError::ZeroDenominator` | variant | 26 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 3 |
-| `MathError::InvalidNarrowing` | variant | 27 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 3 |
-| `MathError::InsufficientFreeAtoms` | variant | 28 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 3 |
-| `U256` | struct | 32 | `ColadaEngine.Limbs.U256` (name) | ColadaEngine/Limbs/U256.lean | yes | 36 |
-| `U256::ZERO` | const | 35 | `ColadaEngine.Spec.ZERO` | ColadaEngine/Spec/U256.lean | yes | 0 |
-| `U256::ONE` | const | 36 | `ColadaEngine.Spec.ONE` | ColadaEngine/Spec/U256.lean | yes | 0 |
-| `U256::MAX` | const | 37 | `ColadaEngine.Spec.MAX` | ColadaEngine/Spec/U256.lean | yes | 0 |
+| `CollateralAtoms` | type | 5 | `ColadaEngine.CollateralAtoms`<br>`ColadaEngine.Identity.CollateralAtoms` | ColadaEngine/Spec/Basic.lean<br>ColadaEngine/Spec/Identity.lean |  | 0 |
+| `QuoteE6` | type | 6 | `ColadaEngine.QuoteE6`<br>`ColadaEngine.Identity.QuoteE6` | ColadaEngine/Spec/Basic.lean<br>ColadaEngine/Spec/Identity.lean |  | 0 |
+| `QuoteE6Wide` | type | 7 | `ColadaEngine.QuoteE6Wide`<br>`ColadaEngine.Identity.QuoteE6Wide` | ColadaEngine/Spec/Basic.lean<br>ColadaEngine/Spec/Identity.lean |  | 0 |
+| `SignedQuoteE6` | type | 8 | `ColadaEngine.SignedQuoteE6`<br>`ColadaEngine.Identity.SignedQuoteE6` | ColadaEngine/Spec/Basic.lean<br>ColadaEngine/Spec/Identity.lean |  | 0 |
+| `PriceQ64` | type | 9 | `ColadaEngine.PriceQ64`<br>`ColadaEngine.Identity.PriceQ64` | ColadaEngine/Spec/Basic.lean<br>ColadaEngine/Spec/Identity.lean |  | 0 |
+| `Q64_ONE` | const | 11 | `ColadaEngine.Q64` (name) | ColadaEngine/Spec/Basic.lean |  | 62 |
+| `QUOTE_E6_SCALE` | const | 12 | `ColadaEngine.E6` (name) | ColadaEngine/Spec/Basic.lean | yes | 55 |
+| `BPS_DENOMINATOR` | const | 13 | `ColadaEngine.BPS` (name) | ColadaEngine/Spec/Basic.lean | yes | 29 |
+| `COLLATERAL_FACTOR_BPS` | const | 14 | `ColadaEngine.CF_BPS` (name) | ColadaEngine/Spec/Basic.lean | yes | 10 |
+| `MathError` | enum | 17 | `ColadaEngine.MathError` (name) | ColadaEngine/Spec/Basic.lean |  | 13 |
+| `MathError::InvalidDecimals` | variant | 18 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 13 |
+| `MathError::ZeroPrice` | variant | 19 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 13 |
+| `MathError::InvertedPriceBounds` | variant | 20 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 13 |
+| `MathError::DefaultValueRejected` | variant | 21 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 13 |
+| `MathError::IdentityAddressMismatch` | variant | 22 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 13 |
+| `MathError::OutOfEnvelope` | variant | 23 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 13 |
+| `MathError::U256Overflow` | variant | 24 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 13 |
+| `MathError::U256Underflow` | variant | 25 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 13 |
+| `MathError::ZeroDenominator` | variant | 26 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 13 |
+| `MathError::InvalidNarrowing` | variant | 27 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 13 |
+| `MathError::InsufficientFreeAtoms` | variant | 28 | `ColadaEngine.MathError` (member) | ColadaEngine/Spec/Basic.lean |  | 13 |
+| `U256` | struct | 32 | `ColadaEngine.Limbs.U256` (name) | ColadaEngine/Limbs/U256.lean | yes | 78 |
+| `U256::ZERO` | const | 35 | `ColadaEngine.Identity.U256_ZERO`<br>`ColadaEngine.Spec.ZERO` | ColadaEngine/Spec/Identity.lean<br>ColadaEngine/Spec/U256.lean | yes | 1 |
+| `U256::ONE` | const | 36 | `ColadaEngine.Identity.U256_ONE`<br>`ColadaEngine.Spec.ONE` | ColadaEngine/Spec/Identity.lean<br>ColadaEngine/Spec/U256.lean | yes | 1 |
+| `U256::MAX` | const | 37 | `ColadaEngine.Identity.U256_MAX'`<br>`ColadaEngine.Identity.limbsMax` (name)<br>`ColadaEngine.Spec.MAX` | ColadaEngine/Spec/Identity.lean<br>ColadaEngine/Spec/U256.lean | yes | 4 |
 | `U256::from_u64` | method | 39 | `ColadaEngine.Spec.fromU64` | ColadaEngine/Spec/U256.lean | yes | 1 |
-| `U256::from_u128` | method | 43 | `ColadaEngine.Spec.fromU128` | ColadaEngine/Spec/U256.lean | yes | 6 |
+| `U256::from_u128` | method | 43 | `ColadaEngine.Spec.fromU128` | ColadaEngine/Spec/U256.lean | yes | 9 |
 | `U256::from_limbs_le` | method | 47 | `ColadaEngine.Spec.fromLimbsLe` | ColadaEngine/Spec/U256.lean | yes | 1 |
-| `U256::compare` | method | 51 | `ColadaEngine.Spec.compare` | ColadaEngine/Spec/U256.lean | yes | 2 |
-| `U256::checked_add` | method | 61 | `ColadaEngine.Spec.checkedAdd` | ColadaEngine/Spec/U256.lean | yes | 7 |
+| `U256::compare` | method | 51 | `ColadaEngine.Spec.compare` | ColadaEngine/Spec/U256.lean | yes | 4 |
+| `U256::checked_add` | method | 61 | `ColadaEngine.Spec.checkedAdd` | ColadaEngine/Spec/U256.lean | yes | 8 |
 | `U256::checked_sub` | method | 75 | `ColadaEngine.Spec.checkedSub` | ColadaEngine/Spec/U256.lean | yes | 2 |
-| `U256::checked_mul_u64` | method | 95 | `ColadaEngine.Spec.checkedMulU64` | ColadaEngine/Spec/U256.lean | yes | 2 |
+| `U256::checked_mul_u64` | method | 95 | `ColadaEngine.Spec.checkedMulU64` | ColadaEngine/Spec/U256.lean | yes | 6 |
 | `U256::checked_mul_u128` | method | 109 | `ColadaEngine.Spec.checkedMulU128` | ColadaEngine/Spec/U256.lean | yes | 2 |
-| `U256::checked_shl_64` | method | 115 | `ColadaEngine.Convert.shl64`<br>`ColadaEngine.Spec.checkedShl64` | ColadaEngine/Spec/Convert.lean<br>ColadaEngine/Spec/U256.lean | yes | 5 |
+| `U256::checked_shl_64` | method | 115 | `ColadaEngine.Convert.shl64`<br>`ColadaEngine.Spec.checkedShl64` | ColadaEngine/Spec/Convert.lean<br>ColadaEngine/Spec/U256.lean | yes | 6 |
 | `U256::bit` | method | 122 | `ColadaEngine.Spec.bit` | ColadaEngine/Spec/U256.lean | yes | 2 |
-| `U256::div_rem_bounded` | method | 126 | `ColadaEngine.Convert.divFloor`<br>`ColadaEngine.Spec.divRemBounded` | ColadaEngine/Spec/Convert.lean<br>ColadaEngine/Spec/U256.lean | yes | 4 |
-| `U256::div_ceil_bounded` | method | 175 | `ColadaEngine.Convert.divCeil`<br>`ColadaEngine.Spec.divCeilBounded` | ColadaEngine/Spec/Convert.lean<br>ColadaEngine/Spec/U256.lean | yes | 4 |
-| `U256::try_u64` | method | 184 | `ColadaEngine.Convert.tryU64`<br>`ColadaEngine.Spec.tryU64` | ColadaEngine/Spec/Convert.lean<br>ColadaEngine/Spec/U256.lean | yes | 4 |
+| `U256::div_rem_bounded` | method | 126 | `ColadaEngine.Convert.divFloor`<br>`ColadaEngine.Spec.divRemBounded` | ColadaEngine/Spec/Convert.lean<br>ColadaEngine/Spec/U256.lean | yes | 7 |
+| `U256::div_ceil_bounded` | method | 175 | `ColadaEngine.Convert.divCeil`<br>`ColadaEngine.Spec.divCeilBounded` | ColadaEngine/Spec/Convert.lean<br>ColadaEngine/Spec/U256.lean | yes | 7 |
+| `U256::try_u64` | method | 184 | `ColadaEngine.Convert.tryU64`<br>`ColadaEngine.Spec.tryU64` | ColadaEngine/Spec/Convert.lean<br>ColadaEngine/Spec/U256.lean | yes | 10 |
 | `mul_q64_floor` | fn | 192 | `ColadaEngine.Spec.mulQ64Floor` | ColadaEngine/Spec/Q64.lean | yes | 8 |
 | `mul_q64_ceil` | fn | 204 | `ColadaEngine.Spec.mulQ64Ceil` | ColadaEngine/Spec/Q64.lean | yes | 8 |
-| `compose_confidence_bps` | fn | 221 | **MISSING** |  |  | 0 |
-| `compose_dispersion_bps` | fn | 240 | **MISSING** |  |  | 0 |
-| `PriceBoundsQ64` | struct | 258 | `ColadaEngine.PriceBoundsQ64` | ColadaEngine/Spec/Convert.lean |  | 16 |
-| `PriceBoundsQ64::p_lo` | field | 259 | `ColadaEngine.PriceBoundsQ64` (member) | ColadaEngine/Spec/Convert.lean |  | 16 |
-| `PriceBoundsQ64::p_hi` | field | 260 | `ColadaEngine.PriceBoundsQ64` (member) | ColadaEngine/Spec/Convert.lean |  | 16 |
-| `AuthenticatedQuoteCap` | struct | 264 | **MISSING** |  |  | 0 |
-| `AuthenticatedQuoteCap::from_authenticated_parent` | method | 267 | **MISSING** |  |  | 0 |
-| `OpenRequirement` | struct | 273 | `ColadaEngine.OpenRequirement` | ColadaEngine/Spec/Convert.lean |  | 2 |
+| `compose_confidence_bps` | fn | 221 | `ColadaEngine.Compose.composeConfidenceBps` | ColadaEngine/Spec/Compose.lean |  | 41 |
+| `compose_dispersion_bps` | fn | 240 | `ColadaEngine.Compose.composeDispersionBps` | ColadaEngine/Spec/Compose.lean |  | 35 |
+| `PriceBoundsQ64` | struct | 258 | `ColadaEngine.PriceBoundsQ64` | ColadaEngine/Spec/Convert.lean |  | 31 |
+| `PriceBoundsQ64::p_lo` | field | 259 | `ColadaEngine.PriceBoundsQ64` (member) | ColadaEngine/Spec/Convert.lean |  | 31 |
+| `PriceBoundsQ64::p_hi` | field | 260 | `ColadaEngine.PriceBoundsQ64` (member) | ColadaEngine/Spec/Convert.lean |  | 31 |
+| `AuthenticatedQuoteCap` | struct | 264 | `ColadaEngine.Identity.AuthenticatedQuoteCap` | ColadaEngine/Spec/Identity.lean |  | 21 |
+| `AuthenticatedQuoteCap::from_authenticated_parent` | method | 267 | `ColadaEngine.Identity.AuthenticatedQuoteCap` (named in owner's spec)<br>`ColadaEngine.Identity.AuthenticatedQuoteCap.fromAuthenticatedParent` | ColadaEngine/Spec/Identity.lean |  | 42 |
+| `OpenRequirement` | struct | 273 | `ColadaEngine.OpenRequirement` | ColadaEngine/Spec/Convert.lean | yes | 2 |
 | `OpenRequirement::required_pre_haircut_quote_e6_wide` | field | 274 | `ColadaEngine.OpenRequirement` (member) | ColadaEngine/Spec/Convert.lean |  | 2 |
 | `OpenRequirement::required_allocation_atoms` | field | 275 | `ColadaEngine.OpenRequirement` (member) | ColadaEngine/Spec/Convert.lean |  | 2 |
-| `FinalDebitPartition` | struct | 279 | `ColadaEngine.FinalDebitPartition` | ColadaEngine/Spec/Partition.lean |  | 7 |
-| `FinalDebitPartition::theoretical_debit_atoms_wide` | field | 280 | `ColadaEngine.FinalDebitPartition` (member) | ColadaEngine/Spec/Partition.lean |  | 7 |
-| `FinalDebitPartition::debited_atoms` | field | 281 | `ColadaEngine.FinalDebitPartition` (member) | ColadaEngine/Spec/Partition.lean |  | 7 |
-| `FinalDebitPartition::covered_loss_quote_e6` | field | 282 | `ColadaEngine.FinalDebitPartition` (member) | ColadaEngine/Spec/Partition.lean |  | 7 |
-| `FinalDebitPartition::uncovered_loss_quote_e6` | field | 283 | `ColadaEngine.FinalDebitPartition` (member) | ColadaEngine/Spec/Partition.lean |  | 7 |
-| `collateral_scale` | fn | 287 | `ColadaEngine.collateralScale` | ColadaEngine/Spec/Convert.lean |  | 43 |
-| `checked_price_bounds` | fn | 297 | `ColadaEngine.checkedPriceBounds` | ColadaEngine/Spec/Convert.lean |  | 1 |
-| `quote_e6_floor_wide` | fn | 310 | `ColadaEngine.quoteE6FloorWide` | ColadaEngine/Spec/Convert.lean |  | 17 |
-| `atom_ratio_wide` | fn | 326 | `ColadaEngine.atomRatioWide` | ColadaEngine/Spec/Convert.lean |  | 5 |
-| `atoms_debit_ceil_wide` | fn | 346 | `ColadaEngine.atomsDebitCeilWide` | ColadaEngine/Spec/Convert.lean |  | 14 |
-| `atoms_payout_floor_wide` | fn | 355 | `ColadaEngine.atomsPayoutFloorWide` | ColadaEngine/Spec/Convert.lean |  | 16 |
-| `credited_quote_e6_wide` | fn | 364 | `ColadaEngine.creditedQuoteE6Wide` | ColadaEngine/Spec/Convert.lean |  | 9 |
-| `cap_quote_wide` | fn | 376 | `ColadaEngine.capQuoteWide` | ColadaEngine/Spec/Convert.lean |  | 4 |
-| `open_pre_haircut_requirement` | fn | 387 | `ColadaEngine.openPreHaircutRequirement` | ColadaEngine/Spec/Convert.lean |  | 4 |
-| `final_debit_partition` | fn | 412 | `ColadaEngine.finalDebitPartition` | ColadaEngine/Spec/Partition.lean |  | 8 |
-| `displayed_subatom_impairment_bound_quote_e6` | fn | 450 | `ColadaEngine.displayedSubatomImpairmentBoundQuoteE6` | ColadaEngine/Spec/Partition.lean |  | 4 |
-| `identity_price_bounds_by_address_equality` | fn | 460 | **MISSING** |  |  | 0 |
-| `FUNDED_MAX_ENTRY` | const | 480 | `ColadaEngine.Funding.FUNDED_MAX_ENTRY` | ColadaEngine/Spec/Funding.lean |  | 2 |
+| `FinalDebitPartition` | struct | 279 | `ColadaEngine.FinalDebitPartition` | ColadaEngine/Spec/Partition.lean | yes | 8 |
+| `FinalDebitPartition::theoretical_debit_atoms_wide` | field | 280 | `ColadaEngine.FinalDebitPartition` (member) | ColadaEngine/Spec/Partition.lean |  | 8 |
+| `FinalDebitPartition::debited_atoms` | field | 281 | `ColadaEngine.FinalDebitPartition` (member) | ColadaEngine/Spec/Partition.lean |  | 8 |
+| `FinalDebitPartition::covered_loss_quote_e6` | field | 282 | `ColadaEngine.FinalDebitPartition` (member) | ColadaEngine/Spec/Partition.lean |  | 8 |
+| `FinalDebitPartition::uncovered_loss_quote_e6` | field | 283 | `ColadaEngine.FinalDebitPartition` (member) | ColadaEngine/Spec/Partition.lean |  | 8 |
+| `collateral_scale` | fn | 287 | `ColadaEngine.collateralScale` | ColadaEngine/Spec/Convert.lean | yes | 46 |
+| `checked_price_bounds` | fn | 297 | `ColadaEngine.checkedPriceBounds` | ColadaEngine/Spec/Convert.lean |  | 3 |
+| `quote_e6_floor_wide` | fn | 310 | `ColadaEngine.quoteE6FloorWide` | ColadaEngine/Spec/Convert.lean | yes | 19 |
+| `atom_ratio_wide` | fn | 326 | `ColadaEngine.atomRatioWide` | ColadaEngine/Spec/Convert.lean | yes | 6 |
+| `atoms_debit_ceil_wide` | fn | 346 | `ColadaEngine.atomsDebitCeilWide` | ColadaEngine/Spec/Convert.lean | yes | 16 |
+| `atoms_payout_floor_wide` | fn | 355 | `ColadaEngine.atomsPayoutFloorWide` | ColadaEngine/Spec/Convert.lean | yes | 18 |
+| `credited_quote_e6_wide` | fn | 364 | `ColadaEngine.creditedQuoteE6Wide` | ColadaEngine/Spec/Convert.lean | yes | 12 |
+| `cap_quote_wide` | fn | 376 | `ColadaEngine.capQuoteWide`<br>`ColadaEngine.Identity.capQuoteWideAuth` | ColadaEngine/Spec/Convert.lean<br>ColadaEngine/Spec/Identity.lean | yes | 6 |
+| `open_pre_haircut_requirement` | fn | 387 | `ColadaEngine.openPreHaircutRequirement` | ColadaEngine/Spec/Convert.lean | yes | 6 |
+| `final_debit_partition` | fn | 412 | `ColadaEngine.finalDebitPartition` | ColadaEngine/Spec/Partition.lean | yes | 9 |
+| `displayed_subatom_impairment_bound_quote_e6` | fn | 450 | `ColadaEngine.displayedSubatomImpairmentBoundQuoteE6` | ColadaEngine/Spec/Partition.lean | yes | 6 |
+| `identity_price_bounds_by_address_equality` | fn | 460 | `ColadaEngine.Identity.Mint`<br>`ColadaEngine.Identity.identityPriceBoundsByAddressEquality` | ColadaEngine/Spec/Identity.lean |  | 41 |
+| `FUNDED_MAX_ENTRY` | const | 480 | `ColadaEngine.Funding.FUNDED_MAX_ENTRY` | ColadaEngine/Spec/Funding.lean |  | 3 |
 | `funded_signed_floor` | fn | 482 | `ColadaEngine.Funding.fundedSignedFloor` | ColadaEngine/Spec/Funding.lean |  | 1 |
-| `funded_net_and_capped` | fn | 490 | `ColadaEngine.Funding.fundedNet` | ColadaEngine/Spec/Funding.lean |  | 2 |
-| `SECURE_RATE_BPS_PER_HOUR` | const | 521 | `ColadaEngine.Secure.RATE_BPS_PER_HOUR` | ColadaEngine/Spec/Secure.lean |  | 0 |
-| `SECURE_STEP_CAP_BPS` | const | 522 | `ColadaEngine.Secure.STEP_CAP_BPS` | ColadaEngine/Spec/Secure.lean |  | 2 |
-| `SECURE_SLOT_MS` | const | 523 | `ColadaEngine.Secure.SLOT_MS` | ColadaEngine/Spec/Secure.lean |  | 1 |
-| `SECURE_BREAKER_BPS` | const | 524 | `ColadaEngine.Secure.BREAKER_BPS` | ColadaEngine/Spec/Secure.lean |  | 0 |
-| `SECURE_BREAKER_BOTH_SIDES` | const | 525 | `ColadaEngine.Secure.BREAKER_BOTH_SIDES` | ColadaEngine/Spec/Secure.lean |  | 0 |
-| `SECURE_IM_FLOOR_BPS` | const | 526 | **MISSING** |  |  | 0 |
-| `HOUR_MS` | const | 527 | `ColadaEngine.Secure.HOUR_MS` | ColadaEngine/Spec/Secure.lean |  | 2 |
-| `SECURE_ONE_Q32` | const | 528 | `ColadaEngine.Q32` (name) | ColadaEngine/Spec/Basic.lean |  | 0 |
-| `SECURE_P_MAX_Q32` | const | 529 | `ColadaEngine.Secure.P_MAX_Q32` | ColadaEngine/Spec/Secure.lean |  | 2 |
-| `SecureStepMode` | enum | 532 | `ColadaEngine.Secure.StepMode` | ColadaEngine/Spec/Secure.lean |  | 1 |
-| `SecureStepMode::Fresh` | variant | 533 | `ColadaEngine.Secure.StepMode` (member) | ColadaEngine/Spec/Secure.lean |  | 1 |
-| `SecureStepMode::Open` | variant | 534 | `ColadaEngine.Secure.StepMode` (member) | ColadaEngine/Spec/Secure.lean |  | 1 |
-| `SecureStepMode::Frozen` | variant | 535 | `ColadaEngine.Secure.StepMode` (member) | ColadaEngine/Spec/Secure.lean |  | 1 |
-| `SecureReferenceVNext` | struct | 539 | `ColadaEngine.Secure.Reference` | ColadaEngine/Spec/Secure.lean |  | 2 |
-| `SecureReferenceVNext::lifted` | field | 540 | `ColadaEngine.Secure.Reference` (member) | ColadaEngine/Spec/Secure.lean |  | 2 |
-| `SecureReferenceVNext::ref_q32` | field | 541 | `ColadaEngine.Secure.Reference` (member) | ColadaEngine/Spec/Secure.lean |  | 2 |
-| `SecureReferenceVNext::slot` | field | 542 | `ColadaEngine.Secure.Reference` (member) | ColadaEngine/Spec/Secure.lean |  | 2 |
-| `SecureReferenceVNext::unix` | field | 543 | `ColadaEngine.Secure.Reference` (member) | ColadaEngine/Spec/Secure.lean |  | 2 |
+| `funded_net_and_capped` | fn | 490 | `ColadaEngine.Funding.fundedNet` | ColadaEngine/Spec/Funding.lean |  | 3 |
+| `SECURE_RATE_BPS_PER_HOUR` | const | 521 | `ColadaEngine.Secure.RATE_BPS_PER_HOUR` | ColadaEngine/Spec/Secure.lean |  | 2 |
+| `SECURE_STEP_CAP_BPS` | const | 522 | `ColadaEngine.Secure.STEP_CAP_BPS` | ColadaEngine/Spec/Secure.lean |  | 6 |
+| `SECURE_SLOT_MS` | const | 523 | `ColadaEngine.Secure.SLOT_MS` | ColadaEngine/Spec/Secure.lean |  | 3 |
+| `SECURE_BREAKER_BPS` | const | 524 | `ColadaEngine.Secure.BREAKER_BPS` | ColadaEngine/Spec/Secure.lean |  | 5 |
+| `SECURE_BREAKER_BOTH_SIDES` | const | 525 | `ColadaEngine.Secure.BREAKER_BOTH_SIDES` | ColadaEngine/Spec/Secure.lean |  | 4 |
+| `SECURE_IM_FLOOR_BPS` | const | 526 | `ColadaEngine.Identity.SECURE_IM_FLOOR_BPS` | ColadaEngine/Spec/Identity.lean |  | 0 |
+| `HOUR_MS` | const | 527 | `ColadaEngine.Secure.HOUR_MS` | ColadaEngine/Spec/Secure.lean |  | 6 |
+| `SECURE_ONE_Q32` | const | 528 | `ColadaEngine.Q32` (name) | ColadaEngine/Spec/Basic.lean | yes | 0 |
+| `SECURE_P_MAX_Q32` | const | 529 | `ColadaEngine.Secure.P_MAX_Q32` | ColadaEngine/Spec/Secure.lean |  | 14 |
+| `SecureStepMode` | enum | 532 | `ColadaEngine.Secure.StepMode` | ColadaEngine/Spec/Secure.lean |  | 9 |
+| `SecureStepMode::Fresh` | variant | 533 | `ColadaEngine.Secure.StepMode` (member) | ColadaEngine/Spec/Secure.lean |  | 9 |
+| `SecureStepMode::Open` | variant | 534 | `ColadaEngine.Secure.StepMode` (member) | ColadaEngine/Spec/Secure.lean |  | 9 |
+| `SecureStepMode::Frozen` | variant | 535 | `ColadaEngine.Secure.StepMode` (member) | ColadaEngine/Spec/Secure.lean |  | 9 |
+| `SecureReferenceVNext` | struct | 539 | `ColadaEngine.Secure.Reference` | ColadaEngine/Spec/Secure.lean |  | 13 |
+| `SecureReferenceVNext::lifted` | field | 540 | `ColadaEngine.Secure.Reference` (member) | ColadaEngine/Spec/Secure.lean |  | 13 |
+| `SecureReferenceVNext::ref_q32` | field | 541 | `ColadaEngine.Secure.Reference` (member) | ColadaEngine/Spec/Secure.lean |  | 13 |
+| `SecureReferenceVNext::slot` | field | 542 | `ColadaEngine.Secure.Reference` (member) | ColadaEngine/Spec/Secure.lean |  | 13 |
+| `SecureReferenceVNext::unix` | field | 543 | `ColadaEngine.Secure.Reference` (member) | ColadaEngine/Spec/Secure.lean |  | 13 |
 | `secure_reference_step` | fn | 546 | `ColadaEngine.Secure.referenceStep` | ColadaEngine/Spec/Secure.lean |  | 0 |
-| `secure_reference_step_at` | fn | 556 | `ColadaEngine.Secure.referenceStepAt` | ColadaEngine/Spec/Secure.lean |  | 2 |
-| `secure_fill` | fn | 589 | `ColadaEngine.Secure.fill` | ColadaEngine/Spec/Secure.lean |  | 1 |
-| `checked_secure_fill` | fn | 613 | `ColadaEngine.Secure.checkedFill` | ColadaEngine/Spec/Secure.lean |  | 1 |
-| `secure_breaker_allows_open` | fn | 629 | `ColadaEngine.Secure.breakerAllowsOpen` | ColadaEngine/Spec/Secure.lean |  | 0 |
-| `secure_breaker_allows_open_sides` | fn | 633 | `ColadaEngine.Secure.breakerAllowsOpenSides` | ColadaEngine/Spec/Secure.lean |  | 0 |
+| `secure_reference_step_at` | fn | 556 | `ColadaEngine.KaniSrc.stepDelta`<br>`ColadaEngine.Secure.referenceStepAt` | ColadaEngine/Proofs/KaniSrc.lean<br>ColadaEngine/Spec/Secure.lean |  | 11 |
+| `secure_fill` | fn | 589 | `ColadaEngine.Secure.fill` | ColadaEngine/Spec/Secure.lean | yes | 10 |
+| `checked_secure_fill` | fn | 613 | `ColadaEngine.Secure.checkedFill` | ColadaEngine/Spec/Secure.lean | yes | 20 |
+| `secure_breaker_allows_open` | fn | 629 | `ColadaEngine.Secure.breakerAllowsOpen` | ColadaEngine/Spec/Secure.lean |  | 6 |
+| `secure_breaker_allows_open_sides` | fn | 633 | `ColadaEngine.Compose.breakerDiff`<br>`ColadaEngine.Secure.breakerAllowsOpenSides` | ColadaEngine/Proofs/Compose.lean<br>ColadaEngine/Spec/Secure.lean |  | 7 |
 
 ## `src/funding.rs`
 
@@ -130,18 +130,18 @@ Orphans: 0. Excluded by `cfg`: 133.
 | `Q64_ONE_I128` | const | 11 | `ColadaEngine.Funding.Q64_ONE_I128` | ColadaEngine/Spec/Funding.lean |  | 1 |
 | `FUNDING_DEADBAND_Q32` | const | 12 | `ColadaEngine.Funding.DEADBAND_Q32` | ColadaEngine/Spec/Funding.lean |  | 1 |
 | `MAX_FUNDING_PREMIUM_Q32` | const | 13 | `ColadaEngine.Funding.MAX_PREMIUM_Q32` | ColadaEngine/Spec/Funding.lean |  | 1 |
-| `FUNDING_RATE_CAP_Q64_64` | const | 14 | `ColadaEngine.Funding.RATE_CAP` | ColadaEngine/Spec/Funding.lean |  | 7 |
-| `FundingIndexStep` | struct | 17 | `ColadaEngine.Funding.IndexStep` | ColadaEngine/Spec/Funding.lean |  | 4 |
+| `FUNDING_RATE_CAP_Q64_64` | const | 14 | `ColadaEngine.Funding.RATE_CAP` | ColadaEngine/Spec/Funding.lean |  | 8 |
+| `FundingIndexStep` | struct | 17 | `ColadaEngine.Funding.IndexStep` | ColadaEngine/Spec/Funding.lean |  | 5 |
 | `FundingIndexStep::cumulative_funding_index_q64_64` | field | 18 | `ColadaEngine.Funding.IndexStep.cumulative_funding_index_q64_64` | ColadaEngine/Spec/Funding.lean |  | 0 |
 | `FundingIndexStep::funding_rate_q64_64_per_9000_slots` | field | 19 | `ColadaEngine.Funding.IndexStep.funding_rate_q64_64_per_9000_slots` | ColadaEngine/Spec/Funding.lean |  | 0 |
 | `FundingIndexStep::funding_index_pre_division_remainder` | field | 20 | `ColadaEngine.Funding.IndexStep.funding_index_pre_division_remainder` | ColadaEngine/Spec/Funding.lean |  | 0 |
 | `FundingIndexStep::last_funding_accrual_slot` | field | 21 | `ColadaEngine.Funding.IndexStep.last_funding_accrual_slot` | ColadaEngine/Spec/Funding.lean |  | 0 |
-| `FundingIndexStep::changed` | field | 22 | `ColadaEngine.Funding.IndexStep` (member) | ColadaEngine/Spec/Funding.lean |  | 4 |
+| `FundingIndexStep::changed` | field | 22 | `ColadaEngine.Funding.IndexStep` (member) | ColadaEngine/Spec/Funding.lean |  | 5 |
 | `clamp_funding_premium_q32` | fn | 26 | `ColadaEngine.Funding.clampPremium` | ColadaEngine/Spec/Funding.lean |  | 1 |
 | `div_i128_trunc_toward_zero` | fn | 39 | `ColadaEngine.Funding.divTrunc` | ColadaEngine/Spec/Funding.lean |  | 1 |
 | `funding_rate_q64_64_from_premium_q32` | fn | 49 | `ColadaEngine.Funding.fundingRate` | ColadaEngine/Spec/Funding.lean |  | 3 |
-| `funding_index_step_q64_64` | fn | 59 | `ColadaEngine.Funding.indexStep` | ColadaEngine/Spec/Funding.lean |  | 7 |
-| `funding_pnl_for_signed_size_values` | fn | 105 | `ColadaEngine.Funding.fundingPnl` | ColadaEngine/Spec/Funding.lean |  | 5 |
+| `funding_index_step_q64_64` | fn | 59 | `ColadaEngine.Funding.indexStep` | ColadaEngine/Spec/Funding.lean |  | 8 |
+| `funding_pnl_for_signed_size_values` | fn | 105 | `ColadaEngine.Funding.fundingPnl` | ColadaEngine/Spec/Funding.lean |  | 6 |
 | `div_i128_floor` | fn | 141 | `ColadaEngine.Funding.divFloor` | ColadaEngine/Spec/Funding.lean |  | 3 |
 | `price_pnl_for_quote_notional` | fn | 156 | `ColadaEngine.Funding.pricePnl` | ColadaEngine/Spec/Funding.lean |  | 2 |
 
@@ -217,214 +217,214 @@ Orphans: 0. Excluded by `cfg`: 133.
 
 | Rust item | kind | line | Lean declaration | Lean file | limb | thms |
 |---|---|---:|---|---|---|---:|
-| `MAX_ACCOUNTS` | const | 34 | **MISSING** |  |  | 0 |
-| `BITMAP_WORDS` | const | 37 | **MISSING** |  |  | 0 |
-| `MAX_ROUNDING_SLACK` | const | 38 | **MISSING** |  |  | 0 |
-| `ACCOUNT_IDX_MASK` | const | 40 | **MISSING** |  |  | 0 |
-| `_` | const | 41 | **MISSING** |  |  | 0 |
-| `ABSOLUTE_MAX_FUNDING_RATE_BPS_PER_SLOT` | const | 45 | **MISSING** |  |  | 0 |
-| `GC_CLOSE_BUDGET` | const | 49 | **MISSING** |  |  | 0 |
-| `ACCOUNTS_PER_CRANK` | const | 53 | **MISSING** |  |  | 0 |
-| `LIQ_BUDGET_PER_CRANK` | const | 57 | **MISSING** |  |  | 0 |
-| `FORCE_REALIZE_BUDGET_PER_CRANK` | const | 61 | **MISSING** |  |  | 0 |
-| `MAX_ORACLE_PRICE` | const | 65 | **MISSING** |  |  | 0 |
-| `MAX_POSITION_ABS` | const | 70 | **MISSING** |  |  | 0 |
-| `AccountKind` | enum | 84 | **MISSING** |  |  | 0 |
-| `AccountKind::User` | variant | 85 | **MISSING** |  |  | 0 |
-| `AccountKind::LP` | variant | 86 | **MISSING** |  |  | 0 |
-| `AccountKind::as_u8` | method | 91 | **MISSING** |  |  | 0 |
-| `Account` | struct | 107 | **MISSING** |  |  | 0 |
-| `Account::account_id` | field | 110 | **MISSING** |  |  | 0 |
-| `Account::capital` | field | 117 | **MISSING** |  |  | 0 |
-| `Account::kind` | field | 122 | **MISSING** |  |  | 0 |
-| `Account::pnl` | field | 125 | **MISSING** |  |  | 0 |
-| `Account::reserved_pnl` | field | 129 | **MISSING** |  |  | 0 |
-| `Account::warmup_started_at_slot` | field | 135 | **MISSING** |  |  | 0 |
-| `Account::warmup_slope_per_step` | field | 138 | **MISSING** |  |  | 0 |
-| `Account::position_size` | field | 144 | **MISSING** |  |  | 0 |
-| `Account::entry_price` | field | 148 | **MISSING** |  |  | 0 |
-| `Account::funding_index` | field | 154 | **MISSING** |  |  | 0 |
-| `Account::matcher_program` | field | 160 | **MISSING** |  |  | 0 |
-| `Account::matcher_context` | field | 163 | **MISSING** |  |  | 0 |
-| `Account::owner` | field | 169 | **MISSING** |  |  | 0 |
-| `Account::fee_credits` | field | 172 | **MISSING** |  |  | 0 |
-| `Account::last_fee_slot` | field | 175 | **MISSING** |  |  | 0 |
-| `Account::is_lp` | method | 180 | **MISSING** |  |  | 0 |
-| `Account::is_user` | method | 185 | **MISSING** |  |  | 0 |
-| `Account::has_valid_kind` | method | 190 | **MISSING** |  |  | 0 |
-| `empty_account` | fn | 196 | **MISSING** |  |  | 0 |
-| `InsuranceFund` | struct | 219 | **MISSING** |  |  | 0 |
-| `InsuranceFund::balance` | field | 221 | **MISSING** |  |  | 0 |
-| `InsuranceFund::fee_revenue` | field | 224 | **MISSING** |  |  | 0 |
-| `ClosedOutcome` | struct | 229 | **MISSING** |  |  | 0 |
-| `ClosedOutcome::abs_pos` | field | 231 | **MISSING** |  |  | 0 |
-| `ClosedOutcome::mark_pnl` | field | 233 | **MISSING** |  |  | 0 |
-| `ClosedOutcome::cap_before` | field | 235 | **MISSING** |  |  | 0 |
-| `ClosedOutcome::cap_after` | field | 237 | **MISSING** |  |  | 0 |
-| `ClosedOutcome::position_was_closed` | field | 239 | **MISSING** |  |  | 0 |
-| `RiskParams` | struct | 245 | **MISSING** |  |  | 0 |
-| `RiskParams::warmup_period_slots` | field | 247 | **MISSING** |  |  | 0 |
-| `RiskParams::maintenance_margin_bps` | field | 250 | **MISSING** |  |  | 0 |
-| `RiskParams::initial_margin_bps` | field | 253 | **MISSING** |  |  | 0 |
-| `RiskParams::trading_fee_bps` | field | 256 | **MISSING** |  |  | 0 |
-| `RiskParams::max_accounts` | field | 259 | **MISSING** |  |  | 0 |
-| `RiskParams::max_exec_deviation_bps` | field | 263 | **MISSING** |  |  | 0 |
-| `RiskParams::new_account_fee` | field | 266 | **MISSING** |  |  | 0 |
-| `RiskParams::risk_reduction_threshold` | field | 270 | **MISSING** |  |  | 0 |
-| `RiskParams::maintenance_fee_per_slot` | field | 277 | **MISSING** |  |  | 0 |
-| `RiskParams::max_crank_staleness_slots` | field | 281 | **MISSING** |  |  | 0 |
-| `RiskParams::max_funding_rate_bps_per_slot` | field | 285 | **MISSING** |  |  | 0 |
-| `RiskParams::liquidation_fee_bps` | field | 289 | **MISSING** |  |  | 0 |
-| `RiskParams::liquidation_fee_cap` | field | 293 | **MISSING** |  |  | 0 |
-| `RiskParams::liquidation_buffer_bps` | field | 301 | **MISSING** |  |  | 0 |
-| `RiskParams::min_liquidation_abs` | field | 307 | **MISSING** |  |  | 0 |
-| `RiskEngine` | struct | 313 | **MISSING** |  |  | 0 |
-| `RiskEngine::vault` | field | 315 | **MISSING** |  |  | 0 |
-| `RiskEngine::insurance_fund` | field | 318 | **MISSING** |  |  | 0 |
-| `RiskEngine::params` | field | 321 | **MISSING** |  |  | 0 |
-| `RiskEngine::current_slot` | field | 324 | **MISSING** |  |  | 0 |
-| `RiskEngine::funding_index_qpb_e6` | field | 327 | **MISSING** |  |  | 0 |
-| `RiskEngine::last_funding_slot` | field | 330 | **MISSING** |  |  | 0 |
-| `RiskEngine::funding_rate_bps_per_slot_last` | field | 335 | **MISSING** |  |  | 0 |
-| `RiskEngine::last_crank_slot` | field | 341 | **MISSING** |  |  | 0 |
-| `RiskEngine::max_crank_staleness_slots` | field | 344 | **MISSING** |  |  | 0 |
-| `RiskEngine::total_open_interest` | field | 351 | **MISSING** |  |  | 0 |
-| `RiskEngine::c_tot` | field | 358 | **MISSING** |  |  | 0 |
-| `RiskEngine::pnl_pos_tot` | field | 362 | **MISSING** |  |  | 0 |
-| `RiskEngine::liq_cursor` | field | 368 | **MISSING** |  |  | 0 |
-| `RiskEngine::gc_cursor` | field | 371 | **MISSING** |  |  | 0 |
-| `RiskEngine::last_full_sweep_start_slot` | field | 374 | **MISSING** |  |  | 0 |
-| `RiskEngine::last_full_sweep_completed_slot` | field | 377 | **MISSING** |  |  | 0 |
-| `RiskEngine::crank_cursor` | field | 380 | **MISSING** |  |  | 0 |
-| `RiskEngine::sweep_start_idx` | field | 383 | **MISSING** |  |  | 0 |
-| `RiskEngine::lifetime_liquidations` | field | 389 | **MISSING** |  |  | 0 |
-| `RiskEngine::lifetime_force_realize_closes` | field | 392 | **MISSING** |  |  | 0 |
-| `RiskEngine::net_lp_pos` | field | 399 | **MISSING** |  |  | 0 |
-| `RiskEngine::lp_sum_abs` | field | 403 | **MISSING** |  |  | 0 |
-| `RiskEngine::lp_max_abs` | field | 407 | **MISSING** |  |  | 0 |
-| `RiskEngine::lp_max_abs_sweep` | field | 410 | **MISSING** |  |  | 0 |
-| `RiskEngine::used` | field | 416 | **MISSING** |  |  | 0 |
-| `RiskEngine::num_used_accounts` | field | 419 | **MISSING** |  |  | 0 |
-| `RiskEngine::next_account_id` | field | 422 | **MISSING** |  |  | 0 |
-| `RiskEngine::free_head` | field | 425 | **MISSING** |  |  | 0 |
-| `RiskEngine::next_free` | field | 428 | **MISSING** |  |  | 0 |
-| `RiskEngine::accounts` | field | 431 | **MISSING** |  |  | 0 |
-| `RiskError` | enum | 439 | **MISSING** |  |  | 0 |
-| `RiskError::InsufficientBalance` | variant | 441 | **MISSING** |  |  | 0 |
-| `RiskError::Undercollateralized` | variant | 444 | **MISSING** |  |  | 0 |
-| `RiskError::Unauthorized` | variant | 447 | **MISSING** |  |  | 0 |
-| `RiskError::InvalidMatchingEngine` | variant | 450 | **MISSING** |  |  | 0 |
-| `RiskError::PnlNotWarmedUp` | variant | 453 | **MISSING** |  |  | 0 |
-| `RiskError::Overflow` | variant | 456 | **MISSING** |  |  | 0 |
-| `RiskError::AccountNotFound` | variant | 459 | **MISSING** |  |  | 0 |
-| `RiskError::NotAnLPAccount` | variant | 462 | **MISSING** |  |  | 0 |
-| `RiskError::PositionSizeMismatch` | variant | 465 | **MISSING** |  |  | 0 |
-| `RiskError::AccountKindMismatch` | variant | 468 | **MISSING** |  |  | 0 |
-| `Result` | type | 471 | **MISSING** |  |  | 0 |
-| `CrankOutcome` | struct | 475 | **MISSING** |  |  | 0 |
-| `CrankOutcome::advanced` | field | 477 | **MISSING** |  |  | 0 |
-| `CrankOutcome::slots_forgiven` | field | 479 | **MISSING** |  |  | 0 |
-| `CrankOutcome::caller_settle_ok` | field | 481 | **MISSING** |  |  | 0 |
-| `CrankOutcome::force_realize_needed` | field | 483 | **MISSING** |  |  | 0 |
-| `CrankOutcome::panic_needed` | field | 485 | **MISSING** |  |  | 0 |
-| `CrankOutcome::num_liquidations` | field | 487 | **MISSING** |  |  | 0 |
-| `CrankOutcome::num_liq_errors` | field | 489 | **MISSING** |  |  | 0 |
-| `CrankOutcome::num_gc_closed` | field | 491 | **MISSING** |  |  | 0 |
-| `CrankOutcome::force_realize_closed` | field | 493 | **MISSING** |  |  | 0 |
-| `CrankOutcome::force_realize_errors` | field | 495 | **MISSING** |  |  | 0 |
-| `CrankOutcome::last_cursor` | field | 497 | **MISSING** |  |  | 0 |
-| `CrankOutcome::sweep_complete` | field | 499 | **MISSING** |  |  | 0 |
-| `add_u128` | fn | 507 | **MISSING** |  |  | 0 |
-| `sub_u128` | fn | 512 | **MISSING** |  |  | 0 |
-| `mul_u128` | fn | 517 | **MISSING** |  |  | 0 |
-| `div_u128` | fn | 522 | **MISSING** |  |  | 0 |
-| `clamp_pos_i128` | fn | 531 | **MISSING** |  |  | 0 |
-| `clamp_neg_i128` | fn | 541 | **MISSING** |  |  | 0 |
-| `saturating_abs_i128` | fn | 551 | **MISSING** |  |  | 0 |
-| `neg_i128_to_u128` | fn | 564 | **MISSING** |  |  | 0 |
-| `u128_to_i128_clamped` | fn | 578 | **MISSING** |  |  | 0 |
-| `TradeExecution` | struct | 592 | **MISSING** |  |  | 0 |
-| `TradeExecution::price` | field | 594 | **MISSING** |  |  | 0 |
-| `TradeExecution::size` | field | 596 | **MISSING** |  |  | 0 |
-| `MatchingEngine` | trait | 604 | **MISSING** |  |  | 0 |
-| `MatchingEngine::execute_match` | trait-fn | 621 | **MISSING** |  |  | 0 |
-| `NoOpMatcher` | struct | 633 | **MISSING** |  |  | 0 |
+| `MAX_ACCOUNTS` | const | 34 | `ColadaEngine.Percolator.MAX_ACCOUNTS_PROD` | ColadaEngine/Percolator/Types.lean |  | 2 |
+| `BITMAP_WORDS` | const | 37 | `ColadaEngine.Percolator.BITMAP_WORDS` | ColadaEngine/Percolator/Types.lean |  | 13 |
+| `MAX_ROUNDING_SLACK` | const | 38 | `ColadaEngine.Percolator.MAX_ROUNDING_SLACK` | ColadaEngine/Percolator/Types.lean |  | 0 |
+| `ACCOUNT_IDX_MASK` | const | 40 | `ColadaEngine.Percolator.ACCOUNT_IDX_MASK` | ColadaEngine/Percolator/Types.lean |  | 12 |
+| `_` | const | 41 | `ColadaEngine.Percolator.MaxAccountsOk` | ColadaEngine/Percolator/Types.lean |  | 7 |
+| `ABSOLUTE_MAX_FUNDING_RATE_BPS_PER_SLOT` | const | 45 | `ColadaEngine.Percolator.ABSOLUTE_MAX_FUNDING_RATE_BPS_PER_SLOT` | ColadaEngine/Percolator/Types.lean |  | 3 |
+| `GC_CLOSE_BUDGET` | const | 49 | `ColadaEngine.Percolator.GC_CLOSE_BUDGET` | ColadaEngine/Percolator/Types.lean |  | 0 |
+| `ACCOUNTS_PER_CRANK` | const | 53 | `ColadaEngine.Percolator.ACCOUNTS_PER_CRANK` | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `LIQ_BUDGET_PER_CRANK` | const | 57 | `ColadaEngine.Percolator.LIQ_BUDGET_PER_CRANK` | ColadaEngine/Percolator/Types.lean |  | 0 |
+| `FORCE_REALIZE_BUDGET_PER_CRANK` | const | 61 | `ColadaEngine.Percolator.FORCE_REALIZE_BUDGET_PER_CRANK` | ColadaEngine/Percolator/Types.lean |  | 0 |
+| `MAX_ORACLE_PRICE` | const | 65 | `ColadaEngine.Percolator.MAX_ORACLE_PRICE` | ColadaEngine/Percolator/Types.lean |  | 7 |
+| `MAX_POSITION_ABS` | const | 70 | `ColadaEngine.Percolator.MAX_POSITION_ABS` | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `AccountKind` | enum | 84 | `ColadaEngine.Percolator.AccountKind` | ColadaEngine/Percolator/Types.lean |  | 7 |
+| `AccountKind::User` | variant | 85 | `ColadaEngine.Percolator.AccountKind` (member) | ColadaEngine/Percolator/Types.lean |  | 7 |
+| `AccountKind::LP` | variant | 86 | `ColadaEngine.Percolator.AccountKind` (member) | ColadaEngine/Percolator/Types.lean |  | 7 |
+| `AccountKind::as_u8` | method | 91 | `ColadaEngine.Percolator.AccountKind.as_u8` | ColadaEngine/Percolator/Types.lean |  | 3 |
+| `Account` | struct | 107 | `ColadaEngine.Percolator.Account` | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::account_id` | field | 110 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::capital` | field | 117 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::kind` | field | 122 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::pnl` | field | 125 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::reserved_pnl` | field | 129 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::warmup_started_at_slot` | field | 135 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::warmup_slope_per_step` | field | 138 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::position_size` | field | 144 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::entry_price` | field | 148 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::funding_index` | field | 154 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::matcher_program` | field | 160 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::matcher_context` | field | 163 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::owner` | field | 169 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::fee_credits` | field | 172 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::last_fee_slot` | field | 175 | `ColadaEngine.Percolator.Account` (member) | ColadaEngine/Percolator/Types.lean |  | 118 |
+| `Account::is_lp` | method | 180 | `ColadaEngine.Percolator.Account.is_lp` | ColadaEngine/Percolator/Types.lean |  | 3 |
+| `Account::is_user` | method | 185 | `ColadaEngine.Percolator.Account.is_user` | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `Account::has_valid_kind` | method | 190 | `ColadaEngine.Percolator.Account.has_valid_kind` | ColadaEngine/Percolator/Types.lean |  | 0 |
+| `empty_account` | fn | 196 | `ColadaEngine.Percolator.empty_account` | ColadaEngine/Percolator/Types.lean |  | 13 |
+| `InsuranceFund` | struct | 219 | `ColadaEngine.Percolator.InsuranceFund` | ColadaEngine/Percolator/Types.lean |  | 4 |
+| `InsuranceFund::balance` | field | 221 | `ColadaEngine.Percolator.InsuranceFund` (member) | ColadaEngine/Percolator/Types.lean |  | 4 |
+| `InsuranceFund::fee_revenue` | field | 224 | `ColadaEngine.Percolator.InsuranceFund` (member) | ColadaEngine/Percolator/Types.lean |  | 4 |
+| `ClosedOutcome` | struct | 229 | `ColadaEngine.Percolator.ClosedOutcome` | ColadaEngine/Percolator/Types.lean |  | 2 |
+| `ClosedOutcome::abs_pos` | field | 231 | `ColadaEngine.Percolator.ClosedOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 2 |
+| `ClosedOutcome::mark_pnl` | field | 233 | `ColadaEngine.Percolator.ClosedOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 2 |
+| `ClosedOutcome::cap_before` | field | 235 | `ColadaEngine.Percolator.ClosedOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 2 |
+| `ClosedOutcome::cap_after` | field | 237 | `ColadaEngine.Percolator.ClosedOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 2 |
+| `ClosedOutcome::position_was_closed` | field | 239 | `ColadaEngine.Percolator.ClosedOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 2 |
+| `RiskParams` | struct | 245 | `ColadaEngine.Percolator.RiskParams` | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::warmup_period_slots` | field | 247 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::maintenance_margin_bps` | field | 250 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::initial_margin_bps` | field | 253 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::trading_fee_bps` | field | 256 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::max_accounts` | field | 259 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::max_exec_deviation_bps` | field | 263 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::new_account_fee` | field | 266 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::risk_reduction_threshold` | field | 270 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::maintenance_fee_per_slot` | field | 277 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::max_crank_staleness_slots` | field | 281 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::max_funding_rate_bps_per_slot` | field | 285 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::liquidation_fee_bps` | field | 289 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::liquidation_fee_cap` | field | 293 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::liquidation_buffer_bps` | field | 301 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskParams::min_liquidation_abs` | field | 307 | `ColadaEngine.Percolator.RiskParams` (member) | ColadaEngine/Percolator/Types.lean |  | 27 |
+| `RiskEngine` | struct | 313 | `ColadaEngine.Percolator.RiskEngine` | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::vault` | field | 315 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::insurance_fund` | field | 318 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::params` | field | 321 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::current_slot` | field | 324 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::funding_index_qpb_e6` | field | 327 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::last_funding_slot` | field | 330 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::funding_rate_bps_per_slot_last` | field | 335 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::last_crank_slot` | field | 341 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::max_crank_staleness_slots` | field | 344 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::total_open_interest` | field | 351 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::c_tot` | field | 358 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::pnl_pos_tot` | field | 362 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::liq_cursor` | field | 368 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::gc_cursor` | field | 371 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::last_full_sweep_start_slot` | field | 374 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::last_full_sweep_completed_slot` | field | 377 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::crank_cursor` | field | 380 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::sweep_start_idx` | field | 383 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::lifetime_liquidations` | field | 389 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::lifetime_force_realize_closes` | field | 392 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::net_lp_pos` | field | 399 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::lp_sum_abs` | field | 403 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::lp_max_abs` | field | 407 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::lp_max_abs_sweep` | field | 410 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::used` | field | 416 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::num_used_accounts` | field | 419 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::next_account_id` | field | 422 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::free_head` | field | 425 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::next_free` | field | 428 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskEngine::accounts` | field | 431 | `ColadaEngine.Percolator.RiskEngine` (member) | ColadaEngine/Percolator/Types.lean |  | 481 |
+| `RiskError` | enum | 439 | `ColadaEngine.Percolator.RiskError` | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `RiskError::InsufficientBalance` | variant | 441 | `ColadaEngine.Percolator.RiskError` (member) | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `RiskError::Undercollateralized` | variant | 444 | `ColadaEngine.Percolator.RiskError` (member) | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `RiskError::Unauthorized` | variant | 447 | `ColadaEngine.Percolator.RiskError` (member) | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `RiskError::InvalidMatchingEngine` | variant | 450 | `ColadaEngine.Percolator.RiskError` (member) | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `RiskError::PnlNotWarmedUp` | variant | 453 | `ColadaEngine.Percolator.RiskError` (member) | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `RiskError::Overflow` | variant | 456 | `ColadaEngine.Percolator.RiskError` (member) | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `RiskError::AccountNotFound` | variant | 459 | `ColadaEngine.Percolator.RiskError` (member) | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `RiskError::NotAnLPAccount` | variant | 462 | `ColadaEngine.Percolator.RiskError` (member) | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `RiskError::PositionSizeMismatch` | variant | 465 | `ColadaEngine.Percolator.RiskError` (member) | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `RiskError::AccountKindMismatch` | variant | 468 | `ColadaEngine.Percolator.RiskError` (member) | ColadaEngine/Percolator/Types.lean |  | 5 |
+| `Result` | type | 471 | `ColadaEngine.Percolator.Result` | ColadaEngine/Percolator/Types.lean |  | 6 |
+| `CrankOutcome` | struct | 475 | `ColadaEngine.Percolator.CrankOutcome` | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `CrankOutcome::advanced` | field | 477 | `ColadaEngine.Percolator.CrankOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `CrankOutcome::slots_forgiven` | field | 479 | `ColadaEngine.Percolator.CrankOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `CrankOutcome::caller_settle_ok` | field | 481 | `ColadaEngine.Percolator.CrankOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `CrankOutcome::force_realize_needed` | field | 483 | `ColadaEngine.Percolator.CrankOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `CrankOutcome::panic_needed` | field | 485 | `ColadaEngine.Percolator.CrankOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `CrankOutcome::num_liquidations` | field | 487 | `ColadaEngine.Percolator.CrankOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `CrankOutcome::num_liq_errors` | field | 489 | `ColadaEngine.Percolator.CrankOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `CrankOutcome::num_gc_closed` | field | 491 | `ColadaEngine.Percolator.CrankOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `CrankOutcome::force_realize_closed` | field | 493 | `ColadaEngine.Percolator.CrankOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `CrankOutcome::force_realize_errors` | field | 495 | `ColadaEngine.Percolator.CrankOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `CrankOutcome::last_cursor` | field | 497 | `ColadaEngine.Percolator.CrankOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `CrankOutcome::sweep_complete` | field | 499 | `ColadaEngine.Percolator.CrankOutcome` (member) | ColadaEngine/Percolator/Types.lean |  | 1 |
+| `add_u128` | fn | 507 | `ColadaEngine.Percolator.add_u128` | ColadaEngine/Percolator/Arith.lean |  | 11 |
+| `sub_u128` | fn | 512 | `ColadaEngine.Percolator.sub_u128` | ColadaEngine/Percolator/Arith.lean |  | 7 |
+| `mul_u128` | fn | 517 | `ColadaEngine.Percolator.mul_u128`<br>`ColadaEngine.Percolator.notionalAt` (name) | ColadaEngine/Percolator/Arith.lean<br>ColadaEngine/Percolator/Trading.lean |  | 19 |
+| `div_u128` | fn | 522 | `ColadaEngine.Percolator.div_u128` | ColadaEngine/Percolator/Types.lean |  | 2 |
+| `clamp_pos_i128` | fn | 531 | `ColadaEngine.Percolator.clamp_pos_i128` | ColadaEngine/Percolator/Arith.lean |  | 29 |
+| `clamp_neg_i128` | fn | 541 | `ColadaEngine.Percolator.clamp_neg_i128` | ColadaEngine/Percolator/Arith.lean |  | 0 |
+| `saturating_abs_i128` | fn | 551 | `ColadaEngine.Percolator.saturating_abs_i128` | ColadaEngine/Percolator/Arith.lean |  | 15 |
+| `neg_i128_to_u128` | fn | 564 | `ColadaEngine.Percolator.neg_i128_to_u128` | ColadaEngine/Percolator/Arith.lean |  | 15 |
+| `u128_to_i128_clamped` | fn | 578 | `ColadaEngine.Percolator.u128_to_i128_clamped` | ColadaEngine/Percolator/Arith.lean |  | 6 |
+| `TradeExecution` | struct | 592 | `ColadaEngine.Percolator.TradeExecution` | ColadaEngine/Percolator/Types.lean |  | 3 |
+| `TradeExecution::price` | field | 594 | `ColadaEngine.Percolator.TradeExecution` (member) | ColadaEngine/Percolator/Types.lean |  | 3 |
+| `TradeExecution::size` | field | 596 | `ColadaEngine.Percolator.TradeExecution` (member) | ColadaEngine/Percolator/Types.lean |  | 3 |
+| `MatchingEngine` | trait | 604 | `ColadaEngine.Percolator.MatchingEngine` | ColadaEngine/Percolator/Types.lean |  | 4 |
+| `MatchingEngine::execute_match` | trait-fn | 621 | `ColadaEngine.Percolator.MatchingEngine` (named in owner's spec) | ColadaEngine/Percolator/Types.lean |  | 4 |
+| `NoOpMatcher` | struct | 633 | `ColadaEngine.Percolator.NoOpMatcher` | ColadaEngine/Percolator/Types.lean |  | 0 |
 | `NoOpMatcher::execute_match [impl MatchingEngine]` | trait-impl-fn | 636 | **MISSING** |  |  | 0 |
-| `RiskEngine::sanitize_params` | method | 657 | **MISSING** |  |  | 0 |
-| `RiskEngine::effective_max_funding_rate_bps_per_slot` | method | 685 | **MISSING** |  |  | 0 |
-| `RiskEngine::validate_funding_rate` | method | 693 | **MISSING** |  |  | 0 |
-| `RiskEngine::validate_exec_price_deviation` | method | 701 | **MISSING** |  |  | 0 |
-| `RiskEngine::set_current_slot_monotonic` | method | 711 | **MISSING** |  |  | 0 |
-| `RiskEngine::warmup_cap_for` | method | 720 | **MISSING** |  |  | 0 |
-| `RiskEngine::new` | method | 735 | **MISSING** |  |  | 0 |
-| `RiskEngine::init_in_place` | method | 789 | **MISSING** |  |  | 0 |
-| `RiskEngine::is_used` | method | 836 | **MISSING** |  |  | 0 |
-| `RiskEngine::set_used` | method | 845 | **MISSING** |  |  | 0 |
-| `RiskEngine::clear_used` | method | 851 | **MISSING** |  |  | 0 |
-| `RiskEngine::for_each_used_mut` | method | 857 | **MISSING** |  |  | 0 |
-| `RiskEngine::for_each_used` | method | 872 | **MISSING** |  |  | 0 |
-| `RiskEngine::set_pnl` | method | 894 | **MISSING** |  |  | 0 |
-| `RiskEngine::set_capital` | method | 909 | **MISSING** |  |  | 0 |
-| `RiskEngine::recompute_aggregates` | method | 920 | **MISSING** |  |  | 0 |
-| `RiskEngine::haircut_ratio` | method | 938 | **MISSING** |  |  | 0 |
-| `RiskEngine::signed_residual` | method | 959 | **MISSING** |  |  | 0 |
-| `RiskEngine::effective_pos_pnl` | method | 971 | **MISSING** |  |  | 0 |
-| `RiskEngine::effective_equity` | method | 987 | **MISSING** |  |  | 0 |
-| `RiskEngine::alloc_slot` | method | 1005 | **MISSING** |  |  | 0 |
-| `RiskEngine::count_used` | method | 1018 | **MISSING** |  |  | 0 |
-| `RiskEngine::check_inflow` | method | 1030 | **MISSING** |  |  | 0 |
-| `RiskEngine::add_user` | method | 1060 | **MISSING** |  |  | 0 |
-| `RiskEngine::add_lp` | method | 1116 | **MISSING** |  |  | 0 |
-| `RiskEngine::settle_maintenance_fee` | method | 1190 | **MISSING** |  |  | 0 |
-| `RiskEngine::settle_maintenance_fee_best_effort_for_crank` | method | 1257 | **MISSING** |  |  | 0 |
-| `RiskEngine::settle_warmup_to_capital_for_crank` | method | 1310 | **MISSING** |  |  | 0 |
-| `RiskEngine::pay_fee_debt_from_capital` | method | 1319 | **MISSING** |  |  | 0 |
-| `RiskEngine::touch_account_for_force_realize` | method | 1340 | **MISSING** |  |  | 0 |
-| `RiskEngine::avail_gross_of` | method | 1355 | **MISSING** |  |  | 0 |
-| `RiskEngine::touch_account_for_liquidation` | method | 1362 | **MISSING** |  |  | 0 |
-| `RiskEngine::set_owner` | method | 1385 | **MISSING** |  |  | 0 |
-| `RiskEngine::set_reserved_pnl` | method | 1407 | **MISSING** |  |  | 0 |
-| `RiskEngine::deposit_fee_credits` | method | 1426 | **MISSING** |  |  | 0 |
-| `RiskEngine::set_risk_reduction_threshold` | method | 1468 | **MISSING** |  |  | 0 |
-| `RiskEngine::risk_reduction_threshold` | method | 1474 | **MISSING** |  |  | 0 |
-| `RiskEngine::close_account` | method | 1489 | **MISSING** |  |  | 0 |
-| `RiskEngine::free_slot` | method | 1546 | **MISSING** |  |  | 0 |
-| `RiskEngine::garbage_collect_dust` | method | 1568 | **MISSING** |  |  | 0 |
-| `RiskEngine::require_fresh_crank` | method | 1654 | **MISSING** |  |  | 0 |
-| `RiskEngine::require_recent_full_sweep` | method | 1665 | **MISSING** |  |  | 0 |
-| `RiskEngine::force_realize_active` | method | 1676 | **MISSING** |  |  | 0 |
-| `RiskEngine::keeper_crank` | method | 1703 | **MISSING** |  |  | 0 |
-| `RiskEngine::mark_pnl_for_position` | method | 1910 | **MISSING** |  |  | 0 |
-| `RiskEngine::compute_liquidation_close_amount` | method | 1946 | **MISSING** |  |  | 0 |
-| `RiskEngine::liquidation_fee_for_abs` | method | 2002 | **MISSING** |  |  | 0 |
-| `RiskEngine::charge_liquidation_fee_delta` | method | 2011 | **MISSING** |  |  | 0 |
-| `RiskEngine::oracle_close_position_slice_core` | method | 2056 | **MISSING** |  |  | 0 |
-| `RiskEngine::oracle_close_position_core` | method | 2162 | **MISSING** |  |  | 0 |
-| `RiskEngine::liquidate_at_oracle` | method | 2242 | **MISSING** |  |  | 0 |
-| `RiskEngine::withdrawable_pnl` | method | 2328 | **MISSING** |  |  | 0 |
-| `RiskEngine::update_warmup_slope` | method | 2354 | **MISSING** |  |  | 0 |
-| `RiskEngine::accrue_funding` | method | 2400 | **MISSING** |  |  | 0 |
-| `RiskEngine::set_funding_rate_for_next_interval` | method | 2457 | **MISSING** |  |  | 0 |
-| `RiskEngine::accrue_funding_with_rate` | method | 2467 | **MISSING** |  |  | 0 |
-| `RiskEngine::settle_account_funding` | method | 2479 | **MISSING** |  |  | 0 |
-| `RiskEngine::touch_account` | method | 2523 | **MISSING** |  |  | 0 |
-| `RiskEngine::settle_mark_to_oracle` | method | 2539 | **MISSING** |  |  | 0 |
-| `RiskEngine::settle_mark_to_oracle_best_effort` | method | 2574 | **MISSING** |  |  | 0 |
-| `RiskEngine::touch_account_full` | method | 2604 | **MISSING** |  |  | 0 |
-| `RiskEngine::touch_account_for_crank` | method | 2659 | **MISSING** |  |  | 0 |
-| `RiskEngine::deposit` | method | 2684 | **MISSING** |  |  | 0 |
-| `RiskEngine::withdraw` | method | 2747 | **MISSING** |  |  | 0 |
-| `RiskEngine::account_equity` | method | 2877 | **MISSING** |  |  | 0 |
-| `RiskEngine::account_equity_mtm_at_oracle` | method | 2892 | **MISSING** |  |  | 0 |
-| `RiskEngine::is_above_margin_bps_mtm` | method | 2924 | **MISSING** |  |  | 0 |
-| `RiskEngine::is_above_maintenance_margin_mtm` | method | 2941 | **MISSING** |  |  | 0 |
-| `RiskEngine::liq_priority_score` | method | 2953 | **MISSING** |  |  | 0 |
-| `RiskEngine::execute_trade` | method | 2978 | **MISSING** |  |  | 0 |
-| `RiskEngine::settle_loss_only` | method | 3458 | **MISSING** |  |  | 0 |
-| `RiskEngine::settle_warmup_to_capital` | method | 3490 | **MISSING** |  |  | 0 |
-| `RiskEngine::top_up_insurance_fund` | method | 3573 | **MISSING** |  |  | 0 |
-| `RiskEngine::check_conservation` | method | 3601 | **MISSING** |  |  | 0 |
-| `RiskEngine::advance_slot` | method | 3689 | **MISSING** |  |  | 0 |
+| `RiskEngine::sanitize_params` | method | 657 | `ColadaEngine.Percolator.sanitize_params` | ColadaEngine/Percolator/Accounts.lean |  | 5 |
+| `RiskEngine::effective_max_funding_rate_bps_per_slot` | method | 685 | `ColadaEngine.Percolator.effective_max_funding_rate_bps_per_slot`<br>`ColadaEngine.Percolator.KeeperLocal.effective_max_funding_rate_bps_per_slot` | ColadaEngine/Percolator/Accounts.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 1 |
+| `RiskEngine::validate_funding_rate` | method | 693 | `ColadaEngine.Percolator.validate_funding_rate`<br>`ColadaEngine.Percolator.KeeperLocal.validate_funding_rate` | ColadaEngine/Percolator/Accounts.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 9 |
+| `RiskEngine::validate_exec_price_deviation` | method | 701 | `ColadaEngine.Percolator.validate_exec_price_deviation`<br>`ColadaEngine.Percolator.Local.validate_exec_price_deviation` | ColadaEngine/Percolator/Accounts.lean<br>ColadaEngine/Percolator/Utilities.lean |  | 3 |
+| `RiskEngine::set_current_slot_monotonic` | method | 711 | `ColadaEngine.Percolator.set_current_slot_monotonic`<br>`ColadaEngine.Percolator.Local.set_current_slot_monotonic`<br>`ColadaEngine.Percolator.KeeperLocal.set_current_slot_monotonic` | ColadaEngine/Percolator/Accounts.lean<br>ColadaEngine/Percolator/Utilities.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 41 |
+| `RiskEngine::warmup_cap_for` | method | 720 | `ColadaEngine.Percolator.warmup_cap_for`<br>`ColadaEngine.Percolator.Local.warmup_cap_for`<br>`ColadaEngine.Percolator.KeeperLocal.warmup_cap_for` | ColadaEngine/Percolator/Accounts.lean<br>ColadaEngine/Percolator/Utilities.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 13 |
+| `RiskEngine::new` | method | 735 | `ColadaEngine.Percolator.RiskEngine.new` | ColadaEngine/Percolator/Accounts.lean |  | 3 |
+| `RiskEngine::init_in_place` | method | 789 | `ColadaEngine.Percolator.init_in_place` | ColadaEngine/Percolator/Accounts.lean |  | 3 |
+| `RiskEngine::is_used` | method | 836 | `ColadaEngine.Percolator.is_used`<br>`ColadaEngine.Percolator.Local.is_used`<br>`ColadaEngine.Percolator.KeeperLocal.is_used` | ColadaEngine/Percolator/Bitmap.lean<br>ColadaEngine/Percolator/Utilities.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 65 |
+| `RiskEngine::set_used` | method | 845 | `ColadaEngine.Percolator.set_used` | ColadaEngine/Percolator/Bitmap.lean |  | 7 |
+| `RiskEngine::clear_used` | method | 851 | `ColadaEngine.Percolator.clear_used`<br>`ColadaEngine.Percolator.KeeperLocal.clear_used` | ColadaEngine/Percolator/Bitmap.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 13 |
+| `RiskEngine::for_each_used_mut` | method | 857 | `ColadaEngine.Percolator.used_indices`<br>`ColadaEngine.Percolator.for_each_used_mut` | ColadaEngine/Percolator/Bitmap.lean |  | 3 |
+| `RiskEngine::for_each_used` | method | 872 | `ColadaEngine.Percolator.for_each_used`<br>`ColadaEngine.Percolator.Local.usedIndices` | ColadaEngine/Percolator/Bitmap.lean<br>ColadaEngine/Percolator/Utilities.lean |  | 2 |
+| `RiskEngine::set_pnl` | method | 894 | `ColadaEngine.Percolator.set_pnl`<br>`ColadaEngine.Percolator.Local.set_pnl`<br>`ColadaEngine.Percolator.KeeperLocal.set_pnl` | ColadaEngine/Percolator/Aggregates.lean<br>ColadaEngine/Percolator/Utilities.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 65 |
+| `RiskEngine::set_capital` | method | 909 | `ColadaEngine.Percolator.set_capital`<br>`ColadaEngine.Percolator.Local.set_capital`<br>`ColadaEngine.Percolator.KeeperLocal.set_capital` | ColadaEngine/Percolator/Aggregates.lean<br>ColadaEngine/Percolator/Utilities.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 67 |
+| `RiskEngine::recompute_aggregates` | method | 920 | `ColadaEngine.Percolator.recompute_aggregates` | ColadaEngine/Percolator/Aggregates.lean |  | 3 |
+| `RiskEngine::haircut_ratio` | method | 938 | `ColadaEngine.Percolator.haircut_ratio`<br>`ColadaEngine.Percolator.Local.haircut_ratio`<br>`ColadaEngine.Percolator.KeeperLocal.haircut_ratio` | ColadaEngine/Percolator/Aggregates.lean<br>ColadaEngine/Percolator/Utilities.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 9 |
+| `RiskEngine::signed_residual` | method | 959 | `ColadaEngine.Percolator.signed_residual`<br>`ColadaEngine.Percolator.Local.signed_residual`<br>`ColadaEngine.Percolator.KeeperLocal.signed_residual` | ColadaEngine/Percolator/Aggregates.lean<br>ColadaEngine/Percolator/Utilities.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 6 |
+| `RiskEngine::effective_pos_pnl` | method | 971 | `ColadaEngine.Percolator.effective_pos_pnl`<br>`ColadaEngine.Percolator.Local.effective_pos_pnl`<br>`ColadaEngine.Percolator.KeeperLocal.effective_pos_pnl` | ColadaEngine/Percolator/Aggregates.lean<br>ColadaEngine/Percolator/Utilities.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 4 |
+| `RiskEngine::effective_equity` | method | 987 | `ColadaEngine.Percolator.effective_equity` | ColadaEngine/Percolator/Aggregates.lean |  | 1 |
+| `RiskEngine::alloc_slot` | method | 1005 | `ColadaEngine.Percolator.alloc_slot` | ColadaEngine/Percolator/Accounts.lean |  | 5 |
+| `RiskEngine::count_used` | method | 1018 | `ColadaEngine.Percolator.count_used` | ColadaEngine/Percolator/Bitmap.lean |  | 2 |
+| `RiskEngine::check_inflow` | method | 1030 | `ColadaEngine.Percolator.check_inflow`<br>`ColadaEngine.Percolator.Local.check_inflow` | ColadaEngine/Percolator/Accounts.lean<br>ColadaEngine/Percolator/Utilities.lean |  | 6 |
+| `RiskEngine::add_user` | method | 1060 | `ColadaEngine.Percolator.add_account`<br>`ColadaEngine.Percolator.add_user` | ColadaEngine/Percolator/Accounts.lean |  | 6 |
+| `RiskEngine::add_lp` | method | 1116 | `ColadaEngine.Percolator.add_account`<br>`ColadaEngine.Percolator.add_lp` | ColadaEngine/Percolator/Accounts.lean |  | 6 |
+| `RiskEngine::settle_maintenance_fee` | method | 1190 | `ColadaEngine.Percolator.settle_maintenance_fee`<br>`ColadaEngine.Percolator.KeeperLocal.charge_maintenance`<br>`ColadaEngine.Percolator.KeeperLocal.settle_maintenance_fee`<br>`ColadaEngine.Percolator.Local.settle_maintenance_fee` | ColadaEngine/Percolator/Fees.lean<br>ColadaEngine/Percolator/Liquidation.lean<br>ColadaEngine/Percolator/Trading.lean |  | 24 |
+| `RiskEngine::settle_maintenance_fee_best_effort_for_crank` | method | 1257 | `ColadaEngine.Percolator.settle_maintenance_fee_best_effort_for_crank`<br>`ColadaEngine.Percolator.KeeperLocal.settle_maintenance_fee_best_effort_for_crank` | ColadaEngine/Percolator/Fees.lean<br>ColadaEngine/Percolator/Liquidation.lean |  | 18 |
+| `RiskEngine::settle_warmup_to_capital_for_crank` | method | 1310 | `ColadaEngine.Percolator.KeeperLocal.settle_warmup_to_capital_for_crank`<br>`ColadaEngine.Percolator.settle_warmup_to_capital_for_crank` | ColadaEngine/Percolator/Crank.lean<br>ColadaEngine/Percolator/Fees.lean |  | 11 |
+| `RiskEngine::pay_fee_debt_from_capital` | method | 1319 | `ColadaEngine.Percolator.pay_fee_debt_from_capital`<br>`ColadaEngine.Percolator.Local.pay_fee_debt_from_capital`<br>`ColadaEngine.Percolator.KeeperLocal.pay_fee_debt_from_capital` | ColadaEngine/Percolator/Fees.lean<br>ColadaEngine/Percolator/Utilities.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 25 |
+| `RiskEngine::touch_account_for_force_realize` | method | 1340 | `ColadaEngine.Percolator.touch_account_for_force_realize`<br>`ColadaEngine.Percolator.KeeperLocal.touch_account_for_force_realize` | ColadaEngine/Percolator/Fees.lean<br>ColadaEngine/Percolator/Liquidation.lean |  | 9 |
+| `RiskEngine::avail_gross_of` | method | 1355 | `ColadaEngine.Percolator.avail_gross_of`<br>`ColadaEngine.Percolator.KeeperLocal.avail_gross_of` | ColadaEngine/Percolator/Fees.lean<br>ColadaEngine/Percolator/Liquidation.lean |  | 1 |
+| `RiskEngine::touch_account_for_liquidation` | method | 1362 | `ColadaEngine.Percolator.touch_account_for_liquidation`<br>`ColadaEngine.Percolator.KeeperLocal.touch_account_for_liquidation` | ColadaEngine/Percolator/Fees.lean<br>ColadaEngine/Percolator/Liquidation.lean |  | 9 |
+| `RiskEngine::set_owner` | method | 1385 | `ColadaEngine.Percolator.set_owner` | ColadaEngine/Percolator/Fees.lean |  | 3 |
+| `RiskEngine::set_reserved_pnl` | method | 1407 | `ColadaEngine.Percolator.set_reserved_pnl` | ColadaEngine/Percolator/Fees.lean |  | 3 |
+| `RiskEngine::deposit_fee_credits` | method | 1426 | `ColadaEngine.Percolator.deposit_fee_credits` | ColadaEngine/Percolator/Fees.lean |  | 3 |
+| `RiskEngine::set_risk_reduction_threshold` | method | 1468 | `ColadaEngine.Percolator.set_risk_reduction_threshold` | ColadaEngine/Percolator/Fees.lean |  | 3 |
+| `RiskEngine::risk_reduction_threshold` | method | 1474 | `ColadaEngine.Percolator.risk_reduction_threshold` | ColadaEngine/Percolator/Fees.lean |  | 1 |
+| `RiskEngine::close_account` | method | 1489 | `ColadaEngine.Percolator.close_account` | ColadaEngine/Percolator/Fees.lean |  | 3 |
+| `RiskEngine::free_slot` | method | 1546 | `ColadaEngine.Percolator.KeeperLocal.free_slot`<br>`ColadaEngine.Percolator.free_slot` | ColadaEngine/Percolator/Crank.lean<br>ColadaEngine/Percolator/Fees.lean |  | 20 |
+| `RiskEngine::garbage_collect_dust` | method | 1568 | `ColadaEngine.Percolator.KeeperLocal.garbage_collect_dust`<br>`ColadaEngine.Percolator.garbage_collect_dust` | ColadaEngine/Percolator/Crank.lean<br>ColadaEngine/Percolator/Fees.lean |  | 12 |
+| `RiskEngine::require_fresh_crank` | method | 1654 | `ColadaEngine.Percolator.require_fresh_crank`<br>`ColadaEngine.Percolator.Local.require_fresh_crank` | ColadaEngine/Percolator/Crank.lean<br>ColadaEngine/Percolator/Utilities.lean |  | 0 |
+| `RiskEngine::require_recent_full_sweep` | method | 1665 | `ColadaEngine.Percolator.require_recent_full_sweep`<br>`ColadaEngine.Percolator.Local.require_recent_full_sweep` | ColadaEngine/Percolator/Crank.lean<br>ColadaEngine/Percolator/Utilities.lean |  | 0 |
+| `RiskEngine::force_realize_active` | method | 1676 | `ColadaEngine.Percolator.force_realize_active` | ColadaEngine/Percolator/Crank.lean |  | 0 |
+| `RiskEngine::keeper_crank` | method | 1703 | `ColadaEngine.Percolator.CrankLoop`<br>`ColadaEngine.Percolator.keeper_crank` | ColadaEngine/Percolator/Crank.lean |  | 13 |
+| `RiskEngine::mark_pnl_for_position` | method | 1910 | `ColadaEngine.Percolator.mark_pnl_for_position`<br>`ColadaEngine.Percolator.Local.mark_pnl_for_position` | ColadaEngine/Percolator/Liquidation.lean<br>ColadaEngine/Percolator/Utilities.lean |  | 10 |
+| `RiskEngine::compute_liquidation_close_amount` | method | 1946 | `ColadaEngine.Percolator.compute_liquidation_close_amount` | ColadaEngine/Percolator/Liquidation.lean |  | 3 |
+| `RiskEngine::liquidation_fee_for_abs` | method | 2002 | `ColadaEngine.Percolator.liquidation_fee_for_abs` | ColadaEngine/Percolator/Liquidation.lean |  | 7 |
+| `RiskEngine::charge_liquidation_fee_delta` | method | 2011 | `ColadaEngine.Percolator.charge_liquidation_fee_delta` | ColadaEngine/Percolator/Liquidation.lean |  | 7 |
+| `RiskEngine::oracle_close_position_slice_core` | method | 2056 | `ColadaEngine.Percolator.oracle_close_position_slice_core` | ColadaEngine/Percolator/Liquidation.lean |  | 5 |
+| `RiskEngine::oracle_close_position_core` | method | 2162 | `ColadaEngine.Percolator.oracle_close_position_core` | ColadaEngine/Percolator/Liquidation.lean |  | 6 |
+| `RiskEngine::liquidate_at_oracle` | method | 2242 | `ColadaEngine.Percolator.liquidate_at_oracle` | ColadaEngine/Percolator/Liquidation.lean |  | 3 |
+| `RiskEngine::withdrawable_pnl` | method | 2328 | `ColadaEngine.Percolator.withdrawable_pnl` | ColadaEngine/Percolator/Warmup.lean |  | 2 |
+| `RiskEngine::update_warmup_slope` | method | 2354 | `ColadaEngine.Percolator.Local.update_warmup_slope`<br>`ColadaEngine.Percolator.update_warmup_slope` | ColadaEngine/Percolator/Utilities.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 14 |
+| `RiskEngine::accrue_funding` | method | 2400 | `ColadaEngine.Percolator.accrue_funding` | ColadaEngine/Percolator/Funding.lean |  | 8 |
+| `RiskEngine::set_funding_rate_for_next_interval` | method | 2457 | `ColadaEngine.Percolator.set_funding_rate_for_next_interval` | ColadaEngine/Percolator/Funding.lean |  | 2 |
+| `RiskEngine::accrue_funding_with_rate` | method | 2467 | `ColadaEngine.Percolator.accrue_funding_with_rate` | ColadaEngine/Percolator/Funding.lean |  | 0 |
+| `RiskEngine::settle_account_funding` | method | 2479 | `ColadaEngine.Percolator.settle_account_funding`<br>`ColadaEngine.Percolator.Local.settle_account_funding` | ColadaEngine/Percolator/Funding.lean<br>ColadaEngine/Percolator/Utilities.lean |  | 11 |
+| `RiskEngine::touch_account` | method | 2523 | `ColadaEngine.Percolator.touch_account`<br>`ColadaEngine.Percolator.Local.touch_account` | ColadaEngine/Percolator/Funding.lean<br>ColadaEngine/Percolator/Utilities.lean |  | 17 |
+| `RiskEngine::settle_mark_to_oracle` | method | 2539 | `ColadaEngine.Percolator.settle_mark_to_oracle`<br>`ColadaEngine.Percolator.Local.settle_mark_to_oracle` | ColadaEngine/Percolator/Liquidation.lean<br>ColadaEngine/Percolator/Utilities.lean |  | 13 |
+| `RiskEngine::settle_mark_to_oracle_best_effort` | method | 2574 | `ColadaEngine.Percolator.settle_mark_to_oracle_best_effort` | ColadaEngine/Percolator/Liquidation.lean |  | 3 |
+| `RiskEngine::touch_account_full` | method | 2604 | `ColadaEngine.Percolator.touch_account_full`<br>`ColadaEngine.Percolator.Local.touch_account_full` | ColadaEngine/Percolator/Liquidation.lean<br>ColadaEngine/Percolator/Trading.lean |  | 10 |
+| `RiskEngine::touch_account_for_crank` | method | 2659 | `ColadaEngine.Percolator.touch_account_for_crank` | ColadaEngine/Percolator/Liquidation.lean |  | 0 |
+| `RiskEngine::deposit` | method | 2684 | `ColadaEngine.Percolator.deposit` | ColadaEngine/Percolator/Vault.lean |  | 4 |
+| `RiskEngine::withdraw` | method | 2747 | `ColadaEngine.Percolator.withdraw` | ColadaEngine/Percolator/Vault.lean |  | 4 |
+| `RiskEngine::account_equity` | method | 2877 | `ColadaEngine.Percolator.account_equity` | ColadaEngine/Percolator/Trading.lean |  | 0 |
+| `RiskEngine::account_equity_mtm_at_oracle` | method | 2892 | `ColadaEngine.Percolator.KeeperLocal.account_equity_mtm_at_oracle`<br>`ColadaEngine.Percolator.account_equity_mtm_at_oracle` | ColadaEngine/Percolator/Liquidation.lean<br>ColadaEngine/Percolator/Trading.lean |  | 6 |
+| `RiskEngine::is_above_margin_bps_mtm` | method | 2924 | `ColadaEngine.Percolator.KeeperLocal.is_above_margin_bps_mtm`<br>`ColadaEngine.Percolator.is_above_margin_bps_mtm` | ColadaEngine/Percolator/Liquidation.lean<br>ColadaEngine/Percolator/Trading.lean |  | 4 |
+| `RiskEngine::is_above_maintenance_margin_mtm` | method | 2941 | `ColadaEngine.Percolator.KeeperLocal.is_above_maintenance_margin_mtm`<br>`ColadaEngine.Percolator.is_above_maintenance_margin_mtm` | ColadaEngine/Percolator/Liquidation.lean<br>ColadaEngine/Percolator/Trading.lean |  | 6 |
+| `RiskEngine::liq_priority_score` | method | 2953 | `ColadaEngine.Percolator.liq_priority_score` | ColadaEngine/Percolator/Trading.lean |  | 0 |
+| `RiskEngine::execute_trade` | method | 2978 | `ColadaEngine.Percolator.tradeFee`<br>`ColadaEngine.Percolator.execute_trade` | ColadaEngine/Percolator/Trading.lean |  | 6 |
+| `RiskEngine::settle_loss_only` | method | 3458 | `ColadaEngine.Percolator.settle_loss_only` | ColadaEngine/Percolator/Trading.lean |  | 4 |
+| `RiskEngine::settle_warmup_to_capital` | method | 3490 | `ColadaEngine.Percolator.settle_warmup_to_capital`<br>`ColadaEngine.Percolator.KeeperLocal.settle_warmup_to_capital` | ColadaEngine/Percolator/Trading.lean<br>ColadaEngine/Percolator/Warmup.lean |  | 20 |
+| `RiskEngine::top_up_insurance_fund` | method | 3573 | `ColadaEngine.Percolator.top_up_insurance_fund` | ColadaEngine/Percolator/Vault.lean |  | 4 |
+| `RiskEngine::check_conservation` | method | 3601 | `ColadaEngine.Percolator.ConservationAcc`<br>`ColadaEngine.Percolator.check_conservation` | ColadaEngine/Percolator/Utilities.lean |  | 0 |
+| `RiskEngine::advance_slot` | method | 3689 | `ColadaEngine.Percolator.advance_slot` | ColadaEngine/Percolator/Utilities.lean |  | 3 |
 
 ## `percolator/src/i128.rs`
 
@@ -447,7 +447,7 @@ Orphans: 0. Excluded by `cfg`: 133.
 | `I128::saturating_sub_i128` | method | 300 | `ColadaEngine.Percolator.I128.saturatingSubI128` | ColadaEngine/Percolator/I128.lean | yes | 2 |
 | `I128::wrapping_add` | method | 305 | `ColadaEngine.Percolator.I128.wrappingAdd` | ColadaEngine/Percolator/I128.lean | yes | 2 |
 | `I128::abs` | method | 310 | `ColadaEngine.Percolator.I128.abs` | ColadaEngine/Percolator/I128.lean | yes | 2 |
-| `I128::unsigned_abs` | method | 315 | `ColadaEngine.Percolator.I128.unsignedAbs` | ColadaEngine/Percolator/I128.lean | yes | 2 |
+| `I128::unsigned_abs` | method | 315 | `ColadaEngine.Percolator.i128_unsigned_abs` (name)<br>`ColadaEngine.Percolator.I128.unsignedAbs` | ColadaEngine/Percolator/Arith.lean<br>ColadaEngine/Percolator/I128.lean | yes | 4 |
 | `I128::is_zero` | method | 320 | `ColadaEngine.Percolator.I128.isZero` | ColadaEngine/Percolator/I128.lean | yes | 3 |
 | `I128::is_negative` | method | 325 | `ColadaEngine.Percolator.I128.isNegative` | ColadaEngine/Percolator/I128.lean | yes | 3 |
 | `I128::is_positive` | method | 330 | `ColadaEngine.Percolator.I128.isPositive` | ColadaEngine/Percolator/I128.lean | yes | 2 |
@@ -521,225 +521,9 @@ Orphans: 0. Excluded by `cfg`: 133.
 
 ## MISSING
 
-### `src/math.rs` (6)
+### `percolator/src/colada.rs` (1)
 
-- `math.rs:221` fn `compose_confidence_bps`
-- `math.rs:240` fn `compose_dispersion_bps`
-- `math.rs:264` struct `AuthenticatedQuoteCap`
-- `math.rs:267` method `AuthenticatedQuoteCap::from_authenticated_parent`
-- `math.rs:460` fn `identity_price_bounds_by_address_equality`
-- `math.rs:526` const `SECURE_IM_FLOOR_BPS`
-
-### `percolator/src/colada.rs` (208)
-
-- `colada.rs:34` const `MAX_ACCOUNTS`
-- `colada.rs:37` const `BITMAP_WORDS`
-- `colada.rs:38` const `MAX_ROUNDING_SLACK`
-- `colada.rs:40` const `ACCOUNT_IDX_MASK`
-- `colada.rs:41` const `_`
-- `colada.rs:45` const `ABSOLUTE_MAX_FUNDING_RATE_BPS_PER_SLOT`
-- `colada.rs:49` const `GC_CLOSE_BUDGET`
-- `colada.rs:53` const `ACCOUNTS_PER_CRANK`
-- `colada.rs:57` const `LIQ_BUDGET_PER_CRANK`
-- `colada.rs:61` const `FORCE_REALIZE_BUDGET_PER_CRANK`
-- `colada.rs:65` const `MAX_ORACLE_PRICE`
-- `colada.rs:70` const `MAX_POSITION_ABS`
-- `colada.rs:84` enum `AccountKind`
-- `colada.rs:85` variant `AccountKind::User`
-- `colada.rs:86` variant `AccountKind::LP`
-- `colada.rs:91` method `AccountKind::as_u8`
-- `colada.rs:107` struct `Account`
-- `colada.rs:110` field `Account::account_id`
-- `colada.rs:117` field `Account::capital`
-- `colada.rs:122` field `Account::kind`
-- `colada.rs:125` field `Account::pnl`
-- `colada.rs:129` field `Account::reserved_pnl`
-- `colada.rs:135` field `Account::warmup_started_at_slot`
-- `colada.rs:138` field `Account::warmup_slope_per_step`
-- `colada.rs:144` field `Account::position_size`
-- `colada.rs:148` field `Account::entry_price`
-- `colada.rs:154` field `Account::funding_index`
-- `colada.rs:160` field `Account::matcher_program`
-- `colada.rs:163` field `Account::matcher_context`
-- `colada.rs:169` field `Account::owner`
-- `colada.rs:172` field `Account::fee_credits`
-- `colada.rs:175` field `Account::last_fee_slot`
-- `colada.rs:180` method `Account::is_lp`
-- `colada.rs:185` method `Account::is_user`
-- `colada.rs:190` method `Account::has_valid_kind`
-- `colada.rs:196` fn `empty_account`
-- `colada.rs:219` struct `InsuranceFund`
-- `colada.rs:221` field `InsuranceFund::balance`
-- `colada.rs:224` field `InsuranceFund::fee_revenue`
-- `colada.rs:229` struct `ClosedOutcome`
-- `colada.rs:231` field `ClosedOutcome::abs_pos`
-- `colada.rs:233` field `ClosedOutcome::mark_pnl`
-- `colada.rs:235` field `ClosedOutcome::cap_before`
-- `colada.rs:237` field `ClosedOutcome::cap_after`
-- `colada.rs:239` field `ClosedOutcome::position_was_closed`
-- `colada.rs:245` struct `RiskParams`
-- `colada.rs:247` field `RiskParams::warmup_period_slots`
-- `colada.rs:250` field `RiskParams::maintenance_margin_bps`
-- `colada.rs:253` field `RiskParams::initial_margin_bps`
-- `colada.rs:256` field `RiskParams::trading_fee_bps`
-- `colada.rs:259` field `RiskParams::max_accounts`
-- `colada.rs:263` field `RiskParams::max_exec_deviation_bps`
-- `colada.rs:266` field `RiskParams::new_account_fee`
-- `colada.rs:270` field `RiskParams::risk_reduction_threshold`
-- `colada.rs:277` field `RiskParams::maintenance_fee_per_slot`
-- `colada.rs:281` field `RiskParams::max_crank_staleness_slots`
-- `colada.rs:285` field `RiskParams::max_funding_rate_bps_per_slot`
-- `colada.rs:289` field `RiskParams::liquidation_fee_bps`
-- `colada.rs:293` field `RiskParams::liquidation_fee_cap`
-- `colada.rs:301` field `RiskParams::liquidation_buffer_bps`
-- `colada.rs:307` field `RiskParams::min_liquidation_abs`
-- `colada.rs:313` struct `RiskEngine`
-- `colada.rs:315` field `RiskEngine::vault`
-- `colada.rs:318` field `RiskEngine::insurance_fund`
-- `colada.rs:321` field `RiskEngine::params`
-- `colada.rs:324` field `RiskEngine::current_slot`
-- `colada.rs:327` field `RiskEngine::funding_index_qpb_e6`
-- `colada.rs:330` field `RiskEngine::last_funding_slot`
-- `colada.rs:335` field `RiskEngine::funding_rate_bps_per_slot_last`
-- `colada.rs:341` field `RiskEngine::last_crank_slot`
-- `colada.rs:344` field `RiskEngine::max_crank_staleness_slots`
-- `colada.rs:351` field `RiskEngine::total_open_interest`
-- `colada.rs:358` field `RiskEngine::c_tot`
-- `colada.rs:362` field `RiskEngine::pnl_pos_tot`
-- `colada.rs:368` field `RiskEngine::liq_cursor`
-- `colada.rs:371` field `RiskEngine::gc_cursor`
-- `colada.rs:374` field `RiskEngine::last_full_sweep_start_slot`
-- `colada.rs:377` field `RiskEngine::last_full_sweep_completed_slot`
-- `colada.rs:380` field `RiskEngine::crank_cursor`
-- `colada.rs:383` field `RiskEngine::sweep_start_idx`
-- `colada.rs:389` field `RiskEngine::lifetime_liquidations`
-- `colada.rs:392` field `RiskEngine::lifetime_force_realize_closes`
-- `colada.rs:399` field `RiskEngine::net_lp_pos`
-- `colada.rs:403` field `RiskEngine::lp_sum_abs`
-- `colada.rs:407` field `RiskEngine::lp_max_abs`
-- `colada.rs:410` field `RiskEngine::lp_max_abs_sweep`
-- `colada.rs:416` field `RiskEngine::used`
-- `colada.rs:419` field `RiskEngine::num_used_accounts`
-- `colada.rs:422` field `RiskEngine::next_account_id`
-- `colada.rs:425` field `RiskEngine::free_head`
-- `colada.rs:428` field `RiskEngine::next_free`
-- `colada.rs:431` field `RiskEngine::accounts`
-- `colada.rs:439` enum `RiskError`
-- `colada.rs:441` variant `RiskError::InsufficientBalance`
-- `colada.rs:444` variant `RiskError::Undercollateralized`
-- `colada.rs:447` variant `RiskError::Unauthorized`
-- `colada.rs:450` variant `RiskError::InvalidMatchingEngine`
-- `colada.rs:453` variant `RiskError::PnlNotWarmedUp`
-- `colada.rs:456` variant `RiskError::Overflow`
-- `colada.rs:459` variant `RiskError::AccountNotFound`
-- `colada.rs:462` variant `RiskError::NotAnLPAccount`
-- `colada.rs:465` variant `RiskError::PositionSizeMismatch`
-- `colada.rs:468` variant `RiskError::AccountKindMismatch`
-- `colada.rs:471` type `Result`
-- `colada.rs:475` struct `CrankOutcome`
-- `colada.rs:477` field `CrankOutcome::advanced`
-- `colada.rs:479` field `CrankOutcome::slots_forgiven`
-- `colada.rs:481` field `CrankOutcome::caller_settle_ok`
-- `colada.rs:483` field `CrankOutcome::force_realize_needed`
-- `colada.rs:485` field `CrankOutcome::panic_needed`
-- `colada.rs:487` field `CrankOutcome::num_liquidations`
-- `colada.rs:489` field `CrankOutcome::num_liq_errors`
-- `colada.rs:491` field `CrankOutcome::num_gc_closed`
-- `colada.rs:493` field `CrankOutcome::force_realize_closed`
-- `colada.rs:495` field `CrankOutcome::force_realize_errors`
-- `colada.rs:497` field `CrankOutcome::last_cursor`
-- `colada.rs:499` field `CrankOutcome::sweep_complete`
-- `colada.rs:507` fn `add_u128`
-- `colada.rs:512` fn `sub_u128`
-- `colada.rs:517` fn `mul_u128`
-- `colada.rs:522` fn `div_u128`
-- `colada.rs:531` fn `clamp_pos_i128`
-- `colada.rs:541` fn `clamp_neg_i128`
-- `colada.rs:551` fn `saturating_abs_i128`
-- `colada.rs:564` fn `neg_i128_to_u128`
-- `colada.rs:578` fn `u128_to_i128_clamped`
-- `colada.rs:592` struct `TradeExecution`
-- `colada.rs:594` field `TradeExecution::price`
-- `colada.rs:596` field `TradeExecution::size`
-- `colada.rs:604` trait `MatchingEngine`
-- `colada.rs:621` trait-fn `MatchingEngine::execute_match`
-- `colada.rs:633` struct `NoOpMatcher`
 - `colada.rs:636` trait-impl-fn `NoOpMatcher::execute_match [impl MatchingEngine]`
-- `colada.rs:657` method `RiskEngine::sanitize_params`
-- `colada.rs:685` method `RiskEngine::effective_max_funding_rate_bps_per_slot`
-- `colada.rs:693` method `RiskEngine::validate_funding_rate`
-- `colada.rs:701` method `RiskEngine::validate_exec_price_deviation`
-- `colada.rs:711` method `RiskEngine::set_current_slot_monotonic`
-- `colada.rs:720` method `RiskEngine::warmup_cap_for`
-- `colada.rs:735` method `RiskEngine::new`
-- `colada.rs:789` method `RiskEngine::init_in_place`
-- `colada.rs:836` method `RiskEngine::is_used`
-- `colada.rs:845` method `RiskEngine::set_used`
-- `colada.rs:851` method `RiskEngine::clear_used`
-- `colada.rs:857` method `RiskEngine::for_each_used_mut`
-- `colada.rs:872` method `RiskEngine::for_each_used`
-- `colada.rs:894` method `RiskEngine::set_pnl`
-- `colada.rs:909` method `RiskEngine::set_capital`
-- `colada.rs:920` method `RiskEngine::recompute_aggregates`
-- `colada.rs:938` method `RiskEngine::haircut_ratio`
-- `colada.rs:959` method `RiskEngine::signed_residual`
-- `colada.rs:971` method `RiskEngine::effective_pos_pnl`
-- `colada.rs:987` method `RiskEngine::effective_equity`
-- `colada.rs:1005` method `RiskEngine::alloc_slot`
-- `colada.rs:1018` method `RiskEngine::count_used`
-- `colada.rs:1030` method `RiskEngine::check_inflow`
-- `colada.rs:1060` method `RiskEngine::add_user`
-- `colada.rs:1116` method `RiskEngine::add_lp`
-- `colada.rs:1190` method `RiskEngine::settle_maintenance_fee`
-- `colada.rs:1257` method `RiskEngine::settle_maintenance_fee_best_effort_for_crank`
-- `colada.rs:1310` method `RiskEngine::settle_warmup_to_capital_for_crank`
-- `colada.rs:1319` method `RiskEngine::pay_fee_debt_from_capital`
-- `colada.rs:1340` method `RiskEngine::touch_account_for_force_realize`
-- `colada.rs:1355` method `RiskEngine::avail_gross_of`
-- `colada.rs:1362` method `RiskEngine::touch_account_for_liquidation`
-- `colada.rs:1385` method `RiskEngine::set_owner`
-- `colada.rs:1407` method `RiskEngine::set_reserved_pnl`
-- `colada.rs:1426` method `RiskEngine::deposit_fee_credits`
-- `colada.rs:1468` method `RiskEngine::set_risk_reduction_threshold`
-- `colada.rs:1474` method `RiskEngine::risk_reduction_threshold`
-- `colada.rs:1489` method `RiskEngine::close_account`
-- `colada.rs:1546` method `RiskEngine::free_slot`
-- `colada.rs:1568` method `RiskEngine::garbage_collect_dust`
-- `colada.rs:1654` method `RiskEngine::require_fresh_crank`
-- `colada.rs:1665` method `RiskEngine::require_recent_full_sweep`
-- `colada.rs:1676` method `RiskEngine::force_realize_active`
-- `colada.rs:1703` method `RiskEngine::keeper_crank`
-- `colada.rs:1910` method `RiskEngine::mark_pnl_for_position`
-- `colada.rs:1946` method `RiskEngine::compute_liquidation_close_amount`
-- `colada.rs:2002` method `RiskEngine::liquidation_fee_for_abs`
-- `colada.rs:2011` method `RiskEngine::charge_liquidation_fee_delta`
-- `colada.rs:2056` method `RiskEngine::oracle_close_position_slice_core`
-- `colada.rs:2162` method `RiskEngine::oracle_close_position_core`
-- `colada.rs:2242` method `RiskEngine::liquidate_at_oracle`
-- `colada.rs:2328` method `RiskEngine::withdrawable_pnl`
-- `colada.rs:2354` method `RiskEngine::update_warmup_slope`
-- `colada.rs:2400` method `RiskEngine::accrue_funding`
-- `colada.rs:2457` method `RiskEngine::set_funding_rate_for_next_interval`
-- `colada.rs:2467` method `RiskEngine::accrue_funding_with_rate`
-- `colada.rs:2479` method `RiskEngine::settle_account_funding`
-- `colada.rs:2523` method `RiskEngine::touch_account`
-- `colada.rs:2539` method `RiskEngine::settle_mark_to_oracle`
-- `colada.rs:2574` method `RiskEngine::settle_mark_to_oracle_best_effort`
-- `colada.rs:2604` method `RiskEngine::touch_account_full`
-- `colada.rs:2659` method `RiskEngine::touch_account_for_crank`
-- `colada.rs:2684` method `RiskEngine::deposit`
-- `colada.rs:2747` method `RiskEngine::withdraw`
-- `colada.rs:2877` method `RiskEngine::account_equity`
-- `colada.rs:2892` method `RiskEngine::account_equity_mtm_at_oracle`
-- `colada.rs:2924` method `RiskEngine::is_above_margin_bps_mtm`
-- `colada.rs:2941` method `RiskEngine::is_above_maintenance_margin_mtm`
-- `colada.rs:2953` method `RiskEngine::liq_priority_score`
-- `colada.rs:2978` method `RiskEngine::execute_trade`
-- `colada.rs:3458` method `RiskEngine::settle_loss_only`
-- `colada.rs:3490` method `RiskEngine::settle_warmup_to_capital`
-- `colada.rs:3573` method `RiskEngine::top_up_insurance_fund`
-- `colada.rs:3601` method `RiskEngine::check_conservation`
-- `colada.rs:3689` method `RiskEngine::advance_slot`
 
 ## ORPHAN
 
@@ -751,23 +535,129 @@ Lean specifications whose docstring cites a Rust location where no item exists.
 
 Rust items specified by more than one Lean definition (line citations only, limb mirrors excluded): each copy is a separate formula, and only one can be the one the differential test runs.
 
+- `math.rs:5` `CollateralAtoms`: `ColadaEngine.CollateralAtoms` (ColadaEngine/Spec/Basic.lean:23), `ColadaEngine.Identity.CollateralAtoms` (ColadaEngine/Spec/Identity.lean:16)
+- `math.rs:6` `QuoteE6`: `ColadaEngine.QuoteE6` (ColadaEngine/Spec/Basic.lean:28), `ColadaEngine.Identity.QuoteE6` (ColadaEngine/Spec/Identity.lean:18)
+- `math.rs:7` `QuoteE6Wide`: `ColadaEngine.QuoteE6Wide` (ColadaEngine/Spec/Basic.lean:34), `ColadaEngine.Identity.QuoteE6Wide` (ColadaEngine/Spec/Identity.lean:20)
+- `math.rs:8` `SignedQuoteE6`: `ColadaEngine.SignedQuoteE6` (ColadaEngine/Spec/Basic.lean:40), `ColadaEngine.Identity.SignedQuoteE6` (ColadaEngine/Spec/Identity.lean:22)
+- `math.rs:9` `PriceQ64`: `ColadaEngine.PriceQ64` (ColadaEngine/Spec/Basic.lean:45), `ColadaEngine.Identity.PriceQ64` (ColadaEngine/Spec/Identity.lean:24)
+- `math.rs:35` `U256::ZERO`: `ColadaEngine.Identity.U256_ZERO` (ColadaEngine/Spec/Identity.lean:35), `ColadaEngine.Spec.ZERO` (ColadaEngine/Spec/U256.lean:14)
+- `math.rs:36` `U256::ONE`: `ColadaEngine.Identity.U256_ONE` (ColadaEngine/Spec/Identity.lean:37), `ColadaEngine.Spec.ONE` (ColadaEngine/Spec/U256.lean:17)
+- `math.rs:37` `U256::MAX`: `ColadaEngine.Identity.U256_MAX'` (ColadaEngine/Spec/Identity.lean:39), `ColadaEngine.Spec.MAX` (ColadaEngine/Spec/U256.lean:20)
 - `math.rs:115` `U256::checked_shl_64`: `ColadaEngine.Convert.shl64` (ColadaEngine/Spec/Convert.lean:44), `ColadaEngine.Spec.checkedShl64` (ColadaEngine/Spec/U256.lean:53)
 - `math.rs:126` `U256::div_rem_bounded`: `ColadaEngine.Convert.divFloor` (ColadaEngine/Spec/Convert.lean:48), `ColadaEngine.Spec.divRemBounded` (ColadaEngine/Spec/U256.lean:71)
 - `math.rs:175` `U256::div_ceil_bounded`: `ColadaEngine.Convert.divCeil` (ColadaEngine/Spec/Convert.lean:52), `ColadaEngine.Spec.divCeilBounded` (ColadaEngine/Spec/U256.lean:76)
 - `math.rs:184` `U256::try_u64`: `ColadaEngine.Convert.tryU64` (ColadaEngine/Spec/Convert.lean:56), `ColadaEngine.Spec.tryU64` (ColadaEngine/Spec/U256.lean:82)
+- `math.rs:376` `cap_quote_wide`: `ColadaEngine.capQuoteWide` (ColadaEngine/Spec/Convert.lean:125), `ColadaEngine.Identity.capQuoteWideAuth` (ColadaEngine/Spec/Identity.lean:70)
+- `math.rs:460` `identity_price_bounds_by_address_equality`: `ColadaEngine.Identity.Mint` (ColadaEngine/Spec/Identity.lean:76), `ColadaEngine.Identity.identityPriceBoundsByAddressEquality` (ColadaEngine/Spec/Identity.lean:87)
+- `math.rs:556` `secure_reference_step_at`: `ColadaEngine.KaniSrc.stepDelta` (ColadaEngine/Proofs/KaniSrc.lean:517), `ColadaEngine.Secure.referenceStepAt` (ColadaEngine/Spec/Secure.lean:62)
+- `math.rs:633` `secure_breaker_allows_open_sides`: `ColadaEngine.Compose.breakerDiff` (ColadaEngine/Proofs/Compose.lean:403), `ColadaEngine.Secure.breakerAllowsOpenSides` (ColadaEngine/Spec/Secure.lean:124)
+- `colada.rs:685` `RiskEngine::effective_max_funding_rate_bps_per_slot`: `ColadaEngine.Percolator.effective_max_funding_rate_bps_per_slot` (ColadaEngine/Percolator/Accounts.lean:33), `ColadaEngine.Percolator.KeeperLocal.effective_max_funding_rate_bps_per_slot` (ColadaEngine/Percolator/Warmup.lean:139)
+- `colada.rs:693` `RiskEngine::validate_funding_rate`: `ColadaEngine.Percolator.validate_funding_rate` (ColadaEngine/Percolator/Accounts.lean:37), `ColadaEngine.Percolator.KeeperLocal.validate_funding_rate` (ColadaEngine/Percolator/Warmup.lean:143)
+- `colada.rs:701` `RiskEngine::validate_exec_price_deviation`: `ColadaEngine.Percolator.validate_exec_price_deviation` (ColadaEngine/Percolator/Accounts.lean:46), `ColadaEngine.Percolator.Local.validate_exec_price_deviation` (ColadaEngine/Percolator/Utilities.lean:54)
+- `colada.rs:711` `RiskEngine::set_current_slot_monotonic`: `ColadaEngine.Percolator.set_current_slot_monotonic` (ColadaEngine/Percolator/Accounts.lean:53), `ColadaEngine.Percolator.Local.set_current_slot_monotonic` (ColadaEngine/Percolator/Utilities.lean:62), `ColadaEngine.Percolator.KeeperLocal.set_current_slot_monotonic` (ColadaEngine/Percolator/Warmup.lean:148)
+- `colada.rs:720` `RiskEngine::warmup_cap_for`: `ColadaEngine.Percolator.warmup_cap_for` (ColadaEngine/Percolator/Accounts.lean:59), `ColadaEngine.Percolator.Local.warmup_cap_for` (ColadaEngine/Percolator/Utilities.lean:67), `ColadaEngine.Percolator.KeeperLocal.warmup_cap_for` (ColadaEngine/Percolator/Warmup.lean:154)
+- `colada.rs:836` `RiskEngine::is_used`: `ColadaEngine.Percolator.is_used` (ColadaEngine/Percolator/Bitmap.lean:12), `ColadaEngine.Percolator.Local.is_used` (ColadaEngine/Percolator/Utilities.lean:75), `ColadaEngine.Percolator.KeeperLocal.is_used` (ColadaEngine/Percolator/Warmup.lean:89)
+- `colada.rs:851` `RiskEngine::clear_used`: `ColadaEngine.Percolator.clear_used` (ColadaEngine/Percolator/Bitmap.lean:26), `ColadaEngine.Percolator.KeeperLocal.clear_used` (ColadaEngine/Percolator/Warmup.lean:94)
+- `colada.rs:857` `RiskEngine::for_each_used_mut`: `ColadaEngine.Percolator.used_indices` (ColadaEngine/Percolator/Bitmap.lean:37), `ColadaEngine.Percolator.for_each_used_mut` (ColadaEngine/Percolator/Bitmap.lean:61)
+- `colada.rs:872` `RiskEngine::for_each_used`: `ColadaEngine.Percolator.for_each_used` (ColadaEngine/Percolator/Bitmap.lean:56), `ColadaEngine.Percolator.Local.usedIndices` (ColadaEngine/Percolator/Utilities.lean:81)
+- `colada.rs:894` `RiskEngine::set_pnl`: `ColadaEngine.Percolator.set_pnl` (ColadaEngine/Percolator/Aggregates.lean:20), `ColadaEngine.Percolator.Local.set_pnl` (ColadaEngine/Percolator/Utilities.lean:85), `ColadaEngine.Percolator.KeeperLocal.set_pnl` (ColadaEngine/Percolator/Warmup.lean:99)
+- `colada.rs:909` `RiskEngine::set_capital`: `ColadaEngine.Percolator.set_capital` (ColadaEngine/Percolator/Aggregates.lean:29), `ColadaEngine.Percolator.Local.set_capital` (ColadaEngine/Percolator/Utilities.lean:93), `ColadaEngine.Percolator.KeeperLocal.set_capital` (ColadaEngine/Percolator/Warmup.lean:108)
+- `colada.rs:938` `RiskEngine::haircut_ratio`: `ColadaEngine.Percolator.haircut_ratio` (ColadaEngine/Percolator/Aggregates.lean:53), `ColadaEngine.Percolator.Local.haircut_ratio` (ColadaEngine/Percolator/Utilities.lean:108), `ColadaEngine.Percolator.KeeperLocal.haircut_ratio` (ColadaEngine/Percolator/Warmup.lean:122)
+- `colada.rs:959` `RiskEngine::signed_residual`: `ColadaEngine.Percolator.signed_residual` (ColadaEngine/Percolator/Aggregates.lean:47), `ColadaEngine.Percolator.Local.signed_residual` (ColadaEngine/Percolator/Utilities.lean:102), `ColadaEngine.Percolator.KeeperLocal.signed_residual` (ColadaEngine/Percolator/Warmup.lean:116)
+- `colada.rs:971` `RiskEngine::effective_pos_pnl`: `ColadaEngine.Percolator.effective_pos_pnl` (ColadaEngine/Percolator/Aggregates.lean:62), `ColadaEngine.Percolator.Local.effective_pos_pnl` (ColadaEngine/Percolator/Utilities.lean:116), `ColadaEngine.Percolator.KeeperLocal.effective_pos_pnl` (ColadaEngine/Percolator/Warmup.lean:130)
+- `colada.rs:1030` `RiskEngine::check_inflow`: `ColadaEngine.Percolator.check_inflow` (ColadaEngine/Percolator/Accounts.lean:141), `ColadaEngine.Percolator.Local.check_inflow` (ColadaEngine/Percolator/Utilities.lean:124)
+- `colada.rs:1060` `RiskEngine::add_user`: `ColadaEngine.Percolator.add_account` (ColadaEngine/Percolator/Accounts.lean:156), `ColadaEngine.Percolator.add_user` (ColadaEngine/Percolator/Accounts.lean:199)
+- `colada.rs:1116` `RiskEngine::add_lp`: `ColadaEngine.Percolator.add_account` (ColadaEngine/Percolator/Accounts.lean:156), `ColadaEngine.Percolator.add_lp` (ColadaEngine/Percolator/Accounts.lean:203)
+- `colada.rs:1190` `RiskEngine::settle_maintenance_fee`: `ColadaEngine.Percolator.settle_maintenance_fee` (ColadaEngine/Percolator/Fees.lean:40), `ColadaEngine.Percolator.KeeperLocal.charge_maintenance` (ColadaEngine/Percolator/Liquidation.lean:68), `ColadaEngine.Percolator.KeeperLocal.settle_maintenance_fee` (ColadaEngine/Percolator/Liquidation.lean:89), `ColadaEngine.Percolator.Local.settle_maintenance_fee` (ColadaEngine/Percolator/Trading.lean:99)
+- `colada.rs:1257` `RiskEngine::settle_maintenance_fee_best_effort_for_crank`: `ColadaEngine.Percolator.settle_maintenance_fee_best_effort_for_crank` (ColadaEngine/Percolator/Fees.lean:54), `ColadaEngine.Percolator.KeeperLocal.settle_maintenance_fee_best_effort_for_crank` (ColadaEngine/Percolator/Liquidation.lean:103)
+- `colada.rs:1310` `RiskEngine::settle_warmup_to_capital_for_crank`: `ColadaEngine.Percolator.KeeperLocal.settle_warmup_to_capital_for_crank` (ColadaEngine/Percolator/Crank.lean:19), `ColadaEngine.Percolator.settle_warmup_to_capital_for_crank` (ColadaEngine/Percolator/Fees.lean:64)
+- `colada.rs:1319` `RiskEngine::pay_fee_debt_from_capital`: `ColadaEngine.Percolator.pay_fee_debt_from_capital` (ColadaEngine/Percolator/Fees.lean:70), `ColadaEngine.Percolator.Local.pay_fee_debt_from_capital` (ColadaEngine/Percolator/Utilities.lean:142), `ColadaEngine.Percolator.KeeperLocal.pay_fee_debt_from_capital` (ColadaEngine/Percolator/Warmup.lean:163)
+- `colada.rs:1340` `RiskEngine::touch_account_for_force_realize`: `ColadaEngine.Percolator.touch_account_for_force_realize` (ColadaEngine/Percolator/Fees.lean:100), `ColadaEngine.Percolator.KeeperLocal.touch_account_for_force_realize` (ColadaEngine/Percolator/Liquidation.lean:330)
+- `colada.rs:1355` `RiskEngine::avail_gross_of`: `ColadaEngine.Percolator.avail_gross_of` (ColadaEngine/Percolator/Fees.lean:110), `ColadaEngine.Percolator.KeeperLocal.avail_gross_of` (ColadaEngine/Percolator/Liquidation.lean:112)
+- `colada.rs:1362` `RiskEngine::touch_account_for_liquidation`: `ColadaEngine.Percolator.touch_account_for_liquidation` (ColadaEngine/Percolator/Fees.lean:116), `ColadaEngine.Percolator.KeeperLocal.touch_account_for_liquidation` (ColadaEngine/Percolator/Liquidation.lean:337)
+- `colada.rs:1546` `RiskEngine::free_slot`: `ColadaEngine.Percolator.KeeperLocal.free_slot` (ColadaEngine/Percolator/Crank.lean:25), `ColadaEngine.Percolator.free_slot` (ColadaEngine/Percolator/Fees.lean:186)
+- `colada.rs:1568` `RiskEngine::garbage_collect_dust`: `ColadaEngine.Percolator.KeeperLocal.garbage_collect_dust` (ColadaEngine/Percolator/Crank.lean:75), `ColadaEngine.Percolator.garbage_collect_dust` (ColadaEngine/Percolator/Fees.lean:268)
+- `colada.rs:1654` `RiskEngine::require_fresh_crank`: `ColadaEngine.Percolator.require_fresh_crank` (ColadaEngine/Percolator/Crank.lean:89), `ColadaEngine.Percolator.Local.require_fresh_crank` (ColadaEngine/Percolator/Utilities.lean:156)
+- `colada.rs:1665` `RiskEngine::require_recent_full_sweep`: `ColadaEngine.Percolator.require_recent_full_sweep` (ColadaEngine/Percolator/Crank.lean:95), `ColadaEngine.Percolator.Local.require_recent_full_sweep` (ColadaEngine/Percolator/Utilities.lean:162)
+- `colada.rs:1703` `RiskEngine::keeper_crank`: `ColadaEngine.Percolator.CrankLoop` (ColadaEngine/Percolator/Crank.lean:107), `ColadaEngine.Percolator.keeper_crank` (ColadaEngine/Percolator/Crank.lean:201)
+- `colada.rs:1910` `RiskEngine::mark_pnl_for_position`: `ColadaEngine.Percolator.mark_pnl_for_position` (ColadaEngine/Percolator/Liquidation.lean:17), `ColadaEngine.Percolator.Local.mark_pnl_for_position` (ColadaEngine/Percolator/Utilities.lean:172)
+- `colada.rs:2354` `RiskEngine::update_warmup_slope`: `ColadaEngine.Percolator.Local.update_warmup_slope` (ColadaEngine/Percolator/Utilities.lean:184), `ColadaEngine.Percolator.update_warmup_slope` (ColadaEngine/Percolator/Warmup.lean:245)
+- `colada.rs:2479` `RiskEngine::settle_account_funding`: `ColadaEngine.Percolator.settle_account_funding` (ColadaEngine/Percolator/Funding.lean:81), `ColadaEngine.Percolator.Local.settle_account_funding` (ColadaEngine/Percolator/Utilities.lean:219)
+- `colada.rs:2523` `RiskEngine::touch_account`: `ColadaEngine.Percolator.touch_account` (ColadaEngine/Percolator/Funding.lean:102), `ColadaEngine.Percolator.Local.touch_account` (ColadaEngine/Percolator/Utilities.lean:226)
+- `colada.rs:2539` `RiskEngine::settle_mark_to_oracle`: `ColadaEngine.Percolator.settle_mark_to_oracle` (ColadaEngine/Percolator/Liquidation.lean:261), `ColadaEngine.Percolator.Local.settle_mark_to_oracle` (ColadaEngine/Percolator/Utilities.lean:231)
+- `colada.rs:2604` `RiskEngine::touch_account_full`: `ColadaEngine.Percolator.touch_account_full` (ColadaEngine/Percolator/Liquidation.lean:300), `ColadaEngine.Percolator.Local.touch_account_full` (ColadaEngine/Percolator/Trading.lean:189)
+- `colada.rs:2892` `RiskEngine::account_equity_mtm_at_oracle`: `ColadaEngine.Percolator.KeeperLocal.account_equity_mtm_at_oracle` (ColadaEngine/Percolator/Liquidation.lean:41), `ColadaEngine.Percolator.account_equity_mtm_at_oracle` (ColadaEngine/Percolator/Trading.lean:33)
+- `colada.rs:2924` `RiskEngine::is_above_margin_bps_mtm`: `ColadaEngine.Percolator.KeeperLocal.is_above_margin_bps_mtm` (ColadaEngine/Percolator/Liquidation.lean:55), `ColadaEngine.Percolator.is_above_margin_bps_mtm` (ColadaEngine/Percolator/Trading.lean:51)
+- `colada.rs:2941` `RiskEngine::is_above_maintenance_margin_mtm`: `ColadaEngine.Percolator.KeeperLocal.is_above_maintenance_margin_mtm` (ColadaEngine/Percolator/Liquidation.lean:62), `ColadaEngine.Percolator.is_above_maintenance_margin_mtm` (ColadaEngine/Percolator/Trading.lean:58)
+- `colada.rs:2978` `RiskEngine::execute_trade`: `ColadaEngine.Percolator.tradeFee` (ColadaEngine/Percolator/Trading.lean:215), `ColadaEngine.Percolator.execute_trade` (ColadaEngine/Percolator/Trading.lean:438)
+- `colada.rs:3490` `RiskEngine::settle_warmup_to_capital`: `ColadaEngine.Percolator.settle_warmup_to_capital` (ColadaEngine/Percolator/Trading.lean:178), `ColadaEngine.Percolator.KeeperLocal.settle_warmup_to_capital` (ColadaEngine/Percolator/Warmup.lean:182)
+- `colada.rs:3601` `RiskEngine::check_conservation`: `ColadaEngine.Percolator.ConservationAcc` (ColadaEngine/Percolator/Utilities.lean:252), `ColadaEngine.Percolator.check_conservation` (ColadaEngine/Percolator/Utilities.lean:291)
 
 ## Stale line citations
 
 The docstring names the item but its line is off by more than the tolerance; the citation should be corrected.
 
+- `ColadaEngine.Percolator.RiskParams` (ColadaEngine/Percolator/Types.lean:187) cites `colada.rs:235`; `RiskParams` is at 245 (-10)
+- `ColadaEngine.Percolator.RiskError` (ColadaEngine/Percolator/Types.lean:315) cites `colada.rs:430`; `RiskError` is at 439 (-9)
+- `ColadaEngine.Percolator.CrankOutcome` (ColadaEngine/Percolator/Types.lean:353) cites `colada.rs:466`; `CrankOutcome` is at 475 (-9)
 - `ColadaEngine.Secure.fill` (ColadaEngine/Spec/Secure.lean:104) cites `math.rs:582`; `secure_fill` is at 589 (-7)
 - `ColadaEngine.Secure.breakerAllowsOpenSides` (ColadaEngine/Spec/Secure.lean:124) cites `math.rs:629`; `secure_breaker_allows_open_sides` is at 633 (-4)
 - `ColadaEngine.Secure.breakerAllowsOpen` (ColadaEngine/Spec/Secure.lean:131) cites `math.rs:625`; `secure_breaker_allows_open` is at 629 (-4)
+- `ColadaEngine.Limbs.secureFill` (ColadaEngine/Limbs/Secure.lean:49) cites `math.rs:582`; `secure_fill` is at 589 (-7)
 
 ## Citations inside an item body
 
 A specification cites a line inside an item's body: a sub-computation. Counted as coverage only when the docstring also names the item.
 
+- `ColadaEngine.Percolator.initial_next_free` (ColadaEngine/Percolator/Accounts.lean:67) cites `colada.rs:774` inside `RiskEngine::new` (735–780)
+- `ColadaEngine.Percolator.KeeperLocal.isDust` (ColadaEngine/Percolator/Crank.lean:45) cites `colada.rs:1605` inside `RiskEngine::garbage_collect_dust` (1568–1646)
+- `ColadaEngine.Percolator.KeeperLocal.gc_scan` (ColadaEngine/Percolator/Crank.lean:51) cites `colada.rs:1578` inside `RiskEngine::garbage_collect_dust` (1568–1646)
+- `ColadaEngine.Percolator.CrankLoop` (ColadaEngine/Percolator/Crank.lean:107) cites `colada.rs:1752` inside `RiskEngine::keeper_crank` (1703–1900)
+- `ColadaEngine.Percolator.crank_visit` (ColadaEngine/Percolator/Crank.lean:131) cites `colada.rs:1773` inside `RiskEngine::keeper_crank` (1703–1900)
+- `ColadaEngine.Percolator.crank_loop` (ColadaEngine/Percolator/Crank.lean:183) cites `colada.rs:1765` inside `RiskEngine::keeper_crank` (1703–1900)
+- `ColadaEngine.Percolator.charge_maintenance_fee` (ColadaEngine/Percolator/Fees.lean:18) cites `colada.rs:1205` inside `RiskEngine::settle_maintenance_fee` (1190–1250)
+- `ColadaEngine.Percolator.gc_snap_and_writeoff` (ColadaEngine/Percolator/Fees.lean:234) cites `colada.rs:1620` inside `RiskEngine::garbage_collect_dust` (1568–1646)
+- `ColadaEngine.Percolator.gc_visit` (ColadaEngine/Percolator/Fees.lean:241) cites `colada.rs:1578` inside `RiskEngine::garbage_collect_dust` (1568–1646)
+- `ColadaEngine.Percolator.FUNDING_MAX_DT` (ColadaEngine/Percolator/Funding.lean:12) cites `colada.rs:2419` inside `RiskEngine::accrue_funding` (2400–2448)
+- `ColadaEngine.Percolator.funding_delta` (ColadaEngine/Percolator/Funding.lean:16) cites `colada.rs:2432` inside `RiskEngine::accrue_funding` (2400–2448)
+- `ColadaEngine.Percolator.funding_payment` (ColadaEngine/Percolator/Funding.lean:71) cites `colada.rs:2492` inside `RiskEngine::settle_account_funding` (2479–2520)
+- `ColadaEngine.Percolator.KeeperLocal.payDebt` (ColadaEngine/Percolator/Liquidation.lean:34) cites `colada.rs:2902` inside `RiskEngine::account_equity_mtm_at_oracle` (2892–2918)
+- `ColadaEngine.Percolator.settle_mark_to_oracle_best_effort` (ColadaEngine/Percolator/Liquidation.lean:277) cites `colada.rs:2584` inside `RiskEngine::settle_mark_to_oracle_best_effort` (2574–2599)
+- `ColadaEngine.Percolator.payDebt3` (ColadaEngine/Percolator/Trading.lean:23) cites `colada.rs:2898` inside `RiskEngine::account_equity_mtm_at_oracle` (2892–2918)
+- `ColadaEngine.Percolator.Local.maintenanceFeeCharge` (ColadaEngine/Percolator/Trading.lean:80) cites `colada.rs:1209` inside `RiskEngine::settle_maintenance_fee` (1190–1250)
+- `ColadaEngine.Percolator.lossPayStep` (ColadaEngine/Percolator/Trading.lean:121) cites `colada.rs:3466` inside `RiskEngine::settle_loss_only` (3458–3481)
+- `ColadaEngine.Percolator.settleLossCore` (ColadaEngine/Percolator/Trading.lean:133) cites `colada.rs:3462` inside `RiskEngine::settle_loss_only` (3458–3481)
+- `ColadaEngine.Percolator.warmupConvertCore` (ColadaEngine/Percolator/Trading.lean:147) cites `colada.rs:3515` inside `RiskEngine::settle_warmup_to_capital` (3490–3564)
+- `ColadaEngine.Percolator.tradeFee` (ColadaEngine/Percolator/Trading.lean:215) cites `colada.rs:3125` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.projectPnlPosTot` (ColadaEngine/Percolator/Trading.lean:224) cites `colada.rs:3186` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.projectedHaircut` (ColadaEngine/Percolator/Trading.lean:230) cites `colada.rs:3196` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.effPosInline` (ColadaEngine/Percolator/Trading.lean:238) cites `colada.rs:3212` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.tradeSideEquity` (ColadaEngine/Percolator/Trading.lean:244) cites `colada.rs:3228` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.tradeRiskIncreasing` (ColadaEngine/Percolator/Trading.lean:253) cites `colada.rs:3280` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.tradeMarginRequired` (ColadaEngine/Percolator/Trading.lean:258) cites `colada.rs:3292` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.tradeChecks` (ColadaEngine/Percolator/Trading.lean:268) cites `colada.rs:2992` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.validateExecution` (ColadaEngine/Percolator/Trading.lean:288) cites `colada.rs:3046` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.tradeSettle` (ColadaEngine/Percolator/Trading.lean:301) cites `colada.rs:3079` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.TradeLegs` (ColadaEngine/Percolator/Trading.lean:318) cites `colada.rs:3136` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.tradeLegs` (ColadaEngine/Percolator/Trading.lean:329) cites `colada.rs:3136` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.tradeMarginChecks` (ColadaEngine/Percolator/Trading.lean:345) cites `colada.rs:3186` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.deltaUpdate` (ColadaEngine/Percolator/Trading.lean:362) cites `colada.rs:3381` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.tradeCommit` (ColadaEngine/Percolator/Trading.lean:370) cites `colada.rs:3350` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.tradeAfter` (ColadaEngine/Percolator/Trading.lean:404) cites `colada.rs:3418` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.tradeFill` (ColadaEngine/Percolator/Trading.lean:422) cites `colada.rs:3076` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.Local.fundingPayStep` (ColadaEngine/Percolator/Utilities.lean:200) cites `colada.rs:2486` inside `RiskEngine::settle_account_funding` (2479–2520)
+- `ColadaEngine.Percolator.conservationStep` (ColadaEngine/Percolator/Utilities.lean:263) cites `colada.rs:3612` inside `RiskEngine::check_conservation` (3601–3686)
+- `ColadaEngine.Percolator.depositFeeCore` (ColadaEngine/Percolator/Vault.lean:13) cites `colada.rs:2701` inside `RiskEngine::deposit` (2684–2743)
+- `ColadaEngine.Percolator.withdrawEquityAfter` (ColadaEngine/Percolator/Vault.lean:47) cites `colada.rs:2803` inside `RiskEngine::withdraw` (2747–2865)
+- `ColadaEngine.Percolator.withdrawCommit` (ColadaEngine/Percolator/Vault.lean:62) cites `colada.rs:2793` inside `RiskEngine::withdraw` (2747–2865)
+- `ColadaEngine.Percolator.update_warmup_slope` (ColadaEngine/Percolator/Warmup.lean:245) cites `colada.rs:2373` inside `RiskEngine::update_warmup_slope` (2354–2388)
+- `ColadaEngine.Percolator.closeTail` (ColadaEngine/Percolator/Proofs/Keeper.lean:1466) cites `colada.rs:2227` inside `RiskEngine::oracle_close_position_core` (2162–2235)
+- `ColadaEngine.Percolator.closeRest` (ColadaEngine/Percolator/Proofs/Keeper.lean:1475) cites `colada.rs:2196` inside `RiskEngine::oracle_close_position_core` (2162–2235)
+- `ColadaEngine.Percolator.sliceRest` (ColadaEngine/Percolator/Proofs/Keeper.lean:1608) cites `colada.rs:2093` inside `RiskEngine::oracle_close_position_slice_core` (2056–2154)
+- `ColadaEngine.Percolator.ExecutionInvalid` (ColadaEngine/Percolator/Proofs/Trading.lean:136) cites `colada.rs:3046` inside `RiskEngine::execute_trade` (2978–3453)
+- `ColadaEngine.Percolator.tradeHaircutOf` (ColadaEngine/Percolator/Proofs/Trading.lean:1608) cites `colada.rs:3186` inside `RiskEngine::execute_trade` (2978–3453)
 - `ColadaEngine.Discovery.divStep` (ColadaEngine/Proofs/Discovery.lean:528) cites `discovery.rs:81` inside `sampled_floor_usdc` (48–89)
+- `ColadaEngine.Secure.stepNum` (ColadaEngine/Proofs/Secure.lean:480) cites `math.rs:561` inside `secure_reference_step_at` (556–586)
+- `ColadaEngine.Secure.stepDelta` (ColadaEngine/Proofs/Secure.lean:485) cites `math.rs:562` inside `secure_reference_step_at` (556–586)
 - `ColadaEngine.Convert.overflowToEnvelope` (ColadaEngine/Spec/Convert.lean:60) cites `math.rs:336` inside `atom_ratio_wide` (326–344)
 - `ColadaEngine.Discovery.tooShort` (ColadaEngine/Spec/Discovery.lean:174) cites `discovery.rs:124` inside `overlap` (109–129)
