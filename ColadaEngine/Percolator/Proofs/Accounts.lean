@@ -1783,4 +1783,191 @@ theorem init_in_place_inv {M : Nat} {e e' : RiskEngine} {params : RiskParams} (h
   obtain ⟨hv, hi, -, -, -, -, -, -, ho, hc, hp, hn, -, hfh, hw, -⟩ := hz
   exact empty_slab_inv hM0 hM (is_used_of_words_zero hw) rfl hfh hc hp ho hl hla hn hv hi hs hus
 
+/-! ## The bitmap walk and `recompute_aggregates` -/
+
+theorem pairwise_flatMap_blocks {G : Nat × Nat → List Nat}
+    (hG : ∀ w i, (G (w, i)).Pairwise (· < ·))
+    (hB : ∀ w i x, x ∈ G (w, i) → i * 64 ≤ x ∧ x < i * 64 + 64) :
+    ∀ (l : List Nat) (k : Nat), ((l.zipIdx k).flatMap G).Pairwise (· < ·) := by
+  intro l
+  induction l with
+  | nil => intro k; simp
+  | cons w l ih =>
+    intro k
+    rw [List.zipIdx_cons, List.flatMap_cons, List.pairwise_append]
+    refine ⟨hG w k, ih (k + 1), fun a ha b hb => ?_⟩
+    obtain ⟨⟨w', i⟩, hp, hb'⟩ := List.mem_flatMap.1 hb
+    have hk := List.le_snd_of_mem_zipIdx hp
+    have h1 := hB w k a ha
+    have h2 := hB w' i b hb'
+    simp only at hk
+    omega
+
+theorem eq_of_sorted_of_mem_iff : ∀ {l1 l2 : List Nat}, l1.Pairwise (· < ·) → l2.Pairwise (· < ·) →
+    (∀ x, x ∈ l1 ↔ x ∈ l2) → l1 = l2
+  | [], [], _, _, _ => rfl
+  | [], b :: _, _, _, h => absurd ((h b).2 List.mem_cons_self) (by simp)
+  | a :: _, [], _, _, h => absurd ((h a).1 List.mem_cons_self) (by simp)
+  | a :: t1, b :: t2, p1, p2, h => by
+    rw [List.pairwise_cons] at p1 p2
+    have hab : a = b := by
+      have ha := (h a).1 List.mem_cons_self
+      have hb := (h b).2 List.mem_cons_self
+      rw [List.mem_cons] at ha hb
+      rcases ha with ha | ha
+      · exact ha
+      rcases hb with hb | hb
+      · exact hb.symm
+      have := p1.1 b hb; have := p2.1 a ha; omega
+    subst hab
+    rw [eq_of_sorted_of_mem_iff p1.2 p2.2 (fun x => ⟨fun hx => ?_, fun hx => ?_⟩)]
+    · have := (h x).1 (List.mem_cons_of_mem _ hx)
+      rw [List.mem_cons] at this
+      rcases this with he | he
+      · have := p1.1 x hx; omega
+      · exact he
+    · have := (h x).2 (List.mem_cons_of_mem _ hx)
+      rw [List.mem_cons] at this
+      rcases this with he | he
+      · have := p2.1 x hx; omega
+      · exact he
+
+theorem mem_word_bits {w b : Nat} : b ∈ word_bits w ↔ b < 64 ∧ w.testBit b = true := by
+  unfold word_bits
+  rw [List.mem_filter, List.mem_range, Nat.testBit_mod_two_pow]
+  constructor
+  · intro ⟨h1, h2⟩; simp only [Bool.and_eq_true, decide_eq_true_eq] at h2; exact ⟨h1, h2.2⟩
+  · intro ⟨h1, h2⟩; exact ⟨h1, by simp [h1, h2]⟩
+
+theorem used_indices_sorted (M : Nat) (used : Array Nat) :
+    (used_indices M used).Pairwise (· < ·) := by
+  unfold used_indices
+  apply pairwise_flatMap_blocks
+  · intro w i
+    apply List.Pairwise.filterMap _ _ (List.pairwise_lt_range.filter _)
+    intro a a' haa b hb b' hb'
+    split at hb <;> split at hb'
+    · simp only [Option.some.injEq] at hb hb'; omega
+    all_goals cases hb <;> cases hb'
+  · intro w i x hx
+    simp only [List.mem_filterMap] at hx
+    obtain ⟨b, hb, hx⟩ := hx
+    rw [mem_word_bits] at hb
+    split at hx
+    · simp only [Option.some.injEq] at hx; omega
+    · cases hx
+
+theorem mem_used_indices {M : Nat} {e : RiskEngine} {x : Nat} :
+    x ∈ used_indices M e.used ↔ is_used M e x = true := by
+  rw [is_used_iff]
+  unfold used_indices
+  rw [List.mem_flatMap]
+  constructor
+  · intro ⟨⟨w, i⟩, hp, hx⟩
+    simp only [List.mem_filterMap] at hx
+    obtain ⟨b, hb, hx⟩ := hx
+    rw [mem_word_bits] at hb
+    split at hx
+    · simp only [Option.some.injEq] at hx
+      rw [List.mem_zipIdx_iff_getElem?] at hp
+      simp only [Array.getElem?_toList] at hp
+      have hi : x / 64 = i := by omega
+      have hb' : x % 64 = b := by omega
+      refine ⟨by omega, ?_⟩
+      rw [hi, hb', Array.getD_eq_getD_getElem?, hp]; exact hb.2
+    · cases hx
+  · intro ⟨hxM, hbit⟩
+    have hsz : x / 64 < e.used.size := by
+      by_cases h : x / 64 < e.used.size
+      · exact h
+      · rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (by omega)] at hbit; simp at hbit
+    refine ⟨⟨e.used[x / 64], x / 64⟩, ?_, ?_⟩
+    · rw [List.mem_zipIdx_iff_getElem?]; simp [hsz]
+    · simp only [List.mem_filterMap]
+      refine ⟨x % 64, ?_, ?_⟩
+      · rw [mem_word_bits]
+        refine ⟨Nat.mod_lt _ (by decide), ?_⟩
+        rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hsz] at hbit; exact hbit
+      · rw [if_pos (by omega)]; congr 1; omega
+
+/-- The bitmap walk of `for_each_used` (`colada.rs:857–889`) visits exactly the used slots, each
+    once, in increasing order. -/
+theorem used_indices_eq (M : Nat) (e : RiskEngine) : used_indices M e.used = usedSlots M e := by
+  apply eq_of_sorted_of_mem_iff (used_indices_sorted M e.used)
+  · exact List.pairwise_lt_range.filter _
+  · intro x; rw [mem_used_indices, mem_usedSlots]
+
+theorem sat_pair_fold (e : RiskEngine) : ∀ (l : List Nat) (c p : Nat),
+    c + (l.map fun i => (acct e i).capital).sum ≤ U128_MAX →
+    p + (l.map fun i => clamp_pos_i128 (acct e i).pnl).sum ≤ U128_MAX →
+    l.foldl (fun (s : Nat × Nat) i => (u128_sat_add s.1 (e.accounts.getD i default).capital,
+        if (e.accounts.getD i default).pnl > 0 then
+          u128_sat_add s.2 (e.accounts.getD i default).pnl.toNat else s.2)) (c, p) =
+      (c + (l.map fun i => (acct e i).capital).sum,
+        p + (l.map fun i => clamp_pos_i128 (acct e i).pnl).sum) := by
+  intro l
+  induction l with
+  | nil => intro c p _ _; simp
+  | cons i t ih =>
+    intro c p hc hp
+    simp only [List.map_cons, List.sum_cons] at hc hp
+    simp only [List.foldl_cons, List.map_cons, List.sum_cons]
+    have hc1 : u128_sat_add c (acct e i).capital = c + (acct e i).capital :=
+      u128_sat_add_eq (by omega)
+    have hp1 : (if (acct e i).pnl > 0 then u128_sat_add p (acct e i).pnl.toNat else p) =
+        p + clamp_pos_i128 (acct e i).pnl := by
+      unfold clamp_pos_i128
+      split
+      · rw [u128_sat_add_eq]; unfold clamp_pos_i128 at hp; rw [if_pos (by assumption)] at hp; omega
+      · omega
+    have := ih (c + (acct e i).capital) (p + clamp_pos_i128 (acct e i).pnl) (by omega) (by omega)
+    unfold acct at hc1 hp1 this ⊢
+    rw [hc1, hp1, this]
+    simp only [Prod.mk.injEq]
+    constructor <;> omega
+
+/-- `recompute_aggregates` (`colada.rs:920`), the from-scratch recount of total capital and
+    total positive PnL over the bitmap, gives exactly the account-level sums, provided they fit
+    in `u128` (otherwise its saturating additions cap them). -/
+theorem recompute_aggregates_sums (M : Nat) (e : RiskEngine) (hc : sum_capital M e ≤ U128_MAX)
+    (hp : sum_pos_pnl M e ≤ U128_MAX) :
+    (recompute_aggregates M e).c_tot = sum_capital M e ∧
+    (recompute_aggregates M e).pnl_pos_tot = sum_pos_pnl M e := by
+  unfold sum_capital sum_pos_pnl slotSum at *
+  dsimp only at hc hp
+  unfold recompute_aggregates for_each_used
+  rw [used_indices_eq]
+  have := sat_pair_fold e (usedSlots M e) 0 0 (by omega) (by omega)
+  simp only [Nat.zero_add] at this
+  dsimp only
+  rw [this]
+  exact ⟨rfl, rfl⟩
+
+/-- The O(1) running totals are what a full recount gives: on a state satisfying the
+    aggregate invariant, `recompute_aggregates` changes nothing. Hypotheses: `c_tot` and
+    `pnl_pos_tot` fit in `u128` (they are `u128` fields, `RiskEngine.WF`). -/
+theorem recompute_aggregates_noop {M : Nat} {e : RiskEngine} (ha : AggregatesExact M e)
+    (hc : e.c_tot ≤ U128_MAX) (hp : e.pnl_pos_tot ≤ U128_MAX) : recompute_aggregates M e = e := by
+  obtain ⟨h1, h2⟩ := recompute_aggregates_sums M e (ha.1 ▸ hc) (ha.2.1 ▸ hp)
+  have : recompute_aggregates M e =
+      { e with c_tot := (recompute_aggregates M e).c_tot, pnl_pos_tot := (recompute_aggregates M e).pnl_pos_tot } := by
+    unfold recompute_aggregates; rfl
+  rw [this, h1, h2, ← ha.1, ← ha.2.1]
+
+theorem foldl_succ_eq (e : RiskEngine) : ∀ (l : List Nat) (n : Nat),
+    l.foldl (fun c i => (fun (_ : Nat) (_ : Account) (c : Nat) => c + 1) i (e.accounts.getD i default) c) n =
+      n + l.length := by
+  intro l
+  induction l with
+  | nil => intro n; rfl
+  | cons i t ih => intro n; simp only [List.foldl_cons, List.length_cons]; rw [ih]; omega
+
+/-- `count_used` (`colada.rs:1018`) counts exactly the used slots, so on a state with exact
+    aggregates it equals the O(1) counter `num_used_accounts` (Kani `inv_structural` S1). -/
+theorem count_used_eq {M : Nat} {e : RiskEngine} (ha : AggregatesExact M e) :
+    count_used M e = e.num_used_accounts := by
+  unfold count_used for_each_used
+  rw [used_indices_eq, foldl_succ_eq e, ha.2.2.2.2.2.2]
+  omega
+
 end ColadaEngine.Percolator
