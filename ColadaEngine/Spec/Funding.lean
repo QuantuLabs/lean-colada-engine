@@ -137,16 +137,16 @@ def fundingPnl (size entry current : Int) (carry : Nat) : Except FundingError (I
         .ok (pnl, rem.toNat)
 
 /-- funding.rs:156 `price_pnl_for_quote_notional`: the quote profit of closing `closeAbs` of a
-    position opened at `entry` at price `exec`, rounded down; a profit above `i64::MAX`
-    saturates, a loss below `i64::MIN` is an error. -/
+    position opened at `entry` at price `exec`, rounded down and saturated to the `i64` range on
+    both sides (funding.rs:177: `clamp`, then `i64::try_from`). -/
 def pricePnl (positionSize : Int) (closeAbs entry exec : Nat) : Except FundingError Int :=
   if positionSize = 0 ∨ closeAbs = 0 ∨ entry = 0 ∨ exec = 0 then .error .invalidInput else do
     let signed : Int := if 0 < positionSize then closeAbs else -(closeAbs : Int)
     let diff ← ckI128 ((exec : Int) - entry)
     let num ← ckI128 (diff * signed)
     let pnl ← divFloor num entry
-    let v := min pnl I64_MAX
-    if v < I64_MIN then .error .overflow else .ok v
+    let v := if pnl < I64_MIN then I64_MIN else if I64_MAX < pnl then I64_MAX else pnl
+    if v < I64_MIN ∨ I64_MAX < v then .error .overflow else .ok v
 
 /-- math.rs:480 `FUNDED_MAX_ENTRY` = 2^44: the largest position size `funded_net_and_capped`
     accepts. -/

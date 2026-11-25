@@ -651,15 +651,18 @@ theorem divFloor_pos_eq (n d : Int) (hd : 0 < d) (hn : inI128 n) : divFloor n d 
     congr 1; omega
 
 /-- `price_pnl_for_quote_notional` (funding.rs:156) in closed form for valid inputs: it fails
-    only when `(exec - entry) * signed close` leaves `i128` or the floor result is below `i64::MIN`;
-    a result above `i64::MAX` saturates. Hypotheses: prices are `u64` (their Rust type). -/
+    only when `(exec - entry) * signed close` leaves `i128` (funding.rs:173); otherwise it returns
+    the floor of that product by `entry`, saturated to `[i64::MIN, i64::MAX]` on both sides.
+    Hypotheses: the inputs are non-zero (else `InvalidInput`, funding.rs:162) and the prices are
+    `u64` (their Rust type). -/
 theorem pricePnl_closed (positionSize : Int) (closeAbs entry exec : Nat) (hp : positionSize ≠ 0)
     (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec) (hentry : entry ≤ U64_MAX)
     (hexec : exec ≤ U64_MAX) :
     pricePnl positionSize closeAbs entry exec =
       let num := ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))
       if inI128 num then
-        (if min (num / entry) I64_MAX < I64_MIN then .error .overflow else .ok (min (num / entry) I64_MAX))
+        .ok (if num / entry < I64_MIN then I64_MIN else if I64_MAX < num / entry then I64_MAX
+          else num / entry)
       else .error .overflow := by
   have c := consts
   unfold pricePnl
@@ -673,40 +676,142 @@ theorem pricePnl_closed (positionSize : Int) (closeAbs entry exec : Nat) (hp : p
     have h2 : num ≤ I128_MAX := hn.2
     simp only [h1, h2, and_self, ite_true]
     rw [if_pos hn, divFloor_pos_eq _ _ (by omega) hn]
+    simp only
+    generalize num / entry = q
+    by_cases a : q < I64_MIN
+    · simp only [a, ite_true]; rw [if_neg (show ¬(I64_MIN < I64_MIN ∨ I64_MAX < I64_MIN) by omega)]
+    · by_cases b : I64_MAX < q
+      · simp only [a, b, ite_true, ite_false]
+        rw [if_neg (show ¬(I64_MAX < I64_MIN ∨ I64_MAX < I64_MAX) by omega)]
+      · simp only [a, b, ite_false, or_false]
   · have : ¬(I128_MIN ≤ num ∧ num ≤ I128_MAX) := hn
     simp only [this, ite_false]
 
-/-- The closing profit never exceeds the exact price move: `v * entry ≤ (exec - entry) * signed
-    size`, short of it by less than one atom unless saturated at `i64::MAX`. -/
+/-- When the function is `.ok` (funding.rs:156): for valid inputs it returns a value exactly when
+    `(exec - entry) * signed close` fits `i128`; the final `i64::try_from` (funding.rs:177) never
+    fails, so no `Overflow` comes from the size of the result, in either direction. Hypotheses:
+    non-zero inputs (else `InvalidInput`) and `u64` prices (their Rust type). -/
+theorem pricePnl_ok (positionSize : Int) (closeAbs entry exec : Nat) (hp : positionSize ≠ 0)
+    (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec) (hentry : entry ≤ U64_MAX)
+    (hexec : exec ≤ U64_MAX) :
+    (∃ v, pricePnl positionSize closeAbs entry exec = .ok v) ↔
+      inI128 (((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))) := by
+  rw [pricePnl_closed _ _ _ _ hp hc he hx hentry hexec]
+  simp only
+  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = num
+  by_cases h : inI128 num
+  · rw [if_pos h]; exact ⟨fun _ => h, fun _ => ⟨_, rfl⟩⟩
+  · rw [if_neg h]; exact ⟨fun ⟨_, e⟩ => (nomatch e), fun h' => absurd h' h⟩
+
+/-- A close of at most 2^63 units always yields a value: `|exec - entry| < 2^64` and
+    `close ≤ 2^63` keep the product inside `i128`, so the function cannot fail at all.
+    Hypotheses: non-zero inputs, `u64` prices; `closeAbs ≤ 2^63` holds whenever the closed size
+    is at most the magnitude of the `i64` position (the function has no caller in the engine
+    crate that enforces it; the condition is stated, not assumed of the Rust type `u64`). -/
+theorem pricePnl_ok_of_close_le (positionSize : Int) (closeAbs entry exec : Nat)
+    (hp : positionSize ≠ 0) (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec)
+    (hentry : entry ≤ U64_MAX) (hexec : exec ≤ U64_MAX) (hcl : closeAbs ≤ 2 ^ 63) :
+    ∃ v, pricePnl positionSize closeAbs entry exec = .ok v := by
+  rw [pricePnl_ok _ _ _ _ hp hc he hx hentry hexec]
+  have c := consts
+  simp only [U64_MAX] at hentry hexec
+  generalize hd : (exec : Int) - entry = d
+  generalize hs : (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = s
+  have hdb : d.natAbs ≤ 2 ^ 64 - 1 := by omega
+  have hsb : s.natAbs ≤ 2 ^ 63 := by split at hs <;> omega
+  have hm : (d * s).natAbs ≤ (2 ^ 64 - 1) * 2 ^ 63 := by
+    rw [Int.natAbs_mul]; exact Nat.mul_le_mul hdb hsb
+  constructor <;> omega
+
+/-- The value is the exact floor of the price move times the signed close size over `entry`,
+    clamped to `[i64::MIN, i64::MAX]`: whatever integer `q` satisfies
+    `q * entry ≤ num < (q + 1) * entry`, the result is `q` saturated on both sides. Hypotheses:
+    non-zero inputs and `u64` prices (their Rust type). -/
+theorem pricePnl_clamp (positionSize : Int) (closeAbs entry exec : Nat) (v q : Int)
+    (hp : positionSize ≠ 0) (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec)
+    (hentry : entry ≤ U64_MAX) (hexec : exec ≤ U64_MAX)
+    (h : pricePnl positionSize closeAbs entry exec = .ok v) :
+    let num := ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))
+    q * entry ≤ num → num < (q + 1) * entry →
+      v = if q < I64_MIN then I64_MIN else if I64_MAX < q then I64_MAX else q := by
+  rw [pricePnl_closed _ _ _ _ hp hc he hx hentry hexec] at h
+  simp only at h ⊢
+  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = num at h ⊢
+  intro h1 h2
+  have hq : num / entry = q := by
+    have e1 : q ≤ num / entry := (Int.le_ediv_iff_mul_le (by omega)).2 h1
+    have e2 : num / entry < q + 1 := (Int.ediv_lt_iff_lt_mul (by omega)).2 h2
+    omega
+  split at h
+  · cases h; rw [hq]
+  · cases h
+
+/-- A loss larger than `i64::MIN` quote atoms is booked as exactly `i64::MIN`: when the exact
+    move `num` is below `i64::MIN * entry` (and fits `i128`, the only failure left), the function
+    returns `.ok i64::MIN` instead of an error. Hypotheses: non-zero inputs, `u64` prices, and the
+    `checked_mul` at funding.rs:173 succeeding. -/
+theorem pricePnl_loss_saturates (positionSize : Int) (closeAbs entry exec : Nat)
+    (hp : positionSize ≠ 0) (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec)
+    (hentry : entry ≤ U64_MAX) (hexec : exec ≤ U64_MAX)
+    (hn : inI128 (((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))))
+    (hl : ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) <
+      I64_MIN * entry) :
+    pricePnl positionSize closeAbs entry exec = .ok I64_MIN := by
+  rw [pricePnl_closed _ _ _ _ hp hc he hx hentry hexec]
+  simp only
+  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = num at hn hl ⊢
+  have : num / entry < I64_MIN := (Int.ediv_lt_iff_lt_mul (by omega)).2 hl
+  rw [if_pos hn, if_pos this]
+
+/-- A gain of at least `i64::MAX + 1` quote atoms is booked as exactly `i64::MAX`. Hypotheses as
+    in `pricePnl_loss_saturates`. -/
+theorem pricePnl_gain_saturates (positionSize : Int) (closeAbs entry exec : Nat)
+    (hp : positionSize ≠ 0) (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec)
+    (hentry : entry ≤ U64_MAX) (hexec : exec ≤ U64_MAX)
+    (hn : inI128 (((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))))
+    (hg : (I64_MAX + 1) * entry ≤
+      ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))) :
+    pricePnl positionSize closeAbs entry exec = .ok I64_MAX := by
+  rw [pricePnl_closed _ _ _ _ hp hc he hx hentry hexec]
+  simp only
+  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = num at hn hg ⊢
+  have c := consts
+  have : I64_MAX + 1 ≤ num / entry := (Int.le_ediv_iff_mul_le (by omega)).2 hg
+  rw [if_pos hn, if_neg (by omega), if_pos (by omega)]
+
+/-- The closing result never credits more than the exact price move and, unless saturated, is
+    short of it by less than one atom: `v * entry ≤ num` unless `v = i64::MIN` (a loss capped
+    there), `num < (v + 1) * entry` unless `v = i64::MAX` (a gain capped there), and `v` is an
+    `i64`. Hypotheses: non-zero inputs and `u64` prices (their Rust type). -/
 theorem pricePnl_floor (positionSize : Int) (closeAbs entry exec : Nat) (v : Int)
     (hp : positionSize ≠ 0) (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec)
     (hentry : entry ≤ U64_MAX) (hexec : exec ≤ U64_MAX)
     (h : pricePnl positionSize closeAbs entry exec = .ok v) :
     let num := ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))
-    v * entry ≤ num ∧ (v < I64_MAX → num < (v + 1) * entry) ∧ I64_MIN ≤ v ∧ v ≤ I64_MAX := by
+    (I64_MIN < v → v * entry ≤ num) ∧ (v < I64_MAX → num < (v + 1) * entry) ∧ I64_MIN ≤ v ∧
+      v ≤ I64_MAX := by
   rw [pricePnl_closed _ _ _ _ hp hc he hx hentry hexec] at h
   simp only at h ⊢
-  generalize hnum : ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = num at h ⊢
+  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = num at h ⊢
+  have c := consts
   have a := Int.ediv_mul_le num (b := entry) (by omega)
   have b := Int.lt_mul_ediv_self_add (x := num) (k := entry) (by omega)
-  have c := consts
+  have b' : num < (num / entry + 1) * entry := by rw [Int.add_mul, Int.one_mul, Int.mul_comm]; omega
   split at h
-  · split at h
-    · cases h
-    · cases h
-      rename_i h1 h2
-      have m1 : min (num / entry) I64_MAX ≤ num / entry := Int.min_le_left ..
-      have m2 : min (num / entry) I64_MAX ≤ I64_MAX := Int.min_le_right ..
-      refine ⟨?_, ?_, by omega, m2⟩
-      · rcases Int.le_total (num / entry) I64_MAX with hh | hh
-        · rw [Int.min_eq_left hh]; exact a
-        · rw [Int.min_eq_right hh]
-          have := Int.mul_le_mul_of_nonneg_right hh (show (0 : Int) ≤ entry by omega)
-          omega
-      · intro hlt
-        rcases Int.le_total (num / entry) I64_MAX with hh | hh
-        · rw [Int.min_eq_left hh, Int.add_mul, Int.one_mul, Int.mul_comm]; omega
-        · rw [Int.min_eq_right hh] at hlt; omega
+  · cases h
+    generalize hq : num / entry = q at a b'
+    have e : (0 : Int) ≤ entry := by omega
+    by_cases hl : q < I64_MIN
+    · simp only [hl, ite_true]
+      have := Int.mul_le_mul_of_nonneg_right (show q + 1 ≤ I64_MIN by omega) e
+      have := Int.mul_le_mul_of_nonneg_right (show I64_MIN ≤ I64_MIN + 1 by omega) e
+      refine ⟨by omega, fun _ => by omega, by omega, by omega⟩
+    · by_cases hg : I64_MAX < q
+      · simp only [hl, hg, ite_true, ite_false]
+        have := Int.mul_le_mul_of_nonneg_right (show I64_MAX ≤ q by omega) e
+        refine ⟨fun _ => by omega, fun _ => by omega, by omega, by omega⟩
+      · simp only [hl, hg, ite_false]
+        exact ⟨fun _ => a, fun _ => b', by omega, by omega⟩
   · cases h
 
 /-- The funding rate for every `i64` premium (funding.rs:49): never above 0.1 % per 9000 slots in
