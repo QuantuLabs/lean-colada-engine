@@ -1,9 +1,11 @@
 /-
   Conservation of a whole `execute_trade` (`colada.rs:2978`): `tradeSettle_cp2`,
-  `tradeCommit_cp2` (`Kani/FinalFGc.lean`) and `tradeAfter_cp2` (`Kani/FinalFGd.lean`) chained.
+  `tradeCommit_cp2` (`Kani/FinalFGc.lean`) and `tradeAfter_cp2` (`Kani/FinalFGd.lean`) chained,
+  with `tradeLegs_capital` (`Proofs/Trading.lean`) and `tradeCommit_pnl` (`Kani/Part3R2.lean`).
   See `docs/scope/fg.md`.
 -/
 import ColadaEngine.Percolator.Kani.FinalFGd
+import ColadaEngine.Percolator.Kani.Part3R2
 
 namespace ColadaEngine.Percolator.Kani
 
@@ -25,20 +27,6 @@ theorem tradeLegs_pnl_max {user lp : Account} {o p fee : Nat} {x : Int} {g : Tra
   obtain ⟨_, _, _, _, t, _, pu, hpu, pl, hpl, c, _, rfl⟩ := h
   exact ⟨chkI_le hpu, chkI_le hpl⟩
 
-/-- The commit writes the fill's PnL into both accounts. -/
-theorem tradeCommit_pnl {l u o fee : Nat} {ou ol : Int} {g : TradeLegs}
-    (hul : u ≠ l) (hu : u < e.accounts.size) (hl : l < e.accounts.size)
-    (h : tradeCommit e l u o fee ou ol g = .ok e') :
-    (acc e' u).pnl = g.new_user_pnl ∧ (acc e' l).pnl = g.new_lp_pnl := by
-  unfold tradeCommit at h
-  simp only [ex_bind_ok, okOr_ok, ex_pure_ok] at h
-  obtain ⟨oi, _, net, _, sa, _, rfl⟩ := h
-  refine ⟨?_, ?_⟩
-  · show (acc (setAcc (setAcc e u _) l _) u).pnl = _
-    rw [acc_setAcc_ne (Ne.symm hul), acc_setAcc_self hu]
-  · show (acc (setAcc (setAcc e u _) l _) l).pnl = _
-    rw [acc_setAcc_self (by simpa using hl)]
-
 /-- The fill's own bookkeeping hypothesis: after this fill's commit (`colada.rs:3350–3375`),
     the user's and the LP's positive PnL are disjoint parts of `pnl_pos_tot`. It is the
     two-account restriction of `canonical_inv`'s `pnl_pos_tot = Σ max(pnl, 0)` at that point. -/
@@ -58,11 +46,11 @@ theorem tradeFill_cp2 {l u now o p : Nat} {x : Int} (hc : CP2 e u l)
   simp only [ex_bind_ok] at h
   obtain ⟨⟨es, una, lna⟩, h2, fee, hf, g, hg, _, _, ec, h3, h4⟩ := h
   have cs := tradeSettle_cp2 hc h2
-  have cc := tradeCommit_cp2 cs (tradeLegs_capital hg) h3
+  have cc := tradeCommit_cp2 cs (ColadaEngine.Percolator.tradeLegs_capital hg) h3
   have hp := tradeCommit_pnl cs.ne cs.hu cs.hl h3
   have hm := tradeLegs_pnl_max hg
   exact tradeAfter_cp2 cc (hpp es una lna fee g ec h2 hf hg h3) (by rw [hp.1]; exact hm.1)
-    (by rw [hp.2]; exact hm.2) h4
+    (by rw [hp.2.1]; exact hm.2) h4
 
 /-- `execute_trade` never creates money: for every engine whose vault covers all capital plus
     insurance and whose `c_tot` contains the user's and the LP's capital (true when

@@ -240,21 +240,6 @@ theorem tradeSettle_cp2 {l u now o una lna : Nat} (hc : CP2 e u l)
   have c7 := c6.step (Or.inl rfl) (settle_maintenance_fee_ms c6.hu h7)
   exact c7.step (Or.inr rfl) (settle_maintenance_fee_ms c7.hl h8)
 
-/-- The user's capital after the fill is the capital before minus the trading fee. -/
-theorem tradeLegs_capital {user lp : Account} {o p fee : Nat} {x : Int} {g : TradeLegs}
-    (h : tradeLegs user lp o p fee x = .ok g) : g.new_user_capital + fee = user.capital := by
-  unfold tradeLegs at h
-  simp only [ex_bind_ok, okOr_ok] at h
-  obtain ⟨nu, _, nl, _, h⟩ := h
-  split at h
-  · simp [ex_throw_bind_ok] at h
-  simp only [ex_bind_ok, okOr_ok, ex_pure_ok] at h
-  obtain ⟨_, _, _, _, t, _, pu, _, pl, _, c, hc, rfl⟩ := h
-  unfold u128_checked_sub chkU at hc
-  split at hc
-  · cases hc; simp only; omega
-  · cases hc
-
 /-- The commit moves the trading fee from the user's capital to insurance and leaves the LP's
     capital alone, so `CP2` is kept. -/
 theorem tradeCommit_cp2 {l u o fee : Nat} {ou ol : Int} {g : TradeLegs} (hc : CP2 e u l)
