@@ -103,3 +103,4 @@ import ColadaEngine.Percolator.Proofs.TradeInvCommit
 import ColadaEngine.Percolator.Proofs.TradeInvSettle
 import ColadaEngine.Percolator.Proofs.TradeInvKind
 import ColadaEngine.Percolator.Proofs.TradeInvPhases
+import ColadaEngine.Percolator.Proofs.TradeInvAfter
