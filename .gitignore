@@ -3,4 +3,6 @@ target/
 build/
 *.olean
 .DS_Store
-diff/vectors/*.jsonl
+diff/vectors/
+diff/target/
+__pycache__/
