@@ -90,6 +90,7 @@ uses are in `Types.lean`).
 | `liquidate_at_oracle` :2242 | same | `liquidate_side`: vault unchanged, `c_tot + insurance ≤ vault` and the side conditions hold on EVERY path and outcome (partial close, `Overflow` fallback from the partly written state, follow-up full close, both fees, `Err`, panic) | proven | — |
 | `touch_account_full` :2604 | same | `side_touch_full` (every outcome, incl. the final `Undercollateralized`) | proven | — |
 | `keeper_crank` visit :1773–1858 | `crank_visit` | `side_crank_visit`: one visit (fee, funding, warmup, liquidation, dust force-close, force-realize, LP tracking; every swallowed error) keeps conservation, the vault and the visited account's side conditions | proven | — |
+| `keeper_crank` :1703 (whole entry point) | `keeper_crank` | `keeper_crank_cursor`: every `Ok` crank stores `crank_cursor < MAX_ACCOUNTS` (the `as u16` at :1870 is exact, `usize_as_u16_lt`) and returns it as `last_cursor`; pieces `crank_loop_idx_lt`, `crank_loop_sweep_idx_lt`, `gc_cursor_frame` (`garbage_collect_dust` :1568 never moves the cursor, every outcome), `gc_scan_cursor`, `settle_for_crank_cursor` | proven | — |
 
 ## Open
 
@@ -117,15 +118,12 @@ uses are in `Types.lean`).
   `y + (pnl−x)·(h−y)/(H−x) = pnl·h/H − δ·(1 − (pnl−x)/(H−x)) ≤ pnl·h/H`, and the floors only
   lower it. The write-off of negative PnL at 2236 runs only once capital is 0. Not formalized:
   it needs equity lemmas through `payDebt`.
-- `keeper_crank`-level cursor: `crank_loop_idx`/`crank_loop_orbit` cover the loop. The frame
-  through `garbage_collect_dust` and the prefix (caller fee) is not proven; neither writes
-  `crank_cursor`.
 
 ## Axioms
 
-`#print axioms` for each of the 153 theorems of `Proofs/Keeper.lean` (scratch file under
-`TMPDIR`; output in `lane-h/tmp/axioms.txt`): 38 use `[propext, Classical.choice, Quot.sound]`,
-46 `[propext, Quot.sound]`, 33 `[propext]`, 36 no axiom. No `sorryAx`, no `Lean.ofReduceBool`;
+`#print axioms` for each of the 170 theorems of `Proofs/Keeper.lean` (scratch file under
+`TMPDIR`; output in `lane-h/tmp/axioms.txt`): 43 use `[propext, Classical.choice, Quot.sound]`,
+47 `[propext, Quot.sound]`, 35 `[propext]`, 45 no axiom. No `sorryAx`, no `Lean.ofReduceBool`;
 no `native_decide`, no `bv_decide`.
 
 ## Proof technique notes
@@ -136,6 +134,9 @@ no `native_decide`, no `bv_decide`.
   `_throw_bind`, `_modify_bind`, `_ite`, `_accountAt`, `_strict`) follow the `do` desugaring.
   Join points are lifted with `lift_lets`, proven once, then made opaque with `clear_value`.
   This keeps every proof under 0.5 GB; a blanket `split` over `crank_visit` reached 2.2 GB.
+- `keeper_crank_cursor` uses `OkSt` (the `Ok`-only analogue of `AllPost`) and a `kc_step` macro
+  that walks the inlined `do` tree with `with_reducible` matching. Default-transparency matching
+  hit the heartbeat limit by unfolding `crank_loop`.
 - `closeRest`, `closeTail` and `sliceRest` are verbatim pieces of the Rust bodies. The
   `close_core_split` and `slice_core_split` theorems show by `rfl` that the specification is
   their composition, so the theorems are about the specification itself.
