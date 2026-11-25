@@ -831,7 +831,7 @@ theorem charge_maintenance_fee_conservation {e : RiskEngine} {idx now dt : Nat}
     plus the array lengths and `u128` range of `c_tot` that `RiskEngine.WF` states. -/
 def SlabInv (M : Nat) (e : RiskEngine) : Prop :=
   AggregatesExact M e ∧ Conservation e ∧ FreeListOK M e ∧ e.accounts.size = M ∧
-  e.used.size = BITMAP_WORDS M ∧ e.next_free.size = M ∧ e.c_tot ≤ U128_MAX
+  e.used.size = BITMAP_WORDS M ∧ e.next_free.size = M ∧ e.vault ≤ U128_MAX
 
 theorem cap_le_c_tot {M : Nat} {e : RiskEngine} {idx : Nat} (h : AggregatesExact M e)
     (hu : is_used M e idx = true) : (acct e idx).capital ≤ e.c_tot :=
@@ -847,7 +847,8 @@ theorem is_used_lt {M : Nat} {e : RiskEngine} {idx : Nat} (hu : is_used M e idx 
 theorem charge_maintenance_fee_inv {M : Nat} {e : RiskEngine} {idx now dt : Nat}
     (hinv : SlabInv M e) (hu : is_used M e idx = true) :
     SlabInv M (charge_maintenance_fee e idx now dt).1 := by
-  obtain ⟨ha, hc, hf, hs, hus, hnf, hct⟩ := hinv
+  obtain ⟨ha, hc, hf, hs, hus, hnf, hvm⟩ := hinv
+  have hct : e.c_tot ≤ U128_MAX := by unfold Conservation at hc; omega
   have hsz : idx < e.accounts.size := hs ▸ is_used_lt hu
   have ⟨m1, m2, m3⟩ := charge_maintenance_fee_money (now := now) (dt := dt) hsz (cap_le_c_tot ha hu) hct
   have hU : (charge_maintenance_fee e idx now dt).1.used = e.used := by
@@ -861,7 +862,7 @@ theorem charge_maintenance_fee_inv {M : Nat} {e : RiskEngine} {idx now dt : Nat}
     split <;> simp only [set_capital, setAcct_size]
   refine ⟨charge_maintenance_fee_aggregates hsz hu ha hct,
     charge_maintenance_fee_conservation hsz (cap_le_c_tot ha hu) hct hc, ?_, hS ▸ hs, hU ▸ hus,
-    hN ▸ hnf, by omega⟩
+    hN ▸ hnf, m1 ▸ hvm⟩
   obtain ⟨l, hl1, hl2, hl3, hl4⟩ := hf
   refine ⟨l, hN ▸ hH ▸ hl1, hl2, fun i hi => ?_, ?_⟩
   · rw [is_used_congr hU]; exact hl3 i hi
@@ -956,7 +957,7 @@ theorem free_slot_inv {M : Nat} {e : RiskEngine} {idx : Nat} (hinv : SlabInv M e
     (hM : M ≤ U16_MAX) (hu : is_used M e idx = true) (hc : (acct e idx).capital = 0)
     (hp : clamp_pos_i128 (acct e idx).pnl = 0) (hpos : (acct e idx).position_size = 0) :
     SlabInv M (free_slot e idx) := by
-  obtain ⟨ha, hcons, hf, hs, hus, hnf, hct⟩ := hinv
+  obtain ⟨ha, hcons, hf, hs, hus, hnf, hvm⟩ := hinv
   have hidx := is_used_lt hu
   have hsz : idx < e.accounts.size := hs ▸ hidx
   have hfl := (free_slot_freelist hf hus hnf hM hidx hu).2.2
@@ -970,7 +971,7 @@ theorem free_slot_inv {M : Nat} {e : RiskEngine} {idx : Nat} (hinv : SlabInv M e
   have hU : (free_slot e idx).used = (clear_used e idx).used := rfl
   have hlen := usedSlots_length_clear_used hidx hus hu
   refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, hcons, hfl, ?_,
-    by rw [hU]; simp only [clear_used, Array.size_setIfInBounds]; exact hus, ?_, hct⟩
+    by rw [hU]; simp only [clear_used, Array.size_setIfInBounds]; exact hus, ?_, hvm⟩
   · show e.c_tot = _; unfold sum_capital at *; omega
   · show e.pnl_pos_tot = _; unfold sum_pos_pnl at *; omega
   · show e.total_open_interest = _; unfold sum_abs_pos at *; omega
@@ -991,5 +992,123 @@ theorem free_slot_inv {M : Nat} {e : RiskEngine} {idx : Nat} (hinv : SlabInv M e
     split <;> (try split) <;> omega
   · show (setAcct e idx empty_account).accounts.size = M; rw [setAcct_size]; exact hs
   · show (e.next_free.setIfInBounds idx e.free_head).size = M; rw [Array.size_setIfInBounds]; exact hnf
+
+/-- Paying out an account's capital: take it from the vault and zero it, keeping the slab
+    invariant (both sides of `V ≥ C_tot + I` drop by the same amount). -/
+theorem payout_capital_inv {M : Nat} {e : RiskEngine} {idx : Nat} (hinv : SlabInv M e)
+    (hu : is_used M e idx = true) (hv : (acct e idx).capital ≤ e.vault) :
+    SlabInv M (set_capital { e with vault := u128_sat_sub e.vault (acct e idx).capital } idx 0) ∧
+    (set_capital { e with vault := u128_sat_sub e.vault (acct e idx).capital } idx 0).vault + (acct e idx).capital = e.vault ∧
+    (set_capital { e with vault := u128_sat_sub e.vault (acct e idx).capital } idx 0).c_tot + (acct e idx).capital = e.c_tot := by
+  obtain ⟨ha, hc, hf, hs, hus, hnf, hvm⟩ := hinv
+  have hct : e.c_tot ≤ U128_MAX := by unfold Conservation at hc; omega
+  have hsz : idx < e.accounts.size := hs ▸ is_used_lt hu
+  have hcap := cap_le_c_tot ha hu
+  have hvault : u128_sat_sub e.vault (acct e idx).capital = e.vault - (acct e idx).capital :=
+    u128_sat_sub_eq hvm
+  have ha' : AggregatesExact M { e with vault := u128_sat_sub e.vault (acct e idx).capital } := ha
+  have hagg := set_capital_aggregates (new := 0) hsz hu ha' hct (fun h0 => by
+    show e.c_tot + (0 - (acct e idx).capital) ≤ U128_MAX; omega)
+  have hctot : (set_capital { e with vault := u128_sat_sub e.vault (acct e idx).capital } idx 0).c_tot =
+      e.c_tot - (acct e idx).capital := by
+    show (if 0 ≥ (acct e idx).capital then u128_sat_add e.c_tot (0 - (acct e idx).capital)
+      else u128_sat_sub e.c_tot ((acct e idx).capital - 0)) = _
+    split
+    · rw [u128_sat_add_eq (by omega)]; omega
+    · rw [u128_sat_sub_eq hct]; omega
+  have hvault' : (set_capital { e with vault := u128_sat_sub e.vault (acct e idx).capital } idx 0).vault =
+      e.vault - (acct e idx).capital := hvault
+  refine ⟨⟨hagg, ?_, ?_, ?_, hus, hnf, ?_⟩, ?_, ?_⟩
+  · unfold Conservation at *
+    rw [hctot, hvault']
+    show e.c_tot - (acct e idx).capital + e.insurance_fund.balance ≤ e.vault - (acct e idx).capital
+    omega
+  · obtain ⟨l, h1, h2, h3, h4⟩ := hf
+    exact ⟨l, h1, h2, h3, h4⟩
+  · show (setAcct _ idx _).accounts.size = M; rw [setAcct_size]; exact hs
+  · rw [hvault']; omega
+  · rw [hvault']; omega
+  · rw [hctot]; omega
+
+/-- `close_account` pays out exactly the account's capital after settlement and leaves no
+    residue: the vault and `c_tot` each drop by exactly that amount, insurance is untouched, the
+    slot is wiped to `empty_account` and marked free, and the slab invariant (exact aggregates,
+    conservation, free list) still holds. Hypotheses: the invariant holds before;
+    `touch_account_full` (defined with the crank, passed as a parameter) preserves it and does
+    not free the slot; `MAX_ACCOUNTS ≤ u16::MAX`. -/
+theorem close_account_spec {M : Nat}
+    {touch_full : RiskEngine → Nat → Nat → Nat → Result RiskEngine}
+    (htouch : ∀ e0 e1 : RiskEngine, ∀ i n o : Nat, SlabInv M e0 → is_used M e0 i = true →
+      touch_full e0 i n o = .ok e1 → SlabInv M e1 ∧ is_used M e1 i = true)
+    (hM : M ≤ U16_MAX) {e e' : RiskEngine} {idx now oracle c : Nat} (hinv : SlabInv M e)
+    (h : close_account M touch_full e idx now oracle = .ok (e', c)) :
+    SlabInv M e' ∧ ∃ e1 : RiskEngine, SlabInv M e1 ∧ c = (acct e1 idx).capital ∧
+      e'.vault + c = e1.vault ∧ e'.c_tot + c = e1.c_tot ∧
+      e'.insurance_fund = e1.insurance_fund ∧
+      is_used M e' idx = false ∧ acct e' idx = empty_account := by
+  unfold close_account at h
+  split at h
+  · cases h
+  rename_i e0 hslot
+  have hinv0 : SlabInv M e0 := by
+    unfold set_current_slot_monotonic at hslot
+    split at hslot
+    · cases hslot
+    · simp only [Except.ok.injEq] at hslot; rw [← hslot]; exact hinv
+  split at h
+  · cases h
+  rename_i hcond
+  have hu0 : is_used M e0 idx = true := by simp_all
+  split at h
+  · cases h
+  rename_i e1 htf
+  have ⟨hinv1, hu1⟩ := htouch e0 e1 idx now oracle hinv0 hu0 htf
+  split at h
+  · cases h
+  rename_i hpos
+  dsimp only at h
+  generalize he2 : (if (acct e1 idx).fee_credits < 0 then
+      setAcct e1 idx { acct e1 idx with fee_credits := 0 } else e1) = e2 at h
+  have hsz1 : idx < e1.accounts.size := hinv1.2.2.2.1 ▸ is_used_lt hu1
+  have hacc : acct e2 idx = { acct e1 idx with fee_credits := if (acct e1 idx).fee_credits < 0 then 0
+      else (acct e1 idx).fee_credits } := by
+    rw [← he2]; split
+    · rw [acct_setAcct_same hsz1]; try simp [*]
+    · simp [*]
+  have hinv2 : SlabInv M e2 ∧ is_used M e2 idx = true ∧ e2.vault = e1.vault ∧ e2.c_tot = e1.c_tot ∧
+      e2.insurance_fund = e1.insurance_fund := by
+    rw [← he2]; split
+    · obtain ⟨ha, hc, hf, hs, hus, hnf, hvm⟩ := hinv1
+      refine ⟨⟨setAcct_inert_aggregates hsz1 hu1 ha rfl rfl rfl rfl, hc, ?_, by rw [setAcct_size]; exact hs,
+        hus, hnf, hvm⟩, hu1, rfl, rfl, rfl⟩
+      obtain ⟨l, h1, h2, h3, h4⟩ := hf; exact ⟨l, h1, h2, h3, h4⟩
+    · exact ⟨hinv1, hu1, rfl, rfl, rfl⟩
+  obtain ⟨hinv2, hu2, hv2, hc2, hi2⟩ := hinv2
+  have hcap2 : (acct e2 idx).capital = (acct e1 idx).capital := by rw [hacc]
+  have hpnl2 : (acct e2 idx).pnl = (acct e1 idx).pnl := by rw [hacc]
+  have hpos2 : (acct e2 idx).position_size = (acct e1 idx).position_size := by rw [hacc]
+  split at h
+  · cases h
+  split at h
+  · cases h
+  split at h
+  · cases h
+  rename_i hp1 hp2 hvlt
+  simp only [Except.ok.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl⟩ := h
+  have ⟨hpinv, hpv, hpc⟩ := payout_capital_inv hinv2 hu2 (by omega)
+  have hsz3 : idx < (set_capital { e2 with vault := u128_sat_sub e2.vault (acct e2 idx).capital } idx 0).accounts.size := by
+    rw [hpinv.2.2.2.1]; exact is_used_lt hu2
+  have hacc3 : acct (set_capital { e2 with vault := u128_sat_sub e2.vault (acct e2 idx).capital } idx 0) idx =
+      { acct e2 idx with capital := 0 } := acct_setAcct_self _ idx _ (by
+        show idx < e2.accounts.size; exact hinv2.2.2.2.1 ▸ is_used_lt hu2)
+  have hfree := free_slot_inv hpinv hM hu2 (by rw [hacc3]) (by
+      rw [hacc3]; show clamp_pos_i128 (acct e2 idx).pnl = 0
+      unfold clamp_pos_i128; rw [hpnl2]; split <;> omega)
+    (by rw [hacc3]; show (acct e2 idx).position_size = 0; rw [hpos2]; omega)
+  refine ⟨hfree, e2, hinv2, hcap2.symm ▸ rfl, ?_, ?_, rfl, ?_, acct_free_slot_self _ idx hsz3⟩
+  · show (set_capital _ idx 0).vault + _ = _; exact hpv
+  · show (set_capital _ idx 0).c_tot + _ = _; exact hpc
+  · exact (free_slot_freelist hpinv.2.2.1 hpinv.2.2.2.2.1 hpinv.2.2.2.2.2.1 hM (is_used_lt hu2) hu2).1
 
 end ColadaEngine.Percolator
