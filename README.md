@@ -78,10 +78,10 @@ Items 2 and 3 are tests, not proofs: they show agreement on the inputs drawn.
   engine crate, not those copies.
 - State machine: the model is complete and replayed, and many invariants are proven
   (`Percolator/Proofs/`), but not every operation has every invariant. `docs/KANI_PERCOLATOR.md`
-  maps the 147 Kani harnesses of `percolator/tests/kani.rs`: 89 are proven for every value,
-  19 for every value under a stated hypothesis, 10 within the harness's own bounds (the same
-  coverage as Kani, checked by Lean's kernel), 15 partly, 6 are restated because the harness's
-  expected value holds only within its bounds, and 8 are open.
+  maps the 147 Kani harnesses of `percolator/tests/kani.rs`: 90 are proven for every value,
+  22 for every value under a stated hypothesis, 19 within the harness's own bounds (the same
+  coverage as Kani, checked by Lean's kernel), 8 partly, 6 are restated because the harness's
+  expected value holds only within its bounds, and 2 are open.
 - Layout (size, alignment) of the Rust types is not modelled.
 
 `docs/SCOPE.md` points to one table per area with the open items.
