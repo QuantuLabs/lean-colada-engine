@@ -312,4 +312,77 @@ theorem checkedFill_sell {x p refQ32 v : Nat} (h : checkedFill x p refQ32 false 
     exact ⟨Nat.le_of_mul_le_mul_right c1 q32_pos, Nat.le_trans b1 (Nat.min_le_right _ _),
       Nat.le_of_mul_le_mul_right c4 (Nat.mul_pos hpos q32_pos), by rw [hpm]; exact b2⟩
 
+
+/-! ## Secure fill: saturation is exactly the checked failure -/
+
+/-- Whenever the checked buy fails, the saturating buy charges `u64::MAX`: a failure can never
+    turn into a cheap buy. -/
+theorem checkedFill_buy_error {x p refQ32 : Nat} {e : MathError}
+    (h : checkedFill x p refQ32 true = .error e) : fill x p refQ32 true = U64_MAX := by
+  rw [checkedFill_buy_closed] at h
+  rw [fill_buy_closed]
+  by_cases h1 : U256_MAX < max (p * 2 ^ 32) refQ32 * x
+  · simp only [h1, ite_true]
+  · by_cases h2 : U64_MAX < buyValue x p refQ32
+    · simp only [h1, h2, ite_true, ite_false]
+    · simp [h1, h2] at h
+
+/-- Whenever the checked sell fails, the saturating sell pays 1 atom (product overflow) or
+    `u64::MAX` (narrowing); the second needs a price above `u64::MAX` and never happens for a
+    `u64` price (`checkedFill_sell_in_range`). -/
+theorem checkedFill_sell_error {x p refQ32 : Nat} {e : MathError}
+    (h : checkedFill x p refQ32 false = .error e) :
+    fill x p refQ32 false = 1 ∨ fill x p refQ32 false = U64_MAX := by
+  rw [checkedFill_sell_closed] at h
+  rw [fill_sell_closed]
+  by_cases h1 : U256_MAX < min (p * 2 ^ 32) refQ32 * x
+  · simp only [h1, ite_true, true_or]
+  · by_cases h2 : U64_MAX < sellValue x p refQ32
+    · simp only [h1, h2, ite_true, ite_false]; right; unfold U64_MAX; omega
+    · simp [h1, h2] at h
+
+theorem u64_q32_le_pmax {p : Nat} (hp : p ≤ U64_MAX) : p * 2 ^ 32 ≤ P_MAX_Q32 :=
+  Nat.mul_le_mul_right _ hp
+
+theorem pmax_le_u128 : P_MAX_Q32 ≤ U128_MAX := by decide
+
+theorem prod_fits {s x : Nat} (hs : s ≤ U128_MAX) (hx : x ≤ U64_MAX) : ¬ U256_MAX < s * x := by
+  have h1 : s * x ≤ U128_MAX * U64_MAX := Nat.mul_le_mul hs hx
+  have h2 : U128_MAX * U64_MAX ≤ U256_MAX := by decide
+  exact Nat.not_lt.2 (Nat.le_trans h1 h2)
+
+/-- For the Rust argument types (`x`, `p : u64`, `ref : u128`) the checked buy never overflows
+    256 bits: it fails exactly when the true fill price exceeds `u64::MAX`, with `InvalidNarrowing`,
+    and the saturating buy is the true price capped at `u64::MAX`. The 256-bit product branch of
+    `secure_fill` (return `u64::MAX`) is unreachable. -/
+theorem checkedFill_buy_in_range {x p refQ32 : Nat} (hx : x ≤ U64_MAX) (hp : p ≤ U64_MAX)
+    (hr : refQ32 ≤ U128_MAX) :
+    checkedFill x p refQ32 true =
+      (if U64_MAX < buyValue x p refQ32 then .error .invalidNarrowing else .ok (buyValue x p refQ32)) ∧
+    fill x p refQ32 true = min (buyValue x p refQ32) U64_MAX := by
+  have hs : max (p * 2 ^ 32) refQ32 ≤ U128_MAX :=
+    Nat.max_le.2 ⟨Nat.le_trans (u64_q32_le_pmax hp) pmax_le_u128, hr⟩
+  have hf := prod_fits hs hx
+  rw [checkedFill_buy_closed, fill_buy_closed]
+  simp only [hf, ite_false]
+  refine ⟨trivial, ?_⟩
+  rw [Nat.min_def]; split <;> split <;> omega
+
+/-- For the Rust argument types the checked sell never fails, so it always equals the saturating
+    sell; both saturation branches of `secure_fill` on a sell (1 on a product overflow, `u64::MAX`
+    on narrowing) are unreachable. -/
+theorem checkedFill_sell_in_range {x p refQ32 : Nat} (hx : x ≤ U64_MAX) (hp : p ≤ U64_MAX) :
+    checkedFill x p refQ32 false = .ok (max (sellValue x p refQ32) 1) ∧
+    fill x p refQ32 false = max (sellValue x p refQ32) 1 := by
+  have hpq := Nat.le_trans (u64_q32_le_pmax hp) pmax_le_u128
+  have hs : min (p * 2 ^ 32) refQ32 ≤ U128_MAX := Nat.le_trans (Nat.min_le_left _ _) hpq
+  have hf := prod_fits hs hx
+  have b := (sellValue_bounds x p refQ32).1
+  have c : sellValue x p refQ32 * 2 ^ 32 ≤ p * 2 ^ 32 := Nat.le_trans b (Nat.min_le_left _ _)
+  have hv : ¬ U64_MAX < sellValue x p refQ32 :=
+    Nat.not_lt.2 (Nat.le_trans (Nat.le_of_mul_le_mul_right c q32_pos) hp)
+  rw [checkedFill_sell_closed, fill_sell_closed]
+  simp only [hf, hv, ite_false]
+  exact ⟨trivial, trivial⟩
+
 end ColadaEngine.Secure
