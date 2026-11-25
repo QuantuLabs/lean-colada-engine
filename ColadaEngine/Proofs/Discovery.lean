@@ -187,4 +187,250 @@ theorem overlap_inside (legs : List (Support × Bool)) (s e : Nat)
       simp only [List.mem_filter, bne_iff_ne, ne_eq]; exact ⟨hleg, hp⟩
     exact (foldl_meet_inside _ none s e h1.symm |>.2) leg hm s0 e0 hl
 
+/-- With a sampled leg that is not alone (more than one priced leg, or a point leg beside it),
+    `overlap` only succeeds with a real window of at least 120 s: sampled legs are never combined
+    over a shorter, inverted or unknown window. Holds for every list of legs. -/
+theorem overlap_sampled_window (legs : List (Support × Bool)) (c : Support)
+    (h : overlap legs = .ok c)
+    (hs : ((legs.filter (fun leg => leg.1 != POINT)).length > 1 ∨
+        (legs.filter (fun leg => leg.1 != POINT)).length < legs.length) ∧
+      (legs.filter (fun leg => leg.1 != POINT)).any (fun leg => leg.2) = true) :
+    ∃ s e, c = some (s, e) ∧ s + 120 ≤ e := by
+  unfold overlap at h
+  simp only at h
+  have hsb : ((decide ((legs.filter (fun leg => leg.1 != POINT)).length > 1) ||
+      decide ((legs.filter (fun leg => leg.1 != POINT)).length < legs.length)) &&
+      (legs.filter (fun leg => leg.1 != POINT)).any (fun leg => leg.2)) = true := by
+    simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]; exact hs
+  simp only [hsb, Bool.true_and, ite_true] at h
+  split at h
+  · rename_i hc
+    simp only [Bool.and_eq_true, beq_iff_eq] at hc
+    simp only [List.any_eq_true] at hs
+    obtain ⟨_, x, hx, _⟩ := hs
+    rw [List.length_eq_zero_iff.1 hc.1] at hx; cases hx
+  · split at h
+    · cases h
+    · split at h
+      · cases h
+      · rename_i hshort
+        cases h
+        revert hshort
+        generalize List.foldl _ none _ = common
+        intro hshort
+        rcases common with _ | ⟨s, e⟩
+        · simp [Discovery.tooShort] at hshort
+        · simp only [Discovery.tooShort, Bool.or_eq_true, decide_eq_true_eq] at hshort
+          exact ⟨s, e, rfl, by omega⟩
+
+/-- The two-leg instance of `kani_discovery.rs::sampled_support_requires_120s_common_overlap`,
+    for every `u32` window `(s, s + d)` other than the `POINT` tag: a sampled leg and an unsampled
+    leg over the same window are accepted exactly when the window lasts at least 120 s.
+    Hypothesis: the window is not `(u32::MAX, u32::MAX)`, which the Rust cannot tell apart from
+    `POINT` (it would return `Ok(POINT)`). -/
+theorem overlap_two_same_legs (s d : Nat) (hp : some (s, s + d) ≠ POINT) :
+    overlap [(some (s, s + d), true), (some (s, s + d), false)] =
+      if 120 ≤ d then .ok (some (s, s + d)) else .error .invalidInput := by
+  have hp' : (some (s, s + d) != POINT) = true := by simp only [bne_iff_ne]; exact hp
+  unfold overlap
+  simp only [List.filter_cons, hp', ite_true, List.filter_nil, List.length_cons, List.length_nil,
+    List.any_cons, List.any_nil, List.foldl_cons, List.foldl_nil, Option.isNone_some]
+  simp [meet, Discovery.tooShort, Discovery.bad]
+  by_cases hd : 120 ≤ d
+  · simp only [hd, ite_true]; rw [if_neg (by omega)]
+  · simp only [hd, ite_false]; rw [if_pos (by omega)]
+
+/-! ## Depth budget (discovery.rs:131-143) -/
+
+/-- The multiple is the quarter multiple for exactly one row, else the full one; never more
+    than the full multiple. -/
+theorem depthMultipleBps_spec (rows : Nat) :
+    depthMultipleBps rows ≤ DEPTH_MULTIPLE_BPS ∧ (depthMultipleBps rows = SINGLE_ROW_MULTIPLE_BPS ↔ rows = 1) := by
+  unfold depthMultipleBps DEPTH_MULTIPLE_BPS SINGLE_ROW_MULTIPLE_BPS
+  by_cases h : rows = 1 <;> simp [h]
+
+/-- No depth budget ever exceeds `DEPTH_BUDGET_CAP` (50 000 quote units). Holds for every input. -/
+theorem depthBudget_le_cap (d m b : Nat) (h : depthBudget d m = .ok b) : b ≤ DEPTH_BUDGET_CAP := by
+  unfold depthBudget at h
+  split at h
+  · cases h
+  · cases h; exact Nat.min_le_right _ _
+
+/-- `depth_budget` fails exactly when `depth × multiple` exceeds `u128`, and then with
+    `InvalidInput`. Holds for every input. -/
+theorem depthBudget_error_iff (d m : Nat) :
+    (∃ e, depthBudget d m = .error e) ↔ U128_MAX < d * m := by
+  unfold depthBudget
+  by_cases h : d * m > U128_MAX
+  · simp only [h, ite_true]; simp only [Except.error.injEq, exists_eq', true_iff]
+  · simp only [h, ite_false]; simp only [reduceCtorEq, exists_false, false_iff]
+
+/-- More depth or a larger multiple never lowers the budget, and never makes it fail where the
+    larger one succeeds. Holds for every input. -/
+theorem depthBudget_mono (d₁ d₂ m₁ m₂ b₂ : Nat) (hd : d₁ ≤ d₂) (hm : m₁ ≤ m₂)
+    (h₂ : depthBudget d₂ m₂ = .ok b₂) : ∃ b₁, depthBudget d₁ m₁ = .ok b₁ ∧ b₁ ≤ b₂ := by
+  have hp : d₁ * m₁ ≤ d₂ * m₂ := Nat.mul_le_mul hd hm
+  unfold depthBudget at *
+  split at h₂
+  · cases h₂
+  · cases h₂
+    rename_i hn
+    rw [if_neg (by omega)]
+    refine ⟨_, rfl, ?_⟩
+    have : d₁ * m₁ / 10000 ≤ d₂ * m₂ / 10000 := Nat.div_le_div_right hp
+    omega
+
+/-- With the full multiple the budget is the depth itself, capped at `DEPTH_BUDGET_CAP`.
+    Hypothesis: `depth × 10_000` fits in `u128` (else `InvalidInput`, `depthBudget_error_iff`). -/
+theorem depthBudget_full (d : Nat) (h : d * 10000 ≤ U128_MAX) :
+    depthBudget d DEPTH_MULTIPLE_BPS = .ok (min d DEPTH_BUDGET_CAP) := by
+  unfold depthBudget DEPTH_MULTIPLE_BPS
+  rw [if_neg (by omega), Nat.mul_div_cancel _ (by decide)]
+
+/-- A single contributing row gets a quarter of its depth (rounded down), capped, which is never
+    more than the multi-row budget. Hypothesis: `depth × 10_000` fits in `u128`. -/
+theorem depthBudget_single (d : Nat) (h : d * 10000 ≤ U128_MAX) :
+    depthBudget d (depthMultipleBps 1) = .ok (min (d / 4) DEPTH_BUDGET_CAP) ∧
+      min (d / 4) DEPTH_BUDGET_CAP ≤ min d DEPTH_BUDGET_CAP := by
+  unfold depthBudget depthMultipleBps SINGLE_ROW_MULTIPLE_BPS
+  simp only [beq_self_eq_true, ite_true]
+  rw [if_neg (by omega)]
+  constructor
+  · congr 2; omega
+  · omega
+
+/-! ## Floor cap (discovery.rs:146-162) -/
+
+/-- Closed form of `floor_cap`: `InvalidInput` when the floor, the deviation or the safety factor
+    is zero, `Overflow` when `floor × 10_000` exceeds `u128`, else
+    `⌊floor × 10_000 / (deviation × safety)⌋`; the two `checked_div` errors of the Rust can never
+    occur. Holds for every input. -/
+theorem floorCap_eq (f dev sf : Nat) :
+    floorCap f dev sf =
+      if f = 0 ∨ dev = 0 ∨ sf = 0 then .error .invalidInput
+      else if f * 10000 > U128_MAX then .error .overflow
+      else .ok (f * 10000 / (dev * sf)) := by
+  unfold floorCap
+  by_cases hz : f = 0 ∨ dev = 0 ∨ sf = 0
+  · have h1 : (f == 0 || dev == 0 || sf == 0) = true := by simp; omega
+    simp only [h1, hz, ite_true]
+  · have h1 : (f == 0 || dev == 0 || sf == 0) = false := by simp; omega
+    have h2 : (dev == 0) = false := by simp; omega
+    have h3 : (sf == 0) = false := by simp; omega
+    have h0 : (f == 0) = false := by simp; omega
+    simp only [h0, h2, h3, hz, Bool.or_false, Bool.false_eq_true, ite_false]
+    by_cases ho : f * 10000 > U128_MAX
+    · simp only [ho, ite_true]
+    · simp only [ho, ite_false, Nat.div_div_eq_div_mul]
+
+/-- With a positive floor, deviation and safety factor, and `floor × 10_000` within `u128`, the cap
+    is `⌊floor × 10_000 / (deviation × safety)⌋`.
+    Hypotheses: the conditions under which the Rust returns `Ok` (`floorCap_errors`). -/
+theorem floorCap_ok (f dev sf : Nat) (hf : 0 < f) (hd : 0 < dev) (hs : 0 < sf)
+    (h : f * 10000 ≤ U128_MAX) : floorCap f dev sf = .ok (f * 10000 / (dev * sf)) := by
+  have hz : ¬ (f = 0 ∨ dev = 0 ∨ sf = 0) := by omega
+  have ho : ¬ f * 10000 > U128_MAX := by omega
+  rw [floorCap_eq]; simp only [hz, ho, ite_false]
+
+/-- `floor_cap` returns `InvalidInput` exactly when the floor, the deviation or the safety factor
+    is zero, and `Overflow` exactly when they are positive and `floor × 10_000` exceeds `u128`. -/
+theorem floorCap_errors (f dev sf : Nat) :
+    (floorCap f dev sf = .error .invalidInput ↔ f = 0 ∨ dev = 0 ∨ sf = 0) ∧
+      (floorCap f dev sf = .error .overflow ↔
+        0 < f ∧ 0 < dev ∧ 0 < sf ∧ U128_MAX < f * 10000) := by
+  rw [floorCap_eq]
+  by_cases hz : f = 0 ∨ dev = 0 ∨ sf = 0
+  · simp only [hz, ite_true, true_iff, Except.error.injEq, reduceCtorEq, false_iff, true_and]
+    omega
+  · by_cases ho : f * 10000 > U128_MAX
+    · simp only [hz, ho, ite_true, ite_false, Except.error.injEq, reduceCtorEq, false_iff,
+        true_iff, and_true]
+      simp only [true_and]; omega
+    · simp only [hz, ho, ite_false, reduceCtorEq, false_iff, false_or, true_and, and_false,
+        not_false_eq_true]
+
+/-- A wider oracle deviation or a larger safety factor never raises the cap, and a larger floor
+    never lowers it. Hypotheses: both calls succeed (positive parameters, no overflow). -/
+theorem floorCap_mono (f₁ f₂ d₁ d₂ s₁ s₂ : Nat) (hf : f₁ ≤ f₂) (hd : d₂ ≤ d₁) (hs : s₂ ≤ s₁)
+    (hf₁ : 0 < f₁) (hd₂ : 0 < d₂) (hs₂ : 0 < s₂) (ho : f₂ * 10000 ≤ U128_MAX) :
+    ∃ c₁ c₂, floorCap f₁ d₁ s₁ = .ok c₁ ∧ floorCap f₂ d₂ s₂ = .ok c₂ ∧ c₁ ≤ c₂ := by
+  have hd₁ : 0 < d₁ := Nat.lt_of_lt_of_le hd₂ hd
+  have hs₁ : 0 < s₁ := Nat.lt_of_lt_of_le hs₂ hs
+  have hf₂ : 0 < f₂ := Nat.lt_of_lt_of_le hf₁ hf
+  have hm10 : f₁ * 10000 ≤ f₂ * 10000 := Nat.mul_le_mul_right _ hf
+  have ho₁ : f₁ * 10000 ≤ U128_MAX := Nat.le_trans hm10 ho
+  refine ⟨_, _, floorCap_ok f₁ d₁ s₁ hf₁ hd₁ hs₁ ho₁, floorCap_ok f₂ d₂ s₂ hf₂ hd₂ hs₂ ho, ?_⟩
+  have hm : d₂ * s₂ ≤ d₁ * s₁ := Nat.mul_le_mul hd hs
+  exact Nat.le_trans (Nat.div_le_div_left hm (Nat.mul_pos hd₂ hs₂)) (Nat.div_le_div_right hm10)
+
+/-! ## Live notional (discovery.rs:164-205) -/
+
+/-- Closed form of `closeout_notional_cap` over its Rust types (`u16` share, `u64` basis): the cap
+    is `⌊basis × share / 10_000⌋`, `InvalidConfig` when that is zero, `Overflow` when it exceeds
+    `u64` (possible only for a share above 100 %); the `u128` multiplication check is dead. -/
+theorem closeoutNotionalCap_eq (oi lb : Nat) (ho : oi ≤ Margin.U16_MAX) (hl : lb ≤ U64_MAX) :
+    closeoutNotionalCap oi lb =
+      if lb * oi / 10000 = 0 then .error .invalidConfig
+      else if lb * oi / 10000 > U64_MAX then .error .overflow
+      else .ok (lb * oi / 10000) := by
+  have hp : lb * oi ≤ U64_MAX * Margin.U16_MAX := Nat.mul_le_mul hl ho
+  unfold closeoutNotionalCap
+  rw [if_neg (by simp only [U64_MAX, Margin.U16_MAX, U128_MAX] at *; omega)]
+  by_cases h0 : lb * oi / 10000 = 0
+  · simp [h0]
+  · simp only [h0, ite_false, beq_iff_eq]
+
+/-- Closed form of `validate_live_notional` over its Rust types: the closeout errors first, then
+    `BoundsExceeded` unless `0 < cap` and `post ≤ cap`, where `cap` is the least of `2^44`, the
+    policy, the vault share `⌊equity × κ / 10_000⌋` and the closeout cap. -/
+theorem validateLiveNotional_eq (oi fe k pol post : Nat) (ho : oi ≤ Margin.U16_MAX)
+    (hf : fe ≤ U64_MAX) (hk : k ≤ Margin.U16_MAX) :
+    validateLiveNotional oi fe k pol post =
+      if fe * oi / 10000 = 0 then .error .invalidConfig
+      else if fe * oi / 10000 > U64_MAX then .error .overflow
+      else if min (min MAX_POSITION_NOTIONAL pol) (min (fe * k / 10000) (fe * oi / 10000)) = 0 ∨
+          post > min (min MAX_POSITION_NOTIONAL pol) (min (fe * k / 10000) (fe * oi / 10000))
+        then .error .boundsExceeded
+      else .ok () := by
+  have hp : fe * k ≤ U64_MAX * Margin.U16_MAX := Nat.mul_le_mul hf hk
+  unfold validateLiveNotional
+  rw [if_neg (by simp only [U64_MAX, Margin.U16_MAX, U128_MAX] at *; omega),
+    closeoutNotionalCap_eq oi fe ho hf]
+  by_cases h0 : fe * oi / 10000 = 0
+  · simp [h0]
+  · by_cases h1 : fe * oi / 10000 > U64_MAX
+    · simp [h0, h1]
+    · simp only [h0, h1, ite_false]
+      by_cases h2 : min (min MAX_POSITION_NOTIONAL pol) (min (fe * k / 10000) (fe * oi / 10000)) = 0 ∨
+          post > min (min MAX_POSITION_NOTIONAL pol) (min (fe * k / 10000) (fe * oi / 10000))
+      · rw [if_pos h2, if_pos (by simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq]; exact h2)]
+      · rw [if_neg h2, if_neg (by simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq]; exact h2)]
+
+/-- `validate_live_notional` accepts exactly the post-trade notionals under every cap: the hard cap
+    `2^44`, the policy, the vault share (`notional × 10_000 ≤ equity × κ`) and the closeout share
+    (`notional × 10_000 ≤ equity × share`), provided the closeout cap is valid and the least cap is
+    positive. Hypotheses: the Rust parameter types. -/
+theorem validateLiveNotional_ok_iff (oi fe k pol post : Nat) (ho : oi ≤ Margin.U16_MAX)
+    (hf : fe ≤ U64_MAX) (hk : k ≤ Margin.U16_MAX) :
+    validateLiveNotional oi fe k pol post = .ok () ↔
+      0 < fe * oi / 10000 ∧ fe * oi / 10000 ≤ U64_MAX ∧
+        0 < min (min MAX_POSITION_NOTIONAL pol) (min (fe * k / 10000) (fe * oi / 10000)) ∧
+        post ≤ MAX_POSITION_NOTIONAL ∧ post ≤ pol ∧ post * 10000 ≤ fe * k ∧
+        post * 10000 ≤ fe * oi := by
+  rw [validateLiveNotional_eq oi fe k pol post ho hf hk]
+  have e1 : post * 10000 ≤ fe * k ↔ post ≤ fe * k / 10000 :=
+    (Nat.le_div_iff_mul_le (by decide)).symm
+  have e2 : post * 10000 ≤ fe * oi ↔ post ≤ fe * oi / 10000 :=
+    (Nat.le_div_iff_mul_le (by decide)).symm
+  rw [e1, e2]
+  by_cases h0 : fe * oi / 10000 = 0
+  · simp only [h0, ite_true, reduceCtorEq, false_iff]; omega
+  · by_cases h1 : fe * oi / 10000 > U64_MAX
+    · simp only [h0, h1, ite_true, ite_false, reduceCtorEq, false_iff]; omega
+    · simp only [h0, h1, ite_false]
+      by_cases h2 : min (min MAX_POSITION_NOTIONAL pol) (min (fe * k / 10000) (fe * oi / 10000)) = 0 ∨
+          post > min (min MAX_POSITION_NOTIONAL pol) (min (fe * k / 10000) (fe * oi / 10000))
+      · rw [if_pos h2]; simp only [reduceCtorEq, false_iff]; omega
+      · rw [if_neg h2]; simp only [true_iff]; omega
+
 end ColadaEngine
