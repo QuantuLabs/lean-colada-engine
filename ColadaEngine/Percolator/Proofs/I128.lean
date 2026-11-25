@@ -697,4 +697,425 @@ theorem subAssign_spec (x : U128Bpf) (r : BitVec 128) :
     (x.subAssign r).toNat = U128.subAssign x.toNat r.toNat := sub_spec x r
 
 end U128Bpf
+
+/-! ## The Kani newtypes compute the same meaning -/
+namespace I128Kani
+
+private theorem map_new_toInt (o : Option (BitVec 128)) :
+    (o.map new).map toInt = o.map BitVec.toInt := by
+  cases o <;> rfl
+
+/-- Kani `checkedAdd` agrees with the meaning. -/
+theorem checkedAdd_spec (x : I128Kani) (r : BitVec 128) :
+    (x.checkedAdd r).map toInt = I128.checkedAdd x.toInt r.toInt := by
+  simp only [checkedAdd, map_new_toInt, prim_checkedAdd]; rfl
+/-- Kani `checkedSub` agrees with the meaning. -/
+theorem checkedSub_spec (x : I128Kani) (r : BitVec 128) :
+    (x.checkedSub r).map toInt = I128.checkedSub x.toInt r.toInt := by
+  simp only [checkedSub, map_new_toInt, prim_checkedSub]; rfl
+/-- Kani `checkedMul` agrees with the meaning. -/
+theorem checkedMul_spec (x : I128Kani) (r : BitVec 128) :
+    (x.checkedMul r).map toInt = I128.checkedMul x.toInt r.toInt := by
+  simp only [checkedMul, map_new_toInt, prim_checkedMul]; rfl
+/-- Kani `checkedDiv` agrees with the meaning. -/
+theorem checkedDiv_spec (x : I128Kani) (r : BitVec 128) :
+    (x.checkedDiv r).map toInt = I128.checkedDiv x.toInt r.toInt := by
+  simp only [checkedDiv, map_new_toInt, prim_checkedDiv]; rfl
+/-- Kani `saturatingAdd` agrees with the meaning. -/
+theorem saturatingAdd_spec (x : I128Kani) (r : BitVec 128) : (x.saturatingAdd r).toInt = I128.saturatingAdd x.toInt r.toInt :=
+  prim_saturatingAdd _ _
+/-- Kani `saturatingSub` agrees with the meaning. -/
+theorem saturatingSub_spec (x : I128Kani) (r : BitVec 128) : (x.saturatingSub r).toInt = I128.saturatingSub x.toInt r.toInt :=
+  prim_saturatingSub _ _
+/-- Kani `saturatingAddI128` agrees with the meaning. -/
+theorem saturatingAddI128_spec (x : I128Kani) (r : I128Kani) : (x.saturatingAddI128 r).toInt = I128.saturatingAddI128 x.toInt r.toInt :=
+  prim_saturatingAdd _ _
+/-- Kani `saturatingSubI128` agrees with the meaning. -/
+theorem saturatingSubI128_spec (x : I128Kani) (r : I128Kani) : (x.saturatingSubI128 r).toInt = I128.saturatingSubI128 x.toInt r.toInt :=
+  prim_saturatingSub _ _
+/-- Kani `wrappingAdd` agrees with the meaning. -/
+theorem wrappingAdd_spec (x : I128Kani) (r : BitVec 128) : (x.wrappingAdd r).toInt = I128.wrappingAdd x.toInt r.toInt :=
+  prim_wrappingAdd _ _
+/-- Kani `add` agrees with the meaning. -/
+theorem add_spec (x : I128Kani) (r : BitVec 128) : (x.add r).toInt = I128.add x.toInt r.toInt :=
+  prim_saturatingAdd _ _
+/-- Kani `addI128` agrees with the meaning. -/
+theorem addI128_spec (x : I128Kani) (r : I128Kani) : (x.addI128 r).toInt = I128.addI128 x.toInt r.toInt :=
+  prim_saturatingAdd _ _
+/-- Kani `sub` agrees with the meaning. -/
+theorem sub_spec (x : I128Kani) (r : BitVec 128) : (x.sub r).toInt = I128.sub x.toInt r.toInt :=
+  prim_saturatingSub _ _
+/-- Kani `subI128` agrees with the meaning. -/
+theorem subI128_spec (x : I128Kani) (r : I128Kani) : (x.subI128 r).toInt = I128.subI128 x.toInt r.toInt :=
+  prim_saturatingSub _ _
+/-- Kani `addAssign` agrees with the meaning. -/
+theorem addAssign_spec (x : I128Kani) (r : BitVec 128) : (x.addAssign r).toInt = I128.addAssign x.toInt r.toInt :=
+  prim_saturatingAdd _ _
+/-- Kani `subAssign` agrees with the meaning. -/
+theorem subAssign_spec (x : I128Kani) (r : BitVec 128) : (x.subAssign r).toInt = I128.subAssign x.toInt r.toInt :=
+  prim_saturatingSub _ _
+/-- Kani `abs` agrees with the meaning. -/
+theorem abs_spec (x : I128Kani) : x.abs.toInt = I128.abs x.toInt := prim_saturatingAbs _
+/-- Kani unary `-` agrees with the meaning. -/
+theorem neg_spec (x : I128Kani) : x.neg.toInt = I128.neg x.toInt := prim_saturatingNeg _
+/-- Kani `unsigned_abs` agrees with the meaning. -/
+theorem unsignedAbs_spec (x : I128Kani) : x.unsignedAbs.toNat = I128.unsignedAbs x.toInt :=
+  prim_unsignedAbs _
+/-- Kani `is_zero` agrees with the meaning. -/
+theorem isZero_spec (x : I128Kani) : x.isZero = I128.isZero x.toInt := by
+  unfold isZero I128.isZero toInt
+  by_cases h : x.val = 0
+  · simp [h]
+  · have : x.val.toInt ≠ 0 := fun e => h (BitVec.toInt_inj.mp (by simpa using e))
+    rw [show (x.val == 0) = false by simpa using h, show (x.val.toInt == 0) = false by simpa using this]
+/-- Kani `is_negative` agrees with the meaning. -/
+theorem isNegative_spec (x : I128Kani) : x.isNegative = I128.isNegative x.toInt := rfl
+/-- Kani `is_positive` agrees with the meaning. -/
+theorem isPositive_spec (x : I128Kani) : x.isPositive = I128.isPositive x.toInt := rfl
+/-- Kani `Ord` agrees with the meaning. -/
+theorem cmp_spec (x y : I128Kani) : x.cmp y = I128.cmp x.toInt y.toInt := prim_cmp _ _
+/-- Kani `PartialOrd` agrees with the meaning. -/
+theorem partialCmp_spec (x y : I128Kani) : x.partialCmp y = I128.partialCmp x.toInt y.toInt := by
+  simp [partialCmp, I128.partialCmp, cmp_spec]
+/-- Kani derived `PartialEq` agrees with the meaning. -/
+theorem eq_spec (x y : I128Kani) : x.eq y = I128.eq x.toInt y.toInt := by
+  unfold eq I128.eq toInt
+  by_cases h : x.val = y.val
+  · rw [h]; simp
+  · have : x.val.toInt ≠ y.val.toInt := fun e => h (BitVec.toInt_inj.mp e)
+    rw [show (x.val == y.val) = false by simpa using h, show (x.val.toInt == y.val.toInt) = false by simpa using this]
+/-- Kani `From<i64>` agrees with the meaning. -/
+theorem fromI64_spec (v : BitVec 64) : (fromI64 v).toInt = I128.fromI64 v.toInt := prim_i64 v
+/-- Kani constants hold `0`, `MIN`, `MAX`. -/
+theorem toInt_consts : ZERO.toInt = I128.ZERO ∧ MIN.toInt = I128.MIN ∧ MAX.toInt = I128.MAX :=
+  ⟨by decide, toInt_i128Min, toInt_i128Max⟩
+
+end I128Kani
+
+namespace U128Kani
+
+private theorem map_new_toNat (o : Option (BitVec 128)) :
+    (o.map new).map toNat = o.map BitVec.toNat := by
+  cases o <;> rfl
+
+/-- Kani `checkedAdd` agrees with the meaning. -/
+theorem checkedAdd_spec (x : U128Kani) (r : BitVec 128) :
+    (x.checkedAdd r).map toNat = U128.checkedAdd x.toNat r.toNat := by
+  simp only [checkedAdd, map_new_toNat, U_prim_checkedAdd]; rfl
+/-- Kani `checkedSub` agrees with the meaning. -/
+theorem checkedSub_spec (x : U128Kani) (r : BitVec 128) :
+    (x.checkedSub r).map toNat = U128.checkedSub x.toNat r.toNat := by
+  simp only [checkedSub, map_new_toNat, U_prim_checkedSub]; rfl
+/-- Kani `checkedMul` agrees with the meaning. -/
+theorem checkedMul_spec (x : U128Kani) (r : BitVec 128) :
+    (x.checkedMul r).map toNat = U128.checkedMul x.toNat r.toNat := by
+  simp only [checkedMul, map_new_toNat, U_prim_checkedMul]; rfl
+/-- Kani `checkedDiv` agrees with the meaning. -/
+theorem checkedDiv_spec (x : U128Kani) (r : BitVec 128) :
+    (x.checkedDiv r).map toNat = U128.checkedDiv x.toNat r.toNat := by
+  simp only [checkedDiv, map_new_toNat, U_prim_checkedDiv]; rfl
+/-- Kani `saturatingAdd` agrees with the meaning. -/
+theorem saturatingAdd_spec (x : U128Kani) (r : BitVec 128) : (x.saturatingAdd r).toNat = U128.saturatingAdd x.toNat r.toNat :=
+  U_prim_saturatingAdd _ _
+/-- Kani `saturatingSub` agrees with the meaning. -/
+theorem saturatingSub_spec (x : U128Kani) (r : BitVec 128) : (x.saturatingSub r).toNat = U128.saturatingSub x.toNat r.toNat :=
+  U_prim_saturatingSub _ _
+/-- Kani `saturatingAddU128` agrees with the meaning. -/
+theorem saturatingAddU128_spec (x : U128Kani) (r : U128Kani) : (x.saturatingAddU128 r).toNat = U128.saturatingAddU128 x.toNat r.toNat :=
+  U_prim_saturatingAdd _ _
+/-- Kani `saturatingSubU128` agrees with the meaning. -/
+theorem saturatingSubU128_spec (x : U128Kani) (r : U128Kani) : (x.saturatingSubU128 r).toNat = U128.saturatingSubU128 x.toNat r.toNat :=
+  U_prim_saturatingSub _ _
+/-- Kani `saturatingMul` agrees with the meaning. -/
+theorem saturatingMul_spec (x : U128Kani) (r : BitVec 128) : (x.saturatingMul r).toNat = U128.saturatingMul x.toNat r.toNat :=
+  U_prim_saturatingMul _ _
+/-- Kani `wrappingAdd` agrees with the meaning. -/
+theorem wrappingAdd_spec (x : U128Kani) (r : BitVec 128) : (x.wrappingAdd r).toNat = U128.wrappingAdd x.toNat r.toNat :=
+  U_prim_wrappingAdd _ _
+/-- Kani `add` agrees with the meaning. -/
+theorem add_spec (x : U128Kani) (r : BitVec 128) : (x.add r).toNat = U128.add x.toNat r.toNat :=
+  U_prim_saturatingAdd _ _
+/-- Kani `addU128` agrees with the meaning. -/
+theorem addU128_spec (x : U128Kani) (r : U128Kani) : (x.addU128 r).toNat = U128.addU128 x.toNat r.toNat :=
+  U_prim_saturatingAdd _ _
+/-- Kani `sub` agrees with the meaning. -/
+theorem sub_spec (x : U128Kani) (r : BitVec 128) : (x.sub r).toNat = U128.sub x.toNat r.toNat :=
+  U_prim_saturatingSub _ _
+/-- Kani `subU128` agrees with the meaning. -/
+theorem subU128_spec (x : U128Kani) (r : U128Kani) : (x.subU128 r).toNat = U128.subU128 x.toNat r.toNat :=
+  U_prim_saturatingSub _ _
+/-- Kani `mul` agrees with the meaning. -/
+theorem mul_spec (x : U128Kani) (r : BitVec 128) : (x.mul r).toNat = U128.mul x.toNat r.toNat :=
+  U_prim_saturatingMul _ _
+/-- Kani `mulU128` agrees with the meaning. -/
+theorem mulU128_spec (x : U128Kani) (r : U128Kani) : (x.mulU128 r).toNat = U128.mulU128 x.toNat r.toNat :=
+  U_prim_saturatingMul _ _
+/-- Kani `addAssign` agrees with the meaning. -/
+theorem addAssign_spec (x : U128Kani) (r : BitVec 128) : (x.addAssign r).toNat = U128.addAssign x.toNat r.toNat :=
+  U_prim_saturatingAdd _ _
+/-- Kani `subAssign` agrees with the meaning. -/
+theorem subAssign_spec (x : U128Kani) (r : BitVec 128) : (x.subAssign r).toNat = U128.subAssign x.toNat r.toNat :=
+  U_prim_saturatingSub _ _
+/-- Kani `/` agrees with the meaning (including the panic on zero). -/
+theorem div_spec (x : U128Kani) (r : BitVec 128) :
+    (x.div r).map toNat = U128.div x.toNat r.toNat := by
+  have h := U_prim_div x.val r
+  unfold div; revert h; generalize u128Div x.val r = e; cases e <;> intro h <;> exact h
+/-- Kani `/ U128` agrees with the meaning. -/
+theorem divU128_spec (x r : U128Kani) :
+    (x.divU128 r).map toNat = U128.divU128 x.toNat r.toNat := by
+  have h := U_prim_div x.val r.val
+  unfold divU128 U128.divU128; revert h; generalize u128Div x.val r.val = e
+  cases e <;> intro h <;> exact h
+/-- Kani `max` agrees with the meaning. -/
+theorem max_spec (x y : U128Kani) : (x.max y).toNat = U128.max x.toNat y.toNat := by
+  unfold max U128.max toNat
+  by_cases h : y.val.toNat ≤ x.val.toNat
+  · have : y.val.ule x.val = true := by simpa [BitVec.ule_iff_le, BitVec.le_def] using h
+    simp [this, h]
+  · have : y.val.ule x.val = false := by
+      cases e : y.val.ule x.val
+      · rfl
+      · exact absurd (by simpa [BitVec.ule_iff_le, BitVec.le_def] using e) h
+    simp [this, show ¬ x.val.toNat ≥ y.val.toNat from h]
+/-- Kani `min` agrees with the meaning. -/
+theorem min_spec (x y : U128Kani) : (x.min y).toNat = U128.min x.toNat y.toNat := by
+  unfold min U128.min toNat
+  by_cases h : x.val.toNat ≤ y.val.toNat
+  · have : x.val.ule y.val = true := by simpa [BitVec.ule_iff_le, BitVec.le_def] using h
+    simp [this, h]
+  · have : x.val.ule y.val = false := by
+      cases e : x.val.ule y.val
+      · rfl
+      · exact absurd (by simpa [BitVec.ule_iff_le, BitVec.le_def] using e) h
+    simp [this, h]
+/-- Kani `is_zero` agrees with the meaning. -/
+theorem isZero_spec (x : U128Kani) : x.isZero = U128.isZero x.toNat := by
+  unfold isZero U128.isZero toNat
+  by_cases h : x.val = 0
+  · simp [h]
+  · have : x.val.toNat ≠ 0 := fun e => h (BitVec.eq_of_toNat_eq (by simpa using e))
+    rw [show (x.val == 0) = false by simpa using h, show (x.val.toNat == 0) = false by simpa using this]
+/-- Kani `Ord` agrees with the meaning. -/
+theorem cmp_spec (x y : U128Kani) : x.cmp y = U128.cmp x.toNat y.toNat := U_prim_cmp _ _
+/-- Kani derived `PartialEq` agrees with the meaning. -/
+theorem eq_spec (x y : U128Kani) : x.eq y = U128.eq x.toNat y.toNat := by
+  unfold eq U128.eq toNat
+  by_cases h : x.val = y.val
+  · rw [h]; simp
+  · have : x.val.toNat ≠ y.val.toNat := fun e => h (BitVec.eq_of_toNat_eq e)
+    rw [show (x.val == y.val) = false by simpa using h, show (x.val.toNat == y.val.toNat) = false by simpa using this]
+/-- Kani `From<u64>` agrees with the meaning. -/
+theorem fromU64_spec (v : BitVec 64) : (fromU64 v).toNat = U128.fromU64 v.toNat := U_prim_u64 v
+
+end U128Kani
+
+/-! ## The two `cfg` variants agree
+
+`toKani` reads the deployed halves into the Kani newtype. Every method commutes with it, so
+whatever Kani proves about a method of the newtype holds of the deployed `[u64; 2]` type. -/
+
+/-- The Kani value the deployed halves stand for. -/
+def I128Bpf.toKani (x : I128Bpf) : I128Kani := ⟨x.get⟩
+/-- The Kani value the deployed halves stand for. -/
+def U128Bpf.toKani (x : U128Bpf) : U128Kani := ⟨x.get⟩
+
+namespace I128Bpf
+
+/-- Reading the halves into the Kani newtype loses nothing and is one-to-one. -/
+theorem toKani_injective {x y : I128Bpf} (h : x.toKani = y.toKani) : x = y := by
+  have : x.get = y.get := congrArg I128Kani.val h
+  rw [← new_get x, ← new_get y, this]
+@[simp] theorem toKani_new (v : BitVec 128) : (new v).toKani = I128Kani.new v := by
+  simp [toKani, get_new, I128Kani.new]
+private theorem map_toKani (o : Option (BitVec 128)) :
+    (o.map new).map toKani = o.map I128Kani.new := by
+  cases o <;> simp
+
+/-- Deployed and Kani `checkedAdd` agree. -/
+theorem agree_checkedAdd (x : I128Bpf) (r : BitVec 128) :
+    (x.checkedAdd r).map toKani = x.toKani.checkedAdd r := by
+  simp only [checkedAdd, I128Kani.checkedAdd, map_toKani]; rfl
+/-- Deployed and Kani `checkedSub` agree. -/
+theorem agree_checkedSub (x : I128Bpf) (r : BitVec 128) :
+    (x.checkedSub r).map toKani = x.toKani.checkedSub r := by
+  simp only [checkedSub, I128Kani.checkedSub, map_toKani]; rfl
+/-- Deployed and Kani `checkedMul` agree. -/
+theorem agree_checkedMul (x : I128Bpf) (r : BitVec 128) :
+    (x.checkedMul r).map toKani = x.toKani.checkedMul r := by
+  simp only [checkedMul, I128Kani.checkedMul, map_toKani]; rfl
+/-- Deployed and Kani `checkedDiv` agree. -/
+theorem agree_checkedDiv (x : I128Bpf) (r : BitVec 128) :
+    (x.checkedDiv r).map toKani = x.toKani.checkedDiv r := by
+  simp only [checkedDiv, I128Kani.checkedDiv, map_toKani]; rfl
+/-- Deployed and Kani `saturatingAdd` agree. -/
+theorem agree_saturatingAdd (x : I128Bpf) (r : BitVec 128) : (x.saturatingAdd r).toKani = x.toKani.saturatingAdd r := by
+  simp [saturatingAdd, I128Kani.saturatingAdd, toKani, get_new, add, sub, I128Kani.add, I128Kani.sub]
+/-- Deployed and Kani `saturatingSub` agree. -/
+theorem agree_saturatingSub (x : I128Bpf) (r : BitVec 128) : (x.saturatingSub r).toKani = x.toKani.saturatingSub r := by
+  simp [saturatingSub, I128Kani.saturatingSub, toKani, get_new, add, sub, I128Kani.add, I128Kani.sub]
+/-- Deployed and Kani `wrappingAdd` agree. -/
+theorem agree_wrappingAdd (x : I128Bpf) (r : BitVec 128) : (x.wrappingAdd r).toKani = x.toKani.wrappingAdd r := by
+  simp [wrappingAdd, I128Kani.wrappingAdd, toKani, get_new, add, sub, I128Kani.add, I128Kani.sub]
+/-- Deployed and Kani `add` agree. -/
+theorem agree_add (x : I128Bpf) (r : BitVec 128) : (x.add r).toKani = x.toKani.add r := by
+  simp [add, I128Kani.add, toKani, get_new, add, sub, I128Kani.add, I128Kani.sub]
+/-- Deployed and Kani `sub` agree. -/
+theorem agree_sub (x : I128Bpf) (r : BitVec 128) : (x.sub r).toKani = x.toKani.sub r := by
+  simp [sub, I128Kani.sub, toKani, get_new, add, sub, I128Kani.add, I128Kani.sub]
+/-- Deployed and Kani `addAssign` agree. -/
+theorem agree_addAssign (x : I128Bpf) (r : BitVec 128) : (x.addAssign r).toKani = x.toKani.addAssign r := by
+  simp [addAssign, I128Kani.addAssign, toKani, get_new, add, sub, I128Kani.add, I128Kani.sub]
+/-- Deployed and Kani `subAssign` agree. -/
+theorem agree_subAssign (x : I128Bpf) (r : BitVec 128) : (x.subAssign r).toKani = x.toKani.subAssign r := by
+  simp [subAssign, I128Kani.subAssign, toKani, get_new, add, sub, I128Kani.add, I128Kani.sub]
+/-- Deployed and Kani `saturatingAddI128` agree. -/
+theorem agree_saturatingAddI128 (x r : I128Bpf) : (x.saturatingAddI128 r).toKani = x.toKani.saturatingAddI128 r.toKani := by
+  simp [saturatingAddI128, I128Kani.saturatingAddI128, toKani, get_new]
+/-- Deployed and Kani `saturatingSubI128` agree. -/
+theorem agree_saturatingSubI128 (x r : I128Bpf) : (x.saturatingSubI128 r).toKani = x.toKani.saturatingSubI128 r.toKani := by
+  simp [saturatingSubI128, I128Kani.saturatingSubI128, toKani, get_new]
+/-- Deployed and Kani `addI128` agree. -/
+theorem agree_addI128 (x r : I128Bpf) : (x.addI128 r).toKani = x.toKani.addI128 r.toKani := by
+  simp [addI128, I128Kani.addI128, toKani, get_new]
+/-- Deployed and Kani `subI128` agree. -/
+theorem agree_subI128 (x r : I128Bpf) : (x.subI128 r).toKani = x.toKani.subI128 r.toKani := by
+  simp [subI128, I128Kani.subI128, toKani, get_new]
+/-- Deployed and Kani `abs` agree. -/
+theorem agree_abs (x : I128Bpf) : x.abs.toKani = x.toKani.abs := by
+  simp [abs, I128Kani.abs, toKani, get_new]
+/-- Deployed and Kani `neg` agree. -/
+theorem agree_neg (x : I128Bpf) : x.neg.toKani = x.toKani.neg := by
+  simp [neg, I128Kani.neg, toKani, get_new]
+/-- Deployed and Kani `unsigned_abs` agree. -/
+theorem agree_unsignedAbs (x : I128Bpf) : x.unsignedAbs = x.toKani.unsignedAbs := rfl
+/-- Deployed `is_zero` (two limb tests) and Kani `is_zero` (`self.0 == 0`) agree. -/
+theorem agree_isZero (x : I128Bpf) : x.isZero = x.toKani.isZero := by
+  rw [isZero_spec, I128Kani.isZero_spec]; rfl
+/-- Deployed `is_negative` (sign of the high limb) and Kani `is_negative` agree. -/
+theorem agree_isNegative (x : I128Bpf) : x.isNegative = x.toKani.isNegative := by
+  rw [isNegative_spec, I128Kani.isNegative_spec]; rfl
+/-- Deployed `is_positive` (`!is_zero && !is_negative`) and Kani `is_positive` (`> 0`) agree. -/
+theorem agree_isPositive (x : I128Bpf) : x.isPositive = x.toKani.isPositive := by
+  rw [isPositive_spec, I128Kani.isPositive_spec]; rfl
+/-- Deployed and Kani `Ord` agree. -/
+theorem agree_cmp (x y : I128Bpf) : x.cmp y = x.toKani.cmp y.toKani := rfl
+/-- Deployed (limb-wise) and Kani (value) `PartialEq` agree. -/
+theorem agree_eq (x y : I128Bpf) : x.eq y = x.toKani.eq y.toKani := by
+  rw [eq_spec, I128Kani.eq_spec]; rfl
+/-- Deployed and Kani constants, `new`, `set`, `From`, `Default`, `Debug`, `Display` agree. -/
+theorem agree_misc (x : I128Bpf) (v : BitVec 128) (w : BitVec 64) :
+    ZERO.toKani = I128Kani.ZERO ∧ MIN.toKani = I128Kani.MIN ∧ MAX.toKani = I128Kani.MAX ∧
+    (new v).toKani = I128Kani.new v ∧ (x.set v).toKani = x.toKani.set v ∧
+    (fromI128 v).toKani = I128Kani.fromI128 v ∧ (fromI64 w).toKani = I128Kani.fromI64 w ∧
+    x.intoI128 = x.toKani.intoI128 ∧ default.toKani = I128Kani.default ∧
+    x.debugFmt = x.toKani.debugFmt ∧ x.displayFmt = x.toKani.displayFmt := by
+  refine ⟨by decide, by decide, by decide, toKani_new v, toKani_new v, toKani_new v,
+    toKani_new _, rfl, by decide, rfl, rfl⟩
+
+end I128Bpf
+
+namespace U128Bpf
+
+/-- Reading the halves into the Kani newtype is one-to-one. -/
+theorem toKani_injective {x y : U128Bpf} (h : x.toKani = y.toKani) : x = y := by
+  have : x.get = y.get := congrArg U128Kani.val h
+  rw [← new_get x, ← new_get y, this]
+@[simp] theorem toKani_new (v : BitVec 128) : (new v).toKani = U128Kani.new v := by
+  simp [toKani, get_new, U128Kani.new]
+private theorem map_toKani (o : Option (BitVec 128)) :
+    (o.map new).map toKani = o.map U128Kani.new := by
+  cases o <;> simp
+
+/-- Deployed and Kani `checkedAdd` agree. -/
+theorem agree_checkedAdd (x : U128Bpf) (r : BitVec 128) :
+    (x.checkedAdd r).map toKani = x.toKani.checkedAdd r := by
+  simp only [checkedAdd, U128Kani.checkedAdd, map_toKani]; rfl
+/-- Deployed and Kani `checkedSub` agree. -/
+theorem agree_checkedSub (x : U128Bpf) (r : BitVec 128) :
+    (x.checkedSub r).map toKani = x.toKani.checkedSub r := by
+  simp only [checkedSub, U128Kani.checkedSub, map_toKani]; rfl
+/-- Deployed and Kani `checkedMul` agree. -/
+theorem agree_checkedMul (x : U128Bpf) (r : BitVec 128) :
+    (x.checkedMul r).map toKani = x.toKani.checkedMul r := by
+  simp only [checkedMul, U128Kani.checkedMul, map_toKani]; rfl
+/-- Deployed and Kani `checkedDiv` agree. -/
+theorem agree_checkedDiv (x : U128Bpf) (r : BitVec 128) :
+    (x.checkedDiv r).map toKani = x.toKani.checkedDiv r := by
+  simp only [checkedDiv, U128Kani.checkedDiv, map_toKani]; rfl
+/-- Deployed and Kani `saturatingAdd` agree. -/
+theorem agree_saturatingAdd (x : U128Bpf) (r : BitVec 128) : (x.saturatingAdd r).toKani = x.toKani.saturatingAdd r := by
+  simp [saturatingAdd, U128Kani.saturatingAdd, toKani, get_new, add, sub, U128Kani.add, U128Kani.sub]
+/-- Deployed and Kani `saturatingSub` agree. -/
+theorem agree_saturatingSub (x : U128Bpf) (r : BitVec 128) : (x.saturatingSub r).toKani = x.toKani.saturatingSub r := by
+  simp [saturatingSub, U128Kani.saturatingSub, toKani, get_new, add, sub, U128Kani.add, U128Kani.sub]
+/-- Deployed and Kani `saturatingMul` agree. -/
+theorem agree_saturatingMul (x : U128Bpf) (r : BitVec 128) : (x.saturatingMul r).toKani = x.toKani.saturatingMul r := by
+  simp [saturatingMul, U128Kani.saturatingMul, toKani, get_new, add, sub, U128Kani.add, U128Kani.sub]
+/-- Deployed and Kani `wrappingAdd` agree. -/
+theorem agree_wrappingAdd (x : U128Bpf) (r : BitVec 128) : (x.wrappingAdd r).toKani = x.toKani.wrappingAdd r := by
+  simp [wrappingAdd, U128Kani.wrappingAdd, toKani, get_new, add, sub, U128Kani.add, U128Kani.sub]
+/-- Deployed and Kani `add` agree. -/
+theorem agree_add (x : U128Bpf) (r : BitVec 128) : (x.add r).toKani = x.toKani.add r := by
+  simp [add, U128Kani.add, toKani, get_new, add, sub, U128Kani.add, U128Kani.sub]
+/-- Deployed and Kani `sub` agree. -/
+theorem agree_sub (x : U128Bpf) (r : BitVec 128) : (x.sub r).toKani = x.toKani.sub r := by
+  simp [sub, U128Kani.sub, toKani, get_new, add, sub, U128Kani.add, U128Kani.sub]
+/-- Deployed and Kani `mul` agree. -/
+theorem agree_mul (x : U128Bpf) (r : BitVec 128) : (x.mul r).toKani = x.toKani.mul r := by
+  simp [mul, U128Kani.mul, toKani, get_new, add, sub, U128Kani.add, U128Kani.sub]
+/-- Deployed and Kani `addAssign` agree. -/
+theorem agree_addAssign (x : U128Bpf) (r : BitVec 128) : (x.addAssign r).toKani = x.toKani.addAssign r := by
+  simp [addAssign, U128Kani.addAssign, toKani, get_new, add, sub, U128Kani.add, U128Kani.sub]
+/-- Deployed and Kani `subAssign` agree. -/
+theorem agree_subAssign (x : U128Bpf) (r : BitVec 128) : (x.subAssign r).toKani = x.toKani.subAssign r := by
+  simp [subAssign, U128Kani.subAssign, toKani, get_new, add, sub, U128Kani.add, U128Kani.sub]
+/-- Deployed and Kani `saturatingAddU128` agree. -/
+theorem agree_saturatingAddU128 (x r : U128Bpf) : (x.saturatingAddU128 r).toKani = x.toKani.saturatingAddU128 r.toKani := by
+  simp [saturatingAddU128, U128Kani.saturatingAddU128, toKani, get_new]
+/-- Deployed and Kani `saturatingSubU128` agree. -/
+theorem agree_saturatingSubU128 (x r : U128Bpf) : (x.saturatingSubU128 r).toKani = x.toKani.saturatingSubU128 r.toKani := by
+  simp [saturatingSubU128, U128Kani.saturatingSubU128, toKani, get_new]
+/-- Deployed and Kani `addU128` agree. -/
+theorem agree_addU128 (x r : U128Bpf) : (x.addU128 r).toKani = x.toKani.addU128 r.toKani := by
+  simp [addU128, U128Kani.addU128, toKani, get_new]
+/-- Deployed and Kani `subU128` agree. -/
+theorem agree_subU128 (x r : U128Bpf) : (x.subU128 r).toKani = x.toKani.subU128 r.toKani := by
+  simp [subU128, U128Kani.subU128, toKani, get_new]
+/-- Deployed and Kani `mulU128` agree. -/
+theorem agree_mulU128 (x r : U128Bpf) : (x.mulU128 r).toKani = x.toKani.mulU128 r.toKani := by
+  simp [mulU128, U128Kani.mulU128, toKani, get_new]
+/-- Deployed and Kani `/` agree, including the panic. -/
+theorem agree_div (x : U128Bpf) (r : BitVec 128) : (x.div r).map toKani = x.toKani.div r := by
+  unfold div U128Kani.div; simp only [toKani]; generalize u128Div x.get r = e
+  cases e <;> simp [Except.map, get_new, U128Kani.new]
+/-- Deployed and Kani `/ U128` agree. -/
+theorem agree_divU128 (x r : U128Bpf) : (x.divU128 r).map toKani = x.toKani.divU128 r.toKani := by
+  unfold divU128 U128Kani.divU128; simp only [toKani]; generalize u128Div x.get r.get = e
+  cases e <;> simp [Except.map, get_new, U128Kani.new]
+/-- Deployed and Kani `max` agree. -/
+theorem agree_max (x y : U128Bpf) : (x.max y).toKani = x.toKani.max y.toKani := by
+  unfold max U128Kani.max toKani; split <;> simp_all
+/-- Deployed and Kani `min` agree. -/
+theorem agree_min (x y : U128Bpf) : (x.min y).toKani = x.toKani.min y.toKani := by
+  unfold min U128Kani.min toKani; split <;> simp_all
+/-- Deployed `is_zero` (two limb tests) and Kani `is_zero` agree. -/
+theorem agree_isZero (x : U128Bpf) : x.isZero = x.toKani.isZero := by
+  rw [isZero_spec, U128Kani.isZero_spec]; rfl
+/-- Deployed and Kani `Ord` agree. -/
+theorem agree_cmp (x y : U128Bpf) : x.cmp y = x.toKani.cmp y.toKani := rfl
+/-- Deployed (limb-wise) and Kani `PartialEq` agree. -/
+theorem agree_eq (x y : U128Bpf) : x.eq y = x.toKani.eq y.toKani := by
+  rw [eq_spec, U128Kani.eq_spec]; rfl
+/-- Deployed and Kani constants, `new`, `set`, `From`, `Default`, `Debug`, `Display` agree. -/
+theorem agree_misc (x : U128Bpf) (v : BitVec 128) (w : BitVec 64) :
+    ZERO.toKani = U128Kani.ZERO ∧ MAX.toKani = U128Kani.MAX ∧
+    (new v).toKani = U128Kani.new v ∧ (x.set v).toKani = x.toKani.set v ∧
+    (fromU128 v).toKani = U128Kani.fromU128 v ∧ (fromU64 w).toKani = U128Kani.fromU64 w ∧
+    x.intoU128 = x.toKani.intoU128 ∧ default.toKani = U128Kani.default ∧
+    x.debugFmt = x.toKani.debugFmt ∧ x.displayFmt = x.toKani.displayFmt := by
+  refine ⟨by decide, by decide, toKani_new v, toKani_new v, toKani_new v,
+    toKani_new _, rfl, by decide, rfl, rfl⟩
+
+end U128Bpf
 end ColadaEngine.Percolator
