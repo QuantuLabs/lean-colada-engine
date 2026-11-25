@@ -3570,4 +3570,158 @@ theorem slice_core_WF (M idx o c : Nat) (e : RiskEngine) (h : RiskEngine.WF M e)
     · exact sliceRest_WF M idx o c e _ _ _ _ h hi
         (sat_abs_le _ (acct_WF M e idx h (WF_idx M e idx h hi)).2.2.2.2.2.2.2.1)
 
+/-- `charge_liquidation_fee_delta` (`colada.rs:2011`) keeps the engine well formed in every
+    outcome. Precondition: `idx < MAX_ACCOUNTS`. -/
+theorem charge_fee_WF (M idx t o paid : Nat) (e : RiskEngine) (h : RiskEngine.WF M e) (hi : idx < M) :
+    AllPost (charge_liquidation_fee_delta idx t o paid) e (RiskEngine.WF M) := by
+  intro r e' hx
+  rw [charge_fee_exec] at hx
+  cases hf : liquidation_fee_for_abs e t o with
+  | none => rw [hf] at hx; cases hx; exact h
+  | some raw =>
+    rw [hf] at hx
+    dsimp only at hx
+    split at hx
+    · cases hx; exact h
+    · split at hx
+      · cases hx; exact h
+      · cases hx
+        apply WF_insurance
+        exact set_capital_WF M e idx _ h (WF_idx M e idx h hi) (satU_lt 128 _)
+
+/-- `settle_mark_to_oracle_best_effort` (`colada.rs:2574`) keeps the engine well formed (the
+    PnL saturates). Precondition: the oracle is a `u64`. -/
+theorem mark_best_effort_WF (M : Nat) (e e' : RiskEngine) (idx o : Nat) (h : RiskEngine.WF M e)
+    (ho : InU 64 o) (hs : settle_mark_to_oracle_best_effort M e idx o = .ok e') : RiskEngine.WF M e' := by
+  unfold settle_mark_to_oracle_best_effort at hs
+  split at hs
+  · cases hs
+  · have hi : idx < M := by omega
+    split at hs
+    · injection hs with hs; subst hs
+      exact WF_entry M e idx o h (WF_idx M e idx h hi) ho
+    · split at hs
+      · cases hs
+      · rename_i _ mark _
+        injection hs with hs; subst hs
+        have h1 := set_pnl_WF M e idx (i128_sat_add (acct e idx).pnl mark) h (WF_idx M e idx h hi) (satI_InI _)
+        exact WF_entry M _ idx o h1 (WF_idx M _ idx h1 hi) ho
+
+/-- The crank's best-effort maintenance fee, lifted to the engine monad, keeps the engine well
+    formed in every outcome. Precondition: `now` is a `u64`. -/
+theorem fee_best_effortM_WF (M idx now : Nat) (e : RiskEngine) (h : RiskEngine.WF M e) (hn : InU 64 now) :
+    AllPost (fee_best_effortM M idx now) e (RiskEngine.WF M) := by
+  unfold fee_best_effortM
+  refine AllPost_get_bind _ _ _ ?_
+  split
+  · rename_i r e' paid heq
+    exact AllPost_set _ _ _ (best_effort_maintenance_WF M idx now e e' paid h hn heq)
+  · intro r e' hx; cases hx; exact h
+
+/-- `touch_account_for_liquidation` (`colada.rs:1362`) leaves a well-formed engine in every
+    outcome. Preconditions: `now` and the oracle are `u64`. -/
+theorem touch_liq_WF (M idx now o : Nat) (e : RiskEngine) (h : RiskEngine.WF M e) (hn : InU 64 now)
+    (ho : InU 64 o) : AllPost (touch_account_for_liquidation M idx now o) e (RiskEngine.WF M) := by
+  unfold touch_account_for_liquidation
+  refine AllPost_liftStep_bind _ _ _ _ h ?_
+  intro e1 h1
+  have w1 := touch_account_WF M e e1 idx h h1
+  refine AllPost_get_bind _ _ _ ?_
+  refine AllPost_liftStep_bind _ _ _ _ w1 ?_
+  intro e2 h2
+  have w2 := mark_best_effort_WF M e1 e2 idx o w1 ho h2
+  refine AllPost_get_bind _ _ _ ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => fee_best_effortM_WF M idx now e2 w2 hn)
+  refine AllPost_liftStep_bind _ _ _ _ w2 ?_
+  intro e3 h3
+  exact fee_best_effortM_WF M idx now e3 (update_slope_WF M e2 e3 idx w2 h3) hn
+
+/-- `liquidate_at_oracle` (`colada.rs:2242`) leaves a well-formed engine in EVERY outcome: no
+    liquidation, partial close, the `Overflow` fallback to a full close from the partly written
+    state, the follow-up full close, both fees, every `Err` and panic. Every field stays within
+    its Rust width. The oracle bound comes from the function's own check (`≤ MAX_ORACLE_PRICE`).
+    Precondition: `now` is a `u64` (its Rust type). -/
+theorem liquidate_WF (M idx now o : Nat) (e : RiskEngine) (h : RiskEngine.WF M e) (hn : InU 64 now) :
+    AllPost (liquidate_at_oracle M idx now o) e (RiskEngine.WF M) := by
+  unfold liquidate_at_oracle
+  refine AllPost_liftStep_bind _ _ _ _ h ?_
+  intro e1 h1
+  have s1 := set_slot_WF M e e1 now h hn h1
+  refine AllPost_get_bind _ _ _ ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ s1) (fun hc1 => ?_)
+  have hi : idx < M := by
+    have : ¬ idx ≥ M := fun hh => hc1 (Or.inl hh)
+    omega
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_throw_bind _ _ _ _ s1) (fun hc2 => ?_)
+  have ho : InU 64 o := by
+    unfold InU MAX_ORACLE_PRICE at *
+    have h64 : (2 : Nat) ^ 64 = 18446744073709551616 := by rfl
+    rw [h64]; omega
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ s1) (fun _ => ?_)
+  refine AllPost_bind_post _ _ _ _ (touch_liq_WF M idx now o e1 s1 hn ho) ?_
+  intro _ e2 s2
+  refine AllPost_get_bind _ _ _ ?_
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ s2) (fun _ => ?_)
+  split
+  rename_i c full _
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ s2) (fun _ => ?_)
+  lift_lets
+  intro j2 j
+  have hj2 : ∀ u a b E4, RiskEngine.WF M E4 → AllPost (j2 u a b) E4 (RiskEngine.WF M) := by
+    intro u a b E4 s4
+    simp only [j2]
+    refine AllPost_modify_bind _ _ _ _ ?_
+    refine AllPost_pure _ _ _ ?_
+    unfold RiskEngine.WF at *
+    obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, _, a20⟩ := s4
+    exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, by show u64_sat_add _ _ < 2 ^ 64; unfold u64_sat_add; exact satU_lt 64 _, a20⟩
+  have hj : ∀ out E', RiskEngine.WF M E' → AllPost (j out) E' (RiskEngine.WF M) := by
+    intro outcome E' sE
+    simp only [j]
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => AllPost_pure _ _ _ sE) (fun _ => ?_)
+    show AllPost (charge_liquidation_fee_delta _ _ _ _ >>= _) _ _
+    refine AllPost_bind_post _ _ _ _ (charge_fee_WF M idx _ o 0 E' sE hi) ?_
+    intro fee E3 s3
+    refine AllPost_get_bind _ _ _ ?_
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+    rotate_left
+    · exact hj2 () outcome.abs_pos fee E3 s3
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+    rotate_left
+    · exact hj2 () outcome.abs_pos fee E3 s3
+    refine AllPost_bind_post _ _ _ _ (close_core_WF M idx o E3 s3 hi ho) ?_
+    intro fb E5 s5
+    show AllPost (if _ then _ else _) _ _
+    refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+    rotate_left
+    · exact hj2 () outcome.abs_pos fee E5 s5
+    show AllPost (charge_liquidation_fee_delta _ _ _ _ >>= _) _ _
+    refine AllPost_bind_post _ _ _ _ (charge_fee_WF M idx _ o _ E5 s5 hi) ?_
+    intro x E6 s6
+    exact hj2 () (u128_sat_add outcome.abs_pos fb.abs_pos) x E6 s6
+  show AllPost (if _ then _ else _) _ _
+  refine AllPost_ite _ _ _ _ _ (fun _ => ?_) (fun _ => ?_)
+  · refine AllPost_bind_post _ _ _ _ (close_core_WF M idx o e2 s2 hi ho) ?_
+    intro out E' sE
+    exact hj out E' sE
+  · refine AllPost_tryR_bind _ _ _ _ (slice_core_WF M idx o c e2 s2 hi ho) ?_
+    intro r E' sE
+    split
+    · refine AllPost_bind_post _ _ _ _ (AllPost_pure _ _ _ sE) ?_
+      intro out E'' sE'
+      exact hj out E'' sE'
+    · refine AllPost_bind_post _ _ _ _ (close_core_WF M idx o E' sE hi ho) ?_
+      intro out E'' sE'
+      exact hj out E'' sE'
+    · exact AllPost_throw_bind _ _ _ _ sE
+
 end ColadaEngine.Percolator
