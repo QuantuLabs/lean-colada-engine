@@ -20,7 +20,7 @@ Rust: `colada-engine/percolator` at commit 5a45cbd (`src/colada.rs`, `tests/kani
 | Rust function (file:line) | Lean specification | Theorems | Status | Kani harness it settles |
 |---|---|---|---|---|
 | `touch_account_full` (colada.rs:2604) | `Local.touch_account_full` (Trading.lean) | `FM.touch_account_full_only_canon`, `FM.room_of_only`, `FM.touch_account_used`, `FM.settle_mark_used` (CrankInv.lean), on `FS.touch_account_full_canon` | proven for every value | 138 `proof_touch_account_full_preserves_inv` (kani.rs:7327): `inv_aggregates`, `inv_per_account` (the whole `canonical_inv`) after the call |
-| `liquidate_at_oracle` (colada.rs:2242) | `liquidate_at_oracle` (Liquidation.lean) | `KaniFM.kani86_harness`, `KaniFM.lpSync` (FinalFM.lean) | proven within the harness's bounds (the harness has no symbolic input; `MAX_ACCOUNTS = 4`) | 86 `proof_liquidate_preserves_inv` (kani.rs:4282) |
+| `liquidate_at_oracle` (colada.rs:2242) | `liquidate_at_oracle` (Liquidation.lean) | `KaniFM.kani86_harness`, `KaniFM.lpSync` (FinalFM.lean); fee step for every state: `FM.liquidation_fee_canon`, `FM.capital_to_insurance_canon` (CrankInv2.lean) | proven within the harness's bounds (the harness has no symbolic input; `MAX_ACCOUNTS = 4`) | 86 `proof_liquidate_preserves_inv` (kani.rs:4282) |
 | `keeper_crank` (colada.rs:1700) | `keeper_crank` (Crank.lean) | `KaniFM.kani89_keeper_crank_preserves_inv` (FinalFMb.lean) | proven within the harness's bounds (every `now ∈ [100, 200]`) | 89 `proof_keeper_crank_preserves_inv` (kani.rs:4416): INV and `last_crank_slot = now`, `Ok` forced |
 | `deposit` → `keeper_crank` → `withdraw` | `deposit`, `keeper_crank`, `withdraw` | `KaniFM.kani95_sequence_deposit_crank_withdraw` (FinalFMe.lean); `KaniFM.canon_of_same`, `KaniFM.sameView_sound`, `KaniFM.h95CheckOf_sound`, `KaniFM.allFrom_append` (FinalFMd.lean); `FD.deposit_canon`, `FD.withdraw_flat_canon`, `KaniFL.withdrawCommit_ok_flat` (existing) | proven within the harness's bounds (every deposit `1000 < d < 50 000`, every withdrawal `0 < w < d/2`) | 95 `proof_sequence_deposit_crank_withdraw` (kani.rs:4649): INV at each of the four points, each call succeeds |
 | `keeper_crank` with a funding rate | `keeper_crank` | `KaniFM.kani97_crank_with_funding_preserves_inv` (FinalFMc.lean) | proven within the harness's bounds (every rate `−100 < r < 100`) | 97 `proof_crank_with_funding_preserves_inv` (kani.rs:4755): INV before and after, `Ok`, `last_crank_slot = 100` |
@@ -58,6 +58,11 @@ Rust: `colada-engine/percolator` at commit 5a45cbd (`src/colada.rs`, `tests/kani
 - `KaniFM.canon_of_same`: a state that agrees with a `CanonInv` state on the accounts, the bitmap,
   the free list, the aggregates, the vault, the insurance balance and the account cap, with its
   cursors in range, satisfies `CanonInv` (for every `M`).
+- `FM.capital_to_insurance_canon`: `CanonInv M e`, `is_used M e idx`, `pay ≤ capital` → the state
+  with `pay` moved from the account's capital (`set_capital`) into the insurance balance and fee
+  revenue (`saturating_add`) satisfies `CanonInv M` (no saturation hypothesis).
+- `FM.liquidation_fee_canon`: `CanonInv M e`, `is_used M e idx`,
+  `(charge_liquidation_fee_delta idx t o p).exec e = (.ok r, e')` → `CanonInv M e'`.
 
 ## Open
 
@@ -70,6 +75,9 @@ Rust: `colada-engine/percolator` at commit 5a45cbd (`src/colada.rs`, `tests/kani
   (iii) a frame through the slice-to-full fallback, which restarts from the partly written state
   of a slice that failed with `Overflow`. The walk through `closeRest`/`sliceRest` exceeds the
   heartbeat budget with the generic step macro (see `docs/scope/fl.md`); not written in the time box.
+  Proven toward it, for every state: the liquidation fee step keeps `CanonInv`
+  (`FM.liquidation_fee_canon`, CrankInv2.lean), since it only moves at most the account's capital
+  into the insurance fund.
 - **89 / 95 / 97 for every value** (`keeper_crank` keeps `CanonInv` for every state): not proven.
   The per-visit steps are proven (`FS.fee_best_effort_canonBut`, `FS.keeper_touch_account_canon`,
   `FS.touch_for_liquidation_canon`); a crank-level induction needs the liquidation step above and a
@@ -97,6 +105,8 @@ Rust: `colada-engine/percolator` at commit 5a45cbd (`src/colada.rs`, `tests/kani
 | `KaniFM.kani56_crank_charges_elapsed_slots`, `KaniFM.kani56_whole_crank` | propext, Classical.choice, Quot.sound |
 | `KaniFM.fee_step`, `KaniFM.accrue_Fr` | propext |
 | `KaniFM.H56_after_fee` | propext, Quot.sound |
+| `FM.u128_sat_add_le` | propext, Quot.sound |
+| `FM.capital_to_insurance_canon`, `FM.liquidation_fee_canon` | propext, Classical.choice, Quot.sound |
 
 No `sorry`, `native_decide`, `bv_decide`. The within-bounds proofs use `decide +kernel` (the kernel
 evaluates the model; no compiler trust).
