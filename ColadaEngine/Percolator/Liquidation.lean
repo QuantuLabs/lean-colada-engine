@@ -8,7 +8,7 @@ import ColadaEngine.Percolator.Funding
 
 namespace ColadaEngine.Percolator
 
-open Local
+open KeeperLocal
 
 /-- `colada.rs:1910` `mark_pnl_for_position`: the profit (or loss) of closing `pos` base units
     bought at `entry` at the price `oracle`: `(oracle − entry) × |pos| / 10^6` for a long,
@@ -26,9 +26,9 @@ def mark_pnl_for_position (pos : Int) (entry oracle : Nat) : Result Int :=
       | none => .error .Overflow
       | some r => .ok r
 
-/-! ## Local copies (owned by other modules; replaced at the merge) -/
+/-! ## KeeperLocal copies (owned by other modules; replaced at the merge) -/
 
-namespace Local
+namespace KeeperLocal
 
 /-- Pay `debt` out of the buckets of `vs` in order (`colada.rs:2902–2908`, inner loop). -/
 def payDebt : List Nat → Nat → List Nat
@@ -113,7 +113,7 @@ def avail_gross_of (e : RiskEngine) (idx : Nat) : Nat :=
   let a := acct e idx
   u128_sat_sub (clamp_pos_i128 a.pnl) a.reserved_pnl
 
-end Local
+end KeeperLocal
 
 /-! ## Liquidation amount and fee (`colada.rs:1932–2054`) -/
 
@@ -327,14 +327,14 @@ def touch_account_for_crank (M idx now_slot oracle_price : Nat) : EngM Unit := d
 
 /-- `colada.rs:1340` `touch_account_for_force_realize` (local copy): funding, checked mark
     settlement, best-effort fee. -/
-def touch_account_for_force_realize (M idx now_slot oracle_price : Nat) : EngM Unit := do
+def KeeperLocal.touch_account_for_force_realize (M idx now_slot oracle_price : Nat) : EngM Unit := do
   liftStep (fun e => touch_account M e idx)
   liftStep (fun e => settle_mark_to_oracle M e idx oracle_price)
   fee_best_effortM M idx now_slot
 
 /-- `colada.rs:1362` `touch_account_for_liquidation` (local copy): funding, saturating mark
     settlement (warmup restarted if available profit grew), best-effort fee. -/
-def touch_account_for_liquidation (M idx now_slot oracle_price : Nat) : EngM Unit := do
+def KeeperLocal.touch_account_for_liquidation (M idx now_slot oracle_price : Nat) : EngM Unit := do
   liftStep (fun e => touch_account M e idx)
   let old_avail_gross := avail_gross_of (← get) idx
   liftStep (fun e => settle_mark_to_oracle_best_effort M e idx oracle_price)

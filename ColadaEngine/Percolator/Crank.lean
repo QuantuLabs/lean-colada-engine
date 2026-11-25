@@ -8,11 +8,11 @@ import ColadaEngine.Percolator.Liquidation
 
 namespace ColadaEngine.Percolator
 
-open Local
+open KeeperLocal
 
-/-! ## Local copies (owned by other modules; replaced at the merge) -/
+/-! ## KeeperLocal copies (owned by other modules; replaced at the merge) -/
 
-namespace Local
+namespace KeeperLocal
 
 /-- `colada.rs:1310` `settle_warmup_to_capital_for_crank`: `settle_warmup_to_capital` with its
     error ignored (it fails before any write, so the state is unchanged on error). -/
@@ -80,7 +80,7 @@ def garbage_collect_dust (M : Nat) : EngM Nat := do
   modify (fun e => to_free.foldl free_slot e)
   return to_free.length
 
-end Local
+end KeeperLocal
 
 /-! ## Staleness gates (`colada.rs:1652–1679`) -/
 

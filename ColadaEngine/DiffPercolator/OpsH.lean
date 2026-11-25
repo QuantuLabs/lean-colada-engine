@@ -1,7 +1,7 @@
 /-
   Dispatch of the `wt/h` ops (keeper crank, liquidation, warmup, funding) to their own model
   (`Warmup`, `Funding`, `Liquidation`, `Crank`). These modules cannot be imported together with
-  `Fees` (`touch_account_for_force_realize`) or `Utilities` (the `Local` helpers), so this
+  `Fees` (`touch_account_for_force_realize`) or `Utilities` (the `KeeperLocal` helpers), so this
   dispatch is run by `scripts/trace-check.sh` through the interpreter (`lean --run`) instead of
   being linked into `tracecheck`.
 -/

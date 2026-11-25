@@ -6,7 +6,7 @@ import ColadaEngine.Percolator.Warmup
 
 namespace ColadaEngine.Percolator
 
-open Local
+open KeeperLocal
 
 /-- `colada.rs:2419` the longest interval (slots) `accrue_funding` accepts with a nonzero rate. -/
 def FUNDING_MAX_DT : Nat := 31536000

@@ -7,7 +7,7 @@ import ColadaEngine.Percolator.Crank
 
 namespace ColadaEngine.Percolator
 
-open Local
+open KeeperLocal
 
 /-- Helper: truncating division never increases the magnitude. -/
 theorem tdiv_natAbs_le (v : Int) (d : Nat) : (v.tdiv d).natAbs ≤ v.natAbs := by
@@ -86,10 +86,10 @@ theorem chkI_some {w : Nat} {x r : Int} (h : chkI w x = some r) : r = x ∧ InI 
 theorem i128_checked_mul_some {a b r : Int} (h : i128_checked_mul a b = some r) : r = a * b :=
   (chkI_some h).1
 /-- Helper. -/
-theorem i128_checked_add_some {a b r : Int} (h : i128_checked_add a b = some r) : r = a + b :=
+theorem KeeperLocal.i128_checked_add_some {a b r : Int} (h : i128_checked_add a b = some r) : r = a + b :=
   (chkI_some h).1
 /-- Helper. -/
-theorem i128_checked_sub_some {a b r : Int} (h : i128_checked_sub a b = some r) : r = a - b :=
+theorem KeeperLocal.i128_checked_sub_some {a b r : Int} (h : i128_checked_sub a b = some r) : r = a - b :=
   (chkI_some h).1
 /-- Helper. -/
 theorem i128_checked_div_some {a b r : Int} (h : i128_checked_div a b = some r) : r = a.tdiv b := by
@@ -183,11 +183,11 @@ theorem funding_zero_sum (d : Int) (l : List (Int × Int)) (hsum : (l.map Prod.f
   omega
 
 /-- Helper. -/
-theorem setAcct_size (e : RiskEngine) (idx : Nat) (a : Account) :
+theorem KeeperLocal.setAcct_size (e : RiskEngine) (idx : Nat) (a : Account) :
     (setAcct e idx a).accounts.size = e.accounts.size := by simp [setAcct]
 
 /-- Helper. -/
-theorem acct_setAcct_same (e : RiskEngine) (idx : Nat) (a : Account) (h : idx < e.accounts.size) :
+theorem KeeperLocal.acct_setAcct_same (e : RiskEngine) (idx : Nat) (a : Account) (h : idx < e.accounts.size) :
     acct (setAcct e idx a) idx = a := by
   simp [acct, setAcct, Array.getD_eq_getD_getElem?, h]
 
@@ -369,7 +369,7 @@ theorem withdrawable_pnl_le_pos (e : RiskEngine) (a : Account) (hr : InU 128 (cl
   split <;> (try split) <;> omega
 
 /-- Helper: a saturating product is at most the exact product. -/
-theorem mul_u128_le (a b : Nat) : mul_u128 a b ≤ a * b := by
+theorem KeeperLocal.mul_u128_le (a b : Nat) : mul_u128 a b ≤ a * b := by
   unfold mul_u128 u128_sat_mul satU; split <;> (try split) <;> omega
 
 /-- Helper. -/
@@ -609,7 +609,7 @@ theorem setAcct_WF (M : Nat) (e : RiskEngine) (idx : Nat) (a : Account)
   · exact hx ▸ ha
 
 /-- Helper: every slot of a well-formed engine holds a well-formed account. -/
-theorem acct_WF (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
+theorem KeeperLocal.acct_WF (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
     (hi : idx < e.accounts.size) : (acct e idx).WF := by
   have : acct e idx = e.accounts[idx] := by simp [acct, Array.getD_eq_getD_getElem?, hi]
   rw [this]
@@ -624,7 +624,7 @@ theorem satU_lt (w : Nat) (x : Int) : satU w x < 2 ^ w := by
   · split <;> omega
 
 /-- Helper: `set_pnl` with an `i128` value keeps the engine well formed. -/
-theorem set_pnl_WF (M : Nat) (e : RiskEngine) (idx : Nat) (p : Int)
+theorem KeeperLocal.set_pnl_WF (M : Nat) (e : RiskEngine) (idx : Nat) (p : Int)
     (h : RiskEngine.WF M e) (hi : idx < e.accounts.size) (hp : InI 128 p) :
     RiskEngine.WF M (set_pnl e idx p) := by
   unfold set_pnl
@@ -638,7 +638,7 @@ theorem set_pnl_WF (M : Nat) (e : RiskEngine) (idx : Nat) (p : Int)
     exact ⟨b1, b2, b3, hp, b5⟩
 
 /-- Helper: a used slot is below `MAX_ACCOUNTS`. -/
-theorem is_used_lt {M : Nat} {e : RiskEngine} {idx : Nat} (h : is_used M e idx = true) : idx < M := by
+theorem KeeperLocal.is_used_lt {M : Nat} {e : RiskEngine} {idx : Nat} (h : is_used M e idx = true) : idx < M := by
   unfold is_used at h; split at h
   · simp at h
   · omega
@@ -932,7 +932,7 @@ theorem accrue_funding_small_lost (e e' : RiskEngine) (now o : Nat)
 def Cons (e : RiskEngine) : Prop := e.c_tot + e.insurance_fund.balance ≤ e.vault
 
 /-- Helper: reading back the slot just written. -/
-theorem acct_setAcct_ne (e : RiskEngine) (i j : Nat) (a : Account) (h : i < e.accounts.size) :
+theorem KeeperLocal.acct_setAcct_ne (e : RiskEngine) (i j : Nat) (a : Account) (h : i < e.accounts.size) :
     acct (setAcct e i a) i = a := by
   simp [acct, setAcct, Array.getD_eq_getD_getElem?, h]
 
@@ -3061,7 +3061,7 @@ theorem WF_fee_credits (M : Nat) (e : RiskEngine) (idx : Nat) (x : Int) (h : Ris
 
 /-- Helper: `set_capital` with a `u128` value keeps the engine well formed (`c_tot` saturates
     within `u128`). -/
-theorem set_capital_WF (M : Nat) (e : RiskEngine) (idx c : Nat) (h : RiskEngine.WF M e)
+theorem KeeperLocal.set_capital_WF (M : Nat) (e : RiskEngine) (idx c : Nat) (h : RiskEngine.WF M e)
     (hi : idx < e.accounts.size) (hc : InU 128 c) : RiskEngine.WF M (set_capital e idx c) := by
   unfold set_capital
   apply setAcct_WF
@@ -3760,7 +3760,7 @@ theorem warmup_for_crank_WF (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngi
   · exact h
 
 /-- Helper: snapshotting the global funding index on an account keeps the engine well formed. -/
-theorem WF_funding_index (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
+theorem KeeperLocal.WF_funding_index (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
     (hi : idx < e.accounts.size) :
     RiskEngine.WF M (setAcct e idx { acct e idx with funding_index := e.funding_index_qpb_e6 }) := by
   apply setAcct_WF _ _ _ _ h
@@ -3771,7 +3771,7 @@ theorem WF_funding_index (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.
 
 /-- The dust scan of `garbage_collect_dust` (`colada.rs:1578–1634`) leaves a well-formed engine in
     every outcome. Precondition: `MAX_ACCOUNTS > 0`. -/
-theorem gc_scan_WF (M start : Nat) (hM : 0 < M) (l : List Nat) :
+theorem KeeperLocal.gc_scan_WF (M start : Nat) (hM : 0 < M) (l : List Nat) :
     ∀ (acc : List Nat) (e : RiskEngine), RiskEngine.WF M e →
       AllPost (gc_scan M start l acc) e (RiskEngine.WF M) := by
   induction l with
@@ -3855,7 +3855,7 @@ theorem gc_scan_lt (M start : Nat) (hM : 0 < M) (l : List Nat) :
       | split
 
 /-- Helper: the blank account is well formed. -/
-theorem empty_account_WF : empty_account.WF := by
+theorem KeeperLocal.empty_account_WF : empty_account.WF := by
   unfold Account.WF empty_account
   have hz : ZERO32.WF := by
     unfold Bytes32.WF ZERO32
@@ -3879,7 +3879,7 @@ theorem modify_mem {a : Array Nat} {i : Nat} {f : Nat → Nat} {P : Nat → Prop
 /-- `free_slot` (`colada.rs:1546`) keeps the engine well formed: the cleared bitmap word stays a
     `u64`, the slot index becomes the `u16` free-list head. Preconditions: `idx < MAX_ACCOUNTS ≤
     2^16`. -/
-theorem free_slot_WF (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
+theorem KeeperLocal.free_slot_WF (M : Nat) (e : RiskEngine) (idx : Nat) (h : RiskEngine.WF M e)
     (hi : idx < M) (hM : M ≤ 2 ^ 16) : RiskEngine.WF M (free_slot e idx) := by
   have h1 := setAcct_WF M e idx empty_account h empty_account_WF
   unfold free_slot clear_used

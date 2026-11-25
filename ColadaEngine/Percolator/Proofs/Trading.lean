@@ -284,10 +284,10 @@ theorem acc_modAcc {e : RiskEngine} {i j : Nat} {f : Account → Account} :
 @[simp] theorem accounts_size_setAcc {e : RiskEngine} {i : Nat} {a : Account} :
     (setAcc e i a).accounts.size = e.accounts.size := by simp [setAcc]
 
-theorem u128_sat_add_eq {a b : Nat} (h : a + b < 2 ^ 128) : u128_sat_add a b = a + b := by
+theorem Local.u128_sat_add_eq {a b : Nat} (h : a + b < 2 ^ 128) : u128_sat_add a b = a + b := by
   unfold u128_sat_add satU; split <;> (try split) <;> omega
 
-theorem u128_sat_add_le {a b : Nat} : u128_sat_add a b ≤ a + b := by
+theorem Local.u128_sat_add_le {a b : Nat} : u128_sat_add a b ≤ a + b := by
   unfold u128_sat_add satU; split <;> (try split) <;> omega
 theorem u128_sat_add_lt {a b : Nat} : u128_sat_add a b < 2 ^ 128 := by
   unfold u128_sat_add satU; split <;> (try split) <;> omega
@@ -431,10 +431,10 @@ theorem settleLossCore_consAt (h : ConsAt e i) : ConsAt (settleLossCore e i) i :
     · exact h1
   · exact h
 
-theorem u128_sat_sub_le {a b : Nat} : u128_sat_sub a b ≤ a := by
+theorem Local.u128_sat_sub_le {a b : Nat} : u128_sat_sub a b ≤ a := by
   unfold u128_sat_sub satU; split <;> (try split) <;> omega
 
-theorem mul_u128_le {a b : Nat} : mul_u128 a b ≤ a * b := by
+theorem Local.mul_u128_le {a b : Nat} : mul_u128 a b ≤ a * b := by
   unfold mul_u128 u128_sat_mul satU; split <;> (try split) <;> omega
 
 /-- The profit converted to capital is backed: `y = ⌊x·h_num/h_den⌋` never exceeds the residual
@@ -545,7 +545,7 @@ theorem settleLossCore_pp (hp : posPart (acc e i).pnl ≤ e.pnl_pos_tot) :
 end steps
 
 /-- check_inflow success bounds -/
-theorem check_inflow_ok {e : RiskEngine} {amount ti tc cap : Nat} {u : Unit}
+theorem Local.check_inflow_ok {e : RiskEngine} {amount ti tc cap : Nat} {u : Unit}
     (h : check_inflow e amount ti tc cap = .ok u) :
     e.vault + amount < 2 ^ 128 ∧ e.insurance_fund.balance + ti < 2 ^ 128 ∧
     e.insurance_fund.fee_revenue + ti < 2 ^ 128 ∧ e.c_tot + tc < 2 ^ 128 ∧ cap + tc < 2 ^ 128 := by
@@ -927,7 +927,7 @@ theorem deltaUpdate_ok {v o n r : Nat} (h : deltaUpdate v o n = .ok r) :
     · cases h
 
 
-theorem is_used_lt {M : Nat} {e : RiskEngine} {i : Nat} (h : is_used M e i = true) : i < M := by
+theorem Local.is_used_lt {M : Nat} {e : RiskEngine} {i : Nat} (h : is_used M e i = true) : i < M := by
   unfold is_used at h; split at h
   · cases h
   · omega

@@ -4,7 +4,7 @@
   mutated state when a Rust function returns `Err` (a caller that swallows the error with
   `let _ =` or `match` continues from that state), and a fault for Rust panics.
 
-  The section `ColadaEngine.Percolator.Local` holds faithful copies of functions outside this
+  The section `ColadaEngine.Percolator.KeeperLocal` holds faithful copies of functions outside this
   module's range (`colada.rs:693–1000`, `1190–1380`, `2892–2945`, `3490–3555`) that the range
   calls. They are replaced at the merge by the definitions of the modules that own them.
 -/
@@ -73,9 +73,9 @@ def strict {α : Type} (o : Option α) : EngM α :=
   | some a => pure a
   | none => panicM
 
-/-! ## Local copies (owned by other modules; replaced at the merge) -/
+/-! ## KeeperLocal copies (owned by other modules; replaced at the merge) -/
 
-namespace Local
+namespace KeeperLocal
 
 /-- The account in slot `idx` (`self.accounts[idx]`; `empty_account` past the end, where Rust
     would panic — every caller in this range has checked `idx < MAX_ACCOUNTS` first). -/
@@ -223,9 +223,9 @@ def settle_warmup_to_capital (M : Nat) (e : RiskEngine) (idx : Nat) : Result Ris
       .ok (setAcct e idx { acct e idx with warmup_slope_per_step := slope })
     else .ok e
 
-end Local
+end KeeperLocal
 
-open Local
+open KeeperLocal
 
 /-! ## Warmup (`colada.rs:2324–2392`) -/
 
