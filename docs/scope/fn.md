@@ -138,8 +138,8 @@ the trade's own checks, `colada.rs:2999–3006`, `3146`) and open-interest room.
 | `settle_mark_flat`, `settle_maintenance_fee_samePnl` | propext |
 | `FN.execute_trade_noop_flat_canon`, `FN.flat_open_canon`, `FN.kani79_inv_positions`, `FN.kani96_inv`, `FN.kani96`, `FN.kani122_inv` | propext, Classical.choice, Quot.sound |
 | `FN.flatOpenReady_sound`, `FN.kani94`, `FN.pfdp_gap` | propext, Quot.sound |
-| `FN.h79_ready`, `FN.h96_all_ok`, `FN.h122_ready`, `FN.h94_check`, `FN.h117_ready`, `FN.h118_p*`, `FN.h119_p*` (`decide +kernel`) | propext |
-| `FN.kani118_grid`, `FN.kani119_steps34_grid` | propext, Classical.choice, Quot.sound |
+| `FN.h79_ready`, `FN.h96_all_ok`, `FN.h122_ready`, `FN.h94_check`, `FN.h117_ready`, `FN.h117_00`–`h117_22` (`decide +kernel`) | propext |
+| `FN.kani118_grid`, `FN.kani119_steps34_grid`; the kernel evaluations `FN.h118_o*`, `FN.h118_p*`, `FN.h119_o*`, `FN.h119_p*`, `FN.h79_o*` (their statements use `allFrom` over the model's `keeper_crank` / `execute_trade`, whose definitions carry these axioms) | propext, Classical.choice, Quot.sound |
 | `FN.kani117`, `FN.kani118_at_oracles`, `FN.kani119_steps34_at_oracles`, `FN.kani79_ok_at_oracles`, `noSat_settled_at_oracle`, `settle_mark_bounded`, `noop_open_state` | propext, Classical.choice, Quot.sound |
 | `FN.touch_settled_noop`, `touch_account_settled`, `execute_trade_oracle_le` | propext, Quot.sound |
 | `execute_trade_noop_settled_canon`, `FN.kani117_ok_at_oracles`, `after_side_pnl_le`, `tradeAfter_pnl_le`, `tradeAfter_reserve_uncovered`, `tradeFill_reserve_necessary`, `execute_trade_reserve_necessary` | propext, Classical.choice, Quot.sound |
