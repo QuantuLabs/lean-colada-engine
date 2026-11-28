@@ -52,6 +52,7 @@ Spec.SessionArithM
 Spec.WrapperNetGate
 Spec.Incentive
 Spec.CloseExit
+Spec.ProtectiveTimeout
 # Props: properties proven on the specifications only.
 Props.QuoteProps
 Props.QuoteExecProps
@@ -102,6 +103,7 @@ Interface.SessionArith
 Interface.Policy
 Interface.QuoteExecution
 Interface.ExitApply
+Interface.ProtectiveTimeout
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -132,3 +134,4 @@ Headline.Exposure
 Headline.SessionArith
 Headline.Policy
 Headline.QuoteExecution
+Headline.ProtectiveTimeout
