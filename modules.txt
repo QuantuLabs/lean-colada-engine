@@ -58,6 +58,7 @@ Interface.PoolFee
 Interface.SessionMetrics
 Interface.NumBytes
 Interface.Error
+Interface.U256
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -70,3 +71,4 @@ Headline.PoolFee
 Headline.SessionMetrics
 Headline.NumBytes
 Headline.Error
+Headline.U256
