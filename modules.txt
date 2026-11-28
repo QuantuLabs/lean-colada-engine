@@ -101,6 +101,7 @@ Interface.Exposure
 Interface.SessionArith
 Interface.Policy
 Interface.QuoteExecution
+Interface.ExitApply
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
