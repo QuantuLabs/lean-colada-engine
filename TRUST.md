@@ -2,9 +2,10 @@
 
 Every theorem about the Rust is proven on a model extracted automatically from the Rust by an
 unverified translator (Charon and Aeneas, nightly 2026-11-25). No theorem here is about the deployed
-program as a whole. A theorem holds for the Rust crate `colada-engine` at 8f7606dd (or at the
-candidate c28dc4d3, or at the program candidates 006d4f53 and 3131d3ec, for the islands marked so)
-as far as every point below is faithful.
+program as a whole. A theorem holds for the Rust crate `colada-engine` at the program candidate
+65ad1449, or at 8f7606dd for the 8 functions of `cross` (section 6), as far as every point below
+is faithful.
+Section 5, item 18, says how each extraction was taken again at 65ad1449.
 
 ## 1. Two layers
 
@@ -43,9 +44,15 @@ statements and that the properties hold for the specifications. That the Rust sa
   difference: the library's `checked_rem` returns `Some` for `MIN % -1`, where Rust returns `None`.
   Its one use, in `div_i128_floor`, comes after `checked_div` on the same operands, which returns
   `None` for `MIN / -1`.
-- **The post-processing** of the generated Lean: it qualifies `read_discriminant` and renames the
-  parameters that shadow a declared name (`error` to `error1`, `secure` to `secure1`). It changes
-  no logic.
+- **The post-processing** of the generated Lean: it qualifies `read_discriminant`; it renames the
+  parameters that shadow a declared name (`error` to `error1`, `secure` to `secure1`); it gives the
+  Rust type `Bool` to a `let b ← if …` whose value is later negated, which Lean would elaborate as
+  a `Prop`; and, when two `FnOnce` implementations of function items get the same Lean name (Aeneas
+  names them after the trait, and prints "Name clash detected"), it renames each one after its
+  function, read from its doc comment, at its definition and at each use site, where the function
+  item is the one passed to `ok_or_else`. The last rule renames definitions in three extractions at
+  65ad1449: `CandOpen` (7), `Exit1` (4) and `Ring65b` (6). These rules rename or annotate; they
+  change no logic.
 
 ## 3. Hand models of library functions
 
@@ -84,10 +91,14 @@ each model. Per extraction:
 | program candidate 006d4f53, `pnl` | 7 | the 7 of `pnl` at 8f7606dd |
 | program candidate 3131d3ec, `accounting::ring` (`plan_trader_ring`, `advance_trader_ring`) | 1 | `Option::ok_or_else` |
 | program candidate 3131d3ec, `num::u256` (7 functions) | 0 | — |
+| program candidate 65ad1449, `net_exposure_within_limit` | 0 | — |
+| program candidate 65ad1449, `accounting` exit functions (16 functions) | 3 | `TryFrom<u128> for u64`, `i64::unsigned_abs`, `Option::ok_or_else` |
+| program candidate 65ad1449, `accounting::ring` taken whole | 2 | `Option::ok_or_else`, `Option::and_then` |
 
-That is 108 models. The same Rust function appears in several extractions; its model is then the
+That is 113 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
-(section 5, item 10).
+(section 5, item 10). The extractions taken again at 65ad1449 (section 5, item 18) keep their
+models.
 
 ## 4. Hand models of Rust code that Aeneas did not translate faithfully
 
@@ -106,6 +117,25 @@ same, word for word, except for the two `i64::try_from` models of the session co
 No theorem unfolds the models 2 to 5. The theorems that use these functions hold whatever the
 functions return.
 
+Three functions of the engine are Lean `opaque` constants, with no body and no model, in two
+extractions at 65ad1449:
+
+- `secure::checked_secure_fill` (`secure.rs:98`), in the exit extraction `Exit1`: its body calls
+  the `U256` division (section 6). `degraded_close_price` calls it, and the statements of
+  `degraded_close_price` (`Interface/CloseExit.lean`) take its answer as a hypothesis: each one
+  says what `degraded_close_price` returns when the fill returns a given value, or a given error.
+- `accounting::ring::checked_bucket_claim_total` (`ring.rs:4`), in `Ring65b`, the extraction of
+  `accounting::ring` taken whole: Aeneas does not translate it (the signature of
+  `Chain::try_fold`), and it stays as the program writes it. A theorem that uses it takes as a
+  hypothesis its specification, from the Rust body: it returns `Ok` of the owner and fee mature
+  amounts plus the 50 cells of each of the two rings when that sum is at most `2^64 − 1`, and
+  `Overflow` (12) when it is above.
+- `accounting::ring::apply_trader_ring_plan` (`ring.rs:179`), in `Ring65b`: the Lean that Aeneas
+  generates for its `iter_mut().enumerate()` loop does not typecheck against the Aeneas library.
+  `Headline/Ring.lean` (`balance`) states the write of a plan as this function makes it, by hand.
+
+No theorem uses the extraction `Ring65b` yet.
+
 ## 5. Choices in the `Interface/` statements
 
 1. **One structure pair per island.** `Model` lists the extracted functions with the signatures
@@ -121,14 +151,18 @@ functions return.
    `UninitializedAccount` (4). This encoding belongs to this repository: it gives distinct errors
    distinct codes, and it is not the Solana runtime's encoding. The statements use the
    `ColadaError` discriminants `Overflow` = 12, `TradingSessionScopeExceeded` = 63 and
-   `TradingSessionLaneTopologyInvalid` = 66 at 8f7606dd, and `InvalidOraclePrice` = 29 at c28dc4d3.
+   `TradingSessionLaneTopologyInvalid` = 66 at 8f7606dd, `InvalidOraclePrice` = 29 at c28dc4d3,
+   and, at 65ad1449, `InvalidConfig` = 10, `Underflow` = 13, `ExecutionBoundsExceeded` = 36,
+   `PoolMinimumOutNotMet` = 103 and `NetExposureLimitExceeded` = 131; the Instances check each code
+   on the extraction.
 4. **Copied reading definitions.** Some statements need a definition that the overlay's proofs use:
    `bytes`, `lane`, `laneCond`, `lanesFrom`, `market`, `inc`, `marketCond` and `marketsFrom`
    (`Interface/Session.lean`), `leValue` and `leNum` (`Interface/Bytes.lean`), `tickerChar` and
    `tickerOk` (`Interface/OracleAdmit.lean`), `magic`, `headerOk` and `t1Rule`
-   (`Interface/Liveness.lean`), and the exit-timeout `rule` (`Spec/ExitTimeout.lean`). Each is a
-   copy; the Instance proves the copy equal to the overlay's definition, by `rfl`, by unfolding or
-   by induction, so a statement here means what the overlay proves.
+   (`Interface/Liveness.lean`), `isOpen`, `isCloseFull` and `tri` (`Interface/QuoteExecution.lean`),
+   and the exit-timeout `rule` (`Spec/ExitTimeout.lean`). Each is a copy; the Instance proves the
+   copy equal to the overlay's definition, by `rfl`, by unfolding, by cases or by induction, so a
+   statement here means what the overlay proves.
 5. **Abstract account types.** `Interface/Codec.lean`, `Interface/Cross.lean` and
    `Interface/PoolFee.lean` leave the account structures abstract, read through field projections
    that the Instance sets to the Rust struct fields. Their statements describe a call that succeeds:
@@ -137,15 +171,16 @@ functions return.
    `fail .panic` (`Interface/Liveness.lean`, `Headline/Readers.lean`), as the extraction does.
 7. **Specifications shared with the overlay.** The overlay's equality proofs import the `module`
    specifications of this repository directly (`Spec/SessionM`, `Spec/SessionOrder`,
-   `Spec/OracleBudget`, `Spec/CandOpenM`, `Spec/SecureCandidateM`, and those of items 8, 15, 16 and 17),
+   `Spec/OracleBudget`, `Spec/CandOpenM`, `Spec/SecureCandidateM`, and those of items 8, 15 to 17,
+   19 and 20),
    and the reused files of `ColadaEngine/`. Its plain proof
    files use copies of the other specifications and properties; its gate compares each copy with
    the file here, apart from the import lines (25 copies, 0 differences on 2026-11-28). Its
    Instances import `Interface/` and `Headline/`.
-8. **Islands without an `Interface/` statement yet.** The equality proofs of `quote`, `policy`,
-   `guard`, `pnl`, `route`, `accounting::pool`, `exposure`, `secure` at 8f7606dd, and of part
-   of `session` and `state`, are plain Lean files (`funding` and `margin`: item 15; `convert`:
-   item 16). A `module`
+8. **Islands without an `Interface/` statement yet.** The equality proofs of `route`, of part of
+   `state`, and of `quote`, `policy`, `guard`, `pnl` and `secure` at 8f7606dd, are plain Lean
+   files (`funding` and `margin`: item 15; `convert`: item 16; `accounting::pool`, `exposure` and
+   `session`: item 20). A `module`
    file cannot import them, and a plain Instance file passes the 2.5 GB memory cap used for this
    work (the import base of a plain file alone passes it). For these islands the link between the
    specifications here and the Rust is made in the overlay, not in `Interface/`. At 006d4f53, the
@@ -153,10 +188,11 @@ functions return.
    `module` specifications of this repository (`Spec/QuoteM`, `Spec/PolicyM`, `Spec/QuoteAdmitM`,
    `Spec/QuoteResizeM`, `Spec/QuoteCloseM`, `Spec/QuoteModesM`, `Spec/FundingM`, `Spec/PnlCloseM`);
    `Interface/Quote.lean` states ten `quote` functions and `Interface/Pnl.lean` five `pnl`
-   functions (item 14); the other 28 `quote` functions have no `Interface/` statement yet.
-9. **`import all`.** Five Instances (`CandOpen`, `OracleBudget`, `PoolFee`, `SecureStep`,
-   `Session`) use `import all` on the overlay file they restate, to read bodies the module system
-   does not export.
+   functions (item 14); `Interface/Policy.lean` and `Interface/QuoteExecution.lean` state the other
+   28 `quote` functions (item 22).
+9. **`import all`.** Six Instances (`CandOpen`, `OracleBudget`, `PoolFee`, `SecureStep`,
+   `Session`, `SessionArith`) use `import all` on the overlay file they restate, to read bodies the
+   module system does not export.
    It adds no definition and no axiom.
 10. **Session conversions.** `legit_metric_values`, `as_i64` and `as_i64_u128` are proven on their
     own extraction from `crate::session::legit_metric_values` at 8f7606dd. In that extraction the
@@ -202,7 +238,8 @@ functions return.
     the fee side of `advance_trader_ring` repeats the loops of the owner side; the overlay proves
     the two copies equal by `rfl`. `checked_bucket_claim_total`, which Aeneas does not translate
     (the signature of `Chain::try_fold`), is called by neither function, and no statement here
-    depends on it: it is not stated as a hypothesis. The seven `num::u256` functions of item 11
+    depends on it (section 4 gives the specification that a theorem using it takes as a
+    hypothesis). The seven `num::u256` functions of item 11
     have at 3131d3ec an extraction identical to `Real/NumU256`, one source line comment aside.
 14. **`quote` and `pnl` at 006d4f53.** `Interface/Quote.lean` reads `ParentMarketPricingV1`,
     `ParentRuntimePricingV1` and `ParentExecutionQuoteV1` through their fields (`Model.market`,
@@ -241,7 +278,86 @@ functions return.
     model and no `U256`. `Interface/Net.lean` reads the candidate through
     `gross_floor_normalized_base_q64` and the long base of its side aggregates; a `ColadaError` is
     numbered by its discriminant, and the Instance checks by `rfl` that `NetExposureLimitExceeded`
-    is 131. The other extractions were not taken again at 65ad1449.
+    is 131.
+18. **Every extraction taken again at 65ad1449.** Charon and Aeneas were run at 65ad1449 with the
+    command of each extraction that the overlay's proofs use (32 commands), and each output was
+    compared with the overlay's file after the same post-processing, source line comments aside.
+    17 are identical. 11 differ in nothing but the variant `NetExposureLimitExceeded` in
+    `Types.lean`, with an identical `Funs.lean`: `funding`, `margin`, `exposure`, `session`, `error`,
+    `accounting::pool`, the open cost and pool fee of c28dc4d3, `step_side`, `quote` and `pnl` at
+    006d4f53, and `accounting::ring` at 3131d3ec. The overlay now holds the 65ad1449 files of these
+    11, and every proof builds on them. The Charon output of `cross` is identical apart from
+    `ColadaError`; Aeneas on its moves passes the 2.5 GB cap (the moves together, each move alone,
+    and with the two encoders opaque), so the proofs of the 8 functions of `cross` stay on their
+    extraction at 8f7606dd. The
+    extractions of `quote`, `pnl` and `secure` at 8f7606dd differ as they did at 006d4f53, where
+    their functions were proven again (items 12 and 14).
+19. **Exit functions at 65ad1449.** Seven functions of `accounting::{liquidation, close,
+    terminal}` are proven on their own extraction at 65ad1449 (`Real/Exit1`: 16 functions with
+    `--start-from`, `checked_secure_fill` opaque, section 4), against `Spec/Incentive.lean` and
+    `Spec/CloseExit.lean`, in a `module` file: the forced-close incentive (both kinds), the terminal
+    liquidation and settlement incentives, the closed terminal surplus route,
+    `close_only_valuation_live_vnext`, `decrease_remaining_allocated_atoms` and
+    `degraded_close_price`. `Interface/Incentive.lean`
+    reads each plan through the fields these functions read or write (released atoms, free atoms,
+    payable claims, fee claim, fee ring cell, reward, reward revision, terminal total, backing, the
+    final status as `liquidated`) and states each write through a setter (`setL`, `setP`, `setT`,
+    `setF`, `setS`); the Instance sets each setter to the Rust struct update of the same fields, so
+    a successful call returns the input plan with these fields written and the others unchanged.
+    `Interface/CloseExit.lean` reads a position through its allocated atoms and its signed size.
+    The 9 plan appliers of the same extraction are stated in `Interface/ExitApply.lean` (item 23).
+20. **`accounting::pool`, `exposure` and `session` in `module` form.** At 65ad1449, their proofs
+    are `module` copies of the plain proofs, as in items 15 and 16, against `module` copies of
+    their specifications (`Spec/PoolM`, `Spec/PoolCountM`, `Spec/PoolFeeM`, `Spec/ExposureM`,
+    `Spec/ExposureRiskM`, `Spec/SessionArithM`), and the plain copies left the overlay's gate. The
+    proof of `vnext_pool_close` carries a heartbeat limit of 200,000 in the `module` form.
+    `Interface/Pool.lean` reads a margin account through its pool
+    fields (`Margin`), the result of an add through its margin account and minted shares, and an LP
+    position through its shares, pending claim and fee checkpoint. `Interface/Exposure.lean` reads
+    a FeedOI account through its open-interest fields (`oi`), its funded filled notional and funded
+    count (`filled`, `count`: bytes 0..16 and 16..24 of `reserved`, little-endian), and two
+    erasures: `frame`, the account with its open-interest, count, revision and last-mutation fields
+    set to zero, and `rest`, the account with the 24 funded bytes set to zero. "No other field
+    changes" is `frame k = frame f` for the open-interest writes, and `rest k = rest f` for the
+    funded adjustment.
+21. **The wrapper's limit rules.** `Spec/WrapperNetGate.lean` is a hand specification of code of
+    the program's wrapper (`open_finalize` at 65ad1449), which is not extracted: a limit of 10,000
+    bps or more skips the net test, and a limit of 0 is read as 1,000 bps.
+    `Headline/WrapperNetGate.lean` composes it with the extracted net test (`Interface/Net.lean`).
+    No theorem says that the wrapper follows the hand specification.
+22. **Session arithmetic, admission rules and the other `quote` functions.**
+    `Interface/SessionArith.lean` states the six `session` functions of item 20 that
+    `Interface/Session.lean` does not state, on the `session` extraction at 65ad1449; it reads a
+    `TraderLegitState` through its flags and its count of qualifying resolved cycles, and uses the
+    codes 12 (`Overflow`) and `2^32 + 2` (`InvalidAccountData`). `Interface/Policy.lean` states the
+    11 admission rules of `quote::policy` and the 2 guard-order functions of `quote::guard` proven
+    at 006d4f53 that `Interface/Quote.lean` does not state; `validate_numeric_envelope` answers
+    `MatcherError::Overflow` (2) through `EngineError::Custom`. `Interface/QuoteExecution.lean`
+    states the 15 other `quote` functions. It reads a `VNextMode` and a `PositionResize` through
+    the Instance's readers `spec_mode` and `spec_resize`, which send each variant to the mode of
+    the same name (`spec_mode` is stated one to one), a `PositionVNext` through the ten fields that
+    `position_resize` reads (`Model.pos`), a `CollateralObservation` through its two input slots,
+    a `[u64; 3]` through its three entries (`tri`), and the two pricing structures through their
+    fields. The proofs are those of item 8 at 006d4f53, on the `quote` extraction at 65ad1449
+    (item 18).
+23. **Plan appliers at 65ad1449.** The 9 functions of `Real/Exit1` that apply a plan to an
+    account (`apply_live_close_full_margin_plan` and `apply_live_close_full_position_plan`, the
+    terminal collect of a margin, bucket, position and solvency account, the terminal finalize of
+    a margin, position and solvency account) have no specification file and no equality proof in
+    the overlay: the Instance proves the statements of `Interface/ExitApply.lean` on the
+    extraction, 6 by `rfl`, the collect and the finalize of a position by cases on the forced-close
+    kind (1 or not) and on the pending episode (1 or not), and the collect of a solvency account
+    through the monad law `bind_tc_ok` of the Aeneas library (`Result` is an interaction tree whose
+    bind does not reduce by `rfl`). `Interface/ExitApply.lean` leaves the four account types and
+    the three plan types abstract, reads each plan through the fields the appliers read and an
+    account through the three fields they test or keep (`allocated_user_atoms_total`,
+    `forced_close_kind`, `episode_pending`), and states each write through a setter (`setMargin`,
+    `setBucket`, `clearPosition`, `collectPosition`, `finalizePosition`, `setSolvency`,
+    `setSolvencyFinal`). The Instance sets each setter to the Rust struct update of the fields
+    named in its documentation, so each applier returns the input account with these fields
+    written and the others unchanged. Read in this repository alone, the statements say that each
+    applier never fails and that its result is the setter applied to the input account and to the
+    plan fields named.
 
 ## 6. Not covered
 
@@ -251,10 +367,16 @@ functions return.
 - Whether a specification is the right rule. The specifications were written from the Rust and its
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
-- For the 11 proven functions whose source changed between 8f7606dd and c28dc4d3, the theorems are
-  about 8f7606dd.
-- At 3131d3ec: the functions outside `accounting/ring.rs` and `num/u256.rs`, whose source is that
-  of 006d4f53 and which were not extracted again.
-- At 65ad1449: the extractions other than `net_exposure_within_limit`, not taken again (those that
-  carry `ColadaError` have it without the variant 131), and the two limit rules of the program's
-  wrapper (a limit of 10,000 bps or more skips the check; a limit of 0 is read as 1,000 bps).
+- At the candidate c28dc4d3: the 11 proven functions whose source there differs from 8f7606dd; their
+  theorems are about the extraction of 8f7606dd.
+- At 65ad1449: the 8 functions of `cross`, whose theorems are about their extraction at 8f7606dd
+  (section 5, item 18), with a `ColadaError` without the variant 131.
+- At 65ad1449, in `accounting::{close, liquidation, terminal, solvency, position}` (75 functions,
+  each extracted alone with `--start-from`): 5 functions that Aeneas refuses (`plan_live_close_full`,
+  `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
+  `plan_terminal_finalize_vnext`), 12 for which Aeneas passes the 2.5 GB cap, and 36 translated but
+  not proven. 22 are proven.
+- The value of `checked_secure_fill`, and of `checked_bucket_claim_total` and
+  `apply_trader_ring_plan` in `Real/Ring65b` (section 4).
+- The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand
+  specification of its two limit rules, not a proof about that code.

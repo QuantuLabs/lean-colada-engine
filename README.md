@@ -1,23 +1,18 @@
 # lean-colada-engine
 
 Lean 4 theorems about the Rust crate `colada-engine` (directory `programs/engine` of the Colada
-program repository) at commit 8f7606dd (`8f7606dda0e255b804a37aa4ad0f7568ea43128b`). Two islands
-are stated on a candidate source of the same crate, commit c28dc4d3
-(`c28dc4d3f8e3b15e4e35db6fd1820a27d345cb2a`): the open cost and the pool fee charged on an Open.
-Twenty-two functions are stated on the program candidate 006d4f53
-(`006d4f533b453f9d9acf7658219fcfd88329e598`): `accounting::solvency::step_side`, the episode
-readers `state::episode::read_u64` and `read_i64`, the four `secure` functions of the reference
-step and the open breaker, ten `quote` functions and five `pnl` functions. The section "At the
-program candidate 006d4f53" says which of the other theorems hold there. Two functions of `accounting::ring`, `plan_trader_ring` and
-`advance_trader_ring`, are stated on the program candidate 3131d3ec
-(`3131d3eccedf21fedf23729532f6ce15a8d29587`), whose engine differs from 006d4f53 in two files,
-`accounting/ring.rs` and `num/u256.rs`; the section "At the program candidate 3131d3ec" says what
-was checked there. The net exposure test `accounting::solvency::net_exposure_within_limit` is
-stated on the program candidate 65ad1449 (`65ad1449864cc1b7dcab14495c34314134577219`), whose
-engine differs from 3131d3ec in `accounting/solvency.rs`, `error.rs` and `accounting/tests.rs`;
-the section "At the program candidate 65ad1449" says what was checked there.
+program repository) at the program candidate 65ad1449 (`65ad1449864cc1b7dcab14495c34314134577219`).
+The theorems were written at earlier sources of the same crate: commit 8f7606dd
+(`8f7606dda0e255b804a37aa4ad0f7568ea43128b`), the candidate c28dc4d3
+(`c28dc4d3f8e3b15e4e35db6fd1820a27d345cb2a`, the open cost and the pool fee charged on an Open),
+and the program candidates 006d4f53 (`006d4f533b453f9d9acf7658219fcfd88329e598`) and 3131d3ec
+(`3131d3eccedf21fedf23729532f6ce15a8d29587`). At 65ad1449, every extraction was taken again and
+compared with the one its theorems are about; the theorems hold there, apart from those on
+`cross`, which are about 8f7606dd. The section "At the program candidate 65ad1449" says what
+was checked there, and which functions are proven and stated there; the sections on 006d4f53 and
+3131d3ec say what changed at those sources.
 
-The engine's rounding is proven, on a model extracted automatically from the Rust by an unverified
+The engine's rounding is proven on a model extracted automatically from the Rust by an unverified
 translator (Charon and Aeneas, nightly 2026-11-25). For each proven function, a theorem says that
 the extracted function equals a hand-written specification for every input of a stated domain,
 including when it fails and with which error. The properties are proven on the specifications and
@@ -76,6 +71,13 @@ produce Lean for it. "Proven": a theorem says that the extracted function equals
 (a) 9 of the 18 hold whatever the two opaque functions `caps::overlap` and `caps::sampled_floor_usdc`
 return. (b) 16, plus `free_user_atoms_total`, proven with `accounting::pool`.
 
+The column "Stated here" counts the statements made on the extraction of 8f7606dd. The sections
+below give the statements made at later sources; at 65ad1449 they add the 10 `exposure`
+functions, the 7 `accounting::pool` functions, the 2 proven `state::feed_oi` functions,
+`free_user_atoms_total` and the 6 other `session` functions, all proven at 8f7606dd, and the 28
+`quote` functions whose extraction at 006d4f53 did not change (15 of
+`quote::{spread, premium, execution}`, 13 of `quote::{policy, guard}`).
+
 The candidate c28dc4d3 adds 5 translated functions, of which 4 are proven (`open_cost_quote_e6`,
 `candidate_open_pool_fee` and its 2 callers) and 2 are stated here (`open_cost_quote_e6`,
 `candidate_open_pool_fee`).
@@ -108,7 +110,8 @@ aside.
   no longer exist (`concentration_caps_admissible`, `effective_total_spread_bps`,
   `inventory_widening_bps`). These ten functions are stated here (`Interface/Quote.lean`), with
   headline theorems (`Headline/Quote.lean`); the other 28 `quote` functions proven again at
-  006d4f53 are not.
+  006d4f53 are stated in `Interface/Policy.lean` and `Interface/QuoteExecution.lean` (section "At
+  the program candidate 65ad1449").
 - Five functions of the `pnl` island are stated here (`Interface/Pnl.lean`):
   `num::i128::div_i128_floor`, `funding::funding_pnl_for_signed_size_values`,
   `pnl::funded_net_and_capped`, `pnl::price_pnl_for_quote_notional` and `pnl::close_owner_delta`,
@@ -164,9 +167,77 @@ The engine of 65ad1449 differs from 3131d3ec in three files: `accounting/solvenc
   (`Interface/Net.lean`), with headline theorems (`Headline/Net.lean`). The function computes
   `lead · point · 10000` and `backing · limit · 2^64` in 64-bit limbs, from 32-bit products, and
   compares them limb by limb; the proof shows that this is the comparison of the two integers.
-- The other source files are those of 3131d3ec. The 15 other extractions that carry `ColadaError`
-  were not taken again at 65ad1449: their theorems are about a `ColadaError` without the variant
-  131.
+- Charon and Aeneas were run again at 65ad1449 with the 32 commands of the extractions that the
+  proofs use, and each output was compared with the file the proofs use, after the same
+  post-processing, source line numbers aside. 17 are identical. 11 differ in nothing but the
+  variant 131 in `Types.lean`, with an identical `Funs.lean`: `funding`, `margin`, `exposure`,
+  `session`, `error`, `accounting::pool`, the open cost and pool fee of c28dc4d3, `step_side`,
+  `quote` and `pnl` at 006d4f53, and `accounting::ring` at 3131d3ec. The proofs now use the
+  65ad1449 files of these 11, and they build on them.
+- The Charon output of `cross` is identical apart from `ColadaError`. Aeneas on its moves passes
+  the 2.5 GB memory cap (the moves together, each move alone, and with the two encoders opaque),
+  so the theorems on the 8 functions of `cross` (`Headline/Cross.lean`) are about their extraction
+  at 8f7606dd.
+- Seven functions on the exit paths are proven on their own extraction at 65ad1449 (16 functions
+  taken with `--start-from`), and stated here (`Interface/Incentive.lean`,
+  `Interface/CloseExit.lean`) with headline theorems (`Headline/Incentive.lean`,
+  `Headline/CloseExit.lean`): `apply_forced_close_incentive_vnext` (liquidation and protective
+  settlement), `apply_terminal_liquidation_incentive_vnext`,
+  `apply_terminal_settlement_incentive_vnext`, `close_only_valuation_live_vnext`,
+  `route_closed_terminal_surplus_vnext`, `decrease_remaining_allocated_atoms` and
+  `degraded_close_price`. The secure fill `secure::checked_secure_fill`, which `degraded_close_price`
+  calls, is kept opaque (its body calls the `U256` division): the statements of
+  `degraded_close_price` take its answer as a hypothesis.
+- The 9 other functions of that extraction, which apply a live close or a terminal collect or
+  finalize plan to the margin, bucket, position and solvency accounts, are proven for every input
+  and stated in `Interface/ExitApply.lean`: each returns the input account with the fields of the
+  plan written, and never fails (`TRUST.md`, section 5, item 23).
+- The 7 functions of `accounting::pool` with `free_user_atoms_total`, and the 10 functions of
+  `exposure` with the two funded readers of `state::feed_oi`, proven at 8f7606dd, are stated here
+  (`Interface/Pool.lean`, `Interface/Exposure.lean`), with headline theorems (`Headline/Pool.lean`,
+  `Headline/Exposure.lean`).
+- The 6 `session` functions proven at 8f7606dd that `Interface/Session.lean` does not state
+  (`net_return_bps`, `effective_terminal_value`, `negative_pnl_abs`, `duration_is_long_lived`,
+  `nonnegative`, `legit_status_code`) are stated in `Interface/SessionArith.lean`. The 28 `quote`
+  functions proven again at 006d4f53 whose extraction did not change are stated in
+  `Interface/Policy.lean` (the 11 admission rules of `quote::policy` and the 2 guard-order
+  functions of `quote::guard`) and `Interface/QuoteExecution.lean` (the 15 others: modes,
+  lifecycle, notional, funding remainder, observation span, cached close revision and resize rules
+  of `quote::execution`, the two pricing constructors, the oracle deviation test, and four helpers
+  of `quote::premium` and `quote::spread`). Their headline theorems are in
+  `Headline/SessionArith.lean`, `Headline/Policy.lean` and `Headline/QuoteExecution.lean`.
+- Taken one function at a time with `--start-from`, the five modules
+  `accounting::{close, liquidation, terminal, solvency, position}` give:
+
+  | Rust module | Functions | Translated | Refused | Above the memory cap | Proven |
+  |---|---:|---:|---:|---:|---:|
+  | `accounting::close` | 10 | 6 | 3 | 1 | 4 |
+  | `accounting::liquidation` | 14 | 13 | 0 | 1 | 4 |
+  | `accounting::terminal` | 17 | 11 | 2 | 4 | 9 |
+  | `accounting::solvency` | 28 | 24 | 0 | 4 | 2 |
+  | `accounting::position` | 6 | 4 | 0 | 2 | 3 |
+  | **Total** | **75** | **58** | **5** | **12** | **22** |
+
+  Proven: the 16 functions of the exit extraction above (close 4, liquidation 4, terminal 8),
+  `oracle_free_exit_timeout_reached` (terminal), `step_side` and `net_exposure_within_limit`
+  (solvency), and `candidate_open_pool_fee` with its two callers (position). Refused (Aeneas
+  reports an internal error): `plan_live_close_full`, `plan_live_close`, `plan_live_decrease`,
+  `plan_terminal_collect_vnext` and `plan_terminal_finalize_vnext`.
+- Taken whole, `accounting::ring` is translated at 65ad1449 with `checked_bucket_claim_total` and
+  `apply_trader_ring_plan` kept opaque and the `FnOnce` rename of the post-processing (`TRUST.md`,
+  section 2). No theorem uses this extraction yet.
+- The two limit rules of the program's wrapper around the net test, a limit of 10,000 bps or more
+  skips it and a limit of 0 is read as 1,000 bps, are a hand specification of wrapper code that is
+  not extracted (`open_finalize`, in `Spec/WrapperNetGate.lean`). `Headline/WrapperNetGate.lean`
+  composes it with the extracted net test.
+
+In all, 236 functions are proven at 65ad1449: the 164 proven at 8f7606dd whose extraction did not
+change, the 4 of c28dc4d3, the 49 proven again or added at 006d4f53 (`secure` 4, `quote` 38,
+`pnl` 4, `step_side` and the two episode readers), the 2 of 3131d3ec, and the net test and the 16
+functions of the exit extraction at 65ad1449. 228 of them are proven on extractions whose code is
+that of 65ad1449, and the 8 functions of `cross` on their extraction at 8f7606dd, whose Charon
+output at 65ad1449 is the same apart from `ColadaError`. 183 of the 236 are stated here, in
+`Interface/`.
 
 ## Headline theorems
 
@@ -380,13 +451,127 @@ Convert (`Headline/Convert.lean`, `convert`):
 - `compose_dispersion_zero`: composing a zero dispersion with a dispersion `r` of at most 10000 bps
   answers `r`.
 
+Wrapper limit rules at 65ad1449 (`Headline/WrapperNetGate.lean`; a hand specification of wrapper
+code that is not extracted, composed with the extracted net test):
+- `skip`: a stored limit of 10,000 bps or more turns the test off.
+- `zero_is_1000`: a stored limit of 0 gives the same answers as a limit of 1,000 bps.
+- `refused_iff`: without a secure step and below 10,000 bps, an open is refused with
+  `NetExposureLimitExceeded` exactly when `backing · limit · 2^64 < lead · point · 10000`, with the
+  limit read as above.
+- `behind`, `buy_or_sell`: an open whose side is not ahead after it goes on, and on the same
+  candidate a buy or a sell goes on, whatever the stored limit.
+
+LP pool at 65ad1449 (`Headline/Pool.lean`, `accounting::pool`):
+- `pool_add_shares`: a successful deposit of `c` atoms into a pool of `s` shares and `d` recognized
+  atoms mints `n` shares, the exact proportion rounded down: `n · d ≤ c · s < (n + 1) · d`, at
+  least 1 and at least the minimum asked; the backing and the recognized atoms rise by exactly `c`,
+  and the free user atoms of the account are unchanged.
+- `pool_close_ok`: a successful close was on an active or settled account whose recognized atoms
+  were its backing plus the pending fees; it returns zero backing, claims and recognized atoms,
+  and a revision one higher.
+- `fee_claim_floor`: the LP fee claim of `sh` shares for an accumulator growth `d` (Q64) is
+  `sh · d / 2^64` rounded down: never more than the exact share, and less than one atom below it.
+- `checkpoint_then_pending`: after a checkpoint at an accumulator, the pending claim of the written
+  position at the same accumulator is the amount the checkpoint answered: a second checkpoint
+  credits nothing.
+- `decode_encode`: every count up to `2^48 − 1` is encoded in six bytes and decoded back.
+
+Open interest at 65ad1449 (`Headline/Exposure.lean`, `exposure`, `state::feed_oi`):
+- `cap_accepted`: an accepted post-trade notional is at most `2^44`, the policy cap, `κ` of the free
+  equity and the open-interest share of the free equity (both rounded down).
+- `touch_accepted`, `increment_accepted`: a successful touch or fill increment writes the total
+  open interest as reserved plus filled, within the budget, and changes no field but the
+  open-interest fields, the count, the revision and the last mutation; the increment adds exactly
+  its amount to the filled open interest.
+- `risk_unfunded_sum`, `risk_funded`: the unfunded risk total plus the funded filled notional is
+  the total open interest; the funded risk total is the funded filled notional.
+- `adjust_cases`: the funded adjustment either writes the new funded notional and changes no byte
+  of the account outside its 24 funded bytes, or refuses with `Overflow` (an increase) or
+  `Underflow` (a decrease) and returns the account unchanged.
+- `beta_limit_off`: a beta limit whose effective raw value is 16,777,215 is off.
+
+Exit incentives at 65ad1449 (`Headline/Incentive.lean`, `accounting::liquidation`,
+`accounting::terminal`; a plan is read through the fields the functions read or write):
+- `liquidation_conserves`, `terminal_liquidation_conserves`: a successful liquidation moves the
+  reward, 5 % of the released atoms rounded down and at most the cap, from the bucket's free atoms
+  to the margin's payable claims: their sum is unchanged, and no other field of the plan changes.
+- `liquidation_cases`: the liquidation incentive answers exactly when the free atoms cover the
+  reward and the claims plus the reward fit in 64 bits; otherwise `Underflow` when the free atoms
+  are short, else `Overflow`.
+- `protective_takes`, `terminal_settlement_takes`: a successful protective or terminal settlement
+  takes the same reward, 10 % of the fee claim rounded down, from the fee claim and from the fee
+  ring's next issued cell.
+- `surplus_conserves`, `surplus_refused`: a successful surplus route keeps the plan's backing plus
+  payable claims, and when no terminal total is left no backing is left; a refused one answers
+  `Overflow`, and then the claims plus the backing pass `2^64 − 1`.
+
+Partial and degraded close at 65ad1449 (`Headline/CloseExit.lean`, `accounting::close`):
+- `decrease_keeps_ceil`: after a partial close by `r` of a position of absolute size `s`, the
+  allocation kept is `allocated · (s − r) / s` rounded up, at most the allocation: the released
+  slice is rounded down.
+- `decrease_refused_iff`: a partial close by zero, or by at least the absolute size, is refused
+  with `InvalidArgument`; any other one answers.
+- `degraded_no_reference_facts`, `degraded_fill_facts`: a degraded close price is not 0; a buy
+  executes at no less than the quote (with a reference, the secure fill, whose answer is a
+  hypothesis) and than the carried upper bound times the ceiling multiplier rounded up, unless that
+  passes `2^64 − 1`, and at most the limit; a sell at no more than the quote (or the fill) and than
+  the carried lower bound times the floor multiplier rounded down, when that is at least 1, and at
+  least the limit.
+- `degraded_fill_refused`: when the secure fill refuses, the degraded close is refused with
+  `Overflow`.
+
+Session arithmetic (`Headline/SessionArith.lean`, `session`):
+- `net_return_bounds`: a net return is between −10,000 and 20,000 bps, at most 0 for a loss and
+  at least 0 for a gain.
+- `net_return_floor`: for a non-zero basis, the size of a net return `r` is the size of the result
+  `p` over the basis, in bps, rounded toward zero: `|r| · basis ≤ |p| · 10000`, and, below the cap
+  (10,000 for a loss, 20,000 for a gain), `|p| · 10000 < (|r| + 1) · basis`.
+- `terminal_loss`: after a loss `p` above `i128::MIN`, the terminal value is `max(basis + p, 0)`, at
+  most the basis.
+- `long_lived_iff`: a session is long-lived exactly when it spans more than 1,512,000 slots or
+  more than 604,800 seconds.
+- `status_code`: the legitimacy status code never fails, and is one of 0, 2, 3, 4 and 5.
+
+Admission rules and guard order at 006d4f53 (`Headline/Policy.lean`, `quote::policy`,
+`quote::guard`):
+- `single_source_tier`: a market whose oracle flags carry a single-source proof passes the policy
+  tier test either as tier A on route A with at least one source, venue and correlation group, or
+  as tier C on route C with exactly one of each.
+- `temporal_depth_single_source`: with a single-source proof, the temporal-depth rule passes a tier
+  C market on route C with one source, venue and correlation group, a coverage of at least 9,000
+  bps and a dispersion of at most 50 bps, and no other shape.
+- `strictest_guard`: the strictest of two guards is one of them, of a precedence at least that of
+  each.
+- `envelope_iff`: the numeric envelope accepts exactly an activation liquidity of at most
+  8,645,182,914,643,402 whose widest notional is below `2^110`; it refuses the others with the
+  error 2.
+
+Execution rules at 006d4f53 (`Headline/QuoteExecution.lean`, `quote::execution`, `quote::premium`,
+`quote::spread`; a mode and a resize are read as the modes of the same name):
+- `wire_codes_distinct`: two modes with the same `(action, mode)` bytes are the same mode.
+- `lifecycle_admitted`: an admitted lifecycle is on a market and a runtime of status 1, and is
+  either an `Open` on a parent in lifecycle mode 0 or a `CloseFull` on a parent in mode at most 2.
+- `notional_open`: an admitted `Open` has a magnitude between the minimum and both the maximum and
+  the cap.
+- `cached_close_result`: a cached close revision whose result revisions differ from the observed
+  ones does not pass.
+- `resize_close_full`: a resize answered `CloseFull` is asked in mode `CloseFull`, on a position of
+  status 2 and of non-zero size, for a delta of the opposite sign and the same magnitude.
+- `smoothed_premium_between`: the smoothed premium always returns, between the previous premium
+  and the target.
+- `q32_toward_zero`: `q32_from_signed_bps` rounds toward zero: an answer `q` has
+  `|q| · 10^4 ≤ |bps| · 2^32 < (|q| + 1) · 10^4`.
+- `default_max_spread_le`: the default cap of the total spread is at most 5,000 bps and at most
+  twice the base spread.
+
 ## Rounding properties of the specifications
 
 These are proven on the specifications, in `Props/`, `ColadaEngine/Proofs/` and, for the secure
 step at 006d4f53, `Spec/SecureCandidateM.lean`. The equality of each of these specifications to its
 extracted function is proven outside this repository; it is stated in `Interface/` for the secure
-step, ten `quote` functions and five `pnl` functions at 006d4f53 (`Interface/SecureStep.lean`,
-`Interface/Quote.lean`, `Interface/Pnl.lean`) and for the `funding` and `margin` functions
+step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/SecureStep.lean`,
+`Interface/Quote.lean`, `Interface/Policy.lean`, `Interface/QuoteExecution.lean`,
+`Interface/Pnl.lean`) and for the `funding` and `margin` functions
 (`Interface/Funding.lean`, `Interface/Margin.lean`), and not yet for the others.
 - `spreadAmount_exact` (`Props/QuoteProps.lean`): for a `u64` price and up to 100 %
   (`bps ≤ 10^4`), the spread amount is `⌊price · bps / 10^4⌋`.
@@ -413,11 +598,13 @@ step, ten `quote` functions and five `pnl` functions at 006d4f53 (`Interface/Sec
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular `accounting::{close, liquidation,
-  position, ring, solvency}` (not extracted at 8f7606dd; `step_side` is at 006d4f53,
-  `plan_trader_ring` and `advance_trader_ring` at 3131d3ec), the
-  `num::u256` division (refused by Aeneas) and the `secure` fill and nine `convert` functions that
-  use it, and the oracle evidence, composite, stored and frontier paths.
+- The functions of the "Not yet proven" column, in particular, at 65ad1449, the 53 functions of
+  `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
+  by Aeneas, 12 above the memory cap, 36 translated), the `num::u256` division and the `secure`
+  fill and nine `convert` functions that use it, and the oracle evidence, composite, stored and
+  frontier paths.
+- The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
+  a hypothesis.
 - The `num::u256` addition, subtraction and multiplications (`checked_add`, `checked_sub`,
   `checked_mul_u64`, `checked_mul_u128`) and the `num::q64` products `mul_q64_floor` and
   `mul_q64_ceil`: the Lean that Aeneas generates for their `iter_mut().enumerate()` limb loops does
@@ -425,25 +612,25 @@ step, ten `quote` functions and five `pnl` functions at 006d4f53 (`Interface/Sec
 - Whether a specification is the right rule. The specifications were written from the Rust and its
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
-- The plain islands (quote, policy, pnl, route, pool, exposure, secure at 8f7606dd, and part of
-  `session` and `state`): their equality to the specification is
-  proven outside this repository, but they have no `Interface/` statement yet. At 006d4f53, the
-  28 unchanged `quote` functions proven again in `module` files have no `Interface/` statement
-  either.
+- The plain islands (`route` and part of `state`): their equality to the specification is proven
+  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 236
+  functions proven at 65ad1449 have no `Interface/` statement: 18 of `oracle::route`, 2 of
+  `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6), 3 of `cross`,
+  1 of `pnl`, and the two callers of `candidate_open_pool_fee` at c28dc4d3.
 - The value of the `U256` atom conversions in the pool fee: they are opaque, and the statements hold
   whatever they return.
 - When the cross moves and the pool fee fail, and the bytes of the accounts they return:
   `Interface/Cross.lean` and `Interface/PoolFee.lean` leave the account types abstract and describe
   a call that succeeds.
-- The 11 proven functions whose source changed between 8f7606dd and c28dc4d3: their theorems are
-  about 8f7606dd.
-- At 3131d3ec, the functions outside `accounting/ring.rs` and `num/u256.rs`: their source is that
-  of 006d4f53, and they were not extracted again.
-- At 65ad1449, the extractions other than `net_exposure_within_limit`: they were not taken again,
-  and those that carry `ColadaError` have it without the variant 131.
-- The two limit rules of the program's wrapper around `net_exposure_within_limit`: a limit of
-  10,000 bps or more skips the check, and a limit of 0 is read as 1,000 bps. They are in the
-  wrapper, outside the engine.
+- At the candidate c28dc4d3, the 11 proven functions whose source there differs from 8f7606dd:
+  their theorems are about the extraction of 8f7606dd.
+- At 65ad1449, the 8 functions of `cross`: their theorems are about their extraction at 8f7606dd,
+  whose `ColadaError` has no variant 131.
+- The wrapper code around `net_exposure_within_limit` (a limit of 10,000 bps or more skips the
+  check, and a limit of 0 is read as 1,000 bps): `Spec/WrapperNetGate.lean` is a hand
+  specification of it, and no theorem says that the wrapper follows it.
+- `checked_bucket_claim_total` and `apply_trader_ring_plan`, kept opaque in the extraction of
+  `accounting::ring` taken whole at 65ad1449, which no theorem uses yet.
 - The bucket that `advance_trader_ring` returns with an `Err`: the Rust function has then written
   the cells and the mature amount it matured before the overflow, and `Interface/Ring.lean` says
   nothing about them.
@@ -465,13 +652,13 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 103 modules of `modules.txt` one at a time. It refuses
+`scripts/check.sh` is the check. It builds the 121 modules of `modules.txt` one at a time. It refuses
 `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean file
 missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
-theorem (506) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.
-Measured on 2026-11-28 on a fresh clone of commit 6cfc297, with Mathlib and the Aeneas library
-already built: 657 seconds in all (641 for the build, 15 for the axioms), peak resident memory
-1.9 GB (1,905 MB, one Lean process at a time). The last lines read `build exit=0 forbidden=0
+theorem (582) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.
+Measured on 2026-11-28 on a fresh clone of commit 723e974, with Mathlib and the Aeneas library
+already built: 716 seconds in all (699 for the build, 15 for the axioms), peak resident memory
+1.9 GB (1,901 MB, one Lean process at a time). The last lines read `build exit=0 forbidden=0
 private_imports=0 ... missing=0` and `lean exit=0 ... nonstandard=0 errors=0`.
 
 ## Trust
@@ -482,6 +669,9 @@ private_imports=0 ... missing=0` and `lean exit=0 ... nonstandard=0 errors=0`.
    here, Lean checks the statements, the specifications and the theorems derived from them.
 3. Library functions without an Aeneas model, and five pieces of Rust that Aeneas does not
    translate faithfully, are modelled by hand from the Rust documentation or from the Rust body.
+   Three engine functions are kept opaque, without a model: a theorem that uses one takes its
+   answer as a hypothesis. The wrapper's two limit rules are a hand specification of code that is
+   not extracted.
 4. The theorems use the axioms `propext`, `Classical.choice` and `Quot.sound`, as `scripts/axioms.sh`
    checks.
 5. `TRUST.md` lists each of these points and the choices made in the `Interface/` statements.
