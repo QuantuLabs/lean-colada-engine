@@ -47,7 +47,7 @@ produce Lean for it. "Proven": a theorem says that the extracted function equals
 | `exposure` | 10 | 10 | 10 | 0 | 0 |
 | `secure` | 6 | 6 | 4 | 2 | 0 |
 | `convert` | 13 | 13 | 4 | 9 | 0 |
-| `session` | 18 | 18 | 15 | 3 | 9 |
+| `session` | 18 | 18 | 18 | 0 | 12 |
 | `cross` | 8 | 8 | 8 | 0 | 5 |
 | `accounting::pool` | 7 | 7 | 7 | 0 | 0 |
 | `accounting::terminal` | 17 | 1 | 1 | 16 | 1 |
@@ -59,7 +59,7 @@ produce Lean for it. "Proven": a theorem says that the extracted function equals
 | `state::feed_oi` | 3 | 3 | 2 | 1 | 0 |
 | `state::{episode, reward}` | 10 | 8 | 0 | 10 | 0 |
 | `num::{u256, bytes, q64}`, `error` | 20 | 19 | 0 | 20 | 0 |
-| **Total** | **468** | **308** | **196** | **272** | **57** |
+| **Total** | **468** | **308** | **199** | **269** | **60** |
 
 (a) 9 of the 18 hold whatever the two opaque functions `caps::overlap` and `caps::sampled_floor_usdc`
 return. (b) 16, plus `free_user_atoms_total`, proven with `accounting::pool`.
@@ -119,6 +119,16 @@ Session checks (`Headline/Session.lean`, `session`):
 - `market_scope_accepted`: an accepted market scope has a count of 1 to 4; the markets below the
   count are non-zero and in strictly increasing (market bytes, incarnation) order, and the markets
   after them are zero with incarnation 0.
+
+Session metrics (`Headline/SessionMetrics.lean`, `session`):
+- `as_i64_exact`: `as_i64` never fails; below `2^63` it returns the same value, and from `2^63` on
+  it refuses with `InvalidAccountData`.
+- `metrics_of_account`: when `legit_metric_values` returns the metrics of a trader account, they are
+  the account's eight fields in order (the 16-byte counters read little-endian), and every one but
+  the worst return is non-negative.
+- `scores_of_account`: for the metrics that `legit_metric_values` returns, `legit_confidence_bps`
+  and `legit_score_bps` both return a value, never an error, and that value is the formula of the
+  account's fields (0 under review).
 
 Byte readers (`Headline/Readers.lean`, `state::accounts`, `oracle::admission`, `oracle::liveness`):
 - `account_read_u64`: `read_u64` returns the little-endian value of the 8 bytes at the offset when
@@ -204,7 +214,7 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 60 modules of `modules.txt` one at a time. It refuses
+`scripts/check.sh` is the check. It builds the 62 modules of `modules.txt` one at a time. It refuses
 `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean file
 missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
 theorem and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`. Measured on

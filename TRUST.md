@@ -18,7 +18,7 @@ candidate c28dc4d3, for the islands marked so) as far as every point below is fa
   it also restates some headline theorems directly on the extracted functions. The overlay's gate
   builds every module one at a time and refuses `sorry`, an `axiom` declaration and `native_decide`
   in every file it uses, the generated files and the hand models included. Last run on 2026-11-28:
-  131 modules, 173 files, exit 0; the 39 theorems of the 11 Instances use the three standard axioms
+  134 modules, 178 files, exit 0; the 41 theorems of the 12 Instances use the three standard axioms
   (see section 2).
 
 A reader of this repository alone checks that the headline theorems follow from the `Refines`
@@ -66,6 +66,7 @@ each model. Per extraction:
 | `convert`, functions without `U256` | 1 | `Option::and_then` |
 | `state::{orders, cross, matcher}` codecs | 7 | `eq` and `ne` of a slice with an array, `Option::ok_or_else`, `Option::and_then`, `Result::ok`, `slice::Iter::any`, `slice::Iter::all` |
 | `session` | 10 | `TryFrom<u128> for u16`, `TryFrom<u64> for i64`, `TryFrom<u128> for i64`, `TryFrom<i128> for u128`, `i128::checked_neg`, `u128::saturating_mul`, `Option::and_then`, the `?` operator on `Option` (`branch`, `from_residual`), `Result::ok` |
+| `session` conversions (`as_i64`, `as_i64_u128`, `legit_metric_values`) | 2 | `TryFrom<u64> for i64`, `TryFrom<u128> for i64`, in the form of section 5, item 10 |
 | `cross` | 1 | `RangeInclusive::contains` |
 | `state::accounts` helpers | 4 | `RangeInclusive::contains`, `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all` |
 | `oracle::admission`, budget and quality marker | 2 | `Option::ok_or_else`, `PartialEq` for `Option` |
@@ -74,8 +75,9 @@ each model. Per extraction:
 | `oracle::liveness`, helpers | 1 | `slice::Iter::all` |
 | candidate c28dc4d3, open cost and pool fee | 6 | `TryFrom<u128> for u64`, `TryFrom<i128> for u64`, `i64::unsigned_abs`, `RangeInclusive::contains`, `Option::ok_or_else`, `Option::and_then` |
 
-That is 83 models. The same Rust function appears in several extractions; its model is then the
-same, word for word.
+That is 85 models. The same Rust function appears in several extractions; its model is then the
+same, word for word, except for the two `i64::try_from` models of the session conversions
+(section 5, item 10).
 
 ## 4. Hand models of Rust code that Aeneas did not translate faithfully
 
@@ -138,10 +140,13 @@ functions return.
 9. **`import all`.** Four Instances (`CandOpen`, `OracleBudget`, `PoolFee`, `Session`) use
    `import all` on the overlay file they restate, to read bodies the module system does not export.
    It adds no definition and no axiom.
-10. **Session conversions not proven.** `legit_metric_values`, `as_i64` and `as_i64_u128` are not
-    proven: the hand model of `i64::try_from` matches on `IScalar.tryMkOpt .I64`, and every proof
-    step that unfolds it makes Lean recurse too deep on the literal `2^63`. Restating that model
-    with an explicit comparison is planned; this file will record the new form when it is applied.
+10. **Session conversions.** `legit_metric_values`, `as_i64` and `as_i64_u128` are proven on their
+    own extraction from `crate::session::legit_metric_values` at 8f7606dd. In that extraction the
+    hand models of `TryFrom<u64> for i64` and `TryFrom<u128> for i64` compare the value with
+    `2^63` on `Nat` and, below it, build the `i64` from the value's low 64 bits; from `2^63` on
+    they return the error. The `session` extraction keeps its earlier form of the same two models
+    (a `match` on `IScalar.tryMkOpt .I64`): unfolding that form makes Lean recurse too deep on the
+    literal `2^63`, and no theorem unfolds it. The other session proofs are unchanged.
 
 ## 6. Not covered
 
