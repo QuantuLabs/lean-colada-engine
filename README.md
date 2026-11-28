@@ -97,6 +97,11 @@ aside.
 - 3 functions are translated at 006d4f53 and not at 8f7606dd: `accounting::solvency::step_side`
   (solvency.rs:437) and `state::episode::read_u64`, `read_i64` (episode.rs:136, 147). All three
   are proven and stated here.
+- Taken whole, the modules `accounting::{solvency, position, liquidation, close, ring, terminal}`
+  still give no Lean file at 006d4f53. On `solvency`, `position` and `liquidation`, Aeneas reports
+  an error on `num::u256::div_rem_bounded` and passes the 2.5 GB memory cap used for this work; on
+  `close`, `ring` and `terminal`, it stops on the early returns inside the loops of
+  `accounting::ring`. Both pieces of source are in their 8f7606dd forms there.
 
 ## Headline theorems
 
