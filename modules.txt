@@ -17,6 +17,7 @@ Spec.PnlCloseM
 Spec.FundingRevM
 Spec.MarginM
 Spec.ConvertM
+Spec.NetM
 Spec.QuoteM
 Spec.Quote
 Spec.QuoteAdmit
@@ -83,6 +84,7 @@ Interface.Pnl
 Interface.Margin
 Interface.Funding
 Interface.Convert
+Interface.Net
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -104,3 +106,4 @@ Headline.Pnl
 Headline.Margin
 Headline.Funding
 Headline.Convert
+Headline.Net
