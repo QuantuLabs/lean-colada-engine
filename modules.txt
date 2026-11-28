@@ -14,6 +14,7 @@ Spec.MarginFunded
 Spec.PnlClose
 Spec.FundingM
 Spec.PnlCloseM
+Spec.QuoteM
 Spec.Quote
 Spec.QuoteAdmit
 Spec.QuoteResize
@@ -45,6 +46,12 @@ Props.PolicyProps
 Props.PnlCloseProps
 Props.FundingM
 Props.PnlClosePropsM
+Props.QuotePropsM
+Spec.PolicyM
+Spec.QuoteAdmitM
+Spec.QuoteResizeM
+Spec.QuoteCloseM
+Spec.QuoteModesM
 Props.ExitTimeout
 Props.SessionOrder
 # Interface: the extracted functions and the equality statements (no extracted body).
