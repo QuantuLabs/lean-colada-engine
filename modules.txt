@@ -76,6 +76,7 @@ Interface.EpisodeRead
 Interface.SecureStep
 Interface.Ring
 Interface.Quote
+Interface.Pnl
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -93,3 +94,4 @@ Headline.SolvStep
 Headline.SecureStep
 Headline.Ring
 Headline.Quote
+Headline.Pnl
