@@ -10,9 +10,9 @@ readers `state::episode::read_u64` and `read_i64`, the four `secure` functions o
 step and the open breaker, ten `quote` functions and five `pnl` functions. The section "At the
 program candidate 006d4f53" says which of the other theorems hold there. Two functions of `accounting::ring`, `plan_trader_ring` and
 `advance_trader_ring`, are stated on the program candidate 3131d3ec
-(`3131d3eccedf21fedf23729532f6ce15a8d29587`), whose engine differs from 006d4f53 in
-`accounting/ring.rs` and `num/u256.rs` only; the section "At the program candidate 3131d3ec" says
-what was checked there.
+(`3131d3eccedf21fedf23729532f6ce15a8d29587`), whose engine differs from 006d4f53 in two files,
+`accounting/ring.rs` and `num/u256.rs`; the section "At the program candidate 3131d3ec" says what
+was checked there.
 
 The engine's rounding is proven, on a model extracted automatically from the Rust by an unverified
 translator (Charon and Aeneas, nightly 2026-11-25). For each proven function, a theorem says that
