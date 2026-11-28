@@ -48,8 +48,13 @@ Interface.ExitTimeout
 Interface.OracleBudget
 Interface.CandOpen
 Interface.Session
+Interface.Bytes
+Interface.AccountsRead
+Interface.OracleAdmit
+Interface.Liveness
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
 Headline.CandOpen
 Headline.Session
+Headline.Readers
