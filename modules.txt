@@ -43,6 +43,12 @@ Spec.SessionOrder
 Spec.CandOpenM
 Spec.SecureCandidateM
 Spec.ExitTimeout
+Spec.PoolM
+Spec.PoolCountM
+Spec.PoolFeeM
+Spec.ExposureM
+Spec.ExposureRiskM
+Spec.SessionArithM
 # Props: properties proven on the specifications only.
 Props.QuoteProps
 Props.QuoteExecProps
@@ -85,6 +91,7 @@ Interface.Margin
 Interface.Funding
 Interface.Convert
 Interface.Net
+Interface.Pool
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -107,3 +114,4 @@ Headline.Margin
 Headline.Funding
 Headline.Convert
 Headline.Net
+Headline.Pool
