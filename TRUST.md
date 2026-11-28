@@ -138,12 +138,13 @@ functions return.
    Instances import `Interface/` and `Headline/`.
 8. **Islands without an `Interface/` statement yet.** The equality proofs of `quote`, `policy`,
    `guard`, `funding`, `margin`, `pnl`, `route`, `accounting::pool`, `exposure`, `secure`
-   at 8f7606dd, `convert`, and of part of `session` and `state`, are plain Lean files. A `module` file cannot
-   import them, and a plain Instance file passes the 2.5 GB memory cap used for this work (the
-   import base of a plain file alone passes it). For these islands the link between the
+   at 8f7606dd, `convert`, and of part of `session` and `state`, are plain Lean files. A `module`
+   file cannot import them, and a plain Instance file passes the 2.5 GB memory cap used for this
+   work (the import base of a plain file alone passes it). For these islands the link between the
    specifications here and the Rust is made in the overlay, not in `Interface/`.
-9. **`import all`.** Four Instances (`CandOpen`, `OracleBudget`, `PoolFee`, `Session`) use
-   `import all` on the overlay file they restate, to read bodies the module system does not export.
+9. **`import all`.** Five Instances (`CandOpen`, `OracleBudget`, `PoolFee`, `SecureStep`,
+   `Session`) use `import all` on the overlay file they restate, to read bodies the module system
+   does not export.
    It adds no definition and no axiom.
 10. **Session conversions.** `legit_metric_values`, `as_i64` and `as_i64_u128` are proven on their
     own extraction from `crate::session::legit_metric_values` at 8f7606dd. In that extraction the
@@ -159,7 +160,8 @@ functions return.
     extraction (`Real/NumU256`). None of them needs a hand model. `Interface/Error.lean` reads a
     `MathError` as `Interface.Error.MathErr` and states the `ColadaError` code each one becomes
     (`mathCode`); `Interface/U256.lean` reads a `U256` as the value of its four limbs
-    (`limbValue`, the least significant limb at index 0) and its `MathError` through the same `MathErr`.
+    (`limbValue`, the least significant limb at index 0) and its `MathError` through the same
+    `MathErr`.
 12. **Program candidate 006d4f53.** `accounting::solvency::step_side` and the episode readers
     `read_u64`, `read_i64` are proven on their own extractions at 006d4f53 (`Real/SolvStep`,
     `Real/StateEpisodeC`). `Interface/SolvStep.lean` reads the three fields of `SideAggregatesVNext`
@@ -171,7 +173,11 @@ functions return.
     addition overflows. The 4 `secure` functions are proven again on their extraction at 006d4f53
     (`Real/SecureStepC`), in a `module` file, against `Spec/SecureCandidateM.lean`: the constants,
     `StepMode`, `Reference`, `clampNat` and the breaker of `ColadaEngine/Spec/Secure.lean` word for
-    word, and the step of 006d4f53 (`candidateStepAt`).
+    word, and the step of 006d4f53 (`candidateStepAt`). `Interface/SecureStep.lean` reads a
+    `SecureReferenceVNext` through its four fields and a `SecureStepMode` through the Instance's
+    `mode` (the mode of the same name); it states the steps from a reference price at most
+    `P_MAX_Q32` (for `secure_reference_step_at`, at a rate below `2^55`) and the breakers for a
+    reference price below `2^114`.
 
 ## 6. Not covered
 

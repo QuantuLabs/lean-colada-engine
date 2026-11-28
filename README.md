@@ -4,10 +4,11 @@ Lean 4 theorems about the Rust crate `colada-engine` (directory `programs/engine
 program repository) at commit 8f7606dd (`8f7606dda0e255b804a37aa4ad0f7568ea43128b`). Two islands
 are stated on a candidate source of the same crate, commit c28dc4d3
 (`c28dc4d3f8e3b15e4e35db6fd1820a27d345cb2a`): the open cost and the pool fee charged on an Open.
-Three functions are stated on the program candidate 006d4f53
-(`006d4f533b453f9d9acf7658219fcfd88329e598`): `accounting::solvency::step_side` and the episode
-readers `state::episode::read_u64` and `read_i64`. The section "At the program candidate 006d4f53"
-says which of the other theorems hold there.
+Seven functions are stated on the program candidate 006d4f53
+(`006d4f533b453f9d9acf7658219fcfd88329e598`): `accounting::solvency::step_side`, the episode
+readers `state::episode::read_u64` and `read_i64`, and the four `secure` functions of the
+reference step and the open breaker. The section "At the program candidate 006d4f53" says which of
+the other theorems hold there.
 
 The engine's rounding is proven, on a model extracted automatically from the Rust by an unverified
 translator (Charon and Aeneas, nightly 2026-11-25). For each proven function, a theorem says that
@@ -84,7 +85,8 @@ aside.
 - The 4 proven `secure` functions were proven again on their 006d4f53 extraction, against
   `Spec/SecureCandidateM.lean`: `secure_reference_step_at`, where a step whose allowed movement is
   zero keeps the reference, its slot and its unix time in every mode, `secure_reference_step`,
-  which calls it, and the two open breaker functions.
+  which calls it, and the two open breaker functions. The four are stated here
+  (`Interface/SecureStep.lean`).
 - In the extractions of `quote` and `pnl`, other definitions changed. 32 proven functions there
   (`quote` 28, `pnl` 4) have an identical extracted definition; their proofs were not run again on
   the new files.
@@ -227,11 +229,23 @@ price):
 - `entries_below_closeout`: under the bound, a non-zero `long_entry_max` at most the closeout price
   puts the entry price of every open long at most the closeout price (the test of close.rs:168).
 
+Secure reference at 006d4f53 (`Headline/SecureStep.lean`, `secure`; a reference is read through its
+four fields `lifted`, `ref_q32`, `slot`, `unix`):
+- `step_bounds`, `step_at_bounds`: from a reference whose price is at most `P_MAX_Q32`, in every
+  mode and for every `u64` price and slot and `i64` unix time, `secure_reference_step` (and
+  `secure_reference_step_at` at every rate below `2^55`) returns a reference whose price is within
+  1 % of the old one, between the old one and the oracle price and at most `P_MAX_Q32`, whose slot
+  and unix time are not below the old ones, with the same `lifted` flag.
+- `step_at_frozen`: in the frozen mode, the step returns a reference with the same four fields.
+- `breaker_iff`: for every reference price below `2^114`, `secure_breaker_allows_open` allows an
+  open exactly when the oracle price is within 5 % of the reference.
+
 ## Rounding properties of the specifications
 
 These are proven on the specifications, in `Props/`, `ColadaEngine/Proofs/` and, for the secure
 step at 006d4f53, `Spec/SecureCandidateM.lean`. The equality of each of these specifications to its
-extracted function is proven outside this repository and is not stated in `Interface/` yet.
+extracted function is proven outside this repository; it is stated in `Interface/` for the secure
+step at 006d4f53 (`Interface/SecureStep.lean`), and not yet for the others.
 - `spreadAmount_exact` (`Props/QuoteProps.lean`): for a `u64` price and up to 100 %
   (`bps ≤ 10^4`), the spread amount is `⌊price · bps / 10^4⌋`.
 - `quoteExecution_bounds` (`Props/QuoteExecProps.lean`): the mark is in `[1, u64::MAX]`, the total
@@ -268,9 +282,9 @@ extracted function is proven outside this repository and is not stated in `Inter
 - Whether a specification is the right rule. The specifications were written from the Rust and its
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
-- The plain islands (quote, policy, funding, margin, pnl, route, pool, exposure, secure, convert,
-  and part of `session` and `state`): their equality to the specification is proven outside this
-  repository, but they have no `Interface/` statement yet.
+- The plain islands (quote, policy, funding, margin, pnl, route, pool, exposure, secure at
+  8f7606dd, convert, and part of `session` and `state`): their equality to the specification is
+  proven outside this repository, but they have no `Interface/` statement yet.
 - The value of the `U256` atom conversions in the pool fee: they are opaque, and the statements hold
   whatever they return.
 - When the cross moves and the pool fee fail, and the bytes of the accounts they return:
