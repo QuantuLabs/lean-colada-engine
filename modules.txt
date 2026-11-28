@@ -34,6 +34,7 @@ Spec.Session
 Spec.SessionM
 Spec.SessionOrder
 Spec.CandOpenM
+Spec.SecureCandidateM
 Spec.ExitTimeout
 # Props: properties proven on the specifications only.
 Props.QuoteProps
