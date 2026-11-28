@@ -19,10 +19,10 @@ as far as every point below is faithful.
   it also restates some headline theorems directly on the extracted functions. The overlay's gate
   builds every module one at a time and refuses `sorry`, an `axiom` declaration and `native_decide`
   in every file it uses, the generated files and the hand models included. Last run on 2026-11-28:
-  189 modules, 246 files, exit 0; the 91 theorems of the 23 Instances and the theorems of the
+  194 modules, 252 files, exit 0; the 97 theorems of the 25 Instances and the theorems of the
   `module` proofs (`secure` at 006d4f53: 30, `quote` and `policy` at 006d4f53: 166, `pnl` at
-  006d4f53: 45, `accounting::ring` at 3131d3ec: 63, `funding` and `margin`: 37) use the three
-  standard axioms (see section 2).
+  006d4f53: 45, `accounting::ring` at 3131d3ec: 63, `funding` and `margin`: 37, `convert`: 9,
+  `net` at 65ad1449: 17) use the three standard axioms (see section 2).
 
 A reader of this repository alone checks that the headline theorems follow from the `Refines`
 statements and that the properties hold for the specifications. That the Rust satisfies the
@@ -137,14 +137,15 @@ functions return.
    `fail .panic` (`Interface/Liveness.lean`, `Headline/Readers.lean`), as the extraction does.
 7. **Specifications shared with the overlay.** The overlay's equality proofs import the `module`
    specifications of this repository directly (`Spec/SessionM`, `Spec/SessionOrder`,
-   `Spec/OracleBudget`, `Spec/CandOpenM`, `Spec/SecureCandidateM`, and those of items 8 and 15),
+   `Spec/OracleBudget`, `Spec/CandOpenM`, `Spec/SecureCandidateM`, and those of items 8, 15, 16 and 17),
    and the reused files of `ColadaEngine/`. Its plain proof
    files use copies of the other specifications and properties; its gate compares each copy with
    the file here, apart from the import lines (25 copies, 0 differences on 2026-11-28). Its
    Instances import `Interface/` and `Headline/`.
 8. **Islands without an `Interface/` statement yet.** The equality proofs of `quote`, `policy`,
-   `guard`, `pnl`, `route`, `accounting::pool`, `exposure`, `secure` at 8f7606dd, `convert`,
-   and of part of `session` and `state`, are plain Lean files (`funding` and `margin`: item 15). A `module`
+   `guard`, `pnl`, `route`, `accounting::pool`, `exposure`, `secure` at 8f7606dd, and of part
+   of `session` and `state`, are plain Lean files (`funding` and `margin`: item 15; `convert`:
+   item 16). A `module`
    file cannot import them, and a plain Instance file passes the 2.5 GB memory cap used for this
    work (the import base of a plain file alone passes it). For these islands the link between the
    specifications here and the Rust is made in the overlay, not in `Interface/`. At 006d4f53, the
@@ -225,6 +226,22 @@ functions return.
     (`InitialMarginOutOfRange`) and `2^32 + 3` (`ArithmeticOverflow`); the Instances check each
     one by `decide` on the extraction. `div_i128_floor` and `funding_pnl_for_signed_size_values`
     are stated in `Interface/Pnl.lean`, on the extraction at 006d4f53.
+16. **`convert`.** The proofs of its four functions that do not use `U256` are a `module` copy of
+    the plain proof, on the same extraction at 8f7606dd (`Real/ConvertBasic`), against a `module`
+    copy of their specifications (`Spec/ConvertM`: `ColadaEngine/Spec/Convert.lean` and
+    `Spec/ConvertBasic.lean`, word for word). At 006d4f53 and 3131d3ec, `convert.rs` differs from
+    8f7606dd in `compose_confidence_bps` and a test module; the bodies of the four functions are
+    the same, one line lower. `Interface/Convert.lean` reads a `MathError` as
+    `ColadaEngineM.MathError` (`math`, one to one: `math_inj`) and a `PriceBoundsQ64` through its
+    two fields (`Model.bounds`).
+17. **Program candidate 65ad1449.** `net_exposure_within_limit` is proven on its own extraction at
+    65ad1449 (`Real/NetH2`, taken with `--start-from` on the function and on `ColadaError`),
+    against `Spec/NetM.lean`, in a `module` file. Aeneas translates its helper `wide` (a
+    64 × 64-bit product from four 32-bit products) and its limb comparison as written: no hand
+    model and no `U256`. `Interface/Net.lean` reads the candidate through
+    `gross_floor_normalized_base_q64` and the long base of its side aggregates; a `ColadaError` is
+    numbered by its discriminant, and the Instance checks by `rfl` that `NetExposureLimitExceeded`
+    is 131. The other extractions were not taken again at 65ad1449.
 
 ## 6. Not covered
 
@@ -238,3 +255,6 @@ functions return.
   about 8f7606dd.
 - At 3131d3ec: the functions outside `accounting/ring.rs` and `num/u256.rs`, whose source is that
   of 006d4f53 and which were not extracted again.
+- At 65ad1449: the extractions other than `net_exposure_within_limit`, not taken again (those that
+  carry `ColadaError` have it without the variant 131), and the two limit rules of the program's
+  wrapper (a limit of 10,000 bps or more skips the check; a limit of 0 is read as 1,000 bps).

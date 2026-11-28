@@ -12,7 +12,10 @@ program candidate 006d4f53" says which of the other theorems hold there. Two fun
 `advance_trader_ring`, are stated on the program candidate 3131d3ec
 (`3131d3eccedf21fedf23729532f6ce15a8d29587`), whose engine differs from 006d4f53 in two files,
 `accounting/ring.rs` and `num/u256.rs`; the section "At the program candidate 3131d3ec" says what
-was checked there.
+was checked there. The net exposure test `accounting::solvency::net_exposure_within_limit` is
+stated on the program candidate 65ad1449 (`65ad1449864cc1b7dcab14495c34314134577219`), whose
+engine differs from 3131d3ec in `accounting/solvency.rs`, `error.rs` and `accounting/tests.rs`;
+the section "At the program candidate 65ad1449" says what was checked there.
 
 The engine's rounding is proven, on a model extracted automatically from the Rust by an unverified
 translator (Charon and Aeneas, nightly 2026-11-25). For each proven function, a theorem says that
@@ -55,7 +58,7 @@ produce Lean for it. "Proven": a theorem says that the extracted function equals
 | `oracle::{stored, frontier, composite, evidence}` | 57 | 42 | 0 | 57 | 0 |
 | `exposure` | 10 | 10 | 10 | 0 | 0 |
 | `secure` | 6 | 6 | 4 | 2 | 0 |
-| `convert` | 13 | 13 | 4 | 9 | 0 |
+| `convert` | 13 | 13 | 4 | 9 | 4 |
 | `session` | 18 | 18 | 18 | 0 | 12 |
 | `cross` | 8 | 8 | 8 | 0 | 5 |
 | `accounting::pool` | 7 | 7 | 7 | 0 | 0 |
@@ -68,7 +71,7 @@ produce Lean for it. "Proven": a theorem says that the extracted function equals
 | `state::feed_oi` | 3 | 3 | 2 | 1 | 0 |
 | `state::{episode, reward}` | 10 | 8 | 0 | 10 | 0 |
 | `num::{u256, bytes, q64}`, `error` | 20 | 19 | 12 | 8 | 12 |
-| **Total** | **468** | **308** | **211** | **257** | **82** |
+| **Total** | **468** | **308** | **211** | **257** | **86** |
 
 (a) 9 of the 18 hold whatever the two opaque functions `caps::overlap` and `caps::sampled_floor_usdc`
 return. (b) 16, plus `free_user_atoms_total`, proven with `accounting::pool`.
@@ -148,6 +151,22 @@ these two files.
   2.5 GB memory cap used for this work. `accounting::{solvency, position, liquidation}` pass the
   cap.
 - The other modules were not extracted again: their source at 3131d3ec is that of 006d4f53.
+
+### At the program candidate 65ad1449
+
+The engine of 65ad1449 differs from 3131d3ec in three files: `accounting/solvency.rs` adds
+`net_exposure_within_limit` after its other functions, `error.rs` adds the variant
+`ColadaError::NetExposureLimitExceeded = 131`, and `accounting/tests.rs` adds tests.
+
+- `accounting::solvency::net_exposure_within_limit` (solvency.rs:774) is translated from its own
+  extraction (`--start-from` on the function and on `ColadaError`), with no refused body and no
+  hand model, and it is proven for every input against `Spec/NetM.lean`. It is stated here
+  (`Interface/Net.lean`), with headline theorems (`Headline/Net.lean`). The function computes
+  `lead · point · 10000` and `backing · limit · 2^64` in 64-bit limbs, from 32-bit products, and
+  compares them limb by limb; the proof shows that this is the comparison of the two integers.
+- The other source files are those of 3131d3ec. The 15 other extractions that carry `ColadaError`
+  were not taken again at 65ad1449: their theorems are about a `ColadaError` without the variant
+  131.
 
 ## Headline theorems
 
@@ -337,6 +356,30 @@ Margin (`Headline/Margin.lean`, `margin`):
 - `validate_accepts`: a requested initial margin is accepted exactly when it is the market's, or
   at least the market's and at most 5000 bps.
 
+Net exposure (`Headline/Net.lean`, `accounting::solvency` at 65ad1449):
+- `total`: `net_exposure_within_limit` answers on every input.
+- `within_iff`, `refuses_iff`: with side aggregates, a trade is within exactly when
+  `lead · point · 10000 ≤ backing · limit · 2^64`, compared on integers, where `lead` is how far
+  the trade's side is ahead of the other side after the trade (0 when it is not ahead).
+- `within_of_no_side`, `within_of_behind`: a candidate without side aggregates, and a trade whose
+  side is not ahead after it, are within, whatever the limit.
+- `buy_or_sell_within`: on the same candidate, a buy and a sell are not both refused.
+- `within_mono`: a larger backing and a larger limit keep a trade within.
+- `net_exposure_limit_exceeded_num`: the error `NetExposureLimitExceeded` has number 131.
+
+Convert (`Headline/Convert.lean`, `convert`):
+- `collateral_scale_ok`, `collateral_scale_refuses`: `collateral_scale` accepts exactly 6 to 9
+  decimals, and then answers `10^decimals`, the atoms in one whole token; on other decimals it
+  answers `InvalidDecimals`.
+- `checked_price_bounds_accepts`, `checked_price_bounds_ok`: `checked_price_bounds` accepts exactly
+  the bands with `0 < lo ≤ hi`, and then answers the band `[lo, hi]`.
+- `compose_dispersion_bounds`: a composed dispersion is at least the sum of the two dispersions and
+  at most 10000 bps.
+- `compose_dispersion_comm`: `compose_dispersion_bps(l, r)` and `compose_dispersion_bps(r, l)` give
+  the same result.
+- `compose_dispersion_zero`: composing a zero dispersion with a dispersion `r` of at most 10000 bps
+  answers `r`.
+
 ## Rounding properties of the specifications
 
 These are proven on the specifications, in `Props/`, `ColadaEngine/Proofs/` and, for the secure
@@ -382,8 +425,8 @@ step, ten `quote` functions and five `pnl` functions at 006d4f53 (`Interface/Sec
 - Whether a specification is the right rule. The specifications were written from the Rust and its
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
-- The plain islands (quote, policy, pnl, route, pool, exposure, secure at 8f7606dd, convert,
-  and part of `session` and `state`): their equality to the specification is
+- The plain islands (quote, policy, pnl, route, pool, exposure, secure at 8f7606dd, and part of
+  `session` and `state`): their equality to the specification is
   proven outside this repository, but they have no `Interface/` statement yet. At 006d4f53, the
   28 unchanged `quote` functions proven again in `module` files have no `Interface/` statement
   either.
@@ -396,6 +439,11 @@ step, ten `quote` functions and five `pnl` functions at 006d4f53 (`Interface/Sec
   about 8f7606dd.
 - At 3131d3ec, the functions outside `accounting/ring.rs` and `num/u256.rs`: their source is that
   of 006d4f53, and they were not extracted again.
+- At 65ad1449, the extractions other than `net_exposure_within_limit`: they were not taken again,
+  and those that carry `ColadaError` have it without the variant 131.
+- The two limit rules of the program's wrapper around `net_exposure_within_limit`: a limit of
+  10,000 bps or more skips the check, and a limit of 0 is read as 1,000 bps. They are in the
+  wrapper, outside the engine.
 - The bucket that `advance_trader_ring` returns with an `Err`: the Rust function has then written
   the cells and the mature amount it matured before the overflow, and `Interface/Ring.lean` says
   nothing about them.
@@ -417,13 +465,13 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 97 modules of `modules.txt` one at a time. It refuses
+`scripts/check.sh` is the check. It builds the 103 modules of `modules.txt` one at a time. It refuses
 `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean file
 missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
-theorem (481) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.
-Measured on 2026-11-28 on a fresh clone of commit 009acaf, with Mathlib and the Aeneas library
-already built: 572 seconds in all (555 for the build, 16 for the axioms), peak resident memory
-1.9 GB (1,900 MB, one Lean process at a time). The last lines read `build exit=0 forbidden=0
+theorem (506) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.
+Measured on 2026-11-28 on a fresh clone of commit 6cfc297, with Mathlib and the Aeneas library
+already built: 657 seconds in all (641 for the build, 15 for the axioms), peak resident memory
+1.9 GB (1,905 MB, one Lean process at a time). The last lines read `build exit=0 forbidden=0
 private_imports=0 ... missing=0` and `lean exit=0 ... nonstandard=0 errors=0`.
 
 ## Trust
