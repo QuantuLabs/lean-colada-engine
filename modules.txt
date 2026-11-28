@@ -50,6 +50,8 @@ Spec.ExposureM
 Spec.ExposureRiskM
 Spec.SessionArithM
 Spec.WrapperNetGate
+Spec.Incentive
+Spec.CloseExit
 # Props: properties proven on the specifications only.
 Props.QuoteProps
 Props.QuoteExecProps
@@ -93,6 +95,8 @@ Interface.Funding
 Interface.Convert
 Interface.Net
 Interface.Pool
+Interface.Incentive
+Interface.CloseExit
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -117,3 +121,5 @@ Headline.Convert
 Headline.Net
 Headline.Pool
 Headline.WrapperNetGate
+Headline.Incentive
+Headline.CloseExit
