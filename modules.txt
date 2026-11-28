@@ -14,6 +14,8 @@ Spec.MarginFunded
 Spec.PnlClose
 Spec.FundingM
 Spec.PnlCloseM
+Spec.FundingRevM
+Spec.MarginM
 Spec.QuoteM
 Spec.Quote
 Spec.QuoteAdmit
@@ -77,6 +79,8 @@ Interface.SecureStep
 Interface.Ring
 Interface.Quote
 Interface.Pnl
+Interface.Margin
+Interface.Funding
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -95,3 +99,5 @@ Headline.SecureStep
 Headline.Ring
 Headline.Quote
 Headline.Pnl
+Headline.Margin
+Headline.Funding
