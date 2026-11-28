@@ -52,9 +52,15 @@ Interface.Bytes
 Interface.AccountsRead
 Interface.OracleAdmit
 Interface.Liveness
+Interface.Codec
+Interface.Cross
+Interface.PoolFee
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
 Headline.CandOpen
 Headline.Session
 Headline.Readers
+Headline.Codec
+Headline.Cross
+Headline.PoolFee
