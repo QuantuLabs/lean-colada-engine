@@ -3,8 +3,8 @@
 Every theorem about the Rust is proven on a model extracted automatically from the Rust by an
 unverified translator (Charon and Aeneas, nightly 2026-11-25). No theorem here is about the deployed
 program as a whole. A theorem holds for the Rust crate `colada-engine` at 8f7606dd (or at the
-candidate c28dc4d3, or at the program candidate 006d4f53, for the islands marked so) as far as every
-point below is faithful.
+candidate c28dc4d3, or at the program candidates 006d4f53 and 3131d3ec, for the islands marked so)
+as far as every point below is faithful.
 
 ## 1. Two layers
 
@@ -19,8 +19,10 @@ point below is faithful.
   it also restates some headline theorems directly on the extracted functions. The overlay's gate
   builds every module one at a time and refuses `sorry`, an `axiom` declaration and `native_decide`
   in every file it uses, the generated files and the hand models included. Last run on 2026-11-28:
-  150 modules, 201 files, exit 0; the 67 theorems of the 18 Instances and the 30 theorems of the
-  `secure` proof at 006d4f53 use the three standard axioms (see section 2).
+  189 modules, 246 files, exit 0; the 91 theorems of the 23 Instances and the theorems of the
+  `module` proofs (`secure` at 006d4f53: 30, `quote` and `policy` at 006d4f53: 166, `pnl` at
+  006d4f53: 45, `accounting::ring` at 3131d3ec: 63, `funding` and `margin`: 37) use the three
+  standard axioms (see section 2).
 
 A reader of this repository alone checks that the headline theorems follow from the `Refines`
 statements and that the properties hold for the specifications. That the Rust satisfies the
@@ -78,8 +80,12 @@ each model. Per extraction:
 | program candidate 006d4f53, `accounting::solvency::step_side` | 2 | `Option::as_mut` (the option, and the write-back of the updated option into its place), `Option::ok_or_else` |
 | program candidate 006d4f53, `state::episode` readers | 0 | — |
 | program candidate 006d4f53, `secure`, step and breaker | 2 | `u128::abs_diff`, `RangeInclusive::contains` |
+| program candidate 006d4f53, `quote` | 11 | the 10 of `quote` at 8f7606dd, and `TryFrom<u128> for u64` |
+| program candidate 006d4f53, `pnl` | 7 | the 7 of `pnl` at 8f7606dd |
+| program candidate 3131d3ec, `accounting::ring` (`plan_trader_ring`, `advance_trader_ring`) | 1 | `Option::ok_or_else` |
+| program candidate 3131d3ec, `num::u256` (7 functions) | 0 | — |
 
-That is 89 models. The same Rust function appears in several extractions; its model is then the
+That is 108 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
 (section 5, item 10).
 
@@ -129,19 +135,24 @@ functions return.
    they say nothing about when it fails, nor about the encoded bytes.
 6. **Panics stated as such.** On data shorter than 140 bytes, `t1` is stated to return
    `fail .panic` (`Interface/Liveness.lean`, `Headline/Readers.lean`), as the extraction does.
-7. **Specifications shared with the overlay.** The overlay's equality proofs import five `module`
+7. **Specifications shared with the overlay.** The overlay's equality proofs import the `module`
    specifications of this repository directly (`Spec/SessionM`, `Spec/SessionOrder`,
-   `Spec/OracleBudget`, `Spec/CandOpenM`, `Spec/SecureCandidateM`), and the reused files of
-   `ColadaEngine/`. Its plain proof
+   `Spec/OracleBudget`, `Spec/CandOpenM`, `Spec/SecureCandidateM`, and those of items 8 and 15),
+   and the reused files of `ColadaEngine/`. Its plain proof
    files use copies of the other specifications and properties; its gate compares each copy with
    the file here, apart from the import lines (25 copies, 0 differences on 2026-11-28). Its
    Instances import `Interface/` and `Headline/`.
 8. **Islands without an `Interface/` statement yet.** The equality proofs of `quote`, `policy`,
-   `guard`, `funding`, `margin`, `pnl`, `route`, `accounting::pool`, `exposure`, `secure`
-   at 8f7606dd, `convert`, and of part of `session` and `state`, are plain Lean files. A `module`
+   `guard`, `pnl`, `route`, `accounting::pool`, `exposure`, `secure` at 8f7606dd, `convert`,
+   and of part of `session` and `state`, are plain Lean files (`funding` and `margin`: item 15). A `module`
    file cannot import them, and a plain Instance file passes the 2.5 GB memory cap used for this
    work (the import base of a plain file alone passes it). For these islands the link between the
-   specifications here and the Rust is made in the overlay, not in `Interface/`.
+   specifications here and the Rust is made in the overlay, not in `Interface/`. At 006d4f53, the
+   proofs of `quote` (with `policy` and `guard`) and `pnl` are `module` files, which import the
+   `module` specifications of this repository (`Spec/QuoteM`, `Spec/PolicyM`, `Spec/QuoteAdmitM`,
+   `Spec/QuoteResizeM`, `Spec/QuoteCloseM`, `Spec/QuoteModesM`, `Spec/FundingM`, `Spec/PnlCloseM`);
+   `Interface/Quote.lean` states ten `quote` functions and `Interface/Pnl.lean` five `pnl`
+   functions (item 14); the other 28 `quote` functions have no `Interface/` statement yet.
 9. **`import all`.** Five Instances (`CandOpen`, `OracleBudget`, `PoolFee`, `SecureStep`,
    `Session`) use `import all` on the overlay file they restate, to read bodies the module system
    does not export.
@@ -178,6 +189,42 @@ functions return.
     `mode` (the mode of the same name); it states the steps from a reference price at most
     `P_MAX_Q32` (for `secure_reference_step_at`, at a rate below `2^55`) and the breakers for a
     reference price below `2^114`.
+13. **Program candidate 3131d3ec.** `plan_trader_ring` and `advance_trader_ring` are proven on
+    their own extraction at 3131d3ec, from the two functions (`Real/RingH1`), with the hand model
+    of `Option::ok_or_else` of section 3. `Interface/Ring.lean` reads a ring as the values of its 50
+    cells (`cell`, the cell of index `i` at position `i`), a `TraderRingApplyPlanVNext` through its
+    seven fields (`Plan`) and each side of an `OwnerBucketTraderVNext` through its cells, mature
+    amount, cursor and maturity slot (`Side`); the Instance's readers `owner` and `fee` pick the
+    fields of the side, and `isOwner` sends `Owner` to the owner side. The statements use the codes
+    12 (`Overflow`), 75 (`OperationSequenceMismatch`) and `2^32 + 2` (`InvalidAccountData`). For an
+    `Err` of `advance_trader_ring`, they say nothing about the returned bucket. The extraction of
+    the fee side of `advance_trader_ring` repeats the loops of the owner side; the overlay proves
+    the two copies equal by `rfl`. `checked_bucket_claim_total`, which Aeneas does not translate
+    (the signature of `Chain::try_fold`), is called by neither function, and no statement here
+    depends on it: it is not stated as a hypothesis. The seven `num::u256` functions of item 11
+    have at 3131d3ec an extraction identical to `Real/NumU256`, one source line comment aside.
+14. **`quote` and `pnl` at 006d4f53.** `Interface/Quote.lean` reads `ParentMarketPricingV1`,
+    `ParentRuntimePricingV1` and `ParentExecutionQuoteV1` through their fields (`Model.market`,
+    `Model.runtime`, `Model.quote`) and the four pricing fields of `MatcherMarketVNext` as a
+    market; the Instance sets each reader to the field of the same name. The error of
+    `max_abs_execution_closeout_price_parent_v1`, a `MatcherError`, is read through `mcode`, which
+    the Instance sets to the variant's number. `Interface/Pnl.lean` reads the errors of the
+    specifications as `EngineError` codes (`fundingCode`, `mathCode`, `closeCode`: `Custom(n)` as
+    `n`, the other variants as in item 3), reads a `MathError` through `math`, stated one to one,
+    and reads the solvency record that `close_owner_delta` tests through `funded_loss.is_some()`
+    and `secure_reference.is_none()`. The Instance proves each code equal to the code of the
+    overlay's error map, variant by variant. The source of these functions at 3131d3ec is that of
+    006d4f53.
+15. **`funding` and `margin`.** Their proofs are `module` copies of the plain proofs, on the same
+    extractions at 8f7606dd (`Real/Funding`, `Real/Margin`), against `module` copies of their
+    specifications (`Spec/FundingM`, `Spec/FundingRevM`, `Spec/MarginM`). Two of them need more
+    elaboration steps in the `module` form: `div_i128_floor` and `margin_requirement_ceil` carry a
+    heartbeat limit of `10^6`, as `div_i128_floor` does in the `pnl` proofs. `Interface/Funding.lean`
+    reads a `FundingIndexStepV1` through its five fields (`Model.step`). The codes are
+    `Custom(12)` (`Overflow`), `Custom(35)` (`StateVersionMismatch`), `Custom(115)`
+    (`InitialMarginOutOfRange`) and `2^32 + 3` (`ArithmeticOverflow`); the Instances check each
+    one by `decide` on the extraction. `div_i128_floor` and `funding_pnl_for_signed_size_values`
+    are stated in `Interface/Pnl.lean`, on the extraction at 006d4f53.
 
 ## 6. Not covered
 
@@ -189,6 +236,5 @@ functions return.
   to it.
 - For the 11 proven functions whose source changed between 8f7606dd and c28dc4d3, the theorems are
   about 8f7606dd.
-- At 006d4f53: the 8 proven functions that are not re-pointed (`README.md`, "At the program
-  candidate 006d4f53"), and the 32 whose extracted definitions are identical but whose proofs were
-  not run again on the new extraction files.
+- At 3131d3ec: the functions outside `accounting/ring.rs` and `num/u256.rs`, whose source is that
+  of 006d4f53 and which were not extracted again.

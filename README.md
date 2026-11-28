@@ -4,11 +4,15 @@ Lean 4 theorems about the Rust crate `colada-engine` (directory `programs/engine
 program repository) at commit 8f7606dd (`8f7606dda0e255b804a37aa4ad0f7568ea43128b`). Two islands
 are stated on a candidate source of the same crate, commit c28dc4d3
 (`c28dc4d3f8e3b15e4e35db6fd1820a27d345cb2a`): the open cost and the pool fee charged on an Open.
-Seven functions are stated on the program candidate 006d4f53
+Twenty-two functions are stated on the program candidate 006d4f53
 (`006d4f533b453f9d9acf7658219fcfd88329e598`): `accounting::solvency::step_side`, the episode
-readers `state::episode::read_u64` and `read_i64`, and the four `secure` functions of the
-reference step and the open breaker. The section "At the program candidate 006d4f53" says which of
-the other theorems hold there.
+readers `state::episode::read_u64` and `read_i64`, the four `secure` functions of the reference
+step and the open breaker, ten `quote` functions and five `pnl` functions. The section "At the
+program candidate 006d4f53" says which of the other theorems hold there. Two functions of `accounting::ring`, `plan_trader_ring` and
+`advance_trader_ring`, are stated on the program candidate 3131d3ec
+(`3131d3eccedf21fedf23729532f6ce15a8d29587`), whose engine differs from 006d4f53 in
+`accounting/ring.rs` and `num/u256.rs` only; the section "At the program candidate 3131d3ec" says
+what was checked there.
 
 The engine's rounding is proven, on a model extracted automatically from the Rust by an unverified
 translator (Charon and Aeneas, nightly 2026-11-25). For each proven function, a theorem says that
@@ -42,7 +46,7 @@ produce Lean for it. "Proven": a theorem says that the extracted function equals
 |---|---:|---:|---:|---:|---:|
 | `quote::{spread, premium, execution}` | 24 | 24 | 24 | 0 | 0 |
 | `quote::{policy, guard}` | 15 | 15 | 15 | 0 | 0 |
-| `funding`, `margin`, `num::i128` | 12 | 12 | 12 | 0 | 0 |
+| `funding`, `margin`, `num::i128` | 12 | 12 | 12 | 0 | 10 |
 | `pnl` | 4 | 4 | 4 | 0 | 0 |
 | `oracle::route` | 20 | 19 | 18 (a) | 2 | 0 |
 | `oracle::caps` | 16 | 15 | 3 | 13 | 1 |
@@ -64,7 +68,7 @@ produce Lean for it. "Proven": a theorem says that the extracted function equals
 | `state::feed_oi` | 3 | 3 | 2 | 1 | 0 |
 | `state::{episode, reward}` | 10 | 8 | 0 | 10 | 0 |
 | `num::{u256, bytes, q64}`, `error` | 20 | 19 | 12 | 8 | 12 |
-| **Total** | **468** | **308** | **211** | **257** | **72** |
+| **Total** | **468** | **308** | **211** | **257** | **82** |
 
 (a) 9 of the 18 hold whatever the two opaque functions `caps::overlap` and `caps::sampled_floor_usdc`
 return. (b) 16, plus `free_user_atoms_total`, proven with `accounting::pool`.
@@ -87,13 +91,25 @@ aside.
   zero keeps the reference, its slot and its unix time in every mode, `secure_reference_step`,
   which calls it, and the two open breaker functions. The four are stated here
   (`Interface/SecureStep.lean`).
-- In the extractions of `quote` and `pnl`, other definitions changed. 32 proven functions there
-  (`quote` 28, `pnl` 4) have an identical extracted definition; their proofs were not run again on
-  the new files.
-- Not re-pointed: the 7 `quote` functions whose source changed (3 in `quote::execution`,
-  `quote::guard`, 2 in `quote::premium`, `quote::spread::apply_spread`) and `degraded_quote`, which
-  calls them. 3 proven `quote` functions no longer exist (`concentration_caps_admissible`,
-  `effective_total_spread_bps`, `inventory_widening_bps`).
+- In the extractions of `quote` and `pnl`, other definitions changed. The 32 proven functions there
+  whose extracted definition is identical (`quote` 28, `pnl` 4) were proven again on the 006d4f53
+  extraction files, in `module` files, against the `module` specifications `Spec/FundingM`,
+  `Spec/PnlCloseM`, `Spec/QuoteM`, `Spec/PolicyM`, `Spec/QuoteAdmitM`, `Spec/QuoteResizeM`,
+  `Spec/QuoteCloseM` and `Spec/QuoteModesM`.
+- The 7 `quote` functions whose source changed (3 in `quote::execution`, `quote::guard`, 2 in
+  `quote::premium`, `quote::spread::apply_spread`) and `degraded_quote`, which calls them, are
+  proven against the specifications of 006d4f53 (`Spec/QuoteM.lean`, `Spec/PolicyM.lean`), with the
+  two new spread functions `inventory_widening_q32_bps` and `effective_total_spread_q32_bps`. Their
+  properties are in `Props/QuotePropsM.lean`. In `Spec/PolicyM.lean`, a market status that the
+  guard does not name gives the halt guard (3); at 8f7606dd it gave 1. 3 proven `quote` functions
+  no longer exist (`concentration_caps_admissible`, `effective_total_spread_bps`,
+  `inventory_widening_bps`). These ten functions are stated here (`Interface/Quote.lean`), with
+  headline theorems (`Headline/Quote.lean`); the other 28 `quote` functions proven again at
+  006d4f53 are not.
+- Five functions of the `pnl` island are stated here (`Interface/Pnl.lean`):
+  `num::i128::div_i128_floor`, `funding::funding_pnl_for_signed_size_values`,
+  `pnl::funded_net_and_capped`, `pnl::price_pnl_for_quote_notional` and `pnl::close_owner_delta`,
+  with headline theorems (`Headline/Pnl.lean`).
 - 3 functions are translated at 006d4f53 and not at 8f7606dd: `accounting::solvency::step_side`
   (solvency.rs:437) and `state::episode::read_u64`, `read_i64` (episode.rs:136, 147). All three
   are proven and stated here.
@@ -102,6 +118,36 @@ aside.
   an error on `num::u256::div_rem_bounded` and passes the 2.5 GB memory cap used for this work; on
   `close`, `ring` and `terminal`, it stops on the early returns inside the loops of
   `accounting::ring`. Both pieces of source are in their 8f7606dd forms there.
+
+### At the program candidate 3131d3ec
+
+The engine of 3131d3ec differs from 006d4f53 in two files. In `accounting/ring.rs`, the loops of
+`plan_trader_ring` and `advance_trader_ring` index the ring and leave on an overflow through a flag
+and `break`, in place of `?` inside the loop. In `num/u256.rs`, `div_rem_bounded` counts its
+significant bits with a `match` in place of `map_or`. Charon and Aeneas were run at 3131d3ec on
+these two files.
+
+- `accounting::ring::plan_trader_ring` (ring.rs:108) and `advance_trader_ring` (ring.rs:19) are
+  translated from their own extraction, with no refused body, and both are proven for every input.
+  They are stated here (`Interface/Ring.lean`), with headline theorems (`Headline/Ring.lean`).
+  Neither calls `checked_bucket_claim_total` nor `num::u256`.
+- The 7 proven `num::u256` functions have at 3131d3ec the extracted code their theorems are about
+  (identical extraction, one source line comment aside).
+- Taken whole, `num::u256` is translated at 3131d3ec, the body of `div_rem_bounded` included (at
+  006d4f53 Aeneas does not translate it). The Lean of its `iter_mut().enumerate()` limb loops
+  (`checked_add`, `checked_sub`, `checked_mul_u64` and the shift loop of `div_rem_bounded`) does not
+  typecheck against the Aeneas library. With these loops written as index loops
+  (`for index in 0..4`), the whole module typechecks, given hand models of three library functions
+  (`PartialEq<Ordering>::eq` and two `rposition`). No other `num::u256` function is proven at
+  3131d3ec.
+- Taken whole, `accounting::ring`, `close` and `terminal` stop on the signatures of
+  `Chain::try_fold` and `Iterator::try_fold`, used by `checked_bucket_claim_total` (ring.rs:4). With
+  that function kept opaque, `accounting::ring` is translated, but the file is not usable as it is:
+  the `FnOnce` instances of the function items `overflow_error`, `conservation_error` and
+  `ledger_error`, passed to `ok_or_else`, get the same Lean name; `close` and `terminal` pass the
+  2.5 GB memory cap used for this work. `accounting::{solvency, position, liquidation}` pass the
+  cap.
+- The other modules were not extracted again: their source at 3131d3ec is that of 006d4f53.
 
 ## Headline theorems
 
@@ -245,12 +291,60 @@ four fields `lifted`, `ref_q32`, `slot`, `unix`):
 - `breaker_iff`: for every reference price below `2^114`, `secure_breaker_allows_open` allows an
   open exactly when the oracle price is within 5 % of the reference.
 
+Claim ring at 3131d3ec (`Headline/Ring.lean`, `accounting::ring`; a ring is read as the values of
+its 50 cells, a plan through its seven fields, a side of an owner bucket through its cells, mature
+amount, cursor and maturity slot):
+- `mask`: an enabled plan clears exactly the cells that mature from the maturity slot to the issue
+  slot: all 50 when they are 50 slots apart or more, and otherwise the cells `(slot + e) mod 50`
+  for `e = 1, …, gap`.
+- `balance`: applying an enabled plan as `apply_trader_ring_plan` (ring.rs:179) writes it adds
+  exactly `atoms` to the mature amount plus the 50 cells.
+- `advance_conserves`: when `advance_trader_ring` returns `Ok`, the mature amount plus the 50 cells
+  of the side that its kind names are unchanged. `Interface/Ring.lean` states that the other side
+  is unchanged.
+
+Quote at 006d4f53 (`Headline/Quote.lean`, `quote::spread`, `quote::premium`; spreads in
+bps · 2³²):
+- `apply_spread_buyer`, `apply_spread_seller`: the price `apply_spread` gives a buyer is at least
+  the price it is applied to; the price it gives a seller is at least 1 and at most that price,
+  when that price is at least 1.
+- `apply_spread_saturating`: in saturating mode, `apply_spread` answers on every input.
+- `total_spread_bounds`: the total spread is between the base spread and the larger of the base
+  and the maximum total spread.
+- `widening_le_cap`: the inventory widening is at most its cap.
+- `premium_buy`, `premium_sell`, `premium_range`: the premium-moved price of a buyer is at least
+  the exact `price · (1 + premium / 2³²)` unless it is capped at `u64::MAX`, that of a seller is at
+  most it unless it is floored at 1, and it is always at least 1.
+
+Pnl at 006d4f53 (`Headline/Pnl.lean`, `num::i128`, `pnl`):
+- `div_floor_q64`: `div_i128_floor` by `2^64` answers the floor quotient, for every `i128`
+  numerator.
+- `close_funded_bounds`: on the funded path, an accepted close delta never takes more than the
+  position's allocated atoms and never pays more than its entry notional.
+- `close_never_overflow`: `close_owner_delta` never refuses with `ArithmeticOverflow`.
+
+Funding (`Headline/Funding.lean`, `funding`):
+- `rate_props`: the funding rate is within `±RATE_CAP`, 0 inside the deadband
+  (`|premium| < 2147480`), and never of the opposite sign of the premium.
+- `index_step_conserves`: from a carry strictly between -9000 and 9000, a successful index step
+  over `k` slots creates and loses no funding: `index · 9000 + carry` grows by exactly
+  `rate · k`; the new carry stays strictly between -9000 and 9000, the rate is kept and the
+  accrual slot moves by `k`.
+
+Margin (`Headline/Margin.lean`, `margin`):
+- `margin_ceiling`: a returned margin requirement `r` is the margin owed rounded up to the next
+  atom: `notional · bps ≤ r · 10⁴ < notional · bps + 10⁴`.
+- `validate_accepts`: a requested initial margin is accepted exactly when it is the market's, or
+  at least the market's and at most 5000 bps.
+
 ## Rounding properties of the specifications
 
 These are proven on the specifications, in `Props/`, `ColadaEngine/Proofs/` and, for the secure
 step at 006d4f53, `Spec/SecureCandidateM.lean`. The equality of each of these specifications to its
 extracted function is proven outside this repository; it is stated in `Interface/` for the secure
-step at 006d4f53 (`Interface/SecureStep.lean`), and not yet for the others.
+step, ten `quote` functions and five `pnl` functions at 006d4f53 (`Interface/SecureStep.lean`,
+`Interface/Quote.lean`, `Interface/Pnl.lean`) and for the `funding` and `margin` functions
+(`Interface/Funding.lean`, `Interface/Margin.lean`), and not yet for the others.
 - `spreadAmount_exact` (`Props/QuoteProps.lean`): for a `u64` price and up to 100 %
   (`bps ≤ 10^4`), the spread amount is `⌊price · bps / 10^4⌋`.
 - `quoteExecution_bounds` (`Props/QuoteExecProps.lean`): the mark is in `[1, u64::MAX]`, the total
@@ -277,7 +371,8 @@ step at 006d4f53 (`Interface/SecureStep.lean`), and not yet for the others.
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
 - The functions of the "Not yet proven" column, in particular `accounting::{close, liquidation,
-  position, ring, solvency}` (not extracted at 8f7606dd; `step_side` is at 006d4f53), the
+  position, ring, solvency}` (not extracted at 8f7606dd; `step_side` is at 006d4f53,
+  `plan_trader_ring` and `advance_trader_ring` at 3131d3ec), the
   `num::u256` division (refused by Aeneas) and the `secure` fill and nine `convert` functions that
   use it, and the oracle evidence, composite, stored and frontier paths.
 - The `num::u256` addition, subtraction and multiplications (`checked_add`, `checked_sub`,
@@ -287,9 +382,11 @@ step at 006d4f53 (`Interface/SecureStep.lean`), and not yet for the others.
 - Whether a specification is the right rule. The specifications were written from the Rust and its
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
-- The plain islands (quote, policy, funding, margin, pnl, route, pool, exposure, secure at
-  8f7606dd, convert, and part of `session` and `state`): their equality to the specification is
-  proven outside this repository, but they have no `Interface/` statement yet.
+- The plain islands (quote, policy, pnl, route, pool, exposure, secure at 8f7606dd, convert,
+  and part of `session` and `state`): their equality to the specification is
+  proven outside this repository, but they have no `Interface/` statement yet. At 006d4f53, the
+  28 unchanged `quote` functions proven again in `module` files have no `Interface/` statement
+  either.
 - The value of the `U256` atom conversions in the pool fee: they are opaque, and the statements hold
   whatever they return.
 - When the cross moves and the pool fee fail, and the bytes of the accounts they return:
@@ -297,8 +394,11 @@ step at 006d4f53 (`Interface/SecureStep.lean`), and not yet for the others.
   a call that succeeds.
 - The 11 proven functions whose source changed between 8f7606dd and c28dc4d3: their theorems are
   about 8f7606dd.
-- At 006d4f53, the functions listed as not re-pointed in "At the program candidate 006d4f53", and
-  the 32 whose proofs were not run again on the new extraction files.
+- At 3131d3ec, the functions outside `accounting/ring.rs` and `num/u256.rs`: their source is that
+  of 006d4f53, and they were not extracted again.
+- The bucket that `advance_trader_ring` returns with an `Err`: the Rust function has then written
+  the cells and the mature amount it matured before the overflow, and `Interface/Ring.lean` says
+  nothing about them.
 - That no function other than `step_side` changes the side aggregates of a market, and that they
   start at zero, so that the bound of `Headline/SolvStep.lean` holds for the market's actual open
   longs.
@@ -317,13 +417,13 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 74 modules of `modules.txt` one at a time. It refuses
+`scripts/check.sh` is the check. It builds the 97 modules of `modules.txt` one at a time. It refuses
 `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean file
 missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
-theorem (340) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.
-Measured on 2026-11-28 on a fresh clone of commit d136784, with Mathlib and the Aeneas library
-already built: 318 seconds in all (308 for the build, 9 for the axioms), peak resident memory
-1.9 GB (1,907 MB, one Lean process at a time). The last lines read `build exit=0 forbidden=0
+theorem (481) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.
+Measured on 2026-11-28 on a fresh clone of commit 009acaf, with Mathlib and the Aeneas library
+already built: 572 seconds in all (555 for the build, 16 for the axioms), peak resident memory
+1.9 GB (1,900 MB, one Lean process at a time). The last lines read `build exit=0 forbidden=0
 private_imports=0 ... missing=0` and `lean exit=0 ... nonstandard=0 errors=0`.
 
 ## Trust
