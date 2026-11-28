@@ -19,7 +19,7 @@ point below is faithful.
   it also restates some headline theorems directly on the extracted functions. The overlay's gate
   builds every module one at a time and refuses `sorry`, an `axiom` declaration and `native_decide`
   in every file it uses, the generated files and the hand models included. Last run on 2026-11-28:
-  149 modules, 200 files, exit 0; the 64 theorems of the 17 Instances and the 30 theorems of the
+  150 modules, 201 files, exit 0; the 67 theorems of the 18 Instances and the 30 theorems of the
   `secure` proof at 006d4f53 use the three standard axioms (see section 2).
 
 A reader of this repository alone checks that the headline theorems follow from the `Refines`
