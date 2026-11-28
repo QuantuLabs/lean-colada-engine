@@ -49,6 +49,7 @@ Spec.PoolFeeM
 Spec.ExposureM
 Spec.ExposureRiskM
 Spec.SessionArithM
+Spec.WrapperNetGate
 # Props: properties proven on the specifications only.
 Props.QuoteProps
 Props.QuoteExecProps
@@ -115,3 +116,4 @@ Headline.Funding
 Headline.Convert
 Headline.Net
 Headline.Pool
+Headline.WrapperNetGate
