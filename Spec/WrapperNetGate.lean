@@ -5,8 +5,8 @@
   not translated. The wrapper reads the market's limit `raw` (bps of the backing, 16 bits, market
   bytes 456..458) and reads 0 as 1,000; when the limit read is 10,000 or more it skips the test;
   otherwise it refuses the open with `NetExposureLimitExceeded` (131) when
-  `net_exposure_within_limit` answers false. The test runs only when the open has no secure step
-  (`secure_next` is none); `buy` is `signed_delta_quote_e6 > 0`.
+  `net_exposure_within_limit` answers false. The test runs when the open has no secure step
+  (`secure_next` is none), and not otherwise; `buy` is `signed_delta_quote_e6 > 0`.
 -/
 module
 public import Spec.NetM
