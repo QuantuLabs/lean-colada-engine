@@ -56,6 +56,8 @@ Interface.Codec
 Interface.Cross
 Interface.PoolFee
 Interface.SessionMetrics
+Interface.NumBytes
+Interface.Error
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -66,3 +68,5 @@ Headline.Codec
 Headline.Cross
 Headline.PoolFee
 Headline.SessionMetrics
+Headline.NumBytes
+Headline.Error
