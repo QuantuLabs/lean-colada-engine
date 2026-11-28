@@ -1,8 +1,4 @@
 .lake/
-target/
-build/
+vendor/
 *.olean
 .DS_Store
-diff/vectors/
-diff/target/
-__pycache__/

@@ -1,0 +1,34 @@
+name = "lean-colada-engine"
+defaultTargets = ["ColadaEngine", "Spec", "Props", "Interface", "Headline"]
+
+# Aeneas Lean backend, nightly-2026.11.25-fb44cb4 (Lean v4.36.0, Mathlib v4.36.0).
+# `vendor/aeneas-lean` is a link to its `backends/lean` directory: `scripts/link-aeneas.sh <dir>`.
+[[require]]
+name = "aeneas"
+path = "vendor/aeneas-lean"
+
+# Hand specifications reused unchanged from the earlier repository (funding, margin, secure
+# reference, conversions) and the proofs about them.
+[[lean_lib]]
+name = "ColadaEngine"
+globs = ["ColadaEngine.+"]
+
+# Hand-written specifications of the engine's functions (pure Lean).
+[[lean_lib]]
+name = "Spec"
+globs = ["Spec.+"]
+
+# Properties proven on the specifications only.
+[[lean_lib]]
+name = "Props"
+globs = ["Props.+"]
+
+# The extracted-model interface: function signatures and equality statements, no bodies.
+[[lean_lib]]
+name = "Interface"
+globs = ["Interface.+"]
+
+# Headline theorems: Interface hypotheses + Props, stated on the extracted function names.
+[[lean_lib]]
+name = "Headline"
+globs = ["Headline.+"]

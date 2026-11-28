@@ -1,0 +1,52 @@
+# Public modules, in import order; scripts/check.sh builds them one at a time.
+# Reused unchanged from the earlier repository: specifications and their proofs.
+ColadaEngine.Spec.Basic
+ColadaEngine.Spec.Funding
+ColadaEngine.Proofs.Funding
+ColadaEngine.Spec.Margin
+ColadaEngine.Proofs.Margin
+ColadaEngine.Spec.Secure
+ColadaEngine.Proofs.Secure
+ColadaEngine.Spec.Convert
+# Spec: hand-written specifications of the engine's functions (pure Lean, Mathlib tactics only).
+Spec.FundingRev
+Spec.MarginFunded
+Spec.PnlClose
+Spec.Quote
+Spec.QuoteAdmit
+Spec.QuoteResize
+Spec.QuoteDegraded
+Spec.QuoteClose
+Spec.QuoteModes
+Spec.Policy
+Spec.Route
+Spec.RouteCap
+Spec.RouteMimir
+Spec.RouteRest
+Spec.OracleBudget
+Spec.Pool
+Spec.PoolFee
+Spec.PoolCount
+Spec.Exposure
+Spec.ExposureRisk
+Spec.ConvertBasic
+Spec.Session
+Spec.SessionM
+Spec.SessionOrder
+Spec.CandOpenM
+Spec.ExitTimeout
+# Props: properties proven on the specifications only.
+Props.QuoteProps
+Props.QuoteExecProps
+Props.PolicyProps
+Props.PnlCloseProps
+Props.ExitTimeout
+# Interface: the extracted functions and the equality statements (no extracted body).
+Interface.Basic
+Interface.ExitTimeout
+Interface.OracleBudget
+Interface.CandOpen
+# Headline: theorems on the extracted function names, from the Interface and the properties.
+Headline.ExitTimeout
+Headline.OracleBudget
+Headline.CandOpen
