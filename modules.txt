@@ -74,6 +74,7 @@ Interface.U256
 Interface.SolvStep
 Interface.EpisodeRead
 Interface.SecureStep
+Interface.Ring
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -89,3 +90,4 @@ Headline.Error
 Headline.U256
 Headline.SolvStep
 Headline.SecureStep
+Headline.Ring
