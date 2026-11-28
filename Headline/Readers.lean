@@ -1,9 +1,11 @@
 /-
   Headline theorems on the extracted byte readers, from `Interface.AccountsRead`,
-  `Interface.OracleAdmit`, `Interface.Liveness` and the exit timeout of `Props/ExitTimeout.lean`.
+  `Interface.EpisodeRead`, `Interface.OracleAdmit`, `Interface.Liveness` and the exit timeout of
+  `Props/ExitTimeout.lean`.
 -/
 module
 public import Interface.AccountsRead
+public import Interface.EpisodeRead
 public import Interface.OracleAdmit
 public import Interface.Liveness
 public import Props.ExitTimeout
@@ -23,6 +25,31 @@ theorem account_read_u64 {m : AccountsRead.Model} (h : AccountsRead.Refines m)
     (input.val.length < off.val + 8 →
       ∃ e, m.read_u64 input off = ok (.Err e) ∧ m.code e = AccountsRead.INVALID_ACCOUNT_DATA) :=
   ⟨(h.read_u64 input off).fits, (h.read_u64 input off).short⟩
+
+/-- At the program candidate 006d4f53, the episode `read_u64`, with `offset + 8` at most
+    `usize::MAX`, returns the little-endian value of the 8 bytes at the offset when they are inside
+    the input, and `InvalidAccountData` when they are not; it never panics. -/
+theorem episode_read_u64 {m : EpisodeRead.Model} (h : EpisodeRead.Refines m)
+    (input : Slice Std.U8) (off : Std.Usize) (ho : off.val + 8 ≤ Usize.max) :
+    (off.val + 8 ≤ input.val.length →
+      ∃ v, m.read_u64 input off = ok (.Ok v) ∧
+        v.val = leNum (input.val.slice off.val (off.val + 8))) ∧
+    (input.val.length < off.val + 8 →
+      ∃ e, m.read_u64 input off = ok (.Err e) ∧ m.code e = EpisodeRead.INVALID_ACCOUNT_DATA) :=
+  ⟨(h.read_u64 input off ho).fits, (h.read_u64 input off ho).short⟩
+
+/-- At the program candidate 006d4f53, the episode `read_i64`, with `offset + 8` at most
+    `usize::MAX`, returns the `i64` whose 64 bits are the little-endian value of the 8 bytes at the
+    offset when they are inside the input, and `InvalidAccountData` when they are not; it never
+    panics. -/
+theorem episode_read_i64 {m : EpisodeRead.Model} (h : EpisodeRead.Refines m)
+    (input : Slice Std.U8) (off : Std.Usize) (ho : off.val + 8 ≤ Usize.max) :
+    (off.val + 8 ≤ input.val.length →
+      ∃ v, m.read_i64 input off = ok (.Ok v) ∧
+        v.bv.toNat = leNum (input.val.slice off.val (off.val + 8))) ∧
+    (input.val.length < off.val + 8 →
+      ∃ e, m.read_i64 input off = ok (.Err e) ∧ m.code e = EpisodeRead.INVALID_ACCOUNT_DATA) :=
+  ⟨(h.read_i64 input off ho).fits, (h.read_i64 input off ho).short⟩
 
 /-- On an account of at least 325 bytes of kind 0 (u32 at 12..16), `canonical_ticker` accepts
     exactly when the 12 bytes at 313..325 are zero. -/

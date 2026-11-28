@@ -59,6 +59,8 @@ Interface.SessionMetrics
 Interface.NumBytes
 Interface.Error
 Interface.U256
+Interface.SolvStep
+Interface.EpisodeRead
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -72,3 +74,4 @@ Headline.SessionMetrics
 Headline.NumBytes
 Headline.Error
 Headline.U256
+Headline.SolvStep
