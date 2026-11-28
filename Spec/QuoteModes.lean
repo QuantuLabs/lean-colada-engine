@@ -1,0 +1,31 @@
+/-
+  Hand-written specification of the wire codes of the eleven execution modes,
+  `programs/engine/src/quote/execution.rs` (commit 8f7606dd), lines 191-217.
+-/
+namespace RealSpec.QuoteModes
+
+/-- The eleven execution modes. -/
+inductive Mode where
+  | create | activate | open_ | closeFull | observe | terminalCollect | terminalExpiry
+  | retireEmptyActiveMarket | finalizeTerminalMarket | announceClose | cancelClose
+  deriving DecidableEq, Repr
+
+/-- The `(action, mode)` byte pair of each mode (`VNextMode::action`, `VNextMode::mode`). -/
+def actionMode : Mode → Nat × Nat
+  | .create => (1, 1)
+  | .activate => (2, 3)
+  | .open_ => (4, 2)
+  | .closeFull => (4, 3)
+  | .observe => (6, 1)
+  | .terminalCollect => (7, 1)
+  | .terminalExpiry => (6, 2)
+  | .retireEmptyActiveMarket => (13, 2)
+  | .finalizeTerminalMarket => (13, 4)
+  | .announceClose => (13, 5)
+  | .cancelClose => (13, 6)
+
+/-- No two modes share an `(action, mode)` pair. -/
+theorem actionMode_injective (a b : Mode) (h : actionMode a = actionMode b) : a = b := by
+  cases a <;> cases b <;> first | rfl | (simp [actionMode] at h)
+
+end RealSpec.QuoteModes

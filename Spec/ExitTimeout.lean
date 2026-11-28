@@ -1,0 +1,30 @@
+/-
+  The oracle-free exit timeout rule of `oracle::liveness` (liveness.rs:178 `timeout_reached`,
+  :186 `past_retained_exit`) and `accounting::terminal` (terminal.rs:661
+  `oracle_free_exit_timeout_reached`), programs/engine at commit 8f7606dd. Integers only.
+-/
+module
+@[expose] public section
+
+namespace RealSpec.ExitTimeout
+
+/-- The largest `i64`. -/
+def I64_MAX : Int := 9223372036854775807
+
+/-- The rule on the integer values of the clocks: the slot clock is more than `a` slots past
+    `slot`, the time clock is more than `b` seconds past `publishTime` with the time difference
+    inside `i64`, and `nowSlot` is past `validUntil`. -/
+def rule (a : Nat) (b : Int) (nowSlot slot : Nat) (nowUnix publishTime : Int) (validUntil : Nat) :
+    Bool :=
+  decide (slot + a < nowSlot ∧ b < nowUnix - publishTime ∧ nowUnix - publishTime ≤ I64_MAX ∧
+    validUntil < nowSlot)
+
+/-- The exit timeout: 3,600 slots and 1,800 seconds. -/
+def timeout (nowSlot slot : Nat) (nowUnix publishTime : Int) (validUntil : Nat) : Bool :=
+  rule 3600 1800 nowSlot slot nowUnix publishTime validUntil
+
+/-- The retained exit: 3,024,000 slots and 1,209,600 seconds. -/
+def retained (nowSlot slot : Nat) (nowUnix publishTime : Int) (validUntil : Nat) : Bool :=
+  rule 3024000 1209600 nowSlot slot nowUnix publishTime validUntil
+
+end RealSpec.ExitTimeout
