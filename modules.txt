@@ -41,12 +41,15 @@ Props.QuoteExecProps
 Props.PolicyProps
 Props.PnlCloseProps
 Props.ExitTimeout
+Props.SessionOrder
 # Interface: the extracted functions and the equality statements (no extracted body).
 Interface.Basic
 Interface.ExitTimeout
 Interface.OracleBudget
 Interface.CandOpen
+Interface.Session
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
 Headline.CandOpen
+Headline.Session
