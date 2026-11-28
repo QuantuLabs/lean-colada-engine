@@ -4,7 +4,7 @@
   :114-122), as a Lean `module`. The constants, `StepMode`, `Reference`, `clampNat` and the breaker
   are those of `ColadaEngine/Spec/Secure.lean`; the step is `referenceStepAt` except that a
   step whose allowed movement `delta` is zero keeps the reference, its slot and its unix time,
-  whatever the price and the mode. Integers only, nothing extracted.
+  whatever the price and the mode. Integers, no extracted code.
 -/
 module
 @[expose] public section
@@ -69,7 +69,7 @@ def candidateStep (r : Reference) (p slot : Nat) (unix : Int) (mode : StepMode) 
   candidateStepAt RATE_BPS_PER_HOUR r p slot unix mode
 
 /-- secure.rs:118 `secure_breaker_allows_open_sides`: an open is allowed when the oracle price is
-    within 5 % of the reference, or (one-sided mode only) when it moves away from the reference in
+    within 5 % of the reference, or (in one-sided mode) when it moves away from the reference in
     the trader's disfavour. -/
 def breakerAllowsOpenSides (p refQ32 : Nat) (buy bothSides : Bool) : Bool :=
   let pq := p * 2 ^ 32
@@ -116,8 +116,8 @@ theorem stepOk_cases (ref d pq : Nat) (hd : d * 100 ≤ ref) (hr : ref ≤ P_MAX
     all_goals omega
 
 /-- One reference step of 006d4f53, for every rate, elapsed time, mode and oracle price: the
-    reference moves by at most 1 % of itself, only toward the oracle price and never past it, stays
-    at most `P_MAX_Q32`, and its slot and unix time never go backwards. Hypotheses:
+    reference moves toward the oracle price, by at most 1 % of itself and never past it, stays at
+    most `P_MAX_Q32`, and its slot and unix time never go backwards. Hypotheses:
     `r.refQ32 ≤ P_MAX_Q32` and `p` is a `u64`. -/
 theorem candidateStepAt_props (rate : Nat) (r : Reference) (p slot : Nat) (unix : Int)
     (mode : StepMode) (hr : r.refQ32 ≤ P_MAX_Q32) (hp : p ≤ 2 ^ 64 - 1) :

@@ -3,7 +3,8 @@
 Every theorem about the Rust is proven on a model extracted automatically from the Rust by an
 unverified translator (Charon and Aeneas, nightly 2026-11-25). No theorem here is about the deployed
 program as a whole. A theorem holds for the Rust crate `colada-engine` at 8f7606dd (or at the
-candidate c28dc4d3, for the islands marked so) as far as every point below is faithful.
+candidate c28dc4d3, or at the program candidate 006d4f53, for the islands marked so) as far as every
+point below is faithful.
 
 ## 1. Two layers
 
@@ -74,8 +75,11 @@ each model. Per extraction:
 | `oracle::liveness`, `t1` | 1 | `eq` of a slice with an array |
 | `oracle::liveness`, helpers | 1 | `slice::Iter::all` |
 | candidate c28dc4d3, open cost and pool fee | 6 | `TryFrom<u128> for u64`, `TryFrom<i128> for u64`, `i64::unsigned_abs`, `RangeInclusive::contains`, `Option::ok_or_else`, `Option::and_then` |
+| program candidate 006d4f53, `accounting::solvency::step_side` | 2 | `Option::as_mut` (the option, and the write-back of the updated option into its place), `Option::ok_or_else` |
+| program candidate 006d4f53, `state::episode` readers | 0 | — |
+| program candidate 006d4f53, `secure`, step and breaker | 2 | `u128::abs_diff`, `RangeInclusive::contains` |
 
-That is 85 models. The same Rust function appears in several extractions; its model is then the
+That is 89 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
 (section 5, item 10).
 
@@ -125,15 +129,16 @@ functions return.
    they say nothing about when it fails, nor about the encoded bytes.
 6. **Panics stated as such.** On data shorter than 140 bytes, `t1` is stated to return
    `fail .panic` (`Interface/Liveness.lean`, `Headline/Readers.lean`), as the extraction does.
-7. **Specifications shared with the overlay.** The overlay's equality proofs import four `module`
+7. **Specifications shared with the overlay.** The overlay's equality proofs import five `module`
    specifications of this repository directly (`Spec/SessionM`, `Spec/SessionOrder`,
-   `Spec/OracleBudget`, `Spec/CandOpenM`), and the reused files of `ColadaEngine/`. Its plain proof
+   `Spec/OracleBudget`, `Spec/CandOpenM`, `Spec/SecureCandidateM`), and the reused files of
+   `ColadaEngine/`. Its plain proof
    files use copies of the other specifications and properties; its gate compares each copy with
    the file here, apart from the import lines (25 copies, 0 differences on 2026-11-28). Its
    Instances import `Interface/` and `Headline/`.
 8. **Islands without an `Interface/` statement yet.** The equality proofs of `quote`, `policy`,
-   `guard`, `funding`, `margin`, `pnl`, `route`, `accounting::pool`, `exposure`, `secure`,
-   `convert`, and of part of `session` and `state`, are plain Lean files. A `module` file cannot
+   `guard`, `funding`, `margin`, `pnl`, `route`, `accounting::pool`, `exposure`, `secure`
+   at 8f7606dd, `convert`, and of part of `session` and `state`, are plain Lean files. A `module` file cannot
    import them, and a plain Instance file passes the 2.5 GB memory cap used for this work (the
    import base of a plain file alone passes it). For these islands the link between the
    specifications here and the Rust is made in the overlay, not in `Interface/`.
@@ -147,6 +152,26 @@ functions return.
     they return the error. The `session` extraction keeps its earlier form of the same two models
     (a `match` on `IScalar.tryMkOpt .I64`): unfolding that form makes Lean recurse too deep on the
     literal `2^63`, and no theorem unfolds it. The other session proofs are unchanged.
+11. **Error conversions, 16-byte values and `U256`.** The `error` conversions are proven on the
+    census extraction of the crate at 8f7606dd (`Real/Error`), `num::bytes` on the `session`
+    extraction, and the seven `num::u256` functions without an `iter_mut` limb loop (`from_u64`,
+    `from_u128`, `from_limbs_le`, `compare`, `checked_shl_64`, `bit`, `try_u64`) on their own
+    extraction (`Real/NumU256`). None of them needs a hand model. `Interface/Error.lean` reads a
+    `MathError` as `Interface.Error.MathErr` and states the `ColadaError` code each one becomes
+    (`mathCode`); `Interface/U256.lean` reads a `U256` as the value of its four limbs
+    (`limbValue`, the least significant limb at index 0) and its `MathError` through the same `MathErr`.
+12. **Program candidate 006d4f53.** `accounting::solvency::step_side` and the episode readers
+    `read_u64`, `read_i64` are proven on their own extractions at 006d4f53 (`Real/SolvStep`,
+    `Real/StateEpisodeC`). `Interface/SolvStep.lean` reads the three fields of `SideAggregatesVNext`
+    as numbers (`Side`), states the step as `step`, with the codes 12 (`Overflow`) and 13
+    (`Underflow`), and says that an error leaves the aggregates unchanged. `Headline/SolvStep.lean`
+    states the bound of `long_entry_max` for a list of open longs given as an argument; it does not
+    say which positions a market holds. `Interface/EpisodeRead.lean` states the readers when
+    `offset + 8` is at most `usize::MAX`: above it, the extracted `offset + 8` fails, as the Rust
+    addition overflows. The 4 `secure` functions are proven again on their extraction at 006d4f53
+    (`Real/SecureStepC`), in a `module` file, against `Spec/SecureCandidateM.lean`: the constants,
+    `StepMode`, `Reference`, `clampNat` and the breaker of `ColadaEngine/Spec/Secure.lean` word for
+    word, and the step of 006d4f53 (`candidateStepAt`).
 
 ## 6. Not covered
 
@@ -158,3 +183,6 @@ functions return.
   to it.
 - For the 11 proven functions whose source changed between 8f7606dd and c28dc4d3, the theorems are
   about 8f7606dd.
+- At 006d4f53: the 8 proven functions that are not re-pointed (`README.md`, "At the program
+  candidate 006d4f53"), and the 32 whose extracted definitions are identical but whose proofs were
+  not run again on the new extraction files.

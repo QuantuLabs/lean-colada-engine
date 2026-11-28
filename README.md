@@ -4,6 +4,10 @@ Lean 4 theorems about the Rust crate `colada-engine` (directory `programs/engine
 program repository) at commit 8f7606dd (`8f7606dda0e255b804a37aa4ad0f7568ea43128b`). Two islands
 are stated on a candidate source of the same crate, commit c28dc4d3
 (`c28dc4d3f8e3b15e4e35db6fd1820a27d345cb2a`): the open cost and the pool fee charged on an Open.
+Three functions are stated on the program candidate 006d4f53
+(`006d4f533b453f9d9acf7658219fcfd88329e598`): `accounting::solvency::step_side` and the episode
+readers `state::episode::read_u64` and `read_i64`. The section "At the program candidate 006d4f53"
+says which of the other theorems hold there.
 
 The engine's rounding is proven, on a model extracted automatically from the Rust by an unverified
 translator (Charon and Aeneas, nightly 2026-11-25). For each proven function, a theorem says that
@@ -58,8 +62,8 @@ produce Lean for it. "Proven": a theorem says that the extracted function equals
 | `state::matcher` | 25 | 18 | 18 | 7 | 12 |
 | `state::feed_oi` | 3 | 3 | 2 | 1 | 0 |
 | `state::{episode, reward}` | 10 | 8 | 0 | 10 | 0 |
-| `num::{u256, bytes, q64}`, `error` | 20 | 19 | 0 | 20 | 0 |
-| **Total** | **468** | **308** | **199** | **269** | **60** |
+| `num::{u256, bytes, q64}`, `error` | 20 | 19 | 12 | 8 | 12 |
+| **Total** | **468** | **308** | **211** | **257** | **72** |
 
 (a) 9 of the 18 hold whatever the two opaque functions `caps::overlap` and `caps::sampled_floor_usdc`
 return. (b) 16, plus `free_user_atoms_total`, proven with `accounting::pool`.
@@ -67,6 +71,30 @@ return. (b) 16, plus `free_user_atoms_total`, proven with `accounting::pool`.
 The candidate c28dc4d3 adds 5 translated functions, of which 4 are proven (`open_cost_quote_e6`,
 `candidate_open_pool_fee` and its 2 callers) and 2 are stated here (`open_cost_quote_e6`,
 `candidate_open_pool_fee`).
+
+### At the program candidate 006d4f53
+
+Charon and Aeneas were run again at 006d4f53 with the commands used at 8f7606dd, and each new
+extraction was compared with the old one after the same post-processing, source line numbers
+aside.
+
+- 21 extractions are identical, and the Charon output of `cross` is identical without source
+  positions. Their 164 proven functions, and the 4 proven functions of the candidate c28dc4d3, have
+  at 006d4f53 the extracted code their theorems are about.
+- The 4 proven `secure` functions were proven again on their 006d4f53 extraction, against
+  `Spec/SecureCandidateM.lean`: `secure_reference_step_at`, where a step whose allowed movement is
+  zero keeps the reference, its slot and its unix time in every mode, `secure_reference_step`,
+  which calls it, and the two open breaker functions.
+- In the extractions of `quote` and `pnl`, other definitions changed. 32 proven functions there
+  (`quote` 28, `pnl` 4) have an identical extracted definition; their proofs were not run again on
+  the new files.
+- Not re-pointed: the 7 `quote` functions whose source changed (3 in `quote::execution`,
+  `quote::guard`, 2 in `quote::premium`, `quote::spread::apply_spread`) and `degraded_quote`, which
+  calls them. 3 proven `quote` functions no longer exist (`concentration_caps_admissible`,
+  `effective_total_spread_bps`, `inventory_widening_bps`).
+- 3 functions are translated at 006d4f53 and not at 8f7606dd: `accounting::solvency::step_side`
+  (solvency.rs:437) and `state::episode::read_u64`, `read_i64` (episode.rs:136, 147). All three
+  are proven and stated here.
 
 ## Headline theorems
 
@@ -130,9 +158,12 @@ Session metrics (`Headline/SessionMetrics.lean`, `session`):
   and `legit_score_bps` both return a value, never an error, and that value is the formula of the
   account's fields (0 under review).
 
-Byte readers (`Headline/Readers.lean`, `state::accounts`, `oracle::admission`, `oracle::liveness`):
+Byte readers (`Headline/Readers.lean`, `state::accounts`, `state::episode`, `oracle::admission`,
+`oracle::liveness`):
 - `account_read_u64`: `read_u64` returns the little-endian value of the 8 bytes at the offset when
   they are inside the input, and `InvalidAccountData` when they are not; it never panics.
+- `episode_read_u64`, `episode_read_i64`: at 006d4f53, the episode `read_u64` and `read_i64` do the
+  same (`read_i64` returns the `i64` of those 64 bits) when `offset + 8` is at most `usize::MAX`.
 - `ticker_kind_zero`: on an account of at least 325 bytes of kind 0, `canonical_ticker` accepts
   exactly when bytes 313..325 are zero.
 - `ticker_other_kind`: on an account of at least 325 bytes of a kind other than 0 and 1,
@@ -157,11 +188,50 @@ Cross collateral moves (`Headline/Cross.lean`, `cross`):
 - `moves_check_revisions`: fund, reserve, cancel and consume, called with an expected bucket or
   allocation revision that is not the stored one, return no accounts.
 
+Error codes (`Headline/Error.lean`, `error`):
+- `from_colada_code`, `from_matcher_code`: `EngineError::from` a `ColadaError` or a `MatcherError`
+  never fails, and its code is the variant's number, below `2^32`.
+- `from_math_codes`: over every `MathError`, `EngineError::from` reports exactly the codes 12
+  (`Overflow`), 13 (`Underflow`), 22 (`InsufficientBalance`), 29 (`InvalidOraclePrice`) and 72
+  (`InvalidCollateralProfile`).
+- `from_math_code`: `OutOfEnvelope`, `U256Overflow`, `ZeroDenominator` and `InvalidNarrowing` report
+  12; `ZeroPrice` and `InvertedPriceBounds` report 29.
+
+16-byte values (`Headline/NumBytes.lean`, `num::bytes`):
+- `read_write`: writing a `u128` with `write_u128_le` then reading the 16 bytes back with
+  `read_u128_le` returns the value.
+- `write_read`: reading 16 bytes then writing the value read returns the same 16 bytes.
+
+256-bit integers (`Headline/U256.lean`, `num::u256`; a `U256` is read as the value of its four
+64-bit limbs, the least significant at index 0):
+- `compare_iff`: `compare a b` returns `Less`, `Equal` or `Greater` exactly when `a` is below, equal
+  to or above `b`.
+- `checked_shl_64_exact`: `checked_shl_64` returns the value times `2^64` exactly when the product
+  is below `2^256`, and `U256Overflow` otherwise.
+- `try_u64_ok_iff`: `try_u64` returns a value exactly when the `U256` is below `2^64`, and
+  `try_u64_from_u64`: on `from_u64 v` it returns `v`.
+- `value_lt`: every `U256` is below `2^256`.
+
+Side aggregates at 006d4f53 (`Headline/SolvStep.lean`, `accounting::solvency::step_side`; the open
+longs of a market, as pairs (base, entry price), satisfy `Bound` when the long base is the sum of
+their bases, each base is at least 1, and a non-zero `long_entry_max` is at least every entry
+price):
+- `step_ok`: when `step_side` returns `Ok`, the new aggregates are the ones of
+  `Interface.SolvStep.step`: the long base or the short entry notional moves by the position's
+  amount, and `long_entry_max` becomes 0 when the long base reaches 0, and the maximum with the
+  entry price when a long is added to an empty side or to a non-zero `long_entry_max`.
+- `open_long_keeps_bound`: opening a long of base at least 1 keeps the bound, with the new long
+  added.
+- `close_long_keeps_bound`: closing one of the open longs keeps the bound for the others.
+- `short_keeps_bound`: the step of a short position keeps the bound.
+- `entries_below_closeout`: under the bound, a non-zero `long_entry_max` at most the closeout price
+  puts the entry price of every open long at most the closeout price (the test of close.rs:168).
+
 ## Rounding properties of the specifications
 
-These are proven in `Props/` and `ColadaEngine/Proofs/` on the specifications. The equality of each
-of these specifications to its extracted function is proven outside this repository and is not
-stated in `Interface/` yet.
+These are proven on the specifications, in `Props/`, `ColadaEngine/Proofs/` and, for the secure
+step at 006d4f53, `Spec/SecureCandidateM.lean`. The equality of each of these specifications to its
+extracted function is proven outside this repository and is not stated in `Interface/` yet.
 - `spreadAmount_exact` (`Props/QuoteProps.lean`): for a `u64` price and up to 100 %
   (`bps ≤ 10^4`), the spread amount is `⌊price · bps / 10^4⌋`.
 - `quoteExecution_bounds` (`Props/QuoteExecProps.lean`): the mark is in `[1, u64::MAX]`, the total
@@ -178,15 +248,23 @@ stated in `Interface/` yet.
 - `funded_closed`, `carry_effect` (`Props/PnlCloseProps.lean`): a funded close is the floor of the
   price move over the entry price plus the funding with the carried remainder, clamped to
   `[-allocated, entry notional]`; the remainder changes it by 0 or 1 atom.
+- `candidateStepAt_props` (`Spec/SecureCandidateM.lean`): at 006d4f53, for every rate, elapsed
+  time, mode and `u64` oracle price, and a reference at most `P_MAX_Q32`, one secure reference step
+  moves the reference toward the oracle price, by at most 1 % of itself and never past it, keeps
+  it at most `P_MAX_Q32`, and never moves its slot or unix time backwards.
 
 ## What is not covered
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
 - The functions of the "Not yet proven" column, in particular `accounting::{close, liquidation,
-  position, ring, solvency}` (not extracted), the `num::u256` division (refused by Aeneas) and the
-  `secure` fill and nine `convert` functions that use it, and the oracle evidence, composite, stored
-  and frontier paths.
+  position, ring, solvency}` (not extracted at 8f7606dd; `step_side` is at 006d4f53), the
+  `num::u256` division (refused by Aeneas) and the `secure` fill and nine `convert` functions that
+  use it, and the oracle evidence, composite, stored and frontier paths.
+- The `num::u256` addition, subtraction and multiplications (`checked_add`, `checked_sub`,
+  `checked_mul_u64`, `checked_mul_u128`) and the `num::q64` products `mul_q64_floor` and
+  `mul_q64_ceil`: the Lean that Aeneas generates for their `iter_mut().enumerate()` limb loops does
+  not typecheck against the Aeneas library of the same release.
 - Whether a specification is the right rule. The specifications were written from the Rust and its
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
@@ -200,6 +278,12 @@ stated in `Interface/` yet.
   a call that succeeds.
 - The 11 proven functions whose source changed between 8f7606dd and c28dc4d3: their theorems are
   about 8f7606dd.
+- At 006d4f53, the functions listed as not re-pointed in "At the program candidate 006d4f53", and
+  the 32 whose proofs were not run again on the new extraction files.
+- That no function other than `step_side` changes the side aggregates of a market, and that they
+  start at zero, so that the bound of `Headline/SolvStep.lean` holds for the market's actual open
+  longs.
+- The episode readers for an offset within 8 of `usize::MAX`, where `offset + 8` overflows.
 - That the callers of `t1` pass at least 140 bytes (`t1_short_panics` shows what happens otherwise).
 - Any statement about the solvency of the whole system or about the value of funds.
 
