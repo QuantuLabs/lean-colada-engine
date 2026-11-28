@@ -192,6 +192,10 @@ The engine of 65ad1449 differs from 3131d3ec in three files: `accounting/solvenc
   finalize plan to the margin, bucket, position and solvency accounts, are proven for every input
   and stated in `Interface/ExitApply.lean`: each returns the input account with the fields of the
   plan written, and never fails (`TRUST.md`, section 5, item 23).
+- `validate_protective_settlement_timeout_vnext` (`accounting::liquidation`, liquidation.rs:138) is
+  proven on its own extraction at 65ad1449 and stated in `Interface/ProtectiveTimeout.lean` against
+  `Spec/ProtectiveTimeout.lean`, with headline theorems (`Headline/ProtectiveTimeout.lean`). Its
+  extraction needs one new hand model, `Option::is_none_or` (`TRUST.md`, section 3).
 - The 7 functions of `accounting::pool` with `free_user_atoms_total`, and the 10 functions of
   `exposure` with the two funded readers of `state::feed_oi`, proven at 8f7606dd, are stated here
   (`Interface/Pool.lean`, `Interface/Exposure.lean`), with headline theorems (`Headline/Pool.lean`,
@@ -212,14 +216,15 @@ The engine of 65ad1449 differs from 3131d3ec in three files: `accounting/solvenc
   | Rust module | Functions | Translated | Refused | Above the memory cap | Proven |
   |---|---:|---:|---:|---:|---:|
   | `accounting::close` | 10 | 6 | 3 | 1 | 4 |
-  | `accounting::liquidation` | 14 | 13 | 0 | 1 | 4 |
+  | `accounting::liquidation` | 14 | 13 | 0 | 1 | 5 |
   | `accounting::terminal` | 17 | 11 | 2 | 4 | 9 |
   | `accounting::solvency` | 28 | 24 | 0 | 4 | 2 |
   | `accounting::position` | 6 | 4 | 0 | 2 | 3 |
-  | **Total** | **75** | **58** | **5** | **12** | **22** |
+  | **Total** | **75** | **58** | **5** | **12** | **23** |
 
   Proven: the 16 functions of the exit extraction above (close 4, liquidation 4, terminal 8),
-  `oracle_free_exit_timeout_reached` (terminal), `step_side` and `net_exposure_within_limit`
+  `validate_protective_settlement_timeout_vnext` (liquidation), `oracle_free_exit_timeout_reached`
+  (terminal), `step_side` and `net_exposure_within_limit`
   (solvency), and `candidate_open_pool_fee` with its two callers (position). Refused (Aeneas
   reports an internal error): `plan_live_close_full`, `plan_live_close`, `plan_live_decrease`,
   `plan_terminal_collect_vnext` and `plan_terminal_finalize_vnext`.
@@ -231,13 +236,13 @@ The engine of 65ad1449 differs from 3131d3ec in three files: `accounting/solvenc
   not extracted (`open_finalize`, in `Spec/WrapperNetGate.lean`). `Headline/WrapperNetGate.lean`
   composes it with the extracted net test.
 
-In all, 236 functions are proven at 65ad1449: the 164 proven at 8f7606dd whose extraction did not
+In all, 237 functions are proven at 65ad1449: the 164 proven at 8f7606dd whose extraction did not
 change, the 4 of c28dc4d3, the 49 proven again or added at 006d4f53 (`secure` 4, `quote` 38,
-`pnl` 4, `step_side` and the two episode readers), the 2 of 3131d3ec, and the net test and the 16
-functions of the exit extraction at 65ad1449. 228 of them are proven on extractions whose code is
-that of 65ad1449, and the 8 functions of `cross` on their extraction at 8f7606dd, whose Charon
-output at 65ad1449 is the same apart from `ColadaError`. 183 of the 236 are stated here, in
-`Interface/`.
+`pnl` 4, `step_side` and the two episode readers), the 2 of 3131d3ec, and the net test, the 16
+functions of the exit extraction and the protective settlement timeout at 65ad1449. 229 of them
+are proven on extractions whose code is that of 65ad1449, and the 8 functions of `cross` on their
+extraction at 8f7606dd, whose Charon output at 65ad1449 is the same apart from `ColadaError`. 184
+of the 237 are stated here, in `Interface/`.
 
 ## Headline theorems
 
@@ -564,6 +569,14 @@ Execution rules at 006d4f53 (`Headline/QuoteExecution.lean`, `quote::execution`,
 - `default_max_spread_le`: the default cap of the total spread is at most 5,000 bps and at most
   twice the base spread.
 
+Protective settlement timeout at 65ad1449 (`Headline/ProtectiveTimeout.lean`,
+`accounting::liquidation`):
+- `admitted_after_timeout`: an admitted protective settlement is on a `CloseOnly` or `SafetyOnly`
+  market with an active non-oracle incident, at least 43,200 slots and 18,000 seconds after the
+  incident.
+- `admitted_when`: under these conditions, with the time difference inside `i64`, it is admitted.
+- `refused_code`: every refusal answers the code 109 (`ProtectiveSettlementNotEligible`).
+
 ## Rounding properties of the specifications
 
 These are proven on the specifications, in `Props/`, `ColadaEngine/Proofs/` and, for the secure
@@ -598,9 +611,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at 65ad1449, the 53 functions of
+- The functions of the "Not yet proven" column, in particular, at 65ad1449, the 52 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 12 above the memory cap, 36 translated), the `num::u256` division and the `secure`
+  by Aeneas, 12 above the memory cap, 35 translated), the `num::u256` division and the `secure`
   fill and nine `convert` functions that use it, and the oracle evidence, composite, stored and
   frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
@@ -613,7 +626,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 236
+  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 237
   functions proven at 65ad1449 have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6), 3 of `cross`,
   1 of `pnl`, and the two callers of `candidate_open_pool_fee` at c28dc4d3.

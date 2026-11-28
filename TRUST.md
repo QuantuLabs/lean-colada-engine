@@ -94,8 +94,9 @@ each model. Per extraction:
 | program candidate 65ad1449, `net_exposure_within_limit` | 0 | — |
 | program candidate 65ad1449, `accounting` exit functions (16 functions) | 3 | `TryFrom<u128> for u64`, `i64::unsigned_abs`, `Option::ok_or_else` |
 | program candidate 65ad1449, `accounting::ring` taken whole | 2 | `Option::ok_or_else`, `Option::and_then` |
+| program candidate 65ad1449, `validate_protective_settlement_timeout_vnext` | 1 | `Option::is_none_or` |
 
-That is 113 models. The same Rust function appears in several extractions; its model is then the
+That is 114 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
 (section 5, item 10). The extractions taken again at 65ad1449 (section 5, item 18) keep their
 models.
@@ -358,6 +359,17 @@ No theorem uses the extraction `Ring65b` yet.
     written and the others unchanged. Read in this repository alone, the statements say that each
     applier never fails and that its result is the setter applied to the input account and to the
     plan fields named.
+24. **Protective settlement timeout at 65ad1449.** `validate_protective_settlement_timeout_vnext`
+    (liquidation.rs:138) is extracted alone at 65ad1449 (`--start-from`, one hand model:
+    `Option::is_none_or`). The Instance proves the statement of `Interface/ProtectiveTimeout.lean`
+    against `Spec/ProtectiveTimeout.lean` by cases on the market status, the incident flag and the
+    two checked subtractions; it reads the body of the Aeneas library's checked subtraction with
+    `import all`, as `RealEquiv/ExitTimeout.lean` does. `Interface/ProtectiveTimeout.lean` reads a
+    `MarketMarginVNext` through its status, mapped one to one onto the states of the
+    specification (`spec_status`), and through its three incident fields; the refusal is
+    `ColadaError::ProtectiveSettlementNotEligible` through `EngineError::Custom` (code 109). Read
+    in this repository alone, the statement says that the function never fails and answers `Ok`
+    exactly when the rule of the specification admits.
 
 ## 6. Not covered
 
@@ -374,8 +386,8 @@ No theorem uses the extraction `Ring65b` yet.
 - At 65ad1449, in `accounting::{close, liquidation, terminal, solvency, position}` (75 functions,
   each extracted alone with `--start-from`): 5 functions that Aeneas refuses (`plan_live_close_full`,
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
-  `plan_terminal_finalize_vnext`), 12 for which Aeneas passes the 2.5 GB cap, and 36 translated but
-  not proven. 22 are proven.
+  `plan_terminal_finalize_vnext`), 12 for which Aeneas passes the 2.5 GB cap, and 35 translated but
+  not proven. 23 are proven.
 - The value of `checked_secure_fill`, and of `checked_bucket_claim_total` and
   `apply_trader_ring_plan` in `Real/Ring65b` (section 4).
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand
