@@ -99,6 +99,7 @@ Interface.Incentive
 Interface.CloseExit
 Interface.Exposure
 Interface.SessionArith
+Interface.Policy
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -127,3 +128,4 @@ Headline.Incentive
 Headline.CloseExit
 Headline.Exposure
 Headline.SessionArith
+Headline.Policy
