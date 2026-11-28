@@ -97,6 +97,7 @@ Interface.Net
 Interface.Pool
 Interface.Incentive
 Interface.CloseExit
+Interface.Exposure
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -123,3 +124,4 @@ Headline.Pool
 Headline.WrapperNetGate
 Headline.Incentive
 Headline.CloseExit
+Headline.Exposure
