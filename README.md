@@ -298,13 +298,13 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 62 modules of `modules.txt` one at a time. It refuses
+`scripts/check.sh` is the check. It builds the 72 modules of `modules.txt` one at a time. It refuses
 `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean file
 missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
-theorem and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`. Measured on
-2026-11-28 on a fresh clone, with Mathlib and the Aeneas library already built: 341 seconds in
-all (327 for the build, 13 for the axioms), peak resident memory 1.9 GB (1,898 MB, one Lean process
-at a time). The last lines read `build exit=0 forbidden=0
+theorem (335) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.
+Measured on 2026-11-28 on a fresh clone of commit 16ac536, with Mathlib and the Aeneas library
+already built: 358 seconds in all (347 for the build, 10 for the axioms), peak resident memory
+1.9 GB (1,884 MB, one Lean process at a time). The last lines read `build exit=0 forbidden=0
 private_imports=0 ... missing=0` and `lean exit=0 ... nonstandard=0 errors=0`.
 
 ## Trust
