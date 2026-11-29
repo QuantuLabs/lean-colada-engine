@@ -67,6 +67,7 @@ Spec.LiveLiability
 Spec.OpenAllocation
 Spec.ExpireRewards
 Spec.SolvencyEncodes
+Spec.ValidateLive
 # Props: properties proven on the specifications only.
 Props.QuoteProps
 Props.QuoteExecProps
@@ -135,6 +136,7 @@ Interface.LiveLiability
 Interface.OpenAllocation
 Interface.ExpireRewards
 Interface.SolvencyEncodes
+Interface.ValidateLive
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -183,3 +185,4 @@ Headline.LiveLiability
 Headline.OpenAllocation
 Headline.ExpireRewards
 Headline.SolvencyEncodes
+Headline.ValidateLive

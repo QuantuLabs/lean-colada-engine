@@ -137,7 +137,7 @@ No theorem unfolds the models 2 to 5. The theorems that use these functions hold
 functions return. The proofs of item 6 unfold its loops.
 
 Eleven functions of the engine are Lean `opaque` constants, with no body and no model, in two
-extractions at 65ad1449 and five at d8a4d29f:
+extractions at 65ad1449 and six at d8a4d29f:
 
 - `secure::checked_secure_fill` (`secure.rs:98`), in the exit extraction `Exit1`: its body calls
   the `U256` division (section 6). `degraded_close_price` calls it, and the statements of
@@ -181,9 +181,11 @@ extractions at 65ad1449 and five at d8a4d29f:
   `Interface/TerminalFinalize.lean` hold on every position whose encoding returns: refused, the
   function returns the same error; accepted, it returns what `Spec/TerminalFinalize.lean` says.
 - `MarketSolvencyVNext::encode` (`state/accounts.rs:541`), in the extraction of `solvency_encodes_to`
-  at d8a4d29f (section 5, item 42), which encodes the account and compares the bytes. The
-  statement of `Interface/SolvencyEncodes.lean` holds on every account on which the encoder
-  returns, and reads its answer: the bytes it writes, or its error.
+  at d8a4d29f (section 5, item 42), which encodes the account and compares the bytes, and in the
+  extraction of `validate_live_inactive_unlatched_solvency` (item 43), which encodes the account
+  first and returns the bytes. The statements of `Interface/SolvencyEncodes.lean` and
+  `Interface/ValidateLive.lean` hold on every account on which the encoder returns, and read its
+  answer: the bytes it writes, or its error.
 
 No theorem uses the extraction `Ring65b` yet.
 
@@ -692,6 +694,16 @@ No theorem uses the extraction `Ring65b` yet.
     account and the bytes abstract (`B`, with its equality) and states the answer as
     `encodesTo` of the encoder's answer; the byte comparison `[u8; 768] == [u8; 768]` is proven to
     be equality of the two arrays.
+43. **Live solvency check at d8a4d29f.** `validate_live_inactive_unlatched_solvency` and
+    `observation_is_identity_shape` (`accounting::solvency`) are proven on the extraction of the
+    first, one of the 12 of item 36, against `Spec/ValidateLive.lean` and `identityShape` of
+    `Spec/SolvencyCheck.lean`; the solvency encoder is reached and kept opaque. The proof of
+    `observation_is_identity_shape` repeats that of item 35 (`RealEquiv/Exit5S.lean`) on the types
+    of this extraction. `Interface/ValidateLive.lean` reads an account through `Live` (whether its
+    status is `Live`, whether its terminal phase is `Inactive`, its funding freeze slot, and whether
+    each of its four keys is 32 zero bytes) and its last joint observation through `Obs`. The
+    seven tests the Rust makes with `||` all return `InvalidAccountData`, so the specification
+    tests them as one condition (`Live.ready`).
 
 ## 6. Not covered
 
@@ -712,7 +724,7 @@ No theorem uses the extraction `Ring65b` yet.
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
   `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap
   any more (the 12 of the census translate one at a time with `-sequential` and opaque
-  encoders, item 36), and 10 translated but not proven. 62 are proven.
+  encoders, item 36), and 9 translated but not proven. 63 are proven.
 - The four `num::u256` limb loops as the program writes them, over `iter_mut().enumerate()`:
   the statements of `Interface/U256Ops.lean` and `Interface/LiveLiability.lean` are proven on
   their form over `0..4` (section 4, item 6).
