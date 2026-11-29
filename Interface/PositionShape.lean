@@ -1,9 +1,10 @@
 /-
-  Interface of two extracted functions of `accounting/solvency.rs` at commit d8a4d29f:
-  `validate_position_shape` (solvency.rs:355) and `u192_mul_u64_u128` (:335). The position is
-  abstract, read through the fields the check reads; a 192-bit number is abstract, read through
-  `value`, the number its three limbs make, least significant first; an `EngineError` is read as
-  its code. Both functions return on every input.
+  Interface of four extracted functions of `accounting/solvency.rs` at commit d8a4d29f:
+  `validate_position_shape` (solvency.rs:355), `u192_mul_u64_u128` (:335), `u192_checked_add`
+  (:295) and `position_contribution` (:376). The position is abstract, read through the fields
+  the check reads; a 192-bit number is abstract, read through `value`, the number its three limbs
+  make, least significant first; an `EngineError` is read as its code. The four functions return
+  on every input.
 -/
 module
 public import Interface.Basic
@@ -25,13 +26,22 @@ structure Model where
   value : W → Nat
   validate_position_shape : P → Result (core.result.Result Unit E)
   u192_mul_u64_u128 : Std.U64 → Std.U128 → Result W
+  u192_checked_add : W → W → Result (core.result.Result W E)
+  position_contribution : P → Result (core.result.Result (Std.U128 × Std.U64 × W) E)
 
-/-- The check is `shape` on every position, and the size it reads is that of an `i64`;
-    `u192_mul_u64_u128` returns the product of its two arguments. -/
+/-- The check is `shape` on every position, the size it reads is that of an `i64` and the
+    funding checkpoint that of an `i128`; `u192_mul_u64_u128` returns the product of its two
+    arguments; `u192_checked_add` is `add192` and `position_contribution` is `contribution`, on
+    every input. -/
 structure Refines (m : Model) : Prop where
   size_bound : ∀ p, (m.pos p).size.natAbs ≤ 2 ^ 63
+  checkpoint_bound : ∀ p, (m.pos p).fundingCheckpoint.natAbs ≤ 2 ^ 127
   shape : ∀ p, Interface.Refines m.code (m.validate_position_shape p) (fun _ => ())
     (shape (m.pos p))
   mul : ∀ a b, ∃ w, m.u192_mul_u64_u128 a b = ok w ∧ m.value w = a.val * b.val
+  add : ∀ a b, Interface.Refines m.code (m.u192_checked_add a b) m.value
+    (add192 (m.value a) (m.value b))
+  contribution : ∀ p, Interface.Refines m.code (m.position_contribution p)
+    (fun r => (r.1.val, r.2.1.val, m.value r.2.2)) (contribution (m.pos p))
 
 end Interface.PositionShape

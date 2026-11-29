@@ -1,7 +1,9 @@
 /-
   Specification of `validate_position_shape` (`accounting/solvency.rs:355`) at commit d8a4d29f:
   the check of an open position that a decrease, an increase, a terminal entry and the solvency
-  contribution of a position make first. A refusal is the code of its error.
+  contribution of a position make first; of `u192_checked_add` (:295), the checked sum of two
+  192-bit numbers; and of `position_contribution` (:376), the three amounts a position adds to
+  the market's live liability. A refusal is the code of its error.
 -/
 module
 @[expose] public section
@@ -16,6 +18,8 @@ def I64_MIN : Int := -2 ^ 63
 def I128_MIN : Int := -2 ^ 127
 /-- `u64::MAX`. -/
 def U64_MAX : Int := 2 ^ 64 - 1
+/-- `Overflow`. -/
+def OVERFLOW : Nat := 12
 
 /-- The fields of a position that `validate_position_shape` reads: whether its status is `Open`,
     its signed size, entry price, entry notional, pnl remainder, funding checkpoint, funding
@@ -110,5 +114,47 @@ theorem shape_error {p : Pos} {c : Nat} (h : shape p = .error c) : c = INVALID_D
   unfold shape at h
   iterate 10 (refine ite_error_code (fun h => ?_) h)
   cases h
+
+/-- `u192_checked_add` (`solvency.rs:295`): the two 192-bit numbers are added limb by limb, least
+    significant first, each limb sum with the carry of the one before; a carry left after the
+    third limb is `Overflow`. Read as numbers: the sum when it is below `2^192`, `Overflow`
+    otherwise. -/
+def add192 (a b : Nat) : Except Nat Nat :=
+  if a + b < 2 ^ 192 then .ok (a + b) else .error OVERFLOW
+
+/-- `position_contribution` (`solvency.rs:376`): the check, then the position's floor base
+    `⌊(|size| << 64) / entry price⌋`, its notional `|size|` and its funding product, the checked
+    192-bit sum of `|size| · |funding checkpoint|` and the funding remainder (`as u64`, exact once
+    the check holds). -/
+def contribution (p : Pos) : Except Nat (Nat × Nat × Nat) :=
+  match shape p with
+  | .error c => .error c
+  | .ok () =>
+    match add192 (p.size.natAbs * p.fundingCheckpoint.natAbs) p.fundingRemainder.toNat with
+    | .error c => .error c
+    | .ok f => .ok (p.size.natAbs * 2 ^ 64 / p.entryPrice, p.size.natAbs, f)
+
+/-- A position the check refuses is refused by `contribution` with the same code. -/
+theorem contribution_error {p : Pos} {c : Nat} (h : shape p = .error c) :
+    contribution p = .error c := by
+  unfold contribution; rw [h]
+
+/-- On a position of the shape, whose size is that of an `i64` and whose funding checkpoint is
+    that of an `i128`, `contribution` returns the three amounts: the 192-bit sum never
+    overflows. -/
+theorem contribution_of {p : Pos} (hb : p.size.natAbs ≤ 2 ^ 63)
+    (hc : p.fundingCheckpoint.natAbs ≤ 2 ^ 127) (h : p.wellShaped) :
+    contribution p = .ok (p.size.natAbs * 2 ^ 64 / p.entryPrice, p.size.natAbs,
+      p.size.natAbs * p.fundingCheckpoint.natAbs + p.fundingRemainder.toNat) := by
+  have hs := shape_of hb h
+  obtain ⟨-, -, -, -, -, -, -, h8, h9, -, -, -⟩ := h
+  have hm : p.size.natAbs * p.fundingCheckpoint.natAbs ≤ 2 ^ 63 * 2 ^ 127 :=
+    Nat.mul_le_mul hb hc
+  have hr : p.fundingRemainder.toNat < p.size.natAbs := by omega
+  have ha : add192 (p.size.natAbs * p.fundingCheckpoint.natAbs) p.fundingRemainder.toNat =
+      .ok (p.size.natAbs * p.fundingCheckpoint.natAbs + p.fundingRemainder.toNat) := by
+    unfold add192; rw [if_pos (by omega)]
+  unfold contribution
+  simp only [hs, ha]
 
 end RealSpec.PositionShape

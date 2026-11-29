@@ -576,10 +576,10 @@ No theorem uses the extraction `Ring65b` yet.
     function reads (`Pos`: the pending flag as its `u8` value, the status variant by variant) and
     names `clearNotional` the position with its entry notional set to 0, which the instance
     defines as the extracted record update of the Rust write `position.entry_notional_quote_e6 = 0`.
-37. **Position shape and the 192-bit product at d8a4d29f.** `validate_position_shape` and
-    `u192_mul_u64_u128` (`accounting::solvency`) are proven on the extraction `Real/Exit6`, taken
-    with `--start-from` on them, `position_contribution`, `u192_checked_add` and
-    `u192_checked_sub`, with `-sequential` and the opaque list of item 33 (no opaque name
+37. **Position shape, the 192-bit product and sum, and the contribution of a position at
+    d8a4d29f.** `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add` and
+    `position_contribution` (`accounting::solvency`) are proven on the extraction `Real/Exit6`,
+    taken with `--start-from` on them and `u192_checked_sub`, with `-sequential` and the opaque list of item 33 (no opaque name
     reached); no refused body, no `FnOnce` rename. The check is proven against
     `Spec/PositionShape.lean`, which lists the ten tests of the Rust's `||` chain in their order,
     one per `if`; the funding remainder test, `u64::try_from` of the remainder matching `Ok(r)`
@@ -590,6 +590,14 @@ No theorem uses the extraction `Ring65b` yet.
     from the type), which the converse of the headline `shape_iff` uses. The product is stated
     on `value`, the number the three limbs of the result make, least significant first; the proof
     shows that neither the low product, the high product nor their sum overflows `u128`.
+    The sum is stated on `value` as `add192`: the sum when it is below `2^192`, `Overflow`
+    otherwise; the proof follows the three passes of the loop, the carry staying at most 1.
+    `position_contribution` is stated as `contribution`: the refusal of the check, or the three
+    amounts, the funding remainder read as `toNat` (the Rust `as u64`, exact once the check holds:
+    the remainder is from 0 to below the absolute value of the size). The interface also states
+    that the funding checkpoint it reads is that of an `i128` (`checkpoint_bound`, proven from the
+    type), which `contribution_values` uses to show that the 192-bit sum never overflows
+    (`|size| · |checkpoint| ≤ 2^190`).
 
 ## 6. Not covered
 
@@ -610,7 +618,7 @@ No theorem uses the extraction `Ring65b` yet.
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
   `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap
   any more (the 12 of the census translate one at a time with `-sequential` and opaque
-  encoders, item 36), and 24 translated but not proven. 48 are proven.
+  encoders, item 36), and 22 translated but not proven. 50 are proven.
 - The value of `checked_secure_fill`, of `checked_bucket_claim_total` and `apply_trader_ring_plan`
   in `Real/Ring65b`, and of `apply_trader_ring_plan` in `Real/Exit4` (section 4).
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand

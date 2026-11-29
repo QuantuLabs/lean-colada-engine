@@ -1,6 +1,7 @@
 /-
-  Headline theorems on the extracted `validate_position_shape` and `u192_mul_u64_u128` of
-  `Interface.PositionShape`, from the specification of `Spec/PositionShape.lean`.
+  Headline theorems on the extracted `validate_position_shape`, `u192_mul_u64_u128`,
+  `u192_checked_add` and `position_contribution` of `Interface.PositionShape`, from the
+  specification of `Spec/PositionShape.lean`.
 -/
 module
 public import Interface.PositionShape
@@ -45,5 +46,44 @@ theorem returns (h : Refines m) (p : m.P) :
 theorem mul_exact (h : Refines m) (a : Std.U64) (b : Std.U128) :
     ∃ w, m.u192_mul_u64_u128 a b = ok w ∧ m.value w = a.val * b.val :=
   h.mul a b
+
+/-- `u192_checked_add` returns the sum of two 192-bit numbers when it is below `2^192`. -/
+theorem add_exact (h : Refines m) {a b : m.W} (hlt : m.value a + m.value b < 2 ^ 192) :
+    ∃ w, m.u192_checked_add a b = ok (.Ok w) ∧ m.value w = m.value a + m.value b := by
+  have hs : add192 (m.value a) (m.value b) = .ok (m.value a + m.value b) := by
+    unfold add192; rw [if_pos hlt]
+  exact (h.add a b).spec_ok hs
+
+/-- `u192_checked_add` refuses with `Overflow` a sum that reaches `2^192`. -/
+theorem add_overflow (h : Refines m) {a b : m.W} (hge : 2 ^ 192 ≤ m.value a + m.value b) :
+    ∃ e, m.u192_checked_add a b = ok (.Err e) ∧ m.code e = OVERFLOW := by
+  have hs : add192 (m.value a) (m.value b) = .error OVERFLOW := by
+    unfold add192; rw [if_neg (by omega)]
+  exact (h.add a b).spec_err hs
+
+/-- On a position the check accepts, `position_contribution` returns the floor base
+    `⌊|size| · 2^64 / entry price⌋`, the notional `|size|` and the funding product
+    `|size| · |funding checkpoint| + funding remainder`: it never overflows. -/
+theorem contribution_values (h : Refines m) {p : m.P}
+    (hx : m.validate_position_shape p = ok (.Ok ())) :
+    ∃ base entry w, m.position_contribution p = ok (.Ok (base, entry, w)) ∧
+      base.val = (m.pos p).size.natAbs * 2 ^ 64 / (m.pos p).entryPrice ∧
+      entry.val = (m.pos p).size.natAbs ∧
+      m.value w = (m.pos p).size.natAbs * (m.pos p).fundingCheckpoint.natAbs +
+        (m.pos p).fundingRemainder.toNat := by
+  have hw := (shape_iff h p).1 hx
+  have hs := contribution_of (h.size_bound p) (h.checkpoint_bound p) hw
+  obtain ⟨⟨base, entry, w⟩, hr, hv⟩ := (h.contribution p).spec_ok hs
+  simp only [Prod.mk.injEq] at hv
+  exact ⟨base, entry, w, hr, hv.1, hv.2.1, hv.2.2⟩
+
+/-- A position the check refuses is refused by `position_contribution` with
+    `InvalidAccountData`. -/
+theorem contribution_refused (h : Refines m) {p : m.P} {e : m.E}
+    (hx : m.validate_position_shape p = ok (.Err e)) :
+    ∃ e', m.position_contribution p = ok (.Err e') ∧ m.code e' = INVALID_DATA := by
+  have hse := (h.shape p).err_spec hx
+  obtain ⟨e', hr, hc⟩ := (h.contribution p).spec_err (contribution_error hse)
+  exact ⟨e', hr, hc.trans (shape_error hse)⟩
 
 end Headline.PositionShape
