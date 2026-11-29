@@ -485,6 +485,20 @@ No theorem uses the extraction `Ring65b` yet.
     revision is below `2^64`. `RealEquiv/Exit3C.lean` copies the `U256` limb lemmas of
     `RealEquiv/NumU256.lean` for this extraction's `U256`, for the reason of item 29.
 
+31. **Cross principal, decrease and pending return.** `candidate_cross_principal`,
+    `candidate_cross_decrease` and `candidate_cross_pending_return` (`cross`, d8a4d29f) were
+    proven outside this repository with no `Interface/` statement. `Interface/CrossCalls.lean`
+    states what a successful call returns, as the overlay's theorems give it: an implication from
+    `ok (Ok _)`, not an equality with a specification, and nothing on the errors. Each account is
+    read through the fields the call writes and through the rest of its fields (`keepB`, `keepD`,
+    `keepP`: the account with those fields at a fixed value), so a call that keeps that reader
+    writes no other field. The status of an allocation is read as `Status`, variant by variant.
+32. **The callers of the Open fee at c28dc4d3.** `candidate_open_allocation_with_pool_fee` and
+    `candidate_increase_allocation_with_pool_fee` (`accounting::position`) are stated through
+    `candidate_open_pool_fee`: a successful call returns what the Open fee returns on an
+    allocation candidate (for an Open, the one `candidate_open_allocation` returns), so the
+    statements of `Interface/PoolFee.lean` apply. Nothing is stated on the allocation step itself.
+
 ## 6. Not covered
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.

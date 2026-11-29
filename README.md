@@ -57,7 +57,7 @@ produce Lean for it. "Proven": a theorem says that the extracted function equals
 | `secure` | 6 | 6 | 4 | 2 | 0 |
 | `convert` | 13 | 13 | 4 | 9 | 4 |
 | `session` | 18 | 18 | 18 | 0 | 12 |
-| `cross` | 8 | 8 | 8 | 0 | 5 |
+| `cross` | 8 | 8 | 8 | 0 | 8 |
 | `accounting::pool` | 7 | 7 | 7 | 0 | 0 |
 | `accounting::terminal` | 17 | 1 | 1 | 16 | 1 |
 | `accounting::{close, liquidation, position, ring, solvency}`, `accounting` | 75 | 0 | 0 | 75 | 0 |
@@ -81,8 +81,8 @@ functions, the 7 `accounting::pool` functions, the 2 proven `state::feed_oi` fun
 `quote::{spread, premium, execution}`, 13 of `quote::{policy, guard}`).
 
 The candidate c28dc4d3 adds 5 translated functions, of which 4 are proven (`open_cost_quote_e6`,
-`candidate_open_pool_fee` and its 2 callers) and 2 are stated here (`open_cost_quote_e6`,
-`candidate_open_pool_fee`).
+`candidate_open_pool_fee` and its 2 callers) and 4 are stated here (`open_cost_quote_e6`,
+`candidate_open_pool_fee`, and its 2 callers in `Interface/PoolFeeCallers.lean`).
 
 ### At the program candidate 006d4f53
 
@@ -346,7 +346,7 @@ In all, 247 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new f
 and `apply_live_close_full_solvency_plan` of `accounting::solvency`, and
 `candidate_reclassify_frozen_settler_rewards`, `liquidation_reward_cap_atoms` and
 `closeout_capacity_sufficient_vnext` of `accounting::liquidation`, each on an extraction whose
-code is that of d8a4d29f. 194 of the 247 are stated here, in `Interface/`.
+code is that of d8a4d29f. 199 of the 247 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -712,6 +712,25 @@ assumed to return):
   `CollateralProfileMismatch` (73); on the same market, one with no settler reward atoms pending is
   refused with `OperationSequenceMismatch` (75).
 
+Cross principal, decrease and pending return (`Headline/CrossCalls.lean`, `cross`; a bucket and an
+allocation are read through the fields each call writes and through the rest of their fields):
+- `withdraw_within_free`: a successful withdrawal from a cross bucket
+  (`candidate_cross_principal` with `withdraw`) never takes more than its free atoms, and leaves
+  the free atoms minus the amount.
+- `deposit_adds`: a successful deposit adds exactly the amount to the free atoms and changes no
+  other field than the sequence and the revision.
+- `decrease_never_raises`: a successful `candidate_cross_decrease` never raises the required margin
+  of an allocation and never sets it to zero.
+- `pending_return_changes_active_only`: `candidate_cross_pending_return` changes only an `Active`
+  allocation; any other allocation it accepts is returned as it was.
+
+Open fee callers (`Headline/PoolFeeCallers.lean`, `accounting::position` at c28dc4d3):
+- `open_with_fee_conserves`: a successful `candidate_open_allocation_with_pool_fee` neither creates
+  nor loses an atom against the allocation candidate `candidate_open_allocation` returned: the free
+  atoms, the pool backing and the fee claims after it add up to those of that candidate.
+- `increase_with_fee_conserves`: the same for `candidate_increase_allocation_with_pool_fee`, whose
+  charge is the trader fee plus the pool cost.
+
 Liquidation reward cap and closeout capacity (`Headline/CloseoutCap.lean`,
 `accounting::liquidation`; the wide conversion each one calls, kept opaque, is assumed to return,
 and its answer is read as a `U256` value or the code of a `MathError`):
@@ -835,10 +854,10 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 247
+  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 247
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
-  `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6), 3 of `cross`,
-  1 of `pnl`, and the two callers of `candidate_open_pool_fee` at c28dc4d3.
+  `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6) and 1 of
+  `pnl`.
 - The value of the `U256` atom conversions in the pool fee: they are opaque, and the statements hold
   whatever they return.
 - When the cross moves and the pool fee fail, and the bytes of the accounts they return:
@@ -877,7 +896,7 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 146 modules of `modules.txt` one at a time. It
+`scripts/check.sh` is the check. It builds the 150 modules of `modules.txt` one at a time. It
 refuses `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean
 file missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
 theorem (637) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.
