@@ -358,8 +358,8 @@ after it; `accounting/tests.rs` adds tests.
   a call at another revision is refused with `StateVersionMismatch` (35).
 - `observation_is_identity_shape` (solvency.rs:4), `validate_live_liability_candidate` (:41),
   `u192_lt` (:343), `validate_aggregate_shape` (:388), `validate_close_full_solvency_plan_at`
-  (:221) and the live check of a full close, `validate_live_close_full_solvency_plan` (:192), of
-  `accounting::solvency`, from an extraction taken with `--start-from` on the two checks of a full
+  (:221) and the two checks of a full close, `validate_live_close_full_solvency_plan` (:192) and
+  `validate_degraded_close_full_solvency_plan` (:202), of `accounting::solvency`, from an extraction taken with `--start-from` on the two checks of a full
   close,
   `validate_live_close_full_solvency_plan` and `validate_degraded_close_full_solvency_plan`. They
   are proven against `Spec/SolvencyCheck.lean` on every input, and stated here
@@ -374,29 +374,31 @@ after it; `accounting/tests.rs` adds tests.
   of the identity shape, the plan's live liability passing its check, the funding candidate at
   the expected funding revision, accrued at the observation's acceptance slot and not before the
   account's, with a remainder within ±8999, and with the plan's next solvency revision the
-  account's plus one; a plan with another next solvency revision is refused. The degraded check
-  `validate_degraded_close_full_solvency_plan`, in the same extraction, is not proven.
+  account's plus one; a plan with another next solvency revision is refused; the degraded check
+  refuses with `StateVersionMismatch` an observation that is not equal to the account's last joint
+  observation on every field but its hash, its represented funding revision and its accepted feed
+  OI revision, and is otherwise the same check at the issue slot.
 - In the census of the five modules above, `accounting::solvency` now has 30 functions: 26
-  translated, 0 refused, 4 above the memory cap and 12 proven (`step_side`,
+  translated, 0 refused, 4 above the memory cap and 13 proven (`step_side`,
   `net_exposure_within_limit`, the two new functions, `spend_funded_loss`,
-  `apply_live_close_full_solvency_plan` and the six functions of `Spec/SolvencyCheck.lean`). The
-  five modules total 77 functions: 60 translated, 5 refused, 12 above the cap, 44 proven (with the
-  three close rewards, the two solvency functions of the close, the six functions of
+  `apply_live_close_full_solvency_plan` and the seven functions of `Spec/SolvencyCheck.lean`). The
+  five modules total 77 functions: 60 translated, 5 refused, 12 above the cap, 45 proven (with the
+  three close rewards, the two solvency functions of the close, the seven functions of
   `Spec/SolvencyCheck.lean`, `candidate_reclassify_frozen_settler_rewards`,
   `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext`,
   `candidate_enter_non_oracle_incident_vnext`, the three bucket appliers and
   `candidate_enter_terminal_margin_vnext`). The other 28 functions of `solvency` have the
   source of 65ad1449 and were not taken again one at a time.
 
-In all, 258 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+In all, 259 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
 `accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`,
-`apply_live_close_full_solvency_plan` and the six functions of `Spec/SolvencyCheck.lean` of
+`apply_live_close_full_solvency_plan` and the seven functions of `Spec/SolvencyCheck.lean` of
 `accounting::solvency`,
 `candidate_reclassify_frozen_settler_rewards`, `liquidation_reward_cap_atoms`,
 `closeout_capacity_sufficient_vnext` and `candidate_enter_non_oracle_incident_vnext` of
 `accounting::liquidation`, and the three bucket appliers and
 `candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, each on an extraction
-whose code is that of d8a4d29f. 210 of the 258 are stated here, in `Interface/`.
+whose code is that of d8a4d29f. 211 of the 259 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -836,6 +838,11 @@ Solvency checks of a full close (`Headline/SolvencyCheck.lean`, `accounting::sol
   refused by the live check.
 - `close_not_live_refused`: a solvency account that is not `Live` is refused by the live check
   with `InvalidAccountData`.
+- `degraded_disagree_refused`: the degraded check refuses with `StateVersionMismatch` an
+  observation that is not equal to the account's last joint observation on every field but the
+  joint observation hash, the represented funding revision and the accepted feed OI revision.
+- `degraded_ok`: a full close passes the degraded check only with such an observation, and with
+  every test of the live check passing at the issue slot in place of the acceptance slot.
 
 Bucket appliers and terminal entry (`Headline/BucketApply.lean`, `accounting::{close, terminal}`;
 the ring applier, kept opaque, is assumed to return on the owner ring and on the fee ring, and
@@ -944,9 +951,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 33 functions of
+- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 32 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 12 above the memory cap, 16 translated), the `num::u256` division and the `secure`
+  by Aeneas, 12 above the memory cap, 15 translated), the `num::u256` division and the `secure`
   fill and nine `convert` functions that use it, and the oracle evidence, composite, stored and
   frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as

@@ -537,8 +537,8 @@ No theorem uses the extraction `Ring65b` yet.
     as it is (a clone); otherwise `incident`.
 35. **Solvency checks of a full close at d8a4d29f.** `observation_is_identity_shape`,
     `validate_live_liability_candidate`, `u192_lt`, `validate_aggregate_shape`,
-    `validate_close_full_solvency_plan_at` and `validate_live_close_full_solvency_plan`
-    (`accounting::solvency`) are proven on the extraction `Real/Exit5`, taken with
+    `validate_close_full_solvency_plan_at`, `validate_live_close_full_solvency_plan` and
+    `validate_degraded_close_full_solvency_plan` (`accounting::solvency`) are proven on the extraction `Real/Exit5`, taken with
     `--start-from` on `validate_live_close_full_solvency_plan` and
     `validate_degraded_close_full_solvency_plan` and with `-sequential`, against
     `Spec/SolvencyCheck.lean`, on every input; no refused body, no opaque function reached, no
@@ -555,8 +555,9 @@ No theorem uses the extraction `Ring65b` yet.
     `||`, and the extraction repeats the code that follows each of them). The interface reads the
     solvency account through `Solv` (status, terminal phase, freeze slot, its four keys as one
     test, its funding fields and its solvency revision) and a funding candidate through `Fund`.
-    The degraded check `validate_degraded_close_full_solvency_plan`, in the same extraction, is
-    not proven.
+    The degraded check is proven with the derived `Clone` and `PartialEq` of
+    `JointObservationVNext` (the `PartialEq` is equality, field by field); the interface reads its
+    test through `agrees`, which the instance defines as the equality of the 20 other fields.
 
 ## 6. Not covered
 

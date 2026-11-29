@@ -111,6 +111,45 @@ theorem close_not_live_refused (h : Refines m) {s : m.S} {o : m.O} {f : m.F} {p 
       m.code e = INVALID_DATA :=
   (h.close_live s o f p).spec_err (by unfold Model.closeSpec closeAt; rw [if_pos (Or.inl hl)])
 
+/-- The degraded check of a full close refuses with `StateVersionMismatch` an observation that
+    does not agree with the account's last joint observation (equal on every field but the joint
+    observation hash, the represented funding revision and the accepted feed OI revision). -/
+theorem degraded_disagree_refused (h : Refines m) {s : m.S} {o : m.O} {f : m.F} {p : m.P}
+    {slot : Std.U64} (ha : m.agrees o (m.last s) = false) :
+    ∃ e, m.validate_degraded_close_full_solvency_plan s o f p slot = ok (.Err e) ∧
+      m.code e = STATE_VERSION :=
+  (h.close_degraded s o f p slot).spec_err (by
+    unfold Model.degradedSpec; rw [ha, if_neg Bool.false_ne_true])
+
+/-- A full close passes the degraded check only with an observation that agrees with the
+    account's last joint observation, and with every test of the live check passing at the issue
+    slot in place of the observation's acceptance slot. -/
+theorem degraded_ok (h : Refines m) {s : m.S} {o : m.O} {f : m.F} {p : m.P} {slot : Std.U64}
+    (hx : m.validate_degraded_close_full_solvency_plan s o f p slot = ok (.Ok ())) :
+    m.agrees o (m.last s) = true ∧
+      (m.solv s).live = true ∧ (m.solv s).inactive = true ∧ (m.solv s).frozenAt = 0 ∧
+      (m.solv s).keysSet = true ∧ (m.obs (m.last s)).identity ∧ (m.obs o).identity ∧
+      m.liabSpec (m.planLive p) = .ok () ∧
+      (m.fund f).revision = (if (m.fund f).changed = true then (m.solv s).fundingRevision + 1
+        else (m.solv s).fundingRevision) ∧
+      (m.fund f).accrualSlot = slot.val ∧
+      (m.solv s).accrualSlot ≤ (m.fund f).accrualSlot ∧
+      ((m.fund f).changed = false → (m.fund f).index = (m.solv s).index ∧
+        (m.fund f).accrualSlot = (m.solv s).accrualSlot ∧
+        (m.fund f).remainder = (m.solv s).remainder) ∧
+      ((m.fund f).changed = true → (m.fund f).accrualSlot ≠ (m.solv s).accrualSlot) ∧
+      -8999 ≤ (m.fund f).remainder ∧ (m.fund f).remainder ≤ 8999 ∧
+      (m.represented o).val = (m.fund f).revision ∧
+      (m.planRevision p).val = (m.solv s).revision + 1 := by
+  have hs := (h.close_degraded s o f p slot).ok_spec hx
+  unfold Model.degradedSpec at hs
+  cases ha : m.agrees o (m.last s)
+  · rw [ha] at hs; cases hs
+  rw [ha, if_pos rfl] at hs
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16⟩ :=
+    closeAt_ok hs
+  exact ⟨rfl, h1, h2, h3, h4, h5, h7, h6, h8, h15.symm, h9, h10, h11, h12, h13, h14, h16⟩
+
 /-- `u192_lt` is the order of the two 192-bit numbers. -/
 theorem lt_order (h : Refines m) (a b : m.W) :
     m.u192_lt a b = ok (decide (m.value a < m.value b)) :=
