@@ -18,6 +18,7 @@ Spec.FundingRevM
 Spec.MarginM
 Spec.ConvertM
 Spec.NetM
+Spec.NetFloorM
 Spec.QuoteM
 Spec.Quote
 Spec.QuoteAdmit
@@ -95,6 +96,7 @@ Interface.Margin
 Interface.Funding
 Interface.Convert
 Interface.Net
+Interface.NetFloor
 Interface.Pool
 Interface.Incentive
 Interface.CloseExit
@@ -126,6 +128,7 @@ Headline.Margin
 Headline.Funding
 Headline.Convert
 Headline.Net
+Headline.NetFloor
 Headline.Pool
 Headline.WrapperNetGate
 Headline.Incentive
