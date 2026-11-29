@@ -8,10 +8,11 @@ The theorems were written at earlier sources of the same crate: commit 8f7606dd
 and the program candidates 006d4f53 (`006d4f533b453f9d9acf7658219fcfd88329e598`), 3131d3ec
 (`3131d3eccedf21fedf23729532f6ce15a8d29587`) and 65ad1449
 (`65ad1449864cc1b7dcab14495c34314134577219`). At 65ad1449, and again at d8a4d29f, every extraction
-was taken again and compared with the one its theorems are about; the theorems hold there, apart
-from those on `cross`, which are about 8f7606dd. The sections "At the program candidate 65ad1449"
-and "At the program candidate d8a4d29f" say what was checked there, and which functions are proven
-and stated there; the sections on 006d4f53 and 3131d3ec say what changed at those sources.
+was taken again and compared with the one its theorems are about; at d8a4d29f, every theorem about
+an extracted function is about its extraction there, or about an extraction whose code is the same.
+The sections "At the program candidate 65ad1449" and "At the program candidate d8a4d29f" say what
+was checked there, and which functions are proven and stated there; the sections on 006d4f53 and
+3131d3ec say what changed at those sources.
 
 The engine's rounding is proven on a model extracted automatically from the Rust by an unverified
 translator (Charon and Aeneas, nightly 2026-11-25). For each proven function, a theorem says that
@@ -175,10 +176,11 @@ The engine of 65ad1449 differs from 3131d3ec in three files: `accounting/solvenc
   `session`, `error`, `accounting::pool`, the open cost and pool fee of c28dc4d3, `step_side`,
   `quote` and `pnl` at 006d4f53, and `accounting::ring` at 3131d3ec. The proofs now use the
   65ad1449 files of these 11, and they build on them.
-- The Charon output of `cross` is identical apart from `ColadaError`. Aeneas on its moves passes
-  the 2.5 GB memory cap (the moves together, each move alone, and with the two encoders opaque),
-  so the theorems on the 8 functions of `cross` (`Headline/Cross.lean`) are about their extraction
-  at 8f7606dd.
+- The Charon output of `cross` is identical apart from `ColadaError`. Aeneas on its moves passed
+  the 2.5 GB memory cap (the moves together, and each move alone; the pattern given to keep the two
+  encoders opaque did not match them), so at 65ad1449 the theorems on the 8 functions of `cross`
+  (`Headline/Cross.lean`) were about their extraction at 8f7606dd. They are about their extraction
+  at d8a4d29f since (next section).
 - Seven functions on the exit paths are proven on their own extraction at 65ad1449 (16 functions
   taken with `--start-from`), and stated here (`Interface/Incentive.lean`,
   `Interface/CloseExit.lean`) with headline theorems (`Headline/Incentive.lean`,
@@ -257,8 +259,15 @@ after it; `accounting/tests.rs` adds tests.
   65ad1449, and Charon alone on `cross`. Each output is, byte for byte, the 65ad1449 output of the
   same command, apart from three source-line comments in the extraction of
   `net_exposure_within_limit`; the Charon output of `cross` is identical without source positions.
-  The proofs build on the d8a4d29f files: every theorem here holds at d8a4d29f, apart from those on
-  `cross`, which are about 8f7606dd.
+  The proofs build on the d8a4d29f files.
+- `cross` was extracted again at d8a4d29f, with the two account encoders it calls
+  (`CrossBucketVNext::encode`, `CrossAllocationVNext::encode`) kept opaque: Aeneas translates the 8
+  functions with no refused body, at a peak of 122 MB. The 13 definitions of that extraction (the 8
+  functions, three derived `Clone` and `PartialEq` implementations, and the `ColadaError`
+  conversion) are, source line comments aside, those of the extraction at 8f7606dd; its
+  `Types.lean` adds the variant 131. The proofs of the 8 functions build on it, and the theorems of
+  `Headline/Cross.lean` are about their extraction at d8a4d29f. The two encoders are opaque
+  constants: the statements hold whatever they return (`TRUST.md`, section 4).
 - `accounting::solvency::point_value_cmp` (solvency.rs:822) and `net_exposure_above_floor_allowed`
   (:839) are translated, with the three constants, from their own extraction (`--start-from` on the
   two functions, the three constants and `ColadaError`), with no refused body and two hand models of
@@ -291,9 +300,17 @@ after it; `accounting/tests.rs` adds tests.
   source of 65ad1449 and were not taken again one at a time.
 
 In all, 239 functions are proven at d8a4d29f: the 237 of 65ad1449 and the two new functions of
-`accounting::solvency`. 231 of them are proven on extractions whose code is that of d8a4d29f, and
-the 8 functions of `cross` on their extraction at 8f7606dd. 186 of the 239 are stated here, in
-`Interface/`.
+`accounting::solvency`, each on an extraction whose code is that of d8a4d29f. 186 of the 239 are
+stated here, in `Interface/`.
+
+Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
+`quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
+is the same at d8a4d29f: `quote_execution_parent_v1`, `inventory_transition_parent_v1`,
+`max_abs_execution_closeout_price_parent_v1`, `degraded_quote` (whose own source is unchanged, but
+which calls the others), `execution_guard_for_status_and_oracle`, `derive_inventory_premium_q32`,
+`apply_signed_q32_premium` and `apply_spread`. The other 3, `effective_total_spread_bps`,
+`inventory_widening_bps` and `concentration_caps_admissible`, no longer exist at c28dc4d3 and after:
+their specifications in `Spec/Quote.lean` and `Spec/Policy.lean` describe 8f7606dd only.
 
 ## Headline theorems
 
@@ -666,6 +683,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 - `quoteExecution_bounds` (`Props/QuoteExecProps.lean`): the mark is in `[1, u64::MAX]`, the total
   spread is in `[base, max(base, maxTotal)]`, a buyer's execution price is at least the mark and a
   seller's at most the mark.
+- These two are properties of the specifications of 8f7606dd (`Spec/Quote.lean`): `apply_spread` and
+  `quote_execution_parent_v1` changed at c28dc4d3. At d8a4d29f, their properties are the theorems of
+  `Headline/Quote.lean` (`apply_spread_buyer`, `apply_spread_seller`, `total_spread_bounds`).
 - `marginRequirementCeil_ceiling` (`ColadaEngine/Proofs/Margin.lean`): a returned margin requirement
   `r` covers the margin owed, `r · 10,000 ≥ notional · rate`, and one atom less would not cover it.
 - `indexStep_invariant` (`ColadaEngine/Proofs/Funding.lean`): the funding index step creates and
@@ -710,10 +730,11 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 - When the cross moves and the pool fee fail, and the bytes of the accounts they return:
   `Interface/Cross.lean` and `Interface/PoolFee.lean` leave the account types abstract and describe
   a call that succeeds.
-- At the candidate c28dc4d3, the 11 proven functions whose source there differs from 8f7606dd:
-  their theorems are about the extraction of 8f7606dd.
-- At 65ad1449 and d8a4d29f, the 8 functions of `cross`: their theorems are about their extraction
-  at 8f7606dd, whose `ColadaError` has no variant 131.
+- The specifications of `effective_total_spread_bps`, `inventory_widening_bps` and
+  `concentration_caps_admissible` (`Spec/Quote.lean`, `Spec/Policy.lean`) and their properties:
+  these functions exist at 8f7606dd and no longer at d8a4d29f.
+- The bytes the two `cross` account encoders return: they are opaque constants in the extraction
+  of `cross` at d8a4d29f.
 - The wrapper code around the two net functions (a floor of 10,000 bps or more skips the test, a
   floor of 0 is read as `NET_FLOOR_DEFAULT_BPS`, and an open is refused when both functions answer
   false): `Spec/WrapperNetGate.lean` is a hand specification of it, and no theorem says that the
@@ -759,8 +780,8 @@ private_imports=0 ... missing=0` and `lean exit=0 ... nonstandard=0 errors=0`.
    here, Lean checks the statements, the specifications and the theorems derived from them.
 3. Library functions without an Aeneas model, and five pieces of Rust that Aeneas does not
    translate faithfully, are modelled by hand from the Rust documentation or from the Rust body.
-   Three engine functions are kept opaque, without a model: a theorem that uses one takes its
-   answer as a hypothesis. The wrapper's net test is a hand specification of code that is not
+   Five engine functions are kept opaque, without a model: a theorem that uses one takes its
+   answer as a hypothesis, or holds whatever it returns. The wrapper's net test is a hand specification of code that is not
    extracted.
 4. The theorems use the axioms `propext`, `Classical.choice` and `Quot.sound`, as `scripts/axioms.sh`
    checks.

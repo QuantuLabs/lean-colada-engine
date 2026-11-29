@@ -3,10 +3,9 @@
 Every theorem about the Rust is proven on a model extracted automatically from the Rust by an
 unverified translator (Charon and Aeneas, nightly 2026-11-25). No theorem here is about the deployed
 program as a whole. A theorem holds for the Rust crate `colada-engine` at the program candidate
-d8a4d29f, or at 8f7606dd for the 8 functions of `cross` (section 6), as far as every point below
-is faithful.
-Section 5, item 18, says how each extraction was taken again at 65ad1449, and item 25 how at
-d8a4d29f.
+d8a4d29f, as far as every point below is faithful.
+Section 5, item 18, says how each extraction was taken again at 65ad1449, and items 25 and 26 how
+at d8a4d29f.
 
 ## 1. Two layers
 
@@ -76,7 +75,7 @@ each model. Per extraction:
 | `state::{orders, cross, matcher}` codecs | 7 | `eq` and `ne` of a slice with an array, `Option::ok_or_else`, `Option::and_then`, `Result::ok`, `slice::Iter::any`, `slice::Iter::all` |
 | `session` | 10 | `TryFrom<u128> for u16`, `TryFrom<u64> for i64`, `TryFrom<u128> for i64`, `TryFrom<i128> for u128`, `i128::checked_neg`, `u128::saturating_mul`, `Option::and_then`, the `?` operator on `Option` (`branch`, `from_residual`), `Result::ok` |
 | `session` conversions (`as_i64`, `as_i64_u128`, `legit_metric_values`) | 2 | `TryFrom<u64> for i64`, `TryFrom<u128> for i64`, in the form of section 5, item 10 |
-| `cross` | 1 | `RangeInclusive::contains` |
+| `cross`, at d8a4d29f | 0 | — |
 | `state::accounts` helpers | 4 | `RangeInclusive::contains`, `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all` |
 | `oracle::admission`, budget and quality marker | 2 | `Option::ok_or_else`, `PartialEq` for `Option` |
 | `oracle::admission`, readers and ticker | 6 | `u8::is_ascii_uppercase`, `u8::is_ascii_digit`, `RangeInclusive::contains`, `Option::and_then`, `Result::ok`, `slice::Iter::all` |
@@ -96,7 +95,7 @@ each model. Per extraction:
 | program candidate 65ad1449, `validate_protective_settlement_timeout_vnext` | 1 | `Option::is_none_or` |
 | program candidate d8a4d29f, `point_value_cmp`, `net_exposure_above_floor_allowed` | 2 | `Ord` for `[T; N]` (`cmp`: the elements compared in order with `T`'s `cmp`), `PartialEq` for `Ordering` (`eq`) |
 
-That is 116 models. The same Rust function appears in several extractions; its model is then the
+That is 115 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
 (section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items
 18 and 25) keep their models.
@@ -118,8 +117,8 @@ same, word for word, except for the two `i64::try_from` models of the session co
 No theorem unfolds the models 2 to 5. The theorems that use these functions hold whatever the
 functions return.
 
-Three functions of the engine are Lean `opaque` constants, with no body and no model, in two
-extractions at 65ad1449:
+Five functions of the engine are Lean `opaque` constants, with no body and no model, in two
+extractions at 65ad1449 and one at d8a4d29f:
 
 - `secure::checked_secure_fill` (`secure.rs:98`), in the exit extraction `Exit1`: its body calls
   the `U256` division (section 6). `degraded_close_price` calls it, and the statements of
@@ -134,6 +133,12 @@ extractions at 65ad1449:
 - `accounting::ring::apply_trader_ring_plan` (`ring.rs:179`), in `Ring65b`: the Lean that Aeneas
   generates for its `iter_mut().enumerate()` loop does not typecheck against the Aeneas library.
   `Headline/Ring.lean` (`balance`) states the write of a plan as this function makes it, by hand.
+
+- `CrossBucketVNext::encode` and `CrossAllocationVNext::encode` (`state/cross.rs:69`, `:129`), in the
+  extraction of `cross` at d8a4d29f (section 5, item 26): with their bodies, Aeneas on the moves
+  passes the 2.5 GB memory cap. Each move ends by calling one or both encoders on the accounts it
+  returns; the statements of `Interface/Cross.lean` describe a move that succeeds and hold whatever
+  the encoders return.
 
 No theorem uses the extraction `Ring65b` yet.
 
@@ -286,9 +291,9 @@ No theorem uses the extraction `Ring65b` yet.
     `accounting::pool`, the open cost and pool fee of c28dc4d3, `step_side`, `quote` and `pnl` at
     006d4f53, and `accounting::ring` at 3131d3ec. The overlay now holds the 65ad1449 files of these
     11, and every proof builds on them. The Charon output of `cross` is identical apart from
-    `ColadaError`; Aeneas on its moves passes the 2.5 GB cap (the moves together, each move alone,
-    and with the two encoders opaque), so the proofs of the 8 functions of `cross` stay on their
-    extraction at 8f7606dd. The
+    `ColadaError`; Aeneas on its moves passed the 2.5 GB cap (the moves together, and each move
+    alone; the `--opaque` pattern given for the two encoders did not match them), so at 65ad1449 the
+    proofs of the 8 functions of `cross` stayed on their extraction at 8f7606dd (item 26). The
     extractions of `quote`, `pnl` and `secure` at 8f7606dd differ as they did at 006d4f53, where
     their functions were proven again (items 12 and 14).
 19. **Exit functions at 65ad1449.** Seven functions of `accounting::{liquidation, close,
@@ -391,6 +396,18 @@ No theorem uses the extraction `Ring65b` yet.
     `Interface/Net.lean` with the side aggregates type, read through its long base and its short
     entry notional, the two functions and the three constants; the Instance checks the constants by
     `rfl` on their definitions.
+26. **`cross` at d8a4d29f.** Charon and Aeneas were run on `crate::cross` at d8a4d29f with
+    `--opaque 'crate::state::cross::_::encode'`, the pattern that matches the two account encoders
+    (the pattern of item 18 named their `impl` blocks and matched nothing), and the Aeneas option
+    `-sequential` (one task at a time; on the exit extraction of item 19 it gives byte-identical
+    files at half the memory). Aeneas translates the 8 functions with no refused body (peak
+    122 MB). The 13 definitions of `Funs.lean` (the 8 functions, the derived `Clone` of the bucket,
+    the allocation and its status, the derived `PartialEq` of the status, and `From<ColadaError>`
+    for `EngineError`) are those of the extraction at 8f7606dd, source line comments aside, and
+    `Types.lean` adds the variant 131; the extraction at 8f7606dd held the bodies of the two
+    encoders and of their helpers, which no proof unfolded. No hand model of a library function is
+    needed, and no post-processing rule applies. The overlay now holds this extraction, and the
+    proofs of the 8 functions and the Instance of `Interface/Cross.lean` build on it.
 
 ## 6. Not covered
 
@@ -400,10 +417,11 @@ No theorem uses the extraction `Ring65b` yet.
 - Whether a specification is the right rule. The specifications were written from the Rust and its
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
-- At the candidate c28dc4d3: the 11 proven functions whose source there differs from 8f7606dd; their
-  theorems are about the extraction of 8f7606dd.
-- At 65ad1449 and d8a4d29f: the 8 functions of `cross`, whose theorems are about their extraction
-  at 8f7606dd (section 5, item 18), with a `ColadaError` without the variant 131.
+- The specifications of `effective_total_spread_bps`, `inventory_widening_bps` and
+  `concentration_caps_admissible` (`Spec/Quote.lean`, `Spec/Policy.lean`), which exist at 8f7606dd
+  and not at c28dc4d3 and after. The 8 other functions whose source at c28dc4d3 differs from
+  8f7606dd are proven at 006d4f53, on an extraction that is the same at d8a4d29f.
+- The bytes the two `cross` account encoders return (section 4).
 - At d8a4d29f, in `accounting::{close, liquidation, terminal, solvency, position}` (77 functions:
   the 75 of 65ad1449, each extracted alone with `--start-from`, and the two new functions of
   `solvency`, extracted together): 5 functions that Aeneas refuses (`plan_live_close_full`,

@@ -1,8 +1,9 @@
 /-
   Interface of the extracted cross-collateral moves of `cross.rs`, programs/engine at commit
-  8f7606dd: `candidate_cross_fund`, `_reserve_order`, `_cancel_order`, `_consume_order` and
-  `_sweep`. The bucket and allocation types are abstract, read through their atom and revision
-  fields; what a successful move does to those fields is stated, the other fields are not.
+  d8a4d29f (written at 8f7606dd, whose extraction of these moves is the same):
+  `candidate_cross_fund`, `_reserve_order`, `_cancel_order`, `_consume_order` and `_sweep`. The
+  bucket and allocation types are abstract, read through their atom and revision fields; what a
+  successful move does to those fields is stated, the other fields are not.
 -/
 module
 public import Interface.Basic
