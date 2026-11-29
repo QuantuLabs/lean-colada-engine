@@ -293,15 +293,26 @@ after it; `accounting/tests.rs` adds tests.
   open that `net_exposure_within_limit` accepts at the floor goes on, as at 65ad1449; at a floor of
   3,000 bps or more the test answers as at 65ad1449 on every input; an accepted open, with a stored
   floor below 10,000 bps, has its lead within the larger of the floor and 3,000 bps of the backing.
+- The close rewards of `accounting::liquidation`, `candidate_accrue_close_reward_vnext`
+  (liquidation.rs:23), `candidate_claim_close_reward_vnext` (:51) and
+  `candidate_forfeit_close_reward_vnext` (:118), are translated from their own extraction at
+  d8a4d29f (`--start-from` on the three functions and on `spend_funded_loss` and
+  `apply_live_close_full_solvency_plan` of `accounting::solvency`), with no refused body and no hand
+  model. The three are proven for every input against `Spec/CloseReward.lean`, and stated here
+  (`Interface/CloseReward.lean`), with headline theorems (`Headline/CloseReward.lean`): a claim
+  pays at most the payable claims and at most the recognized raw atoms, which are at most the
+  vault, and each of the three loses exactly the payout; a forfeit leaves the payable claims and
+  the recognized raw atoms as they were; no call writes a field outside the ones it is stated to
+  write.
 - In the census of the five modules above, `accounting::solvency` now has 30 functions: 26
   translated, 0 refused, 4 above the memory cap and 4 proven (`step_side`,
   `net_exposure_within_limit` and the two new functions). The five modules total 77 functions: 60
-  translated, 5 refused, 12 above the cap, 25 proven. The other 28 functions of `solvency` have the
+  translated, 5 refused, 12 above the cap, 28 proven (with the three close rewards). The other 28 functions of `solvency` have the
   source of 65ad1449 and were not taken again one at a time.
 
-In all, 239 functions are proven at d8a4d29f: the 237 of 65ad1449 and the two new functions of
-`accounting::solvency`, each on an extraction whose code is that of d8a4d29f. 186 of the 239 are
-stated here, in `Interface/`.
+In all, 242 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+`accounting::solvency` and the three close rewards of `accounting::liquidation`, each on an
+extraction whose code is that of d8a4d29f. 189 of the 242 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -617,6 +628,27 @@ Partial and degraded close at 65ad1449 (`Headline/CloseExit.lean`, `accounting::
 - `degraded_fill_refused`: when the secure fill refuses, the degraded close is refused with
   `Overflow`.
 
+Close rewards at d8a4d29f (`Headline/CloseReward.lean`, `accounting::liquidation`; a reward and a
+market margin account are read through the fields the three functions read or write, and through
+the rest of their fields):
+- `claim_pays_within`: a successful claim was made on the margin's market, incarnation, collateral
+  descriptor and descriptor hash, with the reward's revision and paid nonce; it pays the
+  liquidation atoms plus the settlement atoms of the margin's epoch, at most the payable claims and
+  at most the recognized raw atoms, which are at most the vault; the payable claims, the recognized
+  raw atoms and the vault each lose exactly the payout, the pending settler reward atoms exactly the
+  settlement atoms paid; the reward owes nothing after it; every other field of the reward and of
+  the margin is the input's.
+- `claim_refused`: a claim or a forfeit on another market, incarnation, collateral descriptor or
+  descriptor hash, or with another revision or paid nonce than the reward's, is refused with
+  `StateVersionMismatch` (35).
+- `forfeit_keeps_backing`: a successful forfeit leaves the payable claims and the recognized raw
+  atoms as they were, takes exactly the settlement atoms paid from the pending settler reward
+  atoms, leaves the reward owing nothing, and writes no other field.
+- `accrue_adds`: a successful accrual adds exactly the atoms to the liquidation atoms, or to the
+  settlement atoms of the given epoch (from 0 in a new epoch), grows the revision by one and
+  writes no other field; `accrue_refused`: an accrual with another revision than the reward's is
+  refused with `StateVersionMismatch` (35).
+
 Session arithmetic (`Headline/SessionArith.lean`, `session`):
 - `net_return_bounds`: a net return is between −10,000 and 20,000 bps, at most 0 for a loss and
   at least 0 for a gain.
@@ -721,7 +753,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 239
+  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 242
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6), 3 of `cross`,
   1 of `pnl`, and the two callers of `candidate_open_pool_fee` at c28dc4d3.
@@ -763,7 +795,7 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 134 modules of `modules.txt` one at a time. It
+`scripts/check.sh` is the check. It builds the 137 modules of `modules.txt` one at a time. It
 refuses `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean
 file missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
 theorem (637) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.

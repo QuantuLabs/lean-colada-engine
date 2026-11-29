@@ -4,7 +4,7 @@ Every theorem about the Rust is proven on a model extracted automatically from t
 unverified translator (Charon and Aeneas, nightly 2026-11-25). No theorem here is about the deployed
 program as a whole. A theorem holds for the Rust crate `colada-engine` at the program candidate
 d8a4d29f, as far as every point below is faithful.
-Section 5, item 18, says how each extraction was taken again at 65ad1449, and items 25 and 26 how
+Section 5, item 18, says how each extraction was taken again at 65ad1449, and items 25 to 27 how
 at d8a4d29f.
 
 ## 1. Two layers
@@ -94,6 +94,7 @@ each model. Per extraction:
 | program candidate 65ad1449, `accounting::ring` taken whole | 2 | `Option::ok_or_else`, `Option::and_then` |
 | program candidate 65ad1449, `validate_protective_settlement_timeout_vnext` | 1 | `Option::is_none_or` |
 | program candidate d8a4d29f, `point_value_cmp`, `net_exposure_above_floor_allowed` | 2 | `Ord` for `[T; N]` (`cmp`: the elements compared in order with `T`'s `cmp`), `PartialEq` for `Ordering` (`eq`) |
+| program candidate d8a4d29f, close rewards of `accounting::liquidation` (5 functions) | 0 | — |
 
 That is 115 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
@@ -408,6 +409,25 @@ No theorem uses the extraction `Ring65b` yet.
     encoders and of their helpers, which no proof unfolded. No hand model of a library function is
     needed, and no post-processing rule applies. The overlay now holds this extraction, and the
     proofs of the 8 functions and the Instance of `Interface/Cross.lean` build on it.
+27. **Close rewards at d8a4d29f.** `candidate_accrue_close_reward_vnext`,
+    `candidate_claim_close_reward_vnext` and `candidate_forfeit_close_reward_vnext`
+    (`accounting::liquidation`) are proven on their own extraction (`Real/Exit2`, taken with
+    `--start-from` on the three and on `spend_funded_loss` and `apply_live_close_full_solvency_plan`
+    of `accounting::solvency`, with `-sequential`; no refused body, no hand model, no
+    post-processing rule applies), against `Spec/CloseReward.lean`, in a `module` file.
+    `Interface/CloseReward.lean` reads a reward through its two amounts, settlement epoch, revision
+    and paid nonce (`rdR`) and through its other fields (`idR`), and a market margin account through
+    its settlement reward epoch, payable claims, recognized raw atoms, pending settler reward atoms
+    and revision (`rdM`) and through all its fields but the last four (`idM`). The Instance sets
+    `idR` and `idM` to the account with those fields at 0, and proves that the two readers together
+    determine the account (`reward_ext`, `margin_ext`): the statements that a successful call keeps
+    `idR` and `idM` say that it writes no other field. `same` is the test that the reward and the
+    margin name the same market, incarnation, collateral descriptor and descriptor hash; the Rust
+    joins these four tests and those of the revision and the paid nonce with `||` under one error,
+    and the specification makes them as one test. Aeneas translates the test
+    `payout_atoms == 0 && reward.settlement_atoms == 0` as two nested tests and copies the code
+    after it into both branches; the two copies are the same term, and the proof folds them into
+    one.
 
 ## 6. Not covered
 

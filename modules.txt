@@ -53,6 +53,7 @@ Spec.SessionArithM
 Spec.WrapperNetGate
 Spec.Incentive
 Spec.CloseExit
+Spec.CloseReward
 Spec.ProtectiveTimeout
 # Props: properties proven on the specifications only.
 Props.QuoteProps
@@ -100,6 +101,7 @@ Interface.NetFloor
 Interface.Pool
 Interface.Incentive
 Interface.CloseExit
+Interface.CloseReward
 Interface.Exposure
 Interface.SessionArith
 Interface.Policy
@@ -133,6 +135,7 @@ Headline.Pool
 Headline.WrapperNetGate
 Headline.Incentive
 Headline.CloseExit
+Headline.CloseReward
 Headline.Exposure
 Headline.SessionArith
 Headline.Policy
