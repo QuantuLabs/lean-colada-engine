@@ -417,14 +417,15 @@ after it; `accounting/tests.rs` adds tests.
   `candidate_accept_joint_observation_secure_vnext`). `terminal_finalize_economic_position` is
   the one of the 12 proven so far.
 - In the census of the five modules above, `accounting::solvency` now has 30 functions: 30
-  translated, 0 refused, 0 above the memory cap and 18 proven (`step_side`,
+  translated, 0 refused, 0 above the memory cap and 26 proven (`step_side`,
   `net_exposure_within_limit`, the two new functions, `spend_funded_loss`,
   `apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
-  `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub` and
-  `position_contribution`). The five modules total 77 functions: 72 translated, 5 refused, 0
-  above the cap, 51 proven (with the three close rewards, the two solvency functions of the
-  close, the seven functions of `Spec/SolvencyCheck.lean`, `validate_position_shape`,
-  `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub`, `position_contribution`,
+  `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub`,
+  `position_contribution` and the eight functions of the live liability). The five modules total
+  77 functions: 72 translated, 5 refused, 0 above the cap, 59 proven (with the three close
+  rewards, the two solvency functions of the close, the seven functions of
+  `Spec/SolvencyCheck.lean`, `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`,
+  `u192_checked_sub`, `position_contribution`, the eight functions of the live liability,
   `candidate_reclassify_frozen_settler_rewards`,
   `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext`,
   `candidate_enter_non_oracle_incident_vnext`, the three bucket appliers,
@@ -441,8 +442,22 @@ after it; `accounting/tests.rs` adds tests.
   quotient rounded up, the `q64` product rounded down or up) or refuses with a named error
   (`U256Overflow`, `U256Underflow`, `ZeroDenominator`, `ZeroPrice`, `InvalidNarrowing`), never a
   wrapped value.
+- The live liability of `accounting::solvency` is proven at d8a4d29f on every input, on an
+  extraction whose `num::u256` limb loops are written over `0..4` (the same hand model), against
+  `Spec/LiveLiability.lean`, and stated here (`Interface/LiveLiability.lean`):
+  `aggregate_from_solvency`, `live_upper`, `compute_live_upper`, `select_live_upper` and the four
+  candidates `candidate_observe_live_liability`, `candidate_open_live_liability`,
+  `candidate_remove_live_liability` and `candidate_resize_live_liability`. `live_upper` computes
+  the numerator `(price base + count) · price + price notional · 2^64 + |funding index| · entry
+  notional + funding product` in `U256`, where it never overflows, and returns it divided by
+  `2^64` and rounded up; past `u64::MAX` it returns `u64::MAX` when it saturates and
+  `ExecutionBoundsExceeded` when it does not. With the headline theorems
+  (`Headline/LiveLiability.lean`): the value it returns, times `2^64`, is at least the numerator
+  unless it saturates; a candidate opened on an account without a funded loss allowance stays
+  under the parent cap and bounds its own live liability; and a removal never raises the upper
+  bound or an aggregate of the observed account.
 
-In all, 273 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+In all, 281 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
 `accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`,
 `apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
 `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub` and
@@ -450,9 +465,11 @@ In all, 273 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new f
 `closeout_capacity_sufficient_vnext` and `candidate_enter_non_oracle_incident_vnext` of
 `accounting::liquidation`, and the three bucket appliers and
 `candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, and
-`terminal_finalize_economic_position` of `accounting::terminal`, and the eight `num::u256` and
-`num::q64` functions above, each on an extraction whose code is that of d8a4d29f (for the eight,
-apart from the limb loops of the hand model). 225 of the 273 are stated here, in `Interface/`.
+`terminal_finalize_economic_position` of `accounting::terminal`, the eight `num::u256` and
+`num::q64` functions above, and the eight functions of the live liability of
+`accounting::solvency`, each on an extraction whose code is that of d8a4d29f (for the sixteen
+last, apart from the limb loops of the hand model). 233 of the 281 are stated here, in
+`Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -936,6 +953,21 @@ Position shape, the 192-bit product, sum and difference, and the contribution of
 - `contribution_refused`: a position the check refuses is refused by `position_contribution` with
   `InvalidAccountData`.
 
+Live liability (`Headline/LiveLiability.lean`, `accounting::solvency`; the numerator of the live
+liability of aggregates on a price base `pb` and a price notional `pn` is
+`(pb + count) · price + pn · 2^64 + |funding index| · entry notional + funding product`):
+- `live_upper_bound`: a value `live_upper` returns is at most `u64::MAX`, and its product with
+  `2^64` is at least the numerator, unless it saturates at `u64::MAX`.
+- `observe_upper`: on an account without a funded loss allowance, the observed candidate has the
+  account's aggregates, and its upper bound is at most `u64::MAX` and, times `2^64`, at least the
+  numerator of the account's live liability, unless it is `u64::MAX`.
+- `open_upper`: on an account without a funded loss allowance, an opened candidate has an upper
+  bound at most the parent cap and, times `2^64`, at least the numerator of its own live
+  liability.
+- `remove_never_raises`: when the account is observed and a position removed from it at the same
+  price and funding index, the removal's floor base, entry notional, funding product, obligation
+  count and upper bound are at most the observed ones.
+
 Terminal finalize of a position (`Headline/TerminalFinalize.lean`, `accounting::terminal`; each
 statement but the last assumes that the position encoder, kept opaque, accepts the position):
 - `ok_notional_zero`: a position that the terminal finalize returns is the position given, or
@@ -1062,9 +1094,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 26 functions of
+- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 18 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 21 translated, among them the 11 others that passed the memory cap in the census), the `secure`
+  by Aeneas, 13 translated, among them the 11 others that passed the memory cap in the census), the `secure`
   fill and nine `convert` functions that use the `num::u256` division, and the oracle evidence,
   composite, stored and frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
@@ -1083,13 +1115,14 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 - The four `num::u256` limb loops over `iter_mut().enumerate()` as the program writes them (in
   `checked_add`, `checked_sub`, `checked_mul_u64` and the division): the Lean that Aeneas generates
   for them does not typecheck against the Aeneas library of the same release, and the statements
-  of `Interface/U256Ops.lean` are proven on the same loops written over `0..4` (`TRUST.md`,
+  of `Interface/U256Ops.lean` and `Interface/LiveLiability.lean` are proven on the same loops
+  written over `0..4` (`TRUST.md`,
   section 4, item 6).
 - Whether a specification is the right rule. The specifications were written from the Rust and its
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 273
+  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 281
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6) and 1 of
   `pnl`.

@@ -101,8 +101,9 @@ each model. Per extraction:
 | program candidate d8a4d29f, `terminal_finalize_economic_position` | 0 | — |
 | program candidate d8a4d29f, position shape, contribution and 192-bit helpers of `accounting::solvency` (5 functions) | 4 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::unsigned_abs` (the absolute value, which always fits `u128`), `RangeInclusive::contains` |
 | program candidate d8a4d29f, `num::u256` operations with limb loops and `num::q64` products (8 functions, section 4, item 6) | 2 | `PartialEq` for `Ordering` (`eq`), `slice::Iter::rposition` (the predicate called on the items from the last one until it answers `true`; the index of that item from the front, or `None`) |
+| program candidate d8a4d29f, live liability of `accounting::solvency` and `candidate_open_allocation` (9 functions, the `num::u256` loops as in section 4, item 6) | 11 | `PartialEq` for `Ordering` (`eq`), `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::unsigned_abs`, `RangeInclusive::contains`, `Option::as_mut`, `Option::ok_or_else`, `Option::and_then`, `Option::or_else` (the option when it holds a value, otherwise the closure's answer), `Result::or` (the `Ok` value, otherwise the second result), `slice::Iter::rposition` |
 
-That is 131 models. The same Rust function appears in several extractions; its model is then the
+That is 142 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
 (section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items
 18 and 25) keep their models.
@@ -124,12 +125,13 @@ same, word for word, except for the two `i64::try_from` models of the session co
 6. The four limb loops of `num::u256` over `iter_mut().enumerate()`: in `checked_add`,
    `checked_sub` and `checked_mul_u64` (`num/u256.rs:35`, `:49`, `:69`), and the one-bit shift of
    the remainder inside `div_rem_bounded` (`num/u256.rs:100`). The Lean that Aeneas generates for
-   them does not typecheck against the Aeneas library. The extraction `U256H` is taken from a copy
-   of the source on which each of these loops is written `for index in 0..4` over the same array,
-   with the same body on `out[index]`; Aeneas translates that form. Taken with the same command
-   from the unchanged source, the two extractions have the same types and the same definitions,
-   except the definitions of these loops and the iterator instance of `IterMut`. The statements
-   of `Interface/U256Ops.lean` are proven on this hand model of the loops.
+   them does not typecheck against the Aeneas library. The extractions `U256H` and `Live` are
+   taken from a copy of the source on which each of these loops is written `for index in 0..4`
+   over the same array, with the same body on `out[index]`; Aeneas translates that form. Taken
+   with the same command from the unchanged source, each pair of extractions has the same types
+   and the same definitions, except the definitions of these loops and the iterator instance of
+   `IterMut`. The statements of `Interface/U256Ops.lean` and `Interface/LiveLiability.lean` are
+   proven on this hand model of the loops.
 
 No theorem unfolds the models 2 to 5. The theorems that use these functions hold whatever the
 functions return. The proofs of item 6 unfold its loops.
@@ -629,6 +631,26 @@ No theorem uses the extraction `Ring65b` yet.
     overflows. The proofs copy the `U256` lemmas of `RealEquiv/NumU256.lean` and
     `Instances/NumU256.lean` for this extraction's `U256`: the two extractions declare an
     instance of the same name at the root and cannot be imported together.
+39. **Live liability at d8a4d29f.** `aggregate_from_solvency`, `live_upper`,
+    `compute_live_upper`, `select_live_upper` and the candidates
+    `candidate_observe_live_liability`, `candidate_open_live_liability`,
+    `candidate_remove_live_liability` and `candidate_resize_live_liability`
+    (`accounting::solvency`) are proven on the extraction `Real/Live`, taken with `--start-from`
+    on these functions and `candidate_open_allocation`, `-sequential` and the opaque names of
+    `Real/GENERATE.md`; no refused body, and no opaque name reached. The `U256` arithmetic of
+    `live_upper` runs on the hand model of the limb loops (section 4, item 6).
+    `Interface/LiveLiability.lean` reads an account through the fields the candidates read
+    (`Solv`: the aggregates, the side aggregates, the remaining quote of the funded loss
+    allowance and whether the runtime status is live), a position as `Pos`, as
+    `Interface/PositionShape.lean` does, and a candidate as `Cand` (the aggregates, the upper
+    bound and the side aggregates). The binding check of a position to the account (the same
+    market, incarnation, collateral descriptor and descriptor hash) is a field of the model
+    (`same`, `sameQ`), whose instance is the test the Rust makes, field by field.
+    `compute_live_upper` and `select_live_upper` are stated as changing only the upper bound of
+    the candidate they take (`Sets`). The resizing replaces the funding product of the open position by that of the
+    resized one with a 192-bit difference then a 192-bit sum, read as `swap192`. The proof of
+    `live_upper` shows that the numerator never overflows `U256`: it stays below `2^194`. The
+    proofs copy those of `Exit5S`, `Exit6`, `SolvStep` and `U256H` for this extraction.
 
 ## 6. Not covered
 
@@ -649,10 +671,10 @@ No theorem uses the extraction `Ring65b` yet.
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
   `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap
   any more (the 12 of the census translate one at a time with `-sequential` and opaque
-  encoders, item 36), and 21 translated but not proven. 51 are proven.
+  encoders, item 36), and 13 translated but not proven. 59 are proven.
 - The four `num::u256` limb loops as the program writes them, over `iter_mut().enumerate()`:
-  the statements of `Interface/U256Ops.lean` are proven on their form over `0..4` (section 4,
-  item 6).
+  the statements of `Interface/U256Ops.lean` and `Interface/LiveLiability.lean` are proven on
+  their form over `0..4` (section 4, item 6).
 - The value of `checked_secure_fill`, of `checked_bucket_claim_total` and `apply_trader_ring_plan`
   in `Real/Ring65b`, and of `apply_trader_ring_plan` in `Real/Exit4` (section 4).
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand
