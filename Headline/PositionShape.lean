@@ -1,7 +1,7 @@
 /-
   Headline theorems on the extracted `validate_position_shape`, `u192_mul_u64_u128`,
-  `u192_checked_add` and `position_contribution` of `Interface.PositionShape`, from the
-  specification of `Spec/PositionShape.lean`.
+  `u192_checked_add`, `u192_checked_sub` and `position_contribution` of `Interface.PositionShape`,
+  from the specification of `Spec/PositionShape.lean`.
 -/
 module
 public import Interface.PositionShape
@@ -60,6 +60,21 @@ theorem add_overflow (h : Refines m) {a b : m.W} (hge : 2 ^ 192 ≤ m.value a + 
   have hs : add192 (m.value a) (m.value b) = .error OVERFLOW := by
     unfold add192; rw [if_neg (by omega)]
   exact (h.add a b).spec_err hs
+
+/-- `u192_checked_sub` returns the difference of two 192-bit numbers when the first is at least
+    the second. -/
+theorem sub_exact (h : Refines m) {a b : m.W} (hle : m.value b ≤ m.value a) :
+    ∃ w, m.u192_checked_sub a b = ok (.Ok w) ∧ m.value w = m.value a - m.value b := by
+  have hs : sub192 (m.value a) (m.value b) = .ok (m.value a - m.value b) := by
+    unfold sub192; rw [if_pos hle]
+  exact (h.sub a b).spec_ok hs
+
+/-- `u192_checked_sub` refuses with `Underflow` when the second number is above the first. -/
+theorem sub_underflow (h : Refines m) {a b : m.W} (hlt : m.value a < m.value b) :
+    ∃ e, m.u192_checked_sub a b = ok (.Err e) ∧ m.code e = UNDERFLOW := by
+  have hs : sub192 (m.value a) (m.value b) = .error UNDERFLOW := by
+    unfold sub192; rw [if_neg (by omega)]
+  exact (h.sub a b).spec_err hs
 
 /-- On a position the check accepts, `position_contribution` returns the floor base
     `⌊|size| · 2^64 / entry price⌋`, the notional `|size|` and the funding product

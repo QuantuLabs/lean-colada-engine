@@ -1,9 +1,10 @@
 /-
   Specification of `validate_position_shape` (`accounting/solvency.rs:355`) at commit d8a4d29f:
   the check of an open position that a decrease, an increase, a terminal entry and the solvency
-  contribution of a position make first; of `u192_checked_add` (:295), the checked sum of two
-  192-bit numbers; and of `position_contribution` (:376), the three amounts a position adds to
-  the market's live liability. A refusal is the code of its error.
+  contribution of a position make first; of `u192_checked_add` (:295) and `u192_checked_sub`
+  (:312), the checked sum and difference of two 192-bit numbers; and of `position_contribution`
+  (:376), the three amounts a position adds to the market's live liability. A refusal is the code
+  of its error.
 -/
 module
 @[expose] public section
@@ -20,6 +21,8 @@ def I128_MIN : Int := -2 ^ 127
 def U64_MAX : Int := 2 ^ 64 - 1
 /-- `Overflow`. -/
 def OVERFLOW : Nat := 12
+/-- `Underflow`. -/
+def UNDERFLOW : Nat := 13
 
 /-- The fields of a position that `validate_position_shape` reads: whether its status is `Open`,
     its signed size, entry price, entry notional, pnl remainder, funding checkpoint, funding
@@ -121,6 +124,13 @@ theorem shape_error {p : Pos} {c : Nat} (h : shape p = .error c) : c = INVALID_D
     otherwise. -/
 def add192 (a b : Nat) : Except Nat Nat :=
   if a + b < 2 ^ 192 then .ok (a + b) else .error OVERFLOW
+
+/-- `u192_checked_sub` (`solvency.rs:312`): the second 192-bit number is taken from the first
+    limb by limb, least significant first, each limb with the borrow of the one before; a borrow
+    left after the third limb is `Underflow`. Read as numbers: the difference when the first is at
+    least the second, `Underflow` otherwise. -/
+def sub192 (a b : Nat) : Except Nat Nat :=
+  if b ≤ a then .ok (a - b) else .error UNDERFLOW
 
 /-- `position_contribution` (`solvency.rs:376`): the check, then the position's floor base
     `⌊(|size| << 64) / entry price⌋`, its notional `|size|` and its funding product, the checked
