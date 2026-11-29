@@ -432,7 +432,17 @@ after it; `accounting/tests.rs` adds tests.
   28 functions of `solvency` have the
   source of 65ad1449 and were not taken again one at a time.
 
-In all, 265 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+- The eight `num::u256` and `num::q64` functions that `Interface/U256.lean` leaves out
+  (`checked_add`, `checked_sub`, `checked_mul_u64`, `checked_mul_u128`, `div_rem_bounded`,
+  `div_ceil_bounded`, `mul_q64_floor`, `mul_q64_ceil`) are proven at d8a4d29f on every input, on
+  an extraction whose four `iter_mut().enumerate()` limb loops are written over `0..4` (the hand
+  model of `TRUST.md`, section 4, item 6), and stated in `Interface/U256Ops.lean`: each returns
+  the exact result (the sum, the difference, the product, the quotient and the remainder, the
+  quotient rounded up, the `q64` product rounded down or up) or refuses with a named error
+  (`U256Overflow`, `U256Underflow`, `ZeroDenominator`, `ZeroPrice`, `InvalidNarrowing`), never a
+  wrapped value.
+
+In all, 273 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
 `accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`,
 `apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
 `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub` and
@@ -440,8 +450,9 @@ In all, 265 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new f
 `closeout_capacity_sufficient_vnext` and `candidate_enter_non_oracle_incident_vnext` of
 `accounting::liquidation`, and the three bucket appliers and
 `candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, and
-`terminal_finalize_economic_position` of `accounting::terminal`, each on an extraction whose code
-is that of d8a4d29f. 217 of the 265 are stated here, in `Interface/`.
+`terminal_finalize_economic_position` of `accounting::terminal`, and the eight `num::u256` and
+`num::q64` functions above, each on an extraction whose code is that of d8a4d29f (for the eight,
+apart from the limb loops of the hand model). 225 of the 273 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -567,6 +578,22 @@ Error codes (`Headline/Error.lean`, `error`):
 - `try_u64_ok_iff`: `try_u64` returns a value exactly when the `U256` is below `2^64`, and
   `try_u64_from_u64`: on `from_u64 v` it returns `v`.
 - `value_lt`: every `U256` is below `2^256`.
+
+256-bit operations and `q64` products (`Headline/U256Ops.lean`, `num::u256` and `num::q64` at
+d8a4d29f, on the hand model of their limb loops, `TRUST.md` section 4, item 6):
+- `checked_add_exact`, `checked_sub_exact`, `checked_mul_u64_exact`, `checked_mul_u128_exact`: a
+  value they return is the exact sum, difference or product, and it is below `2^256` (for the
+  difference, the first value is at least the second); an error they return is `U256Overflow`
+  (`U256Underflow` for the difference), and the exact result is out of range.
+- `div_rem_bounded_exact`: a quotient and a remainder are returned only for a nonzero
+  denominator, and the value is the quotient times the denominator plus the remainder, the
+  remainder below the denominator; `ZeroDenominator` is returned only for a zero denominator.
+- `div_ceil_bounded_exact`: a quotient is returned only for a nonzero denominator, and its product
+  with the denominator reaches the value by less than the denominator (the quotient rounded up).
+- `mul_q64_floor_exact`, `mul_q64_ceil_exact`: a value they return is the product of the two
+  factors divided by `2^64`, rounded down or up, and neither factor is zero;
+  `mul_q64_floor_ceil`: when both return a value, the one rounded up is the one rounded down,
+  plus one exactly when the product is not a multiple of `2^64`.
 
 Side aggregates at 006d4f53 (`Headline/SolvStep.lean`, `accounting::solvency::step_side`; the open
 longs of a market, as pairs (base, entry price), satisfy `Bound` when the long base is the sum of
@@ -1037,9 +1064,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
 - The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 26 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 21 translated, among them the 11 others that passed the memory cap in the census), the `num::u256` division and the `secure`
-  fill and nine `convert` functions that use it, and the oracle evidence, composite, stored and
-  frontier paths.
+  by Aeneas, 21 translated, among them the 11 others that passed the memory cap in the census), the `secure`
+  fill and nine `convert` functions that use the `num::u256` division, and the oracle evidence,
+  composite, stored and frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
   a hypothesis.
 - The answer of the margin encoder `MarketMarginVNext::encode`, kept opaque in the extractions of
@@ -1053,15 +1080,16 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 - The answer of the ring applier `accounting::ring::apply_trader_ring_plan`, kept opaque in the
   extraction of the three bucket appliers: their statements take its answers on the owner ring
   and on the fee ring as hypotheses, and say nothing of the two rings it writes.
-- The `num::u256` addition, subtraction and multiplications (`checked_add`, `checked_sub`,
-  `checked_mul_u64`, `checked_mul_u128`) and the `num::q64` products `mul_q64_floor` and
-  `mul_q64_ceil`: the Lean that Aeneas generates for their `iter_mut().enumerate()` limb loops does
-  not typecheck against the Aeneas library of the same release.
+- The four `num::u256` limb loops over `iter_mut().enumerate()` as the program writes them (in
+  `checked_add`, `checked_sub`, `checked_mul_u64` and the division): the Lean that Aeneas generates
+  for them does not typecheck against the Aeneas library of the same release, and the statements
+  of `Interface/U256Ops.lean` are proven on the same loops written over `0..4` (`TRUST.md`,
+  section 4, item 6).
 - Whether a specification is the right rule. The specifications were written from the Rust and its
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 256
+  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 273
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6) and 1 of
   `pnl`.

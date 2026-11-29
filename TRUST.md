@@ -100,8 +100,9 @@ each model. Per extraction:
 | program candidate d8a4d29f, solvency checks of a full close of `accounting::solvency` | 2 | `RangeInclusive::contains`, `Option::ok_or_else` |
 | program candidate d8a4d29f, `terminal_finalize_economic_position` | 0 | — |
 | program candidate d8a4d29f, position shape, contribution and 192-bit helpers of `accounting::solvency` (5 functions) | 4 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::unsigned_abs` (the absolute value, which always fits `u128`), `RangeInclusive::contains` |
+| program candidate d8a4d29f, `num::u256` operations with limb loops and `num::q64` products (8 functions, section 4, item 6) | 2 | `PartialEq` for `Ordering` (`eq`), `slice::Iter::rposition` (the predicate called on the items from the last one until it answers `true`; the index of that item from the front, or `None`) |
 
-That is 129 models. The same Rust function appears in several extractions; its model is then the
+That is 131 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
 (section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items
 18 and 25) keep their models.
@@ -120,8 +121,18 @@ same, word for word, except for the two `i64::try_from` models of the session co
 5. `convert::atoms_payout_floor_wide` (`convert.rs:151`). Their bodies call the `U256` division,
    which Aeneas refuses. They are kept opaque and modelled from the Rust body.
 
+6. The four limb loops of `num::u256` over `iter_mut().enumerate()`: in `checked_add`,
+   `checked_sub` and `checked_mul_u64` (`num/u256.rs:35`, `:49`, `:69`), and the one-bit shift of
+   the remainder inside `div_rem_bounded` (`num/u256.rs:100`). The Lean that Aeneas generates for
+   them does not typecheck against the Aeneas library. The extraction `U256H` is taken from a copy
+   of the source on which each of these loops is written `for index in 0..4` over the same array,
+   with the same body on `out[index]`; Aeneas translates that form. Taken with the same command
+   from the unchanged source, the two extractions have the same types and the same definitions,
+   except the definitions of these loops and the iterator instance of `IterMut`. The statements
+   of `Interface/U256Ops.lean` are proven on this hand model of the loops.
+
 No theorem unfolds the models 2 to 5. The theorems that use these functions hold whatever the
-functions return.
+functions return. The proofs of item 6 unfold its loops.
 
 Ten functions of the engine are Lean `opaque` constants, with no body and no model, in two
 extractions at 65ad1449 and four at d8a4d29f:
@@ -602,6 +613,22 @@ No theorem uses the extraction `Ring65b` yet.
     that the funding checkpoint it reads is that of an `i128` (`checkpoint_bound`, proven from the
     type), which `contribution_values` uses to show that the 192-bit sum never overflows
     (`|size| · |checkpoint| ≤ 2^190`).
+38. **`U256` operations and `q64` products at d8a4d29f.** `checked_add`, `checked_sub`,
+    `checked_mul_u64`, `checked_mul_u128`, `div_rem_bounded` and `div_ceil_bounded`
+    (`num::u256`), and `mul_q64_floor` and `mul_q64_ceil` (`num::q64`), are proven on the
+    extraction `Real/U256H` (section 4, item 6), taken with `--start-from` on the two modules and
+    `-sequential`; no refused body, no opaque name. `Interface/U256Ops.lean` reads a `U256` as its
+    value (`Interface.U256.value`) and a `MathError` as `MathErr`, and states each function on
+    every input: the exact result when it is in range, the named error otherwise. The proofs of
+    the three loops follow them limb by limb with the carry or borrow at most 1. The division is
+    proven as the Rust computes it: when the high limbs of both numbers are zero, with the `u128`
+    division; otherwise, from the index of the top nonzero limb (`rposition`, through its model),
+    bit by bit from the top significant bit down to bit 0, by induction: after the bits above `k`,
+    the quotient and the remainder are those of the value shifted right by `k`, and the remainder
+    stays below the denominator and below `2^255`, so the doubling of the remainder never
+    overflows. The proofs copy the `U256` lemmas of `RealEquiv/NumU256.lean` and
+    `Instances/NumU256.lean` for this extraction's `U256`: the two extractions declare an
+    instance of the same name at the root and cannot be imported together.
 
 ## 6. Not covered
 
@@ -623,6 +650,9 @@ No theorem uses the extraction `Ring65b` yet.
   `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap
   any more (the 12 of the census translate one at a time with `-sequential` and opaque
   encoders, item 36), and 21 translated but not proven. 51 are proven.
+- The four `num::u256` limb loops as the program writes them, over `iter_mut().enumerate()`:
+  the statements of `Interface/U256Ops.lean` are proven on their form over `0..4` (section 4,
+  item 6).
 - The value of `checked_secure_fill`, of `checked_bucket_claim_total` and `apply_trader_ring_plan`
   in `Real/Ring65b`, and of `apply_trader_ring_plan` in `Real/Exit4` (section 4).
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand

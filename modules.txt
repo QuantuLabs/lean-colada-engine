@@ -126,6 +126,7 @@ Interface.ExitApply
 Interface.ProtectiveTimeout
 Interface.TerminalFinalize
 Interface.PositionShape
+Interface.U256Ops
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -169,3 +170,4 @@ Headline.QuoteExecution
 Headline.ProtectiveTimeout
 Headline.TerminalFinalize
 Headline.PositionShape
+Headline.U256Ops
