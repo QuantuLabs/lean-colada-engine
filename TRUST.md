@@ -325,8 +325,9 @@ No theorem uses the extraction `Ring65b` yet.
     `NET_FLOOR_DEFAULT_BPS` (500 bps), and the open is refused when `net_exposure_within_limit` at
     the floor and `net_exposure_above_floor_allowed` both answer false (the call of
     `net_exposure_above_floor_allowed` runs when the call at the floor answered false). The
-    specification reads the backing of that call, which the wrapper reads with
-    `core::ptr::read_volatile`, as the value the call at the floor reads, and takes the aggregates
+    specification reads the backing of that call as the value the call at the floor reads (at
+    d8a4d29f the wrapper read it with `core::ptr::read_volatile`; at 30481b06, whose engine is
+    that of d8a4d29f, the wrapper passes the same field directly), and takes the aggregates
     before the trade that the wrapper passes (`current_solvency`) as inputs. `gate65` keeps the
     test of 65ad1449 (a limit of 0 read as 1,000 bps, one call).
     `Headline/WrapperNetGate.lean` composes the specification with the extracted functions
