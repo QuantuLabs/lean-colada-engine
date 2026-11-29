@@ -98,8 +98,10 @@ each model. Per extraction:
 | program candidate d8a4d29f, settler rewards and closeout of `accounting::liquidation` (5 functions) | 5 | `Option::ok_or_else`, `Option::and_then`, `Option::filter` (`None` stays `None`; `Some(t)` stays when the predicate answers `true`, else `None`), `PartialEq` for `Option`, `Result::ok` |
 | program candidate d8a4d29f, bucket appliers and terminal entry of `accounting::{close, terminal}` (4 functions) | 3 | `TryFrom<u128> for u64`, `i64::unsigned_abs`, `Option::ok_or_else` |
 | program candidate d8a4d29f, solvency checks of a full close of `accounting::solvency` | 2 | `RangeInclusive::contains`, `Option::ok_or_else` |
+| program candidate d8a4d29f, `terminal_finalize_economic_position` | 0 | — |
+| program candidate d8a4d29f, position shape, contribution and 192-bit helpers of `accounting::solvency` (5 functions) | 4 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::unsigned_abs` (the absolute value, which always fits `u128`), `RangeInclusive::contains` |
 
-That is 125 models. The same Rust function appears in several extractions; its model is then the
+That is 129 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
 (section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items
 18 and 25) keep their models.
@@ -574,6 +576,20 @@ No theorem uses the extraction `Ring65b` yet.
     function reads (`Pos`: the pending flag as its `u8` value, the status variant by variant) and
     names `clearNotional` the position with its entry notional set to 0, which the instance
     defines as the extracted record update of the Rust write `position.entry_notional_quote_e6 = 0`.
+37. **Position shape and the 192-bit product at d8a4d29f.** `validate_position_shape` and
+    `u192_mul_u64_u128` (`accounting::solvency`) are proven on the extraction `Real/Exit6`, taken
+    with `--start-from` on them, `position_contribution`, `u192_checked_add` and
+    `u192_checked_sub`, with `-sequential` and the opaque list of item 33 (no opaque name
+    reached); no refused body, no `FnOnce` rename. The check is proven against
+    `Spec/PositionShape.lean`, which lists the ten tests of the Rust's `||` chain in their order,
+    one per `if`; the funding remainder test, `u64::try_from` of the remainder matching `Ok(r)`
+    with `r` below the absolute value of the size, is read as `remainderFits`: the remainder is
+    from 0 to `u64::MAX` and below the absolute value of the size. `Interface/PositionShape.lean`
+    reads a position through the nine fields the check reads (`Pos`; the status as the test that
+    it is `Open`) and states that the size it reads is that of an `i64` (`size_bound`, proven
+    from the type), which the converse of the headline `shape_iff` uses. The product is stated
+    on `value`, the number the three limbs of the result make, least significant first; the proof
+    shows that neither the low product, the high product nor their sum overflows `u128`.
 
 ## 6. Not covered
 
@@ -594,7 +610,7 @@ No theorem uses the extraction `Ring65b` yet.
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
   `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap
   any more (the 12 of the census translate one at a time with `-sequential` and opaque
-  encoders, item 36), and 26 translated but not proven. 46 are proven.
+  encoders, item 36), and 24 translated but not proven. 48 are proven.
 - The value of `checked_secure_fill`, of `checked_bucket_claim_total` and `apply_trader_ring_plan`
   in `Real/Ring65b`, and of `apply_trader_ring_plan` in `Real/Exit4` (section 4).
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand

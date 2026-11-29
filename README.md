@@ -390,6 +390,20 @@ after it; `accounting/tests.rs` adds tests.
   transition nonce, is refused with `OperationSequenceMismatch`; outside a pending episode, a
   position with an entry notional is refused with `InvalidAccountData`; an error of the encoder
   is returned as it is.
+- `validate_position_shape` (solvency.rs:355) and `u192_mul_u64_u128` (:335) of
+  `accounting::solvency`, from an extraction at d8a4d29f taken with `--start-from` on these two,
+  `position_contribution`, `u192_checked_add` and `u192_checked_sub`. They are proven on every
+  input, the check against `Spec/PositionShape.lean`, and stated here
+  (`Interface/PositionShape.lean`), with headline theorems (`Headline/PositionShape.lean`): the
+  check, which a decrease, an increase, a terminal entry and the solvency contribution of a
+  position make first, accepts a position exactly when it is `Open`, with a size that is neither
+  0 nor `i64::MIN`, an entry price, an entry notional equal to the absolute value of the size, no
+  pnl remainder, a funding checkpoint other than `i128::MIN`, a funding remainder at least 0 and
+  below the absolute value of the size, no terminal gross credit and a locked fee rate from 100
+  to 5,000 bps, and refuses every other position with `InvalidAccountData`; `u192_mul_u64_u128`
+  returns the 192-bit number `lhs · rhs` on every input (the product never wraps).
+  `position_contribution`, `u192_checked_add` and `u192_checked_sub` of the same extraction are
+  not proven.
 - Taken one at a time at d8a4d29f with `-sequential`, and with the account encoders, the wide
   conversions, the `U256` operations and the `q64` products kept opaque (`Real/GENERATE.md` in
   the overlay), the 12 functions of the five modules for which Aeneas passed the 2.5 GB cap in
@@ -397,28 +411,28 @@ after it; `accounting/tests.rs` adds tests.
   `candidate_accept_joint_observation_secure_vnext`). `terminal_finalize_economic_position` is
   the one of the 12 proven so far.
 - In the census of the five modules above, `accounting::solvency` now has 30 functions: 30
-  translated, 0 refused, 0 above the memory cap and 13 proven (`step_side`,
+  translated, 0 refused, 0 above the memory cap and 15 proven (`step_side`,
   `net_exposure_within_limit`, the two new functions, `spend_funded_loss`,
-  `apply_live_close_full_solvency_plan` and the seven functions of `Spec/SolvencyCheck.lean`). The
-  five modules total 77 functions: 72 translated, 5 refused, 0 above the cap, 46 proven (with the
+  `apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
+  `validate_position_shape` and `u192_mul_u64_u128`). The five modules total 77 functions: 72 translated, 5 refused, 0 above the cap, 48 proven (with the
   three close rewards, the two solvency functions of the close, the seven functions of
-  `Spec/SolvencyCheck.lean`, `candidate_reclassify_frozen_settler_rewards`,
+  `Spec/SolvencyCheck.lean`, `validate_position_shape`, `u192_mul_u64_u128`, `candidate_reclassify_frozen_settler_rewards`,
   `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext`,
   `candidate_enter_non_oracle_incident_vnext`, the three bucket appliers,
   `candidate_enter_terminal_margin_vnext` and `terminal_finalize_economic_position`). The other
   28 functions of `solvency` have the
   source of 65ad1449 and were not taken again one at a time.
 
-In all, 260 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+In all, 262 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
 `accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`,
-`apply_live_close_full_solvency_plan` and the seven functions of `Spec/SolvencyCheck.lean` of
-`accounting::solvency`,
+`apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
+`validate_position_shape` and `u192_mul_u64_u128` of `accounting::solvency`,
 `candidate_reclassify_frozen_settler_rewards`, `liquidation_reward_cap_atoms`,
 `closeout_capacity_sufficient_vnext` and `candidate_enter_non_oracle_incident_vnext` of
 `accounting::liquidation`, and the three bucket appliers and
 `candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, and
 `terminal_finalize_economic_position` of `accounting::terminal`, each on an extraction whose code
-is that of d8a4d29f. 212 of the 260 are stated here, in `Interface/`.
+is that of d8a4d29f. 214 of the 262 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -864,6 +878,16 @@ Solvency checks of a full close (`Headline/SolvencyCheck.lean`, `accounting::sol
 - `degraded_ok`: a full close passes the degraded check only with such an observation, and with
   every test of the live check passing at the issue slot in place of the acceptance slot.
 
+Position shape and the 192-bit product (`Headline/PositionShape.lean`, `accounting::solvency`):
+- `shape_iff`: a position passes `validate_position_shape` exactly when it is `Open`, with a size
+  that is neither 0 nor `i64::MIN`, an entry price, an entry notional equal to the absolute value
+  of the size, no pnl remainder, a funding checkpoint other than `i128::MIN`, a funding remainder
+  at least 0 and below the absolute value of the size, no terminal gross credit and a locked fee
+  rate from 100 to 5,000 bps.
+- `refused_code`: every refusal of the check is `InvalidAccountData`.
+- `returns`: the check accepts or refuses every position.
+- `mul_exact`: `u192_mul_u64_u128` returns the 192-bit number `lhs · rhs` on every input.
+
 Terminal finalize of a position (`Headline/TerminalFinalize.lean`, `accounting::terminal`; each
 statement but the last assumes that the position encoder, kept opaque, accepts the position):
 - `ok_notional_zero`: a position that the terminal finalize returns is the position given, or
@@ -990,9 +1014,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 31 functions of
+- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 29 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 26 translated, among them the 11 others that passed the memory cap in the census), the `num::u256` division and the `secure`
+  by Aeneas, 24 translated, among them the 11 others that passed the memory cap in the census), the `num::u256` division and the `secure`
   fill and nine `convert` functions that use it, and the oracle evidence, composite, stored and
   frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as

@@ -62,6 +62,7 @@ Spec.Incident
 Spec.SolvencyCheck
 Spec.ProtectiveTimeout
 Spec.TerminalFinalize
+Spec.PositionShape
 # Props: properties proven on the specifications only.
 Props.QuoteProps
 Props.QuoteExecProps
@@ -124,6 +125,7 @@ Interface.QuoteExecution
 Interface.ExitApply
 Interface.ProtectiveTimeout
 Interface.TerminalFinalize
+Interface.PositionShape
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -166,3 +168,4 @@ Headline.Policy
 Headline.QuoteExecution
 Headline.ProtectiveTimeout
 Headline.TerminalFinalize
+Headline.PositionShape
