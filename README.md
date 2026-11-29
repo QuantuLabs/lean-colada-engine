@@ -718,7 +718,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   floor of 0 is read as `NET_FLOOR_DEFAULT_BPS`, and an open is refused when both functions answer
   false): `Spec/WrapperNetGate.lean` is a hand specification of it, and no theorem says that the
   wrapper follows it. The specification takes the aggregates before the trade that the wrapper
-  passes as inputs, and reads the backing of the second call as that of the first.
+  passes as inputs, and reads the backing of both calls as one value.
 - `checked_bucket_claim_total` and `apply_trader_ring_plan`, kept opaque in the extraction of
   `accounting::ring` taken whole at 65ad1449, which no theorem uses yet.
 - The bucket that `advance_trader_ring` returns with an `Err`: the Rust function has then written

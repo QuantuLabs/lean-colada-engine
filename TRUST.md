@@ -323,11 +323,12 @@ No theorem uses the extraction `Ring65b` yet.
     program's wrapper (`open_finalize`, `collateral_vnext.rs`:3326-3352 at d8a4d29f), which is not
     extracted: a stored floor of 10,000 bps or more skips the net test, a floor of 0 is read as
     `NET_FLOOR_DEFAULT_BPS` (500 bps), and the open is refused when `net_exposure_within_limit` at
-    the floor and `net_exposure_above_floor_allowed` both answer false (the second call runs only
-    after the first answered false). The specification reads the backing of the second call, which
-    the wrapper reads with `core::ptr::read_volatile`, as the same field value as the first call's,
-    and takes the aggregates before the trade that the wrapper passes (`current_solvency`) as
-    inputs. `gate65` keeps the test of 65ad1449 (a limit of 0 read as 1,000 bps, one call).
+    the floor and `net_exposure_above_floor_allowed` both answer false (the call of
+    `net_exposure_above_floor_allowed` runs when the call at the floor answered false). The
+    specification reads the backing of that call, which the wrapper reads with
+    `core::ptr::read_volatile`, as the value the call at the floor reads, and takes the aggregates
+    before the trade that the wrapper passes (`current_solvency`) as inputs. `gate65` keeps the
+    test of 65ad1449 (a limit of 0 read as 1,000 bps, one call).
     `Headline/WrapperNetGate.lean` composes the specification with the extracted functions
     (`Interface/NetFloor.lean`). No theorem says that the wrapper follows the hand specification.
 22. **Session arithmetic, admission rules and the other `quote` functions.**

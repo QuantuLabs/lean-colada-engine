@@ -6,8 +6,8 @@
   bytes 456..458) and reads 0 as `NET_FLOOR_DEFAULT_BPS` (500); when the limit read is 10,000 or
   more it skips the test; otherwise it refuses the open with `NetExposureLimitExceeded` (131) when
   `net_exposure_within_limit` at the limit read answers false and
-  `net_exposure_above_floor_allowed` answers false too (the second call runs only after the first
-  answered false, and reads the same backing field). The test runs when the open has no secure step
+  `net_exposure_above_floor_allowed` answers false too (that call runs when the call at the limit
+  read answered false, and reads the same backing field). The test runs when the open has no secure step
   (`secure_next` is none), and not otherwise; `buy` is `signed_delta_quote_e6 > 0`. `gate65` is the
   test as the wrapper wrote it at the program candidate 65ad1449: 0 read as 1,000, one call.
 -/
