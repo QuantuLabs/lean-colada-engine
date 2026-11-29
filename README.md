@@ -356,25 +356,39 @@ after it; `accounting/tests.rs` adds tests.
   incident is entered only on an `Active` market with no incident entered before, at the expected
   revision, and with the solvency account's closeout capacity certificate that makes it eligible;
   a call at another revision is refused with `StateVersionMismatch` (35).
+- `observation_is_identity_shape` (solvency.rs:4), `validate_live_liability_candidate` (:41),
+  `u192_lt` (:343) and `validate_aggregate_shape` (:388) of `accounting::solvency`, from an
+  extraction taken with `--start-from` on the two checks of a full close,
+  `validate_live_close_full_solvency_plan` and `validate_degraded_close_full_solvency_plan`. They
+  are proven against `Spec/SolvencyCheck.lean` on every input, and stated here
+  (`Interface/SolvencyCheck.lean`), with headline theorems (`Headline/SolvencyCheck.lean`): an
+  observation passes the identity-shape check exactly when it has the identity shape; a live
+  liability candidate passes its check only with an entry notional of at most `2^44`, an
+  obligation count 0 exactly when the notional is and at most the notional, a floor base of at
+  most the notional times `2^64`, a funding product of 0 or below the notional times `2^127`, and
+  an open positive liability upper bound 0 exactly when the count is; `u192_lt` is the order of
+  the two 192-bit numbers. The two checks of a full close and
+  `validate_close_full_solvency_plan_at`, in the same extraction, are not proven.
 - In the census of the five modules above, `accounting::solvency` now has 30 functions: 26
-  translated, 0 refused, 4 above the memory cap and 6 proven (`step_side`,
-  `net_exposure_within_limit`, the two new functions, `spend_funded_loss` and
-  `apply_live_close_full_solvency_plan`). The five modules total 77 functions: 60
-  translated, 5 refused, 12 above the cap, 38 proven (with the three close rewards, the two
-  solvency functions of the close, `candidate_reclassify_frozen_settler_rewards`,
+  translated, 0 refused, 4 above the memory cap and 10 proven (`step_side`,
+  `net_exposure_within_limit`, the two new functions, `spend_funded_loss`,
+  `apply_live_close_full_solvency_plan` and the four checks of `Spec/SolvencyCheck.lean`). The five modules total 77 functions: 60
+  translated, 5 refused, 12 above the cap, 42 proven (with the three close rewards, the two
+  solvency functions of the close, the four solvency checks, `candidate_reclassify_frozen_settler_rewards`,
   `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext`,
   `candidate_enter_non_oracle_incident_vnext`, the three bucket appliers and
   `candidate_enter_terminal_margin_vnext`). The other 28 functions of `solvency` have the
   source of 65ad1449 and were not taken again one at a time.
 
-In all, 252 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
-`accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`
-and `apply_live_close_full_solvency_plan` of `accounting::solvency`,
+In all, 256 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+`accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`,
+`apply_live_close_full_solvency_plan` and the four checks of `Spec/SolvencyCheck.lean` of
+`accounting::solvency`,
 `candidate_reclassify_frozen_settler_rewards`, `liquidation_reward_cap_atoms`,
 `closeout_capacity_sufficient_vnext` and `candidate_enter_non_oracle_incident_vnext` of
 `accounting::liquidation`, and the three bucket appliers and
 `candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, each on an extraction
-whose code is that of d8a4d29f. 204 of the 252 are stated here, in `Interface/`.
+whose code is that of d8a4d29f. 208 of the 256 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -789,6 +803,19 @@ opaque, is assumed to return):
 - `enter_stale_refused`: a call at a revision other than the margin's is refused with
   `StateVersionMismatch` (35).
 
+Solvency checks of a full close (`Headline/SolvencyCheck.lean`, `accounting::solvency`):
+- `identity_iff`: an observation passes `observation_is_identity_shape` exactly when it has the
+  identity shape (no collateral input, observation or materialization slot, a zero ordered input
+  hash, the collateral revision and valid-until slot those of the ordinary snapshot, a collateral
+  price that is one point, not 0); otherwise it is refused with `InvalidAccountData`.
+- `liability_ok`: a live liability candidate passes its check only with an entry notional of at
+  most `2^44`, an obligation count that is 0 exactly when the notional is and at most the
+  notional, a floor base of at most the notional times `2^64`, a funding product of 0 or below the
+  notional times `2^127`, and an open positive liability upper bound that is 0 exactly when the
+  count is.
+- `aggregate_ok`: the first four of these bounds for `validate_aggregate_shape` on its own.
+- `lt_order`: `u192_lt` is the order of the two 192-bit numbers.
+
 Bucket appliers and terminal entry (`Headline/BucketApply.lean`, `accounting::{close, terminal}`;
 the ring applier, kept opaque, is assumed to return on the owner ring and on the fee ring, and
 the margin encoder, kept opaque, to return):
@@ -896,9 +923,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 39 functions of
+- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 35 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 12 above the memory cap, 22 translated), the `num::u256` division and the `secure`
+  by Aeneas, 12 above the memory cap, 18 translated), the `num::u256` division and the `secure`
   fill and nine `convert` functions that use it, and the oracle evidence, composite, stored and
   frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
@@ -919,7 +946,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 252
+  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 256
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6) and 1 of
   `pnl`.
@@ -961,7 +988,7 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 156 modules of `modules.txt` one at a time. It
+`scripts/check.sh` is the check. It builds the 159 modules of `modules.txt` one at a time. It
 refuses `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean
 file missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
 theorem (637) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.

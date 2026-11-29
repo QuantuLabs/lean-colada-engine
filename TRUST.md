@@ -97,8 +97,9 @@ each model. Per extraction:
 | program candidate d8a4d29f, close rewards of `accounting::liquidation` (5 functions) | 0 | — |
 | program candidate d8a4d29f, settler rewards and closeout of `accounting::liquidation` (5 functions) | 5 | `Option::ok_or_else`, `Option::and_then`, `Option::filter` (`None` stays `None`; `Some(t)` stays when the predicate answers `true`, else `None`), `PartialEq` for `Option`, `Result::ok` |
 | program candidate d8a4d29f, bucket appliers and terminal entry of `accounting::{close, terminal}` (4 functions) | 3 | `TryFrom<u128> for u64`, `i64::unsigned_abs`, `Option::ok_or_else` |
+| program candidate d8a4d29f, solvency checks of a full close of `accounting::solvency` | 2 | `RangeInclusive::contains`, `Option::ok_or_else` |
 
-That is 123 models. The same Rust function appears in several extractions; its model is then the
+That is 125 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
 (section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items
 18 and 25) keep their models.
@@ -534,6 +535,20 @@ No theorem uses the extraction `Ring65b` yet.
     lifecycle (`Lifecycle`, variant by variant), revision, incident flag and two stamps, and through
     the rest of its fields (`keepI`). With an incident already active, the call returns the margin
     as it is (a clone); otherwise `incident`.
+35. **Solvency checks of a full close at d8a4d29f.** `observation_is_identity_shape`,
+    `validate_live_liability_candidate`, `u192_lt` and `validate_aggregate_shape`
+    (`accounting::solvency`) are proven on the extraction `Real/Exit5`, taken with
+    `--start-from` on `validate_live_close_full_solvency_plan` and
+    `validate_degraded_close_full_solvency_plan` and with `-sequential`, against
+    `Spec/SolvencyCheck.lean`, on every input; no refused body, no opaque function reached, no
+    `FnOnce` rename. `Interface/SolvencyCheck.lean` reads a joint observation through the twelve
+    fields the identity test reads (`Obs`; the ordered input hash as the test that it is 32 zero
+    bytes) and a `U192VNext` through `value`, the number its three limbs make, least significant
+    first. The specification reads the funding limit `[0, e << 63, e >> 1]` of
+    `validate_aggregate_shape` as `e · 2^127`; the proof checks it for every `u64` `e` (the bit
+    that `e << 63` shifts out is the bit that `e >> 1` drops). `u192_lt` is proven through its
+    loop over the reverse range `0..3`, as the `compare` of `num::u256`. The two checks of a full
+    close and `validate_close_full_solvency_plan_at`, in the same extraction, are not proven.
 
 ## 6. Not covered
 
@@ -552,8 +567,8 @@ No theorem uses the extraction `Ring65b` yet.
   the 75 of 65ad1449, each extracted alone with `--start-from`, and the two new functions of
   `solvency`, extracted together): 5 functions that Aeneas refuses (`plan_live_close_full`,
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
-  `plan_terminal_finalize_vnext`), 12 for which Aeneas passes the 2.5 GB cap, and 22 translated but
-  not proven. 38 are proven.
+  `plan_terminal_finalize_vnext`), 12 for which Aeneas passes the 2.5 GB cap, and 18 translated but
+  not proven. 42 are proven.
 - The value of `checked_secure_fill`, of `checked_bucket_claim_total` and `apply_trader_ring_plan`
   in `Real/Ring65b`, and of `apply_trader_ring_plan` in `Real/Exit4` (section 4).
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand
