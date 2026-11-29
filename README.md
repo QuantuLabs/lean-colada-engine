@@ -332,21 +332,38 @@ after it; `accounting/tests.rs` adds tests.
   revision just before the present one, with a live valuation, whose maximum covers the required
   quote, and when the converted backing less the bad debt covers it too; its only refusal is
   `CloseoutCapacityUnavailable` (117).
+- `apply_live_close_full_bucket_plan` (close.rs:402), `apply_live_decrease_bucket_plan` (:477),
+  `apply_terminal_finalize_bucket_plan_vnext` (terminal.rs:586) and
+  `candidate_enter_terminal_margin_vnext` (terminal.rs:39), from their own extraction at d8a4d29f
+  (`--start-from` on the four; the ring applier `accounting::ring::apply_trader_ring_plan`, the
+  margin encoder and the wide conversions kept opaque). The three bucket appliers are proven equal
+  to the record updates their Rust writes, and the terminal entry against `Spec/BucketApply.lean`
+  on every input on which the margin encoder returns; all four are stated here
+  (`Interface/BucketApply.lean`), with headline theorems (`Headline/BucketApply.lean`): when the
+  ring applier returns on both rings, a full close leaves the trader bucket no allocated atom and
+  no open unsettled position; a decrease leaves it at most the position's allocated atoms (the
+  amount `decrease_remaining_allocated_atoms` keeps) and is refused with `InvalidArgument` for a
+  reduction of zero or of at least the position's size; a terminal finalize changes neither its
+  free nor its allocated atoms; none of the three writes a field of the bucket other than the
+  ones it is stated to write. A market enters its terminal state only from `Active`, `CloseOnly`
+  or `SafetyOnly`, and is then `Settled` with its revision plus one.
 - In the census of the five modules above, `accounting::solvency` now has 30 functions: 26
   translated, 0 refused, 4 above the memory cap and 6 proven (`step_side`,
   `net_exposure_within_limit`, the two new functions, `spend_funded_loss` and
   `apply_live_close_full_solvency_plan`). The five modules total 77 functions: 60
-  translated, 5 refused, 12 above the cap, 33 proven (with the three close rewards, the two
+  translated, 5 refused, 12 above the cap, 37 proven (with the three close rewards, the two
   solvency functions of the close, `candidate_reclassify_frozen_settler_rewards`,
-  `liquidation_reward_cap_atoms` and `closeout_capacity_sufficient_vnext`). The other 28 functions of `solvency` have the
+  `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext`, the three bucket appliers
+  and `candidate_enter_terminal_margin_vnext`). The other 28 functions of `solvency` have the
   source of 65ad1449 and were not taken again one at a time.
 
-In all, 247 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+In all, 251 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
 `accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`
-and `apply_live_close_full_solvency_plan` of `accounting::solvency`, and
+and `apply_live_close_full_solvency_plan` of `accounting::solvency`,
 `candidate_reclassify_frozen_settler_rewards`, `liquidation_reward_cap_atoms` and
-`closeout_capacity_sufficient_vnext` of `accounting::liquidation`, each on an extraction whose
-code is that of d8a4d29f. 199 of the 247 are stated here, in `Interface/`.
+`closeout_capacity_sufficient_vnext` of `accounting::liquidation`, and the three bucket appliers
+and `candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, each on an
+extraction whose code is that of d8a4d29f. 203 of the 251 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -747,6 +764,24 @@ and its answer is read as a `U256` value or the code of a `MathError`):
 - `sufficient_refused`: its only refusal is `CloseoutCapacityUnavailable` (117), and only when the
   solvency account holds no usable certificate.
 
+Bucket appliers and terminal entry (`Headline/BucketApply.lean`, `accounting::{close, terminal}`;
+the ring applier, kept opaque, is assumed to return on the owner ring and on the fee ring, and
+the margin encoder, kept opaque, to return):
+- `close_full_clears`: after a full close, the trader bucket holds no allocated atom and no open
+  unsettled position, its free atoms are the plan's, and no field but the two rings, the free
+  atoms and the revision changes.
+- `decrease_allocated_le`: after a decrease, the bucket's allocated atoms are at most the
+  position's allocated atoms, and it has one open unsettled position.
+- `decrease_refused`: a decrease by zero, or by at least the position's absolute size, is refused
+  with `InvalidArgument`.
+- `finalize_keeps_balances`: a terminal finalize changes neither the bucket's free atoms, nor its
+  allocated atoms, nor its open unsettled count; only the two rings and the revision.
+- `enter_settles`: a market enters its terminal state only from `Active`, `CloseOnly` or
+  `SafetyOnly`; its margin is then `Settled`, with the revision plus one, and every other field
+  as it was.
+- `enter_refused`: from any other lifecycle, the entry is refused with `OperationSequenceMismatch`
+  (75).
+
 Session arithmetic (`Headline/SessionArith.lean`, `session`):
 - `net_return_bounds`: a net return is between −10,000 and 20,000 bps, at most 0 for a loss and
   at least 0 for a gain.
@@ -836,16 +871,20 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 52 functions of
+- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 40 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 12 above the memory cap, 35 translated), the `num::u256` division and the `secure`
+  by Aeneas, 12 above the memory cap, 23 translated), the `num::u256` division and the `secure`
   fill and nine `convert` functions that use it, and the oracle evidence, composite, stored and
   frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
   a hypothesis.
-- The answer of the margin encoder `MarketMarginVNext::encode`, kept opaque in the extraction of
-  `candidate_reclassify_frozen_settler_rewards`: its statements assume that the encoder returns on
-  every margin, and read its answer (encoded, or refused with an error).
+- The answer of the margin encoder `MarketMarginVNext::encode`, kept opaque in the extractions of
+  `candidate_reclassify_frozen_settler_rewards` and `candidate_enter_terminal_margin_vnext`: their
+  statements assume that the encoder returns on every margin, and read its answer (encoded, or
+  refused with an error).
+- The answer of the ring applier `accounting::ring::apply_trader_ring_plan`, kept opaque in the
+  extraction of the three bucket appliers: their statements take its answers on the owner ring
+  and on the fee ring as hypotheses, and say nothing of the two rings it writes.
 - The `num::u256` addition, subtraction and multiplications (`checked_add`, `checked_sub`,
   `checked_mul_u64`, `checked_mul_u128`) and the `num::q64` products `mul_q64_floor` and
   `mul_q64_ceil`: the Lean that Aeneas generates for their `iter_mut().enumerate()` limb loops does
@@ -854,7 +893,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 247
+  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 251
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6) and 1 of
   `pnl`.
@@ -896,7 +935,7 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 150 modules of `modules.txt` one at a time. It
+`scripts/check.sh` is the check. It builds the 153 modules of `modules.txt` one at a time. It
 refuses `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean
 file missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
 theorem (637) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.

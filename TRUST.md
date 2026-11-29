@@ -96,8 +96,9 @@ each model. Per extraction:
 | program candidate d8a4d29f, `point_value_cmp`, `net_exposure_above_floor_allowed` | 2 | `Ord` for `[T; N]` (`cmp`: the elements compared in order with `T`'s `cmp`), `PartialEq` for `Ordering` (`eq`) |
 | program candidate d8a4d29f, close rewards of `accounting::liquidation` (5 functions) | 0 | — |
 | program candidate d8a4d29f, settler rewards and closeout of `accounting::liquidation` (5 functions) | 5 | `Option::ok_or_else`, `Option::and_then`, `Option::filter` (`None` stays `None`; `Some(t)` stays when the predicate answers `true`, else `None`), `PartialEq` for `Option`, `Result::ok` |
+| program candidate d8a4d29f, bucket appliers and terminal entry of `accounting::{close, terminal}` (4 functions) | 3 | `TryFrom<u128> for u64`, `i64::unsigned_abs`, `Option::ok_or_else` |
 
-That is 120 models. The same Rust function appears in several extractions; its model is then the
+That is 123 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
 (section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items
 18 and 25) keep their models.
@@ -120,7 +121,7 @@ No theorem unfolds the models 2 to 5. The theorems that use these functions hold
 functions return.
 
 Nine functions of the engine are Lean `opaque` constants, with no body and no model, in two
-extractions at 65ad1449 and two at d8a4d29f:
+extractions at 65ad1449 and three at d8a4d29f:
 
 - `secure::checked_secure_fill` (`secure.rs:98`), in the exit extraction `Exit1`: its body calls
   the `U256` division (section 6). `degraded_close_price` calls it, and the statements of
@@ -151,6 +152,12 @@ extractions at 65ad1449 and two at d8a4d29f:
   reclassification then returns. The statements of `Interface/CloseoutCap.lean` (item 30) hold on
   every input on which `atoms_payout_floor_wide` or `quote_e6_floor_wide` returns, and read its
   answer; no theorem uses `atoms_debit_ceil_wide` yet.
+- `accounting::ring::apply_trader_ring_plan` and `MarketMarginVNext::encode` again, in the
+  extraction `Exit4` of the three bucket appliers and `candidate_enter_terminal_margin_vnext` at
+  d8a4d29f (section 5, item 33). Each applier calls the ring applier on the owner ring and on the
+  fee ring of the bucket; the statements of `Interface/BucketApply.lean` take its two answers as
+  hypotheses and say nothing of the rings it writes. They assume that the margin encoder returns
+  on every margin, as in item 29.
 
 No theorem uses the extraction `Ring65b` yet.
 
@@ -498,6 +505,24 @@ No theorem uses the extraction `Ring65b` yet.
     `candidate_open_pool_fee`: a successful call returns what the Open fee returns on an
     allocation candidate (for an Open, the one `candidate_open_allocation` returns), so the
     statements of `Interface/PoolFee.lean` apply. Nothing is stated on the allocation step itself.
+33. **Bucket appliers and terminal entry at d8a4d29f.** `apply_live_close_full_bucket_plan`,
+    `apply_live_decrease_bucket_plan` (`accounting::close`),
+    `apply_terminal_finalize_bucket_plan_vnext` and `candidate_enter_terminal_margin_vnext`
+    (`accounting::terminal`) are proven on the extraction `Real/Exit4`, taken with `--start-from`
+    on the four, with `--opaque` on `apply_trader_ring_plan`, `checked_bucket_claim_total`, the
+    account encoders of `state::accounts`, the wide conversions, the `U256` operations and the
+    `q64` products; no refused body; the post-processing renames 4 `FnOnce` implementations
+    (rule 5). The three appliers are proven equal to the record update their Rust writes, whatever
+    the ring applier returns on each ring. `Interface/BucketApply.lean` reads a bucket through the
+    fields an applier writes and through the rest of its fields (`keep`, as in item 31), and a
+    decrease through `RealSpec.CloseExit.remaining`, the specification of
+    `decrease_remaining_allocated_atoms` (item 19), which this extraction translates again and
+    which is proven again on it. The terminal entry is proven against `Spec/BucketApply.lean` on
+    every input on which the margin encoder returns; a successful entry returns `settled` (status
+    `Settled`, the revision plus one), which keeps every other field (`keepM`). The lifecycle of a
+    market is read as `Lifecycle`, variant by variant. This extraction cannot be imported with
+    `Real/Exit1` or `Real/Exit3` in one Lean file (item 29), so `RealEquiv/Exit4B.lean` copies the
+    helper lemmas it needs.
 
 ## 6. Not covered
 
@@ -516,10 +541,10 @@ No theorem uses the extraction `Ring65b` yet.
   the 75 of 65ad1449, each extracted alone with `--start-from`, and the two new functions of
   `solvency`, extracted together): 5 functions that Aeneas refuses (`plan_live_close_full`,
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
-  `plan_terminal_finalize_vnext`), 12 for which Aeneas passes the 2.5 GB cap, and 35 translated but
-  not proven. 25 are proven.
-- The value of `checked_secure_fill`, and of `checked_bucket_claim_total` and
-  `apply_trader_ring_plan` in `Real/Ring65b` (section 4).
+  `plan_terminal_finalize_vnext`), 12 for which Aeneas passes the 2.5 GB cap, and 23 translated but
+  not proven. 37 are proven.
+- The value of `checked_secure_fill`, of `checked_bucket_claim_total` and `apply_trader_ring_plan`
+  in `Real/Ring65b`, and of `apply_trader_ring_plan` in `Real/Exit4` (section 4).
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand
   specification of its net test (the floor read, the skip and the two calls), not a proof about
   that code.
