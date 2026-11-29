@@ -64,6 +64,53 @@ theorem aggregate_ok (h : Refines m) {base : Std.U128} {entry : Std.U64} {w : m.
       base.val ≤ entry.val * 2 ^ 64 ∧ (m.value w = 0 ∨ m.value w < entry.val * 2 ^ 127) :=
   aggregateShape_ok ((h.aggregate base entry w count).ok_spec hx)
 
+/-- A full close passes the live solvency check only on a `Live` account in the `Inactive`
+    terminal phase, with no terminal funding freeze and its market, collateral descriptor,
+    descriptor hash and market margin set; with its last joint observation and the given
+    observation of the identity shape; with the plan's live liability passing its check; with the
+    funding candidate at the account's funding revision (plus one when it changed), accrued at the
+    observation's acceptance slot, not before the account's, unchanged in index, slot and
+    remainder when it did not change and at a new slot when it did, with a remainder within
+    ±8999, and represented by the observation; and with the plan's next solvency revision the
+    account's plus one. -/
+theorem close_ok (h : Refines m) {s : m.S} {o : m.O} {f : m.F} {p : m.P}
+    (hx : m.validate_live_close_full_solvency_plan s o f p = ok (.Ok ())) :
+    (m.solv s).live = true ∧ (m.solv s).inactive = true ∧ (m.solv s).frozenAt = 0 ∧
+      (m.solv s).keysSet = true ∧ (m.obs (m.last s)).identity ∧ (m.obs o).identity ∧
+      m.liabSpec (m.planLive p) = .ok () ∧
+      (m.fund f).revision = (if (m.fund f).changed = true then (m.solv s).fundingRevision + 1
+        else (m.solv s).fundingRevision) ∧
+      (m.fund f).accrualSlot = (m.acceptance o).val ∧
+      (m.solv s).accrualSlot ≤ (m.fund f).accrualSlot ∧
+      ((m.fund f).changed = false → (m.fund f).index = (m.solv s).index ∧
+        (m.fund f).accrualSlot = (m.solv s).accrualSlot ∧
+        (m.fund f).remainder = (m.solv s).remainder) ∧
+      ((m.fund f).changed = true → (m.fund f).accrualSlot ≠ (m.solv s).accrualSlot) ∧
+      -8999 ≤ (m.fund f).remainder ∧ (m.fund f).remainder ≤ 8999 ∧
+      (m.represented o).val = (m.fund f).revision ∧
+      (m.planRevision p).val = (m.solv s).revision + 1 := by
+  have hs := (h.close_live s o f p).ok_spec hx
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16⟩ := closeAt_ok hs
+  exact ⟨h1, h2, h3, h4, h5, h7, h6, h8, h15.symm, h9, h10, h11, h12, h13, h14, h16⟩
+
+/-- A plan whose next solvency revision is not the account's plus one is refused by the live
+    solvency check. -/
+theorem close_revision_refused (h : Refines m) {s : m.S} {o : m.O} {f : m.F} {p : m.P}
+    (hr : (m.planRevision p).val ≠ (m.solv s).revision + 1) :
+    ∃ e, m.validate_live_close_full_solvency_plan s o f p = ok (.Err e) := by
+  obtain ⟨r, hx, hrs⟩ := h.close_live s o f p
+  cases r with
+  | Ok u => exact absurd hrs.symm (closeAt_revision hr)
+  | Err e => exact ⟨e, hx⟩
+
+/-- A solvency account that is not `Live` is refused by the live solvency check with
+    `InvalidAccountData`. -/
+theorem close_not_live_refused (h : Refines m) {s : m.S} {o : m.O} {f : m.F} {p : m.P}
+    (hl : (m.solv s).live = false) :
+    ∃ e, m.validate_live_close_full_solvency_plan s o f p = ok (.Err e) ∧
+      m.code e = INVALID_DATA :=
+  (h.close_live s o f p).spec_err (by unfold Model.closeSpec closeAt; rw [if_pos (Or.inl hl)])
+
 /-- `u192_lt` is the order of the two 192-bit numbers. -/
 theorem lt_order (h : Refines m) (a b : m.W) :
     m.u192_lt a b = ok (decide (m.value a < m.value b)) :=

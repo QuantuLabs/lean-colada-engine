@@ -536,7 +536,8 @@ No theorem uses the extraction `Ring65b` yet.
     the rest of its fields (`keepI`). With an incident already active, the call returns the margin
     as it is (a clone); otherwise `incident`.
 35. **Solvency checks of a full close at d8a4d29f.** `observation_is_identity_shape`,
-    `validate_live_liability_candidate`, `u192_lt` and `validate_aggregate_shape`
+    `validate_live_liability_candidate`, `u192_lt`, `validate_aggregate_shape`,
+    `validate_close_full_solvency_plan_at` and `validate_live_close_full_solvency_plan`
     (`accounting::solvency`) are proven on the extraction `Real/Exit5`, taken with
     `--start-from` on `validate_live_close_full_solvency_plan` and
     `validate_degraded_close_full_solvency_plan` and with `-sequential`, against
@@ -547,8 +548,15 @@ No theorem uses the extraction `Ring65b` yet.
     first. The specification reads the funding limit `[0, e << 63, e >> 1]` of
     `validate_aggregate_shape` as `e · 2^127`; the proof checks it for every `u64` `e` (the bit
     that `e << 63` shifts out is the bit that `e >> 1` drops). `u192_lt` is proven through its
-    loop over the reverse range `0..3`, as the `compare` of `num::u256`. The two checks of a full
-    close and `validate_close_full_solvency_plan_at`, in the same extraction, are not proven.
+    loop over the reverse range `0..3`, as the `compare` of `num::u256`.
+    `validate_close_full_solvency_plan_at` is proven against `closeAt`, which takes the answer of
+    `validate_live_liability_candidate` on the plan's live liability as an argument and lists the
+    tests of the Rust in their order, one test per `if` (the Rust joins the funding tests with
+    `||`, and the extraction repeats the code that follows each of them). The interface reads the
+    solvency account through `Solv` (status, terminal phase, freeze slot, its four keys as one
+    test, its funding fields and its solvency revision) and a funding candidate through `Fund`.
+    The degraded check `validate_degraded_close_full_solvency_plan`, in the same extraction, is
+    not proven.
 
 ## 6. Not covered
 
