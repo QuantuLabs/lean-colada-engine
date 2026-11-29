@@ -136,8 +136,8 @@ same, word for word, except for the two `i64::try_from` models of the session co
 No theorem unfolds the models 2 to 5. The theorems that use these functions hold whatever the
 functions return. The proofs of item 6 unfold its loops.
 
-Ten functions of the engine are Lean `opaque` constants, with no body and no model, in two
-extractions at 65ad1449 and four at d8a4d29f:
+Eleven functions of the engine are Lean `opaque` constants, with no body and no model, in two
+extractions at 65ad1449 and five at d8a4d29f:
 
 - `secure::checked_secure_fill` (`secure.rs:98`), in the exit extraction `Exit1`: its body calls
   the `U256` division (section 6). `degraded_close_price` calls it, and the statements of
@@ -167,7 +167,8 @@ extractions at 65ad1449 and four at d8a4d29f:
   panics and terminates), and read its answer: encoded, or refused with an error, which the
   reclassification then returns. The statements of `Interface/CloseoutCap.lean` (item 30) hold on
   every input on which `atoms_payout_floor_wide` or `quote_e6_floor_wide` returns, and read its
-  answer; no theorem uses `atoms_debit_ceil_wide` yet.
+  answer; those of `Interface/ExpireRewards.lean` (item 41) on every input on which the margin
+  encoder returns and `atoms_debit_ceil_wide` returns, and read their answers.
 - `accounting::ring::apply_trader_ring_plan` and `MarketMarginVNext::encode` again, in the
   extraction `Exit4` of the three bucket appliers and `candidate_enter_terminal_margin_vnext` at
   d8a4d29f (section 5, item 33). Each applier calls the ring applier on the owner ring and on the
@@ -179,6 +180,10 @@ extractions at 65ad1449 and four at d8a4d29f:
   the position first and returns the encoder's error, if any. The statements of
   `Interface/TerminalFinalize.lean` hold on every position whose encoding returns: refused, the
   function returns the same error; accepted, it returns what `Spec/TerminalFinalize.lean` says.
+- `MarketSolvencyVNext::encode` (`state/accounts.rs:541`), in the extraction of `solvency_encodes_to`
+  at d8a4d29f (section 5, item 42), which encodes the account and compares the bytes. The
+  statement of `Interface/SolvencyEncodes.lean` holds on every account on which the encoder
+  returns, and reads its answer: the bytes it writes, or its error.
 
 No theorem uses the extraction `Ring65b` yet.
 
@@ -679,6 +684,14 @@ No theorem uses the extraction `Ring65b` yet.
     or error code. The subtraction of the backing delta from the pending rewards, which the Rust
     makes with `checked_sub`, is not in the specification: the proof shows that it never fails,
     the backing delta being at most the pending rewards.
+42. **Solvency encoding check at d8a4d29f.** `solvency_encodes_to` (`accounting::solvency`) is
+    proven on its own extraction, one of the 12 of the census translated one at a time with
+    `-sequential` and the opaque list of item 33 (item 36), against `Spec/SolvencyEncodes.lean`.
+    The solvency encoder `MarketSolvencyVNext::encode` is reached and kept opaque; the external
+    functions of the extraction are `opaque` constants. `Interface/SolvencyEncodes.lean` keeps the
+    account and the bytes abstract (`B`, with its equality) and states the answer as
+    `encodesTo` of the encoder's answer; the byte comparison `[u8; 768] == [u8; 768]` is proven to
+    be equality of the two arrays.
 
 ## 6. Not covered
 
@@ -699,7 +712,7 @@ No theorem uses the extraction `Ring65b` yet.
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
   `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap
   any more (the 12 of the census translate one at a time with `-sequential` and opaque
-  encoders, item 36), and 11 translated but not proven. 61 are proven.
+  encoders, item 36), and 10 translated but not proven. 62 are proven.
 - The four `num::u256` limb loops as the program writes them, over `iter_mut().enumerate()`:
   the statements of `Interface/U256Ops.lean` and `Interface/LiveLiability.lean` are proven on
   their form over `0..4` (section 4, item 6).

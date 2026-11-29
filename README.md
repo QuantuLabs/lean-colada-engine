@@ -422,11 +422,11 @@ after it; `accounting/tests.rs` adds tests.
   `apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
   `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub`,
   `position_contribution` and the eight functions of the live liability). The five modules total
-  77 functions: 72 translated, 5 refused, 0 above the cap, 61 proven (with the three close
+  77 functions: 72 translated, 5 refused, 0 above the cap, 62 proven (with the three close
   rewards, the two solvency functions of the close, the seven functions of
   `Spec/SolvencyCheck.lean`, `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`,
   `u192_checked_sub`, `position_contribution`, the eight functions of the live liability,
-  `candidate_open_allocation`, `candidate_expire_settler_rewards`,
+  `candidate_open_allocation`, `candidate_expire_settler_rewards`, `solvency_encodes_to`,
   `candidate_reclassify_frozen_settler_rewards`,
   `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext`,
   `candidate_enter_non_oracle_incident_vnext`, the three bucket appliers,
@@ -474,8 +474,14 @@ after it; `accounting/tests.rs` adds tests.
   expiry never pays the market creator more than the pending settler rewards; the rest of them
   moves from the payable claim atoms to the backing atoms, no settler reward atoms stay pending,
   the market's free atoms do not change, and every other field of the margin is kept.
+- `solvency_encodes_to` of `accounting::solvency` is proven at d8a4d29f, on its own extraction
+  (`--start-from` on it, `-sequential`, the solvency encoder kept opaque), against
+  `Spec/SolvencyEncodes.lean`, on every account on which the encoder returns, and stated here
+  (`Interface/SolvencyEncodes.lean`). With the headline theorems (`Headline/SolvencyEncodes.lean`):
+  when the encoder writes bytes, the function answers whether they are the bytes given; when the
+  encoder refuses, the function refuses with an error of the same code.
 
-In all, 283 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+In all, 284 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
 `accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`,
 `apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
 `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub` and
@@ -485,10 +491,11 @@ In all, 283 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new f
 `candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, and
 `terminal_finalize_economic_position` of `accounting::terminal`, the eight `num::u256` and
 `num::q64` functions above, the eight functions of the live liability of
-`accounting::solvency`, `candidate_open_allocation` of `accounting::position`, and
-`candidate_expire_settler_rewards` of `accounting::liquidation`, each on an extraction whose code
-is that of d8a4d29f (for the sixteen functions of `num` and of the live liability, apart from the
-limb loops of the hand model). 235 of the 283 are stated here, in `Interface/`.
+`accounting::solvency`, `candidate_open_allocation` of `accounting::position`,
+`candidate_expire_settler_rewards` of `accounting::liquidation`, and `solvency_encodes_to` of
+`accounting::solvency`, each on an extraction whose code is that of d8a4d29f (for the sixteen
+functions of `num` and of the live liability, apart from the limb loops of the hand model). 236 of
+the 284 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -1013,6 +1020,13 @@ conversion `atoms_debit_ceil_wide`, kept opaque, returns on the terminal positiv
 - `expiry_without_pending`: without pending settler reward atoms, the margin is unchanged and the
   creator surplus is 0.
 
+Solvency encoding check (`Headline/SolvencyEncodes.lean`, `accounting::solvency`; the solvency
+encoder, kept opaque, is assumed to return on the account):
+- `encodes_to_eq`, `encodes_to_true`: when the encoder writes bytes on the account,
+  `solvency_encodes_to` answers whether they are the bytes given, so `true` exactly when they are.
+- `encodes_to_refused`: when the encoder refuses the account, the function refuses it with an
+  error of the same code.
+
 Terminal finalize of a position (`Headline/TerminalFinalize.lean`, `accounting::terminal`; each
 statement but the last assumes that the position encoder, kept opaque, accepts the position):
 - `ok_notional_zero`: a position that the terminal finalize returns is the position given, or
@@ -1139,9 +1153,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 16 functions of
+- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 15 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 11 translated: the 11 others that passed the memory cap in the census), the `secure`
+  by Aeneas, 10 translated: 10 of the 11 others that passed the memory cap in the census), the `secure`
   fill and nine `convert` functions that use the `num::u256` division, and the oracle evidence,
   composite, stored and frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
@@ -1167,7 +1181,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 283
+  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 284
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6) and 1 of
   `pnl`.
