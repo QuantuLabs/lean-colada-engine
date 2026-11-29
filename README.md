@@ -347,23 +347,34 @@ after it; `accounting/tests.rs` adds tests.
   free nor its allocated atoms; none of the three writes a field of the bucket other than the
   ones it is stated to write. A market enters its terminal state only from `Active`, `CloseOnly`
   or `SafetyOnly`, and is then `Settled` with its revision plus one.
+- `candidate_enter_non_oracle_incident_vnext` (liquidation.rs:160) of `accounting::liquidation`,
+  from the extraction of `candidate_reclassify_frozen_settler_rewards` above. It is proven against
+  `Spec/Incident.lean` on every input on which the margin encoder returns, and stated here
+  (`Interface/Incident.lean`), with headline theorems (`Headline/Incident.lean`): after a
+  successful call the market is `CloseOnly` or `SafetyOnly` with its incident active, and no field
+  of the margin but its lifecycle, incident flag, incident stamps and revision changes; a new
+  incident is entered only on an `Active` market with no incident entered before, at the expected
+  revision, and with the solvency account's closeout capacity certificate that makes it eligible;
+  a call at another revision is refused with `StateVersionMismatch` (35).
 - In the census of the five modules above, `accounting::solvency` now has 30 functions: 26
   translated, 0 refused, 4 above the memory cap and 6 proven (`step_side`,
   `net_exposure_within_limit`, the two new functions, `spend_funded_loss` and
   `apply_live_close_full_solvency_plan`). The five modules total 77 functions: 60
-  translated, 5 refused, 12 above the cap, 37 proven (with the three close rewards, the two
+  translated, 5 refused, 12 above the cap, 38 proven (with the three close rewards, the two
   solvency functions of the close, `candidate_reclassify_frozen_settler_rewards`,
-  `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext`, the three bucket appliers
-  and `candidate_enter_terminal_margin_vnext`). The other 28 functions of `solvency` have the
+  `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext`,
+  `candidate_enter_non_oracle_incident_vnext`, the three bucket appliers and
+  `candidate_enter_terminal_margin_vnext`). The other 28 functions of `solvency` have the
   source of 65ad1449 and were not taken again one at a time.
 
-In all, 251 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+In all, 252 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
 `accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`
 and `apply_live_close_full_solvency_plan` of `accounting::solvency`,
-`candidate_reclassify_frozen_settler_rewards`, `liquidation_reward_cap_atoms` and
-`closeout_capacity_sufficient_vnext` of `accounting::liquidation`, and the three bucket appliers
-and `candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, each on an
-extraction whose code is that of d8a4d29f. 203 of the 251 are stated here, in `Interface/`.
+`candidate_reclassify_frozen_settler_rewards`, `liquidation_reward_cap_atoms`,
+`closeout_capacity_sufficient_vnext` and `candidate_enter_non_oracle_incident_vnext` of
+`accounting::liquidation`, and the three bucket appliers and
+`candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, each on an extraction
+whose code is that of d8a4d29f. 204 of the 252 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -764,6 +775,20 @@ and its answer is read as a `U256` value or the code of a `MathError`):
 - `sufficient_refused`: its only refusal is `CloseoutCapacityUnavailable` (117), and only when the
   solvency account holds no usable certificate.
 
+Non-oracle incident (`Headline/Incident.lean`, `accounting::liquidation`; the margin encoder, kept
+opaque, is assumed to return):
+- `enter_protective`: after a successful call, the market is `CloseOnly` or `SafetyOnly` with its
+  incident active, its revision is the same or one more, and no field of the margin but its
+  lifecycle, incident flag, incident stamps and revision changes.
+- `enter_new_requires`: a new incident is entered only on a market that was `Active` with no
+  incident entered before, at the expected revision, with a slot and a positive unix time, and
+  eligible (the solvency account's closeout capacity certificate, not ready, taken at the margin's
+  revision, at the solvency revision just before the present one and on its last joint
+  observation, for a market with bad debt); the margin is then `SafetyOnly`, stamped with that
+  slot and time, with its revision plus one.
+- `enter_stale_refused`: a call at a revision other than the margin's is refused with
+  `StateVersionMismatch` (35).
+
 Bucket appliers and terminal entry (`Headline/BucketApply.lean`, `accounting::{close, terminal}`;
 the ring applier, kept opaque, is assumed to return on the owner ring and on the fee ring, and
 the margin encoder, kept opaque, to return):
@@ -871,15 +896,16 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 40 functions of
+- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 39 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 12 above the memory cap, 23 translated), the `num::u256` division and the `secure`
+  by Aeneas, 12 above the memory cap, 22 translated), the `num::u256` division and the `secure`
   fill and nine `convert` functions that use it, and the oracle evidence, composite, stored and
   frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
   a hypothesis.
 - The answer of the margin encoder `MarketMarginVNext::encode`, kept opaque in the extractions of
-  `candidate_reclassify_frozen_settler_rewards` and `candidate_enter_terminal_margin_vnext`: their
+  `candidate_reclassify_frozen_settler_rewards`, `candidate_enter_non_oracle_incident_vnext` and
+  `candidate_enter_terminal_margin_vnext`: their
   statements assume that the encoder returns on every margin, and read its answer (encoded, or
   refused with an error).
 - The answer of the ring applier `accounting::ring::apply_trader_ring_plan`, kept opaque in the
@@ -893,7 +919,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 251
+  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 252
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6) and 1 of
   `pnl`.
@@ -935,7 +961,7 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 153 modules of `modules.txt` one at a time. It
+`scripts/check.sh` is the check. It builds the 156 modules of `modules.txt` one at a time. It
 refuses `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean
 file missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
 theorem (637) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.

@@ -523,6 +523,17 @@ No theorem uses the extraction `Ring65b` yet.
     market is read as `Lifecycle`, variant by variant. This extraction cannot be imported with
     `Real/Exit1` or `Real/Exit3` in one Lean file (item 29), so `RealEquiv/Exit4B.lean` copies the
     helper lemmas it needs.
+34. **Non-oracle incident at d8a4d29f.** `candidate_enter_non_oracle_incident_vnext`
+    (`accounting::liquidation`) is proven on the extraction of item 29, against
+    `Spec/Incident.lean`, on every input on which the margin encoder returns.
+    `Interface/Incident.lean` joins the tests the Rust makes one after the other under one error
+    into Booleans: `fresh` (the market `Active` with no incident stamp, `OperationSequenceMismatch`)
+    and `eligible` (the closeout capacity certificate present and the ten tests of
+    liquidation.rs:189-201, `ProtectiveSettlementNotEligible`); its `checked_add(1) != Some(...)`
+    is read as `source + 1 = revision` on integers, as in item 30. A margin is read through its
+    lifecycle (`Lifecycle`, variant by variant), revision, incident flag and two stamps, and through
+    the rest of its fields (`keepI`). With an incident already active, the call returns the margin
+    as it is (a clone); otherwise `incident`.
 
 ## 6. Not covered
 
@@ -541,8 +552,8 @@ No theorem uses the extraction `Ring65b` yet.
   the 75 of 65ad1449, each extracted alone with `--start-from`, and the two new functions of
   `solvency`, extracted together): 5 functions that Aeneas refuses (`plan_live_close_full`,
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
-  `plan_terminal_finalize_vnext`), 12 for which Aeneas passes the 2.5 GB cap, and 23 translated but
-  not proven. 37 are proven.
+  `plan_terminal_finalize_vnext`), 12 for which Aeneas passes the 2.5 GB cap, and 22 translated but
+  not proven. 38 are proven.
 - The value of `checked_secure_fill`, of `checked_bucket_claim_total` and `apply_trader_ring_plan`
   in `Real/Ring65b`, and of `apply_trader_ring_plan` in `Real/Exit4` (section 4).
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand

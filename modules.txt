@@ -58,6 +58,7 @@ Spec.SolvencyClose
 Spec.SettlerExpiry
 Spec.CloseoutCap
 Spec.BucketApply
+Spec.Incident
 Spec.ProtectiveTimeout
 # Props: properties proven on the specifications only.
 Props.QuoteProps
@@ -112,6 +113,7 @@ Interface.SolvencyClose
 Interface.SettlerExpiry
 Interface.CloseoutCap
 Interface.BucketApply
+Interface.Incident
 Interface.Exposure
 Interface.SessionArith
 Interface.Policy
@@ -152,6 +154,7 @@ Headline.SolvencyClose
 Headline.SettlerExpiry
 Headline.CloseoutCap
 Headline.BucketApply
+Headline.Incident
 Headline.Exposure
 Headline.SessionArith
 Headline.Policy
