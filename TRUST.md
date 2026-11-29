@@ -663,6 +663,22 @@ No theorem uses the extraction `Ring65b` yet.
     subtraction of the allocation from the bucket's free atoms, which the Rust makes with
     `checked_sub`, is not in the specification: the proof shows that it never fails once the
     allocation is at most the free atoms.
+41. **Settler reward expiry at d8a4d29f.** `candidate_expire_settler_rewards`
+    (`accounting::liquidation`) and `MarketMarginVNext::free_user_atoms_total` are proven on the
+    extraction `Real/Exit3` (opaque margin encoder and wide conversions), by
+    `RealEquiv/Exit3X.lean` and `RealEquiv/Exit3Y.lean`. `Interface/ExpireRewards.lean` reads a
+    margin through the eight fields the expiry reads or writes (`Margin`: its pending settler
+    reward atoms, its settlement reward epoch, its revision, its payable claim, backing, seed and
+    allocated user atoms, and its recognized raw atoms); `idG` reads the other fields, and the
+    statement `keeps` says that a candidate's margin keeps them. The binding check and the
+    readiness test (market settled, solvency account terminal, collecting, funding not frozen) are
+    fields of the model (`same`, `ready`), whose instances are the tests the Rust makes. The
+    statements assume that the margin encoder returns on every margin and that
+    `atoms_debit_ceil_wide` returns on the terminal positive quote, and read their answers: the
+    encoder's answers on the margin and on the margin after (`next`), and the conversion's value
+    or error code. The subtraction of the backing delta from the pending rewards, which the Rust
+    makes with `checked_sub`, is not in the specification: the proof shows that it never fails,
+    the backing delta being at most the pending rewards.
 
 ## 6. Not covered
 
@@ -683,7 +699,7 @@ No theorem uses the extraction `Ring65b` yet.
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
   `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap
   any more (the 12 of the census translate one at a time with `-sequential` and opaque
-  encoders, item 36), and 12 translated but not proven. 60 are proven.
+  encoders, item 36), and 11 translated but not proven. 61 are proven.
 - The four `num::u256` limb loops as the program writes them, over `iter_mut().enumerate()`:
   the statements of `Interface/U256Ops.lean` and `Interface/LiveLiability.lean` are proven on
   their form over `0..4` (section 4, item 6).

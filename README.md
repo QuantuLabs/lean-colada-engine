@@ -422,11 +422,11 @@ after it; `accounting/tests.rs` adds tests.
   `apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
   `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub`,
   `position_contribution` and the eight functions of the live liability). The five modules total
-  77 functions: 72 translated, 5 refused, 0 above the cap, 60 proven (with the three close
+  77 functions: 72 translated, 5 refused, 0 above the cap, 61 proven (with the three close
   rewards, the two solvency functions of the close, the seven functions of
   `Spec/SolvencyCheck.lean`, `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`,
   `u192_checked_sub`, `position_contribution`, the eight functions of the live liability,
-  `candidate_open_allocation`,
+  `candidate_open_allocation`, `candidate_expire_settler_rewards`,
   `candidate_reclassify_frozen_settler_rewards`,
   `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext`,
   `candidate_enter_non_oracle_incident_vnext`, the three bucket appliers,
@@ -466,8 +466,16 @@ after it; `accounting/tests.rs` adds tests.
   payable claim atoms); they leave the bucket's free atoms for its allocation and the market's
   free atoms for its allocated user atoms, and every other field of the margin and of the bucket
   is kept.
+- `candidate_expire_settler_rewards` of `accounting::liquidation` and the free atoms it reads,
+  `MarketMarginVNext::free_user_atoms_total`, are proven at d8a4d29f, on the extraction `Exit3`,
+  against `Spec/ExpireRewards.lean`, on every input on which the margin encoder and the wide
+  conversion `atoms_debit_ceil_wide` (kept opaque) return, and stated here
+  (`Interface/ExpireRewards.lean`). With the headline theorems (`Headline/ExpireRewards.lean`): an
+  expiry never pays the market creator more than the pending settler rewards; the rest of them
+  moves from the payable claim atoms to the backing atoms, no settler reward atoms stay pending,
+  the market's free atoms do not change, and every other field of the margin is kept.
 
-In all, 282 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+In all, 283 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
 `accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`,
 `apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
 `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub` and
@@ -477,10 +485,10 @@ In all, 282 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new f
 `candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, and
 `terminal_finalize_economic_position` of `accounting::terminal`, the eight `num::u256` and
 `num::q64` functions above, the eight functions of the live liability of
-`accounting::solvency`, and `candidate_open_allocation` of `accounting::position`, each on an
-extraction whose code is that of d8a4d29f (for the sixteen functions of `num` and of the live
-liability, apart from the limb loops of the hand model). 234 of the 282 are stated here, in
-`Interface/`.
+`accounting::solvency`, `candidate_open_allocation` of `accounting::position`, and
+`candidate_expire_settler_rewards` of `accounting::liquidation`, each on an extraction whose code
+is that of d8a4d29f (for the sixteen functions of `num` and of the live liability, apart from the
+limb loops of the hand model). 235 of the 283 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -993,6 +1001,18 @@ claim atoms, `validate_vault_ledger`):
 - `market_free_after`: the market's free atoms at the same vault balance are then its free atoms
   before, minus the atoms allocated.
 
+Settler reward expiry (`Headline/ExpireRewards.lean`, `accounting::liquidation`; each statement
+assumes that the margin encoder, kept opaque, returns on every margin, and that the wide
+conversion `atoms_debit_ceil_wide`, kept opaque, returns on the terminal positive quote):
+- `expiry_within_pending`: when `candidate_expire_settler_rewards` returns a candidate, the margin
+  and the solvency account name the same market, which is settled, with the solvency account
+  terminal, collecting and its funding not frozen; the creator surplus is at most the pending
+  settler reward atoms; the rest of them moves from the payable claim atoms to the backing atoms;
+  no settler reward atoms stay pending; the market's free atoms do not change; and every other
+  field of the margin is kept.
+- `expiry_without_pending`: without pending settler reward atoms, the margin is unchanged and the
+  creator surplus is 0.
+
 Terminal finalize of a position (`Headline/TerminalFinalize.lean`, `accounting::terminal`; each
 statement but the last assumes that the position encoder, kept opaque, accepts the position):
 - `ok_notional_zero`: a position that the terminal finalize returns is the position given, or
@@ -1119,9 +1139,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 17 functions of
+- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 16 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 12 translated, among them the 11 others that passed the memory cap in the census), the `secure`
+  by Aeneas, 11 translated: the 11 others that passed the memory cap in the census), the `secure`
   fill and nine `convert` functions that use the `num::u256` division, and the oracle evidence,
   composite, stored and frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
@@ -1147,7 +1167,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 282
+  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 283
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6) and 1 of
   `pnl`.
