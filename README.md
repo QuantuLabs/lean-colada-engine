@@ -312,17 +312,28 @@ after it; `accounting/tests.rs` adds tests.
   position's entry notional, with a loss of at most the position's allocated atoms, so the
   allowance never goes below 0; the close plan writes the observation, the four funding fields,
   the six live liability fields, the revision and the funded loss, and no other field.
+- `candidate_reclassify_frozen_settler_rewards` (liquidation.rs:423) of `accounting::liquidation`,
+  from its own extraction at d8a4d29f (with `candidate_expire_settler_rewards`,
+  `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext` and
+  `candidate_enter_non_oracle_incident_vnext`; the margin encoder `MarketMarginVNext::encode` and
+  three `U256` conversions kept opaque). It is proven against `Spec/SettlerExpiry.lean` on every
+  input on which the margin encoder returns, and stated here (`Interface/SettlerExpiry.lean`), with
+  headline theorems (`Headline/SettlerExpiry.lean`): a successful reclassification hands the
+  creator exactly the pending settler reward atoms, never more, leaves none pending, moves the
+  epoch and the revision by one, and writes no other field of the margin.
 - In the census of the five modules above, `accounting::solvency` now has 30 functions: 26
   translated, 0 refused, 4 above the memory cap and 6 proven (`step_side`,
   `net_exposure_within_limit`, the two new functions, `spend_funded_loss` and
   `apply_live_close_full_solvency_plan`). The five modules total 77 functions: 60
-  translated, 5 refused, 12 above the cap, 30 proven (with the three close rewards and the two solvency functions of the close). The other 28 functions of `solvency` have the
+  translated, 5 refused, 12 above the cap, 31 proven (with the three close rewards, the two solvency functions of the close and
+  `candidate_reclassify_frozen_settler_rewards`). The other 28 functions of `solvency` have the
   source of 65ad1449 and were not taken again one at a time.
 
-In all, 244 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
-`accounting::solvency`, the three close rewards of `accounting::liquidation`, and
-`spend_funded_loss` and `apply_live_close_full_solvency_plan` of `accounting::solvency`, each on an
-extraction whose code is that of d8a4d29f. 191 of the 244 are stated here, in `Interface/`.
+In all, 245 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+`accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`
+and `apply_live_close_full_solvency_plan` of `accounting::solvency`, and
+`candidate_reclassify_frozen_settler_rewards` of `accounting::liquidation`, each on an extraction
+whose code is that of d8a4d29f. 192 of the 245 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -675,6 +686,19 @@ functions write and through the rest of its fields):
   holds the given observation, the funding candidate's four fields, the plan's live liability,
   next revision and next funded loss, and every other field of the input.
 
+Settler rewards at the end of a market (`Headline/SettlerExpiry.lean`,
+`accounting::liquidation`; a margin is read through its pending settler reward atoms, settlement
+reward epoch and revision, and through the rest of its fields; the margin encoder, kept opaque, is
+assumed to return):
+- `reclassify_hands_pending`: a successful `candidate_reclassify_frozen_settler_rewards` was made on
+  the margin's own market, once the market was settled and its terminal claims ready, with some
+  settler reward atoms pending; the creator surplus is exactly those atoms; the margin after it has
+  none pending, the next epoch and the next revision, and every other field of the margin.
+- `reclassify_refused`: a reclassification between a margin and a solvency account of another
+  market, incarnation, collateral descriptor or descriptor hash is refused with
+  `CollateralProfileMismatch` (73); on the same market, one with no settler reward atoms pending is
+  refused with `OperationSequenceMismatch` (75).
+
 Session arithmetic (`Headline/SessionArith.lean`, `session`):
 - `net_return_bounds`: a net return is between −10,000 and 20,000 bps, at most 0 for a loss and
   at least 0 for a gain.
@@ -771,6 +795,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
   a hypothesis.
+- The answer of the margin encoder `MarketMarginVNext::encode`, kept opaque in the extraction of
+  `candidate_reclassify_frozen_settler_rewards`: its statements assume that the encoder returns on
+  every margin, and read its answer (encoded, or refused with an error).
 - The `num::u256` addition, subtraction and multiplications (`checked_add`, `checked_sub`,
   `checked_mul_u64`, `checked_mul_u128`) and the `num::q64` products `mul_q64_floor` and
   `mul_q64_ceil`: the Lean that Aeneas generates for their `iter_mut().enumerate()` limb loops does
@@ -779,7 +806,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 244
+  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 245
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6), 3 of `cross`,
   1 of `pnl`, and the two callers of `candidate_open_pool_fee` at c28dc4d3.
@@ -821,7 +848,7 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 140 modules of `modules.txt` one at a time. It
+`scripts/check.sh` is the check. It builds the 143 modules of `modules.txt` one at a time. It
 refuses `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean
 file missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
 theorem (637) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.

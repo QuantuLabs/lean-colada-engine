@@ -4,7 +4,7 @@ Every theorem about the Rust is proven on a model extracted automatically from t
 unverified translator (Charon and Aeneas, nightly 2026-11-25). No theorem here is about the deployed
 program as a whole. A theorem holds for the Rust crate `colada-engine` at the program candidate
 d8a4d29f, as far as every point below is faithful.
-Section 5, item 18, says how each extraction was taken again at 65ad1449, and items 25 to 28 how
+Section 5, item 18, says how each extraction was taken again at 65ad1449, and items 25 to 29 how
 at d8a4d29f.
 
 ## 1. Two layers
@@ -95,8 +95,9 @@ each model. Per extraction:
 | program candidate 65ad1449, `validate_protective_settlement_timeout_vnext` | 1 | `Option::is_none_or` |
 | program candidate d8a4d29f, `point_value_cmp`, `net_exposure_above_floor_allowed` | 2 | `Ord` for `[T; N]` (`cmp`: the elements compared in order with `T`'s `cmp`), `PartialEq` for `Ordering` (`eq`) |
 | program candidate d8a4d29f, close rewards of `accounting::liquidation` (5 functions) | 0 | — |
+| program candidate d8a4d29f, settler rewards and closeout of `accounting::liquidation` (5 functions) | 5 | `Option::ok_or_else`, `Option::and_then`, `Option::filter` (`None` stays `None`; `Some(t)` stays when the predicate answers `true`, else `None`), `PartialEq` for `Option`, `Result::ok` |
 
-That is 115 models. The same Rust function appears in several extractions; its model is then the
+That is 120 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
 (section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items
 18 and 25) keep their models.
@@ -118,8 +119,8 @@ same, word for word, except for the two `i64::try_from` models of the session co
 No theorem unfolds the models 2 to 5. The theorems that use these functions hold whatever the
 functions return.
 
-Five functions of the engine are Lean `opaque` constants, with no body and no model, in two
-extractions at 65ad1449 and one at d8a4d29f:
+Nine functions of the engine are Lean `opaque` constants, with no body and no model, in two
+extractions at 65ad1449 and two at d8a4d29f:
 
 - `secure::checked_secure_fill` (`secure.rs:98`), in the exit extraction `Exit1`: its body calls
   the `U256` division (section 6). `degraded_close_price` calls it, and the statements of
@@ -140,6 +141,14 @@ extractions at 65ad1449 and one at d8a4d29f:
   passes the 2.5 GB memory cap. Each move ends by calling one or both encoders on the accounts it
   returns; the statements of `Interface/Cross.lean` describe a move that succeeds and hold whatever
   the encoders return.
+- `MarketMarginVNext::encode` (`state/accounts.rs:328`), and the `U256` conversions
+  `convert::quote_e6_floor_wide`, `atoms_debit_ceil_wide` and `atoms_payout_floor_wide`
+  (`convert.rs:106`, `:142`, `:151`), in the extraction `Exit3` of five `accounting::liquidation`
+  functions at d8a4d29f (section 5, item 29): the conversions call the `U256` products and
+  division, and the encoder writes the 256 bytes of the account. The statements of
+  `Interface/SettlerExpiry.lean` assume that the margin encoder returns on every margin (it never
+  panics and terminates), and read its answer: encoded, or refused with an error, which the
+  reclassification then returns. No theorem uses the three conversions yet.
 
 No theorem uses the extraction `Ring65b` yet.
 
@@ -441,6 +450,24 @@ No theorem uses the extraction `Ring65b` yet.
     remaining allowance and the spent total (`rdFL`). The Rust tests the loss against the allocated
     atoms and the gross credit against the entry notional, then makes `checked_sub` and
     `checked_add` under the same error; the specification makes these four tests one test.
+29. **Settler reward reclassification at d8a4d29f.** `candidate_reclassify_frozen_settler_rewards`
+    (`accounting::liquidation`) is proven on the extraction `Real/Exit3`, taken with
+    `--start-from` on it and on `candidate_expire_settler_rewards`, `liquidation_reward_cap_atoms`,
+    `closeout_capacity_sufficient_vnext` and `candidate_enter_non_oracle_incident_vnext`, with
+    `--opaque` on the account encoders of `state::accounts` and on the three `U256` conversions
+    (section 4) and `-sequential`; no refused body; the post-processing renames 7 `FnOnce`
+    implementations (rule 5). It is proven against `Spec/SettlerExpiry.lean`, on every input on
+    which the margin encoder returns. The specification takes the encoder's two answers, on the
+    margin and on the candidate, as parameters; `Interface/SettlerExpiry.lean` reads them through
+    `encAnswer`, and names the candidate's margin `next` (the margin with no pending settler reward
+    atoms, the epoch and the revision plus one). The Instance proves that a successful call returns
+    `next`, that `next` keeps every other field (`next_keeps`), and that the readers determine the
+    account (`margin_ext`). `same` and `ready` join the tests that the Rust makes one after the
+    other under one error each (`CollateralProfileMismatch` for the four binding tests,
+    `OperationSequenceMismatch` for the five state tests). This extraction cannot be imported with
+    `Real/Exit2` in one Lean file: both declare the same root-level discriminant instance of
+    `ColadaError`, so the helper lemmas of `RealEquiv/Exit2C.lean` are copied into
+    `RealEquiv/Exit3R.lean`.
 
 ## 6. Not covered
 
