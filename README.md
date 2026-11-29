@@ -304,15 +304,25 @@ after it; `accounting/tests.rs` adds tests.
   vault, and each of the three loses exactly the payout; a forfeit leaves the payable claims and
   the recognized raw atoms as they were; no call writes a field outside the ones it is stated to
   write.
+- `spend_funded_loss` (solvency.rs:530) and `apply_live_close_full_solvency_plan` (:277) of
+  `accounting::solvency`, from the same extraction: the first is proven for every input against
+  `Spec/SolvencyClose.lean`, the second equal to the record update its Rust writes. Both are stated
+  here (`Interface/SolvencyClose.lean`), with headline theorems (`Headline/SolvencyClose.lean`): an
+  accepted spend takes a gross credit of at most the remaining allowance and of at most the
+  position's entry notional, with a loss of at most the position's allocated atoms, so the
+  allowance never goes below 0; the close plan writes the observation, the four funding fields,
+  the six live liability fields, the revision and the funded loss, and no other field.
 - In the census of the five modules above, `accounting::solvency` now has 30 functions: 26
-  translated, 0 refused, 4 above the memory cap and 4 proven (`step_side`,
-  `net_exposure_within_limit` and the two new functions). The five modules total 77 functions: 60
-  translated, 5 refused, 12 above the cap, 28 proven (with the three close rewards). The other 28 functions of `solvency` have the
+  translated, 0 refused, 4 above the memory cap and 6 proven (`step_side`,
+  `net_exposure_within_limit`, the two new functions, `spend_funded_loss` and
+  `apply_live_close_full_solvency_plan`). The five modules total 77 functions: 60
+  translated, 5 refused, 12 above the cap, 30 proven (with the three close rewards and the two solvency functions of the close). The other 28 functions of `solvency` have the
   source of 65ad1449 and were not taken again one at a time.
 
-In all, 242 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
-`accounting::solvency` and the three close rewards of `accounting::liquidation`, each on an
-extraction whose code is that of d8a4d29f. 189 of the 242 are stated here, in `Interface/`.
+In all, 244 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+`accounting::solvency`, the three close rewards of `accounting::liquidation`, and
+`spend_funded_loss` and `apply_live_close_full_solvency_plan` of `accounting::solvency`, each on an
+extraction whose code is that of d8a4d29f. 191 of the 244 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -649,6 +659,22 @@ the rest of their fields):
   writes no other field; `accrue_refused`: an accrual with another revision than the reward's is
   refused with `StateVersionMismatch` (35).
 
+Solvency at the close (`Headline/SolvencyClose.lean`, `accounting::solvency`; a funded loss is read
+through its remaining allowance and spent total, a solvency account through the fields the two
+functions write and through the rest of its fields):
+- `spend_without_funded`: on a market without a funded loss, `spend_funded_loss` returns none.
+- `spend_refused_iff`: on a market with a funded loss, the call is refused with
+  `ExecutionBoundsExceeded` (36) exactly when the loss is above the position's allocated atoms, the
+  gross credit above its entry notional or above the remaining allowance, or the spent total plus
+  the gross credit passes `2^128 − 1`.
+- `spend_accepted`: an accepted call took a gross credit of at most the remaining allowance and the
+  entry notional, and a loss of at most the allocated atoms; the remaining allowance after it is
+  the allowance before minus the gross credit plus the loss, capped at `2^64 − 1`, and the spent
+  total grows by exactly the gross credit.
+- `apply_close_writes`: `apply_live_close_full_solvency_plan` never fails; the account it returns
+  holds the given observation, the funding candidate's four fields, the plan's live liability,
+  next revision and next funded loss, and every other field of the input.
+
 Session arithmetic (`Headline/SessionArith.lean`, `session`):
 - `net_return_bounds`: a net return is between −10,000 and 20,000 bps, at most 0 for a loss and
   at least 0 for a gain.
@@ -753,7 +779,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 242
+  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 244
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6), 3 of `cross`,
   1 of `pnl`, and the two callers of `candidate_open_pool_fee` at c28dc4d3.
@@ -795,7 +821,7 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 137 modules of `modules.txt` one at a time. It
+`scripts/check.sh` is the check. It builds the 140 modules of `modules.txt` one at a time. It
 refuses `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean
 file missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
 theorem (637) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.

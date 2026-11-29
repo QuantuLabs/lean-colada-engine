@@ -4,7 +4,7 @@ Every theorem about the Rust is proven on a model extracted automatically from t
 unverified translator (Charon and Aeneas, nightly 2026-11-25). No theorem here is about the deployed
 program as a whole. A theorem holds for the Rust crate `colada-engine` at the program candidate
 d8a4d29f, as far as every point below is faithful.
-Section 5, item 18, says how each extraction was taken again at 65ad1449, and items 25 to 27 how
+Section 5, item 18, says how each extraction was taken again at 65ad1449, and items 25 to 28 how
 at d8a4d29f.
 
 ## 1. Two layers
@@ -428,6 +428,19 @@ No theorem uses the extraction `Ring65b` yet.
     `payout_atoms == 0 && reward.settlement_atoms == 0` as two nested tests and copies the code
     after it into both branches; the two copies are the same term, and the proof folds them into
     one.
+28. **Solvency at the close, at d8a4d29f.** `spend_funded_loss` and
+    `apply_live_close_full_solvency_plan` (`accounting::solvency`) are proven on the extraction of
+    item 27, the first against `Spec/SolvencyClose.lean` on every input, the second equal to a
+    record update that writes the observation, the four funding fields of the accrual candidate,
+    the six fields that `LiveLiabilityCandidate::store` writes, the plan's next revision and next
+    funded loss (it never fails). `Interface/SolvencyClose.lean` reads a solvency account through
+    those fields and through its 17 other fields (`idS`); the Instance proves that these readers
+    together determine the account (`solvency_ext`), so the statement that the call keeps `idS`
+    says it writes no other field. `spend_funded_loss` returns an `Option<FundedLossVNext>`: a
+    market without a funded loss gets `None`, and the specification reads the answer through the
+    remaining allowance and the spent total (`rdFL`). The Rust tests the loss against the allocated
+    atoms and the gross credit against the entry notional, then makes `checked_sub` and
+    `checked_add` under the same error; the specification makes these four tests one test.
 
 ## 6. Not covered
 
