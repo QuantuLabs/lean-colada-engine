@@ -19,11 +19,9 @@ Section 5, item 18, says how each extraction was taken again at 65ad1449.
   Each Instance sets the fields of `Model` to the extracted functions and proves `Refines` for them;
   it also restates some headline theorems directly on the extracted functions. The overlay's gate
   builds every module one at a time and refuses `sorry`, an `axiom` declaration and `native_decide`
-  in every file it uses, the generated files and the hand models included. Last run on 2026-11-28:
-  194 modules, 252 files, exit 0; the 97 theorems of the 25 Instances and the theorems of the
-  `module` proofs (`secure` at 006d4f53: 30, `quote` and `policy` at 006d4f53: 166, `pnl` at
-  006d4f53: 45, `accounting::ring` at 3131d3ec: 63, `funding` and `margin`: 37, `convert`: 9,
-  `net` at 65ad1449: 17) use the three standard axioms (see section 2).
+  in every file it uses, the generated files and the hand models included. Last run on 2026-11-29:
+  208 modules, 266 files, exit 0. The 910 theorems of the 67 `module` equality proof files and
+  the 154 theorems of the 35 Instances use the three standard axioms (see section 2).
 
 A reader of this repository alone checks that the headline theorems follow from the `Refines`
 statements and that the properties hold for the specifications. That the Rust satisfies the
@@ -173,28 +171,26 @@ No theorem uses the extraction `Ring65b` yet.
 7. **Specifications shared with the overlay.** The overlay's equality proofs import the `module`
    specifications of this repository directly (`Spec/SessionM`, `Spec/SessionOrder`,
    `Spec/OracleBudget`, `Spec/CandOpenM`, `Spec/SecureCandidateM`, and those of items 8, 15 to 17,
-   19 and 20),
-   and the reused files of `ColadaEngine/`. Its plain proof
-   files use copies of the other specifications and properties; its gate compares each copy with
-   the file here, apart from the import lines (25 copies, 0 differences on 2026-11-28). Its
-   Instances import `Interface/` and `Headline/`.
+   19 and 20), and the reused files of `ColadaEngine/`. Its plain proof files use copies of the
+   other specifications and properties; its gate compares each copy with the file here, apart from
+   the import lines (25 copies, 0 differences on 2026-11-29). Its Instances import `Interface/` and
+   `Headline/`.
 8. **Islands without an `Interface/` statement yet.** The equality proofs of `route`, of part of
-   `state`, and of `quote`, `policy`, `guard`, `pnl` and `secure` at 8f7606dd, are plain Lean
-   files (`funding` and `margin`: item 15; `convert`: item 16; `accounting::pool`, `exposure` and
-   `session`: item 20). A `module`
-   file cannot import them, and a plain Instance file passes the 2.5 GB memory cap used for this
-   work (the import base of a plain file alone passes it). For these islands the link between the
-   specifications here and the Rust is made in the overlay, not in `Interface/`. At 006d4f53, the
-   proofs of `quote` (with `policy` and `guard`) and `pnl` are `module` files, which import the
-   `module` specifications of this repository (`Spec/QuoteM`, `Spec/PolicyM`, `Spec/QuoteAdmitM`,
-   `Spec/QuoteResizeM`, `Spec/QuoteCloseM`, `Spec/QuoteModesM`, `Spec/FundingM`, `Spec/PnlCloseM`);
-   `Interface/Quote.lean` states ten `quote` functions and `Interface/Pnl.lean` five `pnl`
-   functions (item 14); `Interface/Policy.lean` and `Interface/QuoteExecution.lean` state the other
-   28 `quote` functions (item 22).
-9. **`import all`.** Six Instances (`CandOpen`, `OracleBudget`, `PoolFee`, `SecureStep`,
-   `Session`, `SessionArith`) use `import all` on the overlay file they restate, to read bodies the
-   module system does not export.
-   It adds no definition and no axiom.
+   `state`, and of `quote`, `policy`, `guard`, `pnl` and `secure` at 8f7606dd, are plain Lean files
+   (`funding` and `margin`: item 15; `convert`: item 16; `accounting::pool`, `exposure` and
+   `session`: item 20). A `module` file cannot import them, and a plain Instance file passes the
+   2.5 GB memory cap used for this work (the import base of a plain file alone passes it). For these
+   islands the link between the specifications here and the Rust is made in the overlay, not in
+   `Interface/`. At 006d4f53, the proofs of `quote` (with `policy` and `guard`) and `pnl` are
+   `module` files, which import the `module` specifications of this repository (`Spec/QuoteM`,
+   `Spec/PolicyM`, `Spec/QuoteAdmitM`, `Spec/QuoteResizeM`, `Spec/QuoteCloseM`, `Spec/QuoteModesM`,
+   `Spec/FundingM`, `Spec/PnlCloseM`); `Interface/Quote.lean` states ten `quote` functions and
+   `Interface/Pnl.lean` five `pnl` functions (item 14); `Interface/Policy.lean` and
+   `Interface/QuoteExecution.lean` state the other 28 `quote` functions (item 22).
+9. **`import all`.** Seven Instances use `import all`: six (`CandOpen`, `OracleBudget`, `PoolFee`,
+   `SecureStep`, `Session`, `SessionArith`) on the overlay file they restate, to read bodies the
+   module system does not export, and `ProtectiveTimeout` on the checked subtraction of the Aeneas
+   library (item 24). It adds no definition and no axiom.
 10. **Session conversions.** `legit_metric_values`, `as_i64` and `as_i64_u128` are proven on their
     own extraction from `crate::session::legit_metric_values` at 8f7606dd. In that extraction the
     hand models of `TryFrom<u64> for i64` and `TryFrom<u128> for i64` compare the value with
