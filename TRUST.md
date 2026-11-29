@@ -3,9 +3,10 @@
 Every theorem about the Rust is proven on a model extracted automatically from the Rust by an
 unverified translator (Charon and Aeneas, nightly 2026-11-25). No theorem here is about the deployed
 program as a whole. A theorem holds for the Rust crate `colada-engine` at the program candidate
-65ad1449, or at 8f7606dd for the 8 functions of `cross` (section 6), as far as every point below
+d8a4d29f, or at 8f7606dd for the 8 functions of `cross` (section 6), as far as every point below
 is faithful.
-Section 5, item 18, says how each extraction was taken again at 65ad1449.
+Section 5, item 18, says how each extraction was taken again at 65ad1449, and item 25 how at
+d8a4d29f.
 
 ## 1. Two layers
 
@@ -93,11 +94,12 @@ each model. Per extraction:
 | program candidate 65ad1449, `accounting` exit functions (16 functions) | 3 | `TryFrom<u128> for u64`, `i64::unsigned_abs`, `Option::ok_or_else` |
 | program candidate 65ad1449, `accounting::ring` taken whole | 2 | `Option::ok_or_else`, `Option::and_then` |
 | program candidate 65ad1449, `validate_protective_settlement_timeout_vnext` | 1 | `Option::is_none_or` |
+| program candidate d8a4d29f, `point_value_cmp`, `net_exposure_above_floor_allowed` | 2 | `Ord` for `[T; N]` (`cmp`: the elements compared in order with `T`'s `cmp`), `PartialEq` for `Ordering` (`eq`) |
 
-That is 114 models. The same Rust function appears in several extractions; its model is then the
+That is 116 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
-(section 5, item 10). The extractions taken again at 65ad1449 (section 5, item 18) keep their
-models.
+(section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items
+18 and 25) keep their models.
 
 ## 4. Hand models of Rust code that Aeneas did not translate faithfully
 
@@ -317,11 +319,17 @@ No theorem uses the extraction `Ring65b` yet.
     set to zero, and `rest`, the account with the 24 funded bytes set to zero. "No other field
     changes" is `frame k = frame f` for the open-interest writes, and `rest k = rest f` for the
     funded adjustment.
-21. **The wrapper's limit rules.** `Spec/WrapperNetGate.lean` is a hand specification of code of
-    the program's wrapper (`open_finalize` at 65ad1449), which is not extracted: a limit of 10,000
-    bps or more skips the net test, and a limit of 0 is read as 1,000 bps.
-    `Headline/WrapperNetGate.lean` composes it with the extracted net test (`Interface/Net.lean`).
-    No theorem says that the wrapper follows the hand specification.
+21. **The wrapper's net test.** `Spec/WrapperNetGate.lean` is a hand specification of code of the
+    program's wrapper (`open_finalize`, `collateral_vnext.rs`:3326-3352 at d8a4d29f), which is not
+    extracted: a stored floor of 10,000 bps or more skips the net test, a floor of 0 is read as
+    `NET_FLOOR_DEFAULT_BPS` (500 bps), and the open is refused when `net_exposure_within_limit` at
+    the floor and `net_exposure_above_floor_allowed` both answer false (the second call runs only
+    after the first answered false). The specification reads the backing of the second call, which
+    the wrapper reads with `core::ptr::read_volatile`, as the same field value as the first call's,
+    and takes the aggregates before the trade that the wrapper passes (`current_solvency`) as
+    inputs. `gate65` keeps the test of 65ad1449 (a limit of 0 read as 1,000 bps, one call).
+    `Headline/WrapperNetGate.lean` composes the specification with the extracted functions
+    (`Interface/NetFloor.lean`). No theorem says that the wrapper follows the hand specification.
 22. **Session arithmetic, admission rules and the other `quote` functions.**
     `Interface/SessionArith.lean` states the six `session` functions of item 20 that
     `Interface/Session.lean` does not state, on the `session` extraction at 65ad1449; it reads a
@@ -366,6 +374,21 @@ No theorem uses the extraction `Ring65b` yet.
     `ColadaError::ProtectiveSettlementNotEligible` through `EngineError::Custom` (code 109). Read
     in this repository alone, the statement says that the function never fails and answers `Ok`
     exactly when the rule of the specification admits.
+25. **Program candidate d8a4d29f.** The engine of d8a4d29f was exported from the git objects of the
+    program repository, and Charon and Aeneas were run there with the commands of the 34
+    extractions taken at 65ad1449, and Charon alone on `cross`. Each output is, byte for byte, the
+    65ad1449 output of the same command, apart from three source-line comments in the extraction of
+    `net_exposure_within_limit`, whose source moved 8 lines; the overlay now holds that file, and
+    every proof builds on the d8a4d29f files. `point_value_cmp` and
+    `net_exposure_above_floor_allowed` are proven on their own extraction (`Real/NetFloor`, taken
+    with `--start-from` on the two functions, the three constants and `ColadaError`; two hand
+    models, section 3), against `Spec/NetFloorM.lean`, in a `module` file. That extraction holds its
+    own copy of `net_exposure_within_limit`, whose text is that of `Real/NetH2`, with the proof of
+    item 17 word for word. For `point_value_cmp`, the proof names each 128-bit intermediate value
+    and shows it equal to its integer value, so no step wraps. `Interface/NetFloor.lean` extends
+    `Interface/Net.lean` with the side aggregates type, read through its long base and its short
+    entry notional, the two functions and the three constants; the Instance checks the constants by
+    `rfl` on their definitions.
 
 ## 6. Not covered
 
@@ -377,14 +400,16 @@ No theorem uses the extraction `Ring65b` yet.
   to it.
 - At the candidate c28dc4d3: the 11 proven functions whose source there differs from 8f7606dd; their
   theorems are about the extraction of 8f7606dd.
-- At 65ad1449: the 8 functions of `cross`, whose theorems are about their extraction at 8f7606dd
-  (section 5, item 18), with a `ColadaError` without the variant 131.
-- At 65ad1449, in `accounting::{close, liquidation, terminal, solvency, position}` (75 functions,
-  each extracted alone with `--start-from`): 5 functions that Aeneas refuses (`plan_live_close_full`,
+- At 65ad1449 and d8a4d29f: the 8 functions of `cross`, whose theorems are about their extraction
+  at 8f7606dd (section 5, item 18), with a `ColadaError` without the variant 131.
+- At d8a4d29f, in `accounting::{close, liquidation, terminal, solvency, position}` (77 functions:
+  the 75 of 65ad1449, each extracted alone with `--start-from`, and the two new functions of
+  `solvency`, extracted together): 5 functions that Aeneas refuses (`plan_live_close_full`,
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
   `plan_terminal_finalize_vnext`), 12 for which Aeneas passes the 2.5 GB cap, and 35 translated but
-  not proven. 23 are proven.
+  not proven. 25 are proven.
 - The value of `checked_secure_fill`, and of `checked_bucket_claim_total` and
   `apply_trader_ring_plan` in `Real/Ring65b` (section 4).
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand
-  specification of its two limit rules, not a proof about that code.
+  specification of its net test (the floor read, the skip and the two calls), not a proof about
+  that code.

@@ -1,16 +1,17 @@
 # lean-colada-engine
 
 Lean 4 theorems about the Rust crate `colada-engine` (directory `programs/engine` of the Colada
-program repository) at the program candidate 65ad1449 (`65ad1449864cc1b7dcab14495c34314134577219`).
+program repository) at the program candidate d8a4d29f (`d8a4d29f9e1f19c6e69d090b26b43cedf4dc05a2`).
 The theorems were written at earlier sources of the same crate: commit 8f7606dd
 (`8f7606dda0e255b804a37aa4ad0f7568ea43128b`), the candidate c28dc4d3
 (`c28dc4d3f8e3b15e4e35db6fd1820a27d345cb2a`, the open cost and the pool fee charged on an Open),
-and the program candidates 006d4f53 (`006d4f533b453f9d9acf7658219fcfd88329e598`) and 3131d3ec
-(`3131d3eccedf21fedf23729532f6ce15a8d29587`). At 65ad1449, every extraction was taken again and
-compared with the one its theorems are about; the theorems hold there, apart from those on
-`cross`, which are about 8f7606dd. The section "At the program candidate 65ad1449" says what
-was checked there, and which functions are proven and stated there; the sections on 006d4f53 and
-3131d3ec say what changed at those sources.
+and the program candidates 006d4f53 (`006d4f533b453f9d9acf7658219fcfd88329e598`), 3131d3ec
+(`3131d3eccedf21fedf23729532f6ce15a8d29587`) and 65ad1449
+(`65ad1449864cc1b7dcab14495c34314134577219`). At 65ad1449, and again at d8a4d29f, every extraction
+was taken again and compared with the one its theorems are about; the theorems hold there, apart
+from those on `cross`, which are about 8f7606dd. The sections "At the program candidate 65ad1449"
+and "At the program candidate d8a4d29f" say what was checked there, and which functions are proven
+and stated there; the sections on 006d4f53 and 3131d3ec say what changed at those sources.
 
 The engine's rounding is proven on a model extracted automatically from the Rust by an unverified
 translator (Charon and Aeneas, nightly 2026-11-25). For each proven function, a theorem says that
@@ -233,8 +234,8 @@ The engine of 65ad1449 differs from 3131d3ec in three files: `accounting/solvenc
   section 2). No theorem uses this extraction yet.
 - The two limit rules of the program's wrapper around the net test, a limit of 10,000 bps or more
   skips it and a limit of 0 is read as 1,000 bps, are a hand specification of wrapper code that is
-  not extracted (`open_finalize`, in `Spec/WrapperNetGate.lean`). `Headline/WrapperNetGate.lean`
-  composes it with the extracted net test.
+  not extracted (`open_finalize`; `gate65` in `Spec/WrapperNetGate.lean`, `gateX65` in
+  `Headline/WrapperNetGate.lean`, composed with the extracted net test).
 
 In all, 237 functions are proven at 65ad1449: the 164 proven at 8f7606dd whose extraction did not
 change, the 4 of c28dc4d3, the 49 proven again or added at 006d4f53 (`secure` 4, `quote` 38,
@@ -243,6 +244,56 @@ functions of the exit extraction and the protective settlement timeout at 65ad14
 are proven on extractions whose code is that of 65ad1449, and the 8 functions of `cross` on their
 extraction at 8f7606dd, whose Charon output at 65ad1449 is the same apart from `ColadaError`. 184
 of the 237 are stated here, in `Interface/`.
+
+### At the program candidate d8a4d29f
+
+The engine of d8a4d29f differs from 65ad1449 in two files. `accounting/solvency.rs` adds the
+constants `NET_FLOOR_DEFAULT_BPS` (500), `NET_CAP_BPS` (3,000) and `NET_SIDE_GAIN_BPS` (300), with a
+compile-time check of their order, before `net_exposure_within_limit` (which moves from line 774 to
+782, its body unchanged), and the functions `point_value_cmp` and `net_exposure_above_floor_allowed`
+after it; `accounting/tests.rs` adds tests.
+
+- Charon and Aeneas were run again at d8a4d29f with the commands of the 34 extractions taken at
+  65ad1449, and Charon alone on `cross`. Each output is, byte for byte, the 65ad1449 output of the
+  same command, apart from three source-line comments in the extraction of
+  `net_exposure_within_limit`; the Charon output of `cross` is identical without source positions.
+  The proofs build on the d8a4d29f files: every theorem here holds at d8a4d29f, apart from those on
+  `cross`, which are about 8f7606dd.
+- `accounting::solvency::point_value_cmp` (solvency.rs:822) and `net_exposure_above_floor_allowed`
+  (:839) are translated, with the three constants, from their own extraction (`--start-from` on the
+  two functions, the three constants and `ColadaError`), with no refused body and two hand models of
+  library functions (`Ord` for arrays and `PartialEq` for `Ordering`, `TRUST.md`, section 3). Both
+  are proven for every input against `Spec/NetFloorM.lean`, and stated here
+  (`Interface/NetFloor.lean`), with headline theorems (`Headline/NetFloor.lean`).
+- `point_value_cmp` computes `base · point · 10000` and `quote · bps · 2^64` as four 64-bit limbs
+  each, from 128-bit products, and compares the limbs in order. The proof shows that no 128-bit step
+  wraps, for every 128-bit base and 64-bit point, quote and bps, and that the answer is the
+  comparison of the two integers.
+- `net_exposure_above_floor_allowed` answers true exactly when the trade's side is within
+  `NET_CAP_BPS` of the backing after the trade (the test of `net_exposure_within_limit` at 3,000 bps)
+  and the trade's own side, before the trade, is not held. A buy is held when the longs have an
+  entry notional and their base is worth more at the point than that notional plus
+  `NET_SIDE_GAIN_BPS` (3 %); a sell is held when the shorts have an entry notional and their base is
+  worth less at the point than that notional minus 3 %. At equality the side is not held; a side
+  without entry notional, and a market without side aggregates before the trade, are not held.
+- The program's wrapper (`open_finalize`) now reads a stored floor of 0 as `NET_FLOOR_DEFAULT_BPS`
+  (500 bps), and, when `net_exposure_within_limit` answers false at the floor, calls
+  `net_exposure_above_floor_allowed` on the aggregates before the trade; the open is refused when
+  both answer false. `Spec/WrapperNetGate.lean` is a hand specification of that code, which is not
+  extracted, and `Headline/WrapperNetGate.lean` composes it with the two extracted functions. An
+  open that `net_exposure_within_limit` accepts at the floor goes on, as at 65ad1449; at a floor of
+  3,000 bps or more the test answers as at 65ad1449 on every input; an accepted open, with a stored
+  floor below 10,000 bps, has its lead within the larger of the floor and 3,000 bps of the backing.
+- In the census of the five modules above, `accounting::solvency` now has 30 functions: 26
+  translated, 0 refused, 4 above the memory cap and 4 proven (`step_side`,
+  `net_exposure_within_limit` and the two new functions). The five modules total 77 functions: 60
+  translated, 5 refused, 12 above the cap, 25 proven. The other 28 functions of `solvency` have the
+  source of 65ad1449 and were not taken again one at a time.
+
+In all, 239 functions are proven at d8a4d29f: the 237 of 65ad1449 and the two new functions of
+`accounting::solvency`. 231 of them are proven on extractions whose code is that of d8a4d29f, and
+the 8 functions of `cross` on their extraction at 8f7606dd. 186 of the 239 are stated here, in
+`Interface/`.
 
 ## Headline theorems
 
@@ -443,6 +494,23 @@ Net exposure (`Headline/Net.lean`, `accounting::solvency` at 65ad1449):
 - `within_mono`: a larger backing and a larger limit keep a trade within.
 - `net_exposure_limit_exceeded_num`: the error `NetExposureLimitExceeded` has number 131.
 
+Net exposure above the floor at d8a4d29f (`Headline/NetFloor.lean`, `accounting::solvency`):
+- `total`: `net_exposure_above_floor_allowed` answers on every input.
+- `eq_within_not_held`, `allowed_iff`: it answers true exactly when the trade is within 3,000 bps
+  (`NET_CAP_BPS`) after the trade, `lead · point · 10000 ≤ backing · 3000 · 2^64`, and the trade's
+  own side before the trade is not held: a buy when the longs' entry notional `e` is not 0 and
+  `e · 10300 · 2^64 < long base · point · 10000`, a sell when the shorts' entry notional `e` is not
+  0 and `short base · point · 10000 < e · 9700 · 2^64` (at equality it is not held,
+  `RealSpec.NetFloorM.not_held_at_equality`).
+- `lead_le_cap`: an accepted trade with side aggregates has `lead · point · 10000 ≤ backing · 3000 ·
+  2^64`.
+- `none_before`, `no_entry`: without side aggregates before the trade, or when the trade's own side
+  has no entry notional, the function answers as `net_exposure_within_limit` at 3,000 bps.
+- `point_value_cmp_exact`: `point_value_cmp` answers the exact comparison of `base · point · 10000`
+  and `quote · bps · 2^64` for every 128-bit base and 64-bit point, quote and bps: no 128-bit step
+  wraps.
+- `constants`: `NET_FLOOR_DEFAULT_BPS` is 500, `NET_CAP_BPS` 3,000 and `NET_SIDE_GAIN_BPS` 300.
+
 Convert (`Headline/Convert.lean`, `convert`):
 - `collateral_scale_ok`, `collateral_scale_refuses`: `collateral_scale` accepts exactly 6 to 9
   decimals, and then answers `10^decimals`, the atoms in one whole token; on other decimals it
@@ -456,15 +524,22 @@ Convert (`Headline/Convert.lean`, `convert`):
 - `compose_dispersion_zero`: composing a zero dispersion with a dispersion `r` of at most 10000 bps
   answers `r`.
 
-Wrapper limit rules at 65ad1449 (`Headline/WrapperNetGate.lean`; a hand specification of wrapper
-code that is not extracted, composed with the extracted net test):
-- `skip`: a stored limit of 10,000 bps or more turns the test off.
-- `zero_is_1000`: a stored limit of 0 gives the same answers as a limit of 1,000 bps.
-- `refused_iff`: without a secure step and below 10,000 bps, an open is refused with
-  `NetExposureLimitExceeded` exactly when `backing · limit · 2^64 < lead · point · 10000`, with the
-  limit read as above.
+Wrapper net test at d8a4d29f (`Headline/WrapperNetGate.lean`; a hand specification of wrapper
+code that is not extracted, composed with the two extracted net functions):
+- `skip`: a stored floor of 10,000 bps or more turns the test off.
+- `zero_is_default`: a stored floor of 0 gives the same answers as `NET_FLOOR_DEFAULT_BPS` (500
+  bps).
+- `refused_iff`: without a secure step and below 10,000 bps, an open with side aggregates is refused
+  with `NetExposureLimitExceeded` exactly when `backing · floor · 2^64 < lead · point · 10000` and,
+  either `backing · 3000 · 2^64 < lead · point · 10000`, or the trade's own side before the trade is
+  held, with the floor read as above.
+- `accepted_lead_le_max`: an open that the test lets go on, with a stored floor below 10,000 bps,
+  has `lead · point · 10000 ≤ backing · max(floor, 3000) · 2^64`.
+- `accepts_of_within`: an open that `net_exposure_within_limit` accepts at the floor goes on.
+- `eq_old_of_cap_le`: at a floor of 3,000 bps or more, the test answers as the test of 65ad1449
+  (`gateX65`: 0 read as 1,000 bps, one call) on every input.
 - `behind`, `buy_or_sell`: an open whose side is not ahead after it goes on, and on the same
-  candidate a buy or a sell goes on, whatever the stored limit.
+  candidate a buy or a sell goes on, whatever the stored floor.
 
 LP pool at 65ad1449 (`Headline/Pool.lean`, `accounting::pool`):
 - `pool_add_shares`: a successful deposit of `c` atoms into a pool of `s` shares and `d` recognized
@@ -611,7 +686,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at 65ad1449, the 52 functions of
+- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 52 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
   by Aeneas, 12 above the memory cap, 35 translated), the `num::u256` division and the `secure`
   fill and nine `convert` functions that use it, and the oracle evidence, composite, stored and
@@ -626,8 +701,8 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 237
-  functions proven at 65ad1449 have no `Interface/` statement: 18 of `oracle::route`, 2 of
+  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 239
+  functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6), 3 of `cross`,
   1 of `pnl`, and the two callers of `candidate_open_pool_fee` at c28dc4d3.
 - The value of the `U256` atom conversions in the pool fee: they are opaque, and the statements hold
@@ -637,11 +712,13 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   a call that succeeds.
 - At the candidate c28dc4d3, the 11 proven functions whose source there differs from 8f7606dd:
   their theorems are about the extraction of 8f7606dd.
-- At 65ad1449, the 8 functions of `cross`: their theorems are about their extraction at 8f7606dd,
-  whose `ColadaError` has no variant 131.
-- The wrapper code around `net_exposure_within_limit` (a limit of 10,000 bps or more skips the
-  check, and a limit of 0 is read as 1,000 bps): `Spec/WrapperNetGate.lean` is a hand
-  specification of it, and no theorem says that the wrapper follows it.
+- At 65ad1449 and d8a4d29f, the 8 functions of `cross`: their theorems are about their extraction
+  at 8f7606dd, whose `ColadaError` has no variant 131.
+- The wrapper code around the two net functions (a floor of 10,000 bps or more skips the test, a
+  floor of 0 is read as `NET_FLOOR_DEFAULT_BPS`, and an open is refused when both functions answer
+  false): `Spec/WrapperNetGate.lean` is a hand specification of it, and no theorem says that the
+  wrapper follows it. The specification takes the aggregates before the trade that the wrapper
+  passes as inputs, and reads the backing of the second call as that of the first.
 - `checked_bucket_claim_total` and `apply_trader_ring_plan`, kept opaque in the extraction of
   `accounting::ring` taken whole at 65ad1449, which no theorem uses yet.
 - The bucket that `advance_trader_ring` returns with an `Err`: the Rust function has then written
@@ -683,8 +760,8 @@ private_imports=0 ... missing=0` and `lean exit=0 ... nonstandard=0 errors=0`.
 3. Library functions without an Aeneas model, and five pieces of Rust that Aeneas does not
    translate faithfully, are modelled by hand from the Rust documentation or from the Rust body.
    Three engine functions are kept opaque, without a model: a theorem that uses one takes its
-   answer as a hypothesis. The wrapper's two limit rules are a hand specification of code that is
-   not extracted.
+   answer as a hypothesis. The wrapper's net test is a hand specification of code that is not
+   extracted.
 4. The theorems use the axioms `propext`, `Classical.choice` and `Quot.sound`, as `scripts/axioms.sh`
    checks.
 5. `TRUST.md` lists each of these points and the choices made in the `Interface/` statements.
