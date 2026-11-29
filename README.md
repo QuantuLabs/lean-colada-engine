@@ -321,19 +321,32 @@ after it; `accounting/tests.rs` adds tests.
   headline theorems (`Headline/SettlerExpiry.lean`): a successful reclassification hands the
   creator exactly the pending settler reward atoms, never more, leaves none pending, moves the
   epoch and the revision by one, and writes no other field of the margin.
+- `liquidation_reward_cap_atoms` (liquidation.rs:481) and `closeout_capacity_sufficient_vnext`
+  (:289) of `accounting::liquidation`, from the same extraction. Both are proven against
+  `Spec/CloseoutCap.lean` on every input on which the wide conversion they call
+  (`atoms_payout_floor_wide`, `quote_e6_floor_wide`, kept opaque) returns, and stated here
+  (`Interface/CloseoutCap.lean`), with headline theorems (`Headline/CloseoutCap.lean`): the reward
+  cap is the conversion of 50,000,000 quote units at the collateral's upper price narrowed to 64
+  bits (`u64::MAX` when it does not fit), or the conversion's error; the capacity check answers
+  true only with a ready certificate accepted at the margin's revision and at the solvency
+  revision just before the present one, with a live valuation, whose maximum covers the required
+  quote, and when the converted backing less the bad debt covers it too; its only refusal is
+  `CloseoutCapacityUnavailable` (117).
 - In the census of the five modules above, `accounting::solvency` now has 30 functions: 26
   translated, 0 refused, 4 above the memory cap and 6 proven (`step_side`,
   `net_exposure_within_limit`, the two new functions, `spend_funded_loss` and
   `apply_live_close_full_solvency_plan`). The five modules total 77 functions: 60
-  translated, 5 refused, 12 above the cap, 31 proven (with the three close rewards, the two solvency functions of the close and
-  `candidate_reclassify_frozen_settler_rewards`). The other 28 functions of `solvency` have the
+  translated, 5 refused, 12 above the cap, 33 proven (with the three close rewards, the two
+  solvency functions of the close, `candidate_reclassify_frozen_settler_rewards`,
+  `liquidation_reward_cap_atoms` and `closeout_capacity_sufficient_vnext`). The other 28 functions of `solvency` have the
   source of 65ad1449 and were not taken again one at a time.
 
-In all, 245 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+In all, 247 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
 `accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`
 and `apply_live_close_full_solvency_plan` of `accounting::solvency`, and
-`candidate_reclassify_frozen_settler_rewards` of `accounting::liquidation`, each on an extraction
-whose code is that of d8a4d29f. 192 of the 245 are stated here, in `Interface/`.
+`candidate_reclassify_frozen_settler_rewards`, `liquidation_reward_cap_atoms` and
+`closeout_capacity_sufficient_vnext` of `accounting::liquidation`, each on an extraction whose
+code is that of d8a4d29f. 194 of the 247 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -699,6 +712,22 @@ assumed to return):
   `CollateralProfileMismatch` (73); on the same market, one with no settler reward atoms pending is
   refused with `OperationSequenceMismatch` (75).
 
+Liquidation reward cap and closeout capacity (`Headline/CloseoutCap.lean`,
+`accounting::liquidation`; the wide conversion each one calls, kept opaque, is assumed to return,
+and its answer is read as a `U256` value or the code of a `MathError`):
+- `reward_cap_value`: when the conversion of 50,000,000 quote units at the collateral's upper price
+  returns the value `w`, `liquidation_reward_cap_atoms` returns the smaller of `w` and
+  `2^64 − 1`.
+- `reward_cap_error`: when that conversion refuses, the reward cap refuses with the code its error
+  becomes.
+- `sufficient_true`: `closeout_capacity_sufficient_vnext` answers that the capacity covers the
+  required quote only with a certificate in the solvency account that is ready, accepted at the
+  margin's revision and at the solvency revision just before the present one, with a live
+  valuation, whose maximum covers the quote, and when the converted backing less the bad debt
+  covers it too.
+- `sufficient_refused`: its only refusal is `CloseoutCapacityUnavailable` (117), and only when the
+  solvency account holds no usable certificate.
+
 Session arithmetic (`Headline/SessionArith.lean`, `session`):
 - `net_return_bounds`: a net return is between −10,000 and 20,000 bps, at most 0 for a loss and
   at least 0 for a gain.
@@ -806,7 +835,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 245
+  outside this repository, but they have no `Interface/` statement yet. In all, 53 of the 247
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6), 3 of `cross`,
   1 of `pnl`, and the two callers of `candidate_open_pool_fee` at c28dc4d3.
@@ -848,7 +877,7 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` is the check. It builds the 143 modules of `modules.txt` one at a time. It
+`scripts/check.sh` is the check. It builds the 146 modules of `modules.txt` one at a time. It
 refuses `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean
 file missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
 theorem (637) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.

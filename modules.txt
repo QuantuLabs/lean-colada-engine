@@ -56,6 +56,7 @@ Spec.CloseExit
 Spec.CloseReward
 Spec.SolvencyClose
 Spec.SettlerExpiry
+Spec.CloseoutCap
 Spec.ProtectiveTimeout
 # Props: properties proven on the specifications only.
 Props.QuoteProps
@@ -106,6 +107,7 @@ Interface.CloseExit
 Interface.CloseReward
 Interface.SolvencyClose
 Interface.SettlerExpiry
+Interface.CloseoutCap
 Interface.Exposure
 Interface.SessionArith
 Interface.Policy
@@ -142,6 +144,7 @@ Headline.CloseExit
 Headline.CloseReward
 Headline.SolvencyClose
 Headline.SettlerExpiry
+Headline.CloseoutCap
 Headline.Exposure
 Headline.SessionArith
 Headline.Policy

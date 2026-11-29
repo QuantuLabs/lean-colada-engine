@@ -148,7 +148,9 @@ extractions at 65ad1449 and two at d8a4d29f:
   division, and the encoder writes the 256 bytes of the account. The statements of
   `Interface/SettlerExpiry.lean` assume that the margin encoder returns on every margin (it never
   panics and terminates), and read its answer: encoded, or refused with an error, which the
-  reclassification then returns. No theorem uses the three conversions yet.
+  reclassification then returns. The statements of `Interface/CloseoutCap.lean` (item 30) hold on
+  every input on which `atoms_payout_floor_wide` or `quote_e6_floor_wide` returns, and read its
+  answer; no theorem uses `atoms_debit_ceil_wide` yet.
 
 No theorem uses the extraction `Ring65b` yet.
 
@@ -468,6 +470,20 @@ No theorem uses the extraction `Ring65b` yet.
     `Real/Exit2` in one Lean file: both declare the same root-level discriminant instance of
     `ColadaError`, so the helper lemmas of `RealEquiv/Exit2C.lean` are copied into
     `RealEquiv/Exit3R.lean`.
+30. **Reward cap and closeout capacity at d8a4d29f.** `liquidation_reward_cap_atoms` and
+    `closeout_capacity_sufficient_vnext` (`accounting::liquidation`) are proven on the extraction of
+    item 29, against `Spec/CloseoutCap.lean`, on every input on which the wide conversion each one
+    calls returns. `Interface/CloseoutCap.lean` reads that answer as the conversion returns it: a
+    `U256` as its value (`Interface.U256.value`), a `MathError` as `Interface.Error.MathErr`
+    (`wide`), or, after `Result::ok`, as an optional value (`wideOk`); `fifty` is the `U256` of
+    50,000,000 that `U256::from_u64` builds. The specification narrows a value as
+    `try_u64().unwrap_or(u64::MAX)` does: the value below `2^64`, `u64::MAX` from `2^64` on; on a
+    conversion error, the capacity check reads `u64::MAX` too, as the Rust does
+    (`.ok().and_then(...).unwrap_or(u64::MAX)`). The certificate test is the closure the Rust
+    passes to `Option::filter` (the hand model of item 29); its `checked_add(1) == Some(revision)`
+    is read as `source + 1 = revision` on integers, which is false on an overflow since the
+    revision is below `2^64`. `RealEquiv/Exit3C.lean` copies the `U256` limb lemmas of
+    `RealEquiv/NumU256.lean` for this extraction's `U256`, for the reason of item 29.
 
 ## 6. Not covered
 
