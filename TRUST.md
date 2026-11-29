@@ -651,6 +651,18 @@ No theorem uses the extraction `Ring65b` yet.
     resized one with a 192-bit difference then a 192-bit sum, read as `swap192`. The proof of
     `live_upper` shows that the numerator never overflows `U256`: it stays below `2^194`. The
     proofs copy those of `Exit5S`, `Exit6`, `SolvStep` and `U256H` for this extraction.
+40. **Open allocation at d8a4d29f.** `candidate_open_allocation` (`accounting::position`) and the
+    vault ledger check it makes, `validate_vault_ledger`, are proven on the extraction `Real/Live`
+    (item 39). `Interface/OpenAllocation.lean` reads a margin through the eight fields the
+    allocation reads or writes (`Margin`: whether its lifecycle is `Active`, its bad debt, its
+    recognized raw atoms, its seed, allocated user, backing and payable claim atoms, and its
+    revision) and a trader bucket through four (`Bucket`: its free atoms, its allocated atoms, its
+    count of open unsettled positions and its revision); `idG` and `idT` read the other fields,
+    and the statement `keeps` says that a candidate's margin and bucket keep them. The binding
+    check is a field of the model (`same`), whose instance is the test the Rust makes. The
+    subtraction of the allocation from the bucket's free atoms, which the Rust makes with
+    `checked_sub`, is not in the specification: the proof shows that it never fails once the
+    allocation is at most the free atoms.
 
 ## 6. Not covered
 
@@ -671,7 +683,7 @@ No theorem uses the extraction `Ring65b` yet.
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
   `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap
   any more (the 12 of the census translate one at a time with `-sequential` and opaque
-  encoders, item 36), and 13 translated but not proven. 59 are proven.
+  encoders, item 36), and 12 translated but not proven. 60 are proven.
 - The four `num::u256` limb loops as the program writes them, over `iter_mut().enumerate()`:
   the statements of `Interface/U256Ops.lean` and `Interface/LiveLiability.lean` are proven on
   their form over `0..4` (section 4, item 6).

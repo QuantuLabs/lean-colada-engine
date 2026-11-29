@@ -422,10 +422,11 @@ after it; `accounting/tests.rs` adds tests.
   `apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
   `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub`,
   `position_contribution` and the eight functions of the live liability). The five modules total
-  77 functions: 72 translated, 5 refused, 0 above the cap, 59 proven (with the three close
+  77 functions: 72 translated, 5 refused, 0 above the cap, 60 proven (with the three close
   rewards, the two solvency functions of the close, the seven functions of
   `Spec/SolvencyCheck.lean`, `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`,
   `u192_checked_sub`, `position_contribution`, the eight functions of the live liability,
+  `candidate_open_allocation`,
   `candidate_reclassify_frozen_settler_rewards`,
   `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext`,
   `candidate_enter_non_oracle_incident_vnext`, the three bucket appliers,
@@ -456,8 +457,17 @@ after it; `accounting/tests.rs` adds tests.
   unless it saturates; a candidate opened on an account without a funded loss allowance stays
   under the parent cap and bounds its own live liability; and a removal never raises the upper
   bound or an aggregate of the observed account.
+- `candidate_open_allocation` of `accounting::position` and the vault ledger check it makes,
+  `validate_vault_ledger`, are proven at d8a4d29f on every input, on the same extraction, against
+  `Spec/OpenAllocation.lean`, and stated here (`Interface/OpenAllocation.lean`). With the headline
+  theorems (`Headline/OpenAllocation.lean`): an allocation never exceeds the free atoms; the atoms
+  it allocates are the ones asked, at least 1, at most the bucket's free atoms and at most the
+  market's free atoms (the recognized raw atoms minus the seed, allocated user, backing and
+  payable claim atoms); they leave the bucket's free atoms for its allocation and the market's
+  free atoms for its allocated user atoms, and every other field of the margin and of the bucket
+  is kept.
 
-In all, 281 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+In all, 282 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
 `accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`,
 `apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
 `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub` and
@@ -466,9 +476,10 @@ In all, 281 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new f
 `accounting::liquidation`, and the three bucket appliers and
 `candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, and
 `terminal_finalize_economic_position` of `accounting::terminal`, the eight `num::u256` and
-`num::q64` functions above, and the eight functions of the live liability of
-`accounting::solvency`, each on an extraction whose code is that of d8a4d29f (for the sixteen
-last, apart from the limb loops of the hand model). 233 of the 281 are stated here, in
+`num::q64` functions above, the eight functions of the live liability of
+`accounting::solvency`, and `candidate_open_allocation` of `accounting::position`, each on an
+extraction whose code is that of d8a4d29f (for the sixteen functions of `num` and of the live
+liability, apart from the limb loops of the hand model). 234 of the 282 are stated here, in
 `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
@@ -968,6 +979,20 @@ liability of aggregates on a price base `pb` and a price notional `pn` is
   price and funding index, the removal's floor base, entry notional, funding product, obligation
   count and upper bound are at most the observed ones.
 
+Open allocation (`Headline/OpenAllocation.lean`, `accounting::position`; the market's free atoms
+at a vault balance are the recognized raw atoms minus the seed, allocated user, backing and payable
+claim atoms, `validate_vault_ledger`):
+- `allocation_within_free`: when `candidate_open_allocation` returns a candidate, the margin and
+  the bucket name the same market, which is `Active` without bad debt, the bucket had no allocated
+  atoms and no open unsettled position, and the atoms allocated are the ones asked, at least 1, at
+  most the bucket's free atoms and at most the market's free atoms.
+- `allocation_moves_atoms`: the bucket then has that many fewer free atoms, that many allocated
+  atoms (the two still sum to its free atoms before), one open unsettled position and the next
+  revision; the margin has that many more allocated user atoms and the next revision; every other
+  field of the margin and of the bucket is kept.
+- `market_free_after`: the market's free atoms at the same vault balance are then its free atoms
+  before, minus the atoms allocated.
+
 Terminal finalize of a position (`Headline/TerminalFinalize.lean`, `accounting::terminal`; each
 statement but the last assumes that the position encoder, kept opaque, accepts the position):
 - `ok_notional_zero`: a position that the terminal finalize returns is the position given, or
@@ -1094,9 +1119,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 18 functions of
+- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 17 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 13 translated, among them the 11 others that passed the memory cap in the census), the `secure`
+  by Aeneas, 12 translated, among them the 11 others that passed the memory cap in the census), the `secure`
   fill and nine `convert` functions that use the `num::u256` division, and the oracle evidence,
   composite, stored and frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
@@ -1122,7 +1147,7 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain islands (`route` and part of `state`): their equality to the specification is proven
-  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 281
+  outside this repository, but they have no `Interface/` statement yet. In all, 48 of the 282
   functions proven at d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of
   `oracle::caps`, 27 of `state` (`accounts` 10, `orders` 6, `cross` 5, `matcher` 6) and 1 of
   `pnl`.
