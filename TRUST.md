@@ -20,8 +20,8 @@ at d8a4d29f.
   it also restates some headline theorems directly on the extracted functions. The overlay's gate
   builds every module one at a time and refuses `sorry`, an `axiom` declaration and `native_decide`
   in every file it uses, the generated files and the hand models included. Last run on 2026-11-29:
-  214 modules, 272 files, exit 0. The 936 theorems of the 68 `module` equality proof files and
-  the 164 theorems of the 36 Instances use the three standard axioms (see section 2).
+  258 modules, 316 files, exit 0. The 1,224 theorems of the 85 `module` equality proof files and
+  the 202 theorems of the 47 Instances use the three standard axioms (see section 2).
 
 A reader of this repository alone checks that the headline theorems follow from the `Refines`
 statements and that the properties hold for the specifications. That the Rust satisfies the
