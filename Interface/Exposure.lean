@@ -1,6 +1,6 @@
 /-
   Interface of the extracted open-interest functions of `exposure.rs` and of the funded readers
-  of `state/feed_oi.rs`, programs/engine at commit 65ad1449: `effective_beta_limit`,
+  of `state/feed_oi.rs`, programs/engine at commit d8a4d29f: `effective_beta_limit`,
   `read_beta_limit_raw`, `beta_limit_quote_e6`, `bounded_worst_case_closeout_notional_for_liquidity`,
   `validate_cap_v2_live_post_notional`, `touch_feed_oi`, `feed_oi_increment_filled`,
   `feed_oi_decrement_filled`, `funded_filled_quote_e6`, `funded_open_count`,

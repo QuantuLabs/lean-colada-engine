@@ -1,6 +1,6 @@
 /-
   Interface of the extracted session arithmetic of `session.rs`, programs/engine at the program
-  candidate 65ad1449: the magnitude of a loss, the net return in basis points, the terminal value,
+  candidate d8a4d29f: the magnitude of a loss, the net return in basis points, the terminal value,
   the long-lived duration test, the non-negative reading of a metric and the legitimacy status
   code.
 -/

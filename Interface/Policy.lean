@@ -1,7 +1,7 @@
 /-
   Interface of the extracted market admission rules of `quote/policy.rs` and the guard order of
   `quote/guard.rs`, programs/engine at the program candidate 006d4f53 (the same extraction at
-  65ad1449): the oracle flag tests, the routeability, risk tier, cap safety, policy tier,
+  d8a4d29f): the oracle flag tests, the routeability, risk tier, cap safety, policy tier,
   temporal depth and margin pair rules, the guard precedence and the numeric envelope.
 -/
 module

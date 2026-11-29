@@ -1,6 +1,6 @@
 /-
   The protective settlement timeout of `accounting::liquidation` at the program candidate
-  65ad1449: `validate_protective_settlement_timeout_vnext` (liquidation.rs:138), with the signature
+  d8a4d29f: `validate_protective_settlement_timeout_vnext` (liquidation.rs:138), with the signature
   Aeneas gives it, stated against `Spec/ProtectiveTimeout.lean`.
 -/
 module

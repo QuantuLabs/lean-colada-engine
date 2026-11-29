@@ -1,6 +1,6 @@
 /-
   Interface of two extracted exit-path functions of `accounting/close.rs`, programs/engine at
-  commit 65ad1449: `decrease_remaining_allocated_atoms` (close.rs:455) and `degraded_close_price`
+  commit d8a4d29f: `decrease_remaining_allocated_atoms` (close.rs:455) and `degraded_close_price`
   (close.rs:806). The position is abstract, read through its allocated atoms and signed size.
   `degraded_close_price` calls the secure fill `secure::checked_secure_fill` (secure.rs:98), kept
   opaque at extraction: the statements on a call with a reference take what the secure fill

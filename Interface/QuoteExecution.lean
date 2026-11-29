@@ -1,6 +1,6 @@
 /-
   The other quote functions of `quote/` at the program candidate 006d4f53 (the same extraction at
-  65ad1449): in `quote/execution.rs`, `oracle_deviation_ok` (:12), the two `from_vnext`
+  d8a4d29f): in `quote/execution.rs`, `oracle_deviation_ok` (:12), the two `from_vnext`
   constructors (:52, :69), `VNextMode::action` (:229) and `VNextMode::mode` (:243),
   `cached_close_revision_contract` (:259), `position_lifecycle_admissible` (:280),
   `position_notional_admissible` (:296), `funding_remainder_is_canonical` (:311), `position_resize`

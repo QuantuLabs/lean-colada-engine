@@ -1,5 +1,5 @@
 /-
-  `accounting::solvency::net_exposure_within_limit` (solvency.rs:774 at 65ad1449 of the Colada
+  `accounting::solvency::net_exposure_within_limit` (solvency.rs:782 at d8a4d29f of the Colada
   program repository): its signature as Aeneas gives it, and what it returns, stated against
   `Spec/NetM.lean`; the number of the error `NetExposureLimitExceeded`.
 -/

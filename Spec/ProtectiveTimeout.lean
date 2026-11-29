@@ -1,7 +1,7 @@
 /-
   The protective settlement timeout rule of `accounting::liquidation`
   (`validate_protective_settlement_timeout_vnext`, liquidation.rs:138) at the program candidate
-  65ad1449, on integer values.
+  d8a4d29f, on integer values.
 -/
 module
 @[expose] public section

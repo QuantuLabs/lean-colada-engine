@@ -1,5 +1,5 @@
 /-
-  The plan appliers of the exit paths at the program candidate 65ad1449, on the extraction of
+  The plan appliers of the exit paths at the program candidate d8a4d29f, on the extraction of
   `Interface/Incentive.lean`: `apply_live_close_full_margin_plan` (close.rs:389),
   `apply_live_close_full_position_plan` (close.rs:428), `apply_terminal_collect_margin_plan_vnext`
   (terminal.rs:221), `apply_terminal_collect_bucket_plan_vnext` (terminal.rs:234),
