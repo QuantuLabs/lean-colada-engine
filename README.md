@@ -378,27 +378,47 @@ after it; `accounting/tests.rs` adds tests.
   refuses with `StateVersionMismatch` an observation that is not equal to the account's last joint
   observation on every field but its hash, its represented funding revision and its accepted feed
   OI revision, and is otherwise the same check at the issue slot.
-- In the census of the five modules above, `accounting::solvency` now has 30 functions: 26
-  translated, 0 refused, 4 above the memory cap and 13 proven (`step_side`,
+- `terminal_finalize_economic_position` (terminal.rs:637) of `accounting::terminal`, from its own
+  extraction at d8a4d29f (`--start-from` on it, with the account encoders kept opaque, so the
+  position encoder `PositionVNext::encode` it calls first is a Lean `opaque` constant). It is
+  proven against `Spec/TerminalFinalize.lean` on every position whose encoding returns, and
+  stated here (`Interface/TerminalFinalize.lean`), with headline theorems
+  (`Headline/TerminalFinalize.lean`): a position that comes out of a terminal finalize has an
+  entry notional of 0 and is otherwise the position that went in; in a pending episode, a
+  position that is neither collected nor finalized, or a finalized position that still carries a
+  size, a price, a notional, a remainder, a funding checkpoint, atoms, a gross credit or a
+  transition nonce, is refused with `OperationSequenceMismatch`; outside a pending episode, a
+  position with an entry notional is refused with `InvalidAccountData`; an error of the encoder
+  is returned as it is.
+- Taken one at a time at d8a4d29f with `-sequential`, and with the account encoders, the wide
+  conversions, the `U256` operations and the `q64` products kept opaque (`Real/GENERATE.md` in
+  the overlay), the 12 functions of the five modules for which Aeneas passed the 2.5 GB cap in
+  the census translate, with no refused body (Aeneas at most 696 MB, for
+  `candidate_accept_joint_observation_secure_vnext`). `terminal_finalize_economic_position` is
+  the one of the 12 proven so far.
+- In the census of the five modules above, `accounting::solvency` now has 30 functions: 30
+  translated, 0 refused, 0 above the memory cap and 13 proven (`step_side`,
   `net_exposure_within_limit`, the two new functions, `spend_funded_loss`,
   `apply_live_close_full_solvency_plan` and the seven functions of `Spec/SolvencyCheck.lean`). The
-  five modules total 77 functions: 60 translated, 5 refused, 12 above the cap, 45 proven (with the
+  five modules total 77 functions: 72 translated, 5 refused, 0 above the cap, 46 proven (with the
   three close rewards, the two solvency functions of the close, the seven functions of
   `Spec/SolvencyCheck.lean`, `candidate_reclassify_frozen_settler_rewards`,
   `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext`,
-  `candidate_enter_non_oracle_incident_vnext`, the three bucket appliers and
-  `candidate_enter_terminal_margin_vnext`). The other 28 functions of `solvency` have the
+  `candidate_enter_non_oracle_incident_vnext`, the three bucket appliers,
+  `candidate_enter_terminal_margin_vnext` and `terminal_finalize_economic_position`). The other
+  28 functions of `solvency` have the
   source of 65ad1449 and were not taken again one at a time.
 
-In all, 259 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+In all, 260 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
 `accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`,
 `apply_live_close_full_solvency_plan` and the seven functions of `Spec/SolvencyCheck.lean` of
 `accounting::solvency`,
 `candidate_reclassify_frozen_settler_rewards`, `liquidation_reward_cap_atoms`,
 `closeout_capacity_sufficient_vnext` and `candidate_enter_non_oracle_incident_vnext` of
 `accounting::liquidation`, and the three bucket appliers and
-`candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, each on an extraction
-whose code is that of d8a4d29f. 211 of the 259 are stated here, in `Interface/`.
+`candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, and
+`terminal_finalize_economic_position` of `accounting::terminal`, each on an extraction whose code
+is that of d8a4d29f. 212 of the 260 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -844,6 +864,25 @@ Solvency checks of a full close (`Headline/SolvencyCheck.lean`, `accounting::sol
 - `degraded_ok`: a full close passes the degraded check only with such an observation, and with
   every test of the live check passing at the issue slot in place of the acceptance slot.
 
+Terminal finalize of a position (`Headline/TerminalFinalize.lean`, `accounting::terminal`; each
+statement but the last assumes that the position encoder, kept opaque, accepts the position):
+- `ok_notional_zero`: a position that the terminal finalize returns is the position given, or
+  that position with its entry notional set to 0; either way it reads as the position given with
+  an entry notional of 0 and every other field unchanged.
+- `pending_status_refused`: in a pending episode, a vacant, initialized, open or liquidated
+  position is refused with `OperationSequenceMismatch` (75).
+- `pending_finalized_refused`: in a pending episode, a finalized position that still carries a
+  transition nonce, a size, an entry price or notional, a pnl or funding remainder, a funding
+  checkpoint, allocated atoms or a terminal gross credit is refused with
+  `OperationSequenceMismatch`.
+- `settled_notional_refused`: outside a pending episode, a position with an entry notional is
+  refused with `InvalidAccountData`.
+- `ok_iff`: the terminal finalize lets a position through exactly when, in a pending episode, it
+  is collected, or finalized and carrying nothing, or, outside a pending episode, its entry
+  notional is 0.
+- `Refines.encode_err` (`Interface/TerminalFinalize.lean`): when the encoder refuses the position
+  with an error, the terminal finalize returns that error.
+
 Bucket appliers and terminal entry (`Headline/BucketApply.lean`, `accounting::{close, terminal}`;
 the ring applier, kept opaque, is assumed to return on the owner ring and on the fee ring, and
 the margin encoder, kept opaque, to return):
@@ -951,9 +990,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 32 functions of
+- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 31 functions of
   `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 12 above the memory cap, 15 translated), the `num::u256` division and the `secure`
+  by Aeneas, 26 translated, among them the 11 others that passed the memory cap in the census), the `num::u256` division and the `secure`
   fill and nine `convert` functions that use it, and the oracle evidence, composite, stored and
   frontier paths.
 - The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
@@ -963,6 +1002,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   `candidate_enter_terminal_margin_vnext`: their
   statements assume that the encoder returns on every margin, and read its answer (encoded, or
   refused with an error).
+- The answer of the position encoder `PositionVNext::encode`, kept opaque in the extraction of
+  `terminal_finalize_economic_position`: its statements read the encoder's answer (accepted, or
+  refused with an error that the function returns) and say nothing of which positions it refuses.
 - The answer of the ring applier `accounting::ring::apply_trader_ring_plan`, kept opaque in the
   extraction of the three bucket appliers: their statements take its answers on the owner ring
   and on the fee ring as hypotheses, and say nothing of the two rings it writes.

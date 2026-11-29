@@ -121,8 +121,8 @@ same, word for word, except for the two `i64::try_from` models of the session co
 No theorem unfolds the models 2 to 5. The theorems that use these functions hold whatever the
 functions return.
 
-Nine functions of the engine are Lean `opaque` constants, with no body and no model, in two
-extractions at 65ad1449 and three at d8a4d29f:
+Ten functions of the engine are Lean `opaque` constants, with no body and no model, in two
+extractions at 65ad1449 and four at d8a4d29f:
 
 - `secure::checked_secure_fill` (`secure.rs:98`), in the exit extraction `Exit1`: its body calls
   the `U256` division (section 6). `degraded_close_price` calls it, and the statements of
@@ -159,6 +159,11 @@ extractions at 65ad1449 and three at d8a4d29f:
   fee ring of the bucket; the statements of `Interface/BucketApply.lean` take its two answers as
   hypotheses and say nothing of the rings it writes. They assume that the margin encoder returns
   on every margin, as in item 29.
+- `PositionVNext::encode` (`state/accounts.rs:849`), in the extraction `Exit7` of
+  `terminal_finalize_economic_position` at d8a4d29f (section 5, item 36): the function encodes
+  the position first and returns the encoder's error, if any. The statements of
+  `Interface/TerminalFinalize.lean` hold on every position whose encoding returns: refused, the
+  function returns the same error; accepted, it returns what `Spec/TerminalFinalize.lean` says.
 
 No theorem uses the extraction `Ring65b` yet.
 
@@ -558,6 +563,17 @@ No theorem uses the extraction `Ring65b` yet.
     The degraded check is proven with the derived `Clone` and `PartialEq` of
     `JointObservationVNext` (the `PartialEq` is equality, field by field); the interface reads its
     test through `agrees`, which the instance defines as the equality of the 20 other fields.
+36. **Terminal finalize of a position at d8a4d29f.** `terminal_finalize_economic_position`
+    (`accounting::terminal`) is proven on the extraction `Real/Exit7`, taken with `--start-from`
+    on it, with `-sequential` and the opaque list of item 33 (the position encoder is the one
+    reached), against `Spec/TerminalFinalize.lean`, on every position whose encoding returns; no
+    refused body, no `FnOnce` rename. In the LEAN-FIN3 census (65ad1449, default schedule, no
+    opaque name) it was one of 12 functions for which Aeneas passed the 2.5 GB cap; with
+    `-sequential` and the opaque list, Aeneas translates it at 62 MB and the 11 others at most
+    696 MB. `Interface/TerminalFinalize.lean` reads a position through the eleven fields the
+    function reads (`Pos`: the pending flag as its `u8` value, the status variant by variant) and
+    names `clearNotional` the position with its entry notional set to 0, which the instance
+    defines as the extracted record update of the Rust write `position.entry_notional_quote_e6 = 0`.
 
 ## 6. Not covered
 
@@ -576,8 +592,9 @@ No theorem uses the extraction `Ring65b` yet.
   the 75 of 65ad1449, each extracted alone with `--start-from`, and the two new functions of
   `solvency`, extracted together): 5 functions that Aeneas refuses (`plan_live_close_full`,
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
-  `plan_terminal_finalize_vnext`), 12 for which Aeneas passes the 2.5 GB cap, and 18 translated but
-  not proven. 42 are proven.
+  `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap
+  any more (the 12 of the census translate one at a time with `-sequential` and opaque
+  encoders, item 36), and 26 translated but not proven. 46 are proven.
 - The value of `checked_secure_fill`, of `checked_bucket_claim_total` and `apply_trader_ring_plan`
   in `Real/Ring65b`, and of `apply_trader_ring_plan` in `Real/Exit4` (section 4).
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand
