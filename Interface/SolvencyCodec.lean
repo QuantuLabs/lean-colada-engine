@@ -256,4 +256,16 @@ structure EncodeRefines (m : Model) : Prop where
   encode_err : ∀ s, ¬ (m.validate_intrinsic s = ok (.Ok ()) ∧ m.validate_common (m.jo s) = ok (.Ok ())) →
     ∃ e, m.encode s = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA
 
+/-- The statements on `JointObservationVNext::decode`. Two observations laid out as the same bytes
+    are equal (`jfields` keeps every field). On every input the decoder returns: `Ok j` with the
+    input laid out as `JoLayout` of `j` and `validate_common` accepting `j`, or `InvalidAccountData`,
+    and then no observation `validate_common` accepts is laid out as the input. -/
+structure JoDecodeRefines (m : Model) : Prop where
+  jo_unique : ∀ b j j', JoLayout b (m.jfields j) → JoLayout b (m.jfields j') → j = j'
+  jo_decode : ∀ b, ∃ y, m.jo_decode b = ok y ∧
+    match y with
+    | .Ok j => JoLayout b.val (m.jfields j) ∧ m.validate_common j = ok (.Ok ())
+    | .Err e => m.code e = INVALID_ACCOUNT_DATA ∧
+        ¬ ∃ j, JoLayout b.val (m.jfields j) ∧ m.validate_common j = ok (.Ok ())
+
 end Interface.SolvencyCodec

@@ -243,6 +243,7 @@ Headline.FreezeCore
 Headline.Freeze
 Headline.Accept
 # LEAN-P2: codecs of state::accounts (solvency account, joint observation, position).
+Props.ByteLayout
 Interface.SolvencyCodec
 Interface.PositionCodec
 Headline.SolvencyCodec
