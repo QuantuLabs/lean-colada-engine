@@ -310,3 +310,21 @@ Headline.OracleComposite
 Interface.OracleEvidenceLayout
 Props.OracleEvidenceLayout
 Headline.OracleEvidenceLayout
+
+# Lane p6 (oracle caps, route, admission, liveness): specifications, interfaces and headlines.
+Spec.OracleCaps
+Interface.OracleCaps
+Headline.OracleCaps
+Interface.RouteGeneration
+Headline.RouteGeneration
+Interface.OracleCapsSampled
+Headline.OracleCapsSampled
+Spec.OracleFeedDepth
+Interface.OracleFeedDepth
+Headline.OracleFeedDepth
+Spec.RouteActivation
+Interface.RouteActivation
+Headline.RouteActivation
+Spec.OracleLiveness
+Interface.OracleLiveness
+Headline.OracleLiveness
