@@ -346,3 +346,8 @@ Spec.AccountsWrite
 Props.AccountsWrite
 Interface.AccountsWrite
 Headline.AccountsWrite
+
+Spec.OracleFrontier
+Interface.OracleFrontier
+Props.OracleFrontier
+Headline.OracleFrontier
