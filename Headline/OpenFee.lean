@@ -6,7 +6,8 @@
   the debited atoms go, none created or lost; the charge of a zero rate and of a zero charge; its
   first refusals in the order of the Rust. For its two callers: the atoms of the trader moved by
   the allocation and by the fee, none created or lost; their refusals before the fee, in the order
-  of the Rust; after the Open allocation, the answer is the fee's.
+  of the Rust; after the Open allocation, the answer is the fee's. For the three: with a protocol
+  share and a creator share of at most 10,000 bps together, no refusal with `Underflow`.
 -/
 module
 public import Interface.OpenFee
@@ -446,7 +447,7 @@ theorem open_with_fee_allocation_refused (h : Refines m) (g : m.G) (t : m.T)
     ∃ e, m.candidate_open_allocation_with_pool_fee g t vault a n c tf ps plo phi dec =
       ok (.Err e) ∧ m.code e = k :=
   (h.open_with_fee g t vault a n c tf ps plo phi dec).spec_err (by
-    unfold openWithFee; rw [hk]; try rfl)
+    unfold openWithFee; rw [hk])
 
 /-- After a successful Open allocation, the answer of the Open with fee is the Open fee's on the
     allocated margin and bucket, refusals included. -/
@@ -526,8 +527,7 @@ theorem increase_shape_refused (h : Refines m) (g : m.G) (t : m.T) (p : m.P)
       ok (.Err e) ∧ m.code e = k :=
   (h.increase_with_fee g t p vault a n c tf ps plo phi dec).spec_err (by
     unfold increaseWithFee
-    rw [hs, if_neg (by decide), hk]
-    try rfl)
+    rw [hs, if_neg (by decide), hk])
 
 /-- Then the refusal of `validate_vault_ledger`, with its code. -/
 theorem increase_ledger_refused (h : Refines m) (g : m.G) (t : m.T) (p : m.P)
@@ -614,5 +614,282 @@ theorem increase_with_fee_moves (h : Refines m) {g : m.G} {t : m.T} {p : m.P}
       (m.rdG g).claims + (m.protocol o).val + (m.creator o).val := by
     simp only [hg']
   refine ⟨e2, q2, by omega, q3, by omega, q5, by omega⟩
+
+/-! ### No `Underflow` when the two shares are at most 10,000 bps together -/
+
+/-- Two shares of a fee, each rounded down, whose rates sum to at most 10,000 bps are together at
+    most the fee. -/
+theorem part_add_le {F ps cs : Nat} (hps : ps + cs ≤ 10000) : part F ps + part F cs ≤ F := by
+  unfold part
+  have h3 : F * ps + F * cs ≤ F * 10000 := by
+    rw [← Nat.mul_add]; exact Nat.mul_le_mul_left F hps
+  omega
+
+/-- Two quotients rounded down by `dh`, of dividends that sum to at most `z`, are together at most
+    `z` divided by a positive `dl ≤ dh` and rounded up. -/
+theorem floor_add_le_ceil {x y z dl dh : Nat} (hl : 0 < dl) (hlh : dl ≤ dh) (hxy : x + y ≤ z) :
+    x / dh + y / dh ≤ ColadaEngineM.ceilDiv z dl := by
+  unfold ColadaEngineM.ceilDiv
+  have h1 := Nat.div_mul_le_self x dh
+  have h2 := Nat.div_mul_le_self y dh
+  have h4 : x / dh * dl ≤ x / dh * dh := Nat.mul_le_mul_left _ hlh
+  have h5 : y / dh * dl ≤ y / dh * dh := Nat.mul_le_mul_left _ hlh
+  have h3 : (x / dh + y / dh) * dl ≤ z + dl - 1 := by rw [Nat.add_mul]; omega
+  exact (Nat.le_div_iff_mul_le hl).mpr h3
+
+/-- With `0 < p_lo ≤ p_hi` and a protocol share and a creator share of at most 10,000 bps
+    together, the two shares of the trader fee, converted at `p_hi` and rounded down, are together
+    at most the debit, the charge (the trader fee plus the pool cost) converted at `p_lo` and
+    rounded up, at any scale. -/
+theorem shares_le_debit {F c ps cs plo phi s : Nat} (hp : 0 < plo ∧ plo ≤ phi)
+    (hps : ps + cs ≤ 10000) :
+    payoutAtoms (part F ps) phi s + payoutAtoms (part F cs) phi s ≤ debitAtoms (F + c) plo s := by
+  unfold payoutAtoms debitAtoms
+  apply floor_add_le_ceil (Nat.mul_pos hp.1 (by decide)) (Nat.mul_le_mul_right _ hp.2)
+  have h1 : part F ps + part F cs ≤ F + c := by have := part_add_le (F := F) hps; omega
+  have h2 : (part F ps + part F cs) * s * 2 ^ 64 ≤ (F + c) * s * 2 ^ 64 :=
+    Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ h1)
+  rw [Nat.add_mul (part F ps) (part F cs) s,
+    Nat.add_mul (part F ps * s) (part F cs * s) (2 ^ 64)] at h2
+  exact h2
+
+/-- The free-atoms check of a margin never answers `Underflow`. -/
+theorem freeAtoms_ne_underflow (g : Margin) : freeAtoms g ≠ .error UNDERFLOW := by
+  intro h
+  unfold freeAtoms at h
+  by_cases h1 : U64_MAX < nonfree g
+  · rw [if_pos h1] at h; exact absurd (Except.error.inj h) (by decide)
+  rw [if_neg h1] at h
+  by_cases h2 : g.recognized < nonfree g
+  · rw [if_pos h2] at h; exact absurd (Except.error.inj h) (by decide)
+  rw [if_neg h2] at h
+  cases h
+
+/-- The vault ledger check never answers `Underflow`. -/
+theorem marketFree_ne_underflow (g : Margin) (vault : Nat) :
+    marketFree g vault ≠ .error UNDERFLOW := by
+  intro h
+  unfold marketFree at h
+  by_cases h1 : vault < g.recognized
+  · rw [if_pos h1] at h; exact absurd (Except.error.inj h) (by decide)
+  rw [if_neg h1] at h
+  by_cases h2 : U64_MAX < nonfree g
+  · rw [if_pos h2] at h; exact absurd (Except.error.inj h) (by decide)
+  rw [if_neg h2] at h
+  by_cases h3 : g.recognized < nonfree g
+  · rw [if_pos h3] at h; exact absurd (Except.error.inj h) (by decide)
+  rw [if_neg h3] at h
+  cases h
+
+/-- On the specification, with a protocol share and a creator share of at most 10,000 bps
+    together, the Open fee never answers `Underflow`. -/
+theorem poolFee_ne_underflow {g : Margin} {t : Bucket} {cs n c tf ps plo phi dec : Nat}
+    (hps : ps + cs ≤ 10000) : poolFee g t cs n c tf ps plo phi dec ≠ .error UNDERFLOW := by
+  intro h
+  unfold poolFee at h
+  by_cases h1 : plo = 0 ∨ phi = 0 ∨ phi < plo
+  · rw [if_pos h1] at h; exact absurd (Except.error.inj h) (by decide)
+  rw [if_neg h1] at h
+  by_cases h2 : 2500 < cs
+  · rw [if_pos h2] at h; exact absurd (Except.error.inj h) (by decide)
+  rw [if_neg h2] at h
+  by_cases h3 : U64_MAX < traderFee n tf + c
+  · rw [if_pos h3] at h; exact absurd (Except.error.inj h) (by decide)
+  rw [if_neg h3] at h
+  by_cases h4 : traderFee n tf + c = 0 ∧ 6 ≤ dec ∧ dec ≤ 9
+  · rw [if_pos h4] at h
+    cases hf : freeAtoms g with
+    | error e =>
+      rw [hf] at h
+      simp only [Except.error.injEq] at h
+      subst h
+      exact freeAtoms_ne_underflow g hf
+    | ok f => rw [hf] at h; cases h
+  rw [if_neg h4] at h
+  cases hs : ColadaEngineM.collateralScale dec with
+  | error e => rw [hs] at h; simp only [Except.error.injEq] at h; exact absurd h (by decide)
+  | ok s =>
+    rw [hs] at h
+    simp only at h
+    have hle : payoutAtoms (part (traderFee n tf) ps) phi s +
+        payoutAtoms (part (traderFee n tf) cs) phi s ≤ debitAtoms (traderFee n tf + c) plo s :=
+      shares_le_debit ⟨by omega, by omega⟩ hps
+    generalize hd : debitAtoms (traderFee n tf + c) plo s = d at h hle
+    generalize hp : payoutAtoms (part (traderFee n tf) ps) phi s = pa at h hle
+    generalize hc : payoutAtoms (part (traderFee n tf) cs) phi s = ca at h hle
+    by_cases c1 : U64_MAX < d
+    · rw [if_pos c1] at h; exact absurd (Except.error.inj h) (by decide)
+    rw [if_neg c1] at h
+    by_cases c2 : U64_MAX < pa
+    · rw [if_pos c2] at h; exact absurd (Except.error.inj h) (by decide)
+    rw [if_neg c2] at h
+    by_cases c3 : U64_MAX < ca
+    · rw [if_pos c3] at h; exact absurd (Except.error.inj h) (by decide)
+    rw [if_neg c3] at h
+    rw [if_neg (show ¬ d < pa + ca by omega)] at h
+    by_cases c5 : t.free < d
+    · rw [if_pos c5] at h; exact absurd (Except.error.inj h) (by decide)
+    rw [if_neg c5] at h
+    by_cases c6 : U64_MAX < g.backing + (d - pa - ca)
+    · rw [if_pos c6] at h; exact absurd (Except.error.inj h) (by decide)
+    rw [if_neg c6] at h
+    by_cases c7 : U64_MAX < g.claims + pa + ca
+    · rw [if_pos c7] at h; exact absurd (Except.error.inj h) (by decide)
+    rw [if_neg c7] at h
+    cases hf : freeAtoms
+        { g with backing := g.backing + (d - pa - ca), claims := g.claims + pa + ca } with
+    | error e =>
+      rw [hf] at h
+      simp only [Except.error.injEq] at h
+      subst h
+      exact freeAtoms_ne_underflow _ hf
+    | ok f => rw [hf] at h; cases h
+
+/-- The Open allocation never answers `Underflow`. -/
+theorem openAllocation_ne_underflow (g : Margin) (t : Bucket) (same : Bool) (vault a : Nat) :
+    openAllocation g t same vault a ≠ .error UNDERFLOW := by
+  intro h
+  unfold openAllocation at h
+  by_cases h1 : same = false
+  · rw [if_pos h1] at h; exact absurd (Except.error.inj h) (by decide)
+  rw [if_neg h1] at h
+  by_cases h2 : g.active = false
+  · rw [if_pos h2] at h; exact absurd (Except.error.inj h) (by decide)
+  rw [if_neg h2] at h
+  by_cases h3 : g.badDebt ≠ 0
+  · rw [if_pos h3] at h; exact absurd (Except.error.inj h) (by decide)
+  rw [if_neg h3] at h
+  cases hm : marketFree g vault with
+  | error e =>
+    rw [hm] at h
+    simp only [Except.error.injEq] at h
+    subst h
+    exact marketFree_ne_underflow g vault hm
+  | ok f =>
+    rw [hm] at h
+    simp only at h
+    by_cases c1 : t.allocated ≠ 0 ∨ t.count ≠ 0
+    · rw [if_pos c1] at h; exact absurd (Except.error.inj h) (by decide)
+    rw [if_neg c1] at h
+    by_cases c2 : a = 0 ∨ t.free < a ∨ f < a
+    · rw [if_pos c2] at h; exact absurd (Except.error.inj h) (by decide)
+    rw [if_neg c2] at h
+    by_cases c3 : U64_MAX < g.alloc + a
+    · rw [if_pos c3] at h; exact absurd (Except.error.inj h) (by decide)
+    rw [if_neg c3] at h
+    by_cases c4 : U64_MAX < g.rev + 1
+    · rw [if_pos c4] at h; exact absurd (Except.error.inj h) (by decide)
+    rw [if_neg c4] at h
+    by_cases c5 : U64_MAX < t.rev + 1
+    · rw [if_pos c5] at h; exact absurd (Except.error.inj h) (by decide)
+    rw [if_neg c5] at h
+    cases h
+
+/-- On the specification, with a protocol share and a creator share of at most 10,000 bps
+    together, the Open with fee never answers `Underflow`. -/
+theorem openWithFee_ne_underflow {g : Margin} {t : Bucket} {same : Bool}
+    {cs vault a n c tf ps plo phi dec : Nat} (hps : ps + cs ≤ 10000) :
+    openWithFee g t same cs vault a n c tf ps plo phi dec ≠ .error UNDERFLOW := by
+  intro h
+  unfold openWithFee at h
+  cases ho : openAllocation g t same vault a with
+  | error e =>
+    rw [ho] at h
+    simp only [Except.error.injEq] at h
+    subst h
+    exact openAllocation_ne_underflow g t same vault a ho
+  | ok r =>
+    obtain ⟨g', t', k⟩ := r
+    rw [ho] at h
+    simp only at h
+    exact poolFee_ne_underflow hps h
+
+/-- On the specification, with a protocol share and a creator share of at most 10,000 bps
+    together and a shape check that does not answer `Underflow`, the Increase with fee never
+    answers `Underflow`. -/
+theorem increaseWithFee_ne_underflow {g : Margin} {t : Bucket} {same : Bool}
+    {shp : Except Nat Unit} {pa cs vault a n c tf ps plo phi dec : Nat}
+    (hshp : shp ≠ .error UNDERFLOW) (hps : ps + cs ≤ 10000) :
+    increaseWithFee g t same shp pa cs vault a n c tf ps plo phi dec ≠ .error UNDERFLOW := by
+  intro h
+  unfold increaseWithFee at h
+  by_cases h0 : same = false
+  · rw [if_pos h0] at h; exact absurd (Except.error.inj h) (by decide)
+  rw [if_neg h0] at h
+  cases shp with
+  | error e =>
+    simp only [Except.error.injEq] at h
+    subst h
+    exact hshp rfl
+  | ok u =>
+    cases u
+    simp only at h
+    cases hm : marketFree g vault with
+    | error e =>
+      rw [hm] at h
+      simp only [Except.error.injEq] at h
+      subst h
+      exact marketFree_ne_underflow g vault hm
+    | ok f =>
+      rw [hm] at h
+      simp only at h
+      by_cases c1 : g.active = false ∨ t.count ≠ 1 ∨ t.allocated ≠ pa ∨ a = 0 ∨ t.free < a ∨
+          f < a
+      · rw [if_pos c1] at h; exact absurd (Except.error.inj h) (by decide)
+      rw [if_neg c1] at h
+      by_cases c2 : g.badDebt ≠ 0
+      · rw [if_pos c2] at h; exact absurd (Except.error.inj h) (by decide)
+      rw [if_neg c2] at h
+      by_cases c3 : U64_MAX < g.alloc + a
+      · rw [if_pos c3] at h; exact absurd (Except.error.inj h) (by decide)
+      rw [if_neg c3] at h
+      by_cases c4 : U64_MAX < t.allocated + a
+      · rw [if_pos c4] at h; exact absurd (Except.error.inj h) (by decide)
+      rw [if_neg c4] at h
+      by_cases c5 : U64_MAX < g.rev + 1
+      · rw [if_pos c5] at h; exact absurd (Except.error.inj h) (by decide)
+      rw [if_neg c5] at h
+      by_cases c6 : U64_MAX < t.rev + 1
+      · rw [if_pos c6] at h; exact absurd (Except.error.inj h) (by decide)
+      rw [if_neg c6] at h
+      exact poolFee_ne_underflow hps h
+
+/-- With a protocol share and a creator share of at most 10,000 bps together, the Open fee never
+    refuses with `Underflow` (13): its two shares, converted at `p_hi` and rounded down, are
+    together at most its debit. -/
+theorem pool_fee_no_underflow (h : Refines m) {a : m.A} {n c : Std.U64} {tf ps : Std.U16}
+    {plo phi : Std.U128} {dec : Std.U8} {e : m.E}
+    (hps : ps.val + (m.share (m.margin a)).val ≤ 10000)
+    (hx : m.candidate_open_pool_fee a n c tf ps plo phi dec = ok (.Err e)) :
+    m.code e ≠ UNDERFLOW := by
+  intro hc
+  have hs := (h.pool_fee a n c tf ps plo phi dec).err_spec hx
+  rw [hc] at hs
+  exact poolFee_ne_underflow hps hs
+
+/-- The same for the Open with fee. -/
+theorem open_with_fee_no_underflow (h : Refines m) {g : m.G} {t : m.T} {vault a n c : Std.U64}
+    {tf ps : Std.U16} {plo phi : Std.U128} {dec : Std.U8} {e : m.E}
+    (hps : ps.val + (m.share g).val ≤ 10000)
+    (hx : m.candidate_open_allocation_with_pool_fee g t vault a n c tf ps plo phi dec =
+      ok (.Err e)) :
+    m.code e ≠ UNDERFLOW := by
+  intro hc
+  have hs := (h.open_with_fee g t vault a n c tf ps plo phi dec).err_spec hx
+  rw [hc] at hs
+  exact openWithFee_ne_underflow hps hs
+
+/-- The same for the Increase with fee. -/
+theorem increase_with_fee_no_underflow (h : Refines m) {g : m.G} {t : m.T} {p : m.P}
+    {vault a n c : Std.U64} {tf ps : Std.U16} {plo phi : Std.U128} {dec : Std.U8} {e : m.E}
+    (hps : ps.val + (m.share g).val ≤ 10000)
+    (hx : m.candidate_increase_allocation_with_pool_fee g t p vault a n c tf ps plo phi dec =
+      ok (.Err e)) :
+    m.code e ≠ UNDERFLOW := by
+  intro hc
+  have hs := (h.increase_with_fee g t p vault a n c tf ps plo phi dec).err_spec hx
+  rw [hc] at hs
+  exact increaseWithFee_ne_underflow
+    (fun hk => absurd (RealSpec.PositionShape.shape_error hk) (by decide)) hps hs
 
 end Headline.OpenFee
