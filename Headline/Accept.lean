@@ -53,8 +53,8 @@ theorem requires (h : Refines m) {s : m.S} {j : m.J} {f : m.F} {l : m.L} {k : m.
   obtain ⟨hno, hf, -⟩ := @tail_ok m.B m.dec _ _ _ _ ht
   exact ⟨hs, ⟨b, hb⟩, hr, hla, hl, ho, hno, hf⟩
 
-/-- No write: the function writes nothing exactly for an observation (commit kind `Observe`)
-    whose candidate the encoder writes to the bytes it writes for the account. -/
+/-- No write: when the function writes nothing, the commit kind is `Observe` and the encoder
+    writes the candidate to the bytes it writes for the account. -/
 theorem noWrite (h : Refines m) {s : m.S} {j : m.J} {f : m.F} {l : m.L} {k : m.K} {n : m.N}
     {y1 y2 : core.result.Result m.B m.E} (h1 : m.encode s = ok y1)
     (h2 : m.encode (m.cand s j f l n) = ok y2)
@@ -115,6 +115,24 @@ theorem commit (h : Refines m) {s : m.S} {j : m.J} {f : m.F} {l : m.L} {k : m.K}
       have := (@RealSpec.SolvencyEncodes.encodesTo_true _ m.dec (m.encR y2) b).2 hb2
       rw [hu] at this; cases this; rfl
     exact hn ⟨hob, this⟩
+
+/-- No write, both ways: an answer of the function that is not a refusal is no write exactly when
+    the commit kind is `Observe` and the encoder writes the candidate to the bytes it writes for
+    the account. -/
+theorem noWrite_iff (h : Refines m) {s : m.S} {j : m.J} {f : m.F} {l : m.L} {k : m.K} {n : m.N}
+    {y1 y2 : core.result.Result m.B m.E} (h1 : m.encode s = ok y1)
+    (h2 : m.encode (m.cand s j f l n) = ok y2) {o : m.O}
+    (hc : m.candidate_accept_joint_observation_secure_vnext s j f l k n = ok (.Ok o)) :
+    o = m.noWrite ↔ ((m.rd s j f l k n).observe = true ∧
+      ∃ b, m.encR y1 = .ok b ∧ m.encR y2 = .ok b) := by
+  constructor
+  · rintro rfl
+    exact noWrite h h1 h2 hc
+  · intro hq
+    by_cases hw : o = m.noWrite
+    · exact hw
+    · obtain ⟨c, -, -, -, -, hn⟩ := commit h h1 h2 hc hw
+      exact absurd hq hn
 
 /-- Mismatched secure references (exactly one of the next and the current set) are refused with
     `InvalidAccountData`. -/
