@@ -114,10 +114,10 @@ aside.
   headline theorems (`Headline/Quote.lean`); the other 28 `quote` functions proven again at
   006d4f53 are stated in `Interface/Policy.lean` and `Interface/QuoteExecution.lean` (section "At
   the program candidate 65ad1449").
-- Five functions of the `pnl` island are stated here (`Interface/Pnl.lean`):
+- Six functions of the `pnl` island are stated here (`Interface/Pnl.lean`):
   `num::i128::div_i128_floor`, `funding::funding_pnl_for_signed_size_values`,
-  `pnl::funded_net_and_capped`, `pnl::price_pnl_for_quote_notional` and `pnl::close_owner_delta`,
-  with headline theorems (`Headline/Pnl.lean`).
+  `pnl::funded_signed_floor`, `pnl::funded_net_and_capped`, `pnl::price_pnl_for_quote_notional`
+  and `pnl::close_owner_delta`, with headline theorems (`Headline/Pnl.lean`).
 - 3 functions are translated at 006d4f53 and not at 8f7606dd: `accounting::solvency::step_side`
   (solvency.rs:437) and `state::episode::read_u64`, `read_i64` (episode.rs:136, 147). All three
   are proven and stated here.
@@ -244,7 +244,7 @@ change, the 4 of c28dc4d3, the 49 proven again or added at 006d4f53 (`secure` 4,
 `pnl` 4, `step_side` and the two episode readers), the 2 of 3131d3ec, and the net test, the 16
 functions of the exit extraction and the protective settlement timeout at 65ad1449. 229 of them
 are proven on extractions whose code is that of 65ad1449, and the 8 functions of `cross` on their
-extraction at 8f7606dd, whose Charon output at 65ad1449 is the same apart from `ColadaError`. 210
+extraction at 8f7606dd, whose Charon output at 65ad1449 is the same apart from `ColadaError`. 211
 of the 237 are stated here, in `Interface/`.
 
 ### At the program candidate d8a4d29f
@@ -503,7 +503,7 @@ In all, 285 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new f
 `candidate_expire_settler_rewards` of `accounting::liquidation`, and `solvency_encodes_to` and
 `validate_live_inactive_unlatched_solvency` of `accounting::solvency`, each on an extraction whose
 code is that of d8a4d29f (for the sixteen functions of `num` and of the live liability, apart from
-the limb loops of the hand model). 263 of the 285 are stated here, in `Interface/`.
+the limb loops of the hand model). 264 of the 285 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -1141,7 +1141,7 @@ Protective settlement timeout at 65ad1449 (`Headline/ProtectiveTimeout.lean`,
 These are proven on the specifications, in `Props/`, `ColadaEngine/Proofs/` and, for the secure
 step at 006d4f53, `Spec/SecureCandidateM.lean`. The equality of each of these specifications to its
 extracted function is proven outside this repository; it is stated in `Interface/` for the secure
-step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/SecureStep.lean`,
+step, the 38 `quote` functions and six `pnl` functions at 006d4f53 (`Interface/SecureStep.lean`,
 `Interface/Quote.lean`, `Interface/Policy.lean`, `Interface/QuoteExecution.lean`,
 `Interface/Pnl.lean`) and for the `funding` and `margin` functions
 (`Interface/Funding.lean`, `Interface/Margin.lean`), and not yet for the others.
@@ -1201,9 +1201,9 @@ step, the 38 `quote` functions and five `pnl` functions at 006d4f53 (`Interface/
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
 - The plain island of `route`: its equality to the specification is proven outside this
-  repository, but it has no `Interface/` statement yet. In all, 22 of the 285 functions proven at
-  d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of `oracle::caps`, 1 of
-  `state::matcher` (`OracleSample::has_temporal_floor`, proven with `route`) and 1 of `pnl`.
+  repository, but it has no `Interface/` statement yet. In all, 21 of the 285 functions proven at
+  d8a4d29f have no `Interface/` statement: 18 of `oracle::route`, 2 of `oracle::caps` and 1 of
+  `state::matcher` (`OracleSample::has_temporal_floor`, proven with `route`).
 - The value of the `U256` atom conversions in the pool fee: they are opaque, and the statements hold
   whatever they return.
 - When the cross moves and the pool fee fail, and the bytes of the accounts they return:

@@ -1,8 +1,8 @@
 /-
   The pnl functions at the program candidate 006d4f53 (`006d4f53` of the Colada program
   repository; the same source at 3131d3ec): `num::i128::div_i128_floor` (num/i128.rs:14),
-  `funding::funding_pnl_for_signed_size_values` (funding.rs:92), `pnl::funded_net_and_capped`
-  (pnl.rs:16), `pnl::price_pnl_for_quote_notional` (pnl.rs:48) and `pnl::close_owner_delta`
+  `funding::funding_pnl_for_signed_size_values` (funding.rs:92), `pnl::funded_signed_floor`
+  (pnl.rs:8), `pnl::funded_net_and_capped` (pnl.rs:16), `pnl::price_pnl_for_quote_notional` (pnl.rs:48) and `pnl::close_owner_delta`
   (pnl.rs:73). Their signatures as Aeneas gives them, and what they return, stated against
   `Spec/FundingM.lean` and `Spec/PnlCloseM.lean`, the errors of the specifications read as the
   codes of `EngineError` (`Custom(n)` as `n`, the other variants as `2^32 + k`).
@@ -15,7 +15,7 @@ open Aeneas Aeneas.Std Result
 
 namespace Interface.Pnl
 open ColadaEngineM (MathError)
-open ColadaEngineM.Funding (FundingError divFloor fundingPnl pricePnl fundedNet)
+open ColadaEngineM.Funding (FundingError divFloor fundingPnl pricePnl fundedNet fundedSignedFloor)
 open RealSpec.PnlCloseM (CloseError closeOwnerDelta)
 
 /-- The `EngineError` code of a funding error: `Overflow` is `Custom(12)` (`ColadaError::Overflow`),
@@ -69,6 +69,7 @@ structure Model where
   div_i128_floor : Std.I128 → Std.I128 → Result (core.result.Result Std.I128 E)
   funding_pnl_for_signed_size_values : Std.I64 → Std.I128 → Std.I128 → Std.U64 →
     Result (core.result.Result (Std.I64 × Std.U64) E)
+  funded_signed_floor : Bool → Std.U128 → Bool → Result Std.I128
   funded_net_and_capped : Std.I64 → Std.U64 → Std.U64 → Std.I128 → Std.I128 → Std.U64 → Bool →
     Result (core.result.Result (Std.I128 × Std.I128) ME)
   price_pnl_for_quote_notional : Std.I64 → Std.U64 → Std.U64 → Std.U64 →
@@ -88,7 +89,8 @@ def Model.readNet (m : Model) : core.result.Result (Std.I128 × Std.I128) m.ME �
   | .Err e => .error (m.math e)
 
 /-- On every input, each function returns (no panic, no failed arithmetic check) and its Rust
-    result reads as the specification of the same name; `MathError` is read one to one. -/
+    result reads as the specification of the same name; `funded_signed_floor` when its quotient
+    plus one is below `2^127`. `MathError` is read one to one. -/
 structure Refines (m : Model) : Prop where
   div_i128_floor : ∀ (n d : Std.I128),
     Interface.Refines m.code (m.div_i128_floor n d) (·.val)
@@ -98,6 +100,8 @@ structure Refines (m : Model) : Prop where
     Interface.Refines m.code (m.funding_pnl_for_signed_size_values size entry current carry)
       (fun p => (p.1.val, p.2.val))
       ((fundingPnl size.val entry.val current.val carry.val).mapError fundingCode)
+  funded_signed_floor : ∀ (neg : Bool) (q : Std.U128) (rem : Bool), q.val + 1 < 2 ^ 127 →
+    ∃ z, m.funded_signed_floor neg q rem = ok z ∧ z.val = fundedSignedFloor neg q.val rem
   funded_net_and_capped : ∀ (size : Std.I64) (entry exit : Std.U64) (checkpoint current : Std.I128)
     (alloc : Std.U64) (credit : Bool),
     ∃ r, m.funded_net_and_capped size entry exit checkpoint current alloc credit = ok r ∧

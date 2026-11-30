@@ -239,7 +239,7 @@ No theorem uses the extraction `Ring65b` yet.
    `module` files, which import the `module` specifications of this repository (`Spec/QuoteM`,
    `Spec/PolicyM`, `Spec/QuoteAdmitM`, `Spec/QuoteResizeM`, `Spec/QuoteCloseM`, `Spec/QuoteModesM`,
    `Spec/FundingM`, `Spec/PnlCloseM`); `Interface/Quote.lean` states ten `quote` functions and
-   `Interface/Pnl.lean` five `pnl` functions (item 14); `Interface/Policy.lean` and
+   `Interface/Pnl.lean` six `pnl` functions (item 14); `Interface/Policy.lean` and
    `Interface/QuoteExecution.lean` state the other 28 `quote` functions (item 22).
 9. **`import all`.** Seven Instances use `import all`: six (`CandOpen`, `OracleBudget`, `PoolFee`,
    `SecureStep`, `Session`, `SessionArith`) on the overlay file they restate, to read bodies the
@@ -302,8 +302,10 @@ No theorem uses the extraction `Ring65b` yet.
     `n`, the other variants as in item 3), reads a `MathError` through `math`, stated one to one,
     and reads the solvency record that `close_owner_delta` tests through `funded_loss.is_some()`
     and `secure_reference.is_none()`. The Instance proves each code equal to the code of the
-    overlay's error map, variant by variant. The source of these functions at 3131d3ec is that of
-    006d4f53.
+    overlay's error map, variant by variant. `funded_signed_floor` is stated when its quotient plus
+    one is below `2^127`, the condition of the overlay's theorem; both calls from
+    `funded_net_and_capped` have a quotient below `2^109`. The source of these functions at
+    3131d3ec is that of 006d4f53.
 15. **`funding` and `margin`.** Their proofs are `module` copies of the plain proofs, on the same
     extractions at 8f7606dd (`Real/Funding`, `Real/Margin`), against `module` copies of their
     specifications (`Spec/FundingM`, `Spec/FundingRevM`, `Spec/MarginM`). Two of them need more
