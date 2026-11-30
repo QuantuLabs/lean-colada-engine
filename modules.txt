@@ -91,10 +91,12 @@ Interface.CandOpen
 Interface.Session
 Interface.Bytes
 Interface.AccountsRead
+Interface.AccountsBytes
 Interface.OracleAdmit
 Interface.Liveness
 Interface.Codec
 Interface.StateBytes
+Interface.MatcherBytes
 Interface.Cross
 Interface.CrossCalls
 Interface.PoolFee

@@ -232,10 +232,10 @@ No theorem uses the extraction `Ring65b` yet.
 8. **Islands without an `Interface/` statement yet.** The equality proofs of `route`, of part of
    `state`, and of `quote`, `policy`, `guard`, `pnl` and `secure` at 8f7606dd, are plain Lean files
    (`funding` and `margin`: item 15; `convert`: item 16; `accounting::pool`, `exposure` and
-   `session`: item 20). A `module` file cannot import them, and a plain Instance file passes the
-   2.5 GB memory cap used for this work (the import base of a plain file alone passes it). For these
-   islands the link between the specifications here and the Rust is made in the overlay, not in
-   `Interface/`. At 006d4f53, the proofs of `quote` (with `policy` and `guard`) and `pnl` are
+   `session`: item 20; `state::accounts`: item 46). A `module` file cannot import them, and a
+   plain Instance file passes the 2.5 GB memory cap used for this work (the import base of a plain
+   file alone passes it). For these islands the link between the specifications here and the Rust
+   is made in the overlay, not in `Interface/`. At 006d4f53, the proofs of `quote` (with `policy` and `guard`) and `pnl` are
    `module` files, which import the `module` specifications of this repository (`Spec/QuoteM`,
    `Spec/PolicyM`, `Spec/QuoteAdmitM`, `Spec/QuoteResizeM`, `Spec/QuoteCloseM`, `Spec/QuoteModesM`,
    `Spec/FundingM`, `Spec/PnlCloseM`); `Interface/Quote.lean` states ten `quote` functions and
@@ -714,6 +714,20 @@ No theorem uses the extraction `Ring65b` yet.
     the input; `read_array32` and `read_u64` with the end of their bytes inside a `usize`;
     `header` and `zero` on inputs they accept, with nothing on the inputs they refuse; `decode`
     on every byte, the status read through its `repr(u8)` value.
+45. **Matcher byte helpers at 8f7606dd.** `custom`, `array::<N>`, `zeros`, `header` and `put`
+    (`state::matcher`) were proven outside this repository with no `Interface/` statement.
+    `Interface/MatcherBytes.lean` reads `MatcherError` through the number of each variant, as
+    `Interface/Error.lean` does, and names the four variants that `header` and `array` return.
+    `array` and `zeros` are stated with the end of their bytes inside a `usize`, `header` for a
+    length of at least 9, and `put` with the value inside the output, as the overlay's theorems
+    are.
+46. **Account byte helpers at 8f7606dd.** `validate_locked_fee_bps`, `decode_bool`, the four enum
+    decoders, `U192VNext::from_le_limbs` and `to_le_limbs`, `read_u8` and `is_zero32`
+    (`state::accounts`) were proven outside this repository in a plain Lean file (item 8). The
+    overlay repeats those proofs in a `module` file, which its Instance imports.
+    `Interface/AccountsBytes.lean` leaves the enum and `U192VNext` types abstract: an enum decoder
+    is stated by the bytes it accepts, with nothing on the value it returns, and the two limb
+    functions by their round trip, as the overlay's theorems give them.
 
 ## 6. Not covered
 
