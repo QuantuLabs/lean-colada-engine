@@ -9,6 +9,8 @@
   four fields the binding check reads; a solvency account through its six live liability fields
   (`liab`, of the same type as a candidate, `liabOf`) and the rest of its fields (`idS`). What the
   functions return is stated against `Spec/AccountingMod.lean`, an `EngineError` read as its code.
+  The vault ledger check `validate_vault_ledger` (:352) has its own model (`LedgerModel`), a margin
+  read as the `Margin` of `Spec/OpenAllocation.lean`, and is stated against its `marketFree`.
 -/
 module
 public import Interface.Basic
@@ -82,5 +84,21 @@ structure Refines (m : Model) : Prop where
     Interface.Refines m.code (m.validate_maintenance_liquidation_vnext atoms delta notional bps pLo d)
       (fun r => (r.1.val, r.2.val))
       (maintenance atoms.val delta.val notional.val bps.val pLo.val d.val)
+
+/-- `validate_vault_ledger` and the reading of a margin account as the `Margin` of
+    `Spec/OpenAllocation.lean` (its recognized raw atoms and its seed, allocated user, backing and
+    payable claim atoms among its fields). -/
+structure LedgerModel where
+  E : Type
+  code : E → Nat
+  G : Type
+  rdG : G → RealSpec.OpenAllocation.Margin
+  validate_vault_ledger : G → Std.U64 → Result (core.result.Result Std.U64 E)
+
+/-- `validate_vault_ledger` returns on every input and reads as `marketFree` of the margin and the
+    vault's raw atoms. -/
+structure LedgerRefines (m : LedgerModel) : Prop where
+  ledger : ∀ g vault, Interface.Refines m.code (m.validate_vault_ledger g vault) (fun v => v.val)
+    (RealSpec.OpenAllocation.marketFree (m.rdG g) vault.val)
 
 end Interface.AccountingMod

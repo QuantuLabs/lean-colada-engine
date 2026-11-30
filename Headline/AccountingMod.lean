@@ -5,7 +5,9 @@
   rounded down plus the owner delta, at most the requirement, the maintenance rate of the notional
   rounded up), each refusal with its condition; the binding check accepts exactly the margin of the
   given market, incarnation, collateral descriptor and descriptor hash; the store writes the six
-  live liability fields and no other field; each error constructor gives its code.
+  live liability fields and no other field; each error constructor gives its code; the vault
+  ledger check accepts exactly when the vault covers the recognized atoms and the ledger adds up,
+  each refusal with its condition.
 -/
 module
 public import Interface.AccountingMod
@@ -206,5 +208,65 @@ theorem maintenance_above (hm : Refines m) {atoms : Std.U64} {delta : Std.I128}
       m.code e = 108 :=
   (hm.maintenance atoms delta notional bps pLo d).spec_err
     (RealSpec.AccountingMod.maintenance_above hs hp hq he hr ha)
+
+/-! ### `validate_vault_ledger` -/
+
+section Ledger
+variable {l : LedgerModel}
+open RealSpec.OpenAllocation (nonfree)
+
+/-- The ledger check accepts exactly when the vault covers the recognized atoms and the ledger adds
+    up: the vault holds at least the market's recognized raw atoms, and its seed, allocated user,
+    backing and payable claim atoms sum to at most `u64::MAX` and to at most the recognized raw
+    atoms. -/
+theorem ledger_admitted (hl : LedgerRefines l) (g : l.G) (vault : Std.U64) :
+    (∃ v, l.validate_vault_ledger g vault = ok (.Ok v)) ↔
+      (l.rdG g).recognized ≤ vault.val ∧ nonfree (l.rdG g) ≤ RealSpec.OpenAllocation.U64_MAX ∧
+        nonfree (l.rdG g) ≤ (l.rdG g).recognized := by
+  have hr := hl.ledger g vault
+  constructor
+  · rintro ⟨v, hv⟩
+    obtain ⟨h1, h2, h3, -⟩ := (RealSpec.AccountingMod.marketFree_ok_iff _ _ _).1 (hr.ok_spec hv)
+    exact ⟨h1, h2, h3⟩
+  · rintro ⟨h1, h2, h3⟩
+    obtain ⟨v, hv, -⟩ :=
+      hr.spec_ok ((RealSpec.AccountingMod.marketFree_ok_iff _ _ _).2 ⟨h1, h2, h3, rfl⟩)
+    exact ⟨v, hv⟩
+
+/-- An accepted ledger check answers the market's free atoms: with the seed, allocated user,
+    backing and payable claim atoms they make up the recognized raw atoms. -/
+theorem ledger_answer (hl : LedgerRefines l) {g : l.G} {vault v : Std.U64}
+    (hv : l.validate_vault_ledger g vault = ok (.Ok v)) :
+    v.val = (l.rdG g).recognized - nonfree (l.rdG g) ∧
+      v.val + nonfree (l.rdG g) = (l.rdG g).recognized := by
+  obtain ⟨-, -, h3, e⟩ :=
+    (RealSpec.AccountingMod.marketFree_ok_iff _ _ _).1 ((hl.ledger g vault).ok_spec hv)
+  exact ⟨e, by omega⟩
+
+/-- A vault holding fewer raw atoms than the market recognizes is refused with
+    `CollateralLedgerMismatch` (74). -/
+theorem ledger_vault_short (hl : LedgerRefines l) {g : l.G} {vault : Std.U64}
+    (h : vault.val < (l.rdG g).recognized) :
+    ∃ e, l.validate_vault_ledger g vault = ok (.Err e) ∧ l.code e = 74 :=
+  (hl.ledger g vault).spec_err (RealSpec.AccountingMod.marketFree_vault h)
+
+/-- Otherwise, seed, allocated user, backing and payable claim atoms summing above `u64::MAX` are
+    refused with `Overflow` (12). -/
+theorem ledger_overflow (hl : LedgerRefines l) {g : l.G} {vault : Std.U64}
+    (h1 : (l.rdG g).recognized ≤ vault.val)
+    (h2 : RealSpec.OpenAllocation.U64_MAX < nonfree (l.rdG g)) :
+    ∃ e, l.validate_vault_ledger g vault = ok (.Err e) ∧ l.code e = 12 :=
+  (hl.ledger g vault).spec_err (RealSpec.AccountingMod.marketFree_overflow h1 h2)
+
+/-- Otherwise, more of those atoms than recognized raw atoms are refused with
+    `CollateralLedgerMismatch` (74). -/
+theorem ledger_mismatch (hl : LedgerRefines l) {g : l.G} {vault : Std.U64}
+    (h1 : (l.rdG g).recognized ≤ vault.val)
+    (h2 : nonfree (l.rdG g) ≤ RealSpec.OpenAllocation.U64_MAX)
+    (h3 : (l.rdG g).recognized < nonfree (l.rdG g)) :
+    ∃ e, l.validate_vault_ledger g vault = ok (.Err e) ∧ l.code e = 74 :=
+  (hl.ledger g vault).spec_err (RealSpec.AccountingMod.marketFree_mismatch h1 h2 h3)
+
+end Ledger
 
 end Headline.AccountingMod

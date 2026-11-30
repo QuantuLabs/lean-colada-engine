@@ -4,10 +4,12 @@
   liquidation `validate_maintenance_liquidation_vnext` (mod.rs:191), the binding check
   `require_same_binding` (:334), the store of a live liability candidate
   `LiveLiabilityCandidate::store` (:57), and the eight error constructors (:294–:331). A refusal is
-  the code of its error. `validate_vault_ledger` (:352) is specified in `Spec/OpenAllocation.lean`.
+  the code of its error. `validate_vault_ledger` (:352) is specified in `Spec/OpenAllocation.lean`
+  (`marketFree`); its properties are stated at the end of this file.
 -/
 module
 public import Spec.ConvertM
+public import Spec.OpenAllocation
 @[expose] public section
 
 set_option linter.deprecated false
@@ -216,5 +218,69 @@ theorem maintenance_above {atoms : Nat} {delta : Int} {notional bps pLo d s : Na
 theorem binding_ok_iff (same : Bool) : binding same = .ok () ↔ same = true := by
   unfold binding
   cases same <;> simp
+
+/-! ### `validate_vault_ledger` (mod.rs:352): `RealSpec.OpenAllocation.marketFree` -/
+
+section Ledger
+open RealSpec.OpenAllocation (Margin nonfree marketFree)
+
+/-- The ledger check accepts exactly when the vault holds at least the recognized raw atoms and the
+    atoms that are not free (seed, allocated user, backing and payable claim atoms) sum to at most
+    `u64::MAX` and to at most the recognized raw atoms; it then answers the market's free atoms,
+    the recognized raw atoms minus those that are not free. -/
+theorem marketFree_ok_iff (g : Margin) (vault f : Nat) :
+    marketFree g vault = .ok f ↔
+      g.recognized ≤ vault ∧ nonfree g ≤ RealSpec.OpenAllocation.U64_MAX ∧
+        nonfree g ≤ g.recognized ∧ f = g.recognized - nonfree g := by
+  unfold marketFree
+  by_cases h1 : vault < g.recognized
+  · rw [if_pos h1]
+    constructor
+    · intro h; cases h
+    · rintro ⟨h, -⟩; omega
+  rw [if_neg h1]
+  by_cases h2 : RealSpec.OpenAllocation.U64_MAX < nonfree g
+  · rw [if_pos h2]
+    constructor
+    · intro h; cases h
+    · rintro ⟨-, h, -⟩; omega
+  rw [if_neg h2]
+  by_cases h3 : g.recognized < nonfree g
+  · rw [if_pos h3]
+    constructor
+    · intro h; cases h
+    · rintro ⟨-, -, h, -⟩; omega
+  rw [if_neg h3]
+  constructor
+  · intro h
+    cases h
+    exact ⟨by omega, by omega, by omega, rfl⟩
+  · rintro ⟨-, -, -, rfl⟩
+    rfl
+
+/-- A vault holding fewer raw atoms than the market recognizes: `CollateralLedgerMismatch`. -/
+theorem marketFree_vault {g : Margin} {vault : Nat} (h : vault < g.recognized) :
+    marketFree g vault = .error LEDGER := by
+  unfold marketFree
+  rw [if_pos h]
+  rfl
+
+/-- Atoms that are not free summing above `u64::MAX`: `Overflow`. -/
+theorem marketFree_overflow {g : Margin} {vault : Nat} (h1 : g.recognized ≤ vault)
+    (h2 : RealSpec.OpenAllocation.U64_MAX < nonfree g) :
+    marketFree g vault = .error OVERFLOW := by
+  unfold marketFree
+  rw [if_neg (by omega), if_pos h2]
+  rfl
+
+/-- More atoms that are not free than recognized raw atoms: `CollateralLedgerMismatch`. -/
+theorem marketFree_mismatch {g : Margin} {vault : Nat} (h1 : g.recognized ≤ vault)
+    (h2 : nonfree g ≤ RealSpec.OpenAllocation.U64_MAX) (h3 : g.recognized < nonfree g) :
+    marketFree g vault = .error LEDGER := by
+  unfold marketFree
+  rw [if_neg (by omega), if_neg (by omega), if_pos h3]
+  rfl
+
+end Ledger
 
 end RealSpec.AccountingMod
