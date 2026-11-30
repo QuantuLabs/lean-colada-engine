@@ -242,3 +242,6 @@ Headline.Increase
 Headline.FreezeCore
 Headline.Freeze
 Headline.Accept
+# LEAN-P13: the eight cross collateral moves of cross.rs, both ways, refusals included.
+Spec.CrossM
+Interface.CrossM
