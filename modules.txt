@@ -408,3 +408,6 @@ Headline.LiveClose
 Spec.LiveDecrease
 Interface.LiveDecrease
 Headline.LiveDecrease
+Spec.TerminalCollect
+Interface.TerminalCollect
+Headline.TerminalCollect
