@@ -264,3 +264,12 @@ Interface.TerminalEntryEnc
 Headline.TerminalEntryEnc
 Interface.AcceptEnc
 Headline.AcceptEnc
+
+# LEAN-P2: codecs of state::accounts (solvency account, joint observation, position).
+Props.ByteLayout
+Interface.SolvencyCodec
+Interface.PositionCodec
+Headline.SolvencyCodec
+Headline.PositionCodec
+Interface.AccountChecks
+Headline.AccountChecks
