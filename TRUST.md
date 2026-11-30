@@ -19,9 +19,9 @@ at d8a4d29f.
   Each Instance sets the fields of `Model` to the extracted functions and proves `Refines` for them;
   it also restates some headline theorems directly on the extracted functions. The overlay's gate
   builds every module one at a time and refuses `sorry`, an `axiom` declaration and `native_decide`
-  in every file it uses, the generated files and the hand models included. Last run on 2026-11-29:
-  258 modules, 316 files, exit 0. The 1,224 theorems of the 85 `module` equality proof files and
-  the 202 theorems of the 47 Instances use the three standard axioms (see section 2).
+  in every file it uses, the generated files and the hand models included. Last run on 2026-11-30:
+  315 modules, 373 files, exit 0. The 1,802 theorems of the 117 `module` equality proof files and
+  the 235 theorems of the 60 Instances use the three standard axioms (see section 2).
 
 A reader of this repository alone checks that the headline theorems follow from the `Refines`
 statements and that the properties hold for the specifications. That the Rust satisfies the
@@ -227,7 +227,7 @@ No theorem uses the extraction `Ring65b` yet.
    `Spec/OracleBudget`, `Spec/CandOpenM`, `Spec/SecureCandidateM`, and those of items 8, 15 to 17,
    19 and 20), and the reused files of `ColadaEngine/`. Its plain proof files use copies of the
    other specifications and properties; its gate compares each copy with the file here, apart from
-   the import lines (25 copies, 0 differences on 2026-11-29). Its Instances import `Interface/` and
+   the import lines (25 copies, 0 differences on 2026-11-30). Its Instances import `Interface/` and
    `Headline/`.
 8. **Islands without an `Interface/` statement yet.** The equality proofs of `route`, of part of
    `state`, and of `quote`, `policy`, `guard`, `pnl` and `secure` at 8f7606dd, are plain Lean files
