@@ -340,3 +340,9 @@ Interface.MarginCodec
 Interface.BucketCodec
 Headline.MarginCodec
 Headline.BucketCodec
+
+# state/accounts.rs byte writers, readers and checks (lane p8): specification, properties, interface, headline.
+Spec.AccountsWrite
+Props.AccountsWrite
+Interface.AccountsWrite
+Headline.AccountsWrite
