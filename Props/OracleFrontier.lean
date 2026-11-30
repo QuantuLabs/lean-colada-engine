@@ -248,6 +248,109 @@ theorem validateFrontier_ok_iff (l : List Nat) :
       · simp only [if_pos h7, need_ok, iff_self]
       · simp only [if_neg h7]
 
+/-- The rules of `validate_frontier`, in order: freshness, then by source (byte 107) the floor
+    rule of a zero block on sources 5 and 6, or the tag and the rules of `validate_f1`; on source 1
+    nothing for a zero block, or the tag and the rules of `validate_o1`; on source 7 the zero
+    block; nothing on another source. -/
+def frontierChecks (l : List Nat) : List (Bool × Rule) :=
+  (decide (l.length = 512) && decide (l[104]! = 0), .notFresh) ::
+  (if l[107]! = 5 ∨ l[107]! = 6 then
+    (if zero (range l 156 188) then
+      [(decide (l[107]! ≠ 6) || zero (range l 456 472), .floorWithoutFrontier)]
+     else (decide (l[184]! = TAG_F1), .tag) :: f1Checks l)
+  else if l[107]! = 1 then
+    (if zero (range l 156 188) then [] else (decide (l[184]! = TAG_O1), .tag) :: o1Checks l)
+  else if l[107]! = 7 then [(zero (range l 156 188), .pointBlock)]
+  else [])
+
+/-- `validate_frontier` is the chain of its rules: it refuses with a rule exactly when that rule's
+    condition is false and every earlier one holds (`firstFail_error_iff`). -/
+theorem validateFrontier_checks (l : List Nat) :
+    validateFrontier l = firstFail (frontierChecks l) := by
+  unfold validateFrontier frontierChecks
+  rw [validateF1_checks, validateO1_checks]
+  by_cases h56 : l[107]! = 5 ∨ l[107]! = 6
+  · simp only [if_pos h56]
+    cases zero (range l 156 188) <;>
+      simp only [Bool.false_eq_true, ↓reduceIte, firstFail, need_bind_unit]
+  · simp only [if_neg h56]
+    by_cases h1 : l[107]! = 1
+    · simp only [if_pos h1]
+      cases zero (range l 156 188) <;>
+        simp only [Bool.false_eq_true, ↓reduceIte, firstFail, need_bind_unit]
+    · simp only [if_neg h1]
+      by_cases h7 : l[107]! = 7
+      · simp only [if_pos h7, firstFail, need_bind_unit]
+      · simp only [if_neg h7, firstFail, need_bind_unit]
+
+/-- A refusal of a chain names one of its rules. -/
+theorem firstFail_error_mem (cs : List (Bool × Rule)) (r : Rule) (h : firstFail cs = .error r) :
+    r ∈ cs.map Prod.snd := by
+  induction cs with
+  | nil => simp [firstFail] at h
+  | cons c cs ih =>
+    obtain ⟨b, r'⟩ := c
+    cases b
+    · simp only [firstFail, need_bind, Bool.false_eq_true, ↓reduceIte, Except.error.injEq] at h
+      subst h; simp
+    · simp only [firstFail, need_bind, ↓reduceIte] at h
+      simp [ih h]
+
+theorem f1Checks_notFresh (l : List Nat) : Rule.notFresh ∉ (f1Checks l).map Prod.snd := by
+  unfold f1Checks
+  by_cases h5 : l[107]! = 5
+  · simp only [if_pos h5]; simp
+  · simp only [if_neg h5]; simp
+
+theorem o1Checks_notFresh (l : List Nat) : Rule.notFresh ∉ (o1Checks l).map Prod.snd := by
+  unfold o1Checks; simp
+
+/-- `validate_frontier` refuses `not-fresh` exactly when the snapshot is not 512 bytes or byte 104
+    is not 0: no later rule is `not-fresh`. -/
+theorem validateFrontier_notFresh_iff (l : List Nat) :
+    validateFrontier l = .error .notFresh ↔ ¬ (l.length = 512 ∧ l[104]! = 0) := by
+  refine ⟨fun h hf => ?_, validateFrontier_notFresh l⟩
+  rw [validateFrontier_checks] at h
+  unfold frontierChecks at h
+  have hb : (decide (l.length = 512) && decide (l[104]! = 0)) = true := by
+    simp only [Bool.and_eq_true, decide_eq_true_eq]; exact hf
+  rw [hb] at h
+  simp only [firstFail, need_bind, ↓reduceIte] at h
+  by_cases h56 : l[107]! = 5 ∨ l[107]! = 6
+  · rw [if_pos h56] at h
+    cases hz : zero (range l 156 188)
+    · rw [hz] at h
+      simp only [Bool.false_eq_true, ↓reduceIte] at h
+      have hm := firstFail_error_mem _ _ h
+      simp only [List.map_cons, List.mem_cons] at hm
+      rcases hm with e | hm
+      · cases e
+      · exact f1Checks_notFresh l hm
+    · rw [hz] at h
+      simp only [↓reduceIte] at h
+      have hm := firstFail_error_mem _ _ h
+      simp at hm
+  · rw [if_neg h56] at h
+    by_cases h1 : l[107]! = 1
+    · rw [if_pos h1] at h
+      cases hz : zero (range l 156 188)
+      · rw [hz] at h
+        simp only [Bool.false_eq_true, ↓reduceIte] at h
+        have hm := firstFail_error_mem _ _ h
+        simp only [List.map_cons, List.mem_cons] at hm
+        rcases hm with e | hm
+        · cases e
+        · exact o1Checks_notFresh l hm
+      · rw [hz] at h
+        simp [firstFail] at h
+    · rw [if_neg h1] at h
+      by_cases h7 : l[107]! = 7
+      · rw [if_pos h7] at h
+        have hm := firstFail_error_mem _ _ h
+        simp at hm
+      · rw [if_neg h7] at h
+        simp [firstFail] at h
+
 /-! ## The kinds of a code -/
 
 /-- A code has a kind exactly when it is 0 to 7 or 9 to 13; among the sixteen nibble values, 8,
@@ -289,6 +392,51 @@ theorem kindOf_some (c k : Nat) (h : kindOf c = some k) :
         · split at h
           · cases h; omega
           · cases h
+
+/-- A list of codes has its kinds exactly when no code lacks one. -/
+theorem mapM_none_iff (cs : List Nat) : cs.mapM kindOf = none ↔ ∃ c ∈ cs, kindOf c = none := by
+  induction cs with
+  | nil => simp
+  | cons c cs ih =>
+    rw [List.mapM_cons]
+    cases hk : kindOf c with
+    | none => simp [hk]
+    | some k =>
+      cases hks : cs.mapM kindOf with
+      | none => simpa [hk, hks] using ih
+      | some ks => simpa [hk, hks] using ih
+
+/-- `decode_f1` returns no record exactly when the snapshot is not 512 bytes, its tag at 184 is
+    not `0x81`, or one of its first `min n 5` codes has no kind (8 or above 13). -/
+theorem decodeF1_none_iff (l : List Nat) :
+    decodeF1 l = none ↔
+      ¬ (l.length = 512 ∧ l[184]! = TAG_F1) ∨
+        ∃ c ∈ (nibbles l).take (min l[185]! 5), kindOf c = none := by
+  unfold decodeF1
+  by_cases hc : l.length = 512 ∧ l[184]! = TAG_F1
+  · rw [if_pos hc]
+    cases hm : ((nibbles l).take (min l[185]! 5)).mapM kindOf with
+    | none =>
+      exact ⟨fun _ => Or.inr ((mapM_none_iff _).mp hm), fun _ => rfl⟩
+    | some ks =>
+      constructor
+      · intro e; cases e
+      · rintro (h | h)
+        · exact absurd hc h
+        · rw [← mapM_none_iff, hm] at h; cases h
+  · rw [if_neg hc]
+    exact ⟨fun _ => Or.inl hc, fun _ => rfl⟩
+
+/-- `decode_o1` returns no record exactly when the snapshot is not 512 bytes or its tag at 184 is
+    not `0x82`. -/
+theorem decodeO1_none_iff (l : List Nat) :
+    decodeO1 l = none ↔ ¬ (l.length = 512 ∧ l[184]! = TAG_O1) := by
+  unfold decodeO1
+  by_cases hc : l.length = 512 ∧ l[184]! = TAG_O1
+  · rw [if_pos hc]
+    exact ⟨fun e => (by cases e), fun h => absurd hc h⟩
+  · rw [if_neg hc]
+    exact ⟨fun _ => hc, fun _ => rfl⟩
 
 /-! ## The kind loop -/
 

@@ -75,6 +75,13 @@ theorem validate_frontier_not_fresh {m : Model} (h : Refines m) (s : Slice Std.U
   rw [h.validate_frontier, validateFrontier_notFresh _ hn]
   rfl
 
+/-- `validate_frontier` never panics and answers the first rule of `frontierChecks` (freshness,
+    then by source the floor, tag and `validate_f1` or `validate_o1` rules, or the point block)
+    whose condition is false, or `Ok(())`. -/
+theorem validate_frontier_rules {m : Model} (h : Refines m) (s : Slice Std.U8) :
+    m.validate_frontier s = ok (toR (firstFail (frontierChecks (vals s.val)))) := by
+  rw [h.validate_frontier, validateFrontier_checks]
+
 /-- `validate_frontier` accepts exactly a fresh 512-byte snapshot that, by source (byte 107), on
     sources 5 and 6 has a zero block (on source 6 with a zero floor at 456..472) or an F1 tag that
     `validate_f1` accepts, on source 1 a zero block or an O1 tag that `validate_o1` accepts, on
@@ -161,6 +168,24 @@ theorem o1_valid_decodes {m : Model} (h : Refines m) (s : Slice Std.U8)
     have e : (readO1 m x).wireAge = u16 (vals s.val) 172 := by rw [hx]
     simp only [readO1] at e
     rw [e]; exact hw
+
+/-- `decode_f1` never panics and returns no record exactly when the snapshot is not 512 bytes, its
+    tag at 184 is not `0x81`, or one of its first `min n 5` codes has no kind. -/
+theorem decode_f1_none {m : Model} (h : Refines m) (s : Slice Std.U8) :
+    m.decode_f1 s = ok none ↔
+      ¬ ((vals s.val).length = 512 ∧ (vals s.val)[184]! = TAG_F1) ∨
+        ∃ c ∈ (nibbles (vals s.val)).take (min (vals s.val)[185]! 5), kindOf c = none := by
+  obtain ⟨o, ho, hm⟩ := h.decode_f1 s
+  rw [ho, ← decodeF1_none_iff, ← hm]
+  cases o <;> simp
+
+/-- `decode_o1` never panics and returns no record exactly when the snapshot is not 512 bytes or
+    its tag at 184 is not `0x82`. -/
+theorem decode_o1_none {m : Model} (h : Refines m) (s : Slice Std.U8) :
+    m.decode_o1 s = ok none ↔ ¬ ((vals s.val).length = 512 ∧ (vals s.val)[184]! = TAG_O1) := by
+  obtain ⟨o, ho, hm⟩ := h.decode_o1 s
+  rw [ho, ← decodeO1_none_iff, ← hm]
+  cases o <;> simp
 
 /-- A witness that `validate_witness` accepts against a snapshot whose O1 block `validate_o1`
     accepts has an index (byte 14) below 5, and the snapshot's mask at 294 is `2^index`. -/
