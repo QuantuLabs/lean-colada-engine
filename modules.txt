@@ -245,3 +245,7 @@ Headline.Accept
 Spec.FeedOiTail
 Interface.FeedOiTail
 Headline.FeedOiTail
+Spec.EpisodeCodec
+Props.EpisodeCodec
+Interface.EpisodeCodec
+Headline.EpisodeCodec
