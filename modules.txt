@@ -256,3 +256,6 @@ Headline.OracleFeedDepth
 Spec.RouteActivation
 Interface.RouteActivation
 Headline.RouteActivation
+Spec.OracleLiveness
+Interface.OracleLiveness
+Headline.OracleLiveness
