@@ -639,7 +639,9 @@ a theorem says that the extracted function equals its specification, including w
 with which error, on a model extracted automatically from the Rust by an unverified translator from
 the program's own text (neither the function nor a function it calls is rewritten, and none of them
 is replaced by a body written by hand in Lean), with no hypothesis on the answer of another
-function; "on a rewritten form": the same, on the extraction of a copy of the source in which the
+function; the text is the candidate d8a4d29f's, or, for the functions named as such below, the text
+of a branch of the program that adopts a form (the extraction embeds that branch's source files byte
+for byte); "on a rewritten form": the same, on the extraction of a copy of the source in which the
 function, or a function it calls, is written in another form that the translators take (that the
 form answers as the original Rust is read and tested, not proven; TRUST.md, section 4); "on a hand
 model of a body": the extraction calls a body written by hand in Lean for a function of the engine
@@ -697,20 +699,20 @@ hypotheses of those statements (TRUST.md, section 1); it is not added by hand.
 | `state::reward` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
 | **Total** | **475** | **399** | **68** | **3** | **0** | **0** | **0** | **5** |
 
-In all, 399 of the 475 functions are proven at d8a4d29f on the program's own text, 68 more on a
-rewritten form, 3 on a hand model of a body. Of the 399, 6 are proven on the program's source at
-wt/prog-forms-b 14ee7551, the branch of the program that adopts the form (the candidate d8a4d29f
-still has the original body; the extraction is that branch's text byte for byte):
-`CrossAllocationVNext::encode`, `CrossAllocationVNext::decode`,
-`PositionAuthorizationLocatorVNext::decode`, `PositionVNext::decode`, `OrderIntentVNext::encode`,
-`OrderIntentVNext::decode`. Of the counted functions, 165 were added on 30/11 (section "At the
-program candidate d8a4d29f: functions added on 30/11"). 11 of the 305, stated one way only before,
-now have their refusals stated too: `candidate_open_pool_fee`,
-`candidate_open_allocation_with_pool_fee`, `candidate_increase_allocation_with_pool_fee`,
-`candidate_cross_principal`, `candidate_cross_fund`, `candidate_cross_reserve_order`,
-`candidate_cross_cancel_order`, `candidate_cross_consume_order`, `candidate_cross_decrease`,
-`candidate_cross_pending_return`, `candidate_cross_sweep`. 7 of the 305, under a declared hypothesis
-before, are now proven with no hypothesis on another function's answer:
+In all, 399 of the 475 functions are proven on the program's own text (393 at d8a4d29f, 6 at a
+branch of the program that adopts their form), 68 more on a rewritten form, 3 on a hand model of a
+body. Of the 399, 6 are proven on the program's source at wt/prog-forms-b 14ee7551, the branch of
+the program that adopts the form (the candidate d8a4d29f still has the original body; the extraction
+is that branch's text byte for byte): `CrossAllocationVNext::encode`,
+`CrossAllocationVNext::decode`, `PositionAuthorizationLocatorVNext::decode`,
+`PositionVNext::decode`, `OrderIntentVNext::encode`, `OrderIntentVNext::decode`. Of the counted
+functions, 165 were added on 30/11 (section "At the program candidate d8a4d29f: functions added on
+30/11"). 11 of the 305, stated one way only before, now have their refusals stated too:
+`candidate_open_pool_fee`, `candidate_open_allocation_with_pool_fee`,
+`candidate_increase_allocation_with_pool_fee`, `candidate_cross_principal`, `candidate_cross_fund`,
+`candidate_cross_reserve_order`, `candidate_cross_cancel_order`, `candidate_cross_consume_order`,
+`candidate_cross_decrease`, `candidate_cross_pending_return`, `candidate_cross_sweep`. 7 of the 305,
+under a declared hypothesis before, are now proven with no hypothesis on another function's answer:
 `candidate_enter_non_oracle_incident_vnext`, `candidate_reclassify_frozen_settler_rewards`,
 `validate_live_inactive_unlatched_solvency`, `solvency_encodes_to`,
 `candidate_accept_joint_observation_secure_vnext`, `candidate_enter_terminal_margin_vnext`,
