@@ -242,3 +242,22 @@ Headline.Increase
 Headline.FreezeCore
 Headline.Freeze
 Headline.Accept
+# Lane p3: the byte codecs of state::{reward, cross, orders} (close reward, cross bucket, cross allocation, order intent records).
+Spec.CodecBytes
+Spec.RewardCodec
+Props.RewardCodec
+Interface.CodecVals
+Interface.RewardCodec
+Headline.RewardCodec
+Spec.CrossBucketCodec
+Props.CrossBucketCodec
+Interface.CrossBucketCodec
+Headline.CrossBucketCodec
+Spec.CrossAllocationCodec
+Props.CrossAllocationCodec
+Interface.CrossAllocationCodec
+Headline.CrossAllocationCodec
+Spec.OrderIntentCodec
+Props.OrderIntentCodec
+Interface.OrderIntentCodec
+Headline.OrderIntentCodec
