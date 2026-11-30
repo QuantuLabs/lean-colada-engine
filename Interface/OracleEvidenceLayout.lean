@@ -1,0 +1,21 @@
+/-
+  The statements of `layout` (evidence.rs:225) and `classic_live_depth` (evidence.rs:272) of
+  `oracle/evidence.rs` as one structure: the propositions `RefinesLayout` and `RefinesLiveDepth` of
+  `Interface/OracleEvidence.lean`, on the same model.
+-/
+module
+public import Interface.OracleEvidence
+@[expose] public section
+
+namespace Interface.OracleEvidenceLayout
+open Interface.OracleEvidence
+
+/-- `layout` and `classic_live_depth` of the model return the specification's answers on their
+    domains: `RefinesLayout` (at most 10 rows in all, on an account of at most 10,485,760 bytes) and
+    `RefinesLiveDepth` (an account of 651 to 10,485,760 bytes whose bytes 649 and 650 add up to at
+    most 10). -/
+structure Refines (m : Model) : Prop where
+  layout : RefinesLayout m
+  live_depth : RefinesLiveDepth m
+
+end Interface.OracleEvidenceLayout
