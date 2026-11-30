@@ -250,3 +250,5 @@ Spec.OracleComposite
 Interface.OracleComposite
 Props.OracleComposite
 Headline.OracleComposite
+Props.OracleEvidenceLayout
+Headline.OracleEvidenceLayout
