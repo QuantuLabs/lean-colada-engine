@@ -256,3 +256,7 @@ Spec.MarketCodec
 Props.MarketCodec
 Interface.MarketCodec
 Headline.MarketCodec
+Spec.RuntimeCodec
+Props.RuntimeCodec
+Interface.RuntimeCodec
+Headline.RuntimeCodec
