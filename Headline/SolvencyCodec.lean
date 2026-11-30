@@ -1,8 +1,10 @@
 /-
-  Headline theorems on the extracted encoders of `MarketSolvencyVNext` and `JointObservationVNext`
+  Headline theorems on the codecs of `MarketSolvencyVNext` and `JointObservationVNext`
   (`state/accounts.rs`, programs/engine at commit d8a4d29f), from `Interface.SolvencyCodec`: they
-  always return, they return `Ok` exactly when the validations accept, the bytes of an `Ok` are
-  laid out field by field (`Layout`, `JoLayout`), and every refusal is `InvalidAccountData`.
+  always return, the encoders return `Ok` exactly when the validations accept, the bytes of an `Ok`
+  are laid out field by field (`Layout`, `JoLayout`), every refusal is `InvalidAccountData`, the
+  decoders refuse exactly the inputs that are not the bytes of an accepted value, and decoding the
+  bytes an encoder writes gives back the value.
 -/
 module
 public import Interface.SolvencyCodec
@@ -291,5 +293,65 @@ theorem jo_encode_decode (he : EncodeRefines m) (hd : JoDecodeRefines m) (b : Sl
   obtain ⟨hl, hc⟩ := hm
   obtain ⟨a, ha, hla⟩ := he.jo_encode_ok j hc
   exact ⟨a, ha, jo_layout_bytes _ _ _ hla hl⟩
+
+/-- `MarketSolvencyVNext::decode` returns on every input (no panic, no divergence). -/
+theorem decode_returns (hd : DecodeRefines m) (b : Slice Std.U8) : ∃ y, m.decode b = ok y := by
+  obtain ⟨y, hy, -⟩ := hd.decode b
+  exact ⟨y, hy⟩
+
+/-- Every refusal of `MarketSolvencyVNext::decode` is `InvalidAccountData`. -/
+theorem decode_err_code (hd : DecodeRefines m) (b : Slice Std.U8) (e : m.E)
+    (he : m.decode b = ok (.Err e)) : m.code e = INVALID_ACCOUNT_DATA := by
+  obtain ⟨y, hy, hm⟩ := hd.decode b
+  rw [he] at hy
+  cases Result.ok_injective hy
+  exact hm
+
+/-- An account `MarketSolvencyVNext::decode` returns is laid out as the input, and
+    `validate_intrinsic` accepts it and `validate_common` its joint observation. -/
+theorem decode_ok_layout (hd : DecodeRefines m) (b : Slice Std.U8) (s : m.S)
+    (hs : m.decode b = ok (.Ok s)) :
+    Layout b.val (m.fields s) ∧ m.validate_intrinsic s = ok (.Ok ()) ∧
+      m.validate_common (m.jo s) = ok (.Ok ()) := by
+  obtain ⟨y, hy, hm⟩ := hd.decode b
+  rw [hs] at hy
+  cases Result.ok_injective hy
+  exact hm
+
+/-- Two accounts the validations accept, laid out as the same input, are equal. -/
+theorem decode_unique (hd : DecodeRefines m) (b : Slice Std.U8) (s s' : m.S)
+    (h : Layout b.val (m.fields s)) (hi : m.validate_intrinsic s = ok (.Ok ()))
+    (hc : m.validate_common (m.jo s) = ok (.Ok ()))
+    (h' : Layout b.val (m.fields s')) (hi' : m.validate_intrinsic s' = ok (.Ok ()))
+    (hc' : m.validate_common (m.jo s') = ok (.Ok ())) : s = s' := by
+  have e := hd.decode_ok b s h hi hc
+  rw [hd.decode_ok b s' h' hi' hc'] at e
+  cases Result.ok_injective e
+  rfl
+
+/-- `MarketSolvencyVNext::decode` refuses exactly the inputs that are not the bytes of an account
+    `validate_intrinsic` accepts with a joint observation `validate_common` accepts. -/
+theorem decode_refused_iff (hd : DecodeRefines m) (b : Slice Std.U8) :
+    (∃ e, m.decode b = ok (.Err e)) ↔
+      ¬ ∃ s, Layout b.val (m.fields s) ∧ m.validate_intrinsic s = ok (.Ok ()) ∧
+        m.validate_common (m.jo s) = ok (.Ok ()) := by
+  constructor
+  · rintro ⟨e, he⟩ ⟨s, hl, hi, hc⟩
+    rw [hd.decode_ok b s hl hi hc] at he
+    cases Result.ok_injective he
+  · intro hn
+    obtain ⟨y, hy, hm⟩ := hd.decode b
+    cases y with
+    | Ok s => exact absurd ⟨s, hm⟩ hn
+    | Err e => exact ⟨e, hy⟩
+
+/-- `decode ∘ encode = id`: decoding the bytes `MarketSolvencyVNext::encode` writes gives back the
+    account. -/
+theorem decode_encode (he : EncodeRefines m) (hd : DecodeRefines m) (s : m.S)
+    (a : Array Std.U8 768#usize) (ha : m.encode s = ok (.Ok a)) :
+    m.decode (Array.to_slice a) = ok (.Ok s) := by
+  have hl := encode_layout he s a ha
+  obtain ⟨hi, hc⟩ := (encode_ok_iff he s).1 ⟨a, ha⟩
+  exact hd.decode_ok _ s (by rw [Array.val_to_slice]; exact hl) hi hc
 
 end Headline.SolvencyCodec

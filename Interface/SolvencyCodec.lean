@@ -4,8 +4,8 @@
   :467, `validate_common` :507), programs/engine at commit d8a4d29f. The two account types are
   abstract, read through `fields` / `jfields`, records of their fields with their Rust types;
   `Layout` and `JoLayout` state the bytes of an encoding field by field (a number as its Rust
-  `to_le_bytes`, an enum as its `repr(u8)` value, a `bool` as 0 or 1). `validate_intrinsic` of the
-  solvency account is a hand model, not an extraction (TRUST).
+  `to_le_bytes`, an enum as its `repr(u8)` value, a `bool` as 0 or 1). `validate_intrinsic` and
+  `decode` of the solvency account are hand models, not extractions (TRUST).
 -/
 module
 public import Interface.Basic
@@ -267,5 +267,18 @@ structure JoDecodeRefines (m : Model) : Prop where
     | .Ok j => JoLayout b.val (m.jfields j) ∧ m.validate_common j = ok (.Ok ())
     | .Err e => m.code e = INVALID_ACCOUNT_DATA ∧
         ¬ ∃ j, JoLayout b.val (m.jfields j) ∧ m.validate_common j = ok (.Ok ())
+
+/-- The statements on `MarketSolvencyVNext::decode`. On every input the decoder returns: `Ok s`
+    with the input laid out as `Layout` of `s`, `validate_intrinsic` accepting `s` and
+    `validate_common` its joint observation, or `InvalidAccountData`. On the bytes of an account
+    the two validations accept, it returns that account. -/
+structure DecodeRefines (m : Model) : Prop where
+  decode : ∀ b, ∃ y, m.decode b = ok y ∧
+    match y with
+    | .Ok s => Layout b.val (m.fields s) ∧ m.validate_intrinsic s = ok (.Ok ()) ∧
+        m.validate_common (m.jo s) = ok (.Ok ())
+    | .Err e => m.code e = INVALID_ACCOUNT_DATA
+  decode_ok : ∀ b s, Layout b.val (m.fields s) → m.validate_intrinsic s = ok (.Ok ()) →
+    m.validate_common (m.jo s) = ok (.Ok ()) → m.decode b = ok (.Ok s)
 
 end Interface.SolvencyCodec
