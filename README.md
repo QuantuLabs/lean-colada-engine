@@ -48,7 +48,7 @@ produce Lean for it. "Proven": a theorem says that the extracted function equals
 | `quote::{policy, guard}` | 15 | 15 | 15 | 0 | 0 |
 | `funding`, `margin`, `num::i128` | 12 | 12 | 12 | 0 | 10 |
 | `pnl` | 4 | 4 | 4 | 0 | 0 |
-| `oracle::route` | 20 | 19 | 18 (a) | 2 | 12 |
+| `oracle::route` | 20 | 19 | 18 (a) | 2 | 18 |
 | `oracle::caps` | 16 | 15 | 3 | 13 | 3 |
 | `oracle::admission` | 11 | 10 | 9 | 2 | 9 |
 | `oracle::liveness` | 14 | 14 | 10 | 4 | 10 |
@@ -68,7 +68,7 @@ produce Lean for it. "Proven": a theorem says that the extracted function equals
 | `state::feed_oi` | 3 | 3 | 2 | 1 | 0 |
 | `state::{episode, reward}` | 10 | 8 | 0 | 10 | 0 |
 | `num::{u256, bytes, q64}`, `error` | 20 | 19 | 12 | 8 | 12 |
-| **Total** | **468** | **308** | **211** | **257** | **127** |
+| **Total** | **468** | **308** | **211** | **257** | **133** |
 
 (a) 9 of the 18 hold whatever the two opaque functions `caps::overlap` and `caps::sampled_floor_usdc`
 return. (b) 16, plus `free_user_atoms_total`, proven with `accounting::pool`.
@@ -244,7 +244,7 @@ change, the 4 of c28dc4d3, the 49 proven again or added at 006d4f53 (`secure` 4,
 `pnl` 4, `step_side` and the two episode readers), the 2 of 3131d3ec, and the net test, the 16
 functions of the exit extraction and the protective settlement timeout at 65ad1449. 229 of them
 are proven on extractions whose code is that of 65ad1449, and the 8 functions of `cross` on their
-extraction at 8f7606dd, whose Charon output at 65ad1449 is the same apart from `ColadaError`. 226
+extraction at 8f7606dd, whose Charon output at 65ad1449 is the same apart from `ColadaError`. 232
 of the 237 are stated here, in `Interface/`.
 
 ### At the program candidate d8a4d29f
@@ -503,7 +503,7 @@ In all, 285 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new f
 `candidate_expire_settler_rewards` of `accounting::liquidation`, and `solvency_encodes_to` and
 `validate_live_inactive_unlatched_solvency` of `accounting::solvency`, each on an extraction whose
 code is that of d8a4d29f (for the sixteen functions of `num` and of the live liability, apart from
-the limb loops of the hand model). 279 of the 285 are stated here, in `Interface/`.
+the limb loops of the hand model). All 285 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -1200,13 +1200,10 @@ step, the 38 `quote` functions and six `pnl` functions at 006d4f53 (`Interface/S
 - Whether a specification is the right rule. The specifications were written from the Rust and its
   documentation comments; a specification that copies a mistake of the code is still proven equal
   to it.
-- Part of the plain island of `route`: its equality to the specification is proven outside this
-  repository, in plain Lean files. Twelve of its functions, the two `caps` functions it calls
-  (`live_point_cap`, `sampled_caps`) and `OracleSample::has_temporal_floor` of `state::matcher`,
-  proven with it, are stated here, through `module` copies of their proofs (`Interface/Route.lean`,
-  `Interface/RouteCap.lean`, `Interface/RouteMimir.lean`, `Interface/RouteRest.lean`). The six
-  others, which hold whatever `caps::overlap` and `caps::sampled_floor_usdc` return, have no
-  `Interface/` statement yet: they are the 6 of the 285 functions proven at d8a4d29f without one.
+- The answers of `caps::overlap` and `caps::sampled_floor_usdc`, kept opaque in the extraction of
+  `oracle::route` (route.rs:94-332): the statements of `sampled_floor_usdc`, `sampled_shared_cap`,
+  `clamp_sampled_via`, `finish_route_collateral` and `finish_sampled_collateral`
+  (`Interface/RouteRest.lean`) take their answers as hypotheses and hold whatever they return.
 - The value of the `U256` atom conversions in the pool fee: they are opaque, and the statements hold
   whatever they return.
 - When the cross moves and the pool fee fail, and the bytes of the accounts they return:

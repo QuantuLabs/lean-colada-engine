@@ -232,8 +232,8 @@ No theorem uses the extraction `Ring65b` yet.
 8. **Islands without an `Interface/` statement yet.** The equality proofs of `route`, of part of
    `state`, and of `quote`, `policy`, `guard`, `pnl` and `secure` at 8f7606dd, are plain Lean files
    (`funding` and `margin`: item 15; `convert`: item 16; `accounting::pool`, `exposure` and
-   `session`: item 20; `state::accounts`: item 46; twelve `route` functions and three proven with
-   them: item 47). A `module`
+   `session`: item 20; `state::accounts`: item 46; the 18 proven `route` functions and three proven
+   with them: item 47). A `module`
    file cannot import them, and a plain Instance file passes the 2.5 GB memory cap used for this
    work (the import base of a plain file alone passes it). For these islands the link between the
    specifications here and the Rust is made in the overlay, not in `Interface/`. At 006d4f53, the proofs of `quote` (with `policy` and `guard`) and `pnl` are
@@ -734,19 +734,23 @@ No theorem uses the extraction `Ring65b` yet.
 47. **Route functions at 8f7606dd.** `normalize_price`, `cap_from_floor`,
     `requested_collateral_scalar`, `observation_span_within_limit`, `route_cap_clamp`,
     `cap_v2_robust_notional`, `pow10_u128`, `normalize_mimir_price_x64`,
-    `normalize_mimir_price_x64_ceil`, `typed_observation`,
-    `OrdinaryLegObservation::has_temporal_floor` and `leg_support` (`oracle::route`), with
-    `live_point_cap` and `sampled_caps` (`oracle::caps`) and `OracleSample::has_temporal_floor`
-    (`state::matcher`), were proven outside this repository in plain Lean files (item 8). The
+    `normalize_mimir_price_x64_ceil`, `invalid`, `typed_observation`,
+    `OrdinaryLegObservation::has_temporal_floor`, `leg_support`, `finish_route_collateral`,
+    `sampled_floor_usdc`, `finish_sampled_collateral`, `sampled_shared_cap` and
+    `clamp_sampled_via` (`oracle::route`), with `live_point_cap` and `sampled_caps`
+    (`oracle::caps`) and `OracleSample::has_temporal_floor` (`state::matcher`), were proven outside
+    this repository in plain Lean files (item 8). The
     overlay repeats those proofs in `module` files, against `Spec/RouteM.lean`,
     `Spec/RouteCapM.lean`, `Spec/RouteMimirM.lean` and `Spec/RouteRestM.lean`, `module` copies of
     `Spec/Route.lean`, `Spec/RouteCap.lean`, `Spec/RouteMimir.lean` and `Spec/RouteRest.lean` (the
     same declarations word for word, in the namespaces `RealSpec.RouteM`, `RealSpec.RouteCapM`,
     `RealSpec.RouteMimirM` and `RealSpec.RouteRestM`). The four extractions that hold these
     functions cannot be imported together (each defines an instance of the same name), so
-    `cap_v2_robust_notional`, the three Mimir functions and the six functions of the last
+    `cap_v2_robust_notional`, the three Mimir functions and the twelve functions of the last
     extraction have their own `Interface/RouteCap.lean`, `Interface/RouteMimir.lean` and
-    `Interface/RouteRest.lean`.
+    `Interface/RouteRest.lean`. In that extraction `caps::overlap` and `caps::sampled_floor_usdc`
+    are opaque: the model of `Interface/RouteRest.lean` carries them as functions (the instance
+    gives their hand models), and the statements take their answers as hypotheses.
 
 ## 6. Not covered
 
