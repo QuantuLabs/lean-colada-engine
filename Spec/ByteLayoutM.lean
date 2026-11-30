@@ -6,7 +6,7 @@
 module
 @[expose] public section
 
-namespace RealSpec.ByteLayout
+namespace Spec.ByteLayoutM
 
 /-- The `n` little-endian bytes of `v`, least significant first (`v` taken modulo `256^n`). -/
 def le : Nat → Nat → List Nat
@@ -37,4 +37,4 @@ def write (b : List Nat) (i : Nat) (v : List Nat) : List Nat :=
 /-- A list of byte values. -/
 def Bytes (b : List Nat) : Prop := ∀ x ∈ b, x < 256
 
-end RealSpec.ByteLayout
+end Spec.ByteLayoutM

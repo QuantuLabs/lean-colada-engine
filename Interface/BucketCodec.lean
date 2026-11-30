@@ -14,7 +14,7 @@ public import Spec.BucketCodecM
 open Aeneas Aeneas.Std Result
 
 namespace Interface.BucketCodec
-open RealSpec.BucketCodecM RealSpec.ByteLayout
+open RealSpec.BucketCodecM Spec.ByteLayoutM
 
 /-- The extracted functions, with the error type of the extraction read through `code`, and the
     reading `view` of the account type `Account` (`OwnerBucketTraderVNext`) as numbers: each key

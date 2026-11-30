@@ -6,13 +6,13 @@
 -/
 module
 public import Spec.MarginCodecM
-public import Props.ByteLayout
+public import Props.ByteLayoutM
 @[expose] public section
 
 set_option linter.unusedSectionVars false
 
 namespace RealSpec.MarginCodecM
-open RealSpec.ByteLayout
+open Spec.ByteLayoutM Props.ByteLayoutM
 
 theorem MAGIC_length : MAGIC.length = 8 := rfl
 

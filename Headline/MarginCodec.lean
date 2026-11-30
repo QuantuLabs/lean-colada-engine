@@ -10,7 +10,7 @@ public import Props.MarginCodec
 open Aeneas Aeneas.Std Result
 
 namespace Headline.MarginCodec
-open Interface.MarginCodec RealSpec.MarginCodecM RealSpec.ByteLayout
+open Interface.MarginCodec RealSpec.MarginCodecM Spec.ByteLayoutM Props.ByteLayoutM
 
 variable {m : Model}
 

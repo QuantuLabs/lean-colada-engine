@@ -1,13 +1,14 @@
 /-
-  Properties of the byte lists of `Spec/ByteLayout.lean`: the little-endian bytes of a number read
+  Properties of the byte lists of `Spec/ByteLayoutM.lean`: the little-endian bytes of a number read
   back as the number, a list of byte values written back from its value, the ranges of a
   concatenation, and the write of a range in place. Plain Lean, no extracted code.
 -/
 module
-public import Spec.ByteLayout
+public import Spec.ByteLayoutM
 @[expose] public section
 
-namespace RealSpec.ByteLayout
+namespace Props.ByteLayoutM
+open Spec.ByteLayoutM
 
 @[simp] theorem le_length (n v : Nat) : (le n v).length = n := by
   induction n generalizing v with
@@ -253,4 +254,4 @@ theorem write_bytes (b : List Nat) (i : Nat) (v : List Nat) (hb : Bytes b) (hv :
   · exact hv x hx
   · exact hb x (List.mem_of_mem_drop hx)
 
-end RealSpec.ByteLayout
+end Props.ByteLayoutM

@@ -10,7 +10,7 @@ public import Props.BucketCodec
 open Aeneas Aeneas.Std Result
 
 namespace Headline.BucketCodec
-open Interface.BucketCodec RealSpec.BucketCodecM RealSpec.ByteLayout
+open Interface.BucketCodec RealSpec.BucketCodecM Spec.ByteLayoutM Props.ByteLayoutM
 
 variable {m : Model}
 

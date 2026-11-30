@@ -9,11 +9,11 @@
   A refusal is the code of its error.
 -/
 module
-public import Spec.ByteLayout
+public import Spec.ByteLayoutM
 @[expose] public section
 
 namespace RealSpec.BucketCodecM
-open RealSpec.ByteLayout
+open Spec.ByteLayoutM
 
 /-- `InvalidAccountData`, read as `2^32 + 2`. -/
 def IAD : Nat := 2 ^ 32 + 2

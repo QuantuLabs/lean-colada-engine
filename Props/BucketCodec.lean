@@ -7,13 +7,13 @@
 -/
 module
 public import Spec.BucketCodecM
-public import Props.ByteLayout
+public import Props.ByteLayoutM
 @[expose] public section
 
 set_option linter.unusedSectionVars false
 
 namespace RealSpec.BucketCodecM
-open RealSpec.ByteLayout
+open Spec.ByteLayoutM Props.ByteLayoutM
 
 /-! ## Rings -/
 
