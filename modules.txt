@@ -248,3 +248,5 @@ Interface.OracleCaps
 Headline.OracleCaps
 Interface.RouteGeneration
 Headline.RouteGeneration
+Interface.OracleCapsSampled
+Headline.OracleCapsSampled
