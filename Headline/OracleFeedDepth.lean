@@ -3,7 +3,10 @@
   `Interface.OracleFeedDepth`, for every answer of `classic_live_depth`: its error is passed on;
   short data is refused; an accepted 6-decimal depth is at most the live depth and at most the
   completed depth of every counted row; a counted row whose window is not ready refuses; a
-  9-decimal depth is the conversion of the rows' depth through the snapshot's lower bound; an
+  9-decimal depth is the conversion of the rows' depth through the snapshot's lower bound; every
+  refusal of `feed_depth_usd` is one of its refusals with their codes (short data, the first
+  refusing row, then a missing configuration, a quotation in neither 6 nor 9 decimals, a missing
+  lower bound, a conversion that refuses), each of which refuses; an
   accepted live cap is the budget of that depth and never passes the FeedOI cap; `live_cap` refuses
   exactly on a refusal of that feed depth (same code) or on a budget product that leaves 128 bits
   (`InvalidAccountData`).
@@ -79,6 +82,348 @@ theorem feed_depth_nine {m : Model} (h : Refines m) {x : Slice Std.U8} {minEnd :
         (le (bytes (vals x) (ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER) 16)) 9 =
           some u.val :=
   feedDepthUsd_nine h9 hs (okE h hl hx)
+
+/-! ## Refusals of `feed_depth_usd`, on the specification -/
+
+/-- Row `r` refuses exactly when its ring is not inside the data (`InvalidAccountData`), or when it
+    counts (mask bit of its byte 48 set) and its completed window is not ready (`WINDOW_NOT_READY`). -/
+theorem row_refusal_iff {x : List Nat} {mask minEnd r c : Nat} :
+    row x mask minEnd r = .error c ↔
+      (x.length < ringAt r + RING_LEN ∧ c = INVALID_ACCOUNT_DATA) ∨
+      (ringAt r + RING_LEN ≤ x.length ∧ mask &&& maskBit (bytes x (ringAt r) RING_LEN)[48]! ≠ 0 ∧
+        (le (bytes (bytes x (ringAt r) RING_LEN) 50 2) ≠ 1 ∨
+          le (bytes (bytes x (ringAt r) RING_LEN) 448 8) = 0 ∨
+          le (bytes (bytes x (ringAt r) RING_LEN) 448 8) < minEnd ∨
+          le (bytes (bytes x (ringAt r) RING_LEN) 480 16) = 0) ∧
+        c = WINDOW_NOT_READY) := by
+  unfold row
+  by_cases h1 : x.length < ringAt r + RING_LEN
+  · rw [if_pos h1]
+    constructor
+    · intro h
+      simp only [Except.error.injEq] at h
+      exact Or.inl ⟨h1, h.symm⟩
+    · rintro (⟨-, rfl⟩ | ⟨h2, -⟩)
+      · rfl
+      · exact absurd h1 (Nat.not_lt.mpr h2)
+  · rw [if_neg h1]
+    simp only
+    by_cases h2 : mask &&& maskBit (bytes x (ringAt r) RING_LEN)[48]! = 0
+    · rw [if_pos h2]
+      constructor
+      · intro h; cases h
+      · rintro (⟨h3, -⟩ | ⟨-, h3, -⟩)
+        · exact absurd h3 h1
+        · exact absurd h2 h3
+    · rw [if_neg h2]
+      by_cases h3 : le (bytes (bytes x (ringAt r) RING_LEN) 50 2) ≠ 1 ∨
+          le (bytes (bytes x (ringAt r) RING_LEN) 448 8) = 0 ∨
+          le (bytes (bytes x (ringAt r) RING_LEN) 448 8) < minEnd ∨
+          le (bytes (bytes x (ringAt r) RING_LEN) 480 16) = 0
+      · rw [if_pos h3]
+        constructor
+        · intro h
+          simp only [Except.error.injEq] at h
+          exact Or.inr ⟨Nat.le_of_not_lt h1, h2, h3, h.symm⟩
+        · rintro (⟨h4, -⟩ | ⟨-, -, -, rfl⟩)
+          · exact absurd h4 h1
+          · rfl
+      · rw [if_neg h3]
+        constructor
+        · intro h; cases h
+        · rintro (⟨h4, -⟩ | ⟨-, -, h4, -⟩)
+          · exact absurd h4 h1
+          · exact absurd h4 h3
+
+/-- Over the rows `a, …, a + m - 1`: the first refusing row `r` (every row from `a` to `r - 1`
+    accepted) gives the refusal of the run, with its code. -/
+theorem rows_first_refusal {x : List Nat} {mask minEnd : Nat} :
+    ∀ (m a d k r c : Nat), a ≤ r → r < a + m →
+      (∀ r', a ≤ r' → r' < r → ∃ o, row x mask minEnd r' = .ok o) →
+      row x mask minEnd r = .error c → rows x mask minEnd (List.range' a m) d k = .error c := by
+  intro m
+  induction m with
+  | zero => intro a d k r c h1 h2; exact absurd h1 (by omega)
+  | succ m ih =>
+    intro a d k r c h1 h2 hpre hr
+    rw [List.range'_succ]
+    simp only [rows]
+    by_cases hra : r = a
+    · subst hra
+      simp only [hr]
+    · obtain ⟨o, ho⟩ := hpre a (Nat.le_refl a) (by omega)
+      have hpre' : ∀ r', a + 1 ≤ r' → r' < r → ∃ o, row x mask minEnd r' = .ok o :=
+        fun r' h1' h2' => hpre r' (by omega) h2'
+      cases o with
+      | none => rw [ho]; exact ih (a + 1) d k r c (by omega) (by omega) hpre' hr
+      | some c' => rw [ho]; exact ih (a + 1) (min d c') (k + 1) r c (by omega) (by omega) hpre' hr
+
+/-- Every refusal of the run over the rows `a, …, a + m - 1` is the refusal of its first refusing
+    row `r`, every row from `a` to `r - 1` being accepted. -/
+theorem rows_refusal_first {x : List Nat} {mask minEnd : Nat} :
+    ∀ (m a d k c : Nat), rows x mask minEnd (List.range' a m) d k = .error c →
+      ∃ r, a ≤ r ∧ r < a + m ∧ (∀ r', a ≤ r' → r' < r → ∃ o, row x mask minEnd r' = .ok o) ∧
+        row x mask minEnd r = .error c := by
+  intro m
+  induction m with
+  | zero => intro a d k c h; simp [rows] at h
+  | succ m ih =>
+    intro a d k c h
+    rw [List.range'_succ] at h
+    simp only [rows] at h
+    cases hr : row x mask minEnd a with
+    | error e =>
+      rw [hr] at h
+      simp only [Except.error.injEq] at h
+      subst h
+      exact ⟨a, Nat.le_refl a, by omega, fun r' h1 h2 => absurd h2 (by omega), hr⟩
+    | ok o =>
+      rw [hr] at h
+      have step : ∀ d' k', rows x mask minEnd (List.range' (a + 1) m) d' k' = .error c →
+          ∃ r, a ≤ r ∧ r < a + (m + 1) ∧
+            (∀ r', a ≤ r' → r' < r → ∃ o, row x mask minEnd r' = .ok o) ∧
+            row x mask minEnd r = .error c := by
+        intro d' k' h'
+        obtain ⟨r, h1, h2, h3, h4⟩ := ih (a + 1) d' k' c h'
+        refine ⟨r, by omega, by omega, fun r' h1' h2' => ?_, h4⟩
+        by_cases hra : r' = a
+        · subst hra; exact ⟨o, hr⟩
+        · exact h3 r' (by omega) h2'
+      cases o with
+      | none => exact step d k h
+      | some c' => exact step (min d c') (k + 1) h
+
+/-- On a live depth with the snapshot flag present, the first refusing row `r < n` (every row
+    before it accepted) gives the refusal of `feed_depth_usd`, with its code. -/
+theorem feedDepthUsd_first_row {depth : Nat} {x : List Nat} {minEnd r c : Nat}
+    (hs : H_S < x.length) (hr : r < x[H_N]!)
+    (hpre : ∀ r' < r, ∃ o, row x (le (bytes x MASK_AT 8)) minEnd r' = .ok o)
+    (hc : row x (le (bytes x MASK_AT 8)) minEnd r = .error c) :
+    feedDepthUsd (.ok depth) x minEnd = .error c := by
+  have h := rows_first_refusal (x := x) (mask := le (bytes x MASK_AT 8)) (minEnd := minEnd)
+    x[H_N]! 0 depth 0 r c (Nat.zero_le r) (by omega) (fun r' _ h2 => hpre r' h2) hc
+  rw [← List.range_eq_range'] at h
+  simp only [feedDepthUsd, if_neg (Nat.not_le.mpr hs), h]
+
+/-- After accepted rows, a configuration not inside the data gives `InvalidAccountData`. -/
+theorem feedDepthUsd_config_missing {depth : Nat} {x : List Nat} {minEnd d k : Nat}
+    (hs : H_S < x.length)
+    (hr : rows x (le (bytes x MASK_AT 8)) minEnd (List.range x[H_N]!) depth 0 = .ok (d, k))
+    (hc : x.length < CONFIG_IMAGE + CONFIG_LEN) :
+    feedDepthUsd (.ok depth) x minEnd = .error INVALID_ACCOUNT_DATA := by
+  simp only [feedDepthUsd, if_neg (Nat.not_le.mpr hs), hr, if_pos hc]
+
+/-- After accepted rows, a configuration quoted neither in 6 decimals nor in 9 decimals with the
+    snapshot flag set gives `InvalidAccountData`. -/
+theorem feedDepthUsd_decimals {depth : Nat} {x : List Nat} {minEnd d k : Nat}
+    (hs : H_S < x.length)
+    (hr : rows x (le (bytes x MASK_AT 8)) minEnd (List.range x[H_N]!) depth 0 = .ok (d, k))
+    (hc : CONFIG_IMAGE + CONFIG_LEN ≤ x.length) (h6 : x[CONFIG_IMAGE + 119]! ≠ 6)
+    (h9 : ¬ (x[CONFIG_IMAGE + 119]! = 9 ∧ 0 < x[H_S]!)) :
+    feedDepthUsd (.ok depth) x minEnd = .error INVALID_ACCOUNT_DATA := by
+  simp only [feedDepthUsd, if_neg (Nat.not_le.mpr hs), hr, if_neg (Nat.not_lt.mpr hc), if_neg h6,
+    if_neg h9]
+
+/-- After accepted rows, in 9 decimals with the snapshot flag set, a lower bound not inside the
+    data gives `InvalidInstructionData`. -/
+theorem feedDepthUsd_lower_missing {depth : Nat} {x : List Nat} {minEnd d k : Nat}
+    (hs : H_S < x.length)
+    (hr : rows x (le (bytes x MASK_AT 8)) minEnd (List.range x[H_N]!) depth 0 = .ok (d, k))
+    (hc : CONFIG_IMAGE + CONFIG_LEN ≤ x.length) (h9 : x[CONFIG_IMAGE + 119]! = 9)
+    (hs0 : 0 < x[H_S]!) (hl : x.length < ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER + 16) :
+    feedDepthUsd (.ok depth) x minEnd = .error INVALID_INSTRUCTION_DATA := by
+  simp only [feedDepthUsd, if_neg (Nat.not_le.mpr hs), hr, if_neg (Nat.not_lt.mpr hc),
+    if_neg (show ¬ x[CONFIG_IMAGE + 119]! = 6 by rw [h9]; omega), if_pos (And.intro h9 hs0),
+    if_pos hl]
+
+/-- After accepted rows `(d, k)`, in 9 decimals with the snapshot flag set and the lower bound `L`
+    inside the data, a conversion `sampledFloorUsdc d L 9` that refuses gives `InvalidAccountData`. -/
+theorem feedDepthUsd_conversion {depth : Nat} {x : List Nat} {minEnd d k : Nat}
+    (hs : H_S < x.length)
+    (hr : rows x (le (bytes x MASK_AT 8)) minEnd (List.range x[H_N]!) depth 0 = .ok (d, k))
+    (hc : CONFIG_IMAGE + CONFIG_LEN ≤ x.length) (h9 : x[CONFIG_IMAGE + 119]! = 9)
+    (hs0 : 0 < x[H_S]!) (hl : ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER + 16 ≤ x.length)
+    (hn : Spec.OracleCaps.sampledFloorUsdc d
+      (le (bytes x (ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER) 16)) 9 = none) :
+    feedDepthUsd (.ok depth) x minEnd = .error INVALID_ACCOUNT_DATA := by
+  simp only [feedDepthUsd, if_neg (Nat.not_le.mpr hs), hr, if_neg (Nat.not_lt.mpr hc),
+    if_neg (show ¬ x[CONFIG_IMAGE + 119]! = 6 by rw [h9]; omega), if_pos (And.intro h9 hs0),
+    if_neg (Nat.not_lt.mpr hl), hn]
+
+/-- Every refusal of `feed_depth_usd` on a live depth is one of the above: data of at most `H_S`
+    bytes; the first refusing row; or, after accepted rows `(d, k)`, a missing configuration, a
+    quotation in neither 6 nor 9 decimals with the snapshot flag, a missing lower bound, or a
+    conversion that refuses. -/
+theorem feedDepthUsd_refusal {depth : Nat} {x : List Nat} {minEnd c : Nat}
+    (h : feedDepthUsd (.ok depth) x minEnd = .error c) :
+    (x.length ≤ H_S ∧ c = INVALID_ACCOUNT_DATA) ∨
+    (H_S < x.length ∧ ∃ r < x[H_N]!,
+      (∀ r' < r, ∃ o, row x (le (bytes x MASK_AT 8)) minEnd r' = .ok o) ∧
+      row x (le (bytes x MASK_AT 8)) minEnd r = .error c) ∨
+    (H_S < x.length ∧ ∃ d k,
+      rows x (le (bytes x MASK_AT 8)) minEnd (List.range x[H_N]!) depth 0 = .ok (d, k) ∧
+      ((x.length < CONFIG_IMAGE + CONFIG_LEN ∧ c = INVALID_ACCOUNT_DATA) ∨
+       (CONFIG_IMAGE + CONFIG_LEN ≤ x.length ∧ x[CONFIG_IMAGE + 119]! ≠ 6 ∧
+         ¬ (x[CONFIG_IMAGE + 119]! = 9 ∧ 0 < x[H_S]!) ∧ c = INVALID_ACCOUNT_DATA) ∨
+       (CONFIG_IMAGE + CONFIG_LEN ≤ x.length ∧ x[CONFIG_IMAGE + 119]! = 9 ∧ 0 < x[H_S]! ∧
+         x.length < ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER + 16 ∧
+         c = INVALID_INSTRUCTION_DATA) ∨
+       (CONFIG_IMAGE + CONFIG_LEN ≤ x.length ∧ x[CONFIG_IMAGE + 119]! = 9 ∧ 0 < x[H_S]! ∧
+         ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER + 16 ≤ x.length ∧
+         Spec.OracleCaps.sampledFloorUsdc d
+           (le (bytes x (ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER) 16)) 9 = none ∧
+         c = INVALID_ACCOUNT_DATA))) := by
+  simp only [feedDepthUsd] at h
+  by_cases hs : x.length ≤ H_S
+  · rw [if_pos hs] at h
+    simp only [Except.error.injEq] at h
+    exact Or.inl ⟨hs, h.symm⟩
+  rw [if_neg hs] at h
+  have hs' : H_S < x.length := Nat.lt_of_not_le hs
+  cases hr : rows x (le (bytes x MASK_AT 8)) minEnd (List.range x[H_N]!) depth 0 with
+  | error e =>
+    rw [hr] at h
+    simp only [Except.error.injEq] at h
+    subst h
+    rw [List.range_eq_range'] at hr
+    obtain ⟨r, -, h2, h3, h4⟩ := rows_refusal_first _ _ _ _ _ hr
+    exact Or.inr (Or.inl ⟨hs', r, by omega, fun r' h' => h3 r' (Nat.zero_le r') h', h4⟩)
+  | ok p =>
+    obtain ⟨d, k⟩ := p
+    rw [hr] at h
+    simp only at h
+    refine Or.inr (Or.inr ⟨hs', d, k, rfl, ?_⟩)
+    by_cases hc : x.length < CONFIG_IMAGE + CONFIG_LEN
+    · rw [if_pos hc] at h
+      simp only [Except.error.injEq] at h
+      exact Or.inl ⟨hc, h.symm⟩
+    rw [if_neg hc] at h
+    have hc' := Nat.le_of_not_lt hc
+    by_cases h6 : x[CONFIG_IMAGE + 119]! = 6
+    · rw [if_pos h6] at h; cases h
+    rw [if_neg h6] at h
+    by_cases h9 : x[CONFIG_IMAGE + 119]! = 9 ∧ 0 < x[H_S]!
+    · rw [if_pos h9] at h
+      by_cases hl : x.length < ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER + 16
+      · rw [if_pos hl] at h
+        simp only [Except.error.injEq] at h
+        exact Or.inr (Or.inr (Or.inl ⟨hc', h9.1, h9.2, hl, h.symm⟩))
+      · rw [if_neg hl] at h
+        cases hsf : Spec.OracleCaps.sampledFloorUsdc d
+            (le (bytes x (ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER) 16)) 9 with
+        | some v => rw [hsf] at h; cases h
+        | none =>
+          rw [hsf] at h
+          simp only [Except.error.injEq] at h
+          exact Or.inr (Or.inr (Or.inr ⟨hc', h9.1, h9.2, Nat.le_of_not_lt hl,
+            rfl, h.symm⟩))
+    · rw [if_neg h9] at h
+      simp only [Except.error.injEq] at h
+      exact Or.inr (Or.inl ⟨hc', h6, h9, h.symm⟩)
+
+/-! ## Refusals of `feed_depth_usd`, on the extraction -/
+
+/-- The first refusing row `r < n` (every row before it accepted) gives the refusal of
+    `feed_depth_usd`, with its code: `InvalidAccountData` when its ring is not inside the data,
+    `WINDOW_NOT_READY` when it counts and its completed window is not ready (`row_refusal_iff`);
+    it never panics. -/
+theorem feed_depth_first_row {m : Model} (h : Refines m) (x : Slice Std.U8) (minEnd : Std.U64)
+    {live : Std.U128} (hl : m.classic_live_depth x = ok (.Ok live)) (hs : 650 < x.val.length)
+    {r : Nat} (hr : r < (vals x)[H_N]!)
+    (hpre : ∀ r' < r, ∃ o, row (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val r' = .ok o)
+    {c : Nat} (hc : row (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val r = .error c) :
+    ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = c := by
+  have hv : H_S < (vals x).length := by unfold vals H_S; rw [List.length_map]; exact hs
+  exact (h.feed_depth_usd x minEnd _ hl).spec_err
+    (feedDepthUsd_first_row (depth := live.val) hv hr hpre hc)
+
+/-- After accepted rows `(d, k)` from the live depth, a configuration not inside the data (fewer
+    than 1,238 bytes) makes `feed_depth_usd` refuse with `InvalidAccountData`; it never panics. -/
+theorem feed_depth_config_missing {m : Model} (h : Refines m) (x : Slice Std.U8)
+    (minEnd : Std.U64) {live : Std.U128} (hl : m.classic_live_depth x = ok (.Ok live))
+    (hs : 650 < x.val.length) {d k : Nat}
+    (hr : rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
+      live.val 0 = .ok (d, k))
+    (hc : (vals x).length < CONFIG_IMAGE + CONFIG_LEN) :
+    ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
+  have hv : H_S < (vals x).length := by unfold vals H_S; rw [List.length_map]; exact hs
+  exact (h.feed_depth_usd x minEnd _ hl).spec_err (feedDepthUsd_config_missing hv hr hc)
+
+/-- After accepted rows, a configuration quoted neither in 6 decimals nor in 9 decimals with the
+    snapshot flag set makes `feed_depth_usd` refuse with `InvalidAccountData`; it never panics. -/
+theorem feed_depth_decimals {m : Model} (h : Refines m) (x : Slice Std.U8) (minEnd : Std.U64)
+    {live : Std.U128} (hl : m.classic_live_depth x = ok (.Ok live)) (hs : 650 < x.val.length)
+    {d k : Nat}
+    (hr : rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
+      live.val 0 = .ok (d, k))
+    (hc : CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length) (h6 : (vals x)[CONFIG_IMAGE + 119]! ≠ 6)
+    (h9 : ¬ ((vals x)[CONFIG_IMAGE + 119]! = 9 ∧ 0 < (vals x)[H_S]!)) :
+    ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
+  have hv : H_S < (vals x).length := by unfold vals H_S; rw [List.length_map]; exact hs
+  exact (h.feed_depth_usd x minEnd _ hl).spec_err (feedDepthUsd_decimals hv hr hc h6 h9)
+
+/-- After accepted rows, in 9 decimals with the snapshot flag set, a lower bound not inside the
+    data makes `feed_depth_usd` refuse with `InvalidInstructionData`; it never panics. -/
+theorem feed_depth_lower_missing {m : Model} (h : Refines m) (x : Slice Std.U8)
+    (minEnd : Std.U64) {live : Std.U128} (hl : m.classic_live_depth x = ok (.Ok live))
+    (hs : 650 < x.val.length) {d k : Nat}
+    (hr : rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
+      live.val 0 = .ok (d, k))
+    (hc : CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length) (h9 : (vals x)[CONFIG_IMAGE + 119]! = 9)
+    (hs0 : 0 < (vals x)[H_S]!)
+    (hlo : (vals x).length < ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER + 16) :
+    ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = INVALID_INSTRUCTION_DATA := by
+  have hv : H_S < (vals x).length := by unfold vals H_S; rw [List.length_map]; exact hs
+  exact (h.feed_depth_usd x minEnd _ hl).spec_err (feedDepthUsd_lower_missing hv hr hc h9 hs0 hlo)
+
+/-- After accepted rows `(d, k)`, in 9 decimals with the snapshot flag set and the lower bound `L`
+    inside the data, a conversion `sampledFloorUsdc d L 9` that refuses makes `feed_depth_usd`
+    refuse with `InvalidAccountData`; it never panics. -/
+theorem feed_depth_conversion {m : Model} (h : Refines m) (x : Slice Std.U8) (minEnd : Std.U64)
+    {live : Std.U128} (hl : m.classic_live_depth x = ok (.Ok live)) (hs : 650 < x.val.length)
+    {d k : Nat}
+    (hr : rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
+      live.val 0 = .ok (d, k))
+    (hc : CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length) (h9 : (vals x)[CONFIG_IMAGE + 119]! = 9)
+    (hs0 : 0 < (vals x)[H_S]!)
+    (hlo : ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER + 16 ≤ (vals x).length)
+    (hn : Spec.OracleCaps.sampledFloorUsdc d
+      (le (bytes (vals x) (ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER) 16)) 9 = none) :
+    ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
+  have hv : H_S < (vals x).length := by unfold vals H_S; rw [List.length_map]; exact hs
+  exact (h.feed_depth_usd x minEnd _ hl).spec_err
+    (feedDepthUsd_conversion hv hr hc h9 hs0 hlo hn)
+
+/-- Every refusal of `feed_depth_usd` after a live depth is one of the above, with its code: data
+    of at most 650 bytes; the first refusing row; or, after accepted rows `(d, k)`, a missing
+    configuration, a quotation in neither 6 nor 9 decimals with the snapshot flag, a missing lower
+    bound, or a conversion that refuses. -/
+theorem feed_depth_refusal {m : Model} (h : Refines m) (x : Slice Std.U8) (minEnd : Std.U64)
+    {live : Std.U128} (hl : m.classic_live_depth x = ok (.Ok live)) {e : m.E}
+    (hx : m.feed_depth_usd x minEnd = ok (.Err e)) :
+    ((vals x).length ≤ H_S ∧ m.code e = INVALID_ACCOUNT_DATA) ∨
+    (H_S < (vals x).length ∧ ∃ r < (vals x)[H_N]!,
+      (∀ r' < r, ∃ o, row (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val r' = .ok o) ∧
+      row (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val r = .error (m.code e)) ∨
+    (H_S < (vals x).length ∧ ∃ d k,
+      rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
+        live.val 0 = .ok (d, k) ∧
+      (((vals x).length < CONFIG_IMAGE + CONFIG_LEN ∧ m.code e = INVALID_ACCOUNT_DATA) ∨
+       (CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length ∧ (vals x)[CONFIG_IMAGE + 119]! ≠ 6 ∧
+         ¬ ((vals x)[CONFIG_IMAGE + 119]! = 9 ∧ 0 < (vals x)[H_S]!) ∧
+         m.code e = INVALID_ACCOUNT_DATA) ∨
+       (CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length ∧ (vals x)[CONFIG_IMAGE + 119]! = 9 ∧
+         0 < (vals x)[H_S]! ∧
+         (vals x).length < ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER + 16 ∧
+         m.code e = INVALID_INSTRUCTION_DATA) ∨
+       (CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length ∧ (vals x)[CONFIG_IMAGE + 119]! = 9 ∧
+         0 < (vals x)[H_S]! ∧
+         ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER + 16 ≤ (vals x).length ∧
+         Spec.OracleCaps.sampledFloorUsdc d
+           (le (bytes (vals x) (ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER) 16)) 9 =
+             none ∧
+         m.code e = INVALID_ACCOUNT_DATA))) :=
+  feedDepthUsd_refusal (depth := live.val) ((h.feed_depth_usd x minEnd _ hl).err_spec hx)
 
 /-- An accepted live cap is at most the FeedOI cap of 5 · 10^10 (quote e6). -/
 theorem live_cap_le_cap {m : Model} (h : Refines m) {x : Slice Std.U8}
