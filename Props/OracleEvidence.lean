@@ -1,0 +1,250 @@
+/-
+  Properties of the specification of `oracle/evidence.rs` (`Spec/OracleEvidence.lean`): the
+  refusals of `evidence` and of `snapshot_matches`, each with its condition, and what an accepted
+  evidence record satisfies.
+-/
+module
+public import Spec.OracleEvidence
+@[expose] public section
+
+namespace RealSpec.OracleEvidence
+
+/-! ## The refusal terms as conditions -/
+
+theorem nativeQuietBad_iff (flags : Nat) (now fin maxQuiet : Int) :
+    nativeQuietBad flags now fin maxQuiet = true ↔
+      flags >>> 4 ≠ 0 ∧ (flags >>> 4 ≠ 1 ∨ flags &&& F_SUPPORT = 0 ∨ maxQuiet ≤ 0 ∨
+        now - fin < -2 ^ 63 ∨ 2 ^ 63 ≤ now - fin ∨ maxQuiet < now - fin) := by
+  simp only [nativeQuietBad, subOk, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+    Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not, gt_iff_lt, or_assoc, Int.not_le, Int.not_lt, ne_eq]
+
+theorem pointBad_iff (flags ring nowSlot floor : Nat) :
+    pointBad flags ring nowSlot floor = true ↔
+      flags &&& F_POINT ≠ 0 ∧ (flags &&& (F_SAMPLED ||| F_QUIET) ≠ 0 ∨ ring ≠ nowSlot ∨ floor = 0) := by
+  simp only [pointBad, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, or_assoc]
+
+theorem sampledBad_iff (flags : Nat) (now fin : Int) :
+    sampledBad flags now fin = true ↔
+      flags &&& F_SAMPLED ≠ 0 ∧ (now - fin < -2 ^ 63 ∨ 2 ^ 63 ≤ now - fin ∨ now - fin < 0 ∨
+        60 < now - fin) := by
+  simp only [sampledBad, subOk, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+    Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not, or_assoc, Int.not_le, Int.not_lt, ne_eq]
+
+theorem quietBad_iff (ev : List Nat) (flags : Nat) (now : Int) (nowSlot maxAge : Nat) :
+    quietBad ev flags now nowSlot maxAge = true ↔
+      flags &&& F_QUIET ≠ 0 ∧ (now < sle ev 24 ∨ now < sle ev 16 ∨ nowSlot < le ev 32 8 ∨
+        maxAge < nowSlot - le ev 32 8) := by
+  simp only [quietBad, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, gt_iff_lt, or_assoc]
+
+theorem floorMissing_iff (flags floor : Nat) :
+    floorMissing flags floor = true ↔ flags &&& (F_SAMPLED ||| F_POINT) ≠ 0 ∧ floor = 0 := by
+  simp only [floorMissing, Bool.and_eq_true, decide_eq_true_eq]
+
+theorem floorUnbacked_iff (snap : List Nat) (flags floor : Nat) :
+    floorUnbacked snap flags floor = true ↔
+      floor ≠ 0 ∧ flags &&& (F_SAMPLED ||| F_POINT ||| F_SUPPORT) = 0 ∧
+        (flags ≠ 0 ∨ (snap[107]! ≠ 1 ∧ snap[107]! ≠ 2) ∨ floor ≠ le snap 456 16) := by
+  simp only [floorUnbacked, Bool.and_eq_true, decide_eq_true_eq,
+    Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not, Bool.or_eq_false_iff,
+    beq_eq_false_iff_ne, or_assoc, and_assoc, ne_eq]
+
+theorem bandUnsupported_iff (flags : Nat) :
+    bandUnsupported flags = true ↔ flags &&& (F_SAMPLED ||| F_QUIET) ≠ 0 ∧ flags &&& F_SUPPORT = 0 := by
+  simp only [bandUnsupported, Bool.and_eq_true, decide_eq_true_eq]
+
+theorem supportBad_iff (flags : Nat) (start fin now : Int) :
+    supportBad flags start fin now = true ↔
+      flags &&& F_SUPPORT ≠ 0 ∧ (now < fin ∨ fin - start < -2 ^ 63 ∨ 2 ^ 63 ≤ fin - start ∨
+        fin - start < 120) := by
+  simp only [supportBad, subOk, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+    Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not, gt_iff_lt, or_assoc, Int.not_le, Int.not_lt, ne_eq]
+
+theorem spanUnsupported_iff (flags : Nat) (start fin : Int) :
+    spanUnsupported flags start fin = true ↔ flags &&& F_SUPPORT = 0 ∧ (start ≠ 0 ∨ fin ≠ 0) := by
+  simp only [spanUnsupported, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
+
+theorem staleBand_iff (ev : List Nat) (flags maxConf : Nat) :
+    staleBand ev flags maxConf = true ↔
+      (flags &&& F_SAMPLED ≠ 0 ∧ maxConf < max (le ev 42 2) (le ev 44 2)) ∨
+        (flags &&& F_QUIET ≠ 0 ∧ maxConf < le ev 40 2) := by
+  simp only [staleBand, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, gt_iff_lt]
+
+/-! ## `evidence` -/
+
+/-- One of the sixteen refusals of `evidence` holds exactly when one of these sixteen conditions
+    holds. -/
+theorem refusals_any_iff (ev snap : List Nat) (nowSlot : Nat) (now : Int) (maxAge : Nat)
+    (maxQuiet : Int) :
+    (refusals ev snap nowSlot now maxAge maxQuiet).any id = true ↔
+      (nativeQuietBad ev[7]! now (sle ev 56) maxQuiet = true ∨ le ev 46 2 ≠ 0 ∨ ev[4]! = 0 ∨
+        ev[3]! < ev[4]! ∨ ev[2]! < ev[3]! ∨ le ev 8 8 = 0 ∨ nowSlot < le ev 8 8 ∨
+        maxAge < nowSlot - le ev 8 8 ∨
+        pointBad ev[7]! (le ev 8 8) nowSlot (le ev 64 16) = true ∨
+        sampledBad ev[7]! now (sle ev 56) = true ∨ quietBad ev ev[7]! now nowSlot maxAge = true ∨
+        floorMissing ev[7]! (le ev 64 16) = true ∨ floorUnbacked snap ev[7]! (le ev 64 16) = true ∨
+        bandUnsupported ev[7]! = true ∨ supportBad ev[7]! (sle ev 48) (sle ev 56) now = true ∨
+        spanUnsupported ev[7]! (sle ev 48) (sle ev 56) = true) := by
+  simp only [refusals, List.any_cons, List.any_nil, id_eq, Bool.or_false, Bool.or_eq_true,
+    decide_eq_true_eq, gt_iff_lt]
+
+/-- A record for which one of the sixteen refusals holds is refused with `InvalidAccountData`. -/
+theorem evidence_refused {ev snap : List Nat} {nowSlot : Nat} {now : Int} {maxAge maxConf : Nat}
+    {maxQuiet : Int} (h : (refusals ev snap nowSlot now maxAge maxQuiet).any id = true) :
+    evidence ev snap nowSlot now maxAge maxConf maxQuiet = .error INVALID_ACCOUNT_DATA := by
+  simp only [evidence, h, ↓reduceIte]
+
+/-- Otherwise a stale band is refused with `OrderStalePrice`. -/
+theorem evidence_stale {ev snap : List Nat} {nowSlot : Nat} {now : Int} {maxAge maxConf : Nat}
+    {maxQuiet : Int} (h0 : (refusals ev snap nowSlot now maxAge maxQuiet).any id = false)
+    (h : staleBand ev ev[7]! maxConf = true) :
+    evidence ev snap nowSlot now maxAge maxConf maxQuiet = .error ORDER_STALE_PRICE := by
+  simp only [evidence, h0, h, Bool.false_eq_true, ↓reduceIte]
+
+/-- An accepted record: none of the refusals, no stale band, the support of `supportOf` and the
+    record's floor (none when 0). -/
+theorem evidence_ok {ev snap : List Nat} {nowSlot : Nat} {now : Int} {maxAge maxConf : Nat}
+    {maxQuiet : Int} {p : Option Nat × Option (Nat × Nat)}
+    (h : evidence ev snap nowSlot now maxAge maxConf maxQuiet = .ok p) :
+    (refusals ev snap nowSlot now maxAge maxQuiet).any id = false ∧
+      staleBand ev ev[7]! maxConf = false ∧ supportOf ev = .ok p.2 ∧
+      p.1 = (if le ev 64 16 = 0 then none else some (le ev 64 16)) := by
+  unfold evidence at h
+  split at h
+  · cases h
+  · rename_i h0
+    split at h
+    · cases h
+    · rename_i hs
+      split at h
+      · cases h
+      · rename_i sup hsup
+        cases h
+        exact ⟨by simpa using h0, by simpa using hs, hsup, rfl⟩
+
+/-- What an accepted record satisfies: `0 < effective ≤ k ≤ configured`; bytes 46 and 47 are 0;
+    the oldest ring slot is not 0, not after the current slot and at most `maxAge` before it; a
+    sampled record's support ended at most 60 s before `now` and not after it, and its band and
+    close are at most `maxConf`; a point's oldest ring slot is the current slot, it has a floor and
+    its support is the point tag; a quiet record's quiet band is at most `maxConf`, its window
+    ended and last moved at or before `now`, and its end slot is not after the current slot and at
+    most `maxAge` before it; a supported record's support ends at or before `now` and lasts 120 s
+    or more; the floor returned is the record's (none when 0). -/
+theorem evidence_ok_facts {ev snap : List Nat} {nowSlot : Nat} {now : Int} {maxAge maxConf : Nat}
+    {maxQuiet : Int} {p : Option Nat × Option (Nat × Nat)}
+    (h : evidence ev snap nowSlot now maxAge maxConf maxQuiet = .ok p) :
+    0 < ev[4]! ∧ ev[4]! ≤ ev[3]! ∧ ev[3]! ≤ ev[2]! ∧ le ev 46 2 = 0 ∧
+      0 < le ev 8 8 ∧ le ev 8 8 ≤ nowSlot ∧ nowSlot - le ev 8 8 ≤ maxAge ∧
+      (ev[7]! &&& F_SAMPLED ≠ 0 → 0 ≤ now - sle ev 56 ∧ now - sle ev 56 ≤ 60 ∧
+        le ev 42 2 ≤ maxConf ∧ le ev 44 2 ≤ maxConf) ∧
+      (ev[7]! &&& F_POINT ≠ 0 → le ev 8 8 = nowSlot ∧ le ev 64 16 ≠ 0 ∧
+        p.2 = some (2 ^ 32 - 1, 2 ^ 32 - 1)) ∧
+      (ev[7]! &&& F_QUIET ≠ 0 → le ev 40 2 ≤ maxConf ∧ sle ev 24 ≤ now ∧ sle ev 16 ≤ now ∧
+        le ev 32 8 ≤ nowSlot ∧ nowSlot - le ev 32 8 ≤ maxAge) ∧
+      (ev[7]! &&& F_SUPPORT ≠ 0 → sle ev 56 ≤ now ∧ 120 ≤ sle ev 56 - sle ev 48) ∧
+      p.1 = (if le ev 64 16 = 0 then none else some (le ev 64 16)) := by
+  obtain ⟨h0, hs, hsup, hp⟩ := evidence_ok h
+  have hn := (not_congr (refusals_any_iff ev snap nowSlot now maxAge maxQuiet)).mp
+    (by rw [h0]; exact Bool.false_ne_true)
+  simp only [not_or] at hn
+  obtain ⟨-, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, -, -, -, n15, -⟩ := hn
+  have hs' := (not_congr (staleBand_iff ev ev[7]! maxConf)).mp (by rw [hs]; exact Bool.false_ne_true)
+  refine ⟨by omega, by omega, by omega, by simpa using n2, by omega, by omega, by omega, ?_, ?_, ?_,
+    ?_, hp⟩
+  · intro hf
+    rw [sampledBad_iff] at n10
+    have := (not_and.mp n10) hf
+    simp only [not_or, Int.not_lt, Int.not_le] at this
+    refine ⟨this.2.2.1, this.2.2.2, ?_, ?_⟩
+    · exact Classical.byContradiction fun hc => hs' (Or.inl ⟨hf, by omega⟩)
+    · exact Classical.byContradiction fun hc => hs' (Or.inl ⟨hf, by omega⟩)
+  · intro hf
+    rw [pointBad_iff] at n9
+    have := (not_and.mp n9) hf
+    simp only [not_or, Decidable.not_not, ne_eq] at this
+    refine ⟨this.2.1, this.2.2, ?_⟩
+    simp only [supportOf, hf, ne_eq, not_false_eq_true, ↓reduceIte, Except.ok.injEq] at hsup
+    exact hsup.symm
+  · intro hf
+    rw [quietBad_iff] at n11
+    have := (not_and.mp n11) hf
+    simp only [not_or, Int.not_lt, Nat.not_lt] at this
+    refine ⟨?_, this.1, this.2.1, this.2.2.1, this.2.2.2⟩
+    exact Classical.byContradiction fun hc => hs' (Or.inr ⟨hf, by omega⟩)
+  · intro hf
+    rw [supportBad_iff] at n15
+    have := (not_and.mp n15) hf
+    simp only [not_or, Int.not_lt, Int.not_le] at this
+    exact ⟨this.1, this.2.2.2⟩
+
+/-! ## `snapshot_matches` -/
+
+theorem converterPoint_iff (src : Nat) (converter : Bool) :
+    converterPoint src converter = true ↔ converter = true ∧ src = 7 := by
+  simp only [converterPoint, Bool.and_eq_true, beq_iff_eq]
+
+theorem floorDiffers_iff (src evFloor sFloor : Nat) (converter : Bool) :
+    floorDiffers src evFloor sFloor converter = true ↔
+      (converter = true ∨ src = 6 ∨ src = 7 ∨ evFloor ≠ 0) ∧ sFloor ≠ evFloor := by
+  simp only [floorDiffers, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq,
+    or_assoc]
+
+theorem sampledDiffers_iff (src flags : Nat) (converter : Bool) :
+    sampledDiffers src flags converter = true ↔
+      converter = false ∧ ((src = 6 ∧ flags &&& F_SAMPLED = 0) ∨ (src ≠ 6 ∧ flags &&& F_SAMPLED ≠ 0)) := by
+  unfold sampledDiffers
+  by_cases h1 : src = 6 <;> by_cases h2 : flags &&& F_SAMPLED = 0 <;> cases converter <;> simp [h1, h2]
+
+theorem pointDiffers_iff (src flags : Nat) :
+    pointDiffers src flags = true ↔
+      (src = 7 ∧ flags &&& F_POINT = 0) ∨ (src ≠ 7 ∧ flags &&& F_POINT ≠ 0) := by
+  unfold pointDiffers
+  by_cases h1 : src = 7 <;> by_cases h2 : flags &&& F_POINT = 0 <;> simp [h1, h2]
+
+/-- One of the fourteen refusals of `snapshot_matches` holds exactly when one of these fourteen
+    conditions holds. -/
+theorem snapshotRefusals_any_iff (s ev : List Nat) (revision slot : Nat) (converter : Bool) :
+    (snapshotRefusals s ev revision slot converter).any id = true ↔
+      (converterPoint s[107]! converter = true ∨
+        floorDiffers s[107]! (le ev 64 16) (le s 456 16) converter = true ∨
+        le s 96 8 ≠ revision ∨ le s 116 8 ≠ slot ∨ s[252]! ≠ ev[3]! ∨ s[429]! ≠ ev[4]! ∨
+        s[253]! ≠ ev[5]! ∨ s[254]! ≠ ev[6]! ∨ ev[4]! < s[428]! ∨
+        sampledDiffers s[107]! ev[7]! converter = true ∨ pointDiffers s[107]! ev[7]! = true ∨
+        le s 216 16 = 0 ∨ le s 200 16 < le s 216 16 ∨ le s 232 16 < le s 200 16) := by
+  simp only [snapshotRefusals, List.any_cons, List.any_nil, id_eq, Bool.or_false, Bool.or_eq_true,
+    decide_eq_true_eq, gt_iff_lt]
+
+/-- `snapshot_matches` accepts exactly when none of its refusals holds, and otherwise refuses with
+    `InvalidAccountData`. -/
+theorem snapshotMatches_cases (s ev : List Nat) (revision slot : Nat) (converter : Bool) :
+    (snapshotMatches s ev revision slot converter = .ok () ↔
+      (snapshotRefusals s ev revision slot converter).any id = false) ∧
+    (snapshotMatches s ev revision slot converter = .error INVALID_ACCOUNT_DATA ↔
+      (snapshotRefusals s ev revision slot converter).any id = true) ∧
+    (∀ c, snapshotMatches s ev revision slot converter = .error c → c = INVALID_ACCOUNT_DATA) := by
+  unfold snapshotMatches
+  cases (snapshotRefusals s ev revision slot converter).any id <;> simp
+
+/-! ## The dual decision -/
+
+/-- An accepted dual decision: the descriptor's answer `dual`, the record's point flag as the
+    answer, the tuple `tupleValid` requires, and for a dual feed a flag byte of exactly `F_POINT`
+    (a point) or `F_SUPPORT`. -/
+theorem dualDecision_ok {d tuple ev : List Nat} {b : Bool} (h : dualDecision d tuple ev = .ok b) :
+    ∃ dual, dualDescriptor d = .ok dual ∧ b = decide (ev[7]! &&& F_POINT ≠ 0) ∧
+      tupleValid d tuple dual (decide (ev[7]! &&& F_POINT ≠ 0)) = true ∧
+      (dual = true → ev[7]! = (if ev[7]! &&& F_POINT ≠ 0 then F_POINT else F_SUPPORT)) := by
+  unfold dualDecision at h
+  cases hd : dualDescriptor d with
+  | error c => rw [hd] at h; cases h
+  | ok dual =>
+    rw [hd] at h
+    refine ⟨dual, rfl, ?_⟩
+    by_cases hc : ¬ tupleValid d tuple dual (decide (ev[7]! &&& F_POINT ≠ 0)) = true ∨
+        (dual = true ∧ ev[7]! ≠ (if ev[7]! &&& F_POINT ≠ 0 then F_POINT else F_SUPPORT))
+    · simp only [hc, ↓reduceIte] at h
+      cases h
+    · simp only [hc, ↓reduceIte, Except.ok.injEq] at h
+      simp only [not_or, Decidable.not_not, not_and] at hc
+      exact ⟨h.symm, hc.1, hc.2⟩
+
+end RealSpec.OracleEvidence
