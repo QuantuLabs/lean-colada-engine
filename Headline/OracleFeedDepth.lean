@@ -4,7 +4,9 @@
   short data is refused; an accepted 6-decimal depth is at most the live depth and at most the
   completed depth of every counted row; a counted row whose window is not ready refuses; a
   9-decimal depth is the conversion of the rows' depth through the snapshot's lower bound; an
-  accepted live cap is the budget of that depth and never passes the FeedOI cap.
+  accepted live cap is the budget of that depth and never passes the FeedOI cap; `live_cap` refuses
+  exactly on a refusal of that feed depth (same code) or on a budget product that leaves 128 bits
+  (`InvalidAccountData`).
 -/
 module
 public import Interface.OracleFeedDepth
@@ -100,5 +102,63 @@ theorem live_cap_budget {m : Model} (h : Refines m) {x : Slice Std.U8}
   simp only [Prod.mk.injEq] at hvv
   obtain ⟨rfl, rfl⟩ := hvv
   exact ⟨dv, kv, hv, hlt, hb⟩
+
+/-- A refusal of `feed_depth_usd x 0` is the answer of `live_cap` (same code); it never panics. -/
+theorem live_cap_depth_error {m : Model} (h : Refines m) {x : Slice Std.U8}
+    {r : core.result.Result Std.U128 m.E} (hl : m.classic_live_depth x = ok r) {e' : m.E}
+    (hf : m.feed_depth_usd x 0#u64 = ok (.Err e')) :
+    ∃ e, m.live_cap x = ok (.Err e) ∧ m.code e = m.code e' := by
+  have hs : feedDepthUsd (Interface.readR m.code (·.val) r) (vals x) 0 = .error (m.code e') :=
+    (h.feed_depth_usd x 0#u64 r hl).err_spec hf
+  refine (h.live_cap x r hl).spec_err ?_
+  simp only [liveCap, hs]
+
+/-- An accepted feed depth `(d, k)` of `feed_depth_usd x 0` whose budget product `d · multiple(k)`
+    leaves 128 bits makes `live_cap` refuse with `InvalidAccountData`; it never panics. -/
+theorem live_cap_overflow {m : Model} (h : Refines m) {x : Slice Std.U8}
+    {r : core.result.Result Std.U128 m.E} (hl : m.classic_live_depth x = ok r) {d : Std.U128}
+    {k : Std.Usize} (hf : m.feed_depth_usd x 0#u64 = ok (.Ok (d, k)))
+    (ho : 2 ^ 128 ≤ d.val * RealSpec.OracleBudget.multiple k.val) :
+    ∃ e, m.live_cap x = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
+  have hs : feedDepthUsd (Interface.readR m.code (·.val) r) (vals x) 0 = .ok (d.val, k.val) :=
+    (h.feed_depth_usd x 0#u64 r hl).ok_spec hf
+  refine (h.live_cap x r hl).spec_err ?_
+  have hb : RealSpec.OracleBudget.budget d.val (RealSpec.OracleBudget.multiple k.val) = none := by
+    unfold RealSpec.OracleBudget.budget
+    rw [if_neg (Nat.not_lt.mpr ho)]
+  simp only [liveCap, hs, hb]
+
+/-- Every refusal of `live_cap` is one of the two above: a refusal of `feed_depth_usd x 0` with
+    its code, or `InvalidAccountData` after an accepted feed depth `(d, k)` whose product
+    `d · multiple(k)` leaves 128 bits. -/
+theorem live_cap_refusal {m : Model} (h : Refines m) {x : Slice Std.U8}
+    {r : core.result.Result Std.U128 m.E} (hl : m.classic_live_depth x = ok r) {e : m.E}
+    (hx : m.live_cap x = ok (.Err e)) :
+    (∃ e', m.feed_depth_usd x 0#u64 = ok (.Err e') ∧ m.code e' = m.code e) ∨
+    ∃ d k, m.feed_depth_usd x 0#u64 = ok (.Ok (d, k)) ∧
+      2 ^ 128 ≤ d.val * RealSpec.OracleBudget.multiple k.val ∧
+      m.code e = INVALID_ACCOUNT_DATA := by
+  have hs := (h.live_cap x r hl).err_spec hx
+  unfold liveCap at hs
+  have hF := h.feed_depth_usd x 0#u64 r hl
+  cases hf : feedDepthUsd (Interface.readR m.code (·.val) r) (vals x) 0 with
+  | error c =>
+    rw [hf] at hs
+    simp only [Except.error.injEq] at hs
+    obtain ⟨e', he', hc⟩ := hF.spec_err (c := c) hf
+    exact Or.inl ⟨e', he', hc.trans hs⟩
+  | ok p =>
+    obtain ⟨d', k'⟩ := p
+    rw [hf] at hs
+    simp only at hs
+    obtain ⟨⟨d, k⟩, hv, hvv⟩ := hF.spec_ok hf
+    simp only [Prod.mk.injEq] at hvv
+    obtain ⟨rfl, rfl⟩ := hvv
+    unfold RealSpec.OracleBudget.budget at hs
+    by_cases hc : d.val * RealSpec.OracleBudget.multiple k.val < 2 ^ 128
+    · rw [if_pos hc] at hs; cases hs
+    · rw [if_neg hc] at hs
+      simp only [Except.error.injEq] at hs
+      exact Or.inr ⟨d, k, hv, Nat.le_of_not_lt hc, hs.symm⟩
 
 end Headline.OracleFeedDepth
