@@ -1,7 +1,7 @@
 /-
   Interface of the extracted codecs of `MarketSolvencyVNext` (`encode`, `state/accounts.rs:541`;
   `decode`, :615) and of its joint observation `JointObservationVNext` (`encode` :437, `decode`
-  :467, `validate_common` :507), programs/engine at commit d8a4d29f. The two account types are
+  :467, `validate_common` :507, `is_zero` :502), programs/engine at commit d8a4d29f. The two account types are
   abstract, read through `fields` / `jfields`, records of their fields with their Rust types;
   `Layout` and `JoLayout` state the bytes of an encoding field by field (a number as its Rust
   `to_le_bytes`, an enum as its `repr(u8)` value, a `bool` as 0 or 1). `validate_intrinsic` and
@@ -154,6 +154,38 @@ def JoLayout (b : List Std.U8) (j : JoFields) : Prop :=
   Zeros b 216 224 ∧
   At b 224 j.via_ordered_input_hash.val
 
+/-- Every field of a joint observation is zero: `is_zero`, the derived `==` against `default()`. -/
+def JoZero (j : JoFields) : Prop :=
+  (∀ x ∈ j.joint_observation_hash.val, x.val = 0) ∧ j.ordinary_config_revision.val = 0 ∧
+  j.ordinary_snapshot_revision.val = 0 ∧ j.ordinary_twap_revision.val = 0 ∧
+  j.ordinary_observation_slot.val = 0 ∧ j.ordinary_valid_until_slot.val = 0 ∧
+  j.ordinary_publish_time.val = 0 ∧ j.ordinary_point_price.val = 0 ∧
+  j.collateral_revision.val = 0 ∧ j.collateral_input0_snapshot_revision.val = 0 ∧
+  j.collateral_input1_snapshot_revision.val = 0 ∧ j.collateral_observation_slot0.val = 0 ∧
+  j.collateral_observation_slot1.val = 0 ∧ j.collateral_valid_until_slot.val = 0 ∧
+  j.collateral_p_lo_q64.val = 0 ∧ j.collateral_p_hi_q64.val = 0 ∧
+  j.normalized_cap_quote_e6.val = 0 ∧ j.represented_funding_revision.val = 0 ∧
+  j.acceptance_slot.val = 0 ∧ j.joint_valid_until_slot.val = 0 ∧
+  j.collateral_materialization_slot.val = 0 ∧ j.accepted_feed_oi_revision.val = 0 ∧
+  (∀ x ∈ j.via_ordered_input_hash.val, x.val = 0)
+
+/-- The refusals of `validate_common` after its all-zero test (`state/accounts.rs:510-533`), in the
+    order of the Rust: a zero hash, revision, slot, price or lower bound, a lower bound above the
+    upper bound, and the slots out of order. -/
+def JoFail (j : JoFields) : Prop :=
+  (∀ x ∈ j.joint_observation_hash.val, x.val = 0) ∨ j.ordinary_config_revision.val = 0 ∨
+  j.ordinary_snapshot_revision.val = 0 ∨ j.ordinary_observation_slot.val = 0 ∨
+  j.ordinary_valid_until_slot.val = 0 ∨ j.ordinary_point_price.val = 0 ∨
+  j.collateral_revision.val = 0 ∨ j.collateral_valid_until_slot.val = 0 ∨
+  j.collateral_p_lo_q64.val = 0 ∨ j.collateral_p_lo_q64.val > j.collateral_p_hi_q64.val ∨
+  j.represented_funding_revision.val = 0 ∨ j.acceptance_slot.val = 0 ∨
+  j.joint_valid_until_slot.val = 0 ∨
+  j.ordinary_observation_slot.val > j.acceptance_slot.val ∨
+  j.acceptance_slot.val > j.ordinary_valid_until_slot.val ∨
+  j.acceptance_slot.val > j.collateral_valid_until_slot.val ∨
+  j.joint_valid_until_slot.val < j.acceptance_slot.val ∨
+  j.joint_valid_until_slot.val > min j.ordinary_valid_until_slot.val j.collateral_valid_until_slot.val
+
 /-- The 768 bytes of a solvency account: the magic, the version 1, each field at its offset, the
     joint observation's 256 bytes at 248, each optional part behind its marker, every other byte
     zero. -/
@@ -233,6 +265,7 @@ structure Model where
   decode : Slice Std.U8 → Result (core.result.Result S E)
   jo_encode : J → Result (core.result.Result (Array Std.U8 256#usize) E)
   jo_decode : Slice Std.U8 → Result (core.result.Result J E)
+  jo_is_zero : J → Result Bool
 
 /-- The statements on the encoders. The two validations return, `Ok` or `InvalidAccountData`.
     `JointObservationVNext::encode` returns `Ok` of bytes laid out as `JoLayout` exactly when
@@ -267,6 +300,16 @@ structure JoDecodeRefines (m : Model) : Prop where
     | .Ok j => JoLayout b.val (m.jfields j) ∧ m.validate_common j = ok (.Ok ())
     | .Err e => m.code e = INVALID_ACCOUNT_DATA ∧
         ¬ ∃ j, JoLayout b.val (m.jfields j) ∧ m.validate_common j = ok (.Ok ())
+
+/-- The statements on `JointObservationVNext::is_zero` and `validate_common`: `is_zero` returns
+    whether every field is zero; `validate_common` returns `Ok` on an observation whose fields are
+    all zero or to which no refusal of `JoFail` applies, and `InvalidAccountData` otherwise. -/
+structure JoChecksRefines (m : Model) : Prop where
+  is_zero : ∀ j, ∃ z, m.jo_is_zero j = ok z ∧ (z = true ↔ JoZero (m.jfields j))
+  validate_common : ∀ j, (JoZero (m.jfields j) ∨ ¬ JoFail (m.jfields j) →
+      m.validate_common j = ok (.Ok ())) ∧
+    (¬ (JoZero (m.jfields j) ∨ ¬ JoFail (m.jfields j)) →
+      ∃ e, m.validate_common j = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA)
 
 /-- The statements on `MarketSolvencyVNext::decode`. On every input the decoder returns: `Ok s`
     with the input laid out as `Layout` of `s`, `validate_intrinsic` accepting `s` and

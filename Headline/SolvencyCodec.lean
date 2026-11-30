@@ -4,7 +4,9 @@
   always return, the encoders return `Ok` exactly when the validations accept, the bytes of an `Ok`
   are laid out field by field (`Layout`, `JoLayout`), every refusal is `InvalidAccountData`, the
   decoders refuse exactly the inputs that are not the bytes of an accepted value, and decoding the
-  bytes an encoder writes gives back the value.
+  bytes an encoder writes gives back the value; `is_zero` of a joint observation tests that every
+  field is zero, and `validate_common` accepts exactly the observations that are all zero or pass
+  its checks (`JoFail`).
 -/
 module
 public import Interface.SolvencyCodec
@@ -353,5 +355,37 @@ theorem decode_encode (he : EncodeRefines m) (hd : DecodeRefines m) (s : m.S)
   have hl := encode_layout he s a ha
   obtain ⟨hi, hc⟩ := (encode_ok_iff he s).1 ⟨a, ha⟩
   exact hd.decode_ok _ s (by rw [Array.val_to_slice]; exact hl) hi hc
+
+/-- `JointObservationVNext::is_zero` returns on every observation, `true` exactly when every field
+    is zero. -/
+theorem jo_is_zero_iff (hc : JoChecksRefines m) (j : m.J) :
+    ∃ z, m.jo_is_zero j = ok z ∧ (z = true ↔ JoZero (m.jfields j)) :=
+  hc.is_zero j
+
+/-- `JointObservationVNext::validate_common` accepts exactly the observations whose fields are all
+    zero and those to which none of its refusals (`JoFail`) applies. -/
+theorem validate_common_ok_iff (hc : JoChecksRefines m) (j : m.J) :
+    m.validate_common j = ok (.Ok ()) ↔ (JoZero (m.jfields j) ∨ ¬ JoFail (m.jfields j)) := by
+  constructor
+  · intro h
+    by_contra hn
+    obtain ⟨e, he, -⟩ := (hc.validate_common j).2 hn
+    rw [h] at he
+    cases Result.ok_injective he
+  · exact (hc.validate_common j).1
+
+/-- `validate_common` refuses an observation that is not all zero and to which a refusal of
+    `JoFail` applies, with `InvalidAccountData`. -/
+theorem validate_common_refuses (hc : JoChecksRefines m) (j : m.J) (hz : ¬ JoZero (m.jfields j))
+    (hf : JoFail (m.jfields j)) :
+    ∃ e, m.validate_common j = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA :=
+  (hc.validate_common j).2 (fun h => h.elim hz (fun h' => h' hf))
+
+/-- The joint observation of an account that `MarketSolvencyVNext::encode` writes is all zero or
+    passes every check of `validate_common`. -/
+theorem encode_jo_valid (he : EncodeRefines m) (hc : JoChecksRefines m) (s : m.S)
+    (a : Array Std.U8 768#usize) (ha : m.encode s = ok (.Ok a)) :
+    JoZero (m.jfields (m.jo s)) ∨ ¬ JoFail (m.jfields (m.jo s)) :=
+  (validate_common_ok_iff hc _).1 ((encode_ok_iff he s).1 ⟨a, ha⟩).2
 
 end Headline.SolvencyCodec
