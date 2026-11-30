@@ -72,6 +72,8 @@ Spec.OpenAllocation
 Spec.ExpireRewards
 Spec.SolvencyEncodes
 Spec.ValidateLive
+Spec.ConvertWideM
+Spec.SecureFillM
 # Props: properties proven on the specifications only.
 Props.QuoteProps
 Props.QuoteExecProps
@@ -87,6 +89,7 @@ Spec.QuoteCloseM
 Spec.QuoteModesM
 Props.ExitTimeout
 Props.SessionOrder
+Props.ConvertWide
 # Interface: the extracted functions and the equality statements (no extracted body).
 Interface.Basic
 Interface.ExitTimeout
@@ -148,6 +151,7 @@ Interface.OpenAllocation
 Interface.ExpireRewards
 Interface.SolvencyEncodes
 Interface.ValidateLive
+Interface.ConvertWide
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -199,3 +203,4 @@ Headline.ExpireRewards
 Headline.SolvencyEncodes
 Headline.ValidateLive
 Headline.RouteRest
+Headline.ConvertWide
