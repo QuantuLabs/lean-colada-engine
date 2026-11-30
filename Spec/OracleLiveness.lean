@@ -393,4 +393,78 @@ theorem t2_degraded {x : List Nat} {nowSlot : Nat} {nowUnix : Int}
   have d := classify_degraded hc
   exact ⟨d.1, d.2.2.2.2.2.2.2.2.2.2.2.1, interval_of_carriedShape d.2.2.2.2.2.2.2.2.2.2.2.1⟩
 
+/-- The checks of `validate_degraded` in the Rust order, each with its rule: the nine common ones,
+    then those of the cold branch (zero carried slot, bytes 116..124) or of the degraded branch. -/
+def checks (x : List Nat) : List (Bool × Rule) :=
+  [(decide (b8 x 106 ≤ 3 ∧ b8 x 108 ≤ 5 ∧ b8 x 109 ≤ 4 ∧ b8 x 257 ≤ 2 ∧ b8 x 334 ≤ 4 ∧
+      b8 x 335 ≤ 5), .header),
+   (decide (b8 x 104 = 1 ∧ b8 x 105 = 5 ∧ 5 ≤ b8 x 107 ∧ b8 x 107 ≤ 7), .statusRouteSource),
+   (decide (b8 x 184 = 1 ∧ b8 x 187 = 0), .livenessVersion),
+   (decide (u16 x 180 ≠ 0 ∧ u16 x 180 &&& NOT_COND_MASK = 0 ∧ u16 x 182 &&& NOT_POWERS_MASK = 0),
+     .flags),
+   (decide (0 < u64 x 172 ∧ u64 x 172 ≤ u64 x 156 ∧ 0 < i64 x 164), .clocks),
+   (decide (b8 x 185 = 1 ∨ b8 x 185 = 2), .priceState),
+   (decide (zeros x 302 334 = true ∧ zeros x 440 472 = true), .increaseCapacity),
+   (decide (1 ≤ u64 x 96), .revision),
+   (decide (1 ≤ b8 x 252 ∧ b8 x 252 ≤ 5 ∧ 0 < b8 x 186 ∧ b8 x 186 < 2 ^ b8 x 252),
+     .conditionedSources)] ++
+  (if u64 x 116 = 0 then
+    [(decide (b8 x 185 = 2), .coldPrice),
+     (decide (b8 x 108 = 0), .coldFreshness),
+     (decide (zeros x 12 16 = true ∧ zeros x 110 156 = true ∧ zeros x 188 196 = true ∧
+        zeros x 200 252 = true ∧ zeros x 253 258 = true ∧ zeros x 294 356 = true ∧
+        zeros x 420 512 = true), .coldZero),
+     (decide (zeros x 262 294 = false), .planHash)]
+  else
+    [(decide (u64 x 116 ≤ u64 x 156 ∧ 0 < i64 x 132 ∧ i64 x 132 ≤ i64 x 164), .carriedClocks),
+     (decide (carriedShape x = true), .freshShape),
+     (decide (b8 x 107 ≠ 7 ∨ u128 x 456 = 0), .fStar)])
+
+/-- The rule of the first check that fails, if one does. -/
+def firstFail : List (Bool × Rule) → Option Rule
+  | [] => none
+  | (b, r) :: cs => if b then firstFail cs else some r
+
+theorem need_bind {p : Prop} [Decidable p] {r : Rule} {α : Type} (f : Unit → Except Rule α) :
+    (need p r >>= f) = if p then f () else .error r := by
+  unfold need; split <;> rfl
+
+theorem ite_err_iff {c : Prop} (i1 : Decidable c) (i2 : Decidable c) {r : Rule}
+    {a b : Except Rule Liveness} {a' b' : Option Rule}
+    (ha : c → (a = .error r ↔ a' = some r)) (hb : ¬ c → (b = .error r ↔ b' = some r)) :
+    (@ite _ c i1 a b = .error r) ↔ (@ite _ c i2 a' b' = some r) := by
+  by_cases h : c
+  · rw [if_pos h, if_pos h]; exact ha h
+  · rw [if_neg h, if_neg h]; exact hb h
+
+/-- `validate_degraded` refuses with the rule `r` exactly when `r` is the rule of the first check
+    that fails, in the Rust order. -/
+theorem validateDegraded_error_iff (x : List Nat) (r : Rule) :
+    validateDegraded x = .error r ↔ firstFail (checks x) = some r := by
+  unfold validateDegraded checks
+  by_cases h116 : u64 x 116 = 0
+  · simp only [need_bind, h116, ↓reduceIte, List.cons_append, List.nil_append, firstFail,
+      decide_eq_true_eq, pure, Except.pure]
+    repeat' (first | refine ite_err_iff _ _ (fun _ => ?_) (fun _ => ?_) | simp)
+  · simp only [need_bind, h116, ↓reduceIte, List.cons_append, List.nil_append, firstFail,
+      decide_eq_true_eq, pure, Except.pure]
+    repeat' (first | refine ite_err_iff _ _ (fun _ => ?_) (fun _ => ?_) | simp)
+
+/-- `validate_degraded` accepts exactly when every check passes. -/
+theorem validateDegraded_ok_iff (x : List Nat) :
+    (∃ l, validateDegraded x = .ok l) ↔ firstFail (checks x) = none := by
+  constructor
+  · rintro ⟨l, hl⟩
+    cases hf : firstFail (checks x) with
+    | none => rfl
+    | some r =>
+      have h := (validateDegraded_error_iff x r).mpr hf
+      rw [hl] at h; cases h
+  · intro hf
+    cases hv : validateDegraded x with
+    | ok l => exact ⟨l, rfl⟩
+    | error r =>
+      have h := (validateDegraded_error_iff x r).mp hv
+      rw [hf] at h; cases h
+
 end Spec.OracleLiveness

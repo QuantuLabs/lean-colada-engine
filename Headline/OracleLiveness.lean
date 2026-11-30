@@ -177,4 +177,28 @@ theorem validate_degraded_refusal {m : Model} (h : Refines m) {x : Slice Std.U8}
   rw [← Result.ok_injective h1] at h2
   exact h2.symm
 
+/-- With a valid header and status byte 104 nonzero, `classify` answers `Malformed(r)` exactly when
+    `r` is the rule of the first check of `validate_degraded` that fails, in the Rust order
+    (`Spec.OracleLiveness.checks`: the nine common checks, then those of the cold branch or of the
+    degraded branch, each with its condition). -/
+theorem classify_refusal_first {m : Model} (h : Refines m) {x : Slice Std.U8} {l : m.Liveness}
+    (hl : m.classify x = ok l) (hh : headerOk (vals x) = true) (h0 : b8 (vals x) 104 ≠ 0)
+    (r : Spec.OracleLiveness.Rule) :
+    m.live l = .malformed r ↔ firstFail (checks (vals x)) = some r := by
+  rw [classify_live h hl]
+  have e := validateDegraded_error_iff (vals x)
+  simp only [Spec.OracleLiveness.classify, hh, h0, Bool.true_eq_false, ↓reduceIte]
+  cases hv : validateDegraded (vals x) with
+  | ok l' =>
+    constructor
+    · intro hm
+      rcases validateDegraded_ok_shape hv with ⟨_, _, _, _, _, _, e1⟩ | ⟨_, _, e1⟩ <;>
+        simp [e1] at hm
+    · intro hf
+      have h2 := (e r).mpr hf
+      rw [hv] at h2; cases h2
+  | error r' =>
+    have hf := (e r').mp hv
+    simp [hf]
+
 end Headline.OracleLiveness
