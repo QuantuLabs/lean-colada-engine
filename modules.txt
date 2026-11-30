@@ -250,3 +250,6 @@ Interface.RouteGeneration
 Headline.RouteGeneration
 Interface.OracleCapsSampled
 Headline.OracleCapsSampled
+Spec.OracleFeedDepth
+Interface.OracleFeedDepth
+Headline.OracleFeedDepth
