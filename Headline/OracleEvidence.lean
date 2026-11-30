@@ -222,4 +222,67 @@ theorem classic_converter_at_value {m : Model} (h : Refines m) (x : Slice Std.U8
     | Ok v => exact ⟨v, hr, by simpa [Interface.readR] using hrv⟩
     | Err err => simp [Interface.readR] at hrv
 
+/-! ## The converter's leg -/
+
+/-- `classic_converter_leg` never panics; it refuses with `Account` an account without a converter
+    block (no byte 650, or 0) or shorter than the block's 325-byte configuration and its 512-byte
+    snapshot at `+1285`. -/
+theorem classic_converter_leg_account {m : Model} (h : Refines m) (x : Slice Std.U8) (c : m.Conv)
+    (lp : Bool) (hc : ∀ base, classicConverterAt (bytes x) = .ok base → x.val.length < base + 1285 + 512) :
+    ∃ e, m.classic_converter_leg x c lp = ok (.Err e) ∧ m.refusal e = .account := by
+  obtain ⟨r, hr, hrv⟩ := h.classic_converter_leg x c lp
+  have hl : (bytes x).length = x.val.length := by simp [bytes]
+  rw [classicConverterLeg_account (fun b hb => by rw [hl]; exact hc b hb)] at hrv
+  cases r with
+  | Ok v => simp [readE] at hrv
+  | Err e => exact ⟨e, hr, by simpa [readE] using hrv⟩
+
+/-- With the converter block and its snapshot in the account (block start `base`),
+    `classic_converter_leg` refuses with `Price` when the converter's lower bound is 0 or the
+    snapshot price (u128 at 200 of the snapshot at `base + 1285`) is below the lower bound or
+    above the upper bound. -/
+theorem classic_converter_leg_price {m : Model} (h : Refines m) (x : Slice Std.U8) (c : m.Conv)
+    (lp : Bool) (base : Nat) (hb : classicConverterAt (bytes x) = .ok base)
+    (hl : base + 1285 + 512 ≤ x.val.length)
+    (hp : (m.conv c).lower = 0 ∨ le (((bytes x).drop (base + 1285)).take 512) 200 16 < (m.conv c).lower ∨
+      (m.conv c).upper < le (((bytes x).drop (base + 1285)).take 512) 200 16) :
+    ∃ e, m.classic_converter_leg x c lp = ok (.Err e) ∧ m.refusal e = .price := by
+  obtain ⟨r, hr, hrv⟩ := h.classic_converter_leg x c lp
+  have hl' : (bytes x).length = x.val.length := by simp [bytes]
+  rw [classicConverterLeg_price hb (by rw [hl']; exact hl) hp] at hrv
+  cases r with
+  | Ok v => simp [readE] at hrv
+  | Err e => exact ⟨e, hr, by simpa [readE] using hrv⟩
+
+/-- An accepted leg: the converter block and its snapshot are in the account, the converter's
+    lower bound is not 0 and the snapshot price (u128 at 200 of the snapshot) lies between the
+    converter's bounds; the leg carries that price, the cap (`2^128 - 1` for a live point, else
+    the sampled position cap of the converter's floor), the configuration revision (u64 at 304 of
+    the block), the snapshot's publish time (i64 at 132), confidence (u16 at 248) and dispersion
+    (u16 at 250), and the economic-floor flag (the snapshot's source, byte 107, is 1 or 2 and the
+    converter's evidence flag byte, 776, is 0). -/
+theorem classic_converter_leg_accepted {m : Model} (h : Refines m) (x : Slice Std.U8) (c : m.Conv)
+    (lp : Bool) (l : m.LegT) (hok : m.classic_converter_leg x c lp = ok (.Ok l)) :
+    ∃ base, classicConverterAt (bytes x) = .ok base ∧ base + 1285 + 512 ≤ x.val.length ∧
+      (m.conv c).lower ≠ 0 ∧ (m.conv c).lower ≤ le (((bytes x).drop (base + 1285)).take 512) 200 16 ∧
+      le (((bytes x).drop (base + 1285)).take 512) 200 16 ≤ (m.conv c).upper ∧
+      (m.leg l).point = le (((bytes x).drop (base + 1285)).take 512) 200 16 ∧
+      (m.leg l).cap = (if lp then 2 ^ 128 - 1 else sampledPositionCap (m.conv c).floor) ∧
+      (m.leg l).configRevision = le (((bytes x).drop base).take 325) 304 8 ∧
+      (m.leg l).publishTime = sle (((bytes x).drop (base + 1285)).take 512) 132 ∧
+      (m.leg l).confidenceBps = le (((bytes x).drop (base + 1285)).take 512) 248 2 ∧
+      (m.leg l).dispersionBps = le (((bytes x).drop (base + 1285)).take 512) 250 2 ∧
+      (m.leg l).economicFloor = (((((bytes x).drop (base + 1285)).take 512)[107]! == 1 ||
+        (((bytes x).drop (base + 1285)).take 512)[107]! == 2) &&
+        (bytes x)[CONVERTER_EV_FLAGS]! == 0) := by
+  obtain ⟨r, hr, hrv⟩ := h.classic_converter_leg x c lp
+  rw [hok] at hr
+  have hr' := Result.ok_injective hr
+  subst hr'
+  simp only [readE] at hrv
+  have hl : (bytes x).length = x.val.length := by simp [bytes]
+  obtain ⟨base, hb, hlen, h0, h1, h2, hl2⟩ := classicConverterLeg_ok hrv.symm
+  rw [hl2]
+  exact ⟨base, hb, by rw [← hl]; exact hlen, h0, h1, h2, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 end Headline.OracleEvidence

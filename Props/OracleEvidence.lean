@@ -247,4 +247,70 @@ theorem dualDecision_ok {d tuple ev : List Nat} {b : Bool} (h : dualDecision d t
       simp only [not_or, Decidable.not_not, not_and] at hc
       exact ⟨h.symm, hc.1, hc.2⟩
 
+/-! ## The converter's leg -/
+
+/-- `classicConverterLeg` refuses with `account` an account without a converter block or too
+    short for the block's configuration and its snapshot. -/
+theorem classicConverterLeg_account {x : List Nat} {conv : Converter} {lp : Bool}
+    (h : ∀ base, classicConverterAt x = .ok base → x.length < base + 1285 + 512) :
+    classicConverterLeg x conv lp = .error .account := by
+  unfold classicConverterLeg
+  cases hb : classicConverterAt x with
+  | error e => rfl
+  | ok base =>
+    have hl := h base hb
+    by_cases h1 : x.length < base + 325
+    · simp only [h1, ↓reduceIte]
+    · simp only [h1, ↓reduceIte, hl]
+
+/-- With the block in the account, `classicConverterLeg` refuses with `price` when the converter's
+    lower bound is 0 or the snapshot price (u128 at 200 of the snapshot) is outside the
+    converter's bounds. -/
+theorem classicConverterLeg_price {x : List Nat} {conv : Converter} {lp : Bool} {base : Nat}
+    (hb : classicConverterAt x = .ok base) (hl : base + 1285 + 512 ≤ x.length)
+    (hp : conv.lower = 0 ∨ le ((x.drop (base + 1285)).take 512) 200 16 < conv.lower ∨
+      conv.upper < le ((x.drop (base + 1285)).take 512) 200 16) :
+    classicConverterLeg x conv lp = .error .price := by
+  unfold classicConverterLeg
+  rw [hb]
+  have h1 : ¬ x.length < base + 325 := by omega
+  have h2 : ¬ x.length < base + 1285 + 512 := by omega
+  simp only [h1, h2, ↓reduceIte, gt_iff_lt]
+  rw [if_pos hp]
+
+/-- An accepted leg: the converter block and its snapshot are in the account, the converter's
+    lower bound is not 0 and the snapshot price is between its bounds; the leg is that price, the
+    cap, the configuration revision, the snapshot's publish time, confidence and dispersion, and
+    the economic-floor flag. -/
+theorem classicConverterLeg_ok {x : List Nat} {conv : Converter} {lp : Bool} {l : Leg}
+    (h : classicConverterLeg x conv lp = .ok l) :
+    ∃ base, classicConverterAt x = .ok base ∧ base + 1285 + 512 ≤ x.length ∧
+      conv.lower ≠ 0 ∧ conv.lower ≤ le ((x.drop (base + 1285)).take 512) 200 16 ∧
+      le ((x.drop (base + 1285)).take 512) 200 16 ≤ conv.upper ∧
+      l = { point := le ((x.drop (base + 1285)).take 512) 200 16,
+            cap := if lp then 2 ^ 128 - 1 else sampledPositionCap conv.floor,
+            configRevision := le ((x.drop base).take 325) 304 8,
+            publishTime := sle ((x.drop (base + 1285)).take 512) 132,
+            confidenceBps := le ((x.drop (base + 1285)).take 512) 248 2,
+            dispersionBps := le ((x.drop (base + 1285)).take 512) 250 2,
+            economicFloor := (((x.drop (base + 1285)).take 512)[107]! == 1 ||
+              ((x.drop (base + 1285)).take 512)[107]! == 2) && x[CONVERTER_EV_FLAGS]! == 0 } := by
+  unfold classicConverterLeg at h
+  cases hb : classicConverterAt x with
+  | error e => rw [hb] at h; cases h
+  | ok base =>
+    rw [hb] at h
+    by_cases h1 : x.length < base + 325
+    · simp only [h1, ↓reduceIte] at h; cases h
+    by_cases h2 : x.length < base + 1285 + 512
+    · simp only [h1, h2, ↓reduceIte] at h; cases h
+    simp only [h1, h2, ↓reduceIte, gt_iff_lt] at h
+    by_cases hp : conv.lower = 0 ∨ le ((x.drop (base + 1285)).take 512) 200 16 < conv.lower ∨
+        conv.upper < le ((x.drop (base + 1285)).take 512) 200 16
+    · rw [if_pos hp] at h; cases h
+    rw [if_neg hp] at h
+    simp only [Except.ok.injEq] at h
+    simp only [not_or, Nat.not_lt] at hp
+    exact ⟨base, rfl, by omega, hp.1, hp.2.1, hp.2.2, h.symm⟩
+
 end RealSpec.OracleEvidence
