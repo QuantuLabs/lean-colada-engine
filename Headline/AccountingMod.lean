@@ -3,11 +3,11 @@
   `Interface.AccountingMod` and the specification of `Spec/AccountingMod.lean`: a liquidation is
   admitted exactly under the maintenance rule (the equity, the collateral value at the low price
   rounded down plus the owner delta, at most the requirement, the maintenance rate of the notional
-  rounded up), each refusal with its condition; the binding check accepts exactly the margin of the
-  given market, incarnation, collateral descriptor and descriptor hash; the store writes the six
-  live liability fields and no other field; each error constructor gives its code; the vault
-  ledger check accepts exactly when the vault covers the recognized atoms and the ledger adds up,
-  each refusal with its condition.
+  rounded up), each refusal with its condition, and the rule never protects a weaker position;
+  the binding check accepts exactly the margin of the given market, incarnation, collateral
+  descriptor and descriptor hash; the store writes the six live liability fields and no other
+  field; each error constructor gives its code; the vault ledger check accepts exactly when the
+  vault covers the recognized atoms and the ledger adds up, each refusal with its condition.
 -/
 module
 public import Interface.AccountingMod
@@ -208,6 +208,26 @@ theorem maintenance_above (hm : Refines m) {atoms : Std.U64} {delta : Std.I128}
       m.code e = 108 :=
   (hm.maintenance atoms delta notional bps pLo d).spec_err
     (RealSpec.AccountingMod.maintenance_above hs hp hq he hr ha)
+
+/-- The maintenance rule never protects a weaker position: a liquidation admitted on a position
+    stays admitted when its allocated atoms, its low price (not 0) or its owner delta are lower, or
+    its notional or maintenance rate higher with a requirement that still fits in `u64`; the equity
+    it answers is then at most, the requirement at least, the ones before. -/
+theorem maintenance_mono (hm : Refines m) {atoms atoms' : Std.U64} {delta delta' : Std.I128}
+    {notional notional' : Std.U64} {bps bps' : Std.U16} {pLo pLo' : Std.U128} {d : Std.U8}
+    {v : Std.I128 × Std.U64}
+    (hv : m.validate_maintenance_liquidation_vnext atoms delta notional bps pLo d = ok (.Ok v))
+    (ha : atoms'.val ≤ atoms.val) (hd : delta'.val ≤ delta.val) (hp : pLo'.val ≤ pLo.val)
+    (hp0 : pLo'.val ≠ 0) (hn : notional.val ≤ notional'.val) (hb : bps.val ≤ bps'.val)
+    (hr : requirement notional'.val bps'.val ≤ U64_MAX) :
+    ∃ v', m.validate_maintenance_liquidation_vnext atoms' delta' notional' bps' pLo' d =
+        ok (.Ok v') ∧ v'.1.val ≤ v.1.val ∧ v.2.val ≤ v'.2.val := by
+  have hs := (hm.maintenance atoms delta notional bps pLo d).ok_spec hv
+  obtain ⟨e', r', h', he, hr'⟩ := RealSpec.AccountingMod.maintenance_mono hs ha hd hp hp0 hn hb hr
+  obtain ⟨v', hv', hvv⟩ := (hm.maintenance atoms' delta' notional' bps' pLo' d).spec_ok h'
+  simp only [Prod.mk.injEq] at hvv
+  obtain ⟨h1, h2⟩ := hvv
+  exact ⟨v', hv', by omega, by omega⟩
 
 /-! ### `validate_vault_ledger` -/
 

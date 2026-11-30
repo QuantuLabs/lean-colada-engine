@@ -214,6 +214,34 @@ theorem maintenance_above {atoms : Nat} {delta : Int} {notional bps pLo d s : Na
   dsimp only
   rw [if_neg h1, if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos h5]
 
+/-- The collateral value grows with the atoms and the low price. -/
+theorem collateralValue_mono {a a' p p' s : Nat} (ha : a' ≤ a) (hp : p' ≤ p) :
+    collateralValue a' p' s ≤ collateralValue a p s := by
+  unfold collateralValue
+  apply Nat.div_le_div_right
+  exact Nat.mul_le_mul_right _ (Nat.mul_le_mul ha hp)
+
+/-- The requirement grows with the notional and the rate. -/
+theorem requirement_mono {n n' b b' : Nat} (hn : n ≤ n') (hb : b ≤ b') :
+    requirement n b ≤ requirement n' b' := by
+  unfold requirement
+  apply Nat.div_le_div_right
+  exact Nat.add_le_add_right (Nat.mul_le_mul hn hb) _
+
+/-- An admitted liquidation stays admitted with fewer allocated atoms, a lower low price (not 0),
+    a lower owner delta, or a larger notional or rate whose requirement still fits in `u64`; the
+    equity is then at most, the requirement at least, the ones before. -/
+theorem maintenance_mono {atoms atoms' : Nat} {delta delta' : Int}
+    {notional notional' bps bps' pLo pLo' d : Nat} {e : Int} {r : Nat}
+    (h : maintenance atoms delta notional bps pLo d = .ok (e, r))
+    (ha : atoms' ≤ atoms) (hd : delta' ≤ delta) (hp : pLo' ≤ pLo) (hp0 : pLo' ≠ 0)
+    (hn : notional ≤ notional') (hb : bps ≤ bps') (hr : requirement notional' bps' ≤ U64_MAX) :
+    ∃ e' r', maintenance atoms' delta' notional' bps' pLo' d = .ok (e', r') ∧ e' ≤ e ∧ r ≤ r' := by
+  obtain ⟨s, hs, -, h2, h3, -, h5, rfl, rfl⟩ := maintenance_ok h
+  have hv := collateralValue_mono (s := s) ha hp
+  have hq := requirement_mono hn hb
+  exact ⟨_, _, maintenance_of hs hp0 (by omega) (by omega) hr (by omega), by omega, hq⟩
+
 /-- `binding` accepts exactly when the four fields match. -/
 theorem binding_ok_iff (same : Bool) : binding same = .ok () ↔ same = true := by
   unfold binding
