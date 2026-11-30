@@ -242,3 +242,6 @@ Headline.Increase
 Headline.FreezeCore
 Headline.Freeze
 Headline.Accept
+# LEAN-P1: the closeout refresh and the two terminal freezes with the conversion they call.
+Interface.QuoteCallers
+Headline.QuoteCallers
