@@ -603,6 +603,14 @@ State byte helpers (`Headline/StateBytes.lean`, `state::{orders, cross}`):
   by `put64`, `put32`, `write_u64` or `write_array32` at an offset inside the data is read back at
   that offset by `get64`, `get32`, `read_u64` or `read_array32`.
 
+Sampled collateral path (`Headline/RouteRest.lean`, `oracle::route`; `caps::sampled_floor_usdc`
+and `caps::overlap`, kept opaque, are assumed to return):
+- `clamp_never_raises`: a joint observation that `clamp_sampled_via` returns has a cap at most that
+  of the observation it was given.
+- `finish_route_never_raises`, `finish_sampled_never_raises`: the collateral observation that
+  `finish_route_collateral` or `finish_sampled_collateral` returns, with or without a refusal, has a
+  cap at most that of the observation it was given.
+
 Cross collateral moves (`Headline/Cross.lean`, `cross`):
 - `fund_conserves`, `reserve_conserves`, `cancel_conserves`, `consume_conserves`: funding, reserving,
   cancelling and consuming keep the bucket's free plus deployed atoms.
