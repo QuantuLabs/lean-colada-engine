@@ -8,10 +8,13 @@
   `read_i128` and `read_u192` read back what `write_i16`, `write_i64`, `write_i128` and
   `write_u192` wrote; `decode_header` accepts the output of `encode_header`; `encode_prefix` puts
   the market, the incarnation, the descriptor and its hash at 16, 48, 56 and 88; `decode_header`,
-  `require_zero` and `U192VNext::is_zero` answer exactly their plain condition.
+  `require_zero` and `U192VNext::is_zero` answer exactly their plain condition. The readers of
+  `Interface/AccountsRead.lean` read back what `write_u16`, `write_u32`, `write_u64`,
+  `write_u128`, `write_array32` and `write_bytes` wrote.
 -/
 module
 public import Interface.AccountsWrite
+public import Interface.AccountsRead
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -595,5 +598,83 @@ theorem require_zero_iff (h : Refines m) (input : Slice Std.U8) (a b : Std.Usize
       ∀ e, r = .Err e → m.code e = INVALID_DATA := by
   refine refines_check (h.require_zero input a b) ?_
   rw [vals_length, ← vals_slice, all_zero_iff]
+
+/-! ## With the readers of `Interface/AccountsRead.lean` -/
+
+/-- A `u16` written by `write_u16` at an offset whose 2 bytes are inside the output is read back
+    by `read_u16` at that offset. -/
+theorem read_u16_write_u16 (h : Refines m) {r : Interface.AccountsRead.Model}
+    (hr : Interface.AccountsRead.Refines r) (out : Slice Std.U8) (off : Std.Usize) (v : Std.U16)
+    (hf : off.val + 2 ≤ out.val.length) :
+    ∃ out', m.write_u16 out off v = ok (.Ok (), out') ∧ r.read_u16 out' off = ok (.Ok v) := by
+  obtain ⟨res, out', hx, hfit, -⟩ := write_u16_puts h out off v
+  obtain ⟨hres, hval, hk⟩ := hfit hf
+  obtain ⟨x, hx2, hxv⟩ := (hr.read_u16 out' off).fits (by rw [hk.1]; exact hf)
+  refine ⟨out', by rw [hx, hres], ?_⟩
+  rw [hx2, UScalar.eq_of_val_eq (hxv.trans hval)]
+
+/-- A `u32` written by `write_u32` at an offset whose 4 bytes are inside the output is read back
+    by `read_u32` at that offset. -/
+theorem read_u32_write_u32 (h : Refines m) {r : Interface.AccountsRead.Model}
+    (hr : Interface.AccountsRead.Refines r) (out : Slice Std.U8) (off : Std.Usize) (v : Std.U32)
+    (hf : off.val + 4 ≤ out.val.length) :
+    ∃ out', m.write_u32 out off v = ok (.Ok (), out') ∧ r.read_u32 out' off = ok (.Ok v) := by
+  obtain ⟨res, out', hx, hfit, -⟩ := write_u32_puts h out off v
+  obtain ⟨hres, hval, hk⟩ := hfit hf
+  obtain ⟨x, hx2, hxv⟩ := (hr.read_u32 out' off).fits (by rw [hk.1]; exact hf)
+  refine ⟨out', by rw [hx, hres], ?_⟩
+  rw [hx2, UScalar.eq_of_val_eq (hxv.trans hval)]
+
+/-- A `u64` written by `write_u64` at an offset whose 8 bytes are inside the output is read back
+    by `read_u64` at that offset. -/
+theorem read_u64_write_u64 (h : Refines m) {r : Interface.AccountsRead.Model}
+    (hr : Interface.AccountsRead.Refines r) (out : Slice Std.U8) (off : Std.Usize) (v : Std.U64)
+    (hf : off.val + 8 ≤ out.val.length) :
+    ∃ out', m.write_u64 out off v = ok (.Ok (), out') ∧ r.read_u64 out' off = ok (.Ok v) := by
+  obtain ⟨res, out', hx, hfit, -⟩ := write_u64_puts h out off v
+  obtain ⟨hres, hval, hk⟩ := hfit hf
+  obtain ⟨x, hx2, hxv⟩ := (hr.read_u64 out' off).fits (by rw [hk.1]; exact hf)
+  refine ⟨out', by rw [hx, hres], ?_⟩
+  rw [hx2, UScalar.eq_of_val_eq (hxv.trans hval)]
+
+/-- A `u128` written by `write_u128` at an offset whose 16 bytes are inside the output is read
+    back by `read_u128` at that offset. -/
+theorem read_u128_write_u128 (h : Refines m) {r : Interface.AccountsRead.Model}
+    (hr : Interface.AccountsRead.Refines r) (out : Slice Std.U8) (off : Std.Usize) (v : Std.U128)
+    (hf : off.val + 16 ≤ out.val.length) :
+    ∃ out', m.write_u128 out off v = ok (.Ok (), out') ∧ r.read_u128 out' off = ok (.Ok v) := by
+  obtain ⟨res, out', hx, hfit, -⟩ := write_u128_puts h out off v
+  obtain ⟨hres, hval, hk⟩ := hfit hf
+  obtain ⟨x, hx2, hxv⟩ := (hr.read_u128 out' off).fits (by rw [hk.1]; exact hf)
+  refine ⟨out', by rw [hx, hres], ?_⟩
+  rw [hx2, UScalar.eq_of_val_eq (hxv.trans hval)]
+
+/-- 32 bytes written by `write_array32` at an offset whose 32 bytes are inside the output are
+    read back by `read_array32` at that offset. -/
+theorem read_array32_write_array32 (h : Refines m) {r : Interface.AccountsRead.Model}
+    (hr : Interface.AccountsRead.Refines r) (out : Slice Std.U8) (off : Std.Usize)
+    (v : Array Std.U8 32#usize) (hf : off.val + 32 ≤ out.val.length) :
+    ∃ out', m.write_array32 out off v = ok (.Ok (), out') ∧
+      r.read_array32 out' off = ok (.Ok v) := by
+  obtain ⟨res, out', hx, hfit, -⟩ := write_array32_puts h out off v
+  obtain ⟨hres, hval, hk⟩ := hfit hf
+  obtain ⟨x, hx2, hxv⟩ := (hr.read_array32 out' off).fits (by rw [hk.1]; exact hf)
+  refine ⟨out', by rw [hx, hres], ?_⟩
+  rw [hx2, Aeneas.Std.Array.ext x v (hxv.trans hval)]
+
+/-- Bytes written by `write_bytes` at an offset where they are inside the output are read back by
+    `read_bytes` of their length at that offset. -/
+theorem read_bytes_write_bytes (h : Refines m) {r : Interface.AccountsRead.Model}
+    (hr : Interface.AccountsRead.Refines r) (out : Slice Std.U8) (off : Std.Usize)
+    (v : Slice Std.U8) (N : Std.Usize) (hN : N.val = v.val.length)
+    (hf : off.val + v.val.length ≤ out.val.length) :
+    ∃ out', m.write_bytes out off v = ok (.Ok (), out') ∧
+      ∃ a, r.read_bytes N out' off = ok (.Ok a) ∧ a.val = v.val := by
+  obtain ⟨res, out', hx, hfit, -⟩ := write_bytes_puts h out off v
+  obtain ⟨hres, hval, hk⟩ := hfit hf
+  obtain ⟨a, hx2, hav⟩ := (hr.read_bytes N out' off).fits (by rw [hk.1, hN]; exact hf)
+  refine ⟨out', by rw [hx, hres], a, hx2, ?_⟩
+  rw [hN] at hav
+  exact hav.trans hval
 
 end Headline.AccountsWrite
