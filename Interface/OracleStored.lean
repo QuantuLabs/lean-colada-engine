@@ -17,7 +17,8 @@ open RealSpec.OracleStored
 def bytes (s : Slice Std.U8) : List Nat := s.val.map (·.val)
 
 /-- The extracted functions, with the error type of the extraction and its reading as a code, and
-    the type of `FreshnessMode` of the extraction with its reading as a `Mode`. -/
+    the type of `FreshnessMode` of the extraction with its reading as a `Mode`; the extracted
+    constants and the constant assertion of `stored.rs`. -/
 structure Model where
   E : Type
   code : E → Nat
@@ -37,13 +38,32 @@ structure Model where
   u64a : Slice Std.U8 → Std.Usize → Result (core.result.Result Std.U64 E)
   i64a : Slice Std.U8 → Std.Usize → Result (core.result.Result Std.I64 E)
   u128a : Slice Std.U8 → Std.Usize → Result (core.result.Result Std.U128 E)
+  FLAG_QUIET : Std.U8
+  FLAG_SAMPLED : Std.U8
+  FLAG_FLOOR : Std.U8
+  FLAG_SUPPORT : Std.U8
+  FLAG_CONVERTER : Std.U8
+  FLAG_POINT : Std.U8
+  TOPOLOGY_STORED : Std.U8
+  RETAINED_EXIT_TOPOLOGY : Std.U8
+  EXTENDED_FRESHNESS_FLAG : Std.U8
+  LIVE_MAX_AGE_SLOTS : Std.U16
+  VOLUNTARY_STORED_MAX_AGE_SLOTS : Std.U16
+  EVIDENCE_MASK_OFFSET : Std.Usize
+  VERSION_V2 : Std.U8
+  KIND_FUSED_CLASSIC : Std.U8
+  SEED_V2 : Slice Std.U8
+  MAGIC_V2 : Array Std.U8 8#usize
+  /-- The constant assertion `assert!(VOLUNTARY_STORED_MAX_AGE_SLOTS <= 8)` (stored.rs:25). -/
+  const_assert : Result Unit
 
 /-- On every input: the mode type has exactly the two modes; `flag`, `from_authenticated_flag`,
     the three bounds and `age_ok` return (never panic) their specification; `persisted_cells`
     returns the persisted cells of `persistedCells`, or `InvalidInstructionData` when it refuses;
     `raw_slot` returns `rawSlot` of the snapshot bytes; the readers return the little-endian
     value of the bytes at the offset when they are inside the data (an `i64` read as its 64 bits),
-    and `InvalidInstructionData` otherwise. -/
+    and `InvalidInstructionData` otherwise; the constants of `stored.rs` have the values of the
+    specification, and the constant assertion holds. -/
 structure Refines (m : Model) : Prop where
   mode_inj : ∀ x y, m.mode x = m.mode y → x = y
   mode_onto : ∀ d, ∃ x, m.mode x = d
@@ -65,5 +85,18 @@ structure Refines (m : Model) : Prop where
   u64a : ∀ x p, ReadsAt m.code (·.val) leNum 8 x p (m.u64a x p) INVALID_INSTRUCTION_DATA
   i64a : ∀ x p, ReadsAt m.code (·.bv.toNat) leNum 8 x p (m.i64a x p) INVALID_INSTRUCTION_DATA
   u128a : ∀ x p, ReadsAt m.code (·.val) leNum 16 x p (m.u128a x p) INVALID_INSTRUCTION_DATA
+  evidence_flags : [m.FLAG_QUIET.val, m.FLAG_SAMPLED.val, m.FLAG_FLOOR.val, m.FLAG_SUPPORT.val,
+    m.FLAG_CONVERTER.val, m.FLAG_POINT.val] = EVIDENCE_FLAGS
+  topology_bits : m.TOPOLOGY_STORED.val = RealSpec.OracleStored.TOPOLOGY_STORED ∧
+    m.RETAINED_EXIT_TOPOLOGY.val = RealSpec.OracleStored.RETAINED_EXIT_TOPOLOGY ∧
+    m.EXTENDED_FRESHNESS_FLAG.val = RealSpec.OracleStored.EXTENDED_FRESHNESS_FLAG
+  ages : m.LIVE_MAX_AGE_SLOTS.val = RealSpec.OracleStored.LIVE_MAX_AGE_SLOTS ∧
+    m.VOLUNTARY_STORED_MAX_AGE_SLOTS.val = RealSpec.OracleStored.VOLUNTARY_STORED_MAX_AGE_SLOTS
+  layout : m.EVIDENCE_MASK_OFFSET.val = RealSpec.OracleStored.EVIDENCE_MASK_OFFSET ∧
+    m.VERSION_V2.val = RealSpec.OracleStored.VERSION_V2 ∧
+    m.KIND_FUSED_CLASSIC.val = RealSpec.OracleStored.KIND_FUSED_CLASSIC ∧
+    m.SEED_V2.val.map (·.val) = RealSpec.OracleStored.SEED_V2 ∧
+    m.MAGIC_V2.val.map (·.val) = RealSpec.OracleStored.MAGIC_V2
+  const_assert : m.const_assert = ok ()
 
 end Interface.OracleStored

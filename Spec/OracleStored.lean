@@ -1,8 +1,10 @@
 /-
   Hand specification of `oracle/stored.rs` (programs/engine, program candidate edba36ea, engine
   tree d8a4d29f): the two freshness modes and their flag bit, the age bounds and the age test of an
-  observation, the cells a route persists, the raw observation slot of a snapshot, and the checked
-  little-endian readers. Plain Lean on natural numbers; a byte string is a list of byte values.
+  observation, the cells a route persists, the raw observation slot of a snapshot, the checked
+  little-endian readers, and the other constants of the file (the six evidence flags, the retained
+  exit topology bit, the layout constants of stored evidence). Plain Lean on natural numbers; a byte
+  string is a list of byte values.
 -/
 module
 @[expose] public section
@@ -104,5 +106,23 @@ def readLE (l : List Nat) (off n : Nat) : Except Nat Nat :=
 
 /-- `raw_slot` (stored.rs:99): the u64 at `rawSlotAt`. -/
 def rawSlot (l : List Nat) : Except Nat Nat := readLE l (rawSlotAt l) 8
+
+/-! ## The other constants of `stored.rs` -/
+
+/-- The six evidence flags (stored.rs:5–8, 13–14): `FLAG_QUIET` 1, `FLAG_SAMPLED` 2, `FLAG_FLOOR`
+    4, `FLAG_SUPPORT` 8, `FLAG_CONVERTER` 16, `FLAG_POINT` 32, in this order. -/
+def EVIDENCE_FLAGS : List Nat := [1, 2, 4, 8, 16, 32]
+/-- `RETAINED_EXIT_TOPOLOGY` (stored.rs:17): bit 5 of the topology byte. -/
+def RETAINED_EXIT_TOPOLOGY : Nat := 0x20
+/-- `EVIDENCE_MASK_OFFSET` (stored.rs:20): the payload byte of the persisted-cell mask. -/
+def EVIDENCE_MASK_OFFSET : Nat := 147
+/-- `VERSION_V2` (stored.rs:11). -/
+def VERSION_V2 : Nat := 2
+/-- `KIND_FUSED_CLASSIC` (stored.rs:12). -/
+def KIND_FUSED_CLASSIC : Nat := 3
+/-- `SEED_V2` (stored.rs:9): the 16 bytes `feed_evidence_v2`. -/
+def SEED_V2 : List Nat := [102, 101, 101, 100, 95, 101, 118, 105, 100, 101, 110, 99, 101, 95, 118, 50]
+/-- `MAGIC_V2` (stored.rs:10): the 8 bytes `CLDFEV02`. -/
+def MAGIC_V2 : List Nat := [67, 76, 68, 70, 69, 86, 48, 50]
 
 end RealSpec.OracleStored

@@ -289,4 +289,39 @@ theorem u128a_reads {m : Interface.OracleStored.Model} (h : Interface.OracleStor
       ∃ e, m.u128a x off = ok (.Err e) ∧ m.code e = INVALID_INSTRUCTION_DATA) :=
   ⟨(h.u128a x off).fits, (h.u128a x off).short⟩
 
+/-! ## The constants -/
+
+/-- The six evidence flags of `stored.rs` (`FLAG_QUIET`, `FLAG_SAMPLED`, `FLAG_FLOOR`,
+    `FLAG_SUPPORT`, `FLAG_CONVERTER`, `FLAG_POINT`) are the bits 0 to 5 of one byte: two different
+    flags share no bit, and together they make 63. In the topology byte, `TOPOLOGY_STORED` is bit 6
+    (the bit `persisted_cells` reads) and `RETAINED_EXIT_TOPOLOGY` bit 5; the freshness flag is
+    bit 7 (the bit `from_authenticated_flag` reads). -/
+theorem evidence_flags {m : Interface.OracleStored.Model} (h : Interface.OracleStored.Refines m) :
+    [m.FLAG_QUIET.val, m.FLAG_SAMPLED.val, m.FLAG_FLOOR.val, m.FLAG_SUPPORT.val,
+      m.FLAG_CONVERTER.val, m.FLAG_POINT.val] = [2 ^ 0, 2 ^ 1, 2 ^ 2, 2 ^ 3, 2 ^ 4, 2 ^ 5] ∧
+    (∀ i, i < 6 → ∀ j, j < 6 → i ≠ j → EVIDENCE_FLAGS[i]! &&& EVIDENCE_FLAGS[j]! = 0) ∧
+    EVIDENCE_FLAGS.foldl (· ||| ·) 0 = 63 ∧
+    m.TOPOLOGY_STORED.val = 2 ^ 6 ∧ m.RETAINED_EXIT_TOPOLOGY.val = 2 ^ 5 ∧
+    m.EXTENDED_FRESHNESS_FLAG.val = 2 ^ 7 := by
+  obtain ⟨t1, t2, t3⟩ := h.topology_bits
+  refine ⟨by rw [h.evidence_flags]; rfl, by unfold EVIDENCE_FLAGS; decide,
+    by unfold EVIDENCE_FLAGS; decide, by rw [t1]; rfl, by rw [t2]; rfl, by rw [t3]; rfl⟩
+
+/-- The age caps are 2 slots (Live) and 8 slots (voluntary stored), and the constant assertion
+    `assert!(VOLUNTARY_STORED_MAX_AGE_SLOTS <= 8)` of `stored.rs` holds (it does not panic). -/
+theorem age_caps {m : Interface.OracleStored.Model} (h : Interface.OracleStored.Refines m) :
+    m.LIVE_MAX_AGE_SLOTS.val = 2 ∧ m.VOLUNTARY_STORED_MAX_AGE_SLOTS.val = 8 ∧
+      m.const_assert = ok () :=
+  ⟨h.ages.1, h.ages.2, h.const_assert⟩
+
+/-- The layout constants of stored evidence: the persisted-cell mask at payload byte 147, version
+    2, `KIND_FUSED_CLASSIC` 3, the 16-byte seed `feed_evidence_v2` and the 8-byte magic
+    `CLDFEV02`. -/
+theorem layout_consts {m : Interface.OracleStored.Model} (h : Interface.OracleStored.Refines m) :
+    m.EVIDENCE_MASK_OFFSET.val = 147 ∧ m.VERSION_V2.val = 2 ∧ m.KIND_FUSED_CLASSIC.val = 3 ∧
+    m.SEED_V2.val.map (·.val) =
+      [102, 101, 101, 100, 95, 101, 118, 105, 100, 101, 110, 99, 101, 95, 118, 50] ∧
+    m.MAGIC_V2.val.map (·.val) = [67, 76, 68, 70, 69, 86, 48, 50] :=
+  h.layout
+
 end Headline.OracleStored
