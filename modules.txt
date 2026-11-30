@@ -260,3 +260,7 @@ Spec.RuntimeCodec
 Props.RuntimeCodec
 Interface.RuntimeCodec
 Headline.RuntimeCodec
+Spec.PositionCodec
+Props.PositionCodec
+Interface.PositionCodec
+Headline.PositionCodec
