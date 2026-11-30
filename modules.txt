@@ -242,3 +242,9 @@ Headline.Increase
 Headline.FreezeCore
 Headline.Freeze
 Headline.Accept
+# Lane p6 (oracle caps, route, admission, liveness): specifications, interfaces and headlines.
+Spec.OracleCaps
+Interface.OracleCaps
+Headline.OracleCaps
+Interface.RouteGeneration
+Headline.RouteGeneration
