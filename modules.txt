@@ -401,7 +401,10 @@ Headline.RouteRestCaps
 Spec.OpenFee
 Interface.OpenFee
 Headline.OpenFee
-# Lane pl: the live close planners (program source f1d121a7).
+# Lane pl: the live close, live decrease and terminal exit planners (program source f1d121a7).
 Spec.LiveClose
 Interface.LiveClose
 Headline.LiveClose
+Spec.LiveDecrease
+Interface.LiveDecrease
+Headline.LiveDecrease
