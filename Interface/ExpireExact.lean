@@ -6,10 +6,11 @@
   that of `Interface/ExpireRewards.lean`. The statements are those of that file, and: the
   conversion returns on every `u64` quote, price and decimals, with the answer that
   `atomsDebitCeilWide` gives (`Spec/ConvertM.lean`), its error read as the code of the
-  `EngineError` it converts to (`debitAnswer`). The margin encoder `MarketMarginVNext::encode`
-  stays opaque: the statements still assume that it returns on every margin. The statements of
-  `Interface/ExpireRewards.lean` that hold for each answer of the conversion are restated with that
-  answer in `Headline/ExpireExact.lean`.
+  `EngineError` it converts to (`debitAnswer`); the margin encoder `MarketMarginVNext::encode`
+  (`state/accounts.rs:328`) returns on every margin, its answer (the bytes, or the refusal of
+  `validate_intrinsic`) read as in `Interface/ExpireRewards.lean`. The statements of
+  `Interface/ExpireRewards.lean` are restated with the conversion's answer and without a hypothesis
+  on the encoder in `Headline/ExpireExact.lean`.
 -/
 module
 public import Interface.ExpireRewards
@@ -28,11 +29,12 @@ def debitAnswer (quote price decimals : Nat) : Except Nat Nat :=
 
 /-- The statements of `Interface.ExpireRewards`, and: the conversion returns on every `u64` quote
     (as a `U256`), price and decimals, and its answer reads as `debitAnswer` of the quote, the price
-    and the decimals. -/
+    and the decimals; the margin encoder returns on every margin. -/
 structure Refines (m : Interface.ExpireRewards.Model) : Prop where
   base : Interface.ExpireRewards.Refines m
   debit : ∀ (q : Std.U64) (p : Std.U128) (d : Std.U8), ∃ r,
     m.debit (Interface.ExpireRewards.u256Of q) p d = ok r ∧
       Interface.CloseoutCap.wide m.math r = debitAnswer q.val p.val d.val
+  encode : ∀ x, ∃ y, m.encode x = ok y
 
 end Interface.ExpireExact
