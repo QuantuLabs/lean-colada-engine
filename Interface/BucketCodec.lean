@@ -43,8 +43,11 @@ structure Model where
     role 1, `encode_cross` and `decode_cross` the role 2. On every slice and offset where the 400
     bytes of a ring fit, `read_u64_array` returns the 50 values of the 8-byte little-endian groups
     there, and `write_u64_array` returns the slice with those 400 bytes replaced by the bytes of
-    the ring, every other byte unchanged. The specification functions are named in full: inside
-    `Refines` the earlier fields `encode` and `decode` hide them. -/
+    the ring, every other byte unchanged. Where they do not fit, `read_u64_array` refuses with
+    `InvalidAccountData`, and `write_u64_array` refuses with `InvalidAccountData` and returns the
+    slice with the bytes of its `(length - offset) / 8` first cells written at the offset, every
+    other byte unchanged. The specification functions are named in full: inside `Refines` the
+    earlier fields `encode` and `decode` hide them. -/
 structure Refines (m : Model) : Prop where
   view_shaped : ∀ a, Shaped (m.view a)
   view_inj : ∀ a b, m.view a = m.view b → a = b
@@ -75,5 +78,13 @@ structure Refines (m : Model) : Prop where
     ∃ out', m.write_u64_array out off vs = ok (.Ok (), out') ∧
       out'.val.map (·.val) =
         write (out.val.map (·.val)) off.val (RealSpec.BucketCodecM.ring (vs.val.map (·.val)))
+  read_u64_array_out : ∀ (input : Slice Std.U8) (off : Std.Usize),
+    input.val.length < off.val + 400 →
+    ∃ e, m.read_u64_array input off = ok (.Err e) ∧ m.code e = IAD
+  write_u64_array_out : ∀ (out : Slice Std.U8) (off : Std.Usize) (vs : Array Std.U64 50#usize),
+    out.val.length < off.val + 400 →
+    ∃ e out', m.write_u64_array out off vs = ok (.Err e, out') ∧ m.code e = IAD ∧
+      out'.val.map (·.val) = write (out.val.map (·.val)) off.val
+        (RealSpec.BucketCodecM.ring ((vs.val.map (·.val)).take ((out.val.length - off.val) / 8)))
 
 end Interface.BucketCodec

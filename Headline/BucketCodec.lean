@@ -380,4 +380,67 @@ theorem ring_read_write (h : Refines m) {out out' : Slice Std.U8} {off : Std.Usi
   rw [hb, hc] at hv
   rw [Aeneas.Std.Array.ext a vs (u64_map_inj _ _ hv)]
 
+/-- `read_u64_array` returns a ring exactly when its 400 bytes fit inside the slice. -/
+theorem read_u64_array_ok_iff (h : Refines m) (input : Slice Std.U8) (off : Std.Usize) :
+    (∃ a, m.read_u64_array input off = ok (.Ok a)) ↔ off.val + 400 ≤ input.val.length := by
+  constructor
+  · rintro ⟨a, ha⟩
+    refine Classical.byContradiction fun hn => ?_
+    obtain ⟨e, he, -⟩ := h.read_u64_array_out input off (by omega)
+    rw [ha, Result.ok.injEq] at he
+    cases he
+  · intro hfit
+    obtain ⟨a, ha, -⟩ := h.read_u64_array input off hfit
+    exact ⟨a, ha⟩
+
+/-- Every refusal of `read_u64_array` is `InvalidAccountData`, on a slice where the 400 bytes do
+    not fit. -/
+theorem read_u64_array_refusal (h : Refines m) {input : Slice Std.U8} {off : Std.Usize} {e : m.E}
+    (he : m.read_u64_array input off = ok (.Err e)) :
+    m.code e = IAD ∧ input.val.length < off.val + 400 := by
+  by_cases hfit : off.val + 400 ≤ input.val.length
+  · obtain ⟨a, ha, -⟩ := h.read_u64_array input off hfit
+    rw [ha, Result.ok.injEq] at he
+    cases he
+  · obtain ⟨e', he', hc⟩ := h.read_u64_array_out input off (by omega)
+    rw [he', Result.ok.injEq, core.result.Result.Err.injEq] at he
+    subst he
+    exact ⟨hc, by omega⟩
+
+/-- `write_u64_array` returns `Ok` exactly when the 400 bytes of the ring fit inside the slice. -/
+theorem write_u64_array_ok_iff (h : Refines m) (out : Slice Std.U8) (off : Std.Usize)
+    (vs : Array Std.U64 50#usize) :
+    (∃ out', m.write_u64_array out off vs = ok (.Ok (), out')) ↔
+      off.val + 400 ≤ out.val.length := by
+  constructor
+  · rintro ⟨o, ho⟩
+    refine Classical.byContradiction fun hn => ?_
+    obtain ⟨e, o', he, -, -⟩ := h.write_u64_array_out out off vs (by omega)
+    rw [ho, Result.ok.injEq, Prod.mk.injEq] at he
+    obtain ⟨h1, -⟩ := he
+    cases h1
+  · intro hfit
+    obtain ⟨o, ho, -⟩ := h.write_u64_array out off vs hfit
+    exact ⟨o, ho⟩
+
+/-- Every refusal of `write_u64_array` is `InvalidAccountData`, on a slice where the 400 bytes do
+    not fit; the slice it returns holds the bytes of the `(length - offset) / 8` first cells at the
+    offset, every other byte unchanged. -/
+theorem write_u64_array_refusal (h : Refines m) {out out' : Slice Std.U8} {off : Std.Usize}
+    {vs : Array Std.U64 50#usize} {e : m.E}
+    (he : m.write_u64_array out off vs = ok (.Err e, out')) :
+    m.code e = IAD ∧ out.val.length < off.val + 400 ∧
+      out'.val.map (·.val) = write (out.val.map (·.val)) off.val
+        (RealSpec.BucketCodecM.ring
+          ((vs.val.map (·.val)).take ((out.val.length - off.val) / 8))) := by
+  by_cases hfit : off.val + 400 ≤ out.val.length
+  · obtain ⟨o, ho, -⟩ := h.write_u64_array out off vs hfit
+    rw [ho, Result.ok.injEq, Prod.mk.injEq] at he
+    obtain ⟨h1, -⟩ := he
+    cases h1
+  · obtain ⟨e', o', he', hc, hw⟩ := h.write_u64_array_out out off vs (by omega)
+    rw [he', Result.ok.injEq, Prod.mk.injEq, core.result.Result.Err.injEq] at he
+    obtain ⟨rfl, rfl⟩ := he
+    exact ⟨hc, by omega, hw⟩
+
 end Headline.BucketCodec
