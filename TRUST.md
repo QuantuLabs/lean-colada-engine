@@ -23,6 +23,61 @@ edba36ea.
   in every file it uses, the generated files and the hand models included. Last run on 2026-11-30:
   315 modules, 373 files, exit 0. The 1,802 theorems of the 117 `module` equality proof files and
   the 235 theorems of the 60 Instances use the three standard axioms (see section 2).
+- **The axiom check of the overlay** (2026-11-30, at the integration of 30/11). For every module
+  that a counted function relies on, in this repository and in the overlay (the overlay as built
+  against the published main 6bf0e76 for the functions counted then, and the contributions of 30/11
+  as built against this repository), a program loads the module with its private part and collects
+  the axioms of every declaration, as `#print axioms` does: theorems, definitions, instances,
+  private and generated declarations. 1,376 modules (counted once per side), 111,867 declarations:
+  the only axioms reached are `propext`, `Classical.choice` and `Quot.sound`. The same program
+  lists, for each function counted, the overlay theorem that links its extraction to the `Refines`
+  statement it proves; a function for which none is found is not counted, and one whose statements
+  all take the answer of a function kept `opaque` as a hypothesis is counted apart, as proven under
+  a declared hypothesis. A function proven on the extraction of a rewritten copy of the source (a
+  form, in the function or in a function it calls) or through a body written by hand in Lean for a
+  function of the engine is counted apart too, in the columns "on a rewritten form" and "on a hand
+  model of a body" of the census (README.md). That column is computed from the files: each extracted
+  declaration is tied to the file of the translator (LLBC) it comes from, which holds the source
+  text it was translated from, and that text is looked up, character for character, in the program's
+  file at edba36ea; a declaration not found there is a form, one whose source is not found is
+  counted as a form. The overlay also keeps 8 files of extractions where Aeneas failed on a body,
+  whose generated code has a `sorry` (`Real/Convert/Funs.lean`, `Real/Num/Funs.lean`,
+  `Real/OracleAdmission/Funs.lean`, `Real/OracleCaps/Funs.lean`, `Real/OracleComposite/Funs.lean`,
+  `Real/OracleRoute/Funs.lean`, `Real/OracleStored/Funs.lean`, `Real/Secure/Funs.lean`). They are
+  kept as records. No module that a counted function relies on imports them, and the check above
+  never loads them.
+- **Rewritten forms and hand models of engine bodies** (2026-11-30). The census counts apart the
+  functions whose proof rests on one of these; each is described in section 4. Form: the four
+  `num::u256` limb loops written `for index in 0..4` over the same array (section 4, item 6)
+  (contribution fin6 (used by e2, p1, p6, p11, p14); compared with the Rust: a differential test of
+  contribution p1: 400 boundary pairs and 10,000,000 generated ones through checked_add,
+  checked_sub, checked_mul_u64, div_rem_bounded, div_ceil_bounded, 0 mismatch; 32 functions). Form:
+  `oracle::evidence`: `dual_descriptor`, `evidence`, `snapshot_matches`, `layout`,
+  `contributor_ring_slot`, `classic_live_depth`, `degraded_converter` with their row and error
+  helpers (contribution p10 (p5 E1-E3); compared with the Rust: none in the lane: argued from the
+  text, not tested; 10 functions). Form: `MarketSolvencyVNext::decode` and the two
+  `validate_intrinsic` (p2's forms) (contribution p2; compared with the Rust: a differential test of
+  contribution p2: 10,000,000 inputs per test (two validations, the decoder), 0 mismatch; where a
+  proof goes through p2's hand model of one of these bodies, a theorem `...Forms.<function>_eq`,
+  loaded by the audits with the three standard axioms only, proves the hand model equal to the
+  extraction of the form on every input; 8 functions). Form: `caps::sampled_floor_usdc` and
+  `caps::overlap` (with `div_limbs`) (contribution p6 (used by p13); compared with the Rust: none in
+  the lane: argued from the text, not tested; 7 functions). Form: `oracle::composite` `layout`,
+  `identity` (`ok_or_else` on a borrow) and `classify_degraded` (`matches!` in a guard)
+  (contribution p5; compared with the Rust: none in the lane: argued from the two texts, not tested;
+  4 functions). Form: `frontier::decode_f1`, `validate_f1` (contribution p9 (extraction by p4);
+  compared with the Rust: none in the lane: argued from the text, not tested; 4 functions). Form:
+  `checked_bucket_claim_total`: the claim sum without `?` inside the loop (contribution p1; compared
+  with the Rust: a differential test of contribution p1: 24 boundary inputs and 10,000,000 generated
+  buckets, 0 mismatch; 2 functions). Form: `admission::feed_depth_usd` (contribution p6; compared
+  with the Rust: none in the lane: argued from the text, not tested; 2 functions). Form:
+  `apply_trader_ring_plan`: the two ring loops by index (contribution p1; compared with the Rust: a
+  differential test of contribution p1: 96 boundary plans and 10,000,000 generated rings and plans,
+  0 mismatch; 1 function). Form: `route::generation` (contribution p6; compared with the Rust: none
+  in the lane: argued from the text, not tested; 1 function). Form: `stored::raw_slot` (contribution
+  p4; compared with the Rust: none in the lane: argued from the text, not tested; 1 function). Hand
+  model: hand model of the promoted constant `-18..=18` of `normalize_mimir_price_x64` (section 4,
+  item 1) (contribution 6bf0e76; compared with the Rust: none: read, not tested; 3 functions).
 
 A reader of this repository alone checks that the headline theorems follow from the `Refines`
 statements and that the properties hold for the specifications. That the Rust satisfies the
@@ -52,6 +107,38 @@ statements and that the properties hold for the specifications. That the Rust sa
   item is the one passed to `ok_or_else`. The last rule renames definitions in three extractions at
   65ad1449: `CandOpen` (7), `Exit1` (4) and `Ring65b` (6). These rules rename or annotate; they
   change no logic.
+
+- `Props/OracleStored.lean` decides finite tables with `decide` (masks below 8 or 256, at most 3
+  present cells), with `maxRecDepth 20000` and, on one table, `synthInstance.maxSize 4096` and
+  `synthInstance.maxHeartbeats 400000`; the kernel checks each decision (no `native_decide`).
+
+- `Props/OracleComposite.lean` and `Props/OracleEvidenceLayout.lean` import their specification only
+  (core Lean, no Mathlib); `Headline/OracleEvidenceLayout.lean` combines
+  `Props/OracleEvidenceLayout.lean` with `Interface/OracleEvidence.lean`.
+
+- `Props/OracleFrontier.lean` decides two finite statements with `decide` (the one-bit masks below
+  32, the indices below 64 whose power of two is below 32), with `maxRecDepth 8000`; the kernel
+  checks each decision (no `native_decide`).
+
+- `Headline/OracleFrontier.lean` proves the 25 rule names distinct (`ruleStr_inj`) from
+  `ruleOfBytes_nameBytes`, decided with `decide +kernel`: the kernel computes the UTF-8 bytes of the
+  25 string literals and compares them (no `native_decide`; `#print axioms` lists no axiom for it).
+  The bytes of a `&'static str` literal are those of the string by `toStr_bytes`, proven from the
+  definitions of `toStr` and `ByteArray.toList`.
+
+- `Props/OracleEvidence.lean` imports the specification only (core Lean, no Mathlib); the headline
+  theorems of `Headline/OracleEvidence.lean` combine it with `Interface/OracleEvidence.lean`.
+
+- **Re-indented decoders.** The extracted decoders of the matcher market and runtime records of
+  `state::matcher` at d8a4d29f (stated in `Interface/MarketCodec.lean` and
+  `Interface/RuntimeCodec.lean`) are re-indented before Lean reads them. Aeneas prints with a margin
+  of 78 columns and a maximum indent of 68; past column 68 every token goes on its own line at
+  column 68, which Lean's layout-sensitive parser reads with the wrong nesting. A script prints the
+  same tokens again with 2 columns per nesting level. Checked: the file with all spaces, tabs and
+  line ends removed is the same before and after (MD5 `2cdd188d…` for the market record, `2901d7a3…`
+  for the runtime record), and every line-start token (`let`, `match`, `|`, `if`, `else`) that the
+  original has below column 60 keeps its column. What is trusted: that the re-indented text is read
+  with the nesting Aeneas printed.
 
 ## 3. Hand models of library functions
 
@@ -112,11 +199,132 @@ each model. Per extraction:
 | program candidate d8a4d29f, `candidate_enter_terminal_observation_only_vnext` | 2 | `Option::ok_or_else`, `Clone` for `Option` |
 | program candidate d8a4d29f, `candidate_refresh_closeout_capacity_vnext` | 2 | `Clone` for `Option`, `PartialEq` for `Option` |
 | program candidate d8a4d29f, the two terminal freezes of `accounting::terminal` | 2 | `Clone` for `Option`, `Option::ok_or_else` |
+| `accounting::ring` at d8a4d29f, with the `accounting/mod.rs` functions the claim calls (`P1.RG`) | 6 | `From<u64> for i128` and `Option::ok_or_else`, word for word the models of item 48's extractions, and through the extraction of the conversions it extends (`E2.ConvW`): `PartialEq` for `Ordering`, `TryFrom<u128> for u64`, `Option::and_then`, `slice::Iter::rposition` |
+| `accounting::liquidation` at d8a4d29f with the margin encoder (`P1.RQ`, item 53) | 10 | `Option::ok_or_else`, word for word item 48's model; `Option::ok_or` and `Try::branch` on a mutable reference at the two call sites of the byte writers (`okOrBack`, `branchBack`), word for word LEAN-ALL1's and lane p7's; and through `E2.ConvW`: `PartialEq` for `Ordering` and for `Option`, `Option::and_then`, `Option::filter`, `Result::ok`, `Result::and_then`, `slice::Iter::rposition` |
+| The bucket appliers and the terminal entry at d8a4d29f with the ring applier and the margin encoder (`P1.RB`, item 55) | 6 | `i64::unsigned_abs`, word for word `Exit4`'s; `Option::ok_or_else`, `TryFrom<u128> for u64` and `Option::and_then`, word for word item 48's; `okOrBack` and `branchBack` as in the row above (the declarations it shares with `P1.RG` and `E2.ConvW` are theirs, with their rows) |
+| The terminal finalize of a position at d8a4d29f with the position encoder (`P1.TF` over lane p2's extraction of the encoder `P1.PZ`, item 56) | 3 | `RangeInclusive::contains` (in `validate_locked_fee_bps`), and `Option::ok_or` and `Try::branch` on a mutable reference at the two call sites of the byte writers (`okOrBack`, `branchBack`), word for word lane p2's |
+| The funding accrual at d8a4d29f with the solvency encoder (`P1.FA` over lane p2's extraction of the encoder `P1.SZ`, item 57) | 11 | the six of `candidate_funding_accrual_vnext` (`From<u64> for i128`, `TryFrom<i128> for i16`, `i64::saturating_abs`, `i128::checked_shl`, `RangeInclusive::contains`, `Option::ok_or_else`), word for word; and through `P1.SZ`, word for word lane p2's: `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all`, and `Option::ok_or` and `Try::branch` on a mutable reference (`okOrBack`, `branchBack`); `Iterator::all` (the trait's default method) is declared with no body, as in lane p2's extraction, and is never called |
+| The observation-only terminal entry at d8a4d29f with the solvency encoder (`P1.TE` over `P1.SZ`, item 58) | 7 | the two of `candidate_enter_terminal_observation_only_vnext` (`Option::ok_or_else`, `Clone` for `Option`), word for word; and through `P1.SZ`, word for word lane p2's five, as in the row above |
+| The joint-observation acceptance at d8a4d29f with the solvency encoder (`P1.AC` over `P1.SZ` and `P1.FA`, item 59) | 8 | the three of `candidate_accept_joint_observation_secure_vnext`: `RangeInclusive::contains` and `Option::ok_or_else`, the declarations of `P1.FA` (the same text), and `Clone` for `Option`, word for word the model of the row above; and through `P1.SZ`, word for word lane p2's five, as in the rows above |
+| Lane p2's extractions of its rewritten forms of the two `validate_intrinsic` (section 4, item 8), on the copies of the position and solvency extractions of items 56 to 59 (`P1.PZ.Forms`, `P1.SZ.Forms`) | 3 | `TryFrom<i128> for u64` and `i64::unsigned_abs` for the position, `RangeInclusive::contains` for the solvency, word for word lane p2's models of its forms extractions |
+| program candidate d8a4d29f, solvency and joint observation codecs of `state::accounts` (the overlay's extraction `p2/P2/Solv`) | 5 | `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all`, `Option::ok_or` on an `Option<&mut T>` and `Try::branch` on a `Result<&mut T, E>`, the last two with the backward function Aeneas expects |
+| program candidate d8a4d29f, position codec of `state::accounts` (the overlay's extraction `p2/P2/Pos`) | 6 | `RangeInclusive::contains`, `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all`, `Option::ok_or` on an `Option<&mut T>` and `Try::branch` on a `Result<&mut T, E>`, the last two with the backward function Aeneas expects |
+| copy of d8a4d29f with the forms of section 4, item 1: the solvency validation (`p2/P2/Forms/FunsExternalSolvVi.lean`) | 1 | `RangeInclusive::contains` |
+| copy of d8a4d29f with the forms of section 4, item 1: the position validation (`p2/P2/Forms/FunsExternalPosVi.lean`) | 2 | `TryFrom<i128> for u64`, `i64::unsigned_abs` |
+| `state::{reward, cross, orders}` codecs, at d8a4d29f (cross allocation and order intent at 14ee7551) | 5 | `slice::Iter::any`, `PartialEq` for `Option`, `eq` and `ne` of a slice with an array, `RangeInclusive::contains` |
+| `state::matcher` position readers, at 14ee7551 | 8 | `PartialEq` for `Option`, `eq` and `ne` of a slice with an array, `Option::ok_or_else`, `Option::and_then`, `Result::ok`, `slice::Iter::all`, `Option<&T>::copied` |
+| program candidate d8a4d29f, `oracle::composite` (17 functions, extracted from the source form of section 4) | 12 | `PartialEq<[U; N]> for [T]` (a slice with an array), `IntoIterator for [T; N]` (`into_iter`), `array::IntoIter::next`, `Iterator::any`, `RangeInclusive::contains`, `Option::map_or`, `Option::ok_or_else`, `Option::and_then`, `Option<&T>::copied`, `PartialEq` for `Option`, `Result::ok`, `Result::map_or` |
+| program candidate d8a4d29f, readers, caps, `span` and `meet` of `oracle::caps` (11 functions) | 4 | `TryFrom<i64> for u32`, `u128::saturating_mul`, `Option::and_then`, `Result::ok` |
+| program candidate d8a4d29f, `caps::sampled_floor_usdc` and `caps::overlap` (on the forms of the source of section 4) | 5 | `u128::pow`, `Option::is_none_or`, `PartialEq` for `Option` (`eq`), `PartialEq` for `(U, T)` (`eq` and `ne`, field by field) |
+| program candidate d8a4d29f, `admission::feed_depth_usd` and `admission::live_cap`, with `evidence::classic_live_depth` and `evidence::layout` (on the forms of the source of section 4) | 11 | `u64::checked_shl`, `u128::pow`, `Option::ok_or_else`, `Option::and_then`, `Result::ok`, `PartialEq<[U; N]> for [T]` (`eq`: `false` on a length other than `N`, otherwise element by element in order; `ne`: its negation), `Iterator::any` (`next` until `None`, then `false`, or until the closure returns `true`, then `true`), `RangeInclusive::contains`, `PartialEq` for `Option` (`eq`), `Result::is_err` |
+| program candidate d8a4d29f, `route::generation` (on the form of the source of section 4) | 1 | `Option::ok_or_else` |
+| program candidate d8a4d29f, `route::activation_depth_quote_e6` (the `num::u256` loops as in section 4, item 6) | 4 | `PartialEq` for `Ordering` (`eq`), `slice::Iter::rposition`, `u64::checked_pow`, `RangeInclusive::contains` |
+| program candidate d8a4d29f, `liveness::{carried_shape, validate_degraded, classify, t2}` | 6 | `PartialEq<[U; N]> for [T]` (`eq`: `false` on a length other than `N`, otherwise element by element in order), `IntoIterator for [T; N]` (`into_iter`: the elements in order), `Iterator::next` for `array::IntoIter` (the next element not yet yielded; the iterator is modelled as the list of the elements not yet yielded), `RangeInclusive::contains`, `Result::unwrap_or_else` (the `Ok` value, or the closure called once on the `Err` value), `slice::Iter::all` |
+| program candidate d8a4d29f, margin codec of `state::accounts` (`MarketMarginVNext::encode`, `decode` and `validate_intrinsic`) | 6 | `Option::and_then` (the closure's answer on the value when the option holds one, otherwise `None`), `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all`, `Option::ok_or` on an `Option<&mut T>` and `Try::branch` (the `?` operator) on a `Result<&mut T, E>`, the last two with the backward function Aeneas expects (forward: the library function; backward: the value given back through the option or the result when it holds one, otherwise the option or the result unchanged) |
+| program candidate d8a4d29f, owner bucket codec of `state::accounts` (the six `OwnerBucketTraderVNext` encoders and decoders, `read_u64_array` and `write_u64_array`) | 5 | `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all`, `Option::ok_or` on an `Option<&mut T>` and `Try::branch` on a `Result<&mut T, E>`, the last two with the backward function Aeneas expects |
+| program candidate d8a4d29f, `state::accounts` byte writers, readers and checks (20 functions) | 5 | `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all`, `Option::ok_or` on an `Option<&mut T>` and `Try::branch` (the `?` operator) on a `Result<&mut T, E>`, the last two with the backward function Aeneas expects (forward: the library function; backward: the value given back through the option or the result when it holds one, otherwise the option or the result unchanged) |
+| program candidate d8a4d29f, `oracle::evidence` (12 functions, on the source forms of section 4) | 16 | `eq` and `ne` of a slice with an array, `eq` of a borrowed slice with an array, `bool::then_some`, `TryFrom<i64> for u32`, `Iterator::any`, `u64::count_ones`, `u64::checked_shl`, `u128::saturating_mul`, `RangeInclusive::contains`, `Option::is_none_or`, `Option::ok_or_else`, `Option::and_then`, `PartialEq` for `Option`, `Result::is_err`, `Result::ok` |
+| program candidate d8a4d29f, the 11 functions of `accounting/mod.rs` (on the extraction of section 5, item 48, the `num::u256` loops as in section 4, item 6) | 5 | `PartialEq` for `Ordering` (`eq`), `TryFrom<u128> for u64`, `slice::Iter::rposition`, the three of the conversions' extraction (section 5, item 48), and `From<u64> for i128` (zero extension) and `Option::ok_or_else`, word for word as in the extraction of `candidate_funding_accrual_vnext` (the overlay's `p11/val/Mod/FunsExternal.lean`; definitions only, no axiom). Aeneas also declares the trait default `Iterator::rposition`, which no function of the extraction calls; it has no model and no theorem uses it. |
+| program candidate d8a4d29f, `reserved_tail_is_zero` of `state::feed_oi` | 1 | `slice::Iter::all` |
+| program candidate d8a4d29f, episode record of `state::episode` (4 functions) | 5 | `eq` and `ne` of a slice with an array, `From<u64> for i128`, `Option::and_then`, `slice::Iter::any` |
+| program candidate d8a4d29f, `TerminalEconomicPrestate::capture` of `state::matcher` | 0 | — |
+| program candidate d8a4d29f, matcher market record of `state::matcher` (2 functions) | 6 | `eq` and `ne` of a slice with an array, `Option::ok_or_else`, `Option::and_then`, `Result::ok`, `slice::Iter::all` |
+| program candidate d8a4d29f, matcher runtime record of `state::matcher` (2 functions) | 6 | the six of the matcher market record |
+| program candidate d8a4d29f, `candidate_open_allocation_with_pool_fee` and `candidate_increase_allocation_with_pool_fee`, with the declarations their extraction adds to that of section 5, item 48 (`P14.RF`; section 5, the item on the Open fee) | 3 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `Option::ok_or_else`, word for word the models of the extraction of `candidate_increase_position` (`e2/E2/Inc`); and, through item 48's extraction (`E2.ConvW`, with its row): `PartialEq` for `Ordering`, `TryFrom<u128> for u64`, `RangeInclusive::contains`, `Option::and_then`, `Result::and_then`, `slice::Iter::rposition` |
 
-That is 198 models. The same Rust function appears in several extractions; its model is then the
-same, word for word, except for the two `i64::try_from` models of the session conversions
-(section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items
-18 and 25) keep their models.
+That is 380 models in the table; the paragraphs at the end of this section describe the models of
+further extractions in words. The same Rust function appears in several extractions; its model is
+then the same, word for word, except for the two `i64::try_from` models of the session conversions
+(section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items 18
+and 25) keep their models.
+
+The models of `RangeInclusive::contains`, `Option<&T>::copied`, `PartialEq` for `Option` and
+`slice::Iter::all` are those of the row `state::accounts` helpers, word for word. `Option::ok_or`
+answers as the library's `ok_or`, and its backward function gives back `Some v` for `Ok v` when the
+option was `Some`, otherwise the option unchanged; `Try::branch` answers as the library's `branch`
+(`Ok v` to `Continue v`, `Err e` to `Break`), and its backward function gives back `Ok v` for
+`Continue v` when the result was `Ok`, otherwise the result unchanged. In both extractions
+`Iterator::all` (the trait's default method) is declared with no body (`opaque`) and is never
+called. The model of `RangeInclusive::contains` of the solvency validation on the copy is that of
+the position codec's row, word for word, and those of `TryFrom<i128> for u64` and
+`i64::unsigned_abs` are those of `Real/CandOpen/FunsExternal.lean`, word for word. The decoder on
+the copy uses the models of the solvency codec's row.
+
+The four extractions of the `state::{reward, cross, orders}` codecs (at d8a4d29f; the cross
+allocation and order intent codecs at 14ee7551, section 4) (`CloseRewardVNext`, `CrossBucketVNext`,
+`CrossAllocationVNext`, `OrderIntentVNext`) share five library models, copied word for word from the
+earlier models of `Real/StateCodec`, `Real/RouteRest`, `Real/AccountsCodec` and `ProgFunding`
+(definitions only, no axiom): `slice::Iter::any`, in the zero-range checks of the four decoders;
+`PartialEq` for `Option` (`(Some(l), Some(r))` compares `l` and `r`), in the magic check of
+`CloseRewardVNext::decode`; `eq` of a slice with an array (`false` when the slice length is not `N`,
+otherwise element by element) and `ne` (its negation), in the magic checks of
+`CrossBucketVNext::decode`, `CrossAllocationVNext::decode` and of `header` (orders.rs:386); and
+`RangeInclusive::contains` (`start <= item && item <= end`), in the decimals (6..=9) and mint shape
+(1..=3) checks of `CrossBucketVNext::encode`.
+
+The extraction of the two position readers of `state::matcher` (at 14ee7551, section 4)
+(`PositionAuthorizationLocatorVNext::decode`, `PositionVNext::decode`) uses eight library models,
+copied word for word from the earlier models of `Real/StateCodec` and `Real/AccountsCodec`
+(definitions only, no axiom; the overlay's `p3/P3/Ext.lean` and `p3/P3/PosF/FunsExternal.lean`):
+`eq` and `ne` of a slice with an array, in the discriminator check of `header` (matcher.rs:741);
+`PartialEq` for `Option`, in the flags check (byte 413) of the locator reader; `Option::ok_or_else`
+(`Some(v)` to `Ok(v)`, `None` to `Err(err())`), in `array` (matcher.rs:698) and in the read of the
+pending byte (378) of the locator reader; `Option::and_then` (`None` stays `None`, `Some(v)` gives
+`f(v)`) and `Result::ok` (`Ok(x)` to `Some(x)`, an error to `None`), in `array`; `slice::Iter::all`,
+in `zeros`, the zero-range checks of both readers; and `Option<&T>::copied` (`Some(&x)` to
+`Some(x)`), in the reads of bytes 378, 379 and 413 of the locator reader.
+
+The extraction `P4/Stored` (`--start-from crate::oracle::stored`; it brings `oracle::caps::read` and
+`oracle::composite::is_csp`, which `stored.rs` calls) has three library functions without a model in
+the Aeneas library: `Option::and_then` and `Result::ok`, modelled word for word as in
+`Real/OracleAdmit`, and `PartialEq for Option`, word for word as in `e2/E2/Clo`
+(`P4/Stored/FunsExternal.lean`; definitions only, no axiom).
+
+The 12 models of `oracle::composite` are definitions, with no axiom (the overlay's
+`p5/P5/Comp/FunsExternal.lean`), with a helper `listEqBy`, the element by element comparison of two
+lists. The models shared with earlier extractions are the same text: the slice-array equality and
+`listEqBy` of `Real/LivenessT1`, `RangeInclusive::contains` of `Real/OracleAdmit`,
+`Option::and_then`, `Result::ok` and `PartialEq` for `Option` of `p4/P4/Stored`, `Option::map_or` of
+`Real/Quote`, `Option::ok_or_else` of `e2/E2/Frz`, `Result::map_or` of `e2/E2/ConvW`,
+`Option<&T>::copied` of `p2/P2/Pos`; `Iterator::any` is `Iterator::all` of `all1/All1/ShFlat` with
+the test reversed.
+
+The proofs of `layout` and `classic_live_depth` of `oracle::evidence` use 8 of the 16 models of
+`oracle::evidence` (`eq` and `ne` of a slice with an array, `Iterator::any`,
+`RangeInclusive::contains`, `Option::ok_or_else`, `Option::and_then`, `PartialEq` for `Option`,
+`Result::is_err`), in a copy of that extraction with its namespace renamed (the overlay's
+`p5/P5/EvAll/FunsExternal.lean`, the same text once `P5.` is written `P10.`).
+
+In the rows of the margin and owner bucket codecs of `state::accounts`, `Option<&T>::copied`,
+`PartialEq` for `Option` and `slice::Iter::all` are the models of the row `state::accounts` helpers,
+and `Option::and_then` that of the row `accounting::pool`, word for word. In the extraction of the
+owner bucket codec, `Iterator::all` (the trait's default method) is declared with no body (`opaque`)
+and is never called.
+
+The first three are the models of the row `state::accounts` helpers, word for word; the last two are
+those of the margin codec extraction of lane all1, word for word. `Iterator::all` (the trait's
+default method) is declared with no body (`opaque`) and is never called.
+
+The extraction `P9/Frontier` (lane p4's extraction of `oracle::frontier`, copied by namespace `P4.`
+→ `P9.`, otherwise the same text) has library functions without a model in the Aeneas library,
+modelled word for word as in earlier islands (`P9/Frontier/FunsExternal.lean`; definitions, no
+axiom): `<[T] as PartialEq<[U; N]>>::eq` and its `listEqBy` (Real/LivenessT1), `Iterator::all` as
+default method (all1/All1/ShFlat), `RangeInclusive::contains` and `Iterator::all` on `slice::Iter`
+with `scanUntil` (Real/OracleAdmit), the `?` on `Option` (`branch`, `from_residual`; Real/Session),
+`PartialEq for (U, T)` (`eq`, `ne`; Real/RouteRest). `Debug` and `Default` of pairs, used only by
+the derived `Debug` and `Default` of `F1Facts`, stay `opaque` constants; no statement uses them.
+
+The 16 models of `oracle::evidence` are definitions, with no axiom (the overlay's
+`p10/P10/EvAll/FunsExternal.lean`), most of them next to the sentence of the Rust documentation they
+follow. Two helpers are defined with them: `listEqBy`, the comparison of two lists element by
+element in order, stopping at the first `false` (used by the slice and array equalities), and
+`ones64`, the number of the 64 low bits of a value that are 1 (used by `u64::count_ones`).
+`Iterator::any`, a default method, is modelled through `next` only.
+
+The models of these five rows are the models of the same Rust functions in the rows above, word for
+word.
+
+With this row alone, "That is 198 models" becomes 201.
 
 ## 4. Hand models of Rust code that Aeneas did not translate faithfully
 
@@ -142,7 +350,7 @@ same, word for word, except for the two `i64::try_from` models of the session co
    unchanged source, each pair of extractions has the same types and the same definitions, except
    the definitions of these loops and the iterator instance of `IterMut`. The statements of
    `Interface/U256Ops.lean`, `Interface/LiveLiability.lean`, `Interface/ConvertWide.lean` and
-   `Interface/ConvertCallers.lean` are proven on this hand model of the loops.
+   `Interface/ConvertCallers.lean` are proven on this hand model of the loops. The extraction of the two callers of the Open fee (section 5, the item on the Open fee) is taken from the same copy. The three functions of `Interface/OpenFee.lean` reach these loops only through the conversions of section 5, item 48, which `candidate_open_pool_fee` calls. Their statements are proven on this hand model of the loops as well.
 
 No theorem unfolds the models 2 to 5. The theorems that use these functions hold whatever the
 functions return. The proofs of item 6 unfold its loops.
@@ -155,50 +363,370 @@ extractions at 65ad1449 and six at d8a4d29f:
   `degraded_close_price` (`Interface/CloseExit.lean`) take its answer as a hypothesis: each one
   says what `degraded_close_price` returns when the fill returns a given value, or a given error.
 - `accounting::ring::checked_bucket_claim_total` (`ring.rs:4`), in `Ring65b`, the extraction of
-  `accounting::ring` taken whole: Aeneas does not translate it (the signature of
-  `Chain::try_fold`), and it stays as the program writes it. A theorem that uses it takes as a
-  hypothesis its specification, from the Rust body: it returns `Ok` of the owner and fee mature
-  amounts plus the 50 cells of each of the two rings when that sum is at most `2^64 − 1`, and
-  `Overflow` (12) when it is above.
+  `accounting::ring` taken whole: Aeneas does not translate it (the signature of `Chain::try_fold`),
+  and it stays as the program writes it. A theorem that uses it takes as a hypothesis its
+  specification, from the Rust body: it returns `Ok` of the owner and fee mature amounts plus the 50
+  cells of each of the two rings when that sum is at most `2^64 − 1`, and `Overflow` (12) when it is
+  above. It is proven at d8a4d29f on another extraction, with the hand model of item 7 (section 5,
+  item 52).
 - `accounting::ring::apply_trader_ring_plan` (`ring.rs:179`), in `Ring65b`: the Lean that Aeneas
   generates for its `iter_mut().enumerate()` loop does not typecheck against the Aeneas library.
-  `Headline/Ring.lean` (`balance`) states the write of a plan as this function makes it, by hand.
+  `Headline/Ring.lean` (`balance`) states the write of a plan as this function makes it, by hand. It
+  is proven at d8a4d29f on another extraction, with the hand model of item 7 (section 5, item 52),
+  and the bucket appliers are composed with it (item 55).
 
-- `CrossBucketVNext::encode` and `CrossAllocationVNext::encode` (`state/cross.rs:69`, `:129`), in the
-  extraction of `cross` at d8a4d29f (section 5, item 26): with their bodies, Aeneas on the moves
+- `CrossBucketVNext::encode` and `CrossAllocationVNext::encode` (`state/cross.rs:69`, `:129`), in
+  the extraction of `cross` at d8a4d29f (section 5, item 26): with their bodies, Aeneas on the moves
   passes the 2.5 GB memory cap. Each move ends by calling one or both encoders on the accounts it
   returns; the statements of `Interface/Cross.lean` describe a move that succeeds and hold whatever
-  the encoders return.
+  the encoders return. The statements of `Interface/CrossM.lean` use the same extraction and hold
+  for every answer of the two encoders: when the specification writes, the move returns `Ok` of the
+  accounts it writes when the encoders accept them, and otherwise the error of the first encoder
+  that refuses, the bucket's encoder running first for a pair. None of them takes an answer of the
+  encoders as a hypothesis. `Interface/CrossMEnc.lean` states the same moves on a model where the
+  two encoders are defined (section 5).
 - `MarketMarginVNext::encode` (`state/accounts.rs:328`), and the `U256` conversions
   `convert::quote_e6_floor_wide`, `atoms_debit_ceil_wide` and `atoms_payout_floor_wide`
   (`convert.rs:106`, `:142`, `:151`), in the extraction `Exit3` of five `accounting::liquidation`
-  functions at d8a4d29f (section 5, item 29): the conversions call the `U256` products and
-  division, and the encoder writes the 256 bytes of the account. The statements of
+  functions at d8a4d29f (section 5, item 29): the conversions call the `U256` products and division,
+  and the encoder writes the 256 bytes of the account. The statements of
   `Interface/SettlerExpiry.lean` assume that the margin encoder returns on every margin (it never
   panics and terminates), and read its answer: encoded, or refused with an error, which the
   reclassification then returns. The statements of `Interface/CloseoutCap.lean` (item 30) hold on
   every input on which `atoms_payout_floor_wide` or `quote_e6_floor_wide` returns, and read its
   answer; those of `Interface/ExpireRewards.lean` (item 41) on every input on which the margin
-  encoder returns and `atoms_debit_ceil_wide` returns, and read their answers.
+  encoder returns and `atoms_debit_ceil_wide` returns, and read their answers. On a new extraction
+  of the same five functions with the encoder and the conversions translated (section 5, items 53
+  and 54), the expiry, the reclassification and the non-oracle incident are proven with no
+  hypothesis on the encoder or on `atoms_debit_ceil_wide`.
 - `accounting::ring::apply_trader_ring_plan` and `MarketMarginVNext::encode` again, in the
   extraction `Exit4` of the three bucket appliers and `candidate_enter_terminal_margin_vnext` at
   d8a4d29f (section 5, item 33). Each applier calls the ring applier on the owner ring and on the
   fee ring of the bucket; the statements of `Interface/BucketApply.lean` take its two answers as
-  hypotheses and say nothing of the rings it writes. They assume that the margin encoder returns
-  on every margin, as in item 29.
+  hypotheses and say nothing of the rings it writes. They assume that the margin encoder returns on
+  every margin, as in item 29. On a new extraction of the four functions with both translated (the
+  ring applier with the hand model of item 7; section 5, item 55), `Interface/BucketRing.lean`
+  restates them with neither as a hypothesis, and with the rings the appliers write.
 - `PositionVNext::encode` (`state/accounts.rs:849`), in the extraction `Exit7` of
-  `terminal_finalize_economic_position` at d8a4d29f (section 5, item 36): the function encodes
-  the position first and returns the encoder's error, if any. The statements of
+  `terminal_finalize_economic_position` at d8a4d29f (section 5, item 36): the function encodes the
+  position first and returns the encoder's error, if any. The statements of
   `Interface/TerminalFinalize.lean` hold on every position whose encoding returns: refused, the
-  function returns the same error; accepted, it returns what `Spec/TerminalFinalize.lean` says.
-- `MarketSolvencyVNext::encode` (`state/accounts.rs:541`), in the extraction of `solvency_encodes_to`
-  at d8a4d29f (section 5, item 42), which encodes the account and compares the bytes, and in the
-  extraction of `validate_live_inactive_unlatched_solvency` (item 43), which encodes the account
-  first and returns the bytes. The statements of `Interface/SolvencyEncodes.lean` and
-  `Interface/ValidateLive.lean` hold on every account on which the encoder returns, and read its
-  answer: the bytes it writes, or its error.
+  function returns the same error; accepted, it returns what `Spec/TerminalFinalize.lean` says. On a
+  new extraction of the function with the encoder translated (section 5, item 56),
+  `Interface/TerminalFinalizeEnc.lean` restates them on every position, with the encoder's answer:
+  bytes on a position whose locked fee and `validate_intrinsic` (item 8) pass, `InvalidAccountData`
+  otherwise. `PositionVNext::encode` is proven, on the extraction of the position codec at d8a4d29f,
+  to return on every position (`Headline/PositionCodec.lean`, `encode_returns`), with
+  `validate_intrinsic` the model of section 4, item 1; the two extractions are not composed in Lean.
+- `MarketSolvencyVNext::encode` (`state/accounts.rs:541`), in the extraction of
+  `solvency_encodes_to` at d8a4d29f (section 5, item 42), which encodes the account and compares the
+  bytes, and in the extraction of `validate_live_inactive_unlatched_solvency` (item 43), which
+  encodes the account first and returns the bytes. The statements of
+  `Interface/SolvencyEncodes.lean` and `Interface/ValidateLive.lean` hold on every account on which
+  the encoder returns, and read its answer: the bytes it writes, or its error. On new extractions of
+  `candidate_funding_accrual_vnext`, `candidate_enter_terminal_observation_only_vnext` and
+  `candidate_accept_joint_observation_secure_vnext` with the encoder translated (section 5, items 57
+  to 59), the accrual, the entry and the acceptance, which call
+  `validate_live_inactive_unlatched_solvency` (the entry also the encoder on its candidate, the
+  acceptance on its candidate and on its commit), are stated with lane p2's proof of the encoder:
+  bytes on an account that `validate_intrinsic` (item 8) and
+  `JointObservationVNext::validate_common` on its last joint observation accept,
+  `InvalidAccountData` otherwise. `MarketSolvencyVNext::encode` is proven, on the extraction of the
+  solvency codec at d8a4d29f, to return on every account (`Headline/SolvencyCodec.lean`,
+  `encode_returns`), with `validate_intrinsic` the model of section 4, item 1; the two extractions
+  are not composed in Lean.
 
 No theorem uses the extraction `Ring65b` yet.
+
+7. The two loops of `accounting::ring` that Aeneas does not translate: in
+   `checked_bucket_claim_total` (`ring.rs:4`) the `iter().chain(..).try_fold(..)` over the owner
+   ring then the fee ring (Aeneas stops on the signatures of `Chain::try_fold` and
+   `Iterator::try_fold`), and in `apply_trader_ring_plan` (`ring.rs:179`) the
+   `iter_mut().enumerate()` loop (the Lean that Aeneas generates for it does not typecheck against
+   the Aeneas library, as for item 6). The extraction `P1.RG` (section 5, item 52) is taken from a
+   copy of the source in which the first is two loops `for index in 0..OWNER_BUCKET_RING_SLOTS`
+   that add `owner_ring_atoms[index]`, then `fee_ring_atoms[index]`, to the running total with
+   `checked_add`, leave through an overflow flag and `break`, and return `Err(overflow_error())`
+   after the loop when the flag is set (the form of `plan_trader_ring` and `advance_trader_ring`
+   since 3131d3ec), and the second is `for index in 0..OWNER_BUCKET_RING_SLOTS` that sets
+   `ring[index] = 0` when bit `index` of the clear mask is set. What each loop computes, proven on this model: the two claim-total loops
+   return `Ok` of the two mature amounts plus the 100 cells when that sum is below `2^64`, and `Err`
+   with `Overflow` (12) otherwise (the running total only grows); the clear loop sets to 0 exactly
+   the cells `i < 50` whose bit `i` of the clear mask is set and leaves the others unchanged. The
+   rest of `accounting/ring.rs` is the program's text (the file is the same at 3131d3ec and
+   edba36ea). The statements of `Interface/RingClaim.lean` are proven on the extraction of this form of the
+   loops; that the form answers what the program's loops answer is read and tested side by side on
+   10,000,000 inputs per function (0 mismatch), not proven.
+
+8. `PositionVNext::validate_intrinsic` (`state/accounts.rs:948`) and
+   `MarketSolvencyVNext::validate_intrinsic` (`:721`): with their bodies, Aeneas passes the 2.5 GB
+   memory cap (lane p2's runs). Both are kept opaque at extraction and modelled from the Rust
+   bodies, word for word as lane p2 models them (`positionIntrinsic`, `solvencyIntrinsic`):
+   `Ok(())` exactly when the checks of the body pass, `Err(InvalidAccountData)` otherwise; none of
+   their checks can panic. The statements of section 5, items 56 to 59, read `validate_intrinsic`
+   through these models: which positions and which solvency accounts the encoders refuse is said
+   by them. Both models are proven equal, on every input, to the extraction of a rewritten form of
+   the body (each body written as consecutive Boolean checks, in the order of the Rust checks, and
+   translated on a copy of the source): the overlay's `p1/P1/Forms/` holds those extractions and
+   the proofs (`P1.PZ.Forms.validate_intrinsic_eq`, `P1.SZ.Forms.validate_intrinsic_eq`, restated
+   as `validate_form` next to the instances of items 56 to 59). That each form answers what its
+   Rust body answers is read and tested side by side on 10,000,000 inputs per body, not proven.
+
+9. Three functions of `state::accounts` at d8a4d29f: `MarketSolvencyVNext::validate_intrinsic`
+   (`state/accounts.rs:721`), `PositionVNext::validate_intrinsic` (`:948`) and
+   `MarketSolvencyVNext::decode` (`:615`). The translators do not take their bodies under the
+   2.5 GB memory cap: Aeneas passes it on each `validate_intrinsic` translated alone (with
+   `-sequential`, and `-strict-joins` for the first); Charon passes it on the decoder (with code
+   duplication, the rest of the function is copied after each byte test of its three matches on
+   8-byte markers, which have or-patterns and a guarded arm), and with `--no-code-duplication`
+   Aeneas refuses five bodies (breaks to outer loops). The extractions of the two codecs
+   (section 5, items 1 and 2) keep the two `validate_intrinsic` opaque (`--opaque
+   crate::state::accounts::_::validate_intrinsic`, the form of pattern of section 5, item 26, which
+   names the `impl` block `_`), leave the decoder out, and model the three from the Rust bodies:
+   the overlay's `p2/P2/Solv/FunsExternal.lean` and the overlay's `p2/P2/Pos/FunsExternal.lean`
+   write the checks in the order of the Rust as one test (`solvencyIntrinsic`,
+   `positionIntrinsic`), `Ok(())` when it holds and `Err(InvalidAccountData)` otherwise (no check
+   can panic: comparisons of fields with constants and with each other, `unsigned_abs` and a
+   `try_from` read as values; `last_joint_observation.is_zero()` is the test that every field is
+   zero, which the extracted `JointObservationVNext::is_zero` is proven to return);
+   the overlay's `p2/P2/SolvDecM.lean` writes the decoder statement by statement in the order of
+   the Rust over the extracted functions it calls (`solvDecode`: `?` returns the error at once, and
+   a match on an 8-byte marker compares the 8 bytes read with each marker, in the order of the
+   arms). The three functions are taken from a copy of the source on which their bodies are
+   written in forms Aeneas translates under the cap. In each `validate_intrinsic`, consecutive
+   checks are grouped into Boolean functions, called in the order of the Rust as
+   `if !f(self) { return Err(EngineError::InvalidAccountData); }`, each returning the negation of
+   the refusal conditions it groups, word for word. In the decoder, each of the three matches on an
+   8-byte marker moves into a function that tests the same comparisons with `if marker == CONST`
+   in the order of the arms (the guarded arm in its place), called where the match was, the reads
+   and the `?` in the same order. Every refusal of the two validations is
+   `Err(InvalidAccountData)` and none of their checks can panic, so grouping consecutive checks
+   keeps the answer, and each arm of a match becomes an `if` on the same comparison in the same
+   place. Translated from the copy with `-sequential`, starting from the three functions, the
+   extractions (the overlay's `p2/P2/Forms/FunsSolvVi.lean`, `FunsPosVi.lean`, `FunsSolvDec.lean`)
+   have the types of the extractions of the unchanged source, text for text, and keep only the
+   definitions those extractions do not have, text for text: the three functions, the functions of
+   their forms, and four definitions of unchanged code that only the three call
+   (`SECURE_ONE_Q32`, `SECURE_P_MAX_Q32`, `U192VNext::is_zero`, `MARKET_SOLVENCY_VNEXT_LEN`); every
+   other name is the definition of the unchanged source. Each of the three is proven
+   to return what its model above returns, on every input (the overlay's `p2/P2/Forms/SolvViEq.lean`,
+   `PosViEq.lean`, `SolvDecEq.lean`); the models are therefore not hypotheses, and
+   the overlay's `p2/P2/InstSolvForms.lean` and `InstPosForms.lean` instantiate
+   `Interface/SolvencyCodec.lean`, `Interface/PositionCodec.lean` and `Interface/AccountChecks.lean`
+   with the extraction of the copy (section 5, item 62). That each form answers what its Rust body
+   answers is read, not proven. It is also tested: a Rust test on a third copy, which runs the
+   forms next to the program's original bodies, compared their answers on 10 million generated
+   accounts, 10 million positions and 10 million byte strings derived from encoded accounts, and
+   found no difference. In the extractions of the unchanged source, the two encoders and the
+   position decoder call the models of the two validations.
+
+10. `CrossAllocationVNext::encode` (`state/cross.rs:129`) and `OrderIntentVNext::encode`
+   (`state/orders.rs:209`). From the source as it is, Charon's control-flow reconstruction copies
+   the rest of the `||` chain into each status-dependent `&&` group of their checks (LLBC 10.9 MB
+   for the first alone, 16.0 MB for the second alone) and Aeneas passes the 2.5 GB cap; with
+   `--no-code-duplication`, Aeneas refuses the body ("Breaks to outer loops are not supported yet").
+   The two are extracted, with their decoders, from the program commit 14ee7551 (branch
+   `wt/prog-forms-b`, from the program candidate edba36ea), whose source moves the five status
+   checks of the first (cross.rs:136-154 at d8a4d29f) and the three late checks of the second
+   (orders.rs:240-263: the nonce domain, the limit reservation, the close trigger), word for word,
+   into private `#[inline]` functions returning `bool` (`ready_invalid`, `active_invalid`,
+   `reserved_invalid`, `pending_return_invalid`, `swept_invalid`; `nonce_domain_invalid`,
+   `limit_reservation_invalid`, `close_trigger_invalid`), called at the same place of the same `||`
+   chain or `if`, in the same order. These functions read fields of `self` only, so the value of
+   each condition is unchanged; that the two forms behave as the source is checked by reading, and
+   by that branch's differential tests (each original body kept as a test-only reference), not by a
+   proof. From 14ee7551, the LLBC is 1.26 MB and 1.96 MB, and Aeneas translates the codecs at 157 MB
+   and 859 MB. Until 30/11 20:09Z the same forms were extracted from a copy of the d8a4d29f source
+   with the helpers named `form_…`; the two extractions are the same token for token, those names
+   aside, with the same source spans. `CrossAllocationVNext::decode` and `OrderIntentVNext::decode`,
+   which call the encoder for its check, are taken from the same forms; their own bodies are the
+   source's.
+
+11. `OrderIntentVNext::decode` (`state/orders.rs:314`). Aeneas prints its 37 reads, nested one
+   inside the other, past column 68 one token per line at column 68, which Lean does not parse.
+   The printed definition is re-indented, whitespace only; the token sequence (1,423 tokens) is
+   checked identical. The proof shows the definition Lean reads equal, by `rfl`, to a copy
+   written read by read in the order of the Rust.
+
+12. `PositionAuthorizationLocatorVNext::decode` (`state/matcher.rs:547`) and `PositionVNext::decode`
+   (`:588`), which calls it. From the source as it is, Charon's control-flow reconstruction copies
+   the rest of the `||` chain of the locator reader's lifecycle condition (matcher.rs:553-561) into
+   each status-dependent `&&` group: 15.8 MB of LLBC with the position reader (Aeneas went over the
+   2.5 GB cap on a 10.9 MB LLBC of the same shape); with `--no-code-duplication`, Aeneas refuses the
+   body ("Breaks to outer loops are not supported yet"). The two are extracted from the program
+   commit 14ee7551 (the same branch), whose source writes the two last groups of that condition as
+   free `#[inline]` functions taking the values already read as arguments:
+   `pending == 0 && (closed_slot != 0 || closed_ts != 0)` as `closed_without_pending`, and the group
+   `pending != 0 && (...)` as `pending_invalid`, which returns `Result<bool, EngineError>`, keeps
+   inside it the `?` of `u64_at(data, 272)`, and is called with `?` at the same place of the chain;
+   it calls six more functions, one for each of the status and slot checks of that group, each with
+   the same expression. Each check is evaluated on the same values in the same order, and `||` and
+   `&&` stop at the same operand, so the reads, the errors and the answer are those of the source;
+   that the form behaves as the source is checked by reading, and by that branch's differential
+   test, not by a proof. From 14ee7551, the LLBC is 1.65 MB and Aeneas translates both readers at
+   376 MB. `PositionVNext::decode`'s own body is the source's. Until 30/11 20:09Z the form was
+   extracted from a copy of the d8a4d29f source with the helpers named `form_…`; the two extractions
+   are the same token for token, those names aside, with the same source spans.
+
+13. `oracle::stored::raw_slot` (`oracle/stored.rs:99`). On the line
+   `u64a(snapshot, if matches!(snapshot.get(107), Some(1 | 5 | 6 | 7)) { 140 } else { 116 })`
+   Aeneas stops with an internal error and leaves `sorry` as the body. The extraction `P4/Stored`
+   is taken from a copy of the source on which that line is written
+   `let spot = snapshot.len() > 107 && matches!(snapshot[107], 1 | 5 | 6 | 7);`
+   `u64a(snapshot, if spot { 140 } else { 116 })` (`lane-p4/RUST-FORMS.md`, item 1), which returns
+   the same value on every snapshot. Taken with the same command from the unchanged source, the two
+   extractions have the same types and the same definitions, except the body of `raw_slot` (`sorry`
+   in the unchanged one) and the qualified name `Aeneas.Std.read_discriminant` that the
+   post-processing writes in the derived `PartialEq` of `FreshnessMode`. The statements of
+   `Interface/OracleStored.lean` about `raw_slot` are proven on this form.
+
+14. `oracle::composite::layout`, `identity` and `classify_degraded` (`oracle/composite.rs:43`,
+   `:173`, `:98`). On the unchanged source Aeneas refuses three bodies: `layout` and `identity` with
+   "Arrow types are not supported yet" (Charon types `ok_or_else(bad)`, a function item passed to
+   `ok_or_else` on an `Option` of a borrow, through an arrow type), and `classify_degraded` with
+   "Could not match the contexts" at `matches!(data[319], 0 | 2)` inside a match guard
+   (composite.rs:107). The extraction `P5/Comp` is taken from a copy of the source on which the four
+   `ok_or_else(bad)` (composite.rs:44, :49 and twice :175) are written `ok_or_else(|| bad())` and
+   the `matches!` is written `(data[319] == 0 || data[319] == 2)`, which return the same values on
+   every input (argued from the two texts, not proven). Taken with the same command from the
+   unchanged source, the extraction has the same types and the same definitions apart from the three
+   bodies (refused there and written `sorry`; that extraction is not kept in the overlay), the four
+   closure types of the copy with their `FnOnce` instances, and the order of the `FnOnce` instance
+   of `bad`. The statements of `Interface/OracleComposite.lean` about these three functions, and about
+   `conversion_feed_id`, which calls `layout`, are proven on this form. The form is the overlay's
+   `p5/forms/composite.form.diff`, against `composite.rs` at d8a4d29f. Charon and Aeneas on d8a4d29f's
+   `programs/engine` with it applied give the extraction `P5/Comp` byte for byte (before the
+   post-processing of item 3).
+
+15. Post-processing of `P5/Comp/Funs.lean`: the generated `Iterator` instance of
+   `core::array::iter::IntoIter` has a field `any` that the library structure
+   `core.iter.traits.iterator.Iterator` lacks, and Lean refuses it; that one field (5 lines) is
+   removed, as for `all` on `IterMut` (`Real/GENERATE.md`). `classify_degraded` calls the default
+   method `Iterator::any` with the instance explicitly, and its model (section 3, the row of
+   `oracle::composite`) uses `next` only.
+
+16. `layout` and `classic_live_depth` of `oracle::evidence` (`oracle/evidence.rs:225`, `:272`) are
+   proven on the extraction of `oracle::evidence` and its seven source forms (the item of this
+   section on `oracle::evidence`), copied in the overlay's `p5/P5/EvAll`: its three files are those
+   of the overlay's `p10/P10/EvAll` once `P10.` is written `P5.` (compared by script). The forms
+   that concern the two functions: the bodies of the two loops of `layout` that return early
+   (evidence.rs:231-248) and of the loop of `classic_live_depth` (evidence.rs:278-287) are moved,
+   text unchanged, into the functions `layout_row`, `layout_module` and `classic_live_depth_row`,
+   each loop stopping at the first `Err` of a row and returning it after the loop, and
+   `ok_or_else(bad)` is written `ok_or_else(|| bad())`. In `dual_descriptor` (evidence.rs:160), which
+   `layout` calls, the `matches!` on a tuple with or-patterns is moved into a function `dual_shape`. On
+   the program's text Aeneas refuses the three bodies ("Returns inside of nested loops are not
+   supported yet", "Early returns inside of loops are not supported yet", "Could not match the
+   contexts"). These three forms are the overlay's `p5/forms/evidence.layout-depth.form.diff`, against
+   `evidence.rs` at d8a4d29f. Charon and Aeneas on d8a4d29f with it applied give the 46 definitions
+   behind the two functions as they are in `P5/EvAll`, source positions aside. The statements
+   `RefinesLayout` and `RefinesLiveDepth` of `Interface/OracleEvidence.lean` are proven on this form.
+
+17. **Forms of the source of `oracle::caps`, `oracle::admission` and `oracle::route` (with `oracle::evidence`) at d8a4d29f.**
+   Aeneas does not translate the program's text of four functions: `caps::sampled_floor_usdc`
+   (`oracle/caps.rs:55`, "Unimplemented"), `caps::overlap` (`oracle/caps.rs:89`, an internal error
+   on its closure), `admission::feed_depth_usd` (`oracle/admission.rs:60`, "Early returns inside
+   of loops are not supported yet") and `route::generation` (`oracle/route.rs:243`, "Arrow types
+   are not supported yet" on `ok_or_else(invalid)`). Their extractions are taken from a copy of the
+   source on which: the limb loops of `sampled_floor_usdc` over `into_iter().enumerate()` and
+   `&mut wide` run over the index ranges `0..2` and `0..5` with the same bodies, and its division
+   loop over `wide.iter_mut().rev()` is a new function `div_limbs(wide, divisor, rem)` whose loop
+   runs `k = 4 − t` for `t` in `0..5` with the same body; the closure `real` of `overlap` and its
+   `count`, two `any` and `fold` are four index loops over the legs that skip the `POINT` legs, in
+   the same order; the row loop of `feed_depth_usd` is moved into two new functions,
+   `feed_depth_rows` (the loop over `0..n`, carrying the least depth, the count of masked rows and
+   the first error, which is returned after the loop) and `feed_depth_row` (one row: `None` when it
+   is not masked, `WINDOW_NOT_READY` when its window is not ready, otherwise its completed depth);
+   and `ok_or_else(bad)`, `ok_or_else(invalid)` are written `ok_or_else(|| bad())`,
+   `ok_or_else(|| invalid())`. The extraction of `feed_depth_usd` and `live_cap` also translates,
+   as definitions, `oracle::evidence::classic_live_depth` (`oracle/evidence.rs:272`), which
+   `feed_depth_usd` calls, and `layout` (`:225`), which `classic_live_depth` calls, from the seven
+   forms of `oracle/evidence.rs` of the item of this section on `oracle::evidence`: the bodies of the two
+   loops of `layout` that return early (evidence.rs:231-247) and of the loop of
+   `classic_live_depth` (evidence.rs:278-287) are moved, text unchanged, into the functions
+   `layout_row`, `layout_module` and `classic_live_depth_row`, each loop stopping at the first
+   `Err` of a row and returning it after the loop, and `ok_or_else(bad)` is written
+   `ok_or_else(|| bad())`; the definitions of these functions and of their callees are the text of
+   the extraction on which `Interface/OracleEvidence.lean` is proven, namespace aside (compared by
+   script). Each form evaluates the same expressions in the same order, so it returns the same
+   value or error and panics at the same expression as the program's text on every input: this is
+   argued from the two texts, not proven. The statements of `Interface/OracleCapsSampled.lean`,
+   `Interface/OracleFeedDepth.lean` and `Interface/RouteGeneration.lean` are proven on these forms;
+   `div_limbs`, `feed_depth_rows` and `feed_depth_row` are not functions of the program and have no
+   statement in `Interface/`.
+   The statements of `Interface/RouteRest.lean` still take the answers of `overlap` and
+   `sampled_floor_usdc` as hypotheses (the extraction of `oracle::route`, items 2 and 3);
+   `Interface/RouteRestCaps.lean` composes them with these two functions, on one extraction that
+   uses these forms.
+
+18. The ring reader `read_u64_array` (`state/accounts.rs:1268`), in the extraction of the owner
+   bucket codec at d8a4d29f (section 5, item 72). The Lean that Aeneas generates for its loop over
+   `out.iter_mut().enumerate()` does not typecheck against the Aeneas library, as for the limb
+   loops of item 6. The post-processing removes the generated loop (its two definitions and the
+   iterator instance of `IterMut`) and makes the body of `read_u64_array` a hand model of the
+   loop, written from the Rust body: one step per index from 0 to 49 in order, on the array of 50
+   zeros; at each step `InvalidAccountData` when `index * 8` or `offset + index * 8` overflows
+   `usize`, the refusal of `read_u64` at `offset + index * 8` returned at once, and otherwise the
+   value read stored at the index; after the 50 steps, `Ok` of the array. `read_u64` is the
+   extracted function. The statements of `Interface/BucketCodec.lean` about `read_u64_array`,
+   `decode_with_role`, `decode` and `decode_cross` are proven on this hand model; the proofs
+   unfold it. The ring writer `write_u64_array` (`:1348`, a loop over `values.iter().enumerate()`)
+   is translated by Aeneas, and its loop is proven as translated.
+
+19. `oracle::frontier::validate_f1` (`oracle/frontier.rs:83`). Aeneas refuses the body: the loop
+   over the kind codes returns early (`let k = kind_of(*code).ok_or("kind-code")?;`). The
+   extraction is taken from a copy of the source on which the loop body runs
+   `if let Some(k) = kind_of(*code) { … } else { kind_ok = false; }` (the six flag updates
+   unchanged, `let mut kind_ok = true;` before the loop) and `need(kind_ok, "kind-code")?;` comes
+   right after the loop (`lane-p4/RUST-FORMS.md` item 2, `lane-p9/RUST-FORMS.md`). Nothing in the
+   loop body can fail and the flags are read only after the loop, so both return
+   `Err("kind-code")` on the same snapshots and the same answer otherwise.
+
+20. `oracle::frontier::decode_f1` (`oracle/frontier.rs:65`). The Lean that Aeneas generates for
+   `for (k, code) in kinds.iter_mut().zip(nib).take(s[185] as usize) { *k = kind_of(code)?; }`
+   does not typecheck against the Aeneas library (`IterMut::next` returns a backward function;
+   the library `Iterator` has no `zip`). The copy writes it
+   `let taken = (s[185] as usize).min(5); for index in 0..taken { kinds[index] = kind_of(nib[index])?; }`:
+   `kinds` and `nib` have 5 entries, so the zip stops at 5, and both write the same entries in
+   the same order and return `None` at the same first code without a kind. Taken with the same
+   command from the unchanged source, the two extractions have the same types and definitions
+   except `validate_f1` (refused there), the loop of `decode_f1` and its setup, and the three
+   iterator instances (array `IntoIter`, `Zip`, `IterMut`) only that loop uses (lane p4's text
+   comparison, `lane-p4/PROGRESS.md` 11:13:49Z). The statements of
+   `Interface/OracleFrontier.lean` about `validate_f1` and `decode_f1` are proven on this copy.
+
+21. `oracle::evidence` (`oracle/evidence.rs`, program candidate edba36ea, engine tree d8a4d29f). On
+   the unchanged source, Charon's output for the 12 functions goes above the 2.5 GB cap of these
+   runs: in the long refusal conditions of `evidence` (evidence.rs:191-203) and `snapshot_matches`
+   (:211-215), Charon copies the rest of the body once per false exit of each compound `&&` term (at
+   8f7606dd, the body of `evidence` was 152 MB of Charon's output); with Charon's
+   `--no-code-duplication`, Aeneas ignores the body of `evidence` ("Breaks to outer loops are not
+   supported yet"). Aeneas also refuses the bodies of `dual_descriptor` ("Could not match the
+   contexts", at the `matches!` on a tuple with or-patterns, :160), `layout` ("Returns inside of
+   nested loops are not supported yet"), `contributor_ring_slot` and `classic_live_depth` ("Early
+   returns inside of loops are not supported yet"); `layout` (:232, :239) and `degraded_converter`
+   (:349) also hold `ok_or_else(bad)` on an `Option` of a borrow, the construct on which Aeneas
+   stops in `oracle::composite` ("Arrow types are not supported yet"). The extraction `P10/EvAll` is
+   taken from a copy of the source with seven forms: (F1) the `matches!` of `dual_descriptor` moved,
+   text unchanged, into a function of the four bytes it reads; (F2, F3, F7) the refusal conditions
+   of `evidence`, `snapshot_matches` and `degraded_converter` written as one
+   `if <term> { return Err(..); }` per top-level `||` term, in the order of the chain, the compound
+   terms of the first two moved, text unchanged, into functions (returning `Result<bool, _>` when
+   the term holds a `?`); (F4, F5, F6) the bodies of the two loops of `layout` that return early and
+   of the loops of `contributor_ring_slot` and `classic_live_depth` moved, text unchanged, into
+   functions (the variables they assign passed by `&mut`, `continue` written `return Ok(())`), each
+   loop calling its function, stopping at the first `Err` and returning it after the loop; (F4, F7)
+   `ok_or_else(bad)` written `ok_or_else(|| bad())`. The forms change the bodies of these seven
+   functions and add 18 functions that hold the moved text; the other five functions are the
+   source's. Each form evaluates the same expressions in the same order, so it returns the same
+   value or error and panics at the same expression on every input: this is argued from the two
+   texts, not proven. The statements of `Interface/OracleEvidence.lean` are proven on this form.
+
+22. Item 6 (the four limb loops of `num::u256`): the extraction of the 11 functions of
+   `accounting/mod.rs` is taken from the same copy of the source, with the loops written
+   `for index in 0..4`; the 11 functions reach these loops only through `quote_e6_floor_wide`,
+   whose proof is the one of the conversions' extraction (section 5, item 48). Add
+   `Interface/AccountingMod.lean` to the interfaces proven on this hand model of the loops.
 
 ## 5. Choices in the `Interface/` statements
 
@@ -811,6 +1339,649 @@ No theorem uses the extraction `Ring65b` yet.
     Each interface reads the accounts through the fields the function reads, states the fields
     it writes, and states that the other fields are those of the account.
 
+50. **Closeout refresh and terminal freezes with their conversion.** `candidate_refresh_closeout_capacity_vnext`,
+    `candidate_freeze_terminal_coverage_core_vnext` and `candidate_freeze_terminal_coverage_vnext`
+    were extracted again at d8a4d29f with `quote_e6_floor_wide` not opaque (the encoders opaque as
+    in item 49), from the source copy with the limb loops over `0..4` (section 4, item 6). The
+    declarations this extraction adds to that of the conversions of item 48 are copied word for
+    word into its namespace (`P1.RF` over `E2.ConvW`), after a check that each shared declaration
+    is the same text (41 shared; 3 differ: the opaque conversion pieces of item 49's extractions,
+    which `E2.ConvW` defines) and that the extraction is the union of the two, block for block (109
+    declarations). The proofs of item 49 for the three functions are copied by namespace onto
+    `P1.RF` and build unchanged. `Interface/QuoteCallers.lean` extends the three models of item 49
+    with the backing atoms and the lower price the conversion reads, and its `Refines` adds the
+    statement that the conversion returns, on every input, the answer `quoteAnswer` that item 48
+    proves (`quote_e6_floor_wide` returns `⌊atoms · price · 10^6 / (scale · 2^64)⌋`, code 72 for
+    decimals outside 6..9, code 29 for a zero price). The statements of item 49 on these three
+    functions no longer hold "for each answer" of the conversion: `Headline/QuoteCallers.lean`
+    states the certificate and the terminal asset with the conversion's value.
+
+51. **The increase with its `U256` operations.** `candidate_increase_position` was extracted again
+    at d8a4d29f with `checked_mul_u64`, `div_rem_bounded` and `div_ceil_bounded` not opaque (the
+    position encoder, the ring plan writer and the claim total opaque), from the same source copy,
+    and copied into the namespace of the conversions (`P1.RI` over `E2.ConvW`: 12 shared
+    declarations the same text, 3 differ, the three operations that item 49's extraction kept
+    opaque; 81 declarations the same text as the extraction). The proofs of item 49 are copied by
+    namespace onto it and build unchanged. `Interface/IncreaseExact.lean`'s `Refines` is that of
+    item 49 together with `U256Exact`, and the overlay proves `U256Exact` on this extraction from
+    the proofs of item 38 (on the hand model of the limb loops): the theorems of
+    `Headline/IncreaseExact.lean` take no hypothesis on the three operations.
+
+52. **`accounting::ring` at d8a4d29f.** `checked_bucket_claim_total`, `apply_trader_ring_plan`,
+    `candidate_trader_claim_payout`, `plan_trader_ring` and `advance_trader_ring` were extracted at
+    d8a4d29f with the functions of `accounting/mod.rs` (`require_same_binding`,
+    `validate_vault_ledger`, `validate_maintenance_liquidation_vnext`, the margin store and the
+    eight error helpers), from the source copy of section 4, item 7, the state encoders opaque,
+    with `-sequential`; the post-processing renames the `FnOnce` instances of the error helpers
+    passed to `ok_or_else` (7 definitions, section 2). The declarations are copied into the
+    namespace of the conversions (`P1.RG` over `E2.ConvW`): 69 shared declarations the same text,
+    4 differ (the externals that `E2.ConvW` models, section 3), 64 added; 130 declarations the same
+    text as the extraction. The proofs of item 13 are copied by namespace onto it and build with
+    the `FnOnce` instance name as the only change: `plan_trader_ring` and `advance_trader_ring` are
+    proven at d8a4d29f. `Interface/RingClaim.lean` reads a ring through its 50 cells (`cell`), a
+    plan through its seven fields (`Plan`), a margin through the eight fields of
+    `Spec/OpenAllocation.lean` (`Margin`), a bucket through its two sides (item 13's `owner` and
+    `fee`), its two paid nonces and its revision (`Bucket`), and a candidate through its margin,
+    bucket, payout and vault after the payout (`Claim`); `idG` reads the other fields of the margin
+    (all but the payable claim atoms, the recognized raw atoms and the revision), and `idT k` the
+    fields of the bucket a claim of kind `k` does not write (all but the four fields of the side,
+    its paid nonce and the revision). The statements: the claim total returns on every bucket the
+    answer `claimTotal`; the plan writer returns, on a disabled plan or one whose issue index is
+    below 50, the side `applyPlan` gives (its cells are `Headline.Ring.after`), and fails (the
+    Rust panics: the issue index is outside the ring) on an enabled plan whose issue index is 50
+    or more; the claim returns on every input the answer `claim`, which reads
+    `require_same_binding` as the model's test `same` (its instance is the test the Rust makes),
+    `validate_vault_ledger` as `marketFree` of `Spec/OpenAllocation.lean` (item 40) and
+    `advance_trader_ring` as item 13 does; a candidate keeps the fields `idG` and `idT` read. On an `Err` of
+    `advance_trader_ring`, the claim returns that error and no candidate, and the statements say
+    nothing of the bucket `advance_trader_ring` returned. The codes used: 4 (`NoFeesToClaim`), 12
+    (`Overflow`), 42 (`NoPnlToClaim`), 73 (`CollateralProfileMismatch`), 74
+    (`CollateralLedgerMismatch`), 75 (`OperationSequenceMismatch`), 77
+    (`CollateralConservationViolation`), `2^32 + 2` (`InvalidAccountData`).
+
+53. **The settler reward expiry with its conversion and the margin encoder.**
+    `candidate_expire_settler_rewards` was extracted again at d8a4d29f, with the four other
+    functions of item 29, with no account encoder opaque: `atoms_debit_ceil_wide` and
+    `MarketMarginVNext::encode` (with `validate_intrinsic`, `free_user_atoms_total`,
+    `encode_header`, `encode_prefix` and the byte writers) are translated, from the source copy of
+    section 4, item 6; the post-processing renames the `FnOnce` instance of the error helpers (7
+    definitions, section 2). The declarations are copied into the namespace of the conversions (`P1.RQ`
+    over `E2.ConvW`): 93 shared declarations the same text, 7 differ (the externals that
+    `E2.ConvW` models, section 3), 39 added; 130 declarations the same text as the extraction. The
+    two call sites of `Option::ok_or` and `Try::branch` on a mutable reference in the byte writers
+    are modelled as in LEAN-ALL1 and lane p7 (section 3). The proofs of item 41 build unchanged on
+    it, copied by namespace. Lane p7's proof that the margin encoder returns on every margin (its
+    specification `Spec/MarginCodecM.lean` and its overlay proofs of `validate_intrinsic` and of
+    the encoder) is copied by namespace, after a check that the encoder's declarations are the same
+    text in lane p7's extraction and in this one (24 the same; 4 differ only by where a block ends,
+    or are not called by the encoder). `Interface/ExpireExact.lean`'s `Refines` is item 41's with
+    the debit's answer on every `u64` quote, price and decimals (`debitAnswer`:
+    `⌈quote · scale · 2^64 / (price · 10^6)⌉`, 72 for decimals outside 6..9, 29 for a zero price)
+    and the encoder returning on every margin, both proven on this extraction:
+    `Headline/ExpireExact.lean` states the expiry with no hypothesis.
+
+54. **The reclassification and the non-oracle incident with the margin encoder.** On the
+    extraction of item 53, the proofs of items 29 and 34 build unchanged, copied by namespace.
+    `Interface/MarginEncoder.lean` states `SettlerRefines` and `IncidentRefines`: the statements of
+    `Interface/SettlerExpiry.lean` and of `Interface/Incident.lean`, and the margin encoder
+    returning on every margin, proven on this extraction as in item 53. `Headline/MarginEncoder.lean`
+    restates the headline theorems of items 29 and 34 with no hypothesis on the encoder.
+
+55. **The bucket appliers and the terminal entry with the ring applier and the margin encoder.**
+    The four functions of item 33 were extracted again at d8a4d29f with no account encoder opaque
+    and the ring applier translated, from the source copy of section 4, item 7, with
+    `-sequential`; the post-processing renames the `FnOnce` instance of the error helpers (4
+    definitions, section 2). The declarations are copied into the namespaces of the conversions and
+    of the ring (`P1.RB` over `E2.ConvW` and `P1.RG`: every shared declaration the same text, so
+    that the ring applier is item 52's). The proofs of item 33 and the encoder proofs of item 53
+    build unchanged on it, copied by namespace. `Interface/BucketRing.lean` reads a ring of a
+    bucket as a side (`side`: its 50 cells, mature amount, cursor and maturity slot) and a ring plan
+    through its seven fields (`rdP`, as in item 52); a plan fits when it is disabled or its issue
+    index is below 50 (`Fits`). Its `Refines` is item 33's with: the ring applier returns, on a
+    plan that fits, the side `Interface.RingClaim.applyPlan` gives, and fails (the Rust panics) on
+    the others (item 52); each applier fails with the error of the first ring call that fails (the
+    owner ring, then the fee ring); a decrease that `RealSpec.CloseExit.remaining` refuses is refused
+    with `InvalidArgument` before any ring call; the margin encoder returns on every margin. The
+    last three are proven on the extraction by unfolding the appliers. `Headline/BucketRing.lean`
+    states the three appliers on plans that fit, with the two rings they write equal to
+    `applyPlan` of the bucket's rings and the plans, the panics on a plan that does not fit, and
+    the terminal entry, with no hypothesis on the ring applier or the encoder. The ring plans come
+    from the five planners that Aeneas refuses: the statements take them as given.
+
+56. **The terminal finalize of a position with the position encoder.**
+    `terminal_finalize_economic_position` was extracted again at d8a4d29f with `--start-from` on
+    it, `-sequential`, and `validate_intrinsic` the only opaque name (section 4, item 8), so that
+    `PositionVNext::encode`, `validate_locked_fee_bps`, `encode_header`, `encode_prefix` and the
+    byte writers are translated. Lane p2's extraction of the position encoder is copied into the
+    overlay (`P1.PZ`), and this extraction is copied into its namespace (`P1.TF` over `P1.PZ`): 13
+    shared declarations the same text, 4 differ (`RangeInclusive::contains` and
+    `validate_intrinsic`, which `P1.PZ` models, and `encode_header` and `POSITION_MAGIC`, the same
+    text once the block boundaries are normalized), 4 added (the function, `ColadaError` and the
+    `From<ColadaError>` conversion). The proofs of item 36 build unchanged on it, copied by
+    namespace, and so do lane p2's proofs of the encoder (`pos_encode_ok`, `pos_encode_err_fee`,
+    `pos_encode_err_intrinsic`). `Interface/TerminalFinalizeEnc.lean` extends the model of item 36
+    with the position's locked fee (`fee`) and the answer of `validate_intrinsic` (`intrinsic`); a
+    position is `valid` when its fee is 0 or between 100 and 5,000 bps (`feeOk`, the test of
+    `validate_locked_fee_bps`) and `intrinsic` accepts it. Its `Refines` is item 36's with: the
+    encoder returns bytes on a valid position and `InvalidAccountData` on the others.
+    `Headline/TerminalFinalizeEnc.lean` states the function on every position (it returns, and
+    answers `Model.answer`: item 36's specification on a valid position, `InvalidAccountData` on
+    the others), and restates the headline theorems of item 36 with no hypothesis on the encoder's
+    answer. The instance reads `intrinsic` as the model of item 8.
+
+57. **The funding accrual with the solvency encoder.** `candidate_funding_accrual_vnext` was
+    extracted again at d8a4d29f with `--start-from` on it, `-sequential`, and `validate_intrinsic`
+    the only opaque name (section 4, item 8), so that `MarketSolvencyVNext::encode`,
+    `JointObservationVNext::validate_common`, `encode_header` and the byte writers are translated;
+    its library functions are modelled word for word as in item 49's extraction of the accrual
+    (section 3). Lane p2's extraction of the solvency encoder is copied into the overlay (`P1.SZ`),
+    and this extraction is copied into its namespace (`P1.FA` over `P1.SZ`): 43 shared
+    declarations the same text, the encoder among them, 4 differ (`slice::Iter::all` and
+    `validate_intrinsic`, which `P1.SZ` models, and `encode_header` and `MARKET_SOLVENCY_MAGIC`,
+    the same text once the block boundaries are normalized), 37 added. Of the 48 declarations of
+    item 49's extraction of the accrual, 47 are the same text in `P1.SZ` and `P1.FA`; the last is
+    the encoder, opaque there and translated here. The proofs of item 49 for the accrual build
+    unchanged on it, copied by namespace, and so do lane p2's proofs of the encoder
+    (`solv_encode_ok`, `solv_encode_err_intrinsic`, `solv_encode_err_jo`).
+    `Interface/FundingAccrualEnc.lean` extends the model of `Interface/FundingAccrual.lean` with the
+    answer of `validate_intrinsic` on the account (`intrinsic`) and that of `validate_common` on
+    its last joint observation (`observation`); an account is `valid` when both accept it. Its
+    `Refines` is that of `Interface/FundingAccrual.lean` with: the encoder returns bytes on a valid
+    account and `InvalidAccountData` on the others. `Headline/FundingAccrualEnc.lean` states the
+    accrual on every account, premium and target slot (it returns, and answers `Model.answer`:
+    `accrual` of `Spec/FundingAccrualM.lean` with an encoder that returns, on a valid account;
+    `InvalidAccountData` on the others), and restates `refuses_live` and `refuses_state` of
+    `Headline/FundingAccrual.lean` with no hypothesis on the encoder's answer. The instance reads
+    `intrinsic` as the model of item 8, and `observation` as lane p2's statement of what the
+    extracted `validate_common` accepts (`joValid`, proven of it).
+
+58. **The observation-only terminal entry with the solvency encoder.**
+    `candidate_enter_terminal_observation_only_vnext` was extracted again at d8a4d29f as in item 57
+    (`--start-from` on it, `-sequential`, `validate_intrinsic` the only opaque name), with its
+    library functions modelled word for word as in item 49's extraction of the entry (section 3),
+    and copied into the namespace of lane p2's extraction of the encoder (`P1.TE` over `P1.SZ`):
+    43 shared declarations the same text, the encoder among them, the same 4 differences as in
+    item 57, 28 added. Of the 39 declarations of item 49's extraction of the entry, 38 are the
+    same text in `P1.SZ` and `P1.TE`; the last is the encoder, opaque there and translated here.
+    The proofs of item 49 for the entry build unchanged on it, copied by namespace, and so do lane
+    p2's proofs of the encoder. `Interface/TerminalEntryEnc.lean` extends the model of
+    `Interface/TerminalEntry.lean` as item 57 extends that of the accrual (`intrinsic`,
+    `observation`, `valid`), with `Model.spec` (`enter` of `Spec/TerminalEntryM.lean` with an
+    encoder that returns, on a valid account; `InvalidAccountData` on the others) and
+    `Model.Final` (the function's result for an answer of the specification, the candidate's
+    encoding resolved: the candidate when it is valid, `InvalidAccountData` otherwise). Its
+    `Refines` is that of `Interface/TerminalEntry.lean` with the encoder's answer of item 57.
+    `Headline/TerminalEntryEnc.lean` states the entry on every account and observation (it returns,
+    and answers `Model.spec` as `Model.Final` says), states that a returned candidate comes from a
+    valid account and is valid, and restates `refuses_live` and `refuses_state` of
+    `Headline/TerminalEntry.lean` with no hypothesis on the encoder's answer. The instance reads
+    `intrinsic` and `observation` as item 57 does.
+
+59. **The joint-observation acceptance with the solvency encoder.**
+    `candidate_accept_joint_observation_secure_vnext` was extracted again at d8a4d29f as in item 57
+    (`--start-from` on it, `-sequential`, `validate_intrinsic` the only opaque name), with its
+    library functions modelled word for word as in item 49's extractions (section 3), and copied
+    into the namespaces of lane p2's extraction of the encoder and of item 57's extraction
+    (`P1.AC` over `P1.SZ` and `P1.FA`): 44 shared declarations the same text as in `P1.SZ`, the
+    encoder among them, 15 as in `P1.FA`, the same 4 differences as in item 57, 30 added. Of the 32
+    declarations of item 49's extraction of the acceptance (over that of the accrual), 31 are the
+    same text in the new extraction, and the last, the acceptance itself, differs only in its line
+    layout (the same 2,855 tokens); the encoder, opaque in item 49's extraction of the accrual, is
+    translated here. The proofs of item 49 for the acceptance build unchanged on it, copied by
+    namespace, and so do lane p2's proofs of the encoder. `Interface/AcceptEnc.lean` extends the
+    model of `Interface/Accept.lean` as item 57 extends that of the accrual (`intrinsic`,
+    `observation`, `valid`), with the bytes the encoder writes for a valid account (`img`), the
+    encoder's answer as the specification reads it (`encA`: `img` on a valid account,
+    `InvalidAccountData` otherwise), `Model.spec` (`accept` of `Spec/AcceptM.lean` on the `encA` of
+    the account and of the candidate) and `Model.Final` (the function's result for an answer of
+    the specification, the commit's encoding resolved: the commit when the account committed is
+    valid, `InvalidAccountData` otherwise). Its `Refines` is that of `Interface/Accept.lean` with:
+    the encoder writes `img` on a valid account and refuses the others with `InvalidAccountData`.
+    `Headline/AcceptEnc.lean` states the acceptance on every input (it returns, and answers
+    `Model.spec` as `Model.Final` says); an answer that is not a refusal comes from a valid account
+    and a valid candidate, is no write exactly when the commit kind is `Observe` and the
+    candidate's bytes are the account's, and is otherwise the commit of a valid account with the
+    solvency revision plus one, below `2^64`; and it restates `requires` and `refuses_secure` of
+    `Headline/Accept.lean` with no hypothesis on the encoder's answer. The instance reads
+    `intrinsic` and `observation` as item 57 does, and `img` as the bytes the extracted encoder
+    returns, which on a valid account are lane p2's image of the layout (`solvImg`, by
+    `solv_encode_ok`): on the extraction, no write exactly when the commit kind is `Observe` and
+    the candidate's image is the account's.
+
+60. **Solvency account and joint observation codecs at d8a4d29f.** `MarketSolvencyVNext::encode`
+   (`state/accounts.rs:541`), and `JointObservationVNext::encode` (`:437`), `decode` (`:467`),
+   `is_zero` (`:502`) and `validate_common` (`:507`), are translated from one extraction at
+   edba36ea (the engine tree of d8a4d29f, unmodified; `--start-from` on the solvency encoder, the
+   joint observation codec and the readers and checks the solvency decoder calls, `-sequential`,
+   the two `validate_intrinsic` opaque; no refused body; Charon 306 MB, Aeneas 2,218 MB).
+   After Aeneas, the call sites of `Option::ok_or` and `Try::branch` on a mutable borrow are
+   renamed to the two models of section 3 that carry a backward function, and two scripts of the overlay
+   change the layout of the text only, tokens unchanged: `p2/tools/joinpat.py` joins the match alternatives that
+   the Aeneas printer splits over lines, and `p2/tools/reindent.py` re-indents the lines that the printer
+   puts at its floor column past a nesting depth of about 34. `MarketSolvencyVNext::decode` and
+   the two `validate_intrinsic` are taken from the copy of section 4, item 9. `Interface/SolvencyCodec.lean` keeps both account types
+   abstract and reads them through all their fields (`Fields`, `JoFields`: each field with its Rust
+   type, the status and the phase as their `repr(u8)` values, each optional part as an `Option` of
+   its fields, the kind of secure reference as `lifted`), the bytes as their values and an error as
+   its code (`InvalidAccountData` `2^32 + 2`). `Layout` and `JoLayout` state an encoding field by
+   field: a number as its Rust `to_le_bytes` at its offset, a key as its 32 bytes, the joint
+   observation's 256 bytes at 248 of the account, each optional part behind its 8-byte marker (the
+   side aggregates when present, with `long_entry_max` at 752, otherwise the funded loss), every
+   other byte zero. The encoders are stated on every value (`EncodeRefines`); `is_zero` and
+   `validate_common` on every observation, by `JoZero` and `JoFail`, the 18 refusals of the Rust in
+   its order (`JoChecksRefines`); the joint observation decoder on every input
+   (`JoDecodeRefines`); the solvency decoder on every input, by what it returns (`decode`) and by
+   its answer on the bytes of an account both validations accept (`decode_ok`) (`DecodeRefines`),
+   from which `Headline/SolvencyCodec.lean` derives that it refuses exactly the other inputs. The
+   statements of `MarketSolvencyVNext::encode` hold with the model of `validate_intrinsic`, and
+   those of the decoder and of the validation on the extraction of the copy (section 4, item 9).
+   `encode_returns`
+   (`Headline/SolvencyCodec.lean`) says that the encoder returns on every account: the hypothesis
+   made of this encoder, opaque in other extractions, by the statements of
+   `candidate_funding_accrual_vnext` and `candidate_enter_terminal_observation_only_vnext` (it
+   returns on the account), of `candidate_accept_joint_observation_secure_vnext` (on the account
+   and on the candidate, item 49), and of `solvency_encodes_to` and
+   `validate_live_inactive_unlatched_solvency` (items 42 and 43), holds for the Rust function on
+   this extraction; the two extractions are not composed in Lean.
+
+61. **Position codec at d8a4d29f.** `PositionVNext::encode` (`state/accounts.rs:849`) and `decode`
+   (`:893`) are translated from their own extraction at edba36ea (`--start-from` on the two,
+   `-sequential`, `validate_intrinsic` opaque and taken from the copy of section 4, item 9; no
+   refused body; Charon 298 MB,
+   Aeneas 654 MB), with the same renaming and the same two layout scripts as section 5, item 60.
+   `Interface/PositionCodec.lean` reads a position through all its fields (`Fields`: the status as
+   its `repr(u8)` value, the episode pending flag and the forced close kind as their `u8` values,
+   `pnl_remainder`, which the account does not store, as its value), and states its 416 bytes field
+   by field (`Layout`: byte 413 holds the two flags, bytes 414 and 415 are zero). The encoder is
+   stated on every position (`EncodeRefines`, with `validate_locked_fee_bps`: accepted exactly on
+   0 and 100..=5000); the decoder on every input (`DecodeRefines`), with the uniqueness of the
+   position laid out as given bytes among those with the same `pnl_remainder`, which
+   `validate_intrinsic` accepts only at 0. `encode_returns` (`Headline/PositionCodec.lean`) says
+   that the encoder returns on every position: the statements of
+   `terminal_finalize_economic_position` (item 36), made on every position whose encoding returns,
+   cover every position on this extraction, and the statements of the decrease, the plan and the
+   increase (item 49), which hold whatever the encoder returns, can be read with the answer that
+   `encode_ok_iff` gives; the extractions are not composed in Lean.
+
+62. **The two validations at d8a4d29f.** `Interface/AccountChecks.lean` states
+   `MarketSolvencyVNext::validate_intrinsic` and `PositionVNext::validate_intrinsic` on every
+   account and every position (`SolvencyChecksRefines`, `PositionChecksRefines`): `Ok` when the
+   fields pass `SolvencyOk` or `PositionOk`, `InvalidAccountData` otherwise. The two tests are the
+   checks of the Rust in its order over the fields of `Interface/SolvencyCodec.lean` and
+   `Interface/PositionCodec.lean`: the status and the phase as their `repr(u8)` values, each
+   `return Err(InvalidAccountData)` a test that fails, `u64::try_from` as its range and
+   `unsigned_abs` as the absolute value, the final `match` of the solvency checks a `match` on the
+   status, the phase and the latch with the arms of the Rust. `Headline/AccountChecks.lean`
+   derives that each validation accepts exactly the values that pass its test, that the solvency
+   encoder returns `Ok` exactly when the account passes `SolvencyOk` and its joint observation is
+   all zero or passes `validate_common`, that the position encoder returns `Ok` exactly when the
+   fee is allowed and the position passes `PositionOk`, and that every value a decoder returns
+   passes its test. Proven on the extraction of the copy of section 4, item 9
+   (the overlay's `p2/P2/InstSolvForms.lean`, the overlay's `p2/P2/InstPosForms.lean`), whose
+   functions are proven equal to the models of that item; each test is proven equal to the model's
+   test on the fields of every value (`solv_ok_eq`, `pos_ok_eq`).
+
+63. **The byte codecs of `state::{reward, cross, orders}` at d8a4d29f.** Each record is read
+   through `view`, the values of its fields as a `Spec.<Record>Codec.Record` (a byte, a `u16`, a
+   `u64` as its value; a `[u8; 32]` as its 32 byte values; an `i64` as its integer value, which
+   the bytes hold as its 64 bits, `Spec.OrderIntentCodec.i64Bits`; the cross allocation status as
+   its discriminant), and an `EngineError` through `code` (`Custom(c)` as `c`, the built-in
+   variants as `2^32 + k`, `InvalidAccountData` as `2^32 + 2`). `Refines` says that `encode`
+   returns, and never panics, the answer of `Spec.<Record>Codec.encode` on the record read, its
+   bytes as byte values, and `decode` the answer of `Spec.<Record>Codec.decode` on the byte values
+   of its input; that two records read the same are the same record; and that every record read
+   fits the Rust types of its fields. The specifications are written from the Rust: the bytes
+   `encode` writes, field by field at the offsets of the Rust, and the checks of `encode` and
+   `decode` in the order of the Rust.
+
+64. **The model of the matcher position readers.** The overlay's `p3/P3/PosDec.lean` gives
+   `Interface/MatcherPositionCodec.lean` the model of the extraction (`P3.PosDec.model`, with
+   `P3.PosDec.refines`): `viewL` and `view` read the locator and the position through the values
+   of their fields as the statement describes (a byte, a `u16` or a `u64` as its value, an array
+   as its byte values, an `i64` or `i128` as the value of its two's-complement bits, the accrued
+   flag as a Boolean), and `code` reads an `EngineError` as for the other codecs (`Custom(c)` as
+   `c`). Both are injective (`viewL_inj`, `view_inj`).
+
+65. `Interface/OracleStored.lean`. An `EngineError` is read as a code: `Custom(c)` as `c`, the five
+   built-in variants as `2^32 + 0..4` (as in `Instances/OracleAdmit.lean`); every refusal of
+   `stored.rs` is `InvalidInstructionData`, `2^32 + 1`. The extraction's `FreshnessMode` is read as
+   the specification's `Mode` through a reading that the interface requires to be one-to-one and
+   onto (`mode_inj`, `mode_onto`). A snapshot is read as the list of its byte values; an `i64` as
+   its 64 bits (`bv.toNat`); the answer of `persisted_cells` as the list of its three booleans. The
+   constants of the file are fields of the model, with their values in the specification.
+
+66. `raw_slot` calls `oracle::composite::is_csp`; its equality with the specification's `isCsp`
+   (the first 8 bytes are `MIMIRCSP`) is proven inside `P4/StoredM.lean` (`is_csp_eq`), for every
+   snapshot. `composite` is lane p5's: no statement about `is_csp` is added to `Interface/`.
+
+67. `Interface/OracleComposite.lean`. An `EngineError` is read as a code (`Custom(c)` as `c`, the
+   five built-in variants as `2^32 + 0..4`); every refusal of `composite.rs` is
+   `InvalidAccountData`, `2^32 + 2`. A slice is read as the list of its byte values; the extracted
+   `Layout` (ten `usize` fields) through `view`, the record of their values; the extracted
+   `stored::FreshnessMode` through `live`, which the interface requires to be one-to-one and onto
+   (`live_inj`, `live_onto`). `Layout::row` and `Layout::ring_at` are stated when the specification's
+   offset fits a `usize`; the readers when the end offset does; `membership_len` on 16 bytes or more
+   and `facts` on the bytes it reads (both index the data directly). `classify_degraded` is stated
+   on every account except the accounts of at most 109 bytes that pass its header test, and its
+   panic on those is stated separately (`classify_degraded_panics`).
+
+68. The specification reads `stored::age_bound_for` and `stored::age_ok` (lane p4's functions) with
+   its own definitions `ageBound` and `ageOk`, proven equal to this extraction's copies of the two
+   functions inside `P5/CompAge.lean` (`age_bound_for_eq`, `age_ok_eq`); no statement about them is
+   added to `Interface/`.
+
+69. `RefinesLayout` and `RefinesLiveDepth` of `Interface/OracleEvidence.lean`, the statements of
+   `layout` and `classic_live_depth` of `oracle::evidence`, are proven, each (`refines_layout`,
+   `refines_live_depth`) and together (`refines`, for the structure `Refines` of
+   `Interface/OracleEvidenceLayout.lean`, whose two fields are the two statements), by the model
+   `P5.EvInst.model` of the overlay's `p5/P5/EvInst.lean`: the extracted `layout` and
+   `classic_live_depth` of `P5/EvAll` (its ten other functions fail; the two statements do not read
+   them), an error read as its code (every refusal of the two functions is `InvalidAccountData`,
+   `2^32 + 2`), the extracted `Geometry` read as the record of the values its fields hold
+   (`P5.EvLoop.geomR`), the depth as its value. Its readings of `ClassicConverter`, `ConverterLeg`
+   and `ConverterRefusal` are those of the overlay's `p10/P10/Leg.lean`; the two statements do not
+   use them. The domains are those of the interface: at most 10 rows in all and an account of at
+   most 10 MiB for `layout`, an account of 651 bytes to 10 MiB whose bytes 649 and 650 add up to at
+   most 10 for `classic_live_depth`.
+
+70. **Oracle caps, route, admission and liveness at d8a4d29f.** An `EngineError` is read as a code:
+   `Custom(c)` as `c`, the five built-in variants as `2^32 + 0..4` (as in
+   `Instances/OracleAdmit.lean`); `MathError` as `Interface.Error.MathErr`
+   (`Interface/RouteActivation.lean`). Byte data is read as the list of its byte values; an `i64`
+   read from bytes as its 64 bits (`bv.toNat`) in `Interface/OracleCaps.lean`, and as its signed
+   value in `Interface/OracleLiveness.lean`. `Interface/OracleLiveness.lean` leaves the
+   extraction's `Rule` and `Liveness` abstract, with readings as the specification's types that it
+   requires to be one to one (`rule_inj`, `live_inj`); `Degraded` reads its integers by their
+   values. `carried_shape` and `validate_degraded` are private and called by `classify` only after
+   `header_valid`, that is on 512 bytes: they are stated on every slice of at least 512 bytes (on a
+   shorter slice they can index past its end). `classify` and `t2` are stated on every slice. The
+   16 rules of `validate_degraded` and their conditions are the `need` checks of
+   `Spec.OracleLiveness.validateDegraded`, in the Rust order, so each refusal has its rule; the
+   seven cold-zero ranges and the plan hash are the loop over the array of pairs, proven by
+   induction on the pairs left.
+
+71. **Margin account codec at d8a4d29f.** `MarketMarginVNext::encode` (`state/accounts.rs:328`),
+   `decode` (`:359`) and `validate_intrinsic` (`:409`) are proven on the extraction `MmCodec` of
+   the margin codec at edba36ea (the engine tree of d8a4d29f), copied by namespace, with the
+   model of `Option::and_then` of section 3; no other text is changed. `Interface/MarginCodec.lean`
+   also restates `free_user_atoms_total` (`:393`, already proven with `accounting::pool`) on this
+   extraction. It reads a margin through all its fields (`Margin` of `Spec/MarginCodecM.lean`: the
+   lifecycle as its discriminant, each 32-byte key as its byte values, every other field as its
+   value), the bytes of `encode` and the input of `decode` as their byte values, and an error as
+   its code (`InvalidAccountData` `2^32 + 2`, `ArithmeticOverflow` `2^32 + 3`). The statements
+   hold on every margin and every input slice: no panic, no failed arithmetic check. `view_shaped`
+   and `view_inj` say that the reading is one to one onto the values a `MarketMarginVNext` can
+   hold, so that the round trips of `Headline/MarginCodec.lean` are equalities of accounts. The
+   layout of the specification is `@[irreducible]`: the proofs unfold it explicitly.
+
+72. **Owner bucket codec at d8a4d29f.** `OwnerBucketTraderVNext::encode_with_role`
+   (`state/accounts.rs:1027`), `encode` (`:1017`), `encode_cross` (`:1022`), `decode_with_role`
+   (`:1087`), `decode` (`:1077`), `decode_cross` (`:1082`), `write_u64_array` (`:1348`) and
+   `read_u64_array` (`:1268`) are translated from their own extraction at edba36ea (from the
+   bucket's encoders and decoders, `-sequential`, no engine function opaque). After Aeneas, the
+   post-processing renames the four call sites of `Option::ok_or` and `Try::branch` on a mutable
+   borrow in the byte writers to the two models of section 3 that carry a backward function,
+   replaces the reader's loop by the hand model of section 4 (the ring reader), and joins the
+   alternatives of nested match patterns and re-indents, tokens unchanged.
+   `Interface/BucketCodec.lean` reads a bucket through all its 22 fields (`Bucket` of
+   `Spec/BucketCodecM.lean`: each key as its byte values, each ring as its 50 values, every other
+   field as its value), the role as its value, the bytes as their values and an error as its
+   code. The statements hold on every bucket, role, input slice and offset. Where the 400 bytes of
+   a ring fit inside the slice (`offset + 400` at most its length, as the codec calls the ring
+   functions, at offsets 224 and 624 of 1,136 bytes), the reader returns the 50 values and the
+   writer writes the ring; otherwise both return `InvalidAccountData`, and the slice the writer
+   returns holds the bytes of its `(length - offset) / 8` first cells at the offset, every other
+   byte unchanged.
+
+73. **Account byte writers, readers and checks at d8a4d29f.** `write_bytes`, `write_u8`,
+   `write_u16`, `write_i16`, `write_u32`, `write_u64`, `write_i64`, `write_u128`, `write_i128`,
+   `write_array32`, `write_u192`, `encode_header`, `encode_prefix`, `read_i16`, `read_i64`,
+   `read_i128`, `read_u192`, `require_zero`, `decode_header` and `U192VNext::is_zero`
+   (`state::accounts`) are translated from their own extraction at edba36ea (the engine tree of
+   d8a4d29f, unmodified; `--start-from` on the 20, `-sequential`, no opaque function). After
+   Aeneas, the four calls of `Option::ok_or` and `Try::branch` on a mutable borrow (the
+   `get_mut(..).ok_or(InvalidAccountData)?` of `write_bytes` and `write_u8`, through which every
+   other writer goes) are renamed to the two hand models of section 3 that carry a backward
+   function; no other text is changed. The 20 are proven for every input, and
+   `Interface/AccountsWrite.lean` states them as follows.
+   - A writer is stated by the bytes of the output after the call: `putAll` of its pieces
+     (offset, bytes) on the bytes of the output (`Spec/AccountsWrite.lean`), the pieces written
+     in order up to the first one that does not fit. A writer of several pieces (`write_u192`,
+     `encode_header`, `encode_prefix`) that meets a piece that does not fit leaves the pieces
+     before it written, as the Rust does. The answer is `Ok` when every piece fits and
+     `InvalidAccountData` otherwise; a writer never panics. A number is written as its
+     little-endian bytes, a signed number as those of its two's complement.
+   - A reader is stated with `ReadsAt`, as the readers of item 46: its value when its bytes are
+     inside the input, `InvalidAccountData` otherwise. `read_i16`, `read_i64` and `read_i128`
+     return the number whose two's complement is the little-endian value of their bytes.
+   - `U192VNext` is abstract and read through its three limbs, least significant first, as in
+     item 46; `write_u192` and `read_u192` are stated with the limbs, `U192VNext::is_zero` by
+     whether the three limbs are 0.
+   - `require_zero` and `decode_header` are stated by their specifications `requireZero` and
+     `decodeHeader`, on every input, refusals included.
+   - The error of the extraction is read as in the other `Interface/` files (for example
+     `Interface/Exposure.lean`): `Custom(n)` as `n`, the built-in variants as `2^32` plus their
+     number, `InvalidAccountData` as `2^32 + 2`.
+   The headline theorems (`Headline/AccountsWrite.lean`) are derived from these statements only;
+   six of them also take a model of `Interface/AccountsRead.lean` (the readers proven at
+   8f7606dd, item 8) and state that its readers read back what these writers wrote.
+
+74. `Interface/OracleFrontier.lean`. A byte string is read as the list of its byte values; a rule
+   (`&'static str`) as the `Rule` of the specification whose name it is (`ruleStr`), an answer
+   `Result<(), Rule>` through `toR`; the records `F1Facts` and `O1Facts` field by field (`readF1`,
+   `readO1`), the model's record types being fields of the model. The specification reads a byte
+   past the end as 0 (`l[i]!`); the statements use the readers only inside the data, and state
+   `validate_f1`, `validate_o1` and `validate_witness` on snapshots of at least 253, 430 and 302
+   bytes (the largest offset each reads, plus one), which the 512-byte snapshot that
+   `validate_frontier` passes to the first two satisfies.
+
+75. `F1Rules`, `O1Rules`, `WitnessRules` and `F1Guarantees` (`Props/OracleFrontier.lean`) are
+   named conjunctions, written out in their definitions; the headline theorems use the names.
+
+76. `Interface/OracleEvidence.lean`. Errors are read as in item 3 of this section (every refusal of
+   `oracle/evidence.rs` is `InvalidAccountData`, `2^32 + 2`, except the stale band of `evidence`,
+   `OrderStalePrice`, `Custom(111)`, and the short snapshot of `contributor_ring_slot`,
+   `InvalidInstructionData`, `2^32 + 1`). The error of `classic_converter_leg` has its own type,
+   `ConverterRefusal` (`Account`, `Price`). A slice or a `[u8; 32]` is read as the list of its byte
+   values. The extracted records `ClassicConverter`, `ConverterLeg`, `ConverterRefusal` and
+   `Geometry` are types of the model with readings `conv`, `leg`, `refusal` and `geom` into the
+   specification's records; the interface does not constrain these readings, and the instance of the
+   extraction reads each field as the value it holds (the overlay's `p10/P10/Leg.lean`).
+
+77. Domains. `dual_descriptor`, `compact_dlmm_descriptor`, `classic_converter_at`,
+   `classic_converter_leg` and `degraded_converter` are stated for every input; `membership_len` on
+   descriptors of 16 bytes or more and `dual_decision` on records of 8 bytes or more (both index the
+   bytes directly); `evidence` and `snapshot_matches` on records of 80 bytes or more and snapshots
+   of 472 bytes or more; `contributor_ring_slot` on the first `n` rows of the geometry with `n` at
+   most 10 (the length of `Geometry::rows`) and each of these rows' rings (the 944 bytes from the
+   row's start) inside the account, the bytes it slices. The statements of the degraded converter
+   and the ring slot are the separate propositions `RefinesDegraded` and `RefinesRingSlot`, which
+   the headline theorems about them take as an argument, next to the eight fields of `Refines`.
+
+78. `layout` and `classic_live_depth`: `RefinesLayout` is stated on at most 10 rows in all (`layout`
+   indexes `Geometry::rows` with the row count `n + s`) and accounts of at most 10 MiB, the Solana
+   maximum, which keeps its byte cursor inside `usize`; `RefinesLiveDepth` on accounts of 651 bytes
+   to 10 MiB whose bytes 649 and 650 (the counts it reads directly and passes to `layout`) add up to
+   at most 10.
+
+79. **The 11 functions of `accounting/mod.rs` at d8a4d29f.** `validate_maintenance_liquidation_vnext`,
+   `require_same_binding`, `LiveLiabilityCandidate::store` and the eight error constructors are
+   proven on one extraction, taken with `--start-from` on the 11, with `-sequential` and the
+   `--opaque` list of section 5, item 48 (the account encoders, `apply_trader_ring_plan`,
+   `checked_bucket_claim_total`), from the copy of section 4, item 6 (Charon 303 MB, Aeneas 217 MB,
+   no refused body). The overlay keeps of it only the declarations that the conversions'
+   extraction of item 48 does not hold (21), and resolves every other name to that extraction:
+   the 68 declarations they share are checked to be the same text (`lane-p11/transplant.py`,
+   `lane-p11/valcheck.py`: 87 declarations of the new extraction are the text of the union, its 5
+   referenced library functions are modelled), so `quote_e6_floor_wide` and `try_u64` keep their
+   proofs (`E2.ConvB.quote_eq`, `E2.CapW.try_u64_lt`, `try_u64_ge`). `margin_requirement_ceil` is
+   the text of `Real/Margin`, and its proof is the one of `RealEquiv/MarginC.lean`.
+   `Interface/AccountingMod.lean` reads an `EngineError` as a code (`Custom(c)` as `c`, the five
+   built-in variants as `2^32 + 0..4`, as in `E2.CapW`); a margin account through its market,
+   market incarnation, collateral descriptor and descriptor hash (the four fields the binding
+   check reads); a solvency account through its six live liability fields (of the same type as a
+   candidate's six fields) and its 24 other fields, which together determine it
+   (`solvency_ext`). The equity is read as an integer, the requirement as a natural number.
+
+80. **`validate_vault_ledger` on its own.** `Interface/AccountingMod.lean` states it with a model of
+   its own (`LedgerModel`): a margin account read as the `Margin` of `Spec/OpenAllocation.lean`
+   (its recognized raw atoms and its seed, allocated user, backing and payable claim atoms among
+   its fields), the answer against `marketFree`. The instance (the overlay's `p11/P11/InstLedger.lean`)
+   is the extraction `Live` at d8a4d29f, with the reading and the equality of
+   `RealEquiv/LiveOA.lean` (`rdG`, `ledger_refines`), proven before this lane and checked up to
+   date before use (`lake build --no-build`). The extractions `Live` and that of item 3 both
+   declare the top-level instance `instDiscriminantMathErrorIsize`, so no module imports both: the
+   two instances and their axiom checks are in separate modules.
+
+81. **Record codecs of `state::{episode, matcher}` at d8a4d29f.** `Interface/EpisodeCodec.lean`,
+   `Interface/MarketCodec.lean` and `Interface/RuntimeCodec.lean`. The Rust
+   `encode(&self, out: &mut [u8; N])` of the market and runtime records is extracted as a function
+   from the old array to the new one; the statements say that it returns, whatever the old array,
+   the bytes of the record read. Each record is read through `view`, with every `[u8; K]` as its
+   byte values, every unsigned integer as its value and every signed integer as the value of its
+   two's-complement bits (`Spec.CodecBytes.leValue` of its little-endian bytes); the statements
+   include that `view` is injective and that every record read fits the Rust types of its fields.
+   The matcher errors `MatcherError::VNextAccountLength`, `VNextAccountDiscriminator`,
+   `VNextAccountVersion` and `VNextAccountReserved` are `Custom(40)` to `Custom(43)`.
+
+82. **The eight moves of `cross` at d8a4d29f, both ways (`Interface/CrossM.lean`).** A bucket is
+   read through the four fields the moves read and write (`bucket`: free atoms, deployed basis,
+   sequence, revision) and through the rest of its fields (`keepB`); an allocation through its
+   status and four numbers (`alloc`) and the rest (`keepA`). In the overlay, `keepB` and `keepA`
+   are the account with the fields read set to 0 (and the status to `Ready`). `Refines` asks that
+   the two readers of an account determine it (`bucket_ext`, `alloc_ext`) and that the fields read
+   are at most `u64::MAX` (`bucket_lt`, `alloc_lt`); the overlay proves all four for the extracted
+   types, so they are not hypotheses. Error codes are read as in item 3 (`Custom(c)` reads `c`,
+   `InvalidInstructionData` reads `2^32 + 1`); the status of an allocation is the five-variant
+   `Spec.CrossM.Status`, read variant by variant. The model is the extraction of item 26, the two
+   encoders opaque (section 4). The instance (the overlay's `p13/P13/InstCross.lean`) takes no
+   hypothesis: `#print axioms` lists only `propext`, `Classical.choice` and `Quot.sound`.
+
+83. **The four conversions to `ProgramError` at d8a4d29f (`Interface/ProgramError.lean`).** The
+   conversions (`error.rs:171`, `:197`, `:204`, `:236`) are compiled only with the feature `solana`.
+   Their extraction is of the engine source as it is at d8a4d29f with that feature, a stand-alone
+   `Cargo.toml` (a `[workspace]` stanza carrying the workspace lints) and a `Cargo.lock` that pins
+   `solana-program-error` 3.0.1, read offline from the local registry, started from
+   `colada_engine::error`; it has no refused body, no hand model and no opaque function.
+   `ProgramError` is the type of `solana-program-error` 3.0.1 as the translator reads it (26
+   variants, `Custom` carrying a `u32`). `Interface/ProgramError.lean` reads it variant by variant
+   (`Prog`), and `EngineError` variant by variant (`Eng`, with the codes of item 3); both readers
+   are one to one, which the overlay proves for the extracted types (`eng_inj`, `prog_inj`). The
+   number of a `ColadaError` or `MatcherError` variant is its discriminant (`e as u32`), as in
+   `Interface/Error.lean`. The instance (the overlay's `p13/P13/InstPErr.lean`) takes no
+   hypothesis (axioms `propext`, `Classical.choice` and `Quot.sound` only).
+
+84. **`wide` alone at d8a4d29f (`Interface/NetWide.lean`).** The model is a copy of the extraction
+   `Real/NetH2` with its namespace renamed and nothing else changed (checked by `diff`). The
+   instance (the overlay's `p13/P13/InstWide.lean`) repeats on it the lemmas of
+   `RealEquiv/NetC.lean` that prove `wide` (`wide_spec` and its arithmetic lemmas), and takes no
+   hypothesis (axioms `propext`, `Classical.choice` and `Quot.sound` only).
+
+85. **The eight moves of `cross` with their two encoders at d8a4d29f (`Interface/CrossMEnc.lean`).**
+   The encoders' checks on the fields the moves never write are read on the rest of each account:
+   `bucketOk` (collateral decimals in `6..=9`, mint shape in `1..=3`, five keys other than 32 zero
+   bytes) and `allocKeysOk` (six keys other than 32 zero bytes); the allocation's status rule is
+   `Spec.CrossMEnc.statusOk`, on the fields the moves read; `InvalidAccountData` reads `2^32 + 2`.
+   The model (the overlay's `p13/P13/CrossE`) is one extraction: Charon and Aeneas (`-sequential`)
+   run once at d8a4d29f, in the source form of section 5, item 87, from the eight functions of
+   `cross`, with no opaque function, so that `CrossBucketVNext::encode` and
+   `CrossAllocationVNext::encode` come with their helpers (Charon 249 MB, Aeneas 135 MB);
+   `Funs.lean` is post-processed as `Real/GENERATE.md` says (`read_discriminant` qualified). Its
+   definitions are, one for one, those of the extraction of item 26 and of lane p3's extractions of
+   the two encoders, source comments aside (compared by a script), but for the two length
+   constants `CROSS_*_VNEXT_LEN`, which nothing it extracts uses. Lane p3's proofs of the two
+   encoders and the proofs of section 5, item 82 are copied onto it with their namespaces renamed,
+   and built unchanged. The instance (the overlay's `p13/P13/InstCrossEnc.lean`; axioms `propext`,
+   `Classical.choice` and `Quot.sound` only) rests on the two hypotheses of the next items.
+
+86. **Hypothesis of section 5, item 85: the hand model of `RangeInclusive::contains`.** Lane p3's hand
+   model (`P3/Ext.lean`, copied as the overlay's `p13/P13/CB/Ext.lean`), the only library function
+   of the extraction without a definition, is called twice by `CrossBucketVNext::encode`; the
+   zero-key checks use `core.array.equality.PartialEqArray.eq` of the Aeneas library.
+
+87. **Hypothesis of section 5, item 85: the form of `state::cross`.** The extraction is made from a
+   rewritten source form (lane p3's) in which the five status checks of
+   `CrossAllocationVNext::encode` are moved into `#[inline]` helper functions, with the same
+   expressions in the same order; the rest of the engine source is that of d8a4d29f. The
+   equivalence with the Rust is by reading.
+
+88. **The sampled collateral path of `oracle::route` with its `caps` callees at d8a4d29f
+   (`Interface/RouteRestCaps.lean`).** The model is that of `Interface/RouteRest.lean`; `Refines`
+   adds two fields on its callees `floorUsdc` and `overlap`, the latter on the pair of legs the
+   route passes (`oracle/route.rs:266`, `:296`). A leg support is read with numbers (`supp`), and a
+   refusal of the callees' specification (`none`) as `InvalidAccountData` (`orBad`, `2^32 + 2`).
+   `Spec/RouteRestCapsM.lean` restates lane p6's definitions `Support`, `point`, `meet`, `real`,
+   `sampledSet`, `common`, `short`, `overlap` and `sampledFloorUsdc` word for word, so that the
+   repository builds without p6's branch; the overlay checks by `rfl` that p6's definitions (copied)
+   are the same (`P13.InstRC.sfu_same`, `overlap_same`, `supp_same`). The model
+   (the overlay's `p13/P13/RC`) is one extraction: Charon and Aeneas run once at d8a4d29f, in the
+   source form of section 5, item 89, from the eight functions of `oracle::route` that `Real/RouteRest`
+   starts from, with no opaque function, so that `caps::sampled_floor_usdc` and `caps::overlap` come
+   with their helpers and closure types; `Funs.lean` is post-processed as `Real/GENERATE.md` says
+   (`read_discriminant` qualified, a bound variable `error` renamed `error1`). Its definitions are,
+   one for one, those of `Real/RouteRest` (whose hand models of the two callees are items 2 and 3 of
+   section 4) and of lane p6's extraction of the two callees, source comments aside (compared by a
+   script). Its hand models of library functions are those of `Real/RouteRest/FunsExternal.lean`
+   (section 3), with the two of the next items. Lane p6's proofs of the two callees and the proofs of
+   `Instances/RouteRest.lean` are copied onto it with their namespaces renamed, and built unchanged.
+   The instance (the overlay's `p13/P13/InstRC.lean`; axioms `propext`, `Classical.choice` and
+   `Quot.sound` only) rests on the three hypotheses of the next items.
+
+89. **Hypothesis of section 5, item 88: the forms of the two callees.** The extraction is made from a
+   rewritten source form of `oracle::caps` (lane p6's): the limb loops of `sampled_floor_usdc` run
+   over index ranges, and its division loop over `wide.iter_mut().rev()` is a new function
+   `div_limbs` whose loop runs `k = 4 − t` for `t` in `0..5` with the same body; the closure `real`
+   of `overlap`, with its `count`, two `any` and `fold`, is four index loops over the legs that skip
+   the `POINT` legs, in the same order. The rest of the engine source is that of d8a4d29f. The
+   equivalence with the Rust is by reading.
+
+90. **Hypothesis of section 5, item 88: the hand model of `u128::pow`** of lane p6
+   (`P6/CapsX/FunsExternal.lean`), called by `sampled_floor_usdc`.
+
+91. **Hypothesis of section 5, item 88: the hand model of `Option::is_none_or`** of the same file,
+   called by `overlap`.
+
+92. **The Open fee and its two callers at d8a4d29f, both ways.** `candidate_open_pool_fee`,
+   `candidate_open_allocation_with_pool_fee` and `candidate_increase_allocation_with_pool_fee`
+   (`accounting::position`) are proven against `Spec/OpenFee.lean` on every input. Refusals are
+   included, each with its code (`Interface/OpenFee.lean`, `Refines`; overlay `P14/InstFee.lean`).
+   - **The fee.** `candidate_open_pool_fee` is proven on the extraction of item 48, where it calls
+     the conversions proven there (`P14/FeeP.lean`).
+   - **The extraction of the two callers.** It was taken with `--start-from` on the three
+     functions, `-sequential` and the opaque list of item 48, from the copy of section 4, item 6:
+     Charon 309 MB, Aeneas 332 MB, no refused body. The post-processing renames 7 `FnOnce`
+     implementations (rule 5).
+   - **The assembled model.** The declarations this extraction adds to that of item 48 are copied
+     word for word into its namespace (`P14.RF` over `E2.ConvW`). Two checks come first. Each
+     shared declaration must be the same text: 95 are shared, `candidate_open_pool_fee` among
+     them; 6 differ, the library functions this extraction leaves external and item 48 models
+     (section 3). And the extraction must be the union of the two, declaration for declaration
+     (128 declarations). A script that compares the text of the declarations makes both checks, not
+     Lean.
+   - **An unused declaration.** The extraction also declares the default method
+     `Iterator::rposition` as an `opaque` constant with no body. No declaration refers to it.
+   - **The calls inside the callers.** `require_same_binding`, `validate_vault_ledger` and
+     `candidate_open_allocation` are handled with the lemmas of item 40 (`RealEquiv/LiveOA.lean`,
+     with helpers from the overlay's `p1/P1/RingD.lean`).
+     `validate_position_shape` is handled with those of the extraction of
+     `candidate_increase_position` (item 49, `e2/E2/IncS.lean`). Both sets are copied onto
+     `P14.RF`, after a check that the extracted text is the same (`P14/OA.lean`,
+     `P14/ShapeS.lean`).
+   - **What the interface reads.** `Interface/OpenFee.lean` reads a margin as item 40 does
+     (`Margin`, `idG`), plus its creator fee share (`share`). It reads a trader bucket as item 40
+     does (`Bucket`, `idT`). It reads a position through the fields its shape check reads (`pos`)
+     and its allocated atoms (`posAlloc`). The binding test is a field of the model (`same`), whose
+     instance is the test the Rust makes. A fee candidate is read as its margin, its bucket and its
+     four amounts (`rdO`: the charge in quote units, the debit, the protocol atoms and the creator
+     atoms). `Keeps` states that the candidate keeps the margin's and the bucket's other fields and
+     the creator share. An `EngineError` is read as a code: `Custom(c)` as `c`, the five other
+     variants as `2^32 + 0..4`.
+   - **Two checks left out of the specification.** The Increase makes two checked operations that
+     the specification does not have, and the proof shows that neither ever fails. The subtraction
+     of the allocation from the bucket's free atoms cannot fail once the allocation is at most the
+     free atoms. The position's allocated atoms plus the allocation cannot fail once the bucket's
+     allocated atoms are the position's and the bucket's checked add has passed.
+
 ## 6. Not covered
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
@@ -835,18 +2006,66 @@ No theorem uses the extraction `Ring65b` yet.
   the statements of `Interface/U256Ops.lean`, `Interface/LiveLiability.lean`,
   `Interface/ConvertWide.lean` and `Interface/ConvertCallers.lean` are proven on their form over
   `0..4` (section 4, item 6).
-- The value of `checked_bucket_claim_total` and `apply_trader_ring_plan` in `Real/Ring65b`, and
-  of `apply_trader_ring_plan` in `Real/Exit4` (section 4). `checked_secure_fill`, opaque in the
-  extraction of `degraded_close_price` at 65ad1449, is proven at d8a4d29f (section 5, item 48).
-- The answers of the opaque functions of section 5, item 49: the account encoders (assumed to
-  return where stated there), `quote_e6_floor_wide` in the refresh and the freezes (not composed
-  with its proof of item 48), and the three `U256` operations in the increase (`U256Exact`).
+- The two loops of `checked_bucket_claim_total` and `apply_trader_ring_plan` as the program writes
+  them: their theorems (section 5, items 52 and 55) are about the form of section 4, item 7.
+  `checked_secure_fill`, opaque in the extraction of `degraded_close_price` at 65ad1449, is proven
+  at d8a4d29f (section 5, item 48).
+- The answers of the opaque functions of section 5, item 49: the account encoders (assumed to return
+  where stated there). The solvency encoder in the funding accrual, in the observation-only terminal
+  entry and in the joint-observation acceptance is composed with lane p2's proof of it (section 5,
+  items 57 to 59).
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand
   specification of its net test (the floor read, the skip and the two calls), not a proof about
   that code.
 - In `colada-shared` (section 7): every function other than `hashes::feed_policy_hash`,
   `terminal_proof::validate_lifecycle`, `retirement_proof::flat` and its helper
   `retirement_proof::zero`.
+
+- The ring plans that the bucket appliers receive: they come from the five planners that Aeneas
+  refuses, and the statements of `Interface/BucketRing.lean` (section 5, item 55) take them as
+  given; a plan whose issue index is outside the ring makes the applier panic.
+
+- The statements of `Interface/ExpireRewards.lean`, `Interface/SettlerExpiry.lean`,
+  `Interface/Incident.lean` and `Interface/BucketApply.lean` as written there still take the
+  answers of the margin encoder, of `atoms_debit_ceil_wide` and of the ring applier as hypotheses;
+  `Interface/ExpireExact.lean`, `Interface/MarginEncoder.lean` and `Interface/BucketRing.lean`
+  restate them without (section 5, items 53 to 55).
+
+- That the forms of section 4, item 9 answer what the bodies of
+  `MarketSolvencyVNext::validate_intrinsic`, `PositionVNext::validate_intrinsic` and
+  `MarketSolvencyVNext::decode` answer: read, and tested on 10 million inputs per body with no
+  difference, not proven. The extraction of the program does not translate these three bodies (the
+  2.5 GB cap); the program is unchanged.
+
+- `oracle::composite::layout`, `identity`, `classify_degraded` and `conversion_feed_id` (which calls
+  `layout`), and `layout` and `classic_live_depth` of `oracle::evidence`, as the program writes them:
+  their statements are proven on the forms of section 4, whose equality in outcome with the source is
+  argued, not proven, until the program carries the forms and the extraction is taken again from it.
+
+- `layout` of `oracle::evidence` on more than 10 rows in all, and `classic_live_depth` on an
+  account whose bytes 649 and 650 add up to more than 10: `Interface/OracleEvidence.lean` states
+  nothing there.
+
+- `caps::sampled_floor_usdc`, `caps::overlap`, `route::generation`, `admission::feed_depth_usd`,
+  `admission::live_cap` and `route::activation_depth_quote_e6` as the program writes them: their
+  statements (`Interface/OracleCapsSampled.lean`, `Interface/RouteGeneration.lean`,
+  `Interface/OracleFeedDepth.lean`, `Interface/RouteActivation.lean`) are proven on the forms of
+  section 4, whose equality with the source is argued, not proven.
+
+- The answer of `oracle::evidence::classic_live_depth` (`oracle/evidence.rs:272`) in the
+  statements of `Interface/OracleFeedDepth.lean`: it is extracted with `feed_depth_usd` and
+  `live_cap` (section 4), and these statements hold for every answer it returns, and say nothing on
+  an input where it does not return. They are not composed with `RefinesLiveDepth` of
+  `Interface/OracleEvidence.lean`, the statement of `classic_live_depth` itself (on an account of
+  651 bytes to 10 MiB whose bytes 649 and 650 add up to at most 10).
+
+- The loop of the ring reader `read_u64_array` over `iter_mut().enumerate()` as the program writes
+  it: the statements of `Interface/BucketCodec.lean` about `read_u64_array`, `decode_with_role`,
+  `decode` and `decode_cross` are proven on the hand model of section 4 (the ring reader).
+
+- `oracle::evidence` as the program writes it: the statements of `Interface/OracleEvidence.lean` are
+  proven on the seven forms of section 4 (`oracle::evidence`), whose equality with the source is
+  argued, not proven.
 
 ## 7. colada-shared
 

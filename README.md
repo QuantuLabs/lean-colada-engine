@@ -324,9 +324,11 @@ after it; `accounting/tests.rs` adds tests.
   `candidate_enter_non_oracle_incident_vnext`; the margin encoder `MarketMarginVNext::encode` and
   three `U256` conversions kept opaque). It is proven against `Spec/SettlerExpiry.lean` on every
   input on which the margin encoder returns, and stated here (`Interface/SettlerExpiry.lean`), with
-  headline theorems (`Headline/SettlerExpiry.lean`): a successful reclassification hands the
-  creator exactly the pending settler reward atoms, never more, leaves none pending, moves the
-  epoch and the revision by one, and writes no other field of the margin.
+  headline theorems (`Headline/SettlerExpiry.lean`): a successful reclassification hands the creator
+  exactly the pending settler reward atoms, never more, leaves none pending, moves the epoch and the
+  revision by one, and writes no other field of the margin. With the margin encoder translated
+  (`TRUST.md`, section 5, item 54), these statements hold on every input, with no hypothesis on the
+  encoder (`Headline/MarginEncoder.lean`).
 - `liquidation_reward_cap_atoms` (liquidation.rs:481) and `closeout_capacity_sufficient_vnext`
   (:289) of `accounting::liquidation`, from the same extraction. Both are proven against
   `Spec/CloseoutCap.lean` on every input on which the wide conversion they call
@@ -343,25 +345,31 @@ after it; `accounting/tests.rs` adds tests.
   `candidate_enter_terminal_margin_vnext` (terminal.rs:39), from their own extraction at d8a4d29f
   (`--start-from` on the four; the ring applier `accounting::ring::apply_trader_ring_plan`, the
   margin encoder and the wide conversions kept opaque). The three bucket appliers are proven equal
-  to the record updates their Rust writes, and the terminal entry against `Spec/BucketApply.lean`
-  on every input on which the margin encoder returns; all four are stated here
+  to the record updates their Rust writes, and the terminal entry against `Spec/BucketApply.lean` on
+  every input on which the margin encoder returns; all four are stated here
   (`Interface/BucketApply.lean`), with headline theorems (`Headline/BucketApply.lean`): when the
-  ring applier returns on both rings, a full close leaves the trader bucket no allocated atom and
-  no open unsettled position; a decrease leaves it at most the position's allocated atoms (the
-  amount `decrease_remaining_allocated_atoms` keeps) and is refused with `InvalidArgument` for a
-  reduction of zero or of at least the position's size; a terminal finalize changes neither its
-  free nor its allocated atoms; none of the three writes a field of the bucket other than the
-  ones it is stated to write. A market enters its terminal state only from `Active`, `CloseOnly`
-  or `SafetyOnly`, and is then `Settled` with its revision plus one.
+  ring applier returns on both rings, a full close leaves the trader bucket no allocated atom and no
+  open unsettled position; a decrease leaves it at most the position's allocated atoms (the amount
+  `decrease_remaining_allocated_atoms` keeps) and is refused with `InvalidArgument` for a reduction
+  of zero or of at least the position's size; a terminal finalize changes neither its free nor its
+  allocated atoms; none of the three writes a field of the bucket other than the ones it is stated
+  to write. A market enters its terminal state only from `Active`, `CloseOnly` or `SafetyOnly`, and
+  is then `Settled` with its revision plus one. With the ring applier and the margin encoder
+  translated (item 55), `Headline/BucketRing.lean` states these with no hypothesis on either, for
+  ring plans that are disabled or whose issue index is below 50: the two rings written are those
+  `Interface.RingClaim.applyPlan` gives on the bucket's rings and the plans, and a plan whose issue
+  index is outside the ring makes the applier panic.
 - `candidate_enter_non_oracle_incident_vnext` (liquidation.rs:160) of `accounting::liquidation`,
   from the extraction of `candidate_reclassify_frozen_settler_rewards` above. It is proven against
   `Spec/Incident.lean` on every input on which the margin encoder returns, and stated here
-  (`Interface/Incident.lean`), with headline theorems (`Headline/Incident.lean`): after a
-  successful call the market is `CloseOnly` or `SafetyOnly` with its incident active, and no field
-  of the margin but its lifecycle, incident flag, incident stamps and revision changes; a new
-  incident is entered only on an `Active` market with no incident entered before, at the expected
-  revision, and with the solvency account's closeout capacity certificate that makes it eligible;
-  a call at another revision is refused with `StateVersionMismatch` (35).
+  (`Interface/Incident.lean`), with headline theorems (`Headline/Incident.lean`): after a successful
+  call the market is `CloseOnly` or `SafetyOnly` with its incident active, and no field of the
+  margin but its lifecycle, incident flag, incident stamps and revision changes; a new incident is
+  entered only on an `Active` market with no incident entered before, at the expected revision, and
+  with the solvency account's closeout capacity certificate that makes it eligible; a call at
+  another revision is refused with `StateVersionMismatch` (35). With the margin encoder translated
+  (item 54), these statements hold on every input, with no hypothesis on the encoder
+  (`Headline/MarginEncoder.lean`).
 - `observation_is_identity_shape` (solvency.rs:4), `validate_live_liability_candidate` (:41),
   `u192_lt` (:343), `validate_aggregate_shape` (:388), `validate_close_full_solvency_plan_at`
   (:221) and the two checks of a full close, `validate_live_close_full_solvency_plan` (:192) and
@@ -386,16 +394,18 @@ after it; `accounting/tests.rs` adds tests.
   OI revision, and is otherwise the same check at the issue slot.
 - `terminal_finalize_economic_position` (terminal.rs:637) of `accounting::terminal`, from its own
   extraction at d8a4d29f (`--start-from` on it, with the account encoders kept opaque, so the
-  position encoder `PositionVNext::encode` it calls first is a Lean `opaque` constant). It is
-  proven against `Spec/TerminalFinalize.lean` on every position whose encoding returns, and
-  stated here (`Interface/TerminalFinalize.lean`), with headline theorems
-  (`Headline/TerminalFinalize.lean`): a position that comes out of a terminal finalize has an
-  entry notional of 0 and is otherwise the position that went in; in a pending episode, a
-  position that is neither collected nor finalized, or a finalized position that still carries a
-  size, a price, a notional, a remainder, a funding checkpoint, atoms, a gross credit or a
-  transition nonce, is refused with `OperationSequenceMismatch`; outside a pending episode, a
-  position with an entry notional is refused with `InvalidAccountData`; an error of the encoder
-  is returned as it is.
+  position encoder `PositionVNext::encode` it calls first is a Lean `opaque` constant). It is proven
+  against `Spec/TerminalFinalize.lean` on every position whose encoding returns, and stated here
+  (`Interface/TerminalFinalize.lean`), with headline theorems (`Headline/TerminalFinalize.lean`): a
+  position that comes out of a terminal finalize has an entry notional of 0 and is otherwise the
+  position that went in; in a pending episode, a position that is neither collected nor finalized,
+  or a finalized position that still carries a size, a price, a notional, a remainder, a funding
+  checkpoint, atoms, a gross credit or a transition nonce, is refused with
+  `OperationSequenceMismatch`; outside a pending episode, a position with an entry notional is
+  refused with `InvalidAccountData`; an error of the encoder is returned as it is. With the position
+  encoder translated (item 56), `Headline/TerminalFinalizeEnc.lean` states these on every position:
+  a position whose locked fee is not 0 or 100 to 5,000 bps, or which `validate_intrinsic` refuses,
+  is refused with `InvalidAccountData`.
 - `validate_position_shape` (solvency.rs:355), `u192_mul_u64_u128` (:335), `u192_checked_add`
   (:295), `u192_checked_sub` (:312) and `position_contribution` (:376) of `accounting::solvency`,
   from an extraction at d8a4d29f taken with `--start-from` on these five. They are proven on
@@ -481,9 +491,11 @@ after it; `accounting/tests.rs` adds tests.
   against `Spec/ExpireRewards.lean`, on every input on which the margin encoder and the wide
   conversion `atoms_debit_ceil_wide` (kept opaque) return, and stated here
   (`Interface/ExpireRewards.lean`). With the headline theorems (`Headline/ExpireRewards.lean`): an
-  expiry never pays the market creator more than the pending settler rewards; the rest of them
-  moves from the payable claim atoms to the backing atoms, no settler reward atoms stay pending,
-  the market's free atoms do not change, and every other field of the margin is kept.
+  expiry never pays the market creator more than the pending settler rewards; the rest of them moves
+  from the payable claim atoms to the backing atoms, no settler reward atoms stay pending, the
+  market's free atoms do not change, and every other field of the margin is kept. With the
+  conversion and the margin encoder translated (item 53), `Headline/ExpireExact.lean` states these
+  with no hypothesis on either.
 - `solvency_encodes_to` of `accounting::solvency` is proven at d8a4d29f, on its own extraction
   (`--start-from` on it, `-sequential`, the solvency encoder kept opaque), against
   `Spec/SolvencyEncodes.lean`, on every account on which the encoder returns, and stated here
@@ -553,53 +565,62 @@ after it; `accounting/tests.rs` adds tests.
   they return what `Interface/U256Ops.lean` proves of them (`U256Exact`).
 - `candidate_funding_accrual_vnext` (solvency.rs:59, `FundingAccrual`): the accrual conserves
   funding: `index · 9000 + remainder` grows by exactly the funding rate of the premium times the
-  slots from the last accrual slot to the target, and the remainder stays within ±8999; the
-  funding has the sign of the premium, is 0 inside the 0.05 % deadband and is at most the rate
-  cap times the elapsed slots; the revision grows by 1 exactly when the state changes.
-- `candidate_accept_joint_observation_secure_vnext` (solvency.rs:130, `Accept`): an answer that
-  is not a refusal requires secure references both set or both unset, a live and inactive
-  account, not frozen, with its four keys set, a live liability candidate of its shape, two
-  observations of the identity shape and a funding candidate that passes its tests; the function
-  writes nothing exactly for an `Observe` whose candidate encodes to the account's bytes, and
-  otherwise commits the candidate with the solvency revision plus one, below `2^64`.
+  slots from the last accrual slot to the target, and the remainder stays within ±8999; the funding
+  has the sign of the premium, is 0 inside the 0.05 % deadband and is at most the rate cap times the
+  elapsed slots; the revision grows by 1 exactly when the state changes. With the solvency encoder
+  translated (item 57), `Headline/FundingAccrualEnc.lean` states the accrual on every account: it
+  returns, and an account the encoder refuses is refused with `InvalidAccountData`.
+- `candidate_accept_joint_observation_secure_vnext` (solvency.rs:130, `Accept`): an answer that is
+  not a refusal requires secure references both set or both unset, a live and inactive account, not
+  frozen, with its four keys set, a live liability candidate of its shape, two observations of the
+  identity shape and a funding candidate that passes its tests; the function writes nothing exactly
+  for an `Observe` whose candidate encodes to the account's bytes, and otherwise commits the
+  candidate with the solvency revision plus one, below `2^64`. With the solvency encoder translated
+  (item 59), `Headline/AcceptEnc.lean` states the acceptance on every input: it returns, an account
+  the encoder refuses is refused with `InvalidAccountData`, and a commit is returned exactly when
+  the encoder accepts it.
 - `candidate_enter_terminal_observation_only_vnext` (terminal.rs:4, `TerminalEntry`): the entry
-  checks a live account with its four terminal fields 0 and an observation of its funding
-  revision; the candidate is not live, holds the terminal observation, has its nonce and its
-  revision plus 1, and is not entered again.
+  checks a live account with its four terminal fields 0 and an observation of its funding revision;
+  the candidate is not live, holds the terminal observation, has its nonce and its revision plus 1,
+  and is not entered again. With the solvency encoder translated (item 58),
+  `Headline/TerminalEntryEnc.lean` states the entry on every account: it returns, an account the
+  encoder refuses is refused with `InvalidAccountData`, and a candidate is returned exactly when the
+  encoder accepts it.
 - `candidate_refresh_closeout_capacity_vnext` (liquidation.rs:220, `CloseoutRefresh`): the
   certificate a refresh writes is ready exactly when the margin has no bad debt, and absorbs the
   converted backing, capped at `u64::MAX`, less the bad debt and floored at 0; a second refresh at
-  the same revisions returns its candidate unchanged. `quote_e6_floor_wide` is opaque in its
-  extraction: the statements hold for each answer of the conversion.
+  the same revisions returns its candidate unchanged. With the conversion it calls
+  (`Headline/QuoteCallers.lean`), the certificate absorbs `min(⌊backing · pLo · 10^6 / (scale ·
+  2^64)⌋, u64::MAX)` less the bad debt, floored at 0.
 - `candidate_freeze_terminal_coverage_core_vnext` (terminal.rs:332, `FreezeCore`) and
-  `candidate_freeze_terminal_coverage_vnext` (terminal.rs:285, `Freeze`): what the terminal
-  freeze covers. The terminal asset is the backing's quote value at the lower price, narrowed to 64
-  bits and capped at the terminal positive quote total; the coverage is at most `2^64`, `2^64` for
-  a total of 0, otherwise the asset over the total in Q64 rounded down, and `2^64` for a nonzero
-  total exactly when the asset is the whole total; the phase becomes `ClaimsReady` and no other
-  field changes. The wrapper refuses with `OperationSequenceMismatch` a bucket with allocated
-  atoms or an open unsettled position, and a position with a size, an entry price or notional, a
-  funding checkpoint or remainder or allocated atoms, or that is neither initialized with nothing
-  written nor collected or finalized. `quote_e6_floor_wide` is opaque in their extraction: the
-  statements hold for each answer of the conversion.
+  `candidate_freeze_terminal_coverage_vnext` (terminal.rs:285, `Freeze`): what the terminal freeze
+  covers. The terminal asset is the backing's quote value at the lower price, narrowed to 64 bits
+  and capped at the terminal positive quote total; the coverage is at most `2^64`, `2^64` for a
+  total of 0, otherwise the asset over the total in Q64 rounded down, and `2^64` for a nonzero total
+  exactly when the asset is the whole total; the phase becomes `ClaimsReady` and no other field
+  changes. The wrapper refuses with `OperationSequenceMismatch` a bucket with allocated atoms or an
+  open unsettled position, and a position with a size, an entry price or notional, a funding
+  checkpoint or remainder or allocated atoms, or that is neither initialized with nothing written
+  nor collected or finalized. With the conversion they call (`Headline/QuoteCallers.lean`), the
+  terminal asset is `min(narrow(⌊backing · pLo · 10^6 / (scale · 2^64)⌋), total)`.
 
-In all, 305 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
-`accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`,
-`apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
-`validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub` and
-`position_contribution` of `accounting::solvency`, `candidate_reclassify_frozen_settler_rewards`, `liquidation_reward_cap_atoms`,
+In all, 305 functions are proven at d8a4d29f in the published main (6bf0e76): the 237 of 65ad1449,
+the two new functions of `accounting::solvency`, the three close rewards of
+`accounting::liquidation`, `spend_funded_loss`, `apply_live_close_full_solvency_plan`, the seven
+functions of `Spec/SolvencyCheck.lean`, `validate_position_shape`, `u192_mul_u64_u128`,
+`u192_checked_add`, `u192_checked_sub` and `position_contribution` of `accounting::solvency`,
+`candidate_reclassify_frozen_settler_rewards`, `liquidation_reward_cap_atoms`,
 `closeout_capacity_sufficient_vnext` and `candidate_enter_non_oracle_incident_vnext` of
-`accounting::liquidation`, and the three bucket appliers and
-`candidate_enter_terminal_margin_vnext` of `accounting::{close, terminal}`, and
-`terminal_finalize_economic_position` of `accounting::terminal`, the eight `num::u256` and
-`num::q64` functions above, the eight functions of the live liability of
-`accounting::solvency`, `candidate_open_allocation` of `accounting::position`,
+`accounting::liquidation`, and the three bucket appliers and `candidate_enter_terminal_margin_vnext`
+of `accounting::{close, terminal}`, and `terminal_finalize_economic_position` of
+`accounting::terminal`, the eight `num::u256` and `num::q64` functions above, the eight functions of
+the live liability of `accounting::solvency`, `candidate_open_allocation` of `accounting::position`,
 `candidate_expire_settler_rewards` of `accounting::liquidation`, `solvency_encodes_to` and
-`validate_live_inactive_unlatched_solvency` of `accounting::solvency`, the nine `convert`
-functions that go through `U256` and the two secure fills, and the nine accounting functions
-above, each on an extraction whose code is that of d8a4d29f (for the sixteen functions of `num`
-and of the live liability and the eleven conversions and fills, apart from the limb loops of the
-hand model). All 305 are stated here, in `Interface/`.
+`validate_live_inactive_unlatched_solvency` of `accounting::solvency`, the nine `convert` functions
+that go through `U256` and the two secure fills, and the nine accounting functions above, each on an
+extraction whose code is that of d8a4d29f (for the sixteen functions of `num` and of the live
+liability and the eleven conversions and fills, apart from the limb loops of the hand model). All
+305 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -609,6 +630,902 @@ which calls the others), `execution_guard_for_status_and_oracle`, `derive_invent
 `apply_signed_q32_premium` and `apply_spread`. The other 3, `effective_total_spread_bps`,
 `inventory_widening_bps` and `concentration_caps_admissible`, no longer exist at c28dc4d3 and after:
 their specifications in `Spec/Quote.lean` and `Spec/Policy.lean` describe 8f7606dd only.
+
+### At the program candidate d8a4d29f: the engine census
+
+The census below is the text census of the crate at d8a4d29f (the engine of edba36ea): every `fn`
+with a body outside test code, 475 functions, methods and trait implementations included. "Proven":
+a theorem says that the extracted function equals its specification, including when it fails and
+with which error, on a model extracted automatically from the Rust by an unverified translator from
+the program's own text (neither the function nor a function it calls is rewritten, and none of them
+is replaced by a body written by hand in Lean), with no hypothesis on the answer of another
+function; "on a rewritten form": the same, on the extraction of a copy of the source in which the
+function, or a function it calls, is written in another form that the translators take (that the
+form answers as the original Rust is read and tested, not proven; TRUST.md, section 4); "on a hand
+model of a body": the extraction calls a body written by hand in Lean for a function of the engine
+(the function itself or one it calls) instead of its extraction (TRUST.md, section 4); "under a
+declared hypothesis": every statement about the function takes as a hypothesis the answer of a
+function kept `opaque` in its extraction (named below); "stated one way only": the statement says
+what a successful call returns, and not when the call fails; "stated, not proven": its `Refines`
+statement is in `Interface/` and no proof of it is merged. The count is computed from the census,
+the functions each merged contribution lists, and the axiom check of the overlay, which names for
+each function the overlay theorem that links its extraction to its `Refines` statement and reads the
+hypotheses of those statements (TRUST.md, section 1); it is not added by hand.
+
+| Rust module | Functions | Proven | On a rewritten form | On a hand model of a body | Under a declared hypothesis | Stated one way only | Stated, not proven | Not yet proven |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `accounting::close` | 10 | 7 | 0 | 0 | 0 | 0 | 0 | 3 |
+| `accounting::liquidation` | 14 | 12 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `accounting` (`mod.rs`) | 12 | 11 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::pool` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::position` | 6 | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::ring` | 5 | 2 | 3 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::solvency` | 31 | 24 | 7 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::terminal` | 17 | 15 | 0 | 0 | 0 | 0 | 0 | 2 |
+| `convert` | 13 | 5 | 8 | 0 | 0 | 0 | 0 | 0 |
+| `cross` | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `error` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `exposure` | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `funding` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `margin` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `num::bytes` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `num::i128` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `num::q64` | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `num::u256` | 13 | 7 | 6 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::admission` | 11 | 9 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::caps` | 16 | 14 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::composite` | 17 | 13 | 4 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::evidence` | 12 | 4 | 8 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::frontier` | 15 | 11 | 4 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::liveness` | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::route` | 20 | 12 | 5 | 3 | 0 | 0 | 0 | 0 |
+| `oracle::stored` | 13 | 12 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `pnl` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::execution` | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::guard` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::policy` | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::premium` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::spread` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `secure` | 6 | 4 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `session` | 18 | 18 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::accounts` | 58 | 50 | 8 | 0 | 0 | 0 | 0 | 0 |
+| `state::cross` | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::episode` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::feed_oi` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::matcher` | 25 | 25 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::orders` | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::reward` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Total** | **475** | **399** | **68** | **3** | **0** | **0** | **0** | **5** |
+
+In all, 399 of the 475 functions are proven at d8a4d29f on the program's own text, 68 more on a
+rewritten form, 3 on a hand model of a body. Of the 399, 6 are proven on the program's source at
+wt/prog-forms-b 14ee7551, the branch of the program that adopts the form (the candidate d8a4d29f
+still has the original body; the extraction is that branch's text byte for byte):
+`CrossAllocationVNext::encode`, `CrossAllocationVNext::decode`,
+`PositionAuthorizationLocatorVNext::decode`, `PositionVNext::decode`, `OrderIntentVNext::encode`,
+`OrderIntentVNext::decode`. Of the counted functions, 165 were added on 30/11 (section "At the
+program candidate d8a4d29f: functions added on 30/11"). 11 of the 305, stated one way only before,
+now have their refusals stated too: `candidate_open_pool_fee`,
+`candidate_open_allocation_with_pool_fee`, `candidate_increase_allocation_with_pool_fee`,
+`candidate_cross_principal`, `candidate_cross_fund`, `candidate_cross_reserve_order`,
+`candidate_cross_cancel_order`, `candidate_cross_consume_order`, `candidate_cross_decrease`,
+`candidate_cross_pending_return`, `candidate_cross_sweep`. 7 of the 305, under a declared hypothesis
+before, are now proven with no hypothesis on another function's answer:
+`candidate_enter_non_oracle_incident_vnext`, `candidate_reclassify_frozen_settler_rewards`,
+`validate_live_inactive_unlatched_solvency`, `solvency_encodes_to`,
+`candidate_accept_joint_observation_secure_vnext`, `candidate_enter_terminal_margin_vnext`,
+`terminal_finalize_economic_position`. The 305 of the published main 6bf0e76 counted as proven the
+functions stated one way only, those under a declared hypothesis and those on a rewritten form or a
+hand model; counted as here, they are 246 (26 more on a rewritten form, 14 on a hand model of a
+body, 8 under a declared hypothesis, 11 stated one way only).
+
+Proven on a rewritten form, by form (the forms, the tests that compare them with the Rust and the
+lanes that wrote them are in TRUST.md, section 4): the four `num::u256` limb loops written `for
+index in 0..4` over the same array (TRUST.md section 4, item 6): `U256::checked_add`,
+`U256::checked_mul_u128`, `U256::checked_mul_u64`, `U256::checked_sub`, `U256::div_ceil_bounded`,
+`U256::div_rem_bounded`, `activation_depth_quote_e6`, `atom_ratio_wide`, `atoms_debit_ceil_wide`,
+`atoms_payout_floor_wide`, `candidate_expire_settler_rewards`,
+`candidate_increase_allocation_with_pool_fee`, `candidate_observe_live_liability`,
+`candidate_open_allocation_with_pool_fee`, `candidate_open_live_liability`,
+`candidate_open_pool_fee`, `candidate_remove_live_liability`, `candidate_resize_live_liability`,
+`checked_secure_fill`, `compose_confidence_bps`, `compute_live_upper`, `credited_quote_e6_wide`,
+`final_debit_partition`, `liquidation_reward_cap_atoms`, `live_upper`, `mul_q64_ceil`,
+`mul_q64_floor`, `open_pre_haircut_requirement`, `quote_e6_floor_wide`, `secure_fill`,
+`select_live_upper`, `validate_maintenance_liquidation_vnext`; `oracle::evidence`:
+`dual_descriptor`, `evidence`, `snapshot_matches`, `layout`, `contributor_ring_slot`,
+`classic_live_depth`, `degraded_converter` with their row and error helpers: `classic_live_depth`,
+`contributor_ring_slot`, `degraded_converter`, `dual_decision`, `dual_descriptor`, `evidence`,
+`feed_depth_usd`, `layout`, `live_cap`, `snapshot_matches`; `MarketSolvencyVNext::decode` and the
+two `validate_intrinsic` (p2's forms): `JointObservationVNext::decode`,
+`JointObservationVNext::encode`, `MarketSolvencyVNext::decode`, `MarketSolvencyVNext::encode`,
+`MarketSolvencyVNext::validate_intrinsic`, `PositionVNext::decode`, `PositionVNext::encode`,
+`PositionVNext::validate_intrinsic`; `caps::sampled_floor_usdc` and `caps::overlap` (with
+`div_limbs`): `clamp_sampled_via`, `feed_depth_usd`, `finish_route_collateral`,
+`finish_sampled_collateral`, `live_cap`, `overlap`, `sampled_floor_usdc`; `oracle::composite`
+`layout`, `identity` (`ok_or_else` on a borrow) and `classify_degraded` (`matches!` in a guard):
+`classify_degraded`, `conversion_feed_id`, `identity`, `layout`; `frontier::decode_f1`,
+`validate_f1`: `decode_f1`, `reader_block_ok`, `validate_f1`, `validate_frontier`;
+`checked_bucket_claim_total`: the claim sum without `?` inside the loop:
+`candidate_trader_claim_payout`, `checked_bucket_claim_total`; `admission::feed_depth_usd`:
+`feed_depth_usd`, `live_cap`; `apply_trader_ring_plan`: the two ring loops by index:
+`apply_trader_ring_plan`; `route::generation`: `generation`; `stored::raw_slot`: `raw_slot`.
+
+Proven on a hand model of a body, by model: hand model of the promoted constant `-18..=18` of
+`normalize_mimir_price_x64` (TRUST.md section 4, item 1): `normalize_mimir_price_x64`,
+`normalize_mimir_price_x64_ceil`, `pow10_u128`.
+
+Not yet proven: 5 functions, among them the five planners `plan_live_close_full`, `plan_live_close`,
+`plan_live_decrease`, `plan_terminal_collect_vnext`, `plan_terminal_finalize_vnext`, which Aeneas
+does not translate under the 2.5 GB cap of this repository's runs; the list is in "What is not
+covered".
+
+
+### At the program candidate d8a4d29f: functions added on 30/11
+
+Each block below was written with the proof it describes, for the functions of one Rust module or
+group; the census above counts them. Statements and hypotheses are in `TRUST.md` (sections 3 to 6).
+
+#### The accounting functions with their conversions, `U256` operations, claim ring, margin, position and solvency encoders and ring applier
+
+- The closeout refresh and the two terminal freezes with the conversion they call:
+  `candidate_refresh_closeout_capacity_vnext`, `candidate_freeze_terminal_coverage_core_vnext`
+  and `candidate_freeze_terminal_coverage_vnext` were extracted again with `quote_e6_floor_wide`
+  not opaque, and their proofs build on that extraction. `Interface/QuoteCallers.lean` adds to
+  their statements the answer of the conversion that `Interface/ConvertWide.lean` proves, and
+  `Headline/QuoteCallers.lean` states the refresh's certificate and the freezes' terminal asset with
+  the value `⌊backing · pLo · 10^6 / (scale · 2^64)⌋` (`TRUST.md`, section 5, item 50).
+- `candidate_increase_position` with its three `U256` operations (`checked_mul_u64`,
+  `div_rem_bounded`, `div_ceil_bounded`) not opaque: `Headline/IncreaseExact.lean` states the
+  increase with no hypothesis on what they answer (item 51).
+- `accounting::ring`: `checked_bucket_claim_total` (ring.rs:4), `apply_trader_ring_plan`
+  (ring.rs:179) and `candidate_trader_claim_payout` (ring.rs:201) are proven, on an extraction
+  from a copy of the source in which the claim total's `try_fold` over the two rings and the plan
+  writer's `iter_mut().enumerate()` loop are loops over `0..50` by index (`TRUST.md`, section 4,
+  item 7: Aeneas does not translate the first, and the Lean it generates for the second does not
+  typecheck). `plan_trader_ring` and `advance_trader_ring`, proven at 3131d3ec, are proven on the
+  same extraction. They are stated here (`Interface/RingClaim.lean`), with headline theorems
+  (`Headline/RingClaim.lean`; item 52).
+- `candidate_expire_settler_rewards` with the conversion and the margin encoder it calls: it was
+  extracted again with `atoms_debit_ceil_wide` and `MarketMarginVNext::encode` translated, and its
+  proofs build on that extraction, with the proof, behind `Interface/MarginCodec.lean`, that the
+  encoder returns on every margin.
+  `Interface/ExpireExact.lean` adds to its statements the debit's answer and the encoder's
+  totality, and `Headline/ExpireExact.lean` states the expiry with no hypothesis: with a closed
+  pool and pending rewards, the backing delta is
+  `min(pending, min(⌈quote · scale · 2^64 / (pLo · 10^6)⌉, u64::MAX))` (`TRUST.md`, section 5,
+  item 53).
+- `candidate_reclassify_frozen_settler_rewards` and `candidate_enter_non_oracle_incident_vnext`
+  with the margin encoder, on the same extraction: `Headline/MarginEncoder.lean` restates their
+  headline theorems with no hypothesis on the encoder (item 54).
+- The three bucket appliers and `candidate_enter_terminal_margin_vnext` with the ring applier and
+  the margin encoder: they were extracted again with both translated, the ring applier being the
+  one proven above. `Headline/BucketRing.lean` states that, on ring plans that are disabled or
+  whose issue index is below 50, each applier writes the two rings that
+  `Interface.RingClaim.applyPlan` gives on the bucket's rings and the plans, and that a plan whose
+  issue index is outside the ring makes it panic; and the terminal entry with no hypothesis on
+  the encoder (item 55).
+- `terminal_finalize_economic_position` with the position encoder it calls: it was extracted
+  again with `PositionVNext::encode` translated and `validate_intrinsic` modelled by hand, the model proven equal to the extraction of a
+  rewritten form of its body (`TRUST.md`, section 4, item 8), over the extraction of the encoder on which
+  `Interface/PositionCodec.lean` is proven, and that proof is copied.
+  `Headline/TerminalFinalizeEnc.lean` states it on every position: it returns, refuses
+  with `InvalidAccountData` a position whose locked fee is not 0 or 100 to 5,000 bps or which
+  `validate_intrinsic` refuses, and otherwise answers as `Spec/TerminalFinalize.lean` (item 56).
+- `candidate_funding_accrual_vnext` with the solvency encoder it calls: it was extracted again
+  with `MarketSolvencyVNext::encode` translated and `validate_intrinsic` modelled by hand, the model proven equal to the extraction of a
+  rewritten form of its body (`TRUST.md`, section 4, item 8), over the extraction of the encoder on which
+  `Interface/SolvencyCodec.lean` is proven, and that proof is copied.
+  `Headline/FundingAccrualEnc.lean` states it on every account, premium and target slot: it
+  returns, refuses with `InvalidAccountData` an account that `validate_intrinsic` refuses or whose
+  last joint observation `validate_common` refuses, and otherwise answers as
+  `Spec/FundingAccrualM.lean` (item 57).
+- `candidate_enter_terminal_observation_only_vnext` with the solvency encoder it calls on the
+  account and on the candidate: it was extracted again in the same way, over the same extraction
+  of the encoder. `Headline/TerminalEntryEnc.lean` states it on every account and observation: it
+  returns, refuses with `InvalidAccountData` an account the encoder refuses, and otherwise answers
+  as `Spec/TerminalEntryM.lean`, its candidate returned exactly when the encoder accepts it
+  (item 58).
+- `candidate_accept_joint_observation_secure_vnext` with the solvency encoder it calls on the
+  account, on the candidate and on the commit: it was extracted again in the same way, over the
+  same extraction of the encoder. `Headline/AcceptEnc.lean` states it on every input: it returns,
+  refuses with `InvalidAccountData` an account the encoder refuses, and otherwise answers as
+  `Spec/AcceptM.lean` on the bytes the encoder writes for the account and for the candidate,
+  writing nothing exactly for an `Observe` whose candidate the encoder writes to the account's
+  bytes, its commit returned exactly when the encoder accepts it (item 59).
+- Fifteen of these functions are proven on a rewritten form of the Rust with the same outcome, not
+  yet on the program's text: the claim total, the claim payout, the ring applier and the three
+  bucket appliers (the two loops of `TRUST.md`, section 4, item 7), the closeout refresh, the two
+  freezes, the position increase and the expiry (the `num::u256` limb loops, item 6), and the
+  terminal finalize, the funding accrual, the observation-only entry and the joint-observation
+  acceptance (the two `validate_intrinsic`, item 8). They count apart until the program carries
+  these forms and the extractions are made again from its own source.
+
+#### `state::accounts`, solvency, joint observation and position codecs
+
+- The joint observation codec of `state::accounts`: `JointObservationVNext::encode`
+  (`state/accounts.rs:437`), `decode` (`:467`), `is_zero` (`:502`) and `validate_common` (`:507`),
+  translated from the extraction of the solvency codec at d8a4d29f (`--start-from` on the
+  solvency encoder, the joint observation codec and every function the solvency decoder calls,
+  `-sequential`, the two `validate_intrinsic` kept opaque; no refused body). They are proven for
+  every observation and every input, and stated here (`Interface/SolvencyCodec.lean`), with
+  headline theorems (`Headline/SolvencyCodec.lean`): `is_zero` tells whether every field is zero;
+  `validate_common` accepts exactly an observation whose fields are all zero or to which none of
+  its 18 refusals applies (`JoFail`: a zero hash, revision, slot, price or lower bound, a lower
+  bound above the upper bound, slots out of order), and refuses the others with
+  `InvalidAccountData`; the encoder returns on every observation, `Ok` of 256 bytes laid out field
+  by field (`JoLayout`) exactly when `validate_common` accepts it, `InvalidAccountData` otherwise;
+  the decoder returns on every input, gives back the observation whose bytes it reads when
+  `validate_common` accepts it, and refuses every other input with `InvalidAccountData`; decoding
+  the bytes the encoder writes gives back the observation, and encoding an observation the decoder
+  returns gives back the input, byte for byte.
+- The solvency account codec of `state::accounts`, from the same extraction:
+  `MarketSolvencyVNext::encode` (`:541`) returns on every account, `Ok` of 768 bytes laid out field
+  by field (`Layout`: the magic, the version 1, each field at its offset, the joint observation's
+  256 bytes at 248, each optional part behind its 8-byte marker, every other byte zero) exactly
+  when `validate_intrinsic` accepts the account and `validate_common` its last joint observation,
+  `InvalidAccountData` otherwise. `MarketSolvencyVNext::validate_intrinsic` (`:721`) accepts
+  exactly the accounts whose fields pass its checks, taken in the order of the Rust (`SolvencyOk`),
+  and refuses the others with `InvalidAccountData`: so the encoder returns `Ok` exactly when the
+  fields pass `SolvencyOk` and the joint observation is all zero or passes `validate_common`.
+  `MarketSolvencyVNext::decode` (`:615`) returns on every input, gives back the account whose bytes
+  it reads when both validations accept it, and refuses every other input with
+  `InvalidAccountData`; decoding the bytes the encoder writes gives back the account, and encoding
+  the account the decoder returns gives back the input, byte for byte. Charon passes the 2.5 GB
+  cap on the body of the decoder, and Aeneas on the bodies of the two `validate_intrinsic` (`:721`,
+  `:948`): these three are proven on the extraction of a copy of the source on which their bodies
+  are written in forms the translators take, the checks grouped into Boolean functions in the
+  order of the Rust and each match on an 8-byte marker written as `if` on the same comparisons
+  (`TRUST.md`, section 4). That each form answers what its Rust body answers is read, and tested
+  on 10 million inputs per body with no difference; it is not proven. In the extraction of the
+  program, the encoders and the position decoder call a model of `validate_intrinsic` written from
+  the Rust, which is proven equal to the extraction of the copy. Stated here
+  (`Interface/SolvencyCodec.lean`, `Interface/AccountChecks.lean`), with headline theorems
+  (`Headline/SolvencyCodec.lean`, `Headline/AccountChecks.lean`).
+- The position codec of `state::accounts`: `PositionVNext::encode` (`:849`) and `decode` (`:893`),
+  translated from their own extraction at d8a4d29f (`--start-from` on the two, `-sequential`,
+  `validate_intrinsic` kept opaque and modelled from the Rust, as above; no refused body). The
+  encoder returns on every position, `Ok` of 416 bytes laid out field by field (`Layout`:
+  `pnl_remainder` is not stored, byte 413 holds the two flags) exactly when the locked fee is 0 or
+  in 100..=5000 and `validate_intrinsic` accepts the position, `InvalidAccountData` otherwise.
+  `PositionVNext::validate_intrinsic` (`:948`), on the extraction of the copy above, accepts
+  exactly the positions whose fields pass its checks in the order of the Rust (`PositionOk`) and
+  refuses the others with `InvalidAccountData`. The decoder
+  returns on every input, gives back the position whose bytes it reads (with a zero
+  `pnl_remainder`) when both checks accept it, and refuses every other input with
+  `InvalidAccountData`; decoding the bytes the encoder writes gives back the position, and
+  encoding a position the decoder returns gives back the input, byte for byte. Stated here
+  (`Interface/PositionCodec.lean`, `Interface/AccountChecks.lean`), with headline theorems
+  (`Headline/PositionCodec.lean`, `Headline/AccountChecks.lean`).
+- What these theorems give the statements of other functions at d8a4d29f, where the two encoders
+  are kept opaque. `MarketSolvencyVNext::encode` returns on every account: the hypothesis that it
+  returns on the account, made by the statements of `candidate_funding_accrual_vnext`,
+  `candidate_enter_terminal_observation_only_vnext`, `solvency_encodes_to` and
+  `validate_live_inactive_unlatched_solvency`, and on the account and on the candidate by those of
+  `candidate_accept_joint_observation_secure_vnext`, holds for the Rust function.
+  `PositionVNext::encode` returns on every position: the statements of
+  `terminal_finalize_economic_position`, made on every position whose encoding returns, cover
+  every position, and those of the decrease, the plan and the increase, which hold whatever the
+  encoder returns, can be read with its answer (`Ok` exactly when the fee check and the validation
+  pass). Both encoders are proven on the extraction of their codec, with `validate_intrinsic` the
+  model proven equal to the extraction of the copy; in the other extractions they stay Lean
+  `opaque` constants, and the two are not composed in Lean.
+
+#### `state::{reward, cross, orders}` byte codecs, `state::matcher` position readers
+
+- The byte codecs of `state::reward`, `state::cross` and `state::orders` are proven on every
+  input, each on its own extraction (`-sequential`), against a byte specification written
+  from the Rust (`Spec/RewardCodec.lean`, `Spec/CrossBucketCodec.lean`,
+  `Spec/CrossAllocationCodec.lean`, `Spec/OrderIntentCodec.lean`, with the little-endian values
+  of `Spec/CodecBytes.lean`), and stated here (`Interface/RewardCodec.lean`,
+  `Interface/CrossBucketCodec.lean`, `Interface/CrossAllocationCodec.lean`,
+  `Interface/OrderIntentCodec.lean`), with properties (`Props/`) and headline theorems
+  (`Headline/`) of the same names: `CloseRewardVNext::encode` and `CloseRewardVNext::decode`
+  (reward.rs:30, :56), with the readers `read_array` and `read_u64` (:84, :93);
+  `CrossBucketVNext::encode` and `CrossBucketVNext::decode` (cross.rs:69, :99);
+  `CrossAllocationVNext::encode` and `CrossAllocationVNext::decode` (cross.rs:129, :178);
+  `OrderIntentVNext::encode` and `OrderIntentVNext::decode` (orders.rs:209, :314), with `put16`,
+  `put_i64`, `get16` and `get_i64` (:388, :398, :408, :426). Each `encode` returns, and never
+  panics, the record's bytes (192, 256, 320 or 640) when its check passes, and
+  `InvalidAccountData` otherwise; each `decode` returns, and never panics, the record read at its
+  offsets when the input has the record's length, magic, version and zero bytes and the record
+  read passes the check of `encode`, and `InvalidAccountData` otherwise. A record is read through
+  the values of its fields; an `i64` field is written as its 64 bits. The readers and writers
+  return exactly when their range is inside the data, with the little-endian bytes of the value;
+  they are proven as the lemmas the codec proofs use, and have no statement of their own here.
+  The reward and cross bucket codecs, with `read_array` and `read_u64`, are extracted from the
+  d8a4d29f source as it is. The cross allocation and order intent codecs are proven on a
+  rewritten form: their extraction (with `put16`, `put_i64`, `get16` and `get_i64`, whose bodies
+  are the source's) is taken from the program commit 14ee7551 (on a branch from the program
+  candidate edba36ea), whose source writes the five status checks of
+  `CrossAllocationVNext::encode` and the three late checks of `OrderIntentVNext::encode` as
+  `#[inline]` helper functions, the same expressions in the same order (`TRUST.md`, section 4):
+  from the source as it is, Charon's control-flow reconstruction copies the rest of the `||`
+  chain into each status-dependent `&&` group, and Aeneas needs more than the 2.5 GB cap.
+- The two position readers of `state::matcher`, `PositionAuthorizationLocatorVNext::decode`
+  (matcher.rs:547) and `PositionVNext::decode` (:588), are proven on a rewritten form, on every
+  input, against `Spec/MatcherPositionCodec.lean`, through the statement of
+  `Interface/MatcherPositionCodec.lean`, with its properties (`Props/MatcherPositionCodec.lean`)
+  and headline theorems (`Headline/MatcherPositionCodec.lean`), on one extraction of the two
+  (`-sequential`). Each returns, and never panics, the answer of the specification: the locator
+  (the position) read at its offsets when the input passes the checks of the Rust (for the
+  locator reader, with the status it is given), and otherwise the refusal of the Rust with its
+  code (`Custom(40)` to `Custom(43)`). The extraction is taken from the program commit 14ee7551,
+  whose source writes the two last groups of the locator reader's lifecycle condition
+  (matcher.rs:553-561) as `#[inline]` helper functions taking the values already read, the same
+  expressions in the same order (`TRUST.md`, section 4): from the source as it is, Charon's
+  control-flow reconstruction copies the rest of the `||` chain into each status-dependent `&&`
+  group (15.8 MB of LLBC, against 1.65 MB from 14ee7551).
+
+#### `oracle::stored`
+
+- `oracle::stored` (13 functions: `FreshnessMode::{flag, from_authenticated_flag}`, `age_bound`,
+  `age_bound_for`, `live_age_bound`, `age_ok`, `persisted_cells`, `raw_slot`, and the readers
+  `u16a`, `u32a`, `u64a`, `i64a`, `u128a`) is translated from its own extraction (`--start-from
+  crate::oracle::stored`, with `caps::read` and `composite::is_csp`, which it calls), with no refused
+  body and three hand models of library functions (`TRUST.md`, section 3). Aeneas stops on the
+  `matches!(snapshot.get(107), …)` line of `raw_slot`; the extraction is taken from a copy of the
+  source where that line is written with `snapshot.len() > 107 && matches!(snapshot[107], …)`,
+  which returns the same value (`TRUST.md`, section 4); taken from the unchanged source, the
+  extraction has the same definitions apart from the body of `raw_slot`. The 13 functions, the
+  closure of `persisted_cells` (through `core::array::from_fn`) and the constants of the file are
+  proven for every input against `Spec/OracleStored.lean`, and stated here
+  (`Interface/OracleStored.lean`), with properties (`Props/OracleStored.lean`) and headline theorems
+  (`Headline/OracleStored.lean`). No hypothesis, no opaque function.
+- An observation is accepted by `age_ok` exactly inside its bounds: the oldest component slot is
+  not 0 and not after the publication slot, the publication slot is not after the current slot, and
+  the current slot is at most the policy age and at most the cap of the mode past the oldest
+  component slot: 2 slots in Live mode, 8 in voluntary stored mode. Live acceptance implies
+  voluntary stored acceptance.
+- The freshness flag byte is 0 (Live) or 128 (voluntary stored); `from_authenticated_flag` reads
+  bit 7 only, and reads a flag byte back as its mode.
+- `persisted_cells` refuses (`InvalidInstructionData`) exactly when no cell is present, more than 3
+  are, the mask names a cell outside the present ones, the topology bit `TOPOLOGY_STORED` (0x40) is
+  set with a non-zero mask, or the mask names every present cell. Accepted: with the topology bit,
+  every present cell is persisted and no other; with a zero mask and no topology bit, no cell; with
+  a non-zero mask, a strict, non-empty subset of the present cells. Two accepted inputs with the
+  same present cells and the same answer have the same topology bit and the same mask (one encoding
+  per answer).
+- `raw_slot` reads the u64 at byte 112 of a snapshot that starts with `MIMIRCSP`, else at byte 140
+  when byte 107 exists and is 1, 5, 6 or 7, else at byte 116; it refuses
+  (`InvalidInstructionData`) exactly when the snapshot ends before those 8 bytes, so never on a
+  snapshot of 148 bytes or more.
+- The six evidence flags (`FLAG_QUIET`, `FLAG_SAMPLED`, `FLAG_FLOOR`, `FLAG_SUPPORT`,
+  `FLAG_CONVERTER`, `FLAG_POINT`) are the bits 0 to 5 of one byte; `TOPOLOGY_STORED` is bit 6 and
+  `RETAINED_EXIT_TOPOLOGY` bit 5 of the topology byte; the constant assertion
+  `VOLUNTARY_STORED_MAX_AGE_SLOTS <= 8` holds.
+
+#### `oracle::composite`, and `layout` and `classic_live_depth` of `oracle::evidence`
+
+- `oracle::composite` (17 functions: `Layout::{row, ring_at}`, `layout`, `membership_len`, `bad`,
+  the readers `a32`, `u16a`, `u64a`, `u128a`, `classify_degraded`, `component_span_ok`,
+  `snapshot_age_ok`, `conversion_feed_id`, `identity`, `is_csp`, `notice_kind`, `facts`) is
+  translated from its own extraction (`--start-from crate::oracle::composite`; it brings
+  `stored::age_bound_for` and `stored::age_ok`, which `snapshot_age_ok` calls), with no refused body
+  and twelve hand models of library functions (`TRUST.md`, section 3). Aeneas refuses three bodies
+  of the program's text: `layout` and `identity` ("Arrow types are not supported yet", at
+  `ok_or_else(bad)` on an `Option` of a borrow) and `classify_degraded` ("Could not match the
+  contexts", at `matches!(data[319], 0 | 2)` in a match guard). The extraction is taken from the
+  program's source with the four `ok_or_else(bad)` written `ok_or_else(|| bad())` and the `matches!`
+  written `(data[319] == 0 || data[319] == 2)`: a rewritten form whose outcome is argued, not proven,
+  to be the program's (`TRUST.md`, section 4). Taken from the program's own text, the extraction has
+  the same definitions apart from those three bodies and the four closures the form adds. The 17
+  functions are proven against `Spec/OracleComposite.lean` and stated here
+  (`Interface/OracleComposite.lean`), with properties (`Props/OracleComposite.lean`) and headline
+  theorems (`Headline/OracleComposite.lean`): 13 on the program's own text, and `layout`, `identity`,
+  `classify_degraded` and `conversion_feed_id` (which calls `layout`) on the rewritten form. No
+  hypothesis, no opaque function.
+- Domains: `layout`, `component_span_ok`, `snapshot_age_ok`, `conversion_feed_id`, `identity`,
+  `is_csp` and `notice_kind` for every input; `Layout::row` and `Layout::ring_at` when the offset
+  fits a `usize`; the readers when the end offset fits a `usize`; `membership_len` on descriptors of
+  16 bytes or more and `facts` on snapshots that hold the bytes it reads (168 for a composite, 258
+  otherwise): both index the data directly. `classify_degraded` is proven on every account except
+  the accounts of at most 109 bytes that pass its header test (`MIMIRCSP`, u16 0 at 8, u16 720 at
+  10), on which it panics, which is proven too: it reads byte 109 before its length test.
+- `layout` accepts exactly an account with a byte 109 (the component count `n`) of 1 to 5, the 32
+  header bytes at `598 + 160n` inside it and a header version byte (header byte 29) of 0 or 1; every
+  other account is refused with `InvalidAccountData`. Version 0 has the row stride 1,145 and the ring
+  offset 601, version 1 has 1,589 and 1,045. Component row `r < n` starts at `670 + 160n + stride·r`
+  and its ring `ring` bytes later; the converter region starts where the `n` component rows end;
+  converter row `k` starts `1,797 + 944k` bytes into it, its ring 400 bytes after the row.
+- `classify_degraded` answers 0, 1 or 2 or refuses with `InvalidAccountData`: 0 for a header-valid
+  account of at least `320 + 80n` bytes with bytes 104 and 105 equal to 0 and 4 and bytes 314 to
+  319 zero; for bytes 1 and 5 with the carry condition (u16 at 316 inside the mask 0x039f, byte 318
+  non-zero, byte 319 0 or 2, bytes 216 to 247 zero), 2 when byte 319 is 2, the u64 at 152 is 0 or
+  one of the u128 at 168, 184, 200 is 0, else 1.
+- `component_span_ok` answers `true` exactly when there is at least one component, every component
+  slot (u64 at `360 + 80j`) is inside the snapshot, non-zero and between `oldest` and `published`,
+  and `published − oldest ≤ max_span`; it refuses (`InvalidAccountData`) exactly when, before any
+  zero slot, a component slot lies outside the snapshot.
+- `snapshot_age_ok` refuses a snapshot of fewer than 144 bytes. With `P` the publication slot (u64
+  at 112), `O` the oldest component slot (u64 at 136), `A` and `C` the publication and component ages
+  of the CFC image (u16 at 120 and 122): class 0, not carried, is `true` exactly when
+  `stored::age_ok` holds with the bound of the mode (`O ≠ 0`, `O ≤ P ≤ slot`, `slot − O` within the
+  policy age and 2 slots live or 8 stored) and every component slot lies in `[O, P]` with
+  `P − O ≤ 2`; another class, not carried, exactly when `A` and `C` are non-zero, the publication is
+  live and at most `A` slots old, `0 < O ≤ P`, `slot − O ≤ C`, and every component slot lies in
+  `[O, P]` with `P − O ≤ C`; carried, exactly when the class is 1, `A` and `C` are non-zero,
+  `0 < O ≤ P ≤ slot` and every component slot lies in `[O, min(P, O + C)]`.
+- `facts` copies 11 bytes of the snapshot in the preimage order (for a composite: bytes 164 to 167,
+  the confidence and the dispersion, two zeros, byte 109, two zeros, bytes 106 and 110); it computes
+  nothing. `oracle::composite` forms no price and combines no confidence or dispersion: the
+  composite price, its confidence and its dispersion are read from the authenticated snapshot.
+- `oracle::evidence::layout` (evidence.rs:225) and `oracle::evidence::classic_live_depth`
+  (evidence.rs:272) are proven against `Spec/OracleEvidence.lean` on a rewritten form of their Rust
+  (`TRUST.md`, section 4): Aeneas refuses the program's text of both bodies and of `dual_descriptor`,
+  which `layout` calls. In the form, the bodies of their loops are moved into functions and the
+  `matches!` of `dual_descriptor` into a function `dual_shape`, with an outcome argued, not proven,
+  to be the program's. The extraction of `oracle::evidence` on that form is copied, with its namespace
+  renamed, in the overlay's `p5/P5/EvAll`. Their statements are `RefinesLayout` and `RefinesLiveDepth` of
+  `Interface/OracleEvidence.lean`, taken together as `Refines` in
+  `Interface/OracleEvidenceLayout.lean`, proven by the model of the overlay's `p5/P5/EvInst.lean`,
+  with properties (`Props/OracleEvidenceLayout.lean`) and headline theorems
+  (`Headline/OracleEvidenceLayout.lean`). No hypothesis, no opaque function.
+- Domains: `layout` on at most 10 rows in all (`n` rows of the feed and `s` of its converter, the ten
+  slots of the geometry) and an account of at most 10 MiB; `classic_live_depth` on an account of 651
+  bytes to 10 MiB whose bytes 649 and 650 (the `n` and `s` it reads) add up to at most 10. On its
+  domain each function returns, never panics, and gives the specification's answer.
+- `layout` reads each of the `n + s` rows (row `r` at `1558 + 944r` for the feed's rows; the
+  converter's block at `1558 + 944n`, its rows 1,797 bytes into it): the row's 16-byte descriptor,
+  then its membership record, the records following one another from the end of the rows, then the
+  rows' module blocks after the records. It refuses with `InvalidAccountData` a row whose descriptor
+  or record fails the checks of the specification or does not fit in the account, a module block
+  whose length is not the one of its row's temporal kind, or whose offset is not 0 for an empty
+  block or not where the records and the blocks before it end for another, and an account that does
+  not end exactly where the records and the blocks end. An accepted geometry has the `n + s` rows at
+  these offsets, the converter at `1558 + 944n`, and empty slots from `n + s` to 9.
+- `classic_live_depth` takes the layout of the account with `n` = byte 649 and `s` = byte 650, then
+  reads the ring of each of the feed's `n` rows (544 bytes, from 400 bytes after the row's start).
+  It refuses (`InvalidAccountData`) a ring index (byte 48) of 64 or more; skips a ring whose bit
+  (`2^index`) is not in the mask (u64 at 294 of the account); refuses a ring whose bit was seen
+  before, that does not open with `MIMIRRNG`, whose newest slot (u64 at 64) is not the u64 at 116 of
+  the account, or whose value (u128 at 112) is 0; then refuses a mask of 0 or bits seen other than
+  the mask. Otherwise it returns the least value of the rings read, from 1 to `2^128 − 1`.
+
+`#print axioms` on the 44 theorems of `p5/P5/AxComp.lean` (for `oracle::composite`:
+the 21 equalities of the overlay, its instance `P5.CompInst.refines` and the 22 headline theorems)
+and on the 23 of `p5/P5/AxEv.lean` (for `layout` and `classic_live_depth` of
+`oracle::evidence`: the two equalities of the overlay with their row and loop lemmas, the three
+theorems of its instance, the 6 headline theorems and the 4 properties they use) lists `propext`,
+`Classical.choice` and `Quot.sound` only. Builds, one module per `lake build`: 695 MB
+(`Headline.OracleEvidenceLayout`) to 2,007 MB (`P5.EvRow`).
+
+#### `oracle::{caps, route, admission, liveness}`
+
+Proven on a model extracted automatically from the Rust by an unverified translator (Charon and
+Aeneas), against hand specifications (`Spec/`), stated in `Interface/`, with headline theorems
+(`Headline/`). No hypothesis is declared and no function of these models is kept opaque. Six of
+the 21 are proven on a rewritten form of the source that the program does not carry yet, with the
+same outcome on every input (argued from the text, not proven; `TRUST.md`, section 4):
+`caps::sampled_floor_usdc`, `caps::overlap`, `route::generation`, `admission::feed_depth_usd` and
+`admission::live_cap` (extracted with `evidence::classic_live_depth` and `evidence::layout`, which
+`feed_depth_usd` calls, from the form of `oracle/evidence.rs` on which
+`Interface/OracleEvidence.lean` is proven), and `route::activation_depth_quote_e6` (the `num::u256`
+loops written over `0..4`). The 15 others are proven on the unchanged source.
+
+- `oracle::caps` (`Headline/OracleCaps.lean`, `Headline/OracleCapsSampled.lean`). The readers
+  `u16a`, `u64a`, `i64a`, `u128a` return the little-endian value of their 2, 8, 8 (bit pattern) or
+  16 bytes when these are inside the data, and `InvalidInstructionData` otherwise; `bad` is
+  `InvalidAccountData`. The live caps apply exactly to the point mode 3 and the dual mode 5; the
+  live market cap is `10 × depth`, saturating at `u128::MAX`, never below the position cap
+  `3 × depth`; the secure caps are `25 ×` and `35 ×` the floor (saturating), the position cap at
+  most the shared cap; `point_caps` gives the secure caps exactly with the secure lift and the
+  sampled caps (at most a tenth and a quarter of the floor) otherwise. `span` returns both clocks
+  as `u32` exactly when both fit and refuses otherwise; `meet` of two intervals is
+  `(max start, min end)`.
+- `caps::sampled_floor_usdc` returns `⌊F · L · 10^6 / (10^d · 2^64)⌋` when `d ≤ 18`, `L ≠ 0` and
+  the products fit (`F · L · 10^6 < 2^256`, quotient below `2^192`), and `InvalidAccountData`
+  otherwise, never panicking; at six decimals and the unit price `2^64` it is the floor itself.
+- `caps::overlap` refuses, always with `InvalidAccountData`, exactly on a sampled leg set with a
+  real leg without support or a common support missing, inverted or shorter than 120 s; an
+  unsampled leg set is never refused; an accepted sampled leg set returns a common support of at
+  least 120 s inside the interval of every leg that is not `POINT`; legs all `POINT` give `POINT`.
+- `admission::feed_depth_usd` passes on an error of the live depth, refuses data of at most 650
+  bytes, refuses (`WINDOW_NOT_READY`) when a counted row's completed window is not ready; every
+  refusal is listed with its code and condition (short data, the first refusing row, then a
+  missing configuration, a quotation in neither 6 nor 9 decimals with the snapshot flag, a missing
+  lower bound, a refused conversion), and each of those conditions refuses with that code; an
+  accepted 6-decimal depth is at most the live depth and at most the completed depth of every
+  counted row; a 9-decimal (SOL-quoted) depth is the conversion through the snapshot's lower bound.
+  `live_cap` is `min(d · multiple / 10^4, 5 · 10^10)` (2,500 bps for one counted row, else
+  10,000), so never above `5 · 10^10`; it refuses exactly on a refusal of `feed_depth_usd` at
+  minimum end slot 0 (same code) or, with `InvalidAccountData`, when `d · multiple` leaves 128
+  bits.
+- `route::generation` returns the 8 bytes at 512..520 when the account has 520 bytes or more, and
+  `InvalidAccountData` otherwise. `route::activation_depth_quote_e6` refuses with `OutOfEnvelope`
+  exactly when the seed, the low price or the normalized cap is zero or the collateral decimals
+  are outside 6..9; otherwise it returns `min(⌊value · 5000 / 10000⌋, cap)` with `value` the
+  seed's quote value at the low price, never panicking, so at most the cap and at most half the
+  value, monotone in the seed and in the price.
+- `oracle::liveness` (`Headline/OracleLiveness.lean`): `classify` never panics; it answers
+  `Malformed(Header)` without a valid header (512 bytes, magic `MIMIRSNP`, version 0, length field
+  512), `Fresh` exactly on a valid header with status byte 104 zero and zero liveness bytes
+  156..188, `Malformed(LivenessVersion)` when those bytes are not zero, and otherwise the answer of
+  `validate_degraded`, whose 16 rules are checked in the Rust order, a refusal `r` being
+  `Malformed(r)`. A `Degraded` answer has price state 1 or 2, a nonzero condition, `0 < since ≤`
+  the published slot, a carried slot not after it, a carried shape and the interval
+  `0 < lower ≤ price ≤ upper`, its fields being those bytes; a `Cold` answer has a zero carried
+  slot, no price, a nonzero condition and a nonzero plan hash. `t2` holds exactly on a `Degraded`
+  answer without a price published at the current slot and not after the current unix time.
+
+#### `state::accounts`, the margin and owner bucket codecs
+
+- The margin account codec of `state::accounts`: `MarketMarginVNext::encode` (accounts.rs:328),
+  `MarketMarginVNext::decode` (:359) and `MarketMarginVNext::validate_intrinsic` (:409), on the
+  extraction `MmCodec` of the margin codec at edba36ea (the engine tree of d8a4d29f), copied by
+  namespace, no text changed, with the hand model of `Option::and_then` (`TRUST.md`, section 3).
+  They are proven for every input against `Spec/MarginCodecM.lean`: `validate_intrinsic` accepts
+  exactly the margins of `validate` and refuses the others with `InvalidAccountData` or, when the
+  seed, allocated user atoms, backing and claims payable do not fit `u64` together,
+  `ArithmeticOverflow`; `encode` returns on every margin, the 256 bytes of `layout` when
+  `validate_intrinsic` accepts it and its refusal otherwise; `decode` returns a margin exactly on
+  256 bytes that pass `LayoutOk` and whose fields pass `validate`, and reads the fields at the
+  offsets of `layout`. They are stated here (`Interface/MarginCodec.lean`, with
+  `free_user_atoms_total`), with headline theorems (`Headline/MarginCodec.lean`).
+- The owner bucket codec of `state::accounts`: `OwnerBucketTraderVNext::encode_with_role`
+  (accounts.rs:1027), `encode` (:1017, role 1) and `encode_cross` (:1022, role 2),
+  `decode_with_role` (:1087), `decode` (:1077, role 1) and `decode_cross` (:1082, role 2), the ring
+  writer `write_u64_array` (:1348) and the ring reader `read_u64_array` (:1268), on their own
+  extraction at edba36ea (from the bucket's encoders and decoders, `-sequential`, no engine function
+  opaque). Aeneas translates the writer's loop over `iter().enumerate()`; the Lean it generates for
+  the reader's loop over `iter_mut().enumerate()` does not typecheck against the Aeneas library, and
+  the reader is a hand model of its loop (`TRUST.md`, section 4, item 18). They
+  are proven for every input against `Spec/BucketCodecM.lean`: `encode_with_role` returns on every
+  bucket and role, the 1,136 bytes of `layout` with the magic of the role (`bkttrv16` for role 1,
+  `bktcrv16` for role 2) on a bucket that passes `Valid` (at most one open unsettled position, both
+  cursors below 50 and each equal to its maturity slot modulo 50) and a role 1 or 2, and
+  `InvalidAccountData` otherwise; `decode_with_role` returns a bucket exactly on 1,136 bytes that
+  pass `LayoutOk` for the magic of a role 1 or 2 (the magic, version 1, the role at byte 9, four
+  runs of zero bytes, the count and cursor checks), and `InvalidAccountData` otherwise. Where the
+  400 bytes of a ring fit inside the slice, the reader returns the 50 little-endian values there and
+  the writer writes the 8 little-endian bytes of each cell there, every other byte unchanged; where
+  they do not fit, both return `InvalidAccountData`, the writer after writing the cells that fit.
+  They are stated here (`Interface/BucketCodec.lean`), with headline theorems
+  (`Headline/BucketCodec.lean`).
+
+#### `state::accounts`, byte writers, readers and checks
+
+- The byte writers, readers and checks of `state::accounts` (20 functions): `write_bytes`,
+  `write_u8`, `write_u16`, `write_i16`, `write_u32`, `write_u64`, `write_i64`, `write_u128`,
+  `write_i128`, `write_array32`, `write_u192`, `encode_header`, `encode_prefix`, `read_i16`,
+  `read_i64`, `read_i128`, `read_u192`, `require_zero`, `decode_header` and
+  `U192VNext::is_zero` are translated from their own extraction (`--start-from` on the 20,
+  `-sequential`, no opaque function, no refused body; Charon 313 MB, Aeneas 88 MB) and proven
+  for every input against `Spec/AccountsWrite.lean` (`TRUST.md`, section 5, item 73). A writer returns `Ok` with its bytes at its offset and every other byte unchanged when
+  they fit inside the output, and `InvalidAccountData` with the output unchanged otherwise;
+  `write_u192`, `encode_header` and `encode_prefix` write their pieces in order and stop at the
+  first one that does not fit. A reader returns the little-endian value of its bytes (for
+  `read_i16`, `read_i64` and `read_i128` the number whose two's complement it is) when they are
+  inside the input, and `InvalidAccountData` otherwise. `require_zero` accepts a range inside the
+  input whose bytes are all zero, `decode_header` an input of the given length that starts with
+  the magic and the layout version 1. They are stated here (`Interface/AccountsWrite.lean`), with
+  headline theorems (`Headline/AccountsWrite.lean`).
+
+#### `oracle::frontier`
+
+- `oracle::frontier` (15 functions: the readers `u16a`, `u32a`, `u64a`, `zero`, the rule check
+  `need`, `kind_of`, the decoders `decode_f1` and `decode_o1`, the checks `validate_f1`,
+  `validate_o1`, `validate_frontier`, `deep_slots_ok`, `reader_block_ok`, `has_f1` and
+  `validate_witness`) is translated from its own extraction, with no refused body and hand models
+  of library functions (`TRUST.md`, section 3). Aeneas refuses the body of `validate_f1` (an early
+  return inside the loop over the kind codes) and the Lean it generates for the loop of
+  `decode_f1` (over `kinds.iter_mut().zip(nib).take(n)`) does not typecheck; the extraction is
+  taken from a copy of the source where these two loops are written in a form that returns the
+  same answers (`TRUST.md`, section 4); taken from the unchanged source, the extraction has the
+  same definitions apart from these two functions and the iterator instances of the second loop.
+  The 15 functions are proven against `Spec/OracleFrontier.lean` for every input, `validate_f1`,
+  `validate_o1` and `validate_witness` on snapshots of at least 253, 430 and 302 bytes (the
+  512-byte snapshot `validate_frontier` passes to the first two), and the three readers inside the
+  data; stated here (`Interface/OracleFrontier.lean`), with properties
+  (`Props/OracleFrontier.lean`) and headline theorems (`Headline/OracleFrontier.lean`). No
+  hypothesis, no opaque function in any statement.
+- Each check answers the first rule that fails, in the order of the code, as a list of rules with
+  their conditions (`f1Checks`, `o1Checks`, `witnessChecks`, `frontierChecks`): a check refuses
+  with a rule exactly when that rule's condition is false and every earlier one holds, and accepts
+  exactly when all hold (`F1Rules`, `O1Rules`, `WitnessRules`); the 25 rule names are distinct
+  `&'static str` values, so the extracted answer names the failing rule exactly.
+- `validate_frontier` refuses `not-fresh` exactly on a snapshot that is not 512 bytes or whose
+  byte 104 is not 0; it is the chain of its rules (`frontierChecks`); on a fresh snapshot it
+  accepts, by source (byte 107): on sources 5 and 6 a zero block 156..188 (on source 6 with a zero
+  floor 456..472) or the F1 tag `0x81` with `validate_f1` accepting; on source 1 a zero block or
+  the O1 tag `0x82` with `validate_o1` accepting; on source 7 a zero block; any other source.
+- What a valid F1 block guarantees to its readers: on a snapshot that `validate_frontier` (or the
+  reader dispatch `reader_block_ok`) accepts and `has_f1` recognizes, `decode_f1` never returns
+  `None`: every code read has a kind, the record holds the fields at their offsets and the kinds
+  of the `n` codes then zeros; `n` (byte 185) is 1 to 5 and equals byte 252; each kind is 0-7, 9,
+  10 or 0x81-0x83; the eligibility code is 0 or 1; the wire age is positive; the slot lag is below
+  the slot at 116 and the slot minus the lag is at most the slots at 140 and 148; the support is
+  not the point support (`u32::MAX` twice); never both a prepared kind (1-3) and an execution kind
+  (0x81-0x83); a quiet basis has a quiet kind (4-6), a band or close the sampled kind 9, a time lag
+  a quiet or sampled kind; on source 5 no kind is 9 or 10 and some kind is not 0; on source 6 some
+  kind is 9 and none is 10.
+- What a valid O1 block guarantees: `decode_o1` returns the bind tag and a positive wire age, the
+  counts at 185, 252 and 429 are 1, and the mask at 294 is one bit among 1, 2, 4, 8, 16; a witness
+  that `validate_witness` accepts against it has an index below 5 with the mask `2^index`.
+- `decode_f1` returns no record exactly when the snapshot is not 512 bytes, its tag is not `0x81`,
+  or one of its first `min n 5` codes has no kind; `decode_o1` exactly when the snapshot is not
+  512 bytes or its tag is not `0x82`.
+- A code has no kind exactly when it is 8 or above 13; `deep_slots_ok`, `reader_block_ok` and
+  `has_f1` hold exactly on their byte conditions.
+
+#### `oracle::evidence`
+
+- `oracle::evidence` (12 functions: `membership_len`, `dual_descriptor`, `compact_dlmm_descriptor`,
+  `dual_decision`, `evidence`, `snapshot_matches`, `classic_converter_at`, `classic_converter_leg`,
+  `degraded_converter`, `contributor_ring_slot`, `layout`, `classic_live_depth`) is translated from
+  its own extraction (`--start-from` on each of the 12 functions), with no refused body and 16 hand
+  models of library functions (`TRUST.md`, section 3). On the unchanged source, Charon's output goes
+  above the 2.5 GB cap of this repository's runs (in the long refusal conditions of `evidence` and
+  `snapshot_matches`, Charon copies the rest of the body once per false exit of each compound term),
+  and Aeneas refuses the bodies of `dual_descriptor` ("Could not match the contexts") and of the
+  three functions with a loop ("Returns inside of nested loops are not supported yet", "Early
+  returns inside of loops are not supported yet"); two of them also pass `bad` to `ok_or_else`, the
+  construct on which Aeneas stops in `oracle::composite` ("Arrow types are not supported yet"). The
+  extraction is taken from a copy of the source with seven forms that keep the same expressions in
+  the same order: a `matches!` moved into a function, the long conditions written as one test per
+  `||` term with their compound terms in functions, the loop bodies in functions with the loop
+  stopping at the first error, and `ok_or_else(|| bad())` (`TRUST.md`, section 4).
+- The ten functions `membership_len`, `dual_descriptor`, `compact_dlmm_descriptor`, `dual_decision`,
+  `evidence`, `snapshot_matches`, `classic_converter_at`, `classic_converter_leg`,
+  `degraded_converter` and `contributor_ring_slot` are proven against `Spec/OracleEvidence.lean` on
+  the domains below, and stated here (`Interface/OracleEvidence.lean`: the eight fields of
+  `Refines`, `RefinesDegraded` and `RefinesRingSlot`), with properties (`Props/OracleEvidence.lean`)
+  and headline theorems (`Headline/OracleEvidence.lean`). No hypothesis, no opaque function.
+- `layout` and `classic_live_depth` are stated in `Interface/OracleEvidence.lean` (`RefinesLayout`:
+  at most 10 rows in all, on an account of at most 10 MiB; `RefinesLiveDepth`: an account of 651
+  bytes to 10 MiB whose bytes 649 and 650 add up to at most 10); this block does not cover their
+  proofs.
+- Domains: `dual_descriptor`, `compact_dlmm_descriptor`, `classic_converter_at`,
+  `classic_converter_leg` and `degraded_converter` for every input; `membership_len` on descriptors
+  of 16 bytes or more; `dual_decision` on records of 8 bytes or more; `evidence` and
+  `snapshot_matches` on records of 80 bytes or more and snapshots of 472 bytes or more;
+  `contributor_ring_slot` on at most 10 rows (the rows of a `Geometry`) whose rings (the 944 bytes
+  from each row's start) lie inside the account. On its domain each function returns and never
+  panics.
+- `evidence` refuses with `InvalidAccountData` a record for which one of sixteen conditions holds:
+  the counts are not `0 < effective ≤ k ≤ configured`; the oldest ring slot is 0, after the current
+  slot or more than the age bound before it; bytes 46 and 47 are not zero; or one of the conditions
+  on the native quiet, point, sampled and quiet flags, the floor and the support, each stated
+  plainly in `Props/OracleEvidence.lean`. Otherwise it refuses a stale band (a sampled band or
+  close, or a quiet band, above the confidence bound) with `OrderStalePrice` (111), and then a
+  support whose start or end does not fit `u32` with `InvalidAccountData`. Every other record is
+  accepted, with its floor (none when 0) and its support (the point tag `(2^32 − 1, 2^32 − 1)` for a
+  point).
+- `snapshot_matches` accepts exactly when none of fourteen conditions holds, and otherwise refuses
+  with `InvalidAccountData`: the snapshot's revision, slot, source count, effective count, venue
+  count and correlation count must be the record's; its attacker count at most the record's
+  effective count; its source kind (6 sampled, 7 point) must agree with the record's flags (the
+  sampled test outside a converter only); a converter's snapshot is not a point; the floor must be
+  the record's when it is checked; the lower bound is not 0 and the price lies between the bounds.
+- The embedded converter: `classic_converter_at` refuses an account without byte 650 or with that
+  byte 0, and otherwise returns `1558 + 944 · n` (`n` = byte 649), the start of the converter block
+  after the rows. `classic_converter_leg` refuses with `Account` an account without that block, its
+  325-byte configuration or its 512-byte snapshot at `+1285`, and with `Price` a converter whose
+  lower bound is 0 or whose snapshot price lies outside its bounds; an accepted leg carries that
+  price, the cap (`2^128 − 1` for a live point, otherwise the sampled position cap of the
+  converter's floor), the configuration revision, the snapshot's publish time, confidence and
+  dispersion, and the economic-floor flag. `degraded_converter` refuses with `InvalidAccountData` an
+  account without the block or its 512-byte snapshot, and a snapshot for which one of seventeen
+  conditions holds (magic, feed, status, source, revision, its slot against the publication slot,
+  the carried slot and the age bound, the window end slot, the valid-until slot, floor, quote mint,
+  bounds and price); otherwise it returns the requested feed with the snapshot's revision, slot,
+  valid-until slot, bounds and floor, without support.
+- `contributor_ring_slot` refuses with `InvalidInstructionData` a snapshot of fewer than 302 bytes
+  (no source mask, u64 at 294). It then reads the rows in order and refuses with
+  `InvalidAccountData` at the first contributing row (its ring's bit, `2^i` for the ring's index `i`
+  at byte 48, is in the mask) whose bit was already seen, whose ring (544 bytes from the row's start
+  `+ 400`) does not open with `MIMIRRNG`, or whose newest slot (u64 at 64 of the ring) is 0 or after
+  the current slot; then it refuses a mask of 0, bits seen other than the mask, or a number of bits
+  seen other than the snapshot's source count (byte 252). In an accepted answer `(all, oldest)`,
+  `all` is at most every row's newest slot and `oldest` at most every contributing row's newest
+  slot.
+
+`#print axioms` on the 85 names of `p10/P10/AxFns.lean` (for each of the ten
+functions: its equalities in the overlay, the instance `refines`, `refines_degraded` or
+`refines_ring_slot`, and its theorems of `Props/OracleEvidence.lean` and
+`Headline/OracleEvidence.lean`) lists nothing beyond `propext`, `Classical.choice` and `Quot.sound`.
+Builds, one module per `lake build`: 705 MB to 1,978 MB; Aeneas: 2,142 MB.
+
+#### `accounting`, the functions of `accounting/mod.rs`
+
+- The 11 other functions of `accounting/mod.rs` (`validate_maintenance_liquidation_vnext`,
+  `require_same_binding`, `LiveLiabilityCandidate::store` and the eight error constructors
+  `profile_error`, `ledger_error`, `sequence_error`, `allocation_error`, `conservation_error`,
+  `overflow_error`, `underflow_error`, `coverage_refused`) are translated from their own
+  extraction (`--start-from` on the 11, with `-sequential` and the `--opaque` list of the
+  conversions' extraction, from the copy of `TRUST.md`, section 4, item 6; Charon 303 MB, Aeneas
+  217 MB, no refused body). Its declarations that the conversions' extraction also holds (68,
+  among them `quote_e6_floor_wide`, `U256::try_u64` and `From<MathError> for EngineError`) are the
+  same text, so the proofs of `quote_e6_floor_wide` are reused; `margin_requirement_ceil`, which
+  the check calls, is the text of `Real/Margin`, whose proof is reused. Two library functions have
+  hand models (`TRUST.md`, section 3). The 11 are proven for every input against
+  `Spec/AccountingMod.lean`, and stated here (`Interface/AccountingMod.lean`), with headline
+  theorems (`Headline/AccountingMod.lean`). No hypothesis; no function they call is opaque.
+- A liquidation is admitted by `validate_maintenance_liquidation_vnext` exactly under the
+  maintenance rule: the decimals have a scale (6 to 9 decimals), the low price is not 0, the
+  collateral value of the allocated atoms at the low price, `⌊atoms · p_lo · 10^6 / (scale ·
+  2^64)⌋`, fits in `u64`, the equity (that value plus the owner delta) fits in `i128`, the
+  requirement `⌈notional · maintenance bps / 10000⌉` fits in `u64`, and the equity is at most the
+  requirement. It then answers the equity and the requirement. Each refusal comes with its
+  condition, in the order of the Rust: `InvalidCollateralProfile` (72) outside 6 to 9 decimals,
+  `InvalidOraclePrice` (29) for a zero low price, `Overflow` (12) for a value above `u64::MAX`,
+  an equity above `i128::MAX` or a requirement above `u64::MAX`, and `PositionAboveMaintenance`
+  (108) for an equity above the requirement. The function never panics. The rule is monotone: an
+  admitted liquidation stays admitted with fewer allocated atoms, a lower low price (not 0), a lower
+  owner delta, or a larger notional or rate whose requirement still fits in `u64`.
+- `require_same_binding` accepts exactly the margin that names the given market, market
+  incarnation, collateral descriptor and descriptor hash, and refuses any other with
+  `CollateralProfileMismatch` (73).
+- `LiveLiabilityCandidate::store` returns the solvency account with the candidate's six live
+  liability fields (open positive liability upper bound, obligation count, floor base, entry
+  notional, funding product, side aggregates) and every other field unchanged; storing the same
+  candidate again changes nothing.
+- The eight error constructors return `CollateralProfileMismatch` (73), `CollateralLedgerMismatch`
+  (74), `OperationSequenceMismatch` (75), `CollateralAllocationMismatch` (76),
+  `CollateralConservationViolation` (77), `Overflow` (12), `Underflow` (13) and `CoverageRefused`
+  (126).
+- `validate_vault_ledger`, proven before with `candidate_open_allocation` on the extraction `Live`,
+  is now stated on its own (`Interface/AccountingMod.lean`, `LedgerModel`), on that proof: the
+  ledger check accepts exactly when the vault covers the recognized atoms and the ledger adds up,
+  that is when the vault holds at least the market's recognized raw atoms and its seed, allocated
+  user, backing and payable claim atoms sum to at most `u64::MAX` and to at most the recognized raw
+  atoms; it then answers the market's free atoms, the recognized raw atoms minus those four. It
+  refuses a vault short of the recognized atoms with `CollateralLedgerMismatch` (74), then a sum
+  above `u64::MAX` with `Overflow` (12), then a sum above the recognized atoms with
+  `CollateralLedgerMismatch` (74).
+
+#### state::{feed_oi, episode, matcher} at the program candidate d8a4d29f
+
+- `reserved_tail_is_zero` (feed_oi.rs:43) of `state::feed_oi`, from its own extraction at
+  d8a4d29f (`--start-from` on it). It is proven against `Spec/FeedOiTail.lean` on every input,
+  and stated here (`Interface/FeedOiTail.lean`), with headline theorems
+  (`Headline/FeedOiTail.lean`): it never fails and returns `true` exactly when bytes 24 to 39 of
+  the 40-byte reserved field are zero.
+- The encoder and the decoder of the episode record `VNextEpisodeCarry` (episode.rs:38, :84),
+  `net_pnl_quote_e6` (:118) and `read_array` (:127) of `state::episode`, from one extraction at
+  d8a4d29f (`--start-from` on the four). They are proven on every input against
+  `Spec/EpisodeCodec.lean`, with its properties (`Props/EpisodeCodec.lean`), and stated here
+  (`Interface/EpisodeCodec.lean`), with headline theorems (`Headline/EpisodeCodec.lean`): the
+  two round trips of the 256-byte record; the encoder refuses with `InvalidAccountData` exactly a
+  status other than 1, 2 or 3, a flag bit outside the three flags, or an armed episode with a
+  sealed slot, a sealed timestamp or a final nonce; the decoder refuses with `InvalidAccountData`
+  exactly bytes that fail its header checks (256 bytes, magic `vnepis01`, version 1, bytes
+  12..16 and 232..256 zero) or whose fields fail the checks of the encoder, and never panics;
+  `net_pnl_quote_e6` never fails and returns the gross credit minus the loss minus the fee,
+  exactly.
+- `TerminalEconomicPrestate::capture` (matcher.rs:681) of `state::matcher`, from its own
+  extraction at d8a4d29f. It is proven against `Spec/MatcherCapture.lean` on every input, and
+  stated here (`Interface/MatcherCapture.lean`), with headline theorems
+  (`Headline/MatcherCapture.lean`): it never fails and returns the market's position obligation
+  count and the runtime's inventory skew, oracle premium, volatility EMA and represented funding
+  revision, unchanged, and nothing else.
+- The decoder and the encoder of the matcher market record `MatcherMarketVNext` (matcher.rs:196,
+  :269) of `state::matcher`, from their own extraction at d8a4d29f (`--start-from` on the two;
+  `TRUST.md` section 2 for the re-indented decoder). They are proven on every input against
+  `Spec/MarketCodec.lean`, with its properties (`Props/MarketCodec.lean`), and stated here
+  (`Interface/MarketCodec.lean`), with headline theorems (`Headline/MarketCodec.lean`): the
+  encoder never fails, whatever the array it writes into, and writes the 576 bytes of the record;
+  the two round trips; the decoder refuses data whose length is not 576 bytes with `Custom(40)`,
+  a discriminator other than `mktclv16` with `Custom(41)`, a version other than 1 with
+  `Custom(42)`, nonzero bytes 11..16 or a close phase above 4 with `Custom(43)`, and a constant
+  field other than the one the program writes (template 0x434d version 2, 6 quote decimals,
+  collateral factor 5,000 bps, conversion mode 0, capabilities 0x7fe3f, model version 1, 6 lot
+  decimals, oracle enabled, market class 1) with `Custom(42)`, in this order.
+- The decoder and the encoder of the matcher runtime record `MatcherRuntimeVNext`
+  (matcher.rs:376, :458) of `state::matcher`, from their own extraction at d8a4d29f (as the
+  market record). They are proven on every input against `Spec/RuntimeCodec.lean`, with its
+  properties (`Props/RuntimeCodec.lean`), and stated here (`Interface/RuntimeCodec.lean`), with
+  headline theorems (`Headline/RuntimeCodec.lean`): the encoder never fails, whatever the array
+  it writes into, and writes the 512 bytes of the record; the two round trips; the decoder
+  refuses data whose length is not 512 bytes with `Custom(40)`, a discriminator other than
+  `runclv16` with `Custom(41)`, a version other than 1 with `Custom(42)`, and with `Custom(43)`
+  nonzero bytes 11..16, nonzero bytes 364..368, an execution guard level above 6, an oracle
+  status above 4, an accepted oracle source other than 0 or 2, a parent lifecycle mode above 3,
+  and a recovery state that fails its check: with oracle status 4 (recovery) the guard level is 4
+  and the recovery candidate is canonical (nonzero joint observation hash, snapshot slot, price,
+  TWAP revision and snapshot revision, a publish time from 1 to 2^63 − 1, oracle source 2, zero
+  reserved bytes, a nonzero recovery notional and entered slot, an entered timestamp from 1 to
+  2^63 − 1); with another status every recovery field is zero.
+
+#### `cross` moves both ways, conversions to `ProgramError`, `wide`, `oracle::route` with its `caps` callees
+
+Proven on a model extracted automatically from the Rust by an unverified translator (Charon and
+Aeneas), against hand specifications (`Spec/`), stated in `Interface/`, with headline theorems
+(`Headline/`); the proofs are in the overlay `p13/`. Thirteen functions are proven:
+the eight cross moves, the four conversions to `ProgramError` and `wide`. Two further statements
+compose functions with callees proven in `Interface/CrossBucketCodec.lean`,
+`Interface/CrossAllocationCodec.lean` and `Interface/OracleCapsSampled.lean`, and add no function to
+the census.
+
+- The 8 cross collateral moves of `cross.rs` (`candidate_cross_principal`, `candidate_cross_fund`,
+  `candidate_cross_reserve_order`, `candidate_cross_cancel_order`, `candidate_cross_consume_order`,
+  `candidate_cross_decrease`, `candidate_cross_pending_return`, `candidate_cross_sweep`) are proven
+  both ways: on every bucket, allocation and argument, the extracted function equals its
+  specification in `Spec/CrossM.lean`, refusals included, each with its code
+  (`Interface/CrossM.lean`). Before, the overlay proved for these 8 only what a call that returns
+  accounts returns (`Interface/Cross.lean`, `Interface/CrossCalls.lean`), so a move that refused
+  every call would also have satisfied those statements. The extraction is that of `cross` at
+  d8a4d29f (TRUST section 5, item 26), with the two account encoders opaque: the statements hold
+  whatever the encoders return, and an encoder's error is returned as it is. A bucket is read
+  through its free atoms, deployed basis, sequence and revision, an allocation through its status,
+  funded basis, required margin, returnable atoms and revision; the rest of each account is carried
+  unchanged (`keepB`, `keepA`).
+- The same 8 moves are also stated with their two account encoders run (`CrossBucketVNext::encode`,
+  `state/cross.rs:69`; `CrossAllocationVNext::encode`, `state/cross.rs:129`) instead of opaque
+  (`Spec/CrossMEnc.lean`, `Props/CrossMEnc.lean`, `Interface/CrossMEnc.lean`). The model is one
+  extraction of the moves with the two encoders, from the source form of `state::cross` that
+  `Interface/CrossAllocationCodec.lean` uses, and the proofs of `Interface/CrossBucketCodec.lean`
+  and `Interface/CrossAllocationCodec.lean` are reused (two hypotheses, in TRUST section 5). Each
+  encoder answers `Ok` exactly when its check passes and `InvalidAccountData` otherwise, never
+  panicking. On accounts that pass, each move returns what `Spec/CrossM.lean` says; an allocation
+  that a funding, a reservation, a cancellation or a sweep writes passes the status rule `statusOk`,
+  and a consumption, a decrease and a pending return keep it.
+- The four conversions to Solana's `ProgramError` of `error.rs` (`From<MatcherError>`
+  `error.rs:171`, `From<ColadaError>` `error.rs:197`, `From<EngineError>` `error.rs:204`,
+  `From<MathError>` `error.rs:236`) are compiled only with the feature `solana`, which no earlier
+  extraction had. They are proven on every input against `Spec/ProgramErrorM.lean`
+  (`Interface/ProgramError.lean`), on an extraction of the d8a4d29f engine with that feature
+  (`solana-program-error` 3.0.1, the version of the program's lock file) with no refused body, no
+  hand model and no opaque function. None of the four fails; a `MatcherError` or a `ColadaError`
+  becomes `Custom` of its variant's number, a `MathError` `Custom` of the `ColadaError` code that
+  `Interface/Error.lean` gives it, and an `EngineError` the `ProgramError` variant of the same name
+  (`Custom(c)` stays `Custom(c)`).
+- `wide` (`accounting/solvency.rs:791`), the function nested in `net_exposure_within_limit`, was
+  proven before only inside that function's proof. It is now stated alone: on every input it returns
+  the high and low 64-bit limbs of the product of its two arguments (`Spec/NetWideM.lean`,
+  `Interface/NetWide.lean`), on a copy of the extraction `Real/NetH2` with its namespace renamed.
+- The statements of `Interface/RouteRest.lean` on the sampled collateral path of `oracle::route`
+  (`sampled_floor_usdc`, `sampled_shared_cap`, `clamp_sampled_via`, `finish_route_collateral`,
+  `finish_sampled_collateral`) hold whatever its two `caps` callees return, and some of its headline
+  theorems assume that they return. The path is now also stated with the callees run
+  (`caps::sampled_floor_usdc`, `oracle/caps.rs:55`; `caps::overlap`, `oracle/caps.rs:89`;
+  `Spec/RouteRestCapsM.lean`, `Interface/RouteRestCaps.lean`). The model is one extraction of the
+  route functions with the two callees, in the source form of `oracle::caps` on which
+  `Interface/OracleCapsSampled.lean` is proven, and the proofs of the two callees are reused (three
+  hypotheses, in TRUST section 5); the callees' specification is that of `Spec/OracleCaps.lean`,
+  restated word for word. The three cap steps never raise a cap, now with no hypothesis on the
+  callees.
+
+#### The Open fee and its two callers in `accounting::position`, both ways
+
+The Open fee of `accounting::position` and its two callers are now proven both ways:
+`candidate_open_pool_fee`, `candidate_open_allocation_with_pool_fee` and
+`candidate_increase_allocation_with_pool_fee`. On every input, each extracted function equals its
+specification in `Spec/OpenFee.lean`, refusals included. Each refusal comes with its code, in the
+order of the Rust (`Interface/OpenFee.lean`, `Refines`; proof in the overlay
+`p14/P14/InstFee.lean`). Until now only what a successful call returns was stated
+(`Interface/PoolFee.lean`, `Interface/PoolFeeCallers.lean`, `Interface/ConvertCallers.lean`). A
+function that refused every call would also have satisfied those statements.
+`candidate_open_pool_fee` is proven on the extraction of the conversions (`TRUST.md`, section 5,
+item 48), where it calls the conversions proven there. The two callers are proven on that extraction
+together with the declarations that their own extraction adds (`TRUST.md`, section 5, the item on
+the Open fee). No answer of another function is assumed.
+
+The Open fee in integers (`Headline/OpenFee.lean`). The fee refuses with `InvalidOraclePrice` (29)
+unless `0 < p_lo ≤ p_hi`. It refuses with `PoolFeeInvariantViolation` (104) when the creator share
+is above 2,500 bps. It refuses with `Overflow` (12) when the charge does not fit `u64`; the charge
+is the trader fee `⌊notional · rate / 10^6⌋` (the rate in centi-bps) plus the pool cost. A zero
+charge with 6 to 9 decimals returns the margin and the bucket unchanged and charges nothing.
+Otherwise the fee refuses, in this order, with `InvalidCollateralProfile` (72) outside 6 to 9
+decimals; with `Overflow` when the debit or one of the two shares does not fit `u64`; with
+`Underflow` (13) when the two shares together exceed the debit; with `InsufficientBalance` (22) when
+the debit exceeds the trader's free atoms; with `Overflow` when the backing or the payable claims
+leave `u64`. The free-atoms check of the margin (`ArithmeticOverflow`, `InvalidAccountData`) runs on
+the margin of a zero charge and on the margin after the fee. The debit is the charge converted at
+`p_lo` and rounded up, `⌈charge · 10^dec · 2^64 / (p_lo · 10^6)⌉`: the least number of atoms whose
+value covers the charge. The protocol's atoms and the creator's atoms are each one's share of the
+trader fee (in bps, rounded down), converted at `p_hi` and rounded down. The debit leaves the
+trader's free atoms. The two shares go to the payable claims and the rest of the debit to the pool
+backing, so no atom is created or lost. With a protocol share and a creator share of at most 10,000
+bps together, the two shares are together at most the debit, and none of the three functions refuses
+with `Underflow`; the Rust bounds only the creator share. The Open first refuses as
+`candidate_open_allocation` does, with its codes, and then charges the fee on its candidate. The
+Increase refuses, in this order, with `CollateralProfileMismatch` (73) when the margin and the
+bucket do not name the same market, incarnation, collateral descriptor and descriptor hash; with the
+refusals of the position's shape check, then those of the vault ledger check; with
+`CollateralAllocationMismatch` (76) unless the market is `Active`, the bucket has exactly one open
+unsettled position, its allocated atoms are the position's, and the amount is at least 1 and at most
+both the bucket's and the market's free atoms; with `MarketBadDebt` (118); and with `Overflow` on
+any of its four counters. It then charges the fee on its candidate.
 
 ## Headline theorems
 
@@ -707,6 +1624,23 @@ and `caps::overlap`, kept opaque, are assumed to return):
   `finish_route_collateral` or `finish_sampled_collateral` returns, with or without a refusal, has a
   cap at most that of the observation it was given.
 
+The sampled collateral path with its `caps` callees (`Headline/RouteRestCaps.lean`, `oracle::route`;
+from `Interface/RouteRestCaps.lean`):
+- `floor_returns`, `overlap_returns`: the two callees return on every input, their specification or
+  `InvalidAccountData` where it refuses.
+- `sampled_floor`, `shared_cap`: on every input, the route's sampled floor is `routeFloor` of the
+  sample's floor and the converter's low price (the floor converted with 9 decimals when there is a
+  converter), and the shared cap is its shared FeedOI cap; a conversion the specification refuses
+  gives `InvalidAccountData`.
+- `clamp_refused`, `clamp_none`, `clamp_single`, `clamp_dual_point`, `clamp_dual_refused`,
+  `clamp_dual`: what `clamp_sampled_via` returns in each case, in terms of `sampledFloorUsdc`,
+  `sampledCaps` and `livePointCap`.
+- `finish_route_refused`, `finish_route_kept`, `finish_route_lowered`, `finish_sampled_refused`,
+  `finish_sampled_binding`, `finish_sampled_kept`, `finish_sampled_lowered`: the two finishing
+  steps, a common support that the specification refuses giving `InvalidAccountData`.
+- `clamp_never_raises`, `finish_route_never_raises`, `finish_sampled_never_raises`: the three
+  never raise a cap, now with no hypothesis on the callees.
+
 Cross collateral moves (`Headline/Cross.lean`, `cross`):
 - `fund_conserves`, `reserve_conserves`, `cancel_conserves`, `consume_conserves`: funding, reserving,
   cancelling and consuming keep the bucket's free plus deployed atoms.
@@ -714,6 +1648,57 @@ Cross collateral moves (`Headline/Cross.lean`, `cross`):
   atoms and adds its returnable atoms to the free atoms.
 - `moves_check_revisions`: fund, reserve, cancel and consume, called with an expected bucket or
   allocation revision that is not the stored one, return no accounts.
+
+Cross collateral moves, both ways (`Headline/CrossM.lean`, `cross`; from `Interface/CrossM.lean` and
+`Props/CrossM.lean`):
+- `principal_result`, `principal_deposit`, `principal_withdraw`: a principal move that returns a
+  bucket had an amount other than 0 and the stored sequence and revision; a deposit adds exactly the
+  amount to the free atoms, a withdrawal (of at most the free atoms) takes exactly the amount out of
+  them; the deployed basis is unchanged, the sequence and the revision grow by 1, the other fields are
+  kept.
+- `principal_accepts`, `sweep_accepts`: under their conditions the principal move and the sweep
+  return the encodings of the accounts they describe (they are not refused).
+- `fund_result`, `reserve_result`, `cancel_result`, `consume_result`, `decrease_result`,
+  `pendingReturn_result`, `sweep_result`: what each move that returns accounts required and wrote.
+- `fund_conserves`, `reserve_conserves`, `cancel_conserves`, `consume_conserves`: free plus deployed
+  atoms are kept; funding and reserving add the basis to the deployed basis, cancelling takes the
+  reserved basis out of it.
+- `sweep_swept`: a sweep of a `Swept` allocation returns both accounts as they are, whatever the
+  expected revisions; `sweep_moves`: otherwise the bucket's collateral plus the allocation's basis
+  after equals its collateral plus the returnable atoms before.
+- Refusals, each with its condition (the earlier tests passing) and its code:
+  `principal_refused_zero` (`InvalidInstructionData`), `principal_refused_version` (35),
+  `principal_refused_balance` (22), `principal_refused_deposit_overflow` and
+  `principal_refused_counter_overflow` (12); `fund_refused_version` (35), `fund_refused_shape` (76),
+  `fund_refused_balance` (22), `fund_refused_overflow` (12); the same four for `reserve`;
+  `cancel_refused_version` (35), `cancel_refused_status` (76), `cancel_refused_free_overflow` (12),
+  `cancel_refused_conservation` (77), `cancel_refused_revision_overflow` (12);
+  `consume_refused_version` (35), `consume_refused_shape` (76), `consume_refused_balance` (22);
+  `decrease_refused_version` (35), `decrease_refused_shape` (76), `decrease_refused_overflow` (12);
+  `pendingReturn_refused_version` (35), `pendingReturn_refused_sequence` (75),
+  `pendingReturn_refused_overflow` (12); `sweep_refused_version` (35), `sweep_refused_sequence` (75),
+  `sweep_refused_conservation` (77), `sweep_refused_overflow` (12).
+  The remaining overflow refusals of `consume` are stated in `Spec/CrossM.lean` and carried by the
+  equality of `Interface/CrossM.lean`.
+
+Cross collateral moves with their encoders (`Headline/CrossMEnc.lean`, `cross`; from
+`Interface/CrossMEnc.lean` and `Props/CrossMEnc.lean`):
+- `principal_valid`, `fund_valid`, `reserve_valid`, `cancel_valid`, `sweep_valid`, `consume_valid`,
+  `decrease_valid`, `pendingReturn_valid`: on accounts that pass their checks (for a consumption, a
+  decrease and a pending return, an allocation that also passes the status rule), each move returns
+  exactly what `Spec/CrossM.lean` says, its refusal and code or the accounts it writes; no encoder
+  refuses.
+- `principal_invalid`, `fund_invalid`, `reserve_invalid`, `cancel_invalid`, `consume_invalid`,
+  `sweep_invalid`, `decrease_invalid`, `pendingReturn_invalid`: a move that the specification lets
+  write, on a bucket that fails its check or an allocation whose keys fail theirs, is refused with
+  `InvalidAccountData`.
+- `encB_valid`, `encA_valid`, `encBA_valid`, `encB_invalid`, `encA_invalid`, `encBA_invalid_bucket`,
+  `encBA_invalid_alloc`: the encoders on their own: accounts that pass come back as they are, an
+  account that fails is refused with `InvalidAccountData`.
+- `fund_status`, `reserve_status`, `cancel_status`, `sweep_status` (`Props/CrossMEnc.lean`): the
+  allocation a funding, a reservation, a cancellation or a sweep writes always passes the status rule;
+  `consume_status`, `decrease_status`, `pendingReturn_status`: a consumption, a decrease and a pending
+  return keep it.
 
 Error codes (`Headline/Error.lean`, `error`):
 - `from_colada_code`, `from_matcher_code`: `EngineError::from` a `ColadaError` or a `MatcherError`
@@ -723,6 +1708,19 @@ Error codes (`Headline/Error.lean`, `error`):
   (`InvalidCollateralProfile`).
 - `from_math_code`: `OutOfEnvelope`, `U256Overflow`, `ZeroDenominator` and `InvalidNarrowing` report
   12; `ZeroPrice` and `InvertedPriceBounds` report 29.
+
+Conversions to `ProgramError` (`Headline/ProgramError.lean`, `error`, feature `solana`):
+- `never_fail`: none of the four conversions to `ProgramError` fails.
+- `of_colada_custom`, `of_matcher_custom`: a `ColadaError` or a `MatcherError` becomes `Custom` of its
+  variant's number, below `2^32`.
+- `of_math_custom`: a `MathError` becomes `Custom` of the code 12, 13, 22, 29 or 72 that `mathCode`
+  names.
+- `of_engine`, `of_engine_custom_iff`: an `EngineError` keeps the name of a built-in error and the
+  code of a `Custom` one; the result is `Custom c` exactly when the `EngineError` was `Custom c`.
+- `of_engine_inj`: two `EngineError`s that give the same `ProgramError` are the same.
+- `of_colada_via_engine`, `of_matcher_via_engine`, `of_math_via_engine`: an error converted to
+  `ProgramError` directly, or first to `EngineError` and then to `ProgramError`, gives the same
+  `ProgramError`.
 
 16-byte values (`Headline/NumBytes.lean`, `num::bytes`):
 - `read_write`: writing a `u128` with `write_u128_le` then reading the 16 bytes back with
@@ -793,6 +1791,28 @@ amount, cursor and maturity slot):
   of the side that its kind names are unchanged. `Interface/Ring.lean` states that the other side
   is unchanged.
 
+Claim ring at d8a4d29f (`Headline/RingClaim.lean`, `accounting::ring`; a side's holding is its
+mature amount plus its 50 cells):
+- `total_eq`, `total_overflow`: the claim total is the two mature amounts plus the 100 cells of the
+  bucket, and a bucket whose sum is not below `2^64` is refused with `Overflow`.
+- `apply_adds`: an enabled plan that `plan_trader_ring` returns, applied by
+  `apply_trader_ring_plan` to the same ring, mature amount, cursor and maturity slot, adds exactly
+  the issued atoms to the mature amount plus the 50 cells.
+- `pays_mature`: a claim pays exactly the mature amount of its side once advanced to the slot; the
+  payout is positive and at most what the side held, the margin's payable claim atoms, its
+  recognized raw atoms and the vault.
+- `conserves`: mature plus the 50 cells is conserved: after a claim the side holds what it held
+  minus the payout, with no mature amount left; the other side is unchanged; the side's paid nonce
+  was `expected` and becomes `expected + 1`; the bucket revision grows by 1.
+- `margin_pays`: the payable claim atoms, the recognized raw atoms and the vault each drop by the
+  payout; the margin revision grows by 1; the vault after the payout still covers the recognized
+  raw atoms; before the claim, both sides together were within the payable claim atoms.
+- `no_replay`: once a claim with the paid nonce `expected` returns a candidate, the same claim on
+  the candidate's bucket returns no candidate, whatever the margin, vault and slot.
+- `keeps`, `refuses_profile`: no other field of the margin or the bucket is written; a margin and
+  a bucket that do not name the same market, incarnation, collateral descriptor and descriptor
+  hash are refused with `CollateralProfileMismatch`.
+
 Quote at 006d4f53 (`Headline/Quote.lean`, `quote::spread`, `quote::premium`; spreads in
 bps · 2³²):
 - `apply_spread_buyer`, `apply_spread_seller`: the price `apply_spread` gives a buyer is at least
@@ -837,6 +1857,17 @@ Net exposure (`Headline/Net.lean`, `accounting::solvency` at 65ad1449):
 - `buy_or_sell_within`: on the same candidate, a buy and a sell are not both refused.
 - `within_mono`: a larger backing and a larger limit keep a trade within.
 - `net_exposure_limit_exceeded_num`: the error `NetExposureLimitExceeded` has number 131.
+
+The product in two limbs (`Headline/NetWide.lean`, `accounting::solvency`, `wide`):
+- `total`: `wide` answers on every input.
+- `product`, `limbs`: the high limb times `2^64` plus the low limb is the product; the high limb is the
+  product divided by `2^64`, the low limb the product modulo `2^64`.
+- `high_zero_iff`, `high_le`: the high limb is 0 exactly when the product fits 64 bits, and is at most
+  `2^64 - 2`.
+- `comm`, `by_zero`, `by_one`: the order of the arguments does not matter; a product by 0 is `(0, 0)`,
+  by 1 is `(0, a)`.
+- `lex_le_iff`, `lex_lt_iff`: comparing two results limb by limb, high limbs first, compares the two
+  products.
 
 Net exposure above the floor at d8a4d29f (`Headline/NetFloor.lean`, `accounting::solvency`):
 - `total`: `net_exposure_above_floor_allowed` answers on every input.
@@ -1013,6 +2044,47 @@ Open fee callers (`Headline/PoolFeeCallers.lean`, `accounting::position` at c28d
 - `increase_with_fee_conserves`: the same for `candidate_increase_allocation_with_pool_fee`, whose
   charge is the trader fee plus the pool cost.
 
+Open fee and its two callers, both ways (`Headline/OpenFee.lean`, `accounting::position` at
+d8a4d29f; from `Interface/OpenFee.lean`; a value is in quote units × `10^dec · 2^64`, a price
+× `10^6`):
+- `pool_fee_charge`: a candidate is returned only when `0 < p_lo ≤ p_hi`, the creator share is at
+  most 2,500 bps and the decimals are 6 to 9. The charge in quote units is the trader fee
+  `⌊notional · rate / 10^6⌋` plus the pool cost. The debit is
+  `⌈charge · 10^dec · 2^64 / (p_lo · 10^6)⌉`. The protocol atoms are
+  `⌊⌊trader fee · protocol share / 10^4⌋ · 10^dec · 2^64 / (p_hi · 10^6)⌋`; the creator atoms
+  are the same with the creator share.
+- `pool_fee_rounding`: the debit is the least number of atoms whose value at `p_lo` covers the
+  charge. The protocol's and the creator's atoms are the largest numbers of atoms whose value at
+  `p_hi` does not exceed their share of the trader fee.
+- `pool_fee_moves`: the debit, at most the trader's free atoms, leaves them. The protocol and
+  creator atoms, together at most the debit, go to the payable claims, and the rest of the debit
+  goes to the backing. The free atoms, the backing and the payable claims sum to the same total
+  before and after. The other fields read are kept.
+- `pool_fee_zero_rate`: with a trader fee rate of 0, the charge is the pool cost, nothing goes to
+  the protocol or the creator, and every debited atom goes to the backing.
+- `pool_fee_zero_charge`: a zero charge leaves the margin and the bucket as they are and charges
+  nothing.
+- `pool_fee_price_refused` (29), `pool_fee_share_refused` (104), `pool_fee_charge_refused` (12),
+  `pool_fee_decimals_refused` (72), `pool_fee_balance_refused` (22): the refusals of the fee in
+  the order of the Rust. Each comes with its condition, the earlier tests passing.
+- `open_with_fee_allocation_refused`, `open_with_fee_is_fee`: the Open with fee first refuses as
+  the Open allocation does, with its code. After a successful allocation, its answer is the fee's
+  on the allocated margin and bucket, refusals included.
+- `open_with_fee_moves`: in a successful Open with fee, the bucket had no allocated atoms. The
+  amount moves from its free atoms to its allocated atoms, and the debit leaves its free atoms. The
+  market's allocated user atoms grow by the amount. The two shares go to the payable claims and
+  the rest of the debit to the backing. The bucket's free and allocated atoms, the backing and the
+  payable claims sum to the same total before and after.
+- `increase_profile_refused` (73), `increase_shape_refused`, `increase_ledger_refused`,
+  `increase_allocation_refused` (76), `increase_bad_debt_refused` (118): the refusals of the
+  Increase before the fee, in the order of the Rust, each with its condition.
+- `increase_with_fee_moves`: the same for a successful Increase with fee, whose bucket's allocated
+  atoms were the position's.
+- `pool_fee_no_underflow`, `open_with_fee_no_underflow`, `increase_with_fee_no_underflow`: with a
+  protocol share and a creator share of at most 10,000 bps together, none of the three refuses
+  with `Underflow` (13). The two shares converted at `p_hi` and rounded down are then together at
+  most the debit (`shares_le_debit`).
+
 Liquidation reward cap and closeout capacity (`Headline/CloseoutCap.lean`,
 `accounting::liquidation`; the wide conversion each one calls, kept opaque, is assumed to return,
 and its answer is read as a `U256` value or the code of a `MathError`):
@@ -1042,6 +2114,12 @@ opaque, is assumed to return):
   slot and time, with its revision plus one.
 - `enter_stale_refused`: a call at a revision other than the margin's is refused with
   `StateVersionMismatch` (35).
+
+Reclassification and non-oracle incident with the margin encoder at d8a4d29f
+(`Headline/MarginEncoder.lean`): the theorems of `Headline/SettlerExpiry.lean` and
+`Headline/Incident.lean` with no hypothesis on the encoder: `reclassify_answer`,
+`reclassify_hands_pending`, `reclassify_refused`, `enter_answer`, `enter_protective`,
+`enter_new_requires`, `enter_stale_refused`.
 
 Solvency checks of a full close (`Headline/SolvencyCheck.lean`, `accounting::solvency`):
 - `identity_iff`: an observation passes `observation_is_identity_shape` exactly when it has the
@@ -1137,6 +2215,22 @@ conversion `atoms_debit_ceil_wide`, kept opaque, returns on the terminal positiv
 - `expiry_without_pending`: without pending settler reward atoms, the margin is unchanged and the
   creator surplus is 0.
 
+Settler reward expiry with its conversion and the margin encoder at d8a4d29f
+(`Headline/ExpireExact.lean`; `sc` is the scale of the collateral decimals, `pLo` the low price):
+- `debit_value`, `debit_invalid_decimals`, `debit_zero_price`: the debit's value is
+  `⌈quote · sc · 2^64 / (price · 10^6)⌉`; decimals outside 6..9 are refused with 72, a zero price
+  with 29.
+- `answer`: on every input, the expiry answers as its specification of the fields read, of the
+  debit's answer and of the encoder's answers.
+- `expiry_within_pending`, `expiry_without_pending`: the theorems of `Headline/ExpireRewards.lean`
+  with no hypothesis.
+- `expiry_closed`: with a closed pool and pending rewards, the backing delta is
+  `min(pending, min(⌈quote · sc · 2^64 / (pLo · 10^6)⌉, u64::MAX))`.
+- `expiry_open`: with an open pool and pending rewards, no creator surplus: all the pending
+  rewards move from the payable claim atoms to the backing atoms.
+- `expiry_invalid_decimals`, `expiry_zero_price`: with a closed pool and pending rewards, once the
+  other checks pass, bad decimals are refused with 72 and a zero low price with 29.
+
 Solvency encoding check (`Headline/SolvencyEncodes.lean`, `accounting::solvency`; the solvency
 encoder, kept opaque, is assumed to return on the account):
 - `encodes_to_eq`, `encodes_to_true`: when the encoder writes bytes on the account,
@@ -1170,6 +2264,19 @@ statement but the last assumes that the position encoder, kept opaque, accepts t
 - `Refines.encode_err` (`Interface/TerminalFinalize.lean`): when the encoder refuses the position
   with an error, the terminal finalize returns that error.
 
+Terminal finalize of a position with the position encoder at d8a4d29f
+(`Headline/TerminalFinalizeEnc.lean`; the encoder accepts a position whose locked fee is 0 or 100
+to 5,000 bps and which `validate_intrinsic` accepts, read through the hand model of `TRUST.md`,
+section 4, item 8):
+- `answer`: on every position, the terminal finalize returns; it refuses with `InvalidAccountData`
+  a position the encoder refuses, and otherwise answers as `Spec/TerminalFinalize.lean`.
+- `invalid_refused`: a position the encoder refuses is refused with `InvalidAccountData`.
+- `ok_notional_zero`, `ok_iff`: the statements of `Headline/TerminalFinalize.lean` with no
+  hypothesis; a position goes through exactly when the encoder accepts it and the conditions of
+  `ok_iff` hold.
+- `pending_status_refused`, `pending_finalized_refused`, `settled_notional_refused`: the same, on
+  a position the encoder accepts.
+
 Bucket appliers and terminal entry (`Headline/BucketApply.lean`, `accounting::{close, terminal}`;
 the ring applier, kept opaque, is assumed to return on the owner ring and on the fee ring, and
 the margin encoder, kept opaque, to return):
@@ -1187,6 +2294,21 @@ the margin encoder, kept opaque, to return):
   as it was.
 - `enter_refused`: from any other lifecycle, the entry is refused with `OperationSequenceMismatch`
   (75).
+
+Bucket appliers and terminal entry with the ring applier and the margin encoder at d8a4d29f
+(`Headline/BucketRing.lean`; a ring plan fits when it is disabled or its issue index is below 50;
+`applyPlan` is the side `Interface/RingClaim.lean` gives):
+- `close_full_answer`, `finalize_answer`: with two plans that fit, the full close and the
+  terminal finalize write what `Headline/BucketApply.lean` says, and the owner and fee rings
+  `applyPlan` gives on the bucket's rings and the plans.
+- `decrease_answer`, `decrease_allocated_le`: the same for the decrease, which keeps at most the
+  position's allocated atoms.
+- `decrease_refused`: a decrease by zero, or by at least the position's absolute size, is refused
+  with `InvalidArgument`, whatever the plans.
+- `close_full_panics`, `decrease_panics`, `finalize_panics`: with an owner or fee plan that does
+  not fit, the step panics (the decrease once its reduction is accepted).
+- `enter_answer`, `enter_settles`, `enter_refused`: the terminal entry of
+  `Headline/BucketApply.lean` with no hypothesis on the encoder.
 
 Session arithmetic (`Headline/SessionArith.lean`, `session`):
 - `net_return_bounds`: a net return is between −10,000 and 20,000 bps, at most 0 for a loss and
@@ -1314,6 +2436,10 @@ Increase of a position at d8a4d29f (`Headline/Increase.lean`, `accounting::posit
   price of 0, is refused with `InvalidArgument`; a position the shape check refuses, with
   `InvalidAccountData`.
 
+Increase of a position with its `U256` operations at d8a4d29f (`Headline/IncreaseExact.lean`): the
+theorems of `Headline/Increase.lean` with no hypothesis on the three operations: `answer`,
+`allocates`, `entry_price`, `size_funding`, `keeps`, `refuses_argument`, `refuses_shape`.
+
 Funding accrual at d8a4d29f (`Headline/FundingAccrual.lean`, `accounting::solvency`):
 - `funding_conserved`: `index · 9000 + remainder` grows by exactly the funding rate of the
   premium times the elapsed slots; the remainder stays between −8999 and 8999.
@@ -1324,6 +2450,19 @@ Funding accrual at d8a4d29f (`Headline/FundingAccrual.lean`, `accounting::solven
 - `refuses_live`, `refuses_state`: the live check's refusal is the accrual's; a last accrual slot
   of 0, a remainder out of range or a target before the last accrual slot is refused with
   `InvalidAccountData`.
+
+Funding accrual with the solvency encoder at d8a4d29f (`Headline/FundingAccrualEnc.lean`; the
+encoder accepts an account that `validate_intrinsic` accepts, read through the hand model of
+`TRUST.md`, section 4, item 8, and whose last joint observation `validate_common` accepts):
+- `answer`, `returns`: on every account, premium and target slot, the accrual returns; it refuses
+  with `InvalidAccountData` an account the encoder refuses, and otherwise answers as
+  `Spec/FundingAccrualM.lean` with an encoder that returns.
+- `invalid_refused`, `ok_valid`, `candidate`: an account the encoder refuses is refused with
+  `InvalidAccountData`; a candidate is returned only on an account the encoder accepts, and is the
+  specification's answer on it.
+- `refuses_live`, `refuses_state`: the theorems of `Headline/FundingAccrual.lean` on an account
+  the encoder accepts, with no hypothesis on the encoder's answer.
+- `encode_total`: the encoder returns on every account.
 
 Joint observation acceptance at d8a4d29f (`Headline/Accept.lean`, `accounting::solvency`; on every
 input on which the encoder returns for the account and for the candidate):
@@ -1337,6 +2476,26 @@ input on which the encoder returns for the account and for the candidate):
   `2^64`, and the candidate's other fields.
 - `refuses_secure`: exactly one secure reference set is refused with `InvalidAccountData`.
 
+Joint observation acceptance with the solvency encoder at d8a4d29f (`Headline/AcceptEnc.lean`; the
+encoder accepts an account as in `Headline/FundingAccrualEnc.lean`, and `img` is the bytes it
+writes for an account it accepts):
+- `answer`, `returns`: on every input, the acceptance returns; it answers as `Spec/AcceptM.lean`
+  on the encoder's answers for the account and for the candidate (`img`, or `InvalidAccountData`
+  for an account the encoder refuses), a commit returned when the encoder accepts it and refused
+  with `InvalidAccountData` otherwise.
+- `invalid_refused`, `ok_valid`: an account the encoder refuses is refused with
+  `InvalidAccountData`, whatever the other inputs; an answer that is not a refusal comes from an
+  account and a candidate the encoder accepts.
+- `noWrite_iff`: such an answer is no write exactly when the commit kind is `Observe` and the
+  candidate's bytes are the account's.
+- `commit`: any other answer is the commit of an account the encoder accepts, with the solvency
+  revision plus one, below `2^64`, and the candidate's other fields.
+- `requires`, `refuses_secure`: the theorems of `Headline/Accept.lean`, with no hypothesis on the
+  encoder's answer.
+- `encode_total`, `encode_encA`, `encThen_valid`: the encoder returns on every account, its answer
+  is `img` or `InvalidAccountData`, and a commit after its encoding is returned exactly when the
+  encoder accepts it.
+
 Terminal entry at d8a4d29f (`Headline/TerminalEntry.lean`, `accounting::terminal`):
 - `entry_checked`: the account was live, inactive, not frozen, with its four keys set, both
   observations have the identity shape, its four terminal fields were 0, and the observation
@@ -1345,6 +2504,20 @@ Terminal entry at d8a4d29f (`Headline/TerminalEntry.lean`, `accounting::terminal
   nonce and its revision plus 1.
 - `no_second_entry`, `no_entry_on_state`: an entered account is not entered again; nor is an
   account with a terminal field not 0 or an observation of another funding revision.
+
+Terminal entry with the solvency encoder at d8a4d29f (`Headline/TerminalEntryEnc.lean`; the
+encoder accepts an account as in `Headline/FundingAccrualEnc.lean`):
+- `answer`, `returns`: on every account and observation, the entry returns; it refuses with
+  `InvalidAccountData` an account the encoder refuses, and otherwise answers as
+  `Spec/TerminalEntryM.lean` with an encoder that returns, its candidate returned when the encoder
+  accepts it and refused with `InvalidAccountData` otherwise.
+- `invalid_refused`, `candidate_valid`: an account the encoder refuses is refused with
+  `InvalidAccountData`; a returned candidate comes from an account the encoder accepts, and the
+  encoder accepts it.
+- `refuses_live`, `refuses_state`: the theorems of `Headline/TerminalEntry.lean` on an account the
+  encoder accepts, with no hypothesis on the encoder's answer.
+- `encode_total`, `encThen_valid`: the encoder returns on every account, and a candidate after its
+  encoding is returned exactly when the encoder accepts it.
 
 Closeout capacity refresh at d8a4d29f (`Headline/CloseoutRefresh.lean`, `accounting::liquidation`;
 for each answer of the conversion):
@@ -1370,6 +2543,517 @@ Terminal freeze at d8a4d29f (`Headline/FreezeCore.lean`, `Headline/Freeze.lean`,
   funding or atoms, initialized with nothing written or collected or finalized (otherwise refused
   with `OperationSequenceMismatch`); then linked accounts (otherwise `CollateralProfileMismatch`)
   and the seventeen tests of the freeze (otherwise `OperationSequenceMismatch`).
+
+Closeout refresh and terminal freezes with their conversion at d8a4d29f
+(`Headline/QuoteCallers.lean`, `accounting::{liquidation, terminal}`, `convert`; `sc` is the scale
+of the collateral decimals, `pLo` the lower price):
+- `quote_value`, `quote_invalid_decimals`, `quote_zero_price`: the conversion's value is
+  `⌊atoms · price · 10^6 / (sc · 2^64)⌋`; decimals outside 6..9 are refused with 72, a zero price
+  with 29.
+- `refresh_answer`, `freeze_answer`, `wrap_answer`: on every input, the refresh, the freeze and its
+  wrapper answer as their specifications of the fields read and of the conversion's answer.
+- `refresh_certificate`: a written certificate absorbs `min(⌊backing · pLo · 10^6 / (sc · 2^64)⌋,
+  u64::MAX)` less the bad debt, floored at 0.
+- `freeze_writes`, `wrap_writes`: the terminal asset is
+  `min(narrow(⌊backing · pLo · 10^6 / (sc · 2^64)⌋), total)`, with the other written fields.
+- `refresh_invalid_decimals`, `refresh_zero_price`, `freeze_invalid_decimals`,
+  `freeze_zero_price`, `wrap_invalid_decimals`, `wrap_zero_price`: once the checks pass, bad
+  decimals are refused with 72 and a zero lower price with 29.
+
+Account codecs (`Headline/SolvencyCodec.lean`, `Headline/PositionCodec.lean`,
+`Headline/AccountChecks.lean`, `state::accounts`; the solvency decoder and the two
+`validate_intrinsic` on the extraction of a copy of the source, `TRUST.md` section 4):
+- `encode_returns` (both files), `jo_encode_returns`, `decode_returns` (both files),
+  `jo_decode_returns`, `jo_is_zero_iff`: each encoder, each decoder and `is_zero` return on every
+  value and every input (no panic, no divergence).
+- `encode_ok_iff`, `jo_encode_ok_iff`: the solvency encoder returns `Ok` exactly when
+  `validate_intrinsic` accepts the account and `validate_common` its last joint observation, the
+  joint observation encoder exactly when `validate_common` accepts, the position encoder exactly
+  when the locked fee is 0 or in 100..=5000 (`fee_ok_iff`) and `validate_intrinsic` accepts.
+- `jo_is_zero_iff`, `validate_common_ok_iff`, `validate_common_refuses`: `is_zero` is `true`
+  exactly when every field is zero; `validate_common` accepts exactly an all-zero observation or
+  one to which none of its refusals (`JoFail`) applies, and refuses the others with
+  `InvalidAccountData`; `encode_jo_valid`: the joint observation of an account the solvency
+  encoder writes is one of those.
+- `encode_layout`, `jo_encode_layout`: the bytes of an `Ok` are laid out field by field
+  (`Layout`, `JoLayout`); `layout_bytes` (both files), `jo_layout_bytes`: those bytes are fixed by
+  the fields.
+- `encode_err_code`, `jo_encode_err_code`, `decode_err_code`, `jo_decode_err_code`: every refusal
+  is `InvalidAccountData`.
+- `decode_refused_iff`, `jo_decode_refused_iff`: a decoder refuses exactly the inputs that are not
+  the bytes of a value its checks accept; `decode_ok_layout`: what it returns is laid out as the
+  input and passes those checks; `decode_unique`: two solvency accounts the validations accept,
+  laid out as the same input, are equal.
+- `decode_encode` (both files), `jo_decode_encode`: decoding the bytes an encoder writes gives back
+  the value; `encode_decode` (both files), `jo_encode_decode`: encoding a value the decoder returns
+  gives back the input, byte for byte.
+- `solvency_ok_iff`, `position_ok_iff`: each `validate_intrinsic` accepts exactly the values whose
+  fields pass its checks (`SolvencyOk`, `PositionOk`, the checks of the Rust in its order);
+  `solvency_encode_ok_iff`, `position_encode_ok_iff`: the solvency encoder returns `Ok` exactly
+  when the account passes `SolvencyOk` and its joint observation is all zero or passes
+  `validate_common`, the position encoder exactly when the fee is allowed and the position passes
+  `PositionOk`; `solvency_decode_ok`, `position_decode_ok`: every value a decoder returns passes
+  those checks.
+
+Close reward record at d8a4d29f (`Headline/RewardCodec.lean`, `state::reward`; 192 bytes):
+- `decode_encode`: a record that `encode` accepts decodes back to itself.
+- `encode_decode`: bytes that `decode` accepts are encoded back to the same bytes.
+- `decode_accepts`: `decode` accepts exactly the bytes that pass its checks (192 bytes, the magic
+  `clsrwrd1`, the version 1, bytes 10..16 and 188..192 zero) and whose fields pass the check of
+  `encode`; it then returns the fields read at their offsets.
+- `decode_refuses`: every refusal of `decode` is `InvalidAccountData`; `decode` never panics.
+- `encode_refuses`: `encode` refuses exactly the records whose beneficiary, market, collateral
+  descriptor or descriptor hash is 32 zero bytes, with `InvalidAccountData`.
+
+Cross bucket record at d8a4d29f (`Headline/CrossBucketCodec.lean`, `state::cross`; 256 bytes):
+- `decode_encode`, `encode_decode`, `decode_refuses`: as for the close reward record.
+- `decode_accepts`: `decode` accepts exactly the bytes that pass its checks (256 bytes, the magic
+  `xcrsbv10`, the version 1, bytes 12..16 and 208..256 zero) and whose fields pass the check of
+  `encode`; it then returns the fields read at their offsets.
+- `encode_refuses`: `encode` refuses exactly the records whose collateral decimals are outside
+  6..=9, whose mint shape is outside 1..=3, or whose trader root, owner, collateral mint, token
+  program or vault is 32 zero bytes, with `InvalidAccountData`.
+
+Cross allocation record at d8a4d29f (`Headline/CrossAllocationCodec.lean`, `state::cross`; 320
+bytes; the status is read as its discriminant):
+- `decode_encode`, `encode_decode`, `decode_refuses`: as for the close reward record.
+- `decode_accepts`: `decode` accepts exactly the bytes that pass its checks (320 bytes, the magic
+  `xcrsav10`, the version 1, bytes 11..16 and 248..320 zero, a status byte below 5) and whose
+  fields pass the check of `encode`; it then returns the fields read at their offsets.
+- `encode_refuses`: `encode` refuses exactly the records whose cross bucket, position, cross
+  sub-bucket, market, collateral descriptor or descriptor hash is 32 zero bytes, or whose status
+  refuses its amounts, with `InvalidAccountData`: Ready with any of funded, required margin or
+  returnable atoms not zero; Active with funded or required margin zero or returnable not zero;
+  Reserved with funded or required margin zero, required margin above funded, or returnable not
+  zero; PendingReturn with funded zero; Swept with any of the three not zero.
+
+Order intent record at d8a4d29f (`Headline/OrderIntentCodec.lean`, `state::orders`; 640 bytes;
+an `i64` field is written as its 64 bits):
+- `decode_encode`, `encode_decode`, `decode_refuses`: as for the close reward record.
+- `decode_accepts`: `decode` accepts exactly the bytes that pass its checks (640 bytes, the magic
+  `orderv1_`, the version 1, byte 15 and bytes 534..536 and 608..640 zero) and whose fields pass
+  the check of `encode`; it then returns the fields read at their offsets.
+- `encode_refuses`: `encode` refuses exactly the records that fail one of its four checks, with
+  `InvalidAccountData`: the field check (kind 1 to 3, side 1 or 2, status 1 to 8, the six keys
+  not 32 zero bytes, nonce, expiry slot and revision not 0, expiry time above 0, flags below 2,
+  flags 0 exactly when the extension is 32 zero bytes); the nonce domain (a limit open order,
+  kind 1, refuses a nonce from 2^63, a close order a nonce below 2^63); the reservation (a limit
+  open order refuses when "status 1" differs from "reserved atoms, limit price and signed size
+  not 0 and the signed size not `i64::MIN`"); the trigger (a close order refuses a trigger basis
+  other than 1, a zero trigger price, maximum close size or minimum execution price, or a maximum
+  execution price below the minimum).
+
+Stored oracle evidence (`Headline/OracleStored.lean`, `oracle::stored`):
+- `age_ok_accepts`: `age_ok` never panics, and answers `true` exactly when `oldest ≠ 0`,
+  `oldest ≤ published ≤ slot`, `slot ≤ oldest + policy_age` and `slot ≤ oldest + cap`, with a cap
+  of 2 slots in Live mode and 8 in voluntary stored mode.
+- `age_ok_live_two`, `age_ok_stored_eight`: an accepted observation is at most 2 slots old in Live
+  mode, at most 8 in voluntary stored mode.
+- `age_ok_live_then_stored`: what Live accepts, voluntary stored accepts.
+- `age_bounds`: `age_bound` is the policy age capped at 8, `live_age_bound` capped at 2; neither
+  panics.
+- `flag_values`, `flag_round_trip`, `from_flag_bit7`: the flag byte is 0 or 128; it reads back as
+  its mode; a byte reads as voluntary stored exactly when it is at least 128 (bit 7), whatever its
+  other bits.
+- `persisted_cells_refuses`: never panics; refused, with `InvalidInstructionData`, exactly on the
+  five conditions above.
+- `persisted_cells_stored`, `persisted_cells_live`, `persisted_cells_masked`: what an accepted
+  answer persists, by topology bit and mask.
+- `persisted_cells_canonical`: one encoding for each answer.
+- `raw_slot_reads`, `raw_slot_long`: `raw_slot` never panics, reads the u64 at the offset above, is
+  refused exactly when the snapshot is too short, and never at 148 bytes or more.
+- `u16a_reads`, `u32a_reads`, `u64a_reads`, `i64a_reads`, `u128a_reads`: the little-endian value of
+  the 2, 4, 8, 8 (as the 64 bits of the `i64`) or 16 bytes at the offset when they are inside the
+  data, `InvalidInstructionData` when they are not; never a panic.
+- `evidence_flags`, `age_caps`, `layout_consts`: the constants of `stored.rs` (flag bits, age caps,
+  the evidence mask at payload byte 147, version 2, seed `feed_evidence_v2`, magic `CLDFEV02`) and
+  the constant assertion.
+
+The same statements on the extraction itself: the overlay's `p4/P4/InstStored.lean`.
+
+Composite oracle accounts (`Headline/OracleComposite.lean`, `oracle::composite`):
+- `layout_accepts`, `layout_accepted`, `layout_refuses`, `layout_refusal_code`: `layout` never
+  panics; what it accepts, with the layout it gives; every account outside those conditions is
+  refused, and every refusal is `InvalidAccountData`.
+- `component_rows`, `converter_rows`: where component row `r` and its ring lie in an accepted layout
+  (`670 + 160n + stride·r`, ring `ring` bytes later), the converter region after the component
+  rows, converter row `k` at `converter + 1,797 + 944k`, its ring 400 bytes later; `Layout::row` and
+  `Layout::ring_at` return these offsets.
+- `classify_degraded_short_panics`, `classify_degraded_answer`, `classify_degraded_refuses`,
+  `classify_degraded_refusal_code`: the panic case; an answer is 0, 1 or 2 with its conditions;
+  the refusals with their conditions, each `InvalidAccountData`.
+- `component_span_ok_true`, `component_span_ok_refuses`, `component_span_ok_refusal_code`: the
+  component span as a test on every component slot, and its refusals.
+- `snapshot_age_ok_short`, `snapshot_age_ok_refusal_code`, `snapshot_age_ok_fresh`,
+  `snapshot_age_ok_degraded`, `snapshot_age_ok_carried`: the snapshot age in its three branches,
+  each as an exact condition on the publication slot, the oldest component slot, the current slot,
+  the CFC ages and every component slot.
+- `conversion_feed_id_none`, `conversion_feed_id_some`, `notice_kind_value`, `facts_copied`: the
+  converter feed id (none without a converter, else the 32 bytes at `converter + 16`), the notice
+  byte, and the 11 facts copied byte for byte.
+
+Evidence layout and live depth (`Headline/OracleEvidenceLayout.lean`, `oracle::evidence`):
+- `layout_returns`, `layout_refusal_code`, `layout_accepted`: on at most 10 rows in all and an
+  account of at most 10 MiB, `layout` never panics; every refusal is `InvalidAccountData`; an
+  accepted geometry has its records from the end of the rows inside the account, `n + s` rows, row
+  `r` at its offset (`1558 + 944r` for the feed's rows, the converter's rows after its 1,797-byte
+  block), the converter at `1558 + 944n`, and empty slots from `n + s` to 9.
+- `classic_live_depth_returns`, `classic_live_depth_refusal_code`, `classic_live_depth_accepted`: on
+  an account of 651 bytes to 10 MiB whose bytes 649 and 650 add up to at most 10,
+  `classic_live_depth` never panics; every refusal is `InvalidAccountData`; an accepted depth comes
+  with an accepted layout and a non-zero mask (u64 at 294), and is from 1 to `2^128 − 1`.
+
+Oracle byte readers and caps (`Headline/OracleCaps.lean`, `oracle::caps`):
+- `u16a_reads`, `u64a_reads`, `i64a_reads`, `u128a_reads`: each reader returns the little-endian
+  value of its 2, 8, 8 (bit pattern) or 16 bytes when they are inside the data, and
+  `InvalidInstructionData` otherwise, never panicking.
+- `bad_code`: `bad` is `InvalidAccountData`.
+- `live_cap_mode_iff`: the live caps apply exactly to the point mode 3 and the dual mode 5.
+- `live_point_market_cap_bound`: the live market cap is `10 × depth`, saturating at `u128::MAX`,
+  exact when it fits, never below the position cap `3 × depth`.
+- `secure_caps_bound`: the secure caps are `25 ×` and `35 ×` the floor (saturating), the position cap
+  at most the shared cap, exact when `35 × floor` fits.
+- `point_caps_choice`: `point_caps` gives the secure caps exactly with the secure lift, and the sampled
+  caps (at most a tenth and a quarter of the floor) otherwise; the position cap is at most the shared
+  cap.
+- `span_fits`, `span_refuses`: `span` returns both clocks as `u32` exactly when both are in
+  `0 ..= u32::MAX`, and refuses with `InvalidAccountData` otherwise.
+- `meet_intervals`, `meet_none`: `meet` of two intervals is `(max start, min end)`; `None` leaves the
+  other support.
+
+Sampled floor and leg overlap (`Headline/OracleCapsSampled.lean`, `oracle::caps`):
+- `sampled_floor_usdc_converts`, `sampled_floor_usdc_refuses`: `sampled_floor_usdc` returns
+  `⌊F · L · 10^6 / (10^d · 2^64)⌋` when `d ≤ 18`, `L ≠ 0`, `F · L · 10^6 < 2^256` and
+  `⌊F · L · 10^6 / 10^d⌋ < 2^192`, and `InvalidAccountData` when one of them fails, never panicking.
+- `sampled_floor_usdc_unit`: at six quote decimals and the unit price `L = 2^64`, an accepted
+  conversion is the floor itself.
+- `overlap_point`: a non-empty leg list whose legs are all `POINT` gives `POINT`.
+- `overlap_refuses`, `overlap_refusal`: `overlap` refuses, always with `InvalidAccountData`, exactly on
+  a sampled leg set (more than one real leg or a `POINT` leg, and a sampled real leg) with a real leg
+  without support or a common support missing, inverted or shorter than 120 s.
+- `overlap_unsampled_accepts`: an unsampled leg set that is not all `POINT` is never refused; it gives
+  `None` when a real leg has no support, else the common support of the real legs.
+- `overlap_sampled_inside`: an accepted sampled leg set gives a common support `(s, e)` with `s ≤ e`,
+  at least 120 s long, inside the interval of every leg that is not `POINT`.
+
+Feed depth and live cap (`Headline/OracleFeedDepth.lean`, `oracle::admission`, on a form of the
+source, for every answer of `classic_live_depth`, which is extracted with them):
+- `feed_depth_live_error`: an error of the live depth is the answer of `feed_depth_usd`.
+- `feed_depth_short`: data of at most 650 bytes gives `InvalidAccountData`.
+- `feed_depth_six`: an accepted 6-decimal feed depth is at most the live depth and at most the
+  completed depth of every counted row; every row below the row count was accepted, and the count is
+  at most the row count.
+- `feed_depth_not_ready`: a counted row whose completed window is not ready (version not 1, end slot 0
+  or before the minimum end slot, completed depth 0) makes `feed_depth_usd` refuse.
+- `feed_depth_nine`: an accepted 9-decimal (SOL-quoted) depth is the conversion `sampledFloorUsdc d L 9`
+  of the rows' depth `d` through the snapshot's lower bound `L`.
+- `row_refusal_iff`: a row refuses exactly when its ring is not inside the data
+  (`InvalidAccountData`) or when it counts and its completed window is not ready
+  (`WINDOW_NOT_READY`); `rows_first_refusal`, `rows_refusal_first`: the rows refuse exactly with the
+  refusal of the first refusing row, every row before it accepted.
+- `feed_depth_first_row`: the first refusing row below the row count gives the refusal of
+  `feed_depth_usd`, with its code.
+- `feed_depth_config_missing`, `feed_depth_decimals`, `feed_depth_lower_missing`,
+  `feed_depth_conversion`: after accepted rows, a configuration not inside the data, a quotation in
+  neither 6 decimals nor 9 decimals with the snapshot flag, and a refused conversion each give
+  `InvalidAccountData`; a missing lower bound gives `InvalidInstructionData`.
+- `feed_depth_refusal`: every refusal of `feed_depth_usd` after a live depth is one of those, with its
+  code, or data of at most 650 bytes (`InvalidAccountData`).
+- `live_cap_le_cap`, `live_cap_budget`: an accepted live cap is `min(d · multiple / 10^4, 5 · 10^10)`
+  for the accepted feed depth at minimum end slot 0 (2,500 bps for one counted row, else 10,000), so
+  never above `5 · 10^10`.
+- `live_cap_depth_error`, `live_cap_overflow`, `live_cap_refusal`: `live_cap` refuses exactly in two
+  cases: a refusal of `feed_depth_usd` at minimum end slot 0 (same code), or `InvalidAccountData`
+  after an accepted feed depth `(d, k)` whose product `d · multiple(k)` leaves 128 bits.
+
+Generation bytes (`Headline/RouteGeneration.lean`, `oracle::route`):
+- `generation_bytes`: `generation` returns the 8 bytes at 512..520 when the account has 520 bytes or
+  more, and `InvalidAccountData` otherwise.
+
+Activation depth (`Headline/RouteActivation.lean`, `oracle::route`):
+- `activation_refuses`, `activation_refusal`: `activation_depth_quote_e6` refuses with `OutOfEnvelope`
+  exactly when the seed, the low price or the normalized cap is zero or the collateral decimals are
+  outside 6..9, and with no other error.
+- `activation_value`, `activation_spec`: otherwise it returns
+  `min(⌊⌊seed · price · 10^6 / (10^d · 2^64)⌋ · 5000 / 10000⌋, cap)`; it never panics and no `U256`
+  step overflows.
+- `activation_le_cap`, `activation_le_half_value`: an accepted depth is at most the cap and at most
+  half the seed's quote value at the low price.
+- `activation_mono_seed`, `activation_mono_price`: a larger seed, or a larger low price, all else
+  equal, never gives a smaller accepted depth.
+
+Snapshot liveness (`Headline/OracleLiveness.lean`, `oracle::liveness`):
+- `classify_never_fails`, `classify_live`: `classify` never panics or fails, on any slice, and its
+  answer reads as the specification's classification of the byte values.
+- `classify_bad_header`: without a valid header (512 bytes, magic `MIMIRSNP`, version 0, length field
+  512), `classify` answers `Malformed(Header)`.
+- `classify_fresh_iff`: `classify` answers `Fresh` exactly on a valid header, status byte 104 zero and
+  zero liveness bytes 156..188.
+- `classify_malformed`, `classify_validated`: every `Malformed(r)` answer is a bad header (`Header`),
+  status 0 with nonzero liveness bytes (`LivenessVersion`), or status nonzero and the refusal `r` of
+  `validate_degraded`, whose 16 rules are checked in the Rust order; with a valid header and a
+  nonzero status, `classify` answers what `validate_degraded` answers.
+- `classify_degraded`: a `Degraded` answer has a valid header, status 1, price state 1 or 2 (byte
+  185), a nonzero condition (180), `0 < since ≤` the published slot, a nonzero carried slot not after
+  the published slot, a carried shape and the carried interval `0 < lower ≤ price ≤ upper` (216, 200,
+  232); its fields are those bytes.
+- `classify_cold`: a `Cold` answer has a valid header, status 1, a zero carried slot, no price (state
+  2), a zero freshness byte 108, a nonzero condition, `0 < since ≤` the published slot and a nonzero
+  plan hash (262..294).
+- `t2_never_fails`, `t2_iff`: `t2` never panics or fails, and holds exactly when `classify` answers
+  `Degraded` with price state 2, the published slot (156) is the current slot and the published unix
+  time (164, signed) is not after the current one.
+- `t2_degraded`: when `t2` holds, the snapshot has a valid header, a carried shape and the carried
+  interval `0 < lower ≤ price ≤ upper`.
+- `carried_shape_interval`: on 512 bytes or more, an accepted carried shape has its interval
+  `0 < lower ≤ price ≤ upper`.
+- `classify_refusal_first`: with a valid header and status byte 104 nonzero, `classify` answers
+  `Malformed(r)` exactly when `r` is the rule of the first check of `validate_degraded` that fails,
+  in the Rust order (`Spec.OracleLiveness.checks`: the nine common checks, then those of the cold or
+  of the degraded branch, each with its condition).
+- `validate_degraded_accepts`, `validate_degraded_refusal`: on 512 bytes or more,
+  `validate_degraded` never panics, an accepted answer is `Degraded` or `Cold`, and a refusal is the
+  specification's refusal with the same rule.
+
+Margin account codec (`Headline/MarginCodec.lean`, `state::accounts`):
+- `decode_encode`, `encode_decode`: when `encode` returns bytes, `decode` of a slice holding them
+  returns the same margin; when `decode` returns a margin, `encode` of it returns the bytes that
+  were decoded (every byte of the account is read or checked).
+- `decode_accepts_iff`, `decode_fields`, `decode_refusal`: `decode` returns a margin exactly on
+  bytes that pass `LayoutOk` and whose fields pass `validate`; that margin reads as the fields at
+  the offsets of `layout`; every refusal is `InvalidAccountData`, or on bytes that pass `LayoutOk`
+  the refusal of `validate` (`InvalidAccountData` or `ArithmeticOverflow`).
+- `encode_returns_iff`, `encode_bytes`, `encode_refusal`: `encode` returns bytes exactly on the
+  margins that `validate_intrinsic` accepts, those bytes are the layout of the margin, and a
+  refusal of `encode` is a refusal of `validate_intrinsic` with the same code.
+- `validate_accepts`, `validate_refusal`: what a margin that `validate_intrinsic` accepts
+  satisfies (creator fee share at most 2,500 bps, pending settler reward at most the claims
+  payable, a `Closed` margin holds nothing, the first-seeded and incident pairs set or unset
+  together, the seed, allocated user atoms, backing and claims payable below `2^64` together and
+  at most the recognized raw atoms); its refusals are `InvalidAccountData` or
+  `ArithmeticOverflow`.
+- `free_user_atoms`: when `free_user_atoms_total` returns `f`, the vault holds at least the
+  recognized raw atoms and `f` plus the seed, allocated user atoms, backing and claims payable is
+  exactly the recognized raw atoms.
+- `encode_write_recognized`, `encode_write_revision`, `encode_write_status`: writing a value in
+  place at bytes 176..184, 184..192 or 9 of the encoded bytes gives the layout of the same margin
+  with that recognized raw atoms, revision or status, every other byte unchanged.
+
+Owner bucket codec (`Headline/BucketCodec.lean`, `state::accounts`):
+- `decode_encode`, `encode_decode`, `decode_encode_trader`, `decode_encode_cross`: with the same
+  role, `decode_with_role` reads back what `encode_with_role` writes, and `encode_with_role` of
+  what `decode_with_role` returns gives back the bytes that were decoded; the same for `encode`
+  with `decode` and `encode_cross` with `decode_cross`.
+- `decode_other_role`, `decode_cross_refuses_trader`, `decode_refuses_cross`: the bytes written
+  for one role are refused with `InvalidAccountData` by the decoder of any other role (byte 9
+  holds the role); a trader bucket is never read as a cross bucket, nor the other way.
+- `decode_accepts_iff`, `decode_trader_accepts_iff`, `decode_cross_accepts_iff`, `decode_fields`,
+  `decode_valid`, `decode_refusal`: `decode_with_role` returns a bucket exactly on a role 1 or 2
+  and bytes that pass `LayoutOk` for its magic (`decode`: the trader magic and role 1;
+  `decode_cross`: the cross magic and role 2); the bucket reads as the fields at the offsets of
+  `layout` and passes `Valid`; every refusal is `InvalidAccountData`.
+- `encode_returns_iff`, `encode_bytes`, `encode_refusal`: `encode_with_role` returns bytes exactly
+  on a bucket that passes `Valid` and a role 1 or 2, those bytes are the layout with the magic of
+  the role, and every refusal is `InvalidAccountData`.
+- `encode_write_revision`, `encode_write_free`, `encode_write_allocated`, `decode_of_layout`,
+  `decode_written_revision`, `decode_written_free`, `decode_written_allocated`: writing the 8
+  little-endian bytes of a value in place at bytes 1048..1056 (bucket revision), 184..192 (free
+  atoms) or 192..200 (allocated atoms) of the encoded bytes gives the layout of the same bucket
+  with that value, every other byte unchanged; for a value below `2^64`, `decode_with_role` with
+  the same role reads those bytes as the same bucket with that value.
+- `ring_read_write`: where the 400 bytes fit, `read_u64_array` at the offset where
+  `write_u64_array` wrote a ring returns that ring.
+- `read_u64_array_ok_iff`, `write_u64_array_ok_iff`, `read_u64_array_refusal`,
+  `write_u64_array_refusal`: on every slice and offset, the reader returns a ring, and the writer
+  `Ok`, exactly when the 400 bytes fit inside the slice; every refusal of either is
+  `InvalidAccountData`, and the slice that the writer then returns holds the bytes of its
+  `(length - offset) / 8` first cells at the offset, every other byte unchanged.
+
+Account bytes (`Headline/AccountsWrite.lean`, `state::accounts`):
+- `write_u64_puts` (and `write_u16_puts`, `write_u32_puts`, `write_u128_puts`): `write_u64`
+  never panics; it returns `Ok` when `off + 8` is at most the length of the output, and the
+  little-endian value of the 8 bytes at `off` is then the value written, every other byte
+  unchanged; otherwise it returns `InvalidAccountData` and the bytes are unchanged.
+- `write_i64_puts` (and `write_i16_puts`, `write_i128_puts`): the same, the bytes read as a two's
+  complement number; `write_bytes_puts`, `write_array32_puts`, `write_u8_puts`: the bytes at
+  `off` are those written.
+- `read_i16_write_i16`, `read_i64_write_i64`, `read_i128_write_i128`: a number written at an
+  offset whose bytes are inside the output is read back at that offset; `read_u16_write_u16`,
+  `read_u32_write_u32`, `read_u64_write_u64`, `read_u128_write_u128`,
+  `read_array32_write_array32`, `read_bytes_write_bytes`: the same with the readers of
+  `Interface/AccountsRead.lean`.
+- `read_u192_write_u192`: the limbs of a `U192VNext` written by `write_u192` are those
+  `read_u192` reads back; `write_u192_ok_iff`: `write_u192` returns `Ok` exactly when
+  `off + 24` is at most the length of the output.
+- `decode_header_encode_header`: on an output of at least 11 bytes, `encode_header` writes the
+  magic, the layout version 1, the domain and the bump in bytes 0..11, keeps the others, and
+  `decode_header` accepts the output with its length and the same magic; `encode_header_ok_iff`:
+  `encode_header` returns `Ok` exactly when the output has at least 11 bytes.
+- `encode_prefix_puts`: on an output of at least 120 bytes, `encode_prefix` writes the market,
+  the incarnation (8 bytes, little-endian), the descriptor and its hash in bytes 16..120 and
+  keeps the others; `encode_prefix_ok_iff`: it returns `Ok` exactly when the output has at least
+  120 bytes.
+- `read_i16_checked`, `read_i64_checked`, `read_i128_checked`, `read_u192_checked`: each reader
+  returns the value of its bytes when they are inside the input, and `InvalidAccountData`
+  otherwise.
+- `decode_header_iff`: `decode_header` returns `Ok` exactly when the input has the given length,
+  its first 8 bytes are the magic and its byte 8 is 1; `require_zero_iff`: `require_zero`
+  returns `Ok` exactly when `start ≤ end ≤ len` and the bytes from `start` to `end` are all
+  zero; `u192_is_zero_iff`: `U192VNext::is_zero` answers `true` exactly when its three limbs are
+  zero. Each refusal is `InvalidAccountData`.
+
+Oracle frontier (`Headline/OracleFrontier.lean`, `oracle::frontier`):
+- `validate_f1_rules`, `validate_o1_rules`, `validate_witness_rules`: never panic (on 253, 430,
+  302 bytes or more); answer the first failing rule of the code's order, else `Ok(())`.
+- `validate_f1_accepts`, `validate_o1_accepts`, `validate_witness_accepts`: accepted exactly on
+  their rules.
+- `validate_f1_refuses`, `validate_o1_refuses`, `validate_witness_refuses`,
+  `validate_frontier_refuses`: refused with a rule exactly when it is the first failing rule;
+  `ruleStr_inj`: the 25 rule names are distinct.
+- `validate_frontier_not_fresh_iff`: `not-fresh` exactly when the snapshot is not 512 bytes or
+  byte 104 is not 0.
+- `validate_frontier_rules`, `validate_frontier_not_fresh`, `validate_frontier_accepts`: the
+  rule chain of `validate_frontier` (freshness, then by source), the freshness refusal, and
+  acceptance by source.
+- `decode_f1_none`, `decode_o1_none`: when the decoders return no record.
+- `f1_valid_decodes`, `reader_f1_decodes`: a validated F1 block (or one the reader dispatch
+  accepts) decodes, with every guarantee above.
+- `o1_valid_decodes`, `witness_index_lt_five`: a validated O1 block decodes, its mask is one of
+  five bits, a witness index is below 5.
+- `reader_block_ok_iff`, `deep_slots_ok_iff`, `has_f1_iff`, `kind_of_none`, `kind_of_some`: the
+  dispatch tests and the kinds of a code, never panicking.
+- `toR_ok_iff`, `ok_toR_iff`, `toR_err_iff`, `ok_toR_err_iff`: reading the answers.
+
+The same statements on the extraction itself: the overlay's `p9/P9/InstFrontier.lean`.
+
+Oracle evidence records (`Headline/OracleEvidence.lean`, `oracle::evidence`):
+- `evidence_refuses`, `evidence_stale_band`: on records of 80 bytes or more and snapshots of 472
+  bytes or more, `evidence` never panics; each of its sixteen refusal conditions, stated plainly,
+  gives `InvalidAccountData`, and a stale band after them gives `OrderStalePrice` (111).
+- `evidence_accepted`, `evidence_accepts`: what an accepted record satisfies, condition by condition
+  (counts, ages, the sampled, point and quiet windows and bands, the support), and that a record
+  which passes the sixteen conditions and the stale band is accepted with its floor and its support.
+- `snapshot_matches_cases`: `snapshot_matches` never panics on its domain and accepts exactly when
+  none of its fourteen conditions holds; otherwise it refuses with `InvalidAccountData`.
+- `dual_decision_accepted`, `membership_len_value`, `classic_converter_at_value`: the dual
+  decision's answer (the record's point flag) and what it requires; the membership record length (4
+  for a derived binding, otherwise 4 plus 65 per member); the converter block's start
+  `1558 + 944 · n`, or its refusal.
+- `classic_converter_leg_account`, `classic_converter_leg_price`, `classic_converter_leg_accepted`:
+  the converter leg never panics; its `Account` and `Price` refusals with their conditions, and the
+  fields of an accepted leg.
+- `degraded_converter_no_snapshot`, `degraded_converter_refuses`, `degraded_converter_accepted`: the
+  degraded converter never panics; its refusals (no snapshot, then the seventeen conditions) and the
+  converter it returns.
+- `contributor_ring_slot_short`, `contributor_ring_slot_row_refuses`,
+  `contributor_ring_slot_mask_refuses`, `contributor_ring_slot_accepted`: on at most 10 rows whose
+  rings lie inside the account, the ring slot never panics; the short snapshot, a contributing row's
+  refusals, the mask refusals, and the bounds of an accepted answer.
+
+Maintenance check, binding, liability store and error codes (`Headline/AccountingMod.lean`,
+`accounting/mod.rs`):
+- `maintenance_admitted`: `validate_maintenance_liquidation_vnext` answers `Ok` exactly when the
+  decimals have a scale, the low price is not 0, the collateral value fits in `u64`, the equity
+  fits in `i128`, the requirement fits in `u64`, and the equity is at most the requirement.
+- `maintenance_answer`: an admitted check answers the equity (the collateral value rounded down
+  plus the owner delta) and the requirement (the maintenance rate of the notional rounded up),
+  with the equity at most the requirement and both roundings characterized.
+- `maintenance_mono`: the rule never protects a weaker position: a liquidation admitted on a
+  position stays admitted when its allocated atoms, its low price (not 0) or its owner delta are
+  lower, or its notional or maintenance rate higher with a requirement that still fits in `u64`.
+- `maintenance_invalid_decimals` (72), `maintenance_zero_price` (29),
+  `maintenance_value_overflow` (12), `maintenance_equity_overflow` (12),
+  `maintenance_requirement_overflow` (12), `maintenance_above` (108): each refusal with its
+  condition.
+- `binding_ok_iff`, `binding_refused`: the binding check accepts exactly the margin that names the
+  four given fields; any other is refused with code 73.
+- `store_writes`, `store_again`: the store writes the six live liability fields and keeps every
+  other field; storing again changes nothing.
+- `error_codes`: the codes of the eight error constructors.
+- `ledger_admitted`: `validate_vault_ledger` answers `Ok` exactly when the vault holds at least the
+  recognized raw atoms and the seed, allocated user, backing and payable claim atoms sum to at most
+  `u64::MAX` and to at most the recognized raw atoms.
+- `ledger_answer`: it then answers the market's free atoms; with those four they make up the
+  recognized raw atoms.
+- `ledger_vault_short` (74), `ledger_overflow` (12), `ledger_mismatch` (74): each refusal with its
+  condition.
+
+Feed account reserved tail at d8a4d29f (`Headline/FeedOiTail.lean`, `state::feed_oi`):
+- `ok_iff`: `reserved_tail_is_zero` never fails, and returns `true` exactly when bytes 24 to 39 of
+  the reserved field are zero.
+- `nonzero_false`: a nonzero byte at an index from 24 to 39 makes it return `false`.
+
+Episode record at d8a4d29f (`Headline/EpisodeCodec.lean`, `state::episode`):
+- `decode_encode`: when `encode` accepts a record, `decode` of its bytes gives the record back.
+- `encode_decode`: when `decode` accepts bytes, `encode` of the record gives the same bytes back.
+- `encode_refuses`: `encode` refuses with `InvalidAccountData` exactly when the status is not 1, 2
+  or 3, a flag bit outside the three flags is set, or an armed episode has a nonzero sealed slot,
+  sealed timestamp or final nonce.
+- `decode_refuses`: `decode` refuses with `InvalidAccountData` exactly when the bytes fail its
+  checks (256 bytes, magic `vnepis01`, version 1, bytes 12..16 and 232..256 zero) or the fields
+  fail the checks of `encode`; it never panics.
+- `net_pnl_exact`: `net_pnl_quote_e6` never fails and returns the gross credit minus the loss
+  minus the fee, exactly.
+
+Matcher prestate at d8a4d29f (`Headline/MatcherCapture.lean`, `state::matcher`):
+- `capture_fields`: `capture` never fails and returns the market's position obligation count and
+  the runtime's inventory skew, oracle premium, volatility EMA and represented funding revision,
+  unchanged.
+- `capture_depends_only`: two calls on accounts that agree on these five fields return the same
+  prestate.
+
+Matcher market record at d8a4d29f (`Headline/MarketCodec.lean`, `state::matcher`):
+- `encode_fields`: `encode` never fails, whatever the array it writes into, and returns the 576
+  bytes of the record, each field at the offset `decode` reads it from.
+- `encode_ignores_out`: `encode` does not depend on the previous content of the array.
+- `decode_encode`: when the record passes `valid`, `decode` of the bytes `encode` writes gives the
+  record back.
+- `encode_decode`: when `decode` accepts bytes, `encode` of the record writes the same bytes.
+- `decode_accepts`, `decode_fields`: what `decode` accepts, and the record it returns reads as
+  the fields at their offsets.
+- `decode_refuses_length` (40), `decode_refuses_discriminator` (41), `decode_refuses_version`
+  (42), `decode_refuses_reserved` (43), `decode_refuses_close_phase` (43),
+  `decode_refuses_consts` (42): each refusal of `decode`, its code and its condition, in the
+  order of the Rust checks.
+
+Matcher runtime record at d8a4d29f (`Headline/RuntimeCodec.lean`, `state::matcher`):
+- `encode_fields`, `encode_ignores_out`, `decode_encode`, `encode_decode`: as for the market
+  record, with 512 bytes.
+- `decode_accepts`, `decode_fields`, `decode_ranges`: what `decode` accepts; the record it
+  returns reads as the fields at their offsets and passes the range checks.
+- `decode_in_recovery`: a record returned with oracle status 4 has guard level 4 and a canonical
+  recovery candidate.
+- `decode_not_recovery`: a record returned with another oracle status has its recovery fields
+  zero.
+- `decode_refuses_length` (40), `decode_refuses_discriminator` (41), `decode_refuses_version`
+  (42), `decode_refuses_reserved` (43), `decode_refuses_gap` (43), `decode_refuses_ranges` (43),
+  `decode_refuses_recovery` (43): each refusal of `decode`, its code and its condition.
+
+Matcher position readers at d8a4d29f (`Headline/MatcherPositionCodec.lean`, `state::matcher`):
+- `locator_accepts`, `locator_fields`: when the locator reader accepts, and that the locator it
+  returns reads as the bytes at 304, 336, 368 and 376.
+- `locator_refuses_length` (40), `locator_refuses_lifecycle` (43), `locator_refuses_shape` (43):
+  each refusal and its condition.
+- `locator_open`, `locator_closed`: with status 2 the locator returned has two nonzero, different
+  keys; with another status it is zero.
+- `locator_basic`: accepted data has a pending byte 0 or 1, at least 416 bytes, bytes 414..416
+  zero and byte 413 equal to the flags (pending, forced-close kind).
+- `locator_not_pending`: not pending, the closed slot and closed timestamp are zero.
+- `locator_pending`: pending, the status is 2 to 5, the open nonce is nonzero, a zero closed slot
+  forces a zero closed timestamp, and a zero terminal nonce forces a zero closed slot.
+- `locator_pending_open`, `locator_pending_closing`, `locator_pending_final`: pending with status
+  2, the final and terminal nonces, the closed slot and timestamp are zero; with status 3, the
+  terminal nonce and the closed slot are nonzero and the final nonce is zero; with status 4 or 5,
+  the final nonce is nonzero and a nonzero terminal nonce forces a nonzero closed slot.
+- `decode_accepts`, `decode_fields`, `decode_checks`: what the position reader accepts, that the
+  position it returns reads as the fields at their offsets, and the checks it passes.
+- `decode_locator_accepts`: when the position reader accepts, the locator reader accepts the same
+  data with the status returned.
+- `decode_forced_kind`: the forced-close kind of an accepted position is 0, 1 or 2.
+- `decode_refuses_length` (40), `decode_refuses_discriminator` (41), `decode_refuses_version`
+  (42), `decode_refuses_reserved` (43), `decode_refuses_gap` (43), `decode_refuses_accrued` (43),
+  `decode_refuses_status` (43), `decode_refuses_locator` (the locator reader's code),
+  `decode_refuses_forced` (43): each refusal and its condition, in the order of the Rust checks.
 
 ## Rounding properties of the specifications
 
@@ -1422,39 +3106,38 @@ statement says so.
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 5 functions of
-  `accounting::{close, terminal}` that Aeneas refuses (`plan_live_close_full`, `plan_live_close`,
-  `plan_live_decrease`, `plan_terminal_collect_vnext`, `plan_terminal_finalize_vnext`), and the
-  oracle evidence, composite, stored and frontier paths.
+- The 5 functions of the census not proven at d8a4d29f, by Rust module:
+  `accounting::close`: `plan_live_close_full`, `plan_live_close`, `plan_live_decrease`;
+  `accounting::terminal`: `plan_terminal_collect_vnext`, `plan_terminal_finalize_vnext`.
 - The statements of `Interface/CloseExit.lean`, `Interface/CloseoutCap.lean` and
   `Interface/PoolFee.lean` as written there still take the answers of the fill and of the
   conversions as hypotheses; `Interface/ConvertCallers.lean` restates them without.
-- The answer of the solvency encoder `MarketSolvencyVNext::encode`, kept opaque in the
-  extractions of `candidate_funding_accrual_vnext`,
-  `candidate_enter_terminal_observation_only_vnext`,
+- The answer of the solvency encoder `MarketSolvencyVNext::encode`, kept opaque in the extractions
+  of `candidate_funding_accrual_vnext`, `candidate_enter_terminal_observation_only_vnext`,
   `candidate_refresh_closeout_capacity_vnext`, the two freezes and
-  `candidate_accept_joint_observation_secure_vnext`: the statements of the accrual and of the
-  entry assume that it returns on the account, those of the acceptance that it returns on the
-  account and on the candidate, and those of the refresh and the freezes hold whatever it returns.
-- The answer of `quote_e6_floor_wide` in the extractions of the closeout refresh and the two
-  freezes, where it is opaque: their statements hold for each answer, and are not composed with
-  `Interface/ConvertWide.lean`.
-- The three `U256` operations in the extraction of `candidate_increase_position`, where they are
-  opaque: its statements assume `U256Exact`, the answers that `Interface/U256Ops.lean` proves on
-  the hand model of the limb loops.
-- The answer of the margin encoder `MarketMarginVNext::encode`, kept opaque in the extractions of
-  `candidate_reclassify_frozen_settler_rewards`, `candidate_enter_non_oracle_incident_vnext` and
-  `candidate_enter_terminal_margin_vnext`: their
-  statements assume that the encoder returns on every margin, and read its answer (encoded, or
-  refused with an error).
+  `candidate_accept_joint_observation_secure_vnext`: the statements of the accrual and of the entry
+  assume that it returns on the account, those of the acceptance that it returns on the account and
+  on the candidate, and those of the refresh and the freezes hold whatever it returns.
+  `Interface/FundingAccrualEnc.lean`, `Interface/TerminalEntryEnc.lean` and
+  `Interface/AcceptEnc.lean` restate those of the accrual, of the entry and of the acceptance with
+  the encoder translated (the proof of `Interface/SolvencyCodec.lean`, on the hand model of
+  `validate_intrinsic` of `TRUST.md`, section 4, item 8): they hold on every account, and the
+  entry's candidate and the acceptance's commit are returned exactly when the encoder accepts them.
+  `Headline/SolvencyCodec.lean` states, and the extraction of the solvency codec proves, that this
+  encoder returns on every account, `Ok` exactly on the accounts that `validate_intrinsic` and
+  `validate_common` accept and `InvalidAccountData` on the others; the encoder of those extractions
+  is a separate Lean constant, and the two are not composed.
 - The answer of the position encoder `PositionVNext::encode`, kept opaque in the extractions of
   `terminal_finalize_economic_position`, `candidate_decrease_position`,
   `apply_live_decrease_position_plan` and `candidate_increase_position`: their statements read the
-  encoder's answer (accepted, or refused with an error that the function returns) and say nothing
-  of which positions it refuses.
-- The answer of the ring applier `accounting::ring::apply_trader_ring_plan`, kept opaque in the
-  extraction of the three bucket appliers: their statements take its answers on the owner ring
-  and on the fee ring as hypotheses, and say nothing of the two rings it writes.
+  encoder's answer (accepted, or refused with an error that the function returns) and say nothing of
+  which positions it refuses. `Interface/TerminalFinalizeEnc.lean` restates those of
+  `terminal_finalize_economic_position` with the encoder translated (the proof of
+  `Interface/PositionCodec.lean`, on the hand model of `validate_intrinsic` of `TRUST.md`, section
+  4, item 8). `Headline/PositionCodec.lean` states, and the extraction of the position codec proves,
+  that this encoder returns on every position, `Ok` exactly when the locked fee is 0 or in
+  100..=5000 and `validate_intrinsic` accepts the position, `InvalidAccountData` otherwise; not
+  composed with those extractions.
 - The four `num::u256` limb loops over `iter_mut().enumerate()` as the program writes them (in
   `checked_add`, `checked_sub`, `checked_mul_u64` and the division): the Lean that Aeneas generates
   for them does not typecheck against the Aeneas library of the same release, and the statements
@@ -1481,17 +3164,54 @@ statement says so.
   false): `Spec/WrapperNetGate.lean` is a hand specification of it, and no theorem says that the
   wrapper follows it. The specification takes the aggregates before the trade that the wrapper
   passes as inputs, and reads the backing of both calls as one value.
-- `checked_bucket_claim_total` and `apply_trader_ring_plan`, kept opaque in the extraction of
-  `accounting::ring` taken whole at 65ad1449, which no theorem uses yet.
+- The two loops of `checked_bucket_claim_total` and `apply_trader_ring_plan` as the program writes
+  them: their theorems are about the index form of `TRUST.md`, section 4, item 7.
 - The bucket that `advance_trader_ring` returns with an `Err`: the Rust function has then written
   the cells and the mature amount it matured before the overflow, and `Interface/Ring.lean` says
-  nothing about them.
+  nothing about them. A claim whose `advance_trader_ring` returns an `Err` returns that error and no
+  candidate.
 - That no function other than `step_side` changes the side aggregates of a market, and that they
   start at zero, so that the bound of `Headline/SolvStep.lean` holds for the market's actual open
   longs.
 - The episode readers for an offset within 8 of `usize::MAX`, where `offset + 8` overflows.
 - That the callers of `t1` pass at least 140 bytes (`t1_short_panics` shows what happens otherwise).
 - Any statement about the solvency of the whole system or about the value of funds.
+- The ring plans that the bucket appliers receive: they come from the five planners that Aeneas
+  refuses, and the statements of `Interface/BucketRing.lean` take them as given (a plan whose issue
+  index is outside the ring makes the applier panic). The statements of `Interface/BucketApply.lean`
+  as written there still take the ring applier's answers as hypotheses; `Interface/BucketRing.lean`
+  restates them with its answer.
+- The statements of `Interface/SettlerExpiry.lean`, `Interface/Incident.lean`,
+  `Interface/BucketApply.lean` and `Interface/ExpireRewards.lean` as written there still assume that
+  the margin encoder returns on every margin (and the last, that `atoms_debit_ceil_wide` returns);
+  `Interface/MarginEncoder.lean`, `Interface/BucketRing.lean` and `Interface/ExpireExact.lean`
+  restate them without.
+- That the forms of `MarketSolvencyVNext::validate_intrinsic`, `PositionVNext::validate_intrinsic`
+  and `MarketSolvencyVNext::decode` (`state/accounts.rs:721`, `:948`, `:615`) answer what the Rust
+  bodies answer: read, and tested on 10 million inputs per body, not proven (`TRUST.md`, section
+  4). The extraction of the program does not translate these three bodies (Aeneas or Charon passes
+  the 2.5 GB cap); the program is unchanged.
+- `oracle::evidence::layout` on more than 10 rows in all, and `classic_live_depth` on an account
+  whose bytes 649 and 650 add up to more than 10: `Interface/OracleEvidence.lean` states nothing
+  there.
+- The program's own text of `oracle::composite` `layout`, `identity`, `classify_degraded` and
+  `conversion_feed_id`, and of `oracle::evidence` `layout` and `classic_live_depth`: these are proven on
+  a rewritten form whose outcome is argued, not proven, to be the program's. They are proven on the
+  program once it carries the form and the extraction is taken again from its source.
+- `caps::sampled_floor_usdc`, `caps::overlap`, `route::generation`, `admission::feed_depth_usd`,
+  `admission::live_cap` and `route::activation_depth_quote_e6` as the program writes them: they are
+  proven on forms of the source whose equality with the program's text is argued, not proven.
+- The answer of `oracle::evidence::classic_live_depth` in the statements of
+  `admission::feed_depth_usd` and `admission::live_cap`: it is extracted with them, and their
+  statements hold for each answer it returns (its error, passed on, or a live depth), and say
+  nothing on an input where it does not return. They are not composed with its own statement
+  (`RefinesLiveDepth`, `Interface/OracleEvidence.lean`, on an account of 651 bytes to 10 MiB whose
+  bytes 649 and 650 add up to at most 10).
+- The loop of the ring reader `read_u64_array` over `iter_mut().enumerate()` as the program writes
+  it: the Lean that Aeneas generates for it does not typecheck against the Aeneas library of the
+  same release, and the statements of `Interface/BucketCodec.lean` about `read_u64_array`,
+  `decode_with_role`, `decode` and `decode_cross` are proven on a hand model of the loop
+  (`TRUST.md`, section 4, item 18).
 
 ## How to check
 
