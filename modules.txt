@@ -246,3 +246,4 @@ Headline.Accept
 Interface.SolvencyCodec
 Interface.PositionCodec
 Headline.SolvencyCodec
+Headline.PositionCodec
