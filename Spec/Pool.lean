@@ -1,5 +1,5 @@
 /-
-  Hand-written specification of the LP pool accounting of the real engine,
+  Hand-written specification of the LP pool accounting of the engine of the Colada program,
   `programs/engine/src/accounting/pool.rs` (commit 8f7606dd), and of the free-atoms reading of the
   margin account (`state/accounts.rs:391`): natural numbers only, nothing extracted.
 -/

@@ -1,4 +1,4 @@
-# lean-colada-engine
+# Lean Colada Engine
 
 Lean 4 theorems about the Rust crate `colada-engine` (directory `programs/engine` of the Colada
 program repository) at the program candidate d8a4d29f (`d8a4d29f9e1f19c6e69d090b26b43cedf4dc05a2`).
