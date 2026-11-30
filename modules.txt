@@ -33,6 +33,7 @@ Spec.RouteMimir
 Spec.RouteRest
 Spec.RouteM
 Spec.RouteCapM
+Spec.RouteMimirM
 Spec.OracleBudget
 Spec.Pool
 Spec.PoolFee
@@ -101,6 +102,7 @@ Interface.StateBytes
 Interface.MatcherBytes
 Interface.Route
 Interface.RouteCap
+Interface.RouteMimir
 Interface.Cross
 Interface.CrossCalls
 Interface.PoolFee

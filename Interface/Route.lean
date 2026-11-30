@@ -1,6 +1,6 @@
 /-
-  Interface of four extracted functions of `oracle/route.rs`, programs/engine at commit 8f7606dd:
-  `cap_from_floor` (route.rs:162), `requested_collateral_scalar` (:174),
+  Interface of five extracted functions of `oracle/route.rs`, programs/engine at commit 8f7606dd:
+  `normalize_price` (route.rs:124), `cap_from_floor` (:162), `requested_collateral_scalar` (:174),
   `observation_span_within_limit` (:216) and `route_cap_clamp` (:254), stated against
   `Spec/RouteM.lean`; `EngineError` is read as a code (`Custom(n)` as `n`, the other variants as
   `2^32 + k`).
@@ -13,7 +13,7 @@ open Aeneas Aeneas.Std Result
 
 namespace Interface.Route
 open RealSpec.RouteM (RouteError capFromFloor requestedCollateralScalar observationSpanWithinLimit
-  routeCapClamp)
+  routeCapClamp normalizePrice)
 
 /-- The `EngineError` code of a route error: `InvalidAccountData` (`2^32 + 2`) and
     `ArithmeticOverflow` (`2^32 + 3`). -/
@@ -25,6 +25,7 @@ def routeCode : RouteError → Nat
 structure Model where
   E : Type
   code : E → Nat
+  normalize_price : Std.U128 → Std.I32 → Result (core.result.Result Std.U64 E)
   cap_from_floor : Std.U128 → Std.U16 → Std.U16 → Result (core.result.Result Std.U128 E)
   requested_collateral_scalar : Std.U64 → Option Std.U64 → Result Std.U64
   observation_span_within_limit : Std.U64 → Std.U64 → Result Bool
@@ -33,6 +34,9 @@ structure Model where
 /-- On every input, each function returns (no panic, no failed arithmetic check) and its result
     reads as the specification of the same name. -/
 structure Refines (m : Model) : Prop where
+  normalize_price : ∀ (p : Std.U128) (x : Std.I32),
+    Interface.Refines m.code (m.normalize_price p x) (·.val)
+      ((normalizePrice p.val x.val).mapError routeCode)
   cap_from_floor : ∀ (f : Std.U128) (d s : Std.U16),
     Interface.Refines m.code (m.cap_from_floor f d s) (·.val)
       ((capFromFloor f.val d.val s.val).mapError routeCode)
