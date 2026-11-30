@@ -704,6 +704,16 @@ No theorem uses the extraction `Ring65b` yet.
     each of its four keys is 32 zero bytes) and its last joint observation through `Obs`. The
     seven tests the Rust makes with `||` all return `InvalidAccountData`, so the specification
     tests them as one condition (`Live.ready`).
+44. **State byte helpers at 8f7606dd.** The writers `put32` and `put64` (`state::orders`),
+    `write_array32` and `write_u64` (`state::cross`), the readers `get32`, `get64`,
+    `read_array32` and `read_u64`, the account checks `header` and `zero` (`state::orders`) and
+    `CrossAllocationStatusVNext::decode` were proven outside this repository with no `Interface/`
+    statement. `Interface/StateBytes.lean` states them as the overlay's theorems give them: a
+    writer with its bytes inside the output, as the output with the value at the offset and every
+    other byte unchanged (`WritesAt`, `WritesNum`); `get32` and `get64` with their bytes inside
+    the input; `read_array32` and `read_u64` with the end of their bytes inside a `usize`;
+    `header` and `zero` on inputs they accept, with nothing on the inputs they refuse; `decode`
+    on every byte, the status read through its `repr(u8)` value.
 
 ## 6. Not covered
 

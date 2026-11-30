@@ -94,6 +94,7 @@ Interface.AccountsRead
 Interface.OracleAdmit
 Interface.Liveness
 Interface.Codec
+Interface.StateBytes
 Interface.Cross
 Interface.CrossCalls
 Interface.PoolFee
@@ -144,6 +145,7 @@ Headline.CandOpen
 Headline.Session
 Headline.Readers
 Headline.Codec
+Headline.StateBytes
 Headline.Cross
 Headline.CrossCalls
 Headline.PoolFee
