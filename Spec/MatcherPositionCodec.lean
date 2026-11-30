@@ -9,7 +9,7 @@ module
 public import Spec.CodecBytes
 @[expose] public section
 
-namespace Spec.PositionCodec
+namespace Spec.MatcherPositionCodec
 open Spec.CodecBytes
 
 /-- `MatcherError::VNextAccountLength`, read as its code: `EngineError::Custom(40)`. -/
@@ -186,4 +186,4 @@ def decode (b : List Nat) : Except Nat Position :=
     | .ok _ =>
       if forcedOk (fields b) (byte b 378) then .ok (fields b) else .error VNEXT_ACCOUNT_RESERVED
 
-end Spec.PositionCodec
+end Spec.MatcherPositionCodec

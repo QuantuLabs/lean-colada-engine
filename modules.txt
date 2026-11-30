@@ -242,6 +242,8 @@ Headline.Increase
 Headline.FreezeCore
 Headline.Freeze
 Headline.Accept
+Spec.CodecBytes
+Interface.CodecVals
 Spec.FeedOiTail
 Interface.FeedOiTail
 Headline.FeedOiTail
@@ -260,7 +262,7 @@ Spec.RuntimeCodec
 Props.RuntimeCodec
 Interface.RuntimeCodec
 Headline.RuntimeCodec
-Spec.PositionCodec
-Props.PositionCodec
-Interface.PositionCodec
-Headline.PositionCodec
+Spec.MatcherPositionCodec
+Props.MatcherPositionCodec
+Interface.MatcherPositionCodec
+Headline.MatcherPositionCodec

@@ -1,14 +1,14 @@
 /-
-  Properties of the two position readers on their specification (`Spec/PositionCodec.lean`): what
+  Properties of the two position readers on their specification (`Spec/MatcherPositionCodec.lean`): what
   each decoder accepts and returns, each refusal with its condition, and what the lifecycle,
   locator-shape and forced-close checks say in words. Plain Lean.
 -/
 module
-public import Spec.PositionCodec
+public import Spec.MatcherPositionCodec
 @[expose] public section
 
-namespace Props.PositionCodec
-open Spec.CodecBytes Spec.PositionCodec
+namespace Props.MatcherPositionCodec
+open Spec.CodecBytes Spec.MatcherPositionCodec
 
 /-! ## The locator decoder -/
 
@@ -280,4 +280,4 @@ theorem decode_checks (b : List Nat) (p : Position) (h : decode b = .ok p) :
   obtain ⟨-, h2, h3, -⟩ := (locatorDecode_ok_iff _ _ _).1 hl
   exact ⟨hs, h2, h3, hf⟩
 
-end Props.PositionCodec
+end Props.MatcherPositionCodec
