@@ -10,7 +10,7 @@ public import Spec.RouteActivation
 open Aeneas Aeneas.Std Result
 
 namespace Interface.RouteActivation
-open RealSpec.RouteActivation
+open Spec.RouteActivation
 
 /-- The extracted function, with an abstract `MathError` `E` read through `math`. -/
 structure Model where

@@ -12,7 +12,7 @@ public import Interface.OracleFeedDepth
 open Aeneas Aeneas.Std Result
 
 namespace Headline.OracleFeedDepth
-open Interface Interface.OracleFeedDepth RealSpec.OracleFeedDepth
+open Interface Interface.OracleFeedDepth Spec.OracleFeedDepth
 
 /-- An error of the live depth is the answer of `feed_depth_usd`; it never panics. -/
 theorem feed_depth_live_error {m : Model} (h : Refines m) (x : Slice Std.U8) (minEnd : Std.U64)
@@ -73,7 +73,7 @@ theorem feed_depth_nine {m : Model} (h : Refines m) {x : Slice Std.U8} {minEnd :
     {k : Std.Usize} (hx : m.feed_depth_usd x minEnd = ok (.Ok (u, k))) :
     ∃ d, rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
         live.val 0 = .ok (d, k.val) ∧
-      RealSpec.OracleCaps.sampledFloorUsdc d
+      Spec.OracleCaps.sampledFloorUsdc d
         (le (bytes (vals x) (ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER) 16)) 9 =
           some u.val :=
   feedDepthUsd_nine h9 hs (okE h hl hx)

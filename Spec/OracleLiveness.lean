@@ -9,8 +9,8 @@ module
 public import Spec.OracleFeedDepth
 @[expose] public section
 
-namespace RealSpec.OracleLiveness
-open RealSpec.OracleFeedDepth (le bytes)
+namespace Spec.OracleLiveness
+open Spec.OracleFeedDepth (le bytes)
 
 /-! ## Readers -/
 
@@ -393,4 +393,4 @@ theorem t2_degraded {x : List Nat} {nowSlot : Nat} {nowUnix : Int}
   have d := classify_degraded hc
   exact ⟨d.1, d.2.2.2.2.2.2.2.2.2.2.2.1, interval_of_carriedShape d.2.2.2.2.2.2.2.2.2.2.2.1⟩
 
-end RealSpec.OracleLiveness
+end Spec.OracleLiveness

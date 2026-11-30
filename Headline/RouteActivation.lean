@@ -12,7 +12,7 @@ public import Interface.RouteActivation
 open Aeneas Aeneas.Std Result
 
 namespace Headline.RouteActivation
-open Interface.RouteActivation RealSpec.RouteActivation
+open Interface.RouteActivation Spec.RouteActivation
 
 /-- `activation_depth_quote_e6` refuses with `OutOfEnvelope` when the seed, the low price or the
     normalized cap is zero or the collateral decimals are outside 6..9; it never panics. -/

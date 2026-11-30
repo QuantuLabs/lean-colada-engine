@@ -14,7 +14,7 @@ public import Interface.OracleLiveness
 open Aeneas Aeneas.Std Result
 
 namespace Headline.OracleLiveness
-open Interface.OracleLiveness RealSpec.OracleLiveness
+open Interface.OracleLiveness Spec.OracleLiveness
 
 /-- An answer of `classify` reads as the specification's classification of the byte values. -/
 theorem classify_live {m : Model} (h : Refines m) {x : Slice Std.U8} {l : m.Liveness}
@@ -33,7 +33,7 @@ theorem classify_never_fails {m : Model} (h : Refines m) (x : Slice Std.U8) :
 theorem classify_bad_header {m : Model} (h : Refines m) {x : Slice Std.U8}
     (hh : headerOk (vals x) = false) {l : m.Liveness} (hl : m.classify x = ok l) :
     m.live l = .malformed .header := by
-  rw [classify_live h hl]; exact RealSpec.OracleLiveness.classify_header hh
+  rw [classify_live h hl]; exact Spec.OracleLiveness.classify_header hh
 
 /-- `classify` answers `Fresh` exactly on a valid header, status byte 104 zero and zero liveness
     bytes 156..188. -/
@@ -41,14 +41,14 @@ theorem classify_fresh_iff {m : Model} (h : Refines m) {x : Slice Std.U8} {l : m
     (hl : m.classify x = ok l) :
     m.live l = .fresh ↔
       headerOk (vals x) = true ∧ b8 (vals x) 104 = 0 ∧ zeros (vals x) 156 188 = true := by
-  rw [classify_live h hl]; exact RealSpec.OracleLiveness.classify_fresh_iff (vals x)
+  rw [classify_live h hl]; exact Spec.OracleLiveness.classify_fresh_iff (vals x)
 
 /-- Every `Malformed(r)` answer of `classify` is one of three refusals: no valid header (rule
     `Header`); status byte 104 zero with nonzero liveness bytes 156..188 (rule `LivenessVersion`);
     status byte 104 nonzero and the refusal `r` of `validate_degraded`, whose rules and conditions
-    are the `need` checks of `RealSpec.OracleLiveness.validateDegraded` in their Rust order. -/
+    are the `need` checks of `Spec.OracleLiveness.validateDegraded` in their Rust order. -/
 theorem classify_malformed {m : Model} (h : Refines m) {x : Slice Std.U8} {l : m.Liveness}
-    (hl : m.classify x = ok l) {r : RealSpec.OracleLiveness.Rule} (hm : m.live l = .malformed r) :
+    (hl : m.classify x = ok l) {r : Spec.OracleLiveness.Rule} (hm : m.live l = .malformed r) :
     (headerOk (vals x) = false ∧ r = .header) ∨
       (headerOk (vals x) = true ∧ b8 (vals x) 104 = 0 ∧ zeros (vals x) 156 188 = false ∧
         r = .livenessVersion) ∨
@@ -59,21 +59,21 @@ theorem classify_malformed {m : Model} (h : Refines m) {x : Slice Std.U8} {l : m
     by_cases h0 : b8 (vals x) 104 = 0
     · left
       by_cases hz : zeros (vals x) 156 188 = true
-      · simp [RealSpec.OracleLiveness.classify, hh, h0, hz] at hm
-      · simp [RealSpec.OracleLiveness.classify, hh, h0, hz] at hm
+      · simp [Spec.OracleLiveness.classify, hh, h0, hz] at hm
+      · simp [Spec.OracleLiveness.classify, hh, h0, hz] at hm
         exact ⟨hh, h0, by simpa using hz, by first | exact hm.symm | exact hm⟩
     · right
       refine ⟨hh, h0, ?_⟩
       cases hv : validateDegraded (vals x) with
       | ok l' =>
-        simp [RealSpec.OracleLiveness.classify, hh, h0, hv] at hm
+        simp [Spec.OracleLiveness.classify, hh, h0, hv] at hm
         rcases validateDegraded_ok_shape hv with ⟨_, _, _, _, _, _, e⟩ | ⟨_, _, e⟩ <;>
           simp [e] at hm
       | error r' =>
-        simp [RealSpec.OracleLiveness.classify, hh, h0, hv] at hm
+        simp [Spec.OracleLiveness.classify, hh, h0, hv] at hm
         rw [hm]
   · left
-    simp [RealSpec.OracleLiveness.classify, hh] at hm
+    simp [Spec.OracleLiveness.classify, hh] at hm
     exact ⟨by simpa using hh, by first | exact hm.symm | exact hm⟩
 
 /-- With a valid header and status byte 104 nonzero, `classify` answers what `validate_degraded`
@@ -84,7 +84,7 @@ theorem classify_validated {m : Model} (h : Refines m) {x : Slice Std.U8} {l : m
       | .ok l' => l'
       | .error r => .malformed r := by
   rw [classify_live h hl]
-  simp [RealSpec.OracleLiveness.classify, hh, h0]
+  simp [Spec.OracleLiveness.classify, hh, h0]
   cases validateDegraded (vals x) <;> rfl
 
 /-- A `Degraded` answer comes with a valid header, status byte 104 equal to 1, a price state 1 or
@@ -99,7 +99,7 @@ theorem classify_degraded {m : Model} (h : Refines m) {x : Slice Std.U8} {l : m.
       since ≤ u64 (vals x) 156 ∧ u64 (vals x) 116 ≠ 0 ∧ u64 (vals x) 116 ≤ u64 (vals x) 156 ∧
       carriedShape (vals x) = true ∧ lo = u128 (vals x) 216 ∧ p = u128 (vals x) 200 ∧
       hi = u128 (vals x) 232 ∧ 0 < lo ∧ lo ≤ p ∧ p ≤ hi := by
-  rw [classify_live h hl] at hd; exact RealSpec.OracleLiveness.classify_degraded hd
+  rw [classify_live h hl] at hd; exact Spec.OracleLiveness.classify_degraded hd
 
 /-- A `Cold` answer comes with a valid header, status byte 104 equal to 1, a zero carried slot,
     no price (state 2), a zero freshness byte 108, a nonzero condition, `0 < since ≤ published
@@ -110,7 +110,7 @@ theorem classify_cold {m : Model} (h : Refines m) {x : Slice Std.U8} {l : m.Live
       b8 (vals x) 185 = 2 ∧ b8 (vals x) 108 = 0 ∧ cond = u16 (vals x) 180 ∧ cond ≠ 0 ∧
       since = u64 (vals x) 172 ∧ 0 < since ∧ since ≤ u64 (vals x) 156 ∧
       zeros (vals x) 262 294 = false := by
-  rw [classify_live h hl] at hc; exact RealSpec.OracleLiveness.classify_cold hc
+  rw [classify_live h hl] at hc; exact Spec.OracleLiveness.classify_cold hc
 
 /-- `t2` never panics or fails. -/
 theorem t2_never_fails {m : Model} (h : Refines m) (x : Slice Std.U8) (nowSlot : Std.U64)
@@ -129,7 +129,7 @@ theorem t2_iff {m : Model} (h : Refines m) (x : Slice Std.U8) (nowSlot : Std.U64
   have e : (ok (t2 (vals x) nowSlot.val nowUnix.val) = ok true) ↔
       t2 (vals x) nowSlot.val nowUnix.val = true :=
     ⟨fun e => Result.ok_injective e, fun e => by rw [e]⟩
-  rw [e, RealSpec.OracleLiveness.t2_iff]
+  rw [e, Spec.OracleLiveness.t2_iff]
   obtain ⟨l, hl, hlv⟩ := h.classify x
   constructor
   · rintro ⟨⟨cond, since, lo, p, hi, hc⟩, h1, h2⟩
@@ -144,7 +144,7 @@ theorem t2_degraded {m : Model} (h : Refines m) {x : Slice Std.U8} {nowSlot : St
     headerOk (vals x) = true ∧ carriedShape (vals x) = true ∧ 0 < u128 (vals x) 216 ∧
       u128 (vals x) 216 ≤ u128 (vals x) 200 ∧ u128 (vals x) 200 ≤ u128 (vals x) 232 := by
   rw [h.t2] at ht
-  exact RealSpec.OracleLiveness.t2_degraded (Result.ok_injective ht)
+  exact Spec.OracleLiveness.t2_degraded (Result.ok_injective ht)
 
 /-- On a slice of at least 512 bytes, an accepted carried shape has its interval
     `0 < lower ≤ price ≤ upper`. -/

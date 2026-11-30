@@ -6,7 +6,7 @@
 module
 @[expose] public section
 
-namespace RealSpec.RouteActivation
+namespace Spec.RouteActivation
 
 /-- The quote value (six decimals) of `seed` collateral atoms at the low price `price` (Q64.64)
     with `decimals` collateral decimals, rounded down: `⌊seed · price · 10^6 / (10^decimals · 2^64)⌋`. -/
@@ -116,4 +116,4 @@ theorem mono_price {seed price price' decimals cap v v' : Nat} (hp : price ≤ p
   simp only [credited_half] at h h'
   omega
 
-end RealSpec.RouteActivation
+end Spec.RouteActivation

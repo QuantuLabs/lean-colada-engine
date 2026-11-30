@@ -9,7 +9,7 @@ public import Interface.OracleCaps
 open Aeneas Aeneas.Std Result
 
 namespace Headline.OracleCaps
-open Interface Interface.OracleCaps RealSpec.OracleCaps RealSpec.RouteRestM
+open Interface Interface.OracleCaps Spec.OracleCaps RealSpec.RouteRestM
 
 /-- `u64a` returns the little-endian value of the 8 bytes at the offset when they are inside the
     data, and `InvalidInstructionData` when they are not; it never panics. `u16a`, `i64a` and
@@ -101,8 +101,8 @@ theorem point_caps_choice {m : Model} (h : Refines m) (f : Std.U128) (lift : Boo
 theorem span_fits {m : Model} (h : Refines m) {start stop : Std.I64}
     (hs : 0 ≤ start.val ∧ start.val ≤ 2 ^ 32 - 1) (he : 0 ≤ stop.val ∧ stop.val ≤ 2 ^ 32 - 1) :
     ∃ p, m.span start stop = ok (.Ok p) ∧ (p.1.val : Int) = start.val ∧ (p.2.val : Int) = stop.val := by
-  have hsp : RealSpec.OracleCaps.span start.val stop.val = some (start.val.toNat, stop.val.toNat) := by
-    unfold RealSpec.OracleCaps.span
+  have hsp : Spec.OracleCaps.span start.val stop.val = some (start.val.toNat, stop.val.toNat) := by
+    unfold Spec.OracleCaps.span
     rw [if_pos ⟨hs.1, hs.2, he.1, he.2⟩]
   obtain ⟨p, hp, hpv⟩ := (h.span start stop).spec_ok (by rw [hsp]; rfl)
   refine ⟨p, hp, ?_, ?_⟩
@@ -112,7 +112,7 @@ theorem span_fits {m : Model} (h : Refines m) {start stop : Std.I64}
 theorem span_refuses {m : Model} (h : Refines m) {start stop : Std.I64}
     (hout : ¬ (0 ≤ start.val ∧ start.val ≤ 2 ^ 32 - 1 ∧ 0 ≤ stop.val ∧ stop.val ≤ 2 ^ 32 - 1)) :
     ∃ e, m.span start stop = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
-  have hsp : RealSpec.OracleCaps.span start.val stop.val = none := span_none.mpr hout
+  have hsp : Spec.OracleCaps.span start.val stop.val = none := span_none.mpr hout
   exact (h.span start stop).spec_err (by rw [hsp]; rfl)
 
 /-- `meet` of two intervals is `(max start, min end)`; `None` leaves the other support; it never
@@ -122,10 +122,10 @@ theorem meet_intervals {m : Model} (h : Refines m) (s0 e0 s1 e1 : Std.U32) :
       s.val = max s0.val s1.val ∧ e.val = min e0.val e1.val := by
   obtain ⟨c, hc, hv⟩ := h.meet (some (s0, e0)) (some (s1, e1))
   cases c with
-  | none => simp [supp, RealSpec.OracleCaps.meet] at hv
+  | none => simp [supp, Spec.OracleCaps.meet] at hv
   | some q =>
     obtain ⟨s, e⟩ := q
-    simp only [supp, Option.map_some, RealSpec.OracleCaps.meet, Option.some.injEq,
+    simp only [supp, Option.map_some, Spec.OracleCaps.meet, Option.some.injEq,
       Prod.mk.injEq] at hv
     exact ⟨s, e, hc, hv.1, hv.2⟩
 

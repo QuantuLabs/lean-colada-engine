@@ -11,7 +11,7 @@ public import Interface.OracleCapsSampled
 open Aeneas Aeneas.Std Result
 
 namespace Headline.OracleCapsSampled
-open Interface Interface.OracleCapsSampled RealSpec.OracleCaps
+open Interface Interface.OracleCapsSampled Spec.OracleCaps
 open Interface.OracleCaps (supp)
 
 /-- `sampled_floor_usdc` converts a floor `F` at a lower price `L` (Q64) with `d` quote decimals
@@ -68,7 +68,7 @@ theorem overlap_point {m : Model} (h : Refines m) (legs : Slice (Option (Std.U32
     obtain ⟨l, hl, rfl⟩ := List.mem_map.mp ha
     simp [leg, hp l hl]
   have hm : legs.val.map leg ≠ [] := by simpa using hne
-  have hs := RealSpec.OracleCaps.overlap_all_point hm hr
+  have hs := Spec.OracleCaps.overlap_all_point hm hr
   exact (h.overlap legs).spec_ok (by rw [hs]; rfl)
 
 /-- `overlap` refuses with `InvalidAccountData` on a sampled leg set (more than one real leg or a
@@ -80,7 +80,7 @@ theorem overlap_refuses {m : Model} (h : Refines m) (legs : Slice (Option (Std.U
       short (common (legs.val.map leg)) = true) :
     ∃ e, m.overlap legs = ok (.Err e) ∧ m.code e = Interface.OracleCaps.INVALID_ACCOUNT_DATA :=
   (h.overlap legs).spec_err
-    (by rw [(RealSpec.OracleCaps.overlap_none_iff_any _).mpr ⟨hs, hc⟩]; rfl)
+    (by rw [(Spec.OracleCaps.overlap_none_iff_any _).mpr ⟨hs, hc⟩]; rfl)
 
 /-- Every refusal of `overlap` is `InvalidAccountData`, on a sampled leg set with a real leg
     without support or a common support missing, inverted or shorter than 120 s. -/
@@ -95,7 +95,7 @@ theorem overlap_refusal {m : Model} (h : Refines m) {legs : Slice (Option (Std.U
     cases o with
     | none => rfl
     | some w => cases he
-  refine ⟨?_, (RealSpec.OracleCaps.overlap_none_iff_any _).mp hn⟩
+  refine ⟨?_, (Spec.OracleCaps.overlap_none_iff_any _).mp hn⟩
   rw [hn] at he
   simp only [Interface.OracleCaps.orBad, Except.error.injEq] at he
   exact he.symm
@@ -109,7 +109,7 @@ theorem overlap_unsampled_accepts {m : Model} (h : Refines m)
     ∃ c, m.overlap legs = ok (.Ok c) ∧
       supp c = (if (real (legs.val.map leg)).any (fun l => l.1.isNone) then none
         else common (legs.val.map leg)) :=
-  (h.overlap legs).spec_ok (by rw [RealSpec.OracleCaps.overlap_unsampled hs h1]; rfl)
+  (h.overlap legs).spec_ok (by rw [Spec.OracleCaps.overlap_unsampled hs h1]; rfl)
 
 /-- An accepted sampled leg set returns a common support `(s, e)` with `s ≤ e` and at least 120 s
     long, inside the interval of every leg that is not `POINT`. -/
@@ -129,7 +129,7 @@ theorem overlap_sampled_inside {m : Model} (h : Refines m)
   have hr : real (legs.val.map leg) ≠ [] := by
     intro h0
     simp [sampledSet, h0] at hs
-  obtain ⟨s, e, hc, hse, h120, hin⟩ := RealSpec.OracleCaps.overlap_sampled_common ho hr hs
+  obtain ⟨s, e, hc, hse, h120, hin⟩ := Spec.OracleCaps.overlap_sampled_common ho hr hs
   refine ⟨s, e, hc, hse, h120, fun l hl hp => ?_⟩
   exact hin (leg l) (List.mem_filter.mpr ⟨List.mem_map.mpr ⟨l, hl, rfl⟩, decide_eq_true hp⟩)
 

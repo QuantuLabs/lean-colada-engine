@@ -18,7 +18,7 @@ def INVALID_INSTRUCTION_DATA : Nat := 2 ^ 32 + 1
 def INVALID_ACCOUNT_DATA : Nat := 2 ^ 32 + 2
 
 /-- A leg support of the extraction read with numbers. -/
-def supp (a : Option (Std.U32 × Std.U32)) : RealSpec.OracleCaps.Support :=
+def supp (a : Option (Std.U32 × Std.U32)) : Spec.OracleCaps.Support :=
   a.map (fun p => (p.1.val, p.2.val))
 
 /-- An answer of a specification that refuses with `InvalidAccountData`, read as `Except`. -/
@@ -55,18 +55,18 @@ structure Refines (m : Model) : Prop where
   u128a : ∀ x p, ReadsAt m.code (·.val) leNum 16 x p (m.u128a x p) INVALID_INSTRUCTION_DATA
   bad : ∃ e, m.bad = ok e ∧ m.code e = INVALID_ACCOUNT_DATA
   live_cap_mode : ∀ mode : Std.U8,
-    m.live_cap_mode mode = ok (RealSpec.OracleCaps.liveCapMode mode.val)
+    m.live_cap_mode mode = ok (Spec.OracleCaps.liveCapMode mode.val)
   live_point_market_cap : ∀ d : Std.U128,
-    ∃ y, m.live_point_market_cap d = ok y ∧ y.val = RealSpec.OracleCaps.livePointMarketCap d.val
+    ∃ y, m.live_point_market_cap d = ok y ∧ y.val = Spec.OracleCaps.livePointMarketCap d.val
   secure_caps : ∀ f : Std.U128,
-    ∃ a b, m.secure_caps f = ok (a, b) ∧ (a.val, b.val) = RealSpec.OracleCaps.secureCaps f.val
+    ∃ a b, m.secure_caps f = ok (a, b) ∧ (a.val, b.val) = Spec.OracleCaps.secureCaps f.val
   point_caps : ∀ (f : Std.U128) (lift : Bool),
     ∃ a b, m.point_caps f lift = ok (a, b) ∧
-      (a.val, b.val) = RealSpec.OracleCaps.pointCaps f.val lift
+      (a.val, b.val) = Spec.OracleCaps.pointCaps f.val lift
   span : ∀ start stop : Std.I64,
     Interface.Refines m.code (m.span start stop) (fun p => (p.1.val, p.2.val))
-      (orBad (RealSpec.OracleCaps.span start.val stop.val))
+      (orBad (Spec.OracleCaps.span start.val stop.val))
   meet : ∀ a b : Option (Std.U32 × Std.U32),
-    ∃ c, m.meet a b = ok c ∧ supp c = RealSpec.OracleCaps.meet (supp a) (supp b)
+    ∃ c, m.meet a b = ok c ∧ supp c = Spec.OracleCaps.meet (supp a) (supp b)
 
 end Interface.OracleCaps

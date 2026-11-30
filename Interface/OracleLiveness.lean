@@ -20,8 +20,8 @@ def vals (x : Slice Std.U8) : List Nat := x.val.map (·.val)
 structure Model where
   Rule : Type
   Liveness : Type
-  rule : Rule → RealSpec.OracleLiveness.Rule
-  live : Liveness → RealSpec.OracleLiveness.Liveness
+  rule : Rule → Spec.OracleLiveness.Rule
+  live : Liveness → Spec.OracleLiveness.Liveness
   carried_shape : Slice Std.U8 → Result Bool
   validate_degraded : Slice Std.U8 → Result (core.result.Result Liveness Rule)
   classify : Slice Std.U8 → Result Liveness
@@ -29,7 +29,7 @@ structure Model where
 
 /-- A Rust `Result<Liveness, Rule>` read as `Except Rule Liveness`. -/
 def readL (m : Model) : core.result.Result m.Liveness m.Rule →
-    Except RealSpec.OracleLiveness.Rule RealSpec.OracleLiveness.Liveness
+    Except Spec.OracleLiveness.Rule Spec.OracleLiveness.Liveness
   | .Ok l => .ok (m.live l)
   | .Err r => .error (m.rule r)
 
@@ -41,13 +41,13 @@ structure Refines (m : Model) : Prop where
   rule_inj : Function.Injective m.rule
   live_inj : Function.Injective m.live
   carried_shape : ∀ x : Slice Std.U8, 512 ≤ x.val.length →
-    m.carried_shape x = ok (RealSpec.OracleLiveness.carriedShape (vals x))
+    m.carried_shape x = ok (Spec.OracleLiveness.carriedShape (vals x))
   validate_degraded : ∀ x : Slice Std.U8, 512 ≤ x.val.length →
     ∃ r, m.validate_degraded x = ok r ∧
-      readL m r = RealSpec.OracleLiveness.validateDegraded (vals x)
+      readL m r = Spec.OracleLiveness.validateDegraded (vals x)
   classify : ∀ x : Slice Std.U8,
-    ∃ l, m.classify x = ok l ∧ m.live l = RealSpec.OracleLiveness.classify (vals x)
+    ∃ l, m.classify x = ok l ∧ m.live l = Spec.OracleLiveness.classify (vals x)
   t2 : ∀ (x : Slice Std.U8) (nowSlot : Std.U64) (nowUnix : Std.I64),
-    m.t2 x nowSlot nowUnix = ok (RealSpec.OracleLiveness.t2 (vals x) nowSlot.val nowUnix.val)
+    m.t2 x nowSlot nowUnix = ok (Spec.OracleLiveness.t2 (vals x) nowSlot.val nowUnix.val)
 
 end Interface.OracleLiveness

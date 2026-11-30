@@ -27,17 +27,17 @@ structure Model where
 
 /-- For every data `x` on which `classic_live_depth` returns an answer `r` (a depth, or an error),
     `feed_depth_usd x minEnd` returns (never panics, never fails an arithmetic check)
-    `RealSpec.OracleFeedDepth.feedDepthUsd` of that answer and of the bytes of `x`, and
-    `live_cap x` returns `RealSpec.OracleFeedDepth.liveCap` of them. -/
+    `Spec.OracleFeedDepth.feedDepthUsd` of that answer and of the bytes of `x`, and
+    `live_cap x` returns `Spec.OracleFeedDepth.liveCap` of them. -/
 structure Refines (m : Model) : Prop where
   feed_depth_usd : ∀ (x : Slice Std.U8) (minEnd : Std.U64) (r : core.result.Result Std.U128 m.E),
     m.classic_live_depth x = ok r →
     Interface.Refines m.code (m.feed_depth_usd x minEnd) (fun p => (p.1.val, p.2.val))
-      (RealSpec.OracleFeedDepth.feedDepthUsd (Interface.readR m.code (·.val) r) (vals x)
+      (Spec.OracleFeedDepth.feedDepthUsd (Interface.readR m.code (·.val) r) (vals x)
         minEnd.val)
   live_cap : ∀ (x : Slice Std.U8) (r : core.result.Result Std.U128 m.E),
     m.classic_live_depth x = ok r →
     Interface.Refines m.code (m.live_cap x) (·.val)
-      (RealSpec.OracleFeedDepth.liveCap (Interface.readR m.code (·.val) r) (vals x))
+      (Spec.OracleFeedDepth.liveCap (Interface.readR m.code (·.val) r) (vals x))
 
 end Interface.OracleFeedDepth

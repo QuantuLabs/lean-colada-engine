@@ -7,7 +7,7 @@
 module
 public import Spec.RouteRestM
 @[expose] public section
-namespace RealSpec.OracleCaps
+namespace Spec.OracleCaps
 open RealSpec.RouteRestM
 
 /-- `u128::MAX`. -/
@@ -340,4 +340,4 @@ theorem sampledFloorUsdc_unit {floor v : Nat} (h : sampledFloorUsdc floor (2 ^ 6
     v = floor := by
   rw [sampledFloorUsdc_six h, Nat.mul_div_cancel _ (Nat.two_pow_pos 64)]
 
-end RealSpec.OracleCaps
+end Spec.OracleCaps

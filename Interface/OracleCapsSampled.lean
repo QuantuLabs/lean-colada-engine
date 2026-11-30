@@ -13,7 +13,7 @@ open Aeneas Aeneas.Std Result
 namespace Interface.OracleCapsSampled
 
 /-- A priced leg `(support, sampled)` of the extraction read with numbers. -/
-def leg (l : Option (Std.U32 × Std.U32) × Bool) : RealSpec.OracleCaps.Support × Bool :=
+def leg (l : Option (Std.U32 × Std.U32) × Bool) : Spec.OracleCaps.Support × Bool :=
   (Interface.OracleCaps.supp l.1, l.2)
 
 /-- The extracted functions, with the error type of the extraction and its reading as a code. -/
@@ -25,15 +25,15 @@ structure Model where
     Result (core.result.Result (Option (Std.U32 × Std.U32)) E)
 
 /-- On every input `sampled_floor_usdc` returns (never panics, never fails an arithmetic check)
-    `RealSpec.OracleCaps.sampledFloorUsdc` of its three numbers, and `InvalidAccountData` when that
-    is none; on every leg list `overlap` returns `RealSpec.OracleCaps.overlap` of the legs read
+    `Spec.OracleCaps.sampledFloorUsdc` of its three numbers, and `InvalidAccountData` when that
+    is none; on every leg list `overlap` returns `Spec.OracleCaps.overlap` of the legs read
     with numbers, and `InvalidAccountData` when that is none. -/
 structure Refines (m : Model) : Prop where
   sampled_floor_usdc : ∀ (floor lower : Std.U128) (d : Std.U8),
     Interface.Refines m.code (m.sampled_floor_usdc floor lower d) (·.val)
-      (Interface.OracleCaps.orBad (RealSpec.OracleCaps.sampledFloorUsdc floor.val lower.val d.val))
+      (Interface.OracleCaps.orBad (Spec.OracleCaps.sampledFloorUsdc floor.val lower.val d.val))
   overlap : ∀ legs : Slice (Option (Std.U32 × Std.U32) × Bool),
     Interface.Refines m.code (m.overlap legs) Interface.OracleCaps.supp
-      (Interface.OracleCaps.orBad (RealSpec.OracleCaps.overlap (legs.val.map leg)))
+      (Interface.OracleCaps.orBad (Spec.OracleCaps.overlap (legs.val.map leg)))
 
 end Interface.OracleCapsSampled

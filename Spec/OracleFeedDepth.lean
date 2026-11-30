@@ -10,7 +10,7 @@ public import Spec.OracleCaps
 public import Spec.OracleBudget
 @[expose] public section
 
-namespace RealSpec.OracleFeedDepth
+namespace Spec.OracleFeedDepth
 
 /-- `EngineError::InvalidInstructionData`, a built-in variant, read as `2^32 + 1`. -/
 def INVALID_INSTRUCTION_DATA : Nat := 2 ^ 32 + 1
@@ -105,7 +105,7 @@ def feedDepthUsd (live : Except Nat Nat) (x : List Nat) (minEnd : Nat) : Except 
           if x.length < ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER + 16 then
             .error INVALID_INSTRUCTION_DATA
           else
-            match RealSpec.OracleCaps.sampledFloorUsdc d
+            match Spec.OracleCaps.sampledFloorUsdc d
                 (le (bytes x (ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER) 16)) 9 with
             | some v => .ok (v, k)
             | none => .error INVALID_ACCOUNT_DATA
@@ -221,7 +221,7 @@ theorem feedDepthUsd_nine {depth : Nat} {x : List Nat} {minEnd u k : Nat}
     (h9 : x[CONFIG_IMAGE + 119]! = 9) (hs : 0 < x[H_S]!)
     (h : feedDepthUsd (.ok depth) x minEnd = .ok (u, k)) :
     ∃ d, rows x (le (bytes x MASK_AT 8)) minEnd (List.range x[H_N]!) depth 0 = .ok (d, k) ∧
-      RealSpec.OracleCaps.sampledFloorUsdc d
+      Spec.OracleCaps.sampledFloorUsdc d
         (le (bytes x (ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER) 16)) 9 = some u := by
   simp only [feedDepthUsd] at h
   by_cases hsh : x.length ≤ H_S
@@ -240,7 +240,7 @@ theorem feedDepthUsd_nine {depth : Nat} {x : List Nat} {minEnd u k : Nat}
     by_cases hl : x.length < ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER + 16
     · rw [if_pos hl] at h; cases h
     rw [if_neg hl] at h
-    cases hsf : RealSpec.OracleCaps.sampledFloorUsdc d0
+    cases hsf : Spec.OracleCaps.sampledFloorUsdc d0
         (le (bytes x (ROWS + ROW_LEN * x[H_N]! + C_SNAPSHOT + S_LOWER) 16)) 9 with
     | none => rw [hsf] at h; cases h
     | some v =>
@@ -313,4 +313,4 @@ theorem liveCap_ok {live : Except Nat Nat} {x : List Nat} {b : Nat} (h : liveCap
       exact ⟨hc, h.symm⟩
     · rw [if_neg hc] at h; cases h
 
-end RealSpec.OracleFeedDepth
+end Spec.OracleFeedDepth
