@@ -103,8 +103,17 @@ each model. Per extraction:
 | program candidate d8a4d29f, position shape, contribution and 192-bit helpers of `accounting::solvency` (5 functions) | 4 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::unsigned_abs` (the absolute value, which always fits `u128`), `RangeInclusive::contains` |
 | program candidate d8a4d29f, `num::u256` operations with limb loops and `num::q64` products (8 functions, section 4, item 6) | 2 | `PartialEq` for `Ordering` (`eq`), `slice::Iter::rposition` (the predicate called on the items from the last one until it answers `true`; the index of that item from the front, or `None`) |
 | program candidate d8a4d29f, live liability of `accounting::solvency` and `candidate_open_allocation` (9 functions, the `num::u256` loops as in section 4, item 6) | 11 | `PartialEq` for `Ordering` (`eq`), `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::unsigned_abs`, `RangeInclusive::contains`, `Option::as_mut`, `Option::ok_or_else`, `Option::and_then`, `Option::or_else` (the option when it holds a value, otherwise the closure's answer), `Result::or` (the `Ok` value, otherwise the second result), `slice::Iter::rposition` |
+| program candidate d8a4d29f, the nine `convert` functions through `U256`, the two secure fills and four callers (15 functions, the `num::u256` loops as in section 4, item 6; section 5, item 48) | 11 | `PartialEq` for `Ordering` (`eq`), `TryFrom<u64> for u16`, `TryFrom<u128> for u64`, `RangeInclusive::contains`, `Option::and_then`, `Option::filter`, `PartialEq` for `Option`, `Result::ok`, `Result::map_or` (the function applied to the `Ok` value, otherwise the default), `Result::and_then`, `slice::Iter::rposition` |
+| program candidate d8a4d29f, `candidate_decrease_position` | 9 | `TryFrom<u64> for i64`, `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i64::signum`, `i128::checked_div_euclid`, `i128::checked_rem_euclid`, `RangeInclusive::contains`, `Option::ok_or_else`, `Option::and_then` |
+| program candidate d8a4d29f, `apply_live_decrease_position_plan` | 10 | the nine of `candidate_decrease_position` and `TryFrom<u128> for u64` |
+| program candidate d8a4d29f, `candidate_increase_position` | 7 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::checked_div_euclid`, `i128::checked_rem_euclid`, `RangeInclusive::contains`, `Option::ok_or_else`, `Option::and_then` |
+| program candidate d8a4d29f, `candidate_funding_accrual_vnext` | 6 | `From<u64> for i128`, `TryFrom<i128> for i16`, `i64::saturating_abs`, `i128::checked_shl`, `RangeInclusive::contains`, `Option::ok_or_else` |
+| program candidate d8a4d29f, `candidate_accept_joint_observation_secure_vnext` (on the extraction of the funding accrual, section 5, item 49) | 7 | the six of `candidate_funding_accrual_vnext` and `Clone` for `Option` |
+| program candidate d8a4d29f, `candidate_enter_terminal_observation_only_vnext` | 2 | `Option::ok_or_else`, `Clone` for `Option` |
+| program candidate d8a4d29f, `candidate_refresh_closeout_capacity_vnext` | 2 | `Clone` for `Option`, `PartialEq` for `Option` |
+| program candidate d8a4d29f, the two terminal freezes of `accounting::terminal` | 2 | `Clone` for `Option`, `Option::ok_or_else` |
 
-That is 142 models. The same Rust function appears in several extractions; its model is then the
+That is 198 models. The same Rust function appears in several extractions; its model is then the
 same, word for word, except for the two `i64::try_from` models of the session conversions
 (section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items
 18 and 25) keep their models.
@@ -126,13 +135,14 @@ same, word for word, except for the two `i64::try_from` models of the session co
 6. The four limb loops of `num::u256` over `iter_mut().enumerate()`: in `checked_add`,
    `checked_sub` and `checked_mul_u64` (`num/u256.rs:35`, `:49`, `:69`), and the one-bit shift of
    the remainder inside `div_rem_bounded` (`num/u256.rs:100`). The Lean that Aeneas generates for
-   them does not typecheck against the Aeneas library. The extractions `U256H` and `Live` are
-   taken from a copy of the source on which each of these loops is written `for index in 0..4`
-   over the same array, with the same body on `out[index]`; Aeneas translates that form. Taken
-   with the same command from the unchanged source, each pair of extractions has the same types
-   and the same definitions, except the definitions of these loops and the iterator instance of
-   `IterMut`. The statements of `Interface/U256Ops.lean` and `Interface/LiveLiability.lean` are
-   proven on this hand model of the loops.
+   them does not typecheck against the Aeneas library. The extractions `U256H` and `Live`, and
+   the extraction of the conversions of section 5, item 48, are taken from a copy of the source
+   on which each of these loops is written `for index in 0..4` over the same array, with the same
+   body on `out[index]`; Aeneas translates that form. Taken with the same command from the
+   unchanged source, each pair of extractions has the same types and the same definitions, except
+   the definitions of these loops and the iterator instance of `IterMut`. The statements of
+   `Interface/U256Ops.lean`, `Interface/LiveLiability.lean`, `Interface/ConvertWide.lean` and
+   `Interface/ConvertCallers.lean` are proven on this hand model of the loops.
 
 No theorem unfolds the models 2 to 5. The theorems that use these functions hold whatever the
 functions return. The proofs of item 6 unfold its loops.
@@ -753,6 +763,54 @@ No theorem uses the extraction `Ring65b` yet.
     are opaque: the model of `Interface/RouteRest.lean` carries them as functions (the instance
     gives their hand models), and the statements take their answers as hypotheses.
 
+48. **Conversions, secure fills and four callers at d8a4d29f.** The nine `convert` functions
+    that go through `U256` (`compose_confidence_bps`, `quote_e6_floor_wide`, `atom_ratio_wide`,
+    `atoms_debit_ceil_wide`, `atoms_payout_floor_wide`, `credited_quote_e6_wide`,
+    `cap_quote_wide`, `open_pre_haircut_requirement`, `final_debit_partition`) and
+    `secure::secure_fill` and `secure::checked_secure_fill` are proven on one extraction, taken
+    with `--start-from` on these eleven and on `degraded_close_price`,
+    `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext` and
+    `candidate_open_pool_fee`, with `-sequential` and `--opaque` on the account encoders,
+    `apply_trader_ring_plan` and `checked_bucket_claim_total`, from the copy of section 4, item 6
+    (Charon 298 MB, Aeneas 355 MB, no refused body), against `Spec/ConvertWideM.lean` and
+    `Spec/SecureFillM.lean`. Its `U256` declarations are the text of those of `U256H`, whose
+    proofs are reused under a renamed namespace. In this extraction the four callers call the
+    conversions and the fill; their bodies are those of their earlier extractions (`Real/Exit1`,
+    `Real/Exit3`, `Real/CandOpen`), whose proofs are reused. `Interface/ConvertCallers.lean`
+    states them with models that hold no conversion and no fill: the statements of
+    `Interface/CloseExit.lean`, `Interface/CloseoutCap.lean` and `Interface/PoolFee.lean` that took
+    their answers as hypotheses are restated without them. A `U256` is read through the value of
+    its four limbs, a `MathError` through `ColadaEngineM.MathError`.
+49. **The nine accounting functions at d8a4d29f.** `candidate_decrease_position`,
+    `apply_live_decrease_position_plan` (with `decrease_remaining_allocated_atoms`, which it
+    calls), `candidate_increase_position`, `candidate_funding_accrual_vnext`,
+    `candidate_enter_terminal_observation_only_vnext`, `candidate_refresh_closeout_capacity_vnext`
+    and `candidate_freeze_terminal_coverage_core_vnext` are proven each on its extraction of the
+    12 of item 36 (one at a time, `-sequential`, the opaque list of item 33), against
+    `Spec/DecreaseM.lean`, `Spec/DecreasePlanM.lean`, `Spec/IncreaseM.lean`,
+    `Spec/FundingAccrualM.lean`, `Spec/TerminalEntryM.lean`, `Spec/CloseoutRefreshM.lean` and
+    `Spec/FreezeCoreM.lean`. The extraction of `candidate_freeze_terminal_coverage_vnext` is that
+    of the freeze core plus three types (`OwnerBucketTraderVNext`, `PositionStatusVNext`,
+    `PositionVNext`), the derived `PartialEq` of `PositionStatusVNext` and the wrapper; the
+    extraction of `candidate_accept_joint_observation_secure_vnext` is that of the funding accrual
+    (the same text for its 12 types, 7 functions and 3 external functions) plus 3 types, 23
+    functions and the `Clone` model of `Option`. In both cases the declarations that the larger
+    extraction adds are copied into the namespace of the proven one, after a check that every
+    shared declaration is the same text, so the wrapper calls the proven core and the acceptance
+    the proven checks; they are proven against `Spec/FreezeM.lean` and `Spec/AcceptM.lean`. The
+    acceptance repeats the proofs of `RealEquiv/Exit5S.lean` (item 35) on its types: the identity
+    shape, the 192-bit order, the aggregate check and the live liability check. Opaque in these
+    extractions: `PositionVNext::encode` in the decrease, the plan and the increase (the
+    statements hold whatever it returns); `MarketSolvencyVNext::encode` in the others (the
+    statements of the accrual and of the terminal entry assume that it returns on the account,
+    those of the acceptance that it returns on the account and on the candidate, and those of the
+    refresh and the freezes hold whatever it returns); `quote_e6_floor_wide` in the refresh and
+    the freezes (the statements hold for each of its answers, read through `quoteR`); and
+    `checked_mul_u64`, `div_rem_bounded` and `div_ceil_bounded` in the increase, whose statements
+    assume `U256Exact`, word for word the answers that `Interface/U256Ops.lean` proves of them.
+    Each interface reads the accounts through the fields the function reads, states the fields
+    it writes, and states that the other fields are those of the account.
+
 ## 6. Not covered
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
@@ -772,12 +830,17 @@ No theorem uses the extraction `Ring65b` yet.
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
   `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap
   any more (the 12 of the census translate one at a time with `-sequential` and opaque
-  encoders, item 36), and 9 translated but not proven. 63 are proven.
+  encoders, item 36), and none translated but not proven. 72 are proven.
 - The four `num::u256` limb loops as the program writes them, over `iter_mut().enumerate()`:
-  the statements of `Interface/U256Ops.lean` and `Interface/LiveLiability.lean` are proven on
-  their form over `0..4` (section 4, item 6).
-- The value of `checked_secure_fill`, of `checked_bucket_claim_total` and `apply_trader_ring_plan`
-  in `Real/Ring65b`, and of `apply_trader_ring_plan` in `Real/Exit4` (section 4).
+  the statements of `Interface/U256Ops.lean`, `Interface/LiveLiability.lean`,
+  `Interface/ConvertWide.lean` and `Interface/ConvertCallers.lean` are proven on their form over
+  `0..4` (section 4, item 6).
+- The value of `checked_bucket_claim_total` and `apply_trader_ring_plan` in `Real/Ring65b`, and
+  of `apply_trader_ring_plan` in `Real/Exit4` (section 4). `checked_secure_fill`, opaque in the
+  extraction of `degraded_close_price` at 65ad1449, is proven at d8a4d29f (section 5, item 48).
+- The answers of the opaque functions of section 5, item 49: the account encoders (assumed to
+  return where stated there), `quote_e6_floor_wide` in the refresh and the freezes (not composed
+  with its proof of item 48), and the three `U256` operations in the increase (`U256Exact`).
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand
   specification of its net test (the floor read, the skip and the two calls), not a proof about
   that code.

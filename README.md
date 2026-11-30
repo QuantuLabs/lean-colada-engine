@@ -420,15 +420,18 @@ after it; `accounting/tests.rs` adds tests.
   conversions, the `U256` operations and the `q64` products kept opaque (`Real/GENERATE.md` in
   the overlay), the 12 functions of the five modules for which Aeneas passed the 2.5 GB cap in
   the census translate, with no refused body (Aeneas at most 696 MB, for
-  `candidate_accept_joint_observation_secure_vnext`). `terminal_finalize_economic_position` is
-  the one of the 12 proven so far.
+  `candidate_accept_joint_observation_secure_vnext`). All 12 are proven:
+  `terminal_finalize_economic_position`, `solvency_encodes_to`,
+  `validate_live_inactive_unlatched_solvency` and the nine accounting functions below.
 - In the census of the five modules above, `accounting::solvency` now has 30 functions: 30
-  translated, 0 refused, 0 above the memory cap and 26 proven (`step_side`,
+  translated, 0 refused, 0 above the memory cap and 30 proven (`step_side`,
   `net_exposure_within_limit`, the two new functions, `spend_funded_loss`,
   `apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
   `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub`,
-  `position_contribution` and the eight functions of the live liability). The five modules total
-  77 functions: 72 translated, 5 refused, 0 above the cap, 63 proven (with the three close
+  `position_contribution`, the eight functions of the live liability, `solvency_encodes_to`,
+  `validate_live_inactive_unlatched_solvency`, `candidate_funding_accrual_vnext` and
+  `candidate_accept_joint_observation_secure_vnext`). The five modules total 77 functions: 72
+  translated, 5 refused, 0 above the cap, 72 proven (with the three close
   rewards, the two solvency functions of the close, the seven functions of
   `Spec/SolvencyCheck.lean`, `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`,
   `u192_checked_sub`, `position_contribution`, the eight functions of the live liability,
@@ -437,8 +440,8 @@ after it; `accounting/tests.rs` adds tests.
   `candidate_reclassify_frozen_settler_rewards`,
   `liquidation_reward_cap_atoms`, `closeout_capacity_sufficient_vnext`,
   `candidate_enter_non_oracle_incident_vnext`, the three bucket appliers,
-  `candidate_enter_terminal_margin_vnext` and `terminal_finalize_economic_position`). The other
-  28 functions of `solvency` have the
+  `candidate_enter_terminal_margin_vnext`, `terminal_finalize_economic_position` and the nine
+  accounting functions below). The other 28 functions of `solvency` have the
   source of 65ad1449 and were not taken again one at a time.
 
 - The eight `num::u256` and `num::q64` functions that `Interface/U256.lean` leaves out
@@ -495,7 +498,92 @@ after it; `accounting/tests.rs` adds tests.
   four keys is zero, its last joint observation has the identity shape, and the bytes returned are
   the encoder's.
 
-In all, 285 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
+- The nine `convert` functions that go through `U256` (`compose_confidence_bps`,
+  `quote_e6_floor_wide`, `atom_ratio_wide`, `atoms_debit_ceil_wide`, `atoms_payout_floor_wide`,
+  `credited_quote_e6_wide`, `cap_quote_wide`, `open_pre_haircut_requirement` and
+  `final_debit_partition`) and the two secure fills `secure::secure_fill` and
+  `secure::checked_secure_fill` are proven at d8a4d29f on every input, on one extraction
+  (`--start-from` on the eleven and on four of their callers, `-sequential`, the account encoders
+  kept opaque) of the source whose `num::u256` limb loops are written over `0..4` (the hand model of
+  `TRUST.md`, section 4, item 6), against `Spec/ConvertWideM.lean` and `Spec/SecureFillM.lean`, and
+  stated here (`Interface/ConvertWide.lean`), with headline theorems (`Headline/ConvertWide.lean`):
+  a debit is the exact amount rounded up, a payout and a quote value the exact amount rounded down,
+  never a wrapped value; each refusal comes with its condition (`InvalidDecimals` outside 6 to 9
+  decimals, `ZeroPrice` for a zero price, `OutOfEnvelope` from `quote · scale ≥ 2^192` on); the open
+  requirement is twice the initial margin, with its atoms rounded up; the final debit partition adds
+  up to the loss; a checked fill is bounded by the oracle price, the reference and the quote, and
+  the plain fill answers as the checked one when it succeeds and saturates otherwise.
+- Four statements that took the answer of a conversion or of the fill as a hypothesis are restated
+  without it (`Interface/ConvertCallers.lean`, `Headline/ConvertCallers.lean`), on the extraction
+  above, where the four callers call the conversions and the fill proven there (`TRUST.md`, section
+  5, item 48). `degraded_close_price`: before, for a given answer of `checked_secure_fill`; after,
+  with a reference, the close price with the fill when the checked fill answers and without it when
+  it refuses. `liquidation_reward_cap_atoms`: before, for an answer of `atoms_payout_floor_wide`;
+  after, 50,000,000 quote units converted at the upper price and rounded down, `u64::MAX` when that
+  does not fit, and `InvalidCollateralProfile` (72) outside 6 to 9 decimals.
+  `closeout_capacity_sufficient_vnext`: before, for an answer of `quote_e6_floor_wide`; after, the
+  check with the backing's quote value rounded down, `⌊backing · p_lo · 10^6 / (s · 2^64)⌋`.
+  `candidate_open_pool_fee`: before, whatever the conversions return; after, the debit is the charge
+  converted at the lower price bound and rounded up, and the protocol and creator atoms are their
+  shares of the trader fee converted at the upper bound and rounded down.
+- The nine accounting functions that the census left translated and not proven are proven at
+  d8a4d29f, each against a hand specification (`Spec/<name>M.lean`), on its extraction of the 12
+  above; the freeze wrapper and the acceptance on the extraction of the freeze core and of the
+  funding accrual, with the declarations their own extraction adds (`TRUST.md`, section 5, item
+  49). Each is stated here (`Interface/<name>.lean`) with headline theorems
+  (`Headline/<name>.lean`); the account encoders are opaque in these extractions, and the
+  statements hold whatever they return, or, where the function reads their answer before anything
+  else, on every input on which they return (`TRUST.md`, section 6).
+- `candidate_decrease_position` (position.rs:346, `Decrease`): a decrease moves the size by the
+  reduction toward 0 and never reaches or crosses 0; it keeps the funding basis (size times
+  checkpoint plus remainder) at the new size, with a remainder at least 0 and below the new
+  absolute size; the entry notional is the new absolute size and the revision grows by 1; a
+  reduction of 0 or of at least the absolute size is refused with `InvalidArgument`.
+- `apply_live_decrease_position_plan` (close.rs:505, `DecreasePlan`), which calls
+  `decrease_remaining_allocated_atoms`: what a decrease releases and never exceeds. The
+  candidate's allocation and the released share `⌊allocated · reduce / |size|⌋` add up to the
+  position's allocation; the released share is at most the pro-rata share of the reduction; the
+  candidate keeps at least the pro-rata share of the remaining size, and part of a non-zero
+  allocation; the candidate is the decrease above, at the plan's revision.
+- `candidate_increase_position` (position.rs:263, `Increase`): what an increase allocates: the
+  position's allocated atoms plus the added atoms, below `2^64`. The entry price is the
+  size-weighted price, between the old entry price and the execution price, rounded up for a long
+  and down for a short; the funding basis grows by `delta · index`; no other field is written.
+  The three `U256` operations it calls are opaque in its extraction: the statements hold when
+  they return what `Interface/U256Ops.lean` proves of them (`U256Exact`).
+- `candidate_funding_accrual_vnext` (solvency.rs:59, `FundingAccrual`): the accrual conserves
+  funding: `index · 9000 + remainder` grows by exactly the funding rate of the premium times the
+  slots from the last accrual slot to the target, and the remainder stays within ±8999; the
+  funding has the sign of the premium, is 0 inside the 0.05 % deadband and is at most the rate
+  cap times the elapsed slots; the revision grows by 1 exactly when the state changes.
+- `candidate_accept_joint_observation_secure_vnext` (solvency.rs:130, `Accept`): an answer that
+  is not a refusal requires secure references both set or both unset, a live and inactive
+  account, not frozen, with its four keys set, a live liability candidate of its shape, two
+  observations of the identity shape and a funding candidate that passes its tests; the function
+  writes nothing exactly for an `Observe` whose candidate encodes to the account's bytes, and
+  otherwise commits the candidate with the solvency revision plus one, below `2^64`.
+- `candidate_enter_terminal_observation_only_vnext` (terminal.rs:4, `TerminalEntry`): the entry
+  checks a live account with its four terminal fields 0 and an observation of its funding
+  revision; the candidate is not live, holds the terminal observation, has its nonce and its
+  revision plus 1, and is not entered again.
+- `candidate_refresh_closeout_capacity_vnext` (liquidation.rs:220, `CloseoutRefresh`): the
+  certificate a refresh writes is ready exactly when the margin has no bad debt, and absorbs the
+  converted backing, capped at `u64::MAX`, less the bad debt and floored at 0; a second refresh at
+  the same revisions returns its candidate unchanged. `quote_e6_floor_wide` is opaque in its
+  extraction: the statements hold for each answer of the conversion.
+- `candidate_freeze_terminal_coverage_core_vnext` (terminal.rs:332, `FreezeCore`) and
+  `candidate_freeze_terminal_coverage_vnext` (terminal.rs:285, `Freeze`): what the terminal
+  freeze covers. The terminal asset is the backing's quote value at the lower price, narrowed to 64
+  bits and capped at the terminal positive quote total; the coverage is at most `2^64`, `2^64` for
+  a total of 0, otherwise the asset over the total in Q64 rounded down, and `2^64` for a nonzero
+  total exactly when the asset is the whole total; the phase becomes `ClaimsReady` and no other
+  field changes. The wrapper refuses with `OperationSequenceMismatch` a bucket with allocated
+  atoms or an open unsettled position, and a position with a size, an entry price or notional, a
+  funding checkpoint or remainder or allocated atoms, or that is neither initialized with nothing
+  written nor collected or finalized. `quote_e6_floor_wide` is opaque in their extraction: the
+  statements hold for each answer of the conversion.
+
+In all, 305 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new functions of
 `accounting::solvency`, the three close rewards of `accounting::liquidation`, `spend_funded_loss`,
 `apply_live_close_full_solvency_plan`, the seven functions of `Spec/SolvencyCheck.lean`,
 `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub` and
@@ -506,10 +594,12 @@ In all, 285 functions are proven at d8a4d29f: the 237 of 65ad1449, the two new f
 `terminal_finalize_economic_position` of `accounting::terminal`, the eight `num::u256` and
 `num::q64` functions above, the eight functions of the live liability of
 `accounting::solvency`, `candidate_open_allocation` of `accounting::position`,
-`candidate_expire_settler_rewards` of `accounting::liquidation`, and `solvency_encodes_to` and
-`validate_live_inactive_unlatched_solvency` of `accounting::solvency`, each on an extraction whose
-code is that of d8a4d29f (for the sixteen functions of `num` and of the live liability, apart from
-the limb loops of the hand model). All 285 are stated here, in `Interface/`.
+`candidate_expire_settler_rewards` of `accounting::liquidation`, `solvency_encodes_to` and
+`validate_live_inactive_unlatched_solvency` of `accounting::solvency`, the nine `convert`
+functions that go through `U256` and the two secure fills, and the nine accounting functions
+above, each on an extraction whose code is that of d8a4d29f (for the sixteen functions of `num`
+and of the live liability and the eleven conversions and fills, apart from the limb loops of the
+hand model). All 305 are stated here, in `Interface/`.
 
 Of the 11 proven functions whose source at the candidate c28dc4d3 differs from 8f7606dd (all in
 `quote`), 8 have at d8a4d29f the source of c28dc4d3 and are proven at 006d4f53 on an extraction that
@@ -1150,6 +1240,137 @@ Protective settlement timeout at 65ad1449 (`Headline/ProtectiveTimeout.lean`,
 - `admitted_when`: under these conditions, with the time difference inside `i64`, it is admitted.
 - `refused_code`: every refusal answers the code 109 (`ProtectiveSettlementNotEligible`).
 
+Wide conversions and secure fills at d8a4d29f (`Headline/ConvertWide.lean`, `convert`, `secure`;
+`s` is the scale of 6 to 9 decimals):
+- `debit_rounds_up`: for a nonzero price and a quote with `quote · s < 2^192`, a debit `w` is the
+  least number of atoms whose value at the price covers the quote:
+  `quote · s · 2^64 ≤ w · price · 10^6`, and one atom less does not.
+- `payout_rounds_down`: under the same conditions, a payout is the largest number of atoms whose
+  value at the price does not exceed the quote.
+- `quote_rounds_down`: a quote value is `⌊atoms · price · 10^6 / (s · 2^64)⌋`; a `u64` amount at
+  a `u128` price never leaves the envelope.
+- `debit_invalid_decimals`, `debit_zero_price`, `debit_out_of_envelope` (and the same for the
+  payout and the quote value): refused with `InvalidDecimals` outside 6 to 9 decimals, with
+  `ZeroPrice` for a zero price, with `OutOfEnvelope` from `quote · s ≥ 2^192` on.
+- `credited_value`: the credited value is the quote value rounded down, times 5000/10000 rounded
+  down.
+- `cap_min`: `cap_quote_wide` answers the smaller of the value and the cap.
+- `open_ok`, `open_refused`: the requirement is twice the initial margin, with its atoms at the
+  low price rounded up; refused with `InsufficientFreeAtoms` above the free atoms, with
+  `InvalidNarrowing` above `u64`.
+- `final_partition`: the atoms debited are the smaller of the debit rounded up and the eligible
+  atoms; the covered and uncovered losses add up to the loss.
+- `compose_ok`, `compose_inverted`, `compose_out_of_envelope`: the confidence is the half-width of
+  the band in bps of the point, rounded up; refused with `InvertedPriceBounds` unless
+  `0 < lower ≤ point ≤ upper`, and with `OutOfEnvelope` above 65,535 bps.
+- `checked_buy_bounds`, `checked_sell_bounds`: a checked buy fill is at least the oracle price
+  and pays at least the quote rescaled to the worse of the two prices; a checked sell fill is at
+  least 1 and at most the quote.
+- `fill_agrees`, `fill_buy_saturates`, `fill_sell_saturates`: `secure_fill` answers as
+  `checked_secure_fill` when it succeeds, `u64::MAX` for a refused buy, 1 or `u64::MAX` for a
+  refused sell.
+
+Callers of the conversions at d8a4d29f (`Headline/ConvertCallers.lean`, `accounting::{close,
+liquidation, position}`; no hypothesis on a conversion or a fill):
+- `degraded_reference_fill`, `degraded_reference_refused`: with a reference, the degraded close
+  price takes the checked fill when it answers, and no fill when it refuses.
+- `reward_cap_value`, `reward_cap_invalid_decimals`: the reward cap is 50,000,000 quote units
+  converted at the upper price and rounded down, `u64::MAX` when that does not fit, and
+  `InvalidCollateralProfile` (72) outside 6 to 9 decimals.
+- `sufficient_backing`: the capacity check reads the backing's quote value rounded down.
+- `pool_fee_debit_rounds_up`, `pool_fee_protocol_rounds_down`, `pool_fee_creator_rounds_down`: the
+  Open fee's debit is the charge converted at the lower price bound and rounded up; its protocol
+  and creator atoms are their shares converted at the upper bound and rounded down.
+
+Decrease of a position at d8a4d29f (`Headline/Decrease.lean`, `accounting::position`):
+- `size_moves_toward_zero`: the absolute size is the position's less the reduction, on the same
+  side, and the reduction is above 0.
+- `funding_basis_kept`: size times checkpoint plus remainder is the same before and after, with a
+  remainder at least 0 and below the new absolute size.
+- `notional_is_size`, `revision_plus_one`: the entry notional is the new absolute size; the
+  revision grows by 1.
+- `refuses_reduction`, `refuses_shape`: a reduction of 0 or of at least the absolute size is
+  refused with `InvalidArgument`; a position the shape check refuses, with `InvalidAccountData`.
+
+Decrease plan at d8a4d29f (`Headline/DecreasePlan.lean`, `accounting::close`):
+- `allocation_split`: the candidate's allocation and the released share
+  `⌊allocated · reduce / |size|⌋` add up to the position's allocation; the released share times
+  the absolute size is at most the allocation times the reduction; the candidate keeps part of a
+  non-zero allocation.
+- `candidate_is_decrease`: the candidate is the decrease of the position by the reduction, at the
+  plan's revision.
+
+Increase of a position at d8a4d29f (`Headline/Increase.lean`, `accounting::position`; the three
+`U256` operations as `U256Exact` states):
+- `allocates`: the candidate holds the position's allocated atoms plus the added atoms, below
+  `2^64`.
+- `entry_price`: the entry price is
+  `(|size| + |delta|) · old · price / (|size| · price + |delta| · old)`, between the old entry
+  price and the execution price, rounded up for a long and down for a short.
+- `size_funding`: the size moves by `delta`; size times checkpoint plus remainder grows by
+  `delta · index`; the revision grows by 1.
+- `keeps`: no other field is written.
+- `refuses_argument`, `refuses_shape`: a `delta` of 0, of `i64::MIN` or on the other side, or a
+  price of 0, is refused with `InvalidArgument`; a position the shape check refuses, with
+  `InvalidAccountData`.
+
+Funding accrual at d8a4d29f (`Headline/FundingAccrual.lean`, `accounting::solvency`):
+- `funding_conserved`: `index · 9000 + remainder` grows by exactly the funding rate of the
+  premium times the elapsed slots; the remainder stays between −8999 and 8999.
+- `funding_follows_premium`: the funding has the sign of the premium, is 0 inside the 0.05 %
+  deadband, and is at most the rate cap times the elapsed slots.
+- `revision_on_change`, `same_slot_keeps`: the state and the revision change exactly when the
+  target is after the last accrual slot.
+- `refuses_live`, `refuses_state`: the live check's refusal is the accrual's; a last accrual slot
+  of 0, a remainder out of range or a target before the last accrual slot is refused with
+  `InvalidAccountData`.
+
+Joint observation acceptance at d8a4d29f (`Headline/Accept.lean`, `accounting::solvency`; on every
+input on which the encoder returns for the account and for the candidate):
+- `requires`: an answer that is not a refusal requires secure references both set or both unset,
+  a live and inactive account, not frozen, with its four keys set, a live liability candidate of
+  its shape, two observations of the identity shape, no funding revision overflow and a funding
+  candidate that passes its tests.
+- `noWrite_iff`: such an answer is no write exactly when the commit kind is `Observe` and the
+  encoder writes the candidate to the account's bytes.
+- `commit`: any other answer commits the candidate with the solvency revision plus one, below
+  `2^64`, and the candidate's other fields.
+- `refuses_secure`: exactly one secure reference set is refused with `InvalidAccountData`.
+
+Terminal entry at d8a4d29f (`Headline/TerminalEntry.lean`, `accounting::terminal`):
+- `entry_checked`: the account was live, inactive, not frozen, with its four keys set, both
+  observations have the identity shape, its four terminal fields were 0, and the observation
+  represents its funding revision.
+- `candidate_terminal`: the candidate is not live, holds the terminal observation, and has its
+  nonce and its revision plus 1.
+- `no_second_entry`, `no_entry_on_state`: an entered account is not entered again; nor is an
+  account with a terminal field not 0 or an observation of another funding revision.
+
+Closeout capacity refresh at d8a4d29f (`Headline/CloseoutRefresh.lean`, `accounting::liquidation`;
+for each answer of the conversion):
+- `fresh_certificate`: a written certificate is ready exactly when the margin has no bad debt,
+  absorbs the smaller of the converted backing and `u64::MAX`, less the bad debt and floored at 0,
+  and is accepted at the margin's revision and the account's solvency revision.
+- `refresh_settles`: refreshing the candidate again at the same revisions returns it unchanged.
+- `refuses_revision`, `refuses_link`: another revision is refused with `StateVersionMismatch`,
+  unlinked accounts, an account not live or a zero observation hash with
+  `OperationSequenceMismatch`, before the conversion.
+
+Terminal freeze at d8a4d29f (`Headline/FreezeCore.lean`, `Headline/Freeze.lean`,
+`accounting::terminal`; for each answer of the conversion):
+- `writes`: the terminal asset is the backing's quote value at the lower price, narrowed to 64
+  bits and capped at the terminal positive quote total; the terminal prices and the funding
+  freeze slot are the last observation's; the phase is `ClaimsReady`; the transition nonce and
+  the solvency revision grow by 1; no other field changes.
+- `covers`: the terminal asset is at most the total; the coverage is at most `2^64`, `2^64` for a
+  total of 0, otherwise the asset over the total in Q64 rounded down, and `2^64` for a nonzero
+  total exactly when the asset is the whole total.
+- `requires`, `refuses_shape`, `refuses_link`, `refuses_ready`: the wrapper requires a bucket with
+  no allocated atom and no open unsettled position, and a position with no size, price, notional,
+  funding or atoms, initialized with nothing written or collected or finalized (otherwise refused
+  with `OperationSequenceMismatch`); then linked accounts (otherwise `CollateralProfileMismatch`)
+  and the seventeen tests of the freeze (otherwise `OperationSequenceMismatch`).
+
 ## Rounding properties of the specifications
 
 These are proven on the specifications, in `Props/`, `ColadaEngine/Proofs/` and, for the secure
@@ -1201,29 +1422,44 @@ statement says so.
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 14 functions of
-  `accounting::{close, liquidation, terminal, solvency, position}` that are not proven (5 refused
-  by Aeneas, 9 translated: 9 of the 11 others that passed the memory cap in the census), the `secure`
-  fill and nine `convert` functions that use the `num::u256` division, and the oracle evidence,
-  composite, stored and frontier paths.
-- The answer of `secure::checked_secure_fill`: the statements of `degraded_close_price` take it as
-  a hypothesis.
+- The functions of the "Not yet proven" column, in particular, at d8a4d29f, the 5 functions of
+  `accounting::{close, terminal}` that Aeneas refuses (`plan_live_close_full`, `plan_live_close`,
+  `plan_live_decrease`, `plan_terminal_collect_vnext`, `plan_terminal_finalize_vnext`), and the
+  oracle evidence, composite, stored and frontier paths.
+- The statements of `Interface/CloseExit.lean`, `Interface/CloseoutCap.lean` and
+  `Interface/PoolFee.lean` as written there still take the answers of the fill and of the
+  conversions as hypotheses; `Interface/ConvertCallers.lean` restates them without.
+- The answer of the solvency encoder `MarketSolvencyVNext::encode`, kept opaque in the
+  extractions of `candidate_funding_accrual_vnext`,
+  `candidate_enter_terminal_observation_only_vnext`,
+  `candidate_refresh_closeout_capacity_vnext`, the two freezes and
+  `candidate_accept_joint_observation_secure_vnext`: the statements of the accrual and of the
+  entry assume that it returns on the account, those of the acceptance that it returns on the
+  account and on the candidate, and those of the refresh and the freezes hold whatever it returns.
+- The answer of `quote_e6_floor_wide` in the extractions of the closeout refresh and the two
+  freezes, where it is opaque: their statements hold for each answer, and are not composed with
+  `Interface/ConvertWide.lean`.
+- The three `U256` operations in the extraction of `candidate_increase_position`, where they are
+  opaque: its statements assume `U256Exact`, the answers that `Interface/U256Ops.lean` proves on
+  the hand model of the limb loops.
 - The answer of the margin encoder `MarketMarginVNext::encode`, kept opaque in the extractions of
   `candidate_reclassify_frozen_settler_rewards`, `candidate_enter_non_oracle_incident_vnext` and
   `candidate_enter_terminal_margin_vnext`: their
   statements assume that the encoder returns on every margin, and read its answer (encoded, or
   refused with an error).
-- The answer of the position encoder `PositionVNext::encode`, kept opaque in the extraction of
-  `terminal_finalize_economic_position`: its statements read the encoder's answer (accepted, or
-  refused with an error that the function returns) and say nothing of which positions it refuses.
+- The answer of the position encoder `PositionVNext::encode`, kept opaque in the extractions of
+  `terminal_finalize_economic_position`, `candidate_decrease_position`,
+  `apply_live_decrease_position_plan` and `candidate_increase_position`: their statements read the
+  encoder's answer (accepted, or refused with an error that the function returns) and say nothing
+  of which positions it refuses.
 - The answer of the ring applier `accounting::ring::apply_trader_ring_plan`, kept opaque in the
   extraction of the three bucket appliers: their statements take its answers on the owner ring
   and on the fee ring as hypotheses, and say nothing of the two rings it writes.
 - The four `num::u256` limb loops over `iter_mut().enumerate()` as the program writes them (in
   `checked_add`, `checked_sub`, `checked_mul_u64` and the division): the Lean that Aeneas generates
   for them does not typecheck against the Aeneas library of the same release, and the statements
-  of `Interface/U256Ops.lean` and `Interface/LiveLiability.lean` are proven on the same loops
-  written over `0..4` (`TRUST.md`,
+  of `Interface/U256Ops.lean`, `Interface/LiveLiability.lean`, `Interface/ConvertWide.lean` and
+  `Interface/ConvertCallers.lean` are proven on the same loops written over `0..4` (`TRUST.md`,
   section 4, item 6).
 - Whether a specification is the right rule. The specifications were written from the Rust and its
   documentation comments; a specification that copies a mistake of the code is still proven equal
@@ -1232,8 +1468,6 @@ statement says so.
   `oracle::route` (route.rs:94-332): the statements of `sampled_floor_usdc`, `sampled_shared_cap`,
   `clamp_sampled_via`, `finish_route_collateral` and `finish_sampled_collateral`
   (`Interface/RouteRest.lean`) take their answers as hypotheses and hold whatever they return.
-- The value of the `U256` atom conversions in the pool fee: they are opaque, and the statements hold
-  whatever they return.
 - When the cross moves and the pool fee fail, and the bytes of the accounts they return:
   `Interface/Cross.lean` and `Interface/PoolFee.lean` leave the account types abstract and describe
   a call that succeeds.
@@ -1275,14 +1509,15 @@ them and prints their axioms: measured on 2026-11-30, 45 seconds, peak 1,838 MB,
 the three standard axioms. With no argument the script builds `modules.txt`, then
 `modules/shared.txt`.
 
-`scripts/check.sh` is the check. It builds the 195 modules of `modules.txt` one at a time. It
-refuses `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean
-file missing from `modules.txt`. Then it runs `scripts/axioms.sh`, which prints the axioms of every
-theorem (791) and refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`.
-Measured on 2026-11-30 on a fresh clone of commit b065f8b, with Mathlib and the Aeneas library
-already built: 912 seconds in all (902 for the build, 9 for the axioms), peak resident memory
-1.9 GB (1,896 MB, one Lean process at a time). The last lines read `build exit=0 forbidden=0
-private_imports=0 ... missing=0` and `lean exit=0 ... nonstandard=0 errors=0`.
+`scripts/check.sh` is the check. It builds the 238 modules of `modules.txt`, then the 11 of
+`modules/shared.txt`, one at a time (249 in all). It refuses `sorry`, an `axiom` declaration,
+`native_decide`, an import of the extracted code and a Lean file missing from the module lists. Then
+it runs `scripts/axioms.sh`, which prints the axioms of every theorem (1,077) and refuses any axiom
+other than `propext`, `Classical.choice` and `Quot.sound`. Measured on 2026-11-30 on a fresh clone
+of commit 74690c3, with Mathlib and the Aeneas library already built: 1,187 seconds in all (1,172
+for the build, 13 for the axioms), peak resident memory 1.9 GB (1,900 MB, one Lean process
+at a time). The last lines read `build exit=0 forbidden=0 private_imports=0 ... missing=0` and
+`lean exit=0 ... nonstandard=0 errors=0`.
 
 ## Trust
 
@@ -1292,8 +1527,10 @@ private_imports=0 ... missing=0` and `lean exit=0 ... nonstandard=0 errors=0`.
    here, Lean checks the statements, the specifications and the theorems derived from them.
 3. Library functions without an Aeneas model, and five pieces of Rust that Aeneas does not
    translate faithfully, are modelled by hand from the Rust documentation or from the Rust body.
-   Five engine functions are kept opaque, without a model: a theorem that uses one takes its
-   answer as a hypothesis, or holds whatever it returns. The wrapper's net test is a hand specification of code that is not
+   Some engine functions are kept opaque, without a model (the account encoders, the ring applier
+   and the claim total, and in some extractions a wide conversion or three `U256` operations;
+   `TRUST.md`, sections 4 to 6): a theorem that uses one takes its answer as a hypothesis, or holds
+   whatever it returns. The wrapper's net test is a hand specification of code that is not
    extracted.
 4. The theorems use the axioms `propext`, `Classical.choice` and `Quot.sound`, as `scripts/axioms.sh`
    checks.
