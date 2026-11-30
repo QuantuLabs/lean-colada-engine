@@ -139,4 +139,24 @@ structure EncodeRefines (m : Model) : Prop where
     m.validate_intrinsic s = ok (.Ok ())) →
     ∃ e, m.encode s = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA
 
+/-- The statements on `PositionVNext::decode`. The validation accepts only positions whose
+    `pnl_remainder` (not stored) is zero; two positions laid out as the same bytes with the same
+    `pnl_remainder` are equal (`fields` keeps every other field). On every input the decoder
+    returns: `Ok s` with the input laid out as `Layout` of `s`, `pnl_remainder` zero and both checks
+    accepting `s`, or `InvalidAccountData`, and then no position both checks accept is laid out as
+    the input. -/
+structure DecodeRefines (m : Model) : Prop where
+  pnl_of_valid : ∀ s, m.validate_intrinsic s = ok (.Ok ()) → (m.fields s).pnl_remainder = 0#i128
+  unique : ∀ b s s', Layout b (m.fields s) → Layout b (m.fields s') →
+    (m.fields s).pnl_remainder = (m.fields s').pnl_remainder → s = s'
+  decode : ∀ b, ∃ y, m.decode b = ok y ∧
+    match y with
+    | .Ok s => Layout b.val (m.fields s) ∧ (m.fields s).pnl_remainder = 0#i128 ∧
+        m.validate_locked_fee_bps (m.fields s).locked_fee_bps = ok (.Ok ()) ∧
+        m.validate_intrinsic s = ok (.Ok ())
+    | .Err e => m.code e = INVALID_ACCOUNT_DATA ∧
+        ¬ ∃ s, Layout b.val (m.fields s) ∧
+          m.validate_locked_fee_bps (m.fields s).locked_fee_bps = ok (.Ok ()) ∧
+          m.validate_intrinsic s = ok (.Ok ())
+
 end Interface.PositionCodec
