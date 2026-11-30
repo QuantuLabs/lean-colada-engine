@@ -14,7 +14,7 @@ The sections "At the program candidate 65ad1449" and "At the program candidate d
 was checked there, and which functions are proven and stated there; the sections on 006d4f53 and
 3131d3ec say what changed at those sources.
 
-The directory `Shared/` holds the same layers for two functions of the Rust crate `colada-shared`
+The directory `Shared/` holds the same layers for three functions of the Rust crate `colada-shared`
 (directory `programs/shared`) at the program candidate edba36ea
 (`edba36ea65316b7f8f934ab976bb977a4e824379`): section "colada-shared at the program candidate
 edba36ea".
@@ -33,7 +33,7 @@ carry over to the extracted functions through these equalities.
 | `Props/`, `ColadaEngine/Proofs/` | Properties proven on the specifications. |
 | `Interface/` | For each island, a structure `Model` that lists the extracted functions with the signatures Aeneas gives them, and a `Prop` structure `Refines` whose fields state what each function returns. No extracted body. |
 | `Headline/` | The headline theorems. Each one takes `Refines m` as a hypothesis and states a property of the functions of `m`. |
-| `Shared/Spec/`, `Shared/Interface/`, `Shared/Headline/` | The same layers for `colada-shared` at edba36ea. |
+| `Shared/Spec/`, `Shared/Props/`, `Shared/Interface/`, `Shared/Headline/` | The same layers for `colada-shared` at edba36ea. |
 | `TRUST.md` | What the theorems rely on. |
 
 The Lean code extracted from the Rust, and the proofs that it satisfies each `Refines` structure,
@@ -1185,13 +1185,14 @@ step, the 38 `quote` functions and six `pnl` functions at 006d4f53 (`Interface/S
 
 ## colada-shared at the program candidate edba36ea
 
-Two functions of `colada-shared`, each extracted alone, are proven on a model extracted
+Three functions of `colada-shared`, each extracted alone, are proven on a model extracted
 automatically from the Rust by an unverified translator (`TRUST.md`, section 7):
 
 | Function | Statement (`Shared/Interface/`) | Headline theorems (`Shared/Headline/`) |
 |---|---|---|
 | `hashes::feed_policy_hash` (hashes.rs:4) | on every input, the result is `to_bytes` of `hashv` on six parts: the 27 bytes `COLADA_MIMIR_V1_FEED_POLICY`, the Mimir program, the registry, the feed, the generation and the configuration, in this order (`Hashes.Refines`) | `binds`: if two digests with the same bytes come from parts with the same concatenated bytes, two equal results computed with generations of the same length come from the same five inputs |
 | `terminal_proof::validate_lifecycle` (terminal_proof.rs:130) | with at least 10 market bytes, 364 runtime bytes and 227 view bytes, the function returns its specification `validateLifecycle`; on any data, an `Ok` means the test passed (`TerminalProof.Refines`) | `ok_bytes` (any data: the market's byte 9 is 4; the runtime's bytes 9, 360, 361, 362 and 363 are 2, 6, 3, 0 or 2, and 3; the view's bytes 9 and 226 are 4 and 3; the obligations are zero), `ok_iff`, `err_code` (75 for the wrapper, 60 for the matcher) |
+| `retirement_proof::flat` (retirement_proof.rs:10), with its helper `zero` (retirement_proof.rs:4) | on any data, `flat` returns its specification `flat` and `zero` returns `zeroRange` (`RetirementProof.Refines`); `flat_true_iff` (`Shared/Props/`) lists the 30 tests of `flat` in the order of the Rust: the seven account sizes, the bytes at index 9 and the solvency byte 228, 14 zero ranges, the `u16` at margin bytes 241 and 242 at most 2500, the `D2Q6S001` marker and the eight pool ranges of `(392..584).step_by(24)` | `flat_total` (on any data, a value: no panic), `flat_iff`, `flat_lengths`, `flat_pool_slots` (the pool bytes 392 + 24 k to 399 + 24 k, k < 8, are zero), `flat_marker` (with the marker at solvency bytes 600 to 607, the solvency bytes 608 to 631 are zero), `zero_iff` |
 
 `hashv` is opaque: no theorem assumes that two different inputs give different digests unless its
 statement says so.
@@ -1269,8 +1270,8 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh shared` builds the 7 modules of `modules/shared.txt` (`Shared/`) alone, scans
-them and prints their axioms: measured on 2026-11-30, 32 seconds, peak 1,792 MB, 6 theorems with
+`scripts/check.sh shared` builds the 11 modules of `modules/shared.txt` (`Shared/`) alone, scans
+them and prints their axioms: measured on 2026-11-30, 45 seconds, peak 1,838 MB, 15 theorems with
 the three standard axioms. With no argument the script builds `modules.txt`, then
 `modules/shared.txt`.
 

@@ -781,8 +781,9 @@ No theorem uses the extraction `Ring65b` yet.
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand
   specification of its net test (the floor read, the skip and the two calls), not a proof about
   that code.
-- In `colada-shared` (section 7): every function other than `hashes::feed_policy_hash` and
-  `terminal_proof::validate_lifecycle`.
+- In `colada-shared` (section 7): every function other than `hashes::feed_policy_hash`,
+  `terminal_proof::validate_lifecycle`, `retirement_proof::flat` and its helper
+  `retirement_proof::zero`.
 
 ## 7. colada-shared
 
@@ -790,8 +791,11 @@ Every theorem about a function of `colada-shared` (`Shared/`, `modules/shared.tx
 model extracted automatically from the Rust by an unverified translator (Charon and Aeneas, nightly
 2026-11-25), at the program candidate edba36ea, one extraction per function (`--start-from`).
 Library functions without an Aeneas model are modelled by hand from the Rust documentation:
-`<[T] as PartialEq<[U; N]>>::eq` and `ne`, called by `terminal_proof::validate_lifecycle`, with the
-model of the engine's state codec word for word. `solana_sha256_hasher::hashv`,
+`<[T] as PartialEq<[U; N]>>::eq` and `ne`, called by `terminal_proof::validate_lifecycle` and
+`retirement_proof::flat`, and `Iterator::all` on `slice::Iter`, called by `retirement_proof::zero`,
+with the models of the engine's state codec word for word; the default method `Iterator::all`,
+called by `flat` on `(392..584).step_by(24)`, from its documentation. `step_by` on a `usize` range
+is the Aeneas library's model, with its specifications. `solana_sha256_hasher::hashv`,
 `solana_hash::Hash::to_bytes` and the type `solana_hash::Hash` are opaque: the theorems hold
 whatever they return. No theorem is about the compiled program.
 
@@ -807,3 +811,6 @@ Choices in the `Shared/Interface/` statements:
    out of range and panics; there the statement says that an `Ok` answer means the test passed. A
    `ProgramError` is read as the `u64` code of `From<ProgramError> for u64`
    (solana-program-error 3.0.1): `Custom(n)` as `n`.
+3. `Shared/Interface/RetirementProof.lean`: `flat` and `zero` equal their specifications on any
+   data, with no domain: `zero` reads with `get`, and `flat` reads by index after its length tests.
+   `Shared/Props/RetirementProof.lean` says what the specifications state about the bytes.
