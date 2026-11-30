@@ -31,6 +31,8 @@ Spec.Route
 Spec.RouteCap
 Spec.RouteMimir
 Spec.RouteRest
+Spec.RouteM
+Spec.RouteCapM
 Spec.OracleBudget
 Spec.Pool
 Spec.PoolFee
@@ -97,6 +99,8 @@ Interface.Liveness
 Interface.Codec
 Interface.StateBytes
 Interface.MatcherBytes
+Interface.Route
+Interface.RouteCap
 Interface.Cross
 Interface.CrossCalls
 Interface.PoolFee

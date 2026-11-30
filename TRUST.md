@@ -232,10 +232,10 @@ No theorem uses the extraction `Ring65b` yet.
 8. **Islands without an `Interface/` statement yet.** The equality proofs of `route`, of part of
    `state`, and of `quote`, `policy`, `guard`, `pnl` and `secure` at 8f7606dd, are plain Lean files
    (`funding` and `margin`: item 15; `convert`: item 16; `accounting::pool`, `exposure` and
-   `session`: item 20; `state::accounts`: item 46). A `module` file cannot import them, and a
-   plain Instance file passes the 2.5 GB memory cap used for this work (the import base of a plain
-   file alone passes it). For these islands the link between the specifications here and the Rust
-   is made in the overlay, not in `Interface/`. At 006d4f53, the proofs of `quote` (with `policy` and `guard`) and `pnl` are
+   `session`: item 20; `state::accounts`: item 46; five `route` functions: item 47). A `module`
+   file cannot import them, and a plain Instance file passes the 2.5 GB memory cap used for this
+   work (the import base of a plain file alone passes it). For these islands the link between the
+   specifications here and the Rust is made in the overlay, not in `Interface/`. At 006d4f53, the proofs of `quote` (with `policy` and `guard`) and `pnl` are
    `module` files, which import the `module` specifications of this repository (`Spec/QuoteM`,
    `Spec/PolicyM`, `Spec/QuoteAdmitM`, `Spec/QuoteResizeM`, `Spec/QuoteCloseM`, `Spec/QuoteModesM`,
    `Spec/FundingM`, `Spec/PnlCloseM`); `Interface/Quote.lean` states ten `quote` functions and
@@ -730,6 +730,15 @@ No theorem uses the extraction `Ring65b` yet.
     `Interface/AccountsBytes.lean` leaves the enum and `U192VNext` types abstract: an enum decoder
     is stated by the bytes it accepts, with nothing on the value it returns, and the two limb
     functions by their round trip, as the overlay's theorems give them.
+47. **Five route functions at 8f7606dd.** `cap_from_floor`, `requested_collateral_scalar`,
+    `observation_span_within_limit`, `route_cap_clamp` and `cap_v2_robust_notional`
+    (`oracle::route`) were proven outside this repository in plain Lean files (item 8). The
+    overlay repeats those proofs in `module` files, against `Spec/RouteM.lean` and
+    `Spec/RouteCapM.lean`, `module` copies of `Spec/Route.lean` and `Spec/RouteCap.lean` (the same
+    declarations word for word, in the namespaces `RealSpec.RouteM` and `RealSpec.RouteCapM`).
+    The two extractions that hold these functions cannot be imported together (each defines an
+    instance of the same name), so `cap_v2_robust_notional` has its own
+    `Interface/RouteCap.lean`.
 
 ## 6. Not covered
 
