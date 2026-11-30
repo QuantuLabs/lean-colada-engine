@@ -78,6 +78,7 @@ Spec.DecreaseM
 Spec.FundingAccrualM
 Spec.DecreasePlanM
 Spec.TerminalEntryM
+Spec.CloseoutRefreshM
 # Props: properties proven on the specifications only.
 Props.QuoteProps
 Props.QuoteExecProps
@@ -98,6 +99,7 @@ Props.Decrease
 Props.FundingAccrual
 Props.DecreasePlan
 Props.TerminalEntry
+Props.CloseoutRefresh
 # Interface: the extracted functions and the equality statements (no extracted body).
 Interface.Basic
 Interface.ExitTimeout
@@ -165,6 +167,7 @@ Interface.Decrease
 Interface.FundingAccrual
 Interface.DecreasePlan
 Interface.TerminalEntry
+Interface.CloseoutRefresh
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -222,3 +225,4 @@ Headline.Decrease
 Headline.FundingAccrual
 Headline.DecreasePlan
 Headline.TerminalEntry
+Headline.CloseoutRefresh
