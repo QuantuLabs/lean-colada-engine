@@ -378,3 +378,22 @@ Spec.MatcherPositionCodec
 Props.MatcherPositionCodec
 Interface.MatcherPositionCodec
 Headline.MatcherPositionCodec
+
+# LEAN-P13: the eight cross collateral moves of cross.rs, both ways, refusals included; the four conversions to ProgramError of error.rs (feature solana); wide of net_exposure_within_limit, stated alone; the cross moves with the two account encoders of state/cross.rs; the sampled collateral path of oracle::route with its two caps callees.
+Spec.CrossM
+Props.CrossM
+Interface.CrossM
+Headline.CrossM
+Spec.ProgramErrorM
+Interface.ProgramError
+Headline.ProgramError
+Spec.NetWideM
+Interface.NetWide
+Headline.NetWide
+Spec.CrossMEnc
+Props.CrossMEnc
+Interface.CrossMEnc
+Headline.CrossMEnc
+Spec.RouteRestCapsM
+Interface.RouteRestCaps
+Headline.RouteRestCaps
