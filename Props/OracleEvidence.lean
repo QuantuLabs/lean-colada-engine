@@ -396,4 +396,160 @@ theorem degradedConverter_ok {x feed quoteMint : List Nat} {ps carried maxAge : 
         a12, a13, a14, a15, a16, a17, ?_⟩
       rw [← h, a3]
 
+/-! ## The oldest contributor ring slot -/
+
+/-- The ring of the row starting at `o`: 544 bytes at `o + 400`. -/
+def ringAt (x : List Nat) (o : Nat) : List Nat := (x.drop (o + 400)).take 544
+
+/-- The ring's newest slot (u64 at 64 of the ring). -/
+def ringNewest (x : List Nat) (o : Nat) : Nat := le (ringAt x o) 64 8
+
+/-- The ring's source bit: `2 ^ i` for its index `i` (byte 48 of the ring) below 64, else 0. -/
+def ringBit (x : List Nat) (o : Nat) : Nat :=
+  if (ringAt x o)[48]! < 64 then 2 ^ (ringAt x o)[48]! else 0
+
+theorem ringSlotStep_eq (x : List Nat) (mask nowSlot : Nat) (st : Nat × Nat × Nat) (o : Nat) :
+    ringSlotStep x mask nowSlot st o =
+      if mask &&& ringBit x o = 0 then .ok (st.1, min st.2.1 (ringNewest x o), st.2.2)
+      else if st.1 &&& ringBit x o ≠ 0 ∨ (ringAt x o).take 8 ≠ RING_MAGIC ∨ ringNewest x o = 0 ∨
+          ringNewest x o > nowSlot then .error INVALID_ACCOUNT_DATA
+      else .ok (st.1 ||| ringBit x o, min st.2.1 (ringNewest x o), min st.2.2 (ringNewest x o)) :=
+  rfl
+
+/-- A contributing row (its bit in the mask) is refused with `InvalidAccountData` when its bit was
+    already seen, its ring does not open with `MIMIRRNG`, or its newest slot is 0 or after
+    `nowSlot`. -/
+theorem ringSlotStep_refuses {x : List Nat} {mask nowSlot : Nat} {st : Nat × Nat × Nat} {o : Nat}
+    (hc : mask &&& ringBit x o ≠ 0)
+    (hr : st.1 &&& ringBit x o ≠ 0 ∨ (ringAt x o).take 8 ≠ RING_MAGIC ∨ ringNewest x o = 0 ∨
+      nowSlot < ringNewest x o) :
+    ringSlotStep x mask nowSlot st o = .error INVALID_ACCOUNT_DATA := by
+  rw [ringSlotStep_eq, if_neg hc, if_pos hr]
+
+/-- With the rows before row `o` accepted (state `st`) and the row `o` refused, the rows' fold
+    refuses with the row's refusal. -/
+theorem ringSlotFold_refuses {x : List Nat} {mask nowSlot c : Nat} {pre post : List Nat} {o : Nat}
+    {init st : Nat × Nat × Nat}
+    (hpre : pre.foldlM (ringSlotStep x mask nowSlot) init = .ok st)
+    (hrow : ringSlotStep x mask nowSlot st o = .error c) :
+    (pre ++ o :: post).foldlM (ringSlotStep x mask nowSlot) init = .error c := by
+  rw [List.foldlM_append, hpre]
+  show (o :: post).foldlM (ringSlotStep x mask nowSlot) st = .error c
+  rw [List.foldlM_cons, hrow]
+  rfl
+
+/-- An accepted fold of the rows: the minimum newest slot of all rows is at most the start's and
+    each row's newest slot; each contributing row (bit in the mask) has a `MIMIRRNG` ring whose
+    newest slot is not 0, not after `nowSlot`, and at least the minimum over the contributing rows,
+    which is at most the start's. -/
+theorem ringSlotFold_ok {x : List Nat} {mask nowSlot : Nat} :
+    ∀ (rows : List Nat) (st st' : Nat × Nat × Nat),
+      rows.foldlM (ringSlotStep x mask nowSlot) st = .ok st' →
+      st'.2.1 ≤ st.2.1 ∧ st'.2.2 ≤ st.2.2 ∧
+      ∀ o ∈ rows, st'.2.1 ≤ ringNewest x o ∧
+        (mask &&& ringBit x o ≠ 0 → (ringAt x o).take 8 = RING_MAGIC ∧ ringNewest x o ≠ 0 ∧
+          ringNewest x o ≤ nowSlot ∧ st'.2.2 ≤ ringNewest x o) := by
+  intro rows
+  induction rows with
+  | nil =>
+    intro st st' h
+    have h' : (Except.ok st : Except Nat (Nat × Nat × Nat)) = .ok st' := h
+    injection h' with h'
+    subst h'
+    exact ⟨Nat.le_refl _, Nat.le_refl _, fun o ho => by simp at ho⟩
+  | cons o rest ih =>
+    intro st st' h
+    rw [List.foldlM_cons] at h
+    cases hs : ringSlotStep x mask nowSlot st o with
+    | error c => rw [hs] at h; cases h
+    | ok s1 =>
+      rw [hs] at h
+      have h2 : rest.foldlM (ringSlotStep x mask nowSlot) s1 = .ok st' := h
+      obtain ⟨i1, i2, i3⟩ := ih s1 st' h2
+      rw [ringSlotStep_eq] at hs
+      by_cases hc : mask &&& ringBit x o = 0
+      · rw [if_pos hc] at hs
+        injection hs with hs
+        subst hs
+        simp only at i1 i2
+        refine ⟨by omega, i2, ?_⟩
+        intro o' ho'
+        rcases List.mem_cons.mp ho' with he | ho'
+        · subst he
+          exact ⟨by omega, fun h => absurd hc h⟩
+        · exact i3 o' ho'
+      · rw [if_neg hc] at hs
+        by_cases hr : st.1 &&& ringBit x o ≠ 0 ∨ (ringAt x o).take 8 ≠ RING_MAGIC ∨
+            ringNewest x o = 0 ∨ ringNewest x o > nowSlot
+        · rw [if_pos hr] at hs
+          cases hs
+        · rw [if_neg hr] at hs
+          injection hs with hs
+          subst hs
+          simp only at i1 i2
+          simp only [not_or, ne_eq, Decidable.not_not, gt_iff_lt, Nat.not_lt] at hr
+          obtain ⟨_, hm, hn0, hns⟩ := hr
+          refine ⟨by omega, by omega, ?_⟩
+          intro o' ho'
+          rcases List.mem_cons.mp ho' with he | ho'
+          · subst he
+            exact ⟨by omega, fun _ => ⟨hm, hn0, hns, by omega⟩⟩
+          · exact i3 o' ho'
+
+/-- A snapshot shorter than 302 bytes (no source mask, u64 at 294) is refused with
+    `InvalidInstructionData`. -/
+theorem contributorRingSlot_short {x rows s : List Nat} {nowSlot : Nat} (hs : s.length < 302) :
+    contributorRingSlot x rows s nowSlot = .error INVALID_INSTRUCTION_DATA := by
+  unfold contributorRingSlot
+  rw [if_pos hs]
+
+/-- A refused fold of the rows is the answer. -/
+theorem contributorRingSlot_fold_error {x rows s : List Nat} {nowSlot c : Nat} (hs : 302 ≤ s.length)
+    (hf : rows.foldlM (ringSlotStep x (le s 294 8) nowSlot) (0, 2 ^ 64 - 1, 2 ^ 64 - 1) = .error c) :
+    contributorRingSlot x rows s nowSlot = .error c := by
+  unfold contributorRingSlot
+  rw [if_neg (by omega)]
+  simp only [hf]
+
+/-- After an accepted fold, the mask 0, bits seen other than the mask, or a number of bits seen
+    other than the snapshot's source count (byte 252) are refused with `InvalidAccountData`. -/
+theorem contributorRingSlot_mask_refused {x rows s : List Nat} {nowSlot seen all oldest : Nat}
+    (hs : 302 ≤ s.length)
+    (hf : rows.foldlM (ringSlotStep x (le s 294 8) nowSlot) (0, 2 ^ 64 - 1, 2 ^ 64 - 1) =
+      .ok (seen, all, oldest))
+    (hr : le s 294 8 = 0 ∨ seen ≠ le s 294 8 ∨ ones64 seen ≠ s[252]!) :
+    contributorRingSlot x rows s nowSlot = .error INVALID_ACCOUNT_DATA := by
+  unfold contributorRingSlot
+  rw [if_neg (by omega)]
+  simp only [hf]
+  rw [if_pos hr]
+
+/-- An accepted answer: the snapshot has its mask, the rows' fold is accepted with the bits seen
+    equal to the mask (not 0) and as many as the snapshot's source count, and the answer is the
+    fold's two minimum slots. -/
+theorem contributorRingSlot_ok {x rows s : List Nat} {nowSlot all oldest : Nat}
+    (h : contributorRingSlot x rows s nowSlot = .ok (all, oldest)) :
+    302 ≤ s.length ∧ le s 294 8 ≠ 0 ∧
+      rows.foldlM (ringSlotStep x (le s 294 8) nowSlot) (0, 2 ^ 64 - 1, 2 ^ 64 - 1) =
+        .ok (le s 294 8, all, oldest) ∧ ones64 (le s 294 8) = s[252]! := by
+  unfold contributorRingSlot at h
+  by_cases hs : s.length < 302
+  · rw [if_pos hs] at h; cases h
+  rw [if_neg hs] at h
+  cases hf : rows.foldlM (ringSlotStep x (le s 294 8) nowSlot) (0, 2 ^ 64 - 1, 2 ^ 64 - 1) with
+  | error c => simp only [hf] at h; cases h
+  | ok st =>
+    obtain ⟨seen, a, o⟩ := st
+    simp only [hf] at h
+    by_cases hr : le s 294 8 = 0 ∨ seen ≠ le s 294 8 ∨ ones64 seen ≠ s[252]!
+    · rw [if_pos hr] at h; cases h
+    rw [if_neg hr] at h
+    injection h with h
+    injection h with h1 h2
+    subst h1; subst h2
+    simp only [not_or, ne_eq, Decidable.not_not] at hr
+    obtain ⟨h0, hseen, hcount⟩ := hr
+    subst hseen
+    exact ⟨by omega, h0, rfl, hcount⟩
+
 end RealSpec.OracleEvidence

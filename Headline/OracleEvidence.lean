@@ -3,7 +3,8 @@
   `Interface.OracleEvidence` and `Props/OracleEvidence.lean`: the evidence decision (each refusal
   with its condition, the stale band, what an accepted record satisfies and when a record is
   accepted), the snapshot's agreement with the record, the dual decision, the membership length,
-  the converter block's offset, the converter's leg and the degraded publication's converter.
+  the converter block's offset, the converter's leg, the degraded publication's converter and the
+  oldest contributor ring slot.
 -/
 module
 public import Interface.OracleEvidence
@@ -367,5 +368,84 @@ theorem degraded_converter_accepted {m : Model} (h : RefinesDegraded m) (x : Sli
   rw [hv]
   exact ⟨c, cs, hcs, hb, by rw [← hl]; exact hlen, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11,
     a12, a13, a14, a15, a16, a17, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-! ## The oldest contributor ring slot -/
+
+/-- With a snapshot shorter than 302 bytes (no source mask, u64 at 294), `contributor_ring_slot`
+    (at most 10 rows, each row's ring inside the account) refuses with `InvalidInstructionData`. -/
+theorem contributor_ring_slot_short {m : Model} (h : RefinesRingSlot m) (x : Slice Std.U8)
+    (g : m.Geo) (n : Std.Usize) (s : Slice Std.U8) (nowSlot : Std.U64) (hn : n.val ≤ 10)
+    (hin : ∀ r, r < n.val → ((m.geom g).rows[r]!).1 + 944 ≤ x.val.length)
+    (hs : s.val.length < 302) :
+    ∃ e, m.contributor_ring_slot x g n s nowSlot = ok (.Err e) ∧
+      m.code e = INVALID_INSTRUCTION_DATA := by
+  have hl : (bytes s).length = s.val.length := by simp [bytes]
+  exact (h x g n s nowSlot hn hin).spec_err (contributorRingSlot_short (by rw [hl]; exact hs))
+
+/-- `contributor_ring_slot` never panics on its domain (at most 10 rows, each row's ring inside the
+    account), and refuses with `InvalidAccountData` when the rows before a row `o` (row starts
+    `pre`, then `o`) are accepted (state `st`: the bits seen and the two minimum slots) and row `o`
+    contributes (its ring's bit, `2 ^` byte 48 of the ring, is in the snapshot's mask, u64 at 294)
+    while its bit was already seen, its ring (544 bytes at `o + 400`) does not open with
+    `MIMIRRNG`, or its newest slot (u64 at 64 of the ring) is 0 or after `nowSlot`. -/
+theorem contributor_ring_slot_row_refuses {m : Model} (h : RefinesRingSlot m) (x : Slice Std.U8)
+    (g : m.Geo) (n : Std.Usize) (s : Slice Std.U8) (nowSlot : Std.U64) (hn : n.val ≤ 10)
+    (hin : ∀ r, r < n.val → ((m.geom g).rows[r]!).1 + 944 ≤ x.val.length)
+    (hs : 302 ≤ s.val.length) (pre post : List Nat) (o : Nat) (st : Nat × Nat × Nat)
+    (hrows : ((m.geom g).rows.take n.val).map (·.1) = pre ++ o :: post)
+    (hpre : pre.foldlM (ringSlotStep (bytes x) (le (bytes s) 294 8) nowSlot.val)
+      (0, 2 ^ 64 - 1, 2 ^ 64 - 1) = .ok st)
+    (hc : le (bytes s) 294 8 &&& ringBit (bytes x) o ≠ 0)
+    (hr : st.1 &&& ringBit (bytes x) o ≠ 0 ∨ (ringAt (bytes x) o).take 8 ≠ RING_MAGIC ∨
+      ringNewest (bytes x) o = 0 ∨ nowSlot.val < ringNewest (bytes x) o) :
+    ∃ e, m.contributor_ring_slot x g n s nowSlot = ok (.Err e) ∧
+      m.code e = INVALID_ACCOUNT_DATA := by
+  have hl : (bytes s).length = s.val.length := by simp [bytes]
+  have hspec := h x g n s nowSlot hn hin
+  rw [hrows] at hspec
+  exact hspec.spec_err (contributorRingSlot_fold_error (by rw [hl]; exact hs)
+    (ringSlotFold_refuses hpre (ringSlotStep_refuses hc hr)))
+
+/-- After the rows are accepted (bits seen `seen`), `contributor_ring_slot` refuses with
+    `InvalidAccountData` a mask of 0, bits seen other than the mask, or a number of bits seen other
+    than the snapshot's source count (byte 252). -/
+theorem contributor_ring_slot_mask_refuses {m : Model} (h : RefinesRingSlot m) (x : Slice Std.U8)
+    (g : m.Geo) (n : Std.Usize) (s : Slice Std.U8) (nowSlot : Std.U64) (hn : n.val ≤ 10)
+    (hin : ∀ r, r < n.val → ((m.geom g).rows[r]!).1 + 944 ≤ x.val.length)
+    (hs : 302 ≤ s.val.length) (seen all oldest : Nat)
+    (hf : (((m.geom g).rows.take n.val).map (·.1)).foldlM
+      (ringSlotStep (bytes x) (le (bytes s) 294 8) nowSlot.val) (0, 2 ^ 64 - 1, 2 ^ 64 - 1) =
+        .ok (seen, all, oldest))
+    (hr : le (bytes s) 294 8 = 0 ∨ seen ≠ le (bytes s) 294 8 ∨ ones64 seen ≠ (bytes s)[252]!) :
+    ∃ e, m.contributor_ring_slot x g n s nowSlot = ok (.Err e) ∧
+      m.code e = INVALID_ACCOUNT_DATA := by
+  have hl : (bytes s).length = s.val.length := by simp [bytes]
+  exact (h x g n s nowSlot hn hin).spec_err
+    (contributorRingSlot_mask_refused (by rw [hl]; exact hs) hf hr)
+
+/-- An accepted answer `p = (all, oldest)` of `contributor_ring_slot`: the snapshot has its mask
+    (not 0); the rows' fold is accepted with the bits seen equal to the mask and as many as the
+    snapshot's source count (byte 252); both slots are at most `2^64 - 1`; `all` is at most every
+    row's newest slot; every contributing row (its bit in the mask) has a ring opening with
+    `MIMIRRNG` whose newest slot is not 0, not after `nowSlot`, and at least `oldest`. -/
+theorem contributor_ring_slot_accepted {m : Model} (h : RefinesRingSlot m) (x : Slice Std.U8)
+    (g : m.Geo) (n : Std.Usize) (s : Slice Std.U8) (nowSlot : Std.U64) (hn : n.val ≤ 10)
+    (hin : ∀ r, r < n.val → ((m.geom g).rows[r]!).1 + 944 ≤ x.val.length)
+    (p : Std.U64 × Std.U64) (hok : m.contributor_ring_slot x g n s nowSlot = ok (.Ok p)) :
+    302 ≤ s.val.length ∧ le (bytes s) 294 8 ≠ 0 ∧
+      (((m.geom g).rows.take n.val).map (·.1)).foldlM
+        (ringSlotStep (bytes x) (le (bytes s) 294 8) nowSlot.val) (0, 2 ^ 64 - 1, 2 ^ 64 - 1) =
+          .ok (le (bytes s) 294 8, p.1.val, p.2.val) ∧
+      ones64 (le (bytes s) 294 8) = (bytes s)[252]! ∧
+      p.1.val ≤ 2 ^ 64 - 1 ∧ p.2.val ≤ 2 ^ 64 - 1 ∧
+      ∀ o ∈ ((m.geom g).rows.take n.val).map (·.1), p.1.val ≤ ringNewest (bytes x) o ∧
+        (le (bytes s) 294 8 &&& ringBit (bytes x) o ≠ 0 →
+          (ringAt (bytes x) o).take 8 = RING_MAGIC ∧ ringNewest (bytes x) o ≠ 0 ∧
+          ringNewest (bytes x) o ≤ nowSlot.val ∧ p.2.val ≤ ringNewest (bytes x) o) := by
+  have hspec := (h x g n s nowSlot hn hin).ok_spec hok
+  have hl : (bytes s).length = s.val.length := by simp [bytes]
+  obtain ⟨hs, h0, hf, hcount⟩ := contributorRingSlot_ok hspec
+  obtain ⟨b1, b2, hall⟩ := ringSlotFold_ok _ _ _ hf
+  exact ⟨by rw [← hl]; exact hs, h0, hf, hcount, b1, b2, hall⟩
 
 end Headline.OracleEvidence
