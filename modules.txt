@@ -252,3 +252,7 @@ Headline.EpisodeCodec
 Spec.MatcherCapture
 Interface.MatcherCapture
 Headline.MatcherCapture
+Spec.MarketCodec
+Props.MarketCodec
+Interface.MarketCodec
+Headline.MarketCodec
