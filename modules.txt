@@ -242,3 +242,7 @@ Headline.Increase
 Headline.FreezeCore
 Headline.Freeze
 Headline.Accept
+Spec.OracleStored
+Interface.OracleStored
+Props.OracleStored
+Headline.OracleStored
