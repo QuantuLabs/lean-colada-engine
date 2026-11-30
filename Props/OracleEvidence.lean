@@ -313,4 +313,87 @@ theorem classicConverterLeg_ok {x : List Nat} {conv : Converter} {lp : Bool} {l 
     simp only [not_or, Nat.not_lt] at hp
     exact ⟨base, rfl, by omega, hp.1, hp.2.1, hp.2.2, h.symm⟩
 
+/-! ## The degraded publication's converter -/
+
+/-- One of the seventeen refusals of `degraded_converter` holds exactly when one of these
+    seventeen conditions holds (`c` the converter block's start, `cs` its snapshot). -/
+theorem degradedRefusals_any_iff (x : List Nat) (c : Nat) (cs feed : List Nat)
+    (publicationSlot carriedSlot maxAge : Nat) (quoteMint : List Nat) :
+    (degradedRefusals x c cs feed publicationSlot carriedSlot maxAge quoteMint).any id = true ↔
+      (cs.take 8 ≠ SNAPSHOT_MAGIC ∨ (x.drop (c + 16)).take 32 = List.replicate 32 0 ∨
+        (x.drop (c + 16)).take 32 ≠ feed ∨ (cs.drop 16).take 32 ≠ (x.drop (c + 16)).take 32 ∨
+        cs[104]! ≠ 0 ∨ cs[107]! = 7 ∨ le cs 96 8 = 0 ∨ publicationSlot < le cs 116 8 ∨
+        maxAge < carriedSlot - le cs 116 8 ∨ le cs 116 8 < le cs 164 8 ∨
+        le x (c + 701) 8 < le cs 164 8 ∨ le cs 124 8 < le cs 116 8 ∨ le cs 456 16 = 0 ∨
+        (x.drop (c + 80)).take 32 ≠ quoteMint ∨ le cs 216 16 = 0 ∨
+        le cs 200 16 < le cs 216 16 ∨ le cs 232 16 < le cs 200 16) := by
+  simp only [degradedRefusals, List.any_cons, List.any_nil, id_eq, Bool.or_false, Bool.or_eq_true,
+    decide_eq_true_eq, gt_iff_lt]
+
+/-- Without a converter block, `degradedConverter` refuses with the block's refusal. -/
+theorem degradedConverter_no_block {x feed quoteMint : List Nat} {ps carried maxAge e : Nat}
+    (hb : classicConverterAt x = .error e) :
+    degradedConverter x feed ps carried maxAge quoteMint = .error e := by
+  unfold degradedConverter
+  rw [hb]
+
+/-- With a converter block at `c` but no 512-byte converter snapshot at `c + 1285`,
+    `degradedConverter` refuses with `InvalidAccountData`. -/
+theorem degradedConverter_no_snapshot {x feed quoteMint : List Nat} {ps carried maxAge c : Nat}
+    (hb : classicConverterAt x = .ok c) (hl : x.length < c + 1285 + 512) :
+    degradedConverter x feed ps carried maxAge quoteMint = .error INVALID_ACCOUNT_DATA := by
+  unfold degradedConverter
+  rw [hb]
+  simp only [hl, ↓reduceIte]
+
+/-- With the block and its snapshot in the account, `degradedConverter` refuses with
+    `InvalidAccountData` when one of the seventeen refusals holds. -/
+theorem degradedConverter_refused {x feed quoteMint : List Nat} {ps carried maxAge c : Nat}
+    (hb : classicConverterAt x = .ok c) (hl : c + 1285 + 512 ≤ x.length)
+    (hr : (degradedRefusals x c ((x.drop (c + 1285)).take 512) feed ps carried maxAge
+      quoteMint).any id = true) :
+    degradedConverter x feed ps carried maxAge quoteMint = .error INVALID_ACCOUNT_DATA := by
+  unfold degradedConverter
+  rw [hb]
+  have h1 : ¬ x.length < c + 1285 + 512 := by omega
+  simp only [h1, ↓reduceIte, hr]
+
+/-- An accepted degraded converter: the account holds the converter block at `c` and its 512-byte
+    snapshot `cs` at `c + 1285`; none of the seventeen refusals holds; and the converter is the
+    requested feed with the snapshot's revision, slot, valid-until slot, bounds and floor, without
+    support. -/
+theorem degradedConverter_ok {x feed quoteMint : List Nat} {ps carried maxAge : Nat}
+    {conv : Converter} (h : degradedConverter x feed ps carried maxAge quoteMint = .ok conv) :
+    ∃ c cs, cs = (x.drop (c + 1285)).take 512 ∧ classicConverterAt x = .ok c ∧
+      c + 1285 + 512 ≤ x.length ∧
+      cs.take 8 = SNAPSHOT_MAGIC ∧ (x.drop (c + 16)).take 32 ≠ List.replicate 32 0 ∧
+      (x.drop (c + 16)).take 32 = feed ∧ (cs.drop 16).take 32 = feed ∧ cs[104]! = 0 ∧
+      cs[107]! ≠ 7 ∧ le cs 96 8 ≠ 0 ∧ le cs 116 8 ≤ ps ∧ carried - le cs 116 8 ≤ maxAge ∧
+      le cs 164 8 ≤ le cs 116 8 ∧ le cs 164 8 ≤ le x (c + 701) 8 ∧ le cs 116 8 ≤ le cs 124 8 ∧
+      le cs 456 16 ≠ 0 ∧ (x.drop (c + 80)).take 32 = quoteMint ∧ le cs 216 16 ≠ 0 ∧
+      le cs 216 16 ≤ le cs 200 16 ∧ le cs 200 16 ≤ le cs 232 16 ∧
+      conv = { feed := feed, revision := le cs 96 8, slot := le cs 116 8,
+               validUntil := le cs 124 8, lower := le cs 216 16, upper := le cs 232 16,
+               floor := le cs 456 16, support := none } := by
+  unfold degradedConverter at h
+  cases hb : classicConverterAt x with
+  | error e => rw [hb] at h; cases h
+  | ok c =>
+    rw [hb] at h
+    by_cases h1 : x.length < c + 1285 + 512
+    · simp only [h1, ↓reduceIte] at h; cases h
+    simp only [h1, ↓reduceIte] at h
+    cases hr : (degradedRefusals x c ((x.drop (c + 1285)).take 512) feed ps carried maxAge
+        quoteMint).any id with
+    | true => simp only [hr, ↓reduceIte] at h; try cases h
+    | false =>
+      simp only [hr, Bool.false_eq_true, ↓reduceIte, Except.ok.injEq] at h
+      simp only [degradedRefusals, List.any_cons, List.any_nil, id_eq, Bool.or_false,
+        Bool.or_eq_false_iff, decide_eq_false_iff_not, gt_iff_lt, ne_eq, Decidable.not_not,
+        Nat.not_lt] at hr
+      obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17⟩ := hr
+      refine ⟨c, _, rfl, rfl, by omega, a1, a2, a3, a4.trans a3, a5, a6, a7, a8, a9, a10, a11,
+        a12, a13, a14, a15, a16, a17, ?_⟩
+      rw [← h, a3]
+
 end RealSpec.OracleEvidence

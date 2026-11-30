@@ -2,8 +2,8 @@
   Headline theorems on the extracted functions of `oracle/evidence.rs`, from
   `Interface.OracleEvidence` and `Props/OracleEvidence.lean`: the evidence decision (each refusal
   with its condition, the stale band, what an accepted record satisfies and when a record is
-  accepted), the snapshot's agreement with the record, the dual decision, the membership length
-  and the converter block's offset.
+  accepted), the snapshot's agreement with the record, the dual decision, the membership length,
+  the converter block's offset, the converter's leg and the degraded publication's converter.
 -/
 module
 public import Interface.OracleEvidence
@@ -284,5 +284,88 @@ theorem classic_converter_leg_accepted {m : Model} (h : Refines m) (x : Slice St
   obtain ⟨base, hb, hlen, h0, h1, h2, hl2⟩ := classicConverterLeg_ok hrv.symm
   rw [hl2]
   exact ⟨base, hb, by rw [← hl]; exact hlen, h0, h1, h2, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-! ## The degraded publication's converter -/
+
+/-- With a converter block at `c` (`classicConverterAt`) but no 512-byte converter snapshot at
+    `c + 1285`, `degraded_converter` refuses with `InvalidAccountData` (without a block it refuses
+    as `classic_converter_at` does). -/
+theorem degraded_converter_no_snapshot {m : Model} (h : RefinesDegraded m) (x : Slice Std.U8)
+    (feed : Array Std.U8 32#usize) (ps carried : Std.U64) (maxAge : Std.U16)
+    (quote : Array Std.U8 32#usize) (c : Nat) (hb : classicConverterAt (bytes x) = .ok c)
+    (hl : x.val.length < c + 1285 + 512) :
+    ∃ e, m.degraded_converter x feed ps carried maxAge quote = ok (.Err e) ∧
+      m.code e = INVALID_ACCOUNT_DATA := by
+  have hl' : (bytes x).length = x.val.length := by simp [bytes]
+  exact (h x feed ps carried maxAge quote).spec_err
+    (degradedConverter_no_snapshot hb (by rw [hl']; exact hl))
+
+/-- `degraded_converter` never panics, and with the converter block at `c` and its snapshot `cs`
+    (512 bytes at `c + 1285`) in the account it refuses with `InvalidAccountData` when one of these
+    seventeen conditions holds: 1. the snapshot does not start with the snapshot magic; 2. the
+    converter's feed (32 bytes at `c + 16`) is zero; 3. it is not the requested feed; 4. the
+    snapshot's feed (32 bytes at 16) is not the converter's; 5. the snapshot's status (byte 104) is
+    not 0; 6. its source (byte 107) is 7; 7. its revision (u64 at 96) is 0; 8. its slot (u64 at 116)
+    is after the publication slot; 9. the carried slot is more than `maxAge` after it; 10. its
+    window end slot (u64 at 164) is after its slot; 11. the converter's own slot (u64 at
+    `c + 701`) is before that end slot; 12. its valid-until slot (u64 at 124) is before its slot;
+    13. its floor (u128 at 456) is 0; 14. the converter's quote mint (32 bytes at `c + 80`) is not
+    the requested one; 15. its lower bound (u128 at 216) is 0; 16. its price (u128 at 200) is below
+    the lower bound; 17. its upper bound (u128 at 232) is below the price. -/
+theorem degraded_converter_refuses {m : Model} (h : RefinesDegraded m) (x : Slice Std.U8)
+    (feed : Array Std.U8 32#usize) (ps carried : Std.U64) (maxAge : Std.U16)
+    (quote : Array Std.U8 32#usize) (c : Nat) (cs : List Nat)
+    (hb : classicConverterAt (bytes x) = .ok c) (hl : c + 1285 + 512 ≤ x.val.length)
+    (hcs : cs = ((bytes x).drop (c + 1285)).take 512)
+    (hr : cs.take 8 ≠ SNAPSHOT_MAGIC ∨ ((bytes x).drop (c + 16)).take 32 = List.replicate 32 0 ∨
+      ((bytes x).drop (c + 16)).take 32 ≠ feed.val.map (·.val) ∨
+      (cs.drop 16).take 32 ≠ ((bytes x).drop (c + 16)).take 32 ∨ cs[104]! ≠ 0 ∨ cs[107]! = 7 ∨
+      le cs 96 8 = 0 ∨ ps.val < le cs 116 8 ∨ maxAge.val < carried.val - le cs 116 8 ∨
+      le cs 116 8 < le cs 164 8 ∨ le (bytes x) (c + 701) 8 < le cs 164 8 ∨
+      le cs 124 8 < le cs 116 8 ∨ le cs 456 16 = 0 ∨
+      ((bytes x).drop (c + 80)).take 32 ≠ quote.val.map (·.val) ∨ le cs 216 16 = 0 ∨
+      le cs 200 16 < le cs 216 16 ∨ le cs 232 16 < le cs 200 16) :
+    ∃ e, m.degraded_converter x feed ps carried maxAge quote = ok (.Err e) ∧
+      m.code e = INVALID_ACCOUNT_DATA := by
+  subst hcs
+  have hl' : (bytes x).length = x.val.length := by simp [bytes]
+  exact (h x feed ps carried maxAge quote).spec_err
+    (degradedConverter_refused hb (by rw [hl']; exact hl)
+      ((degradedRefusals_any_iff _ _ _ _ _ _ _ _).mpr hr))
+
+/-- An accepted degraded converter: the account holds the converter block at `c` and its snapshot
+    `cs` (512 bytes at `c + 1285`), none of the seventeen refusals holds (the snapshot magic; a
+    converter feed that is not zero and is the requested feed and the snapshot's; status 0;
+    source not 7; a revision not 0; a snapshot slot at most the publication slot, at most `maxAge`
+    before the carried slot, at or after the window end slot and at most the valid-until slot; a
+    window end slot at most the converter's own slot; a floor not 0; the requested quote mint; a
+    lower bound not 0 and the price between the bounds), and the converter returned is the
+    requested feed with the snapshot's revision, slot, valid-until slot, lower and upper bounds and
+    floor, without support. -/
+theorem degraded_converter_accepted {m : Model} (h : RefinesDegraded m) (x : Slice Std.U8)
+    (feed : Array Std.U8 32#usize) (ps carried : Std.U64) (maxAge : Std.U16)
+    (quote : Array Std.U8 32#usize) (v : m.Conv)
+    (hok : m.degraded_converter x feed ps carried maxAge quote = ok (.Ok v)) :
+    ∃ c cs, cs = ((bytes x).drop (c + 1285)).take 512 ∧ classicConverterAt (bytes x) = .ok c ∧
+      c + 1285 + 512 ≤ x.val.length ∧
+      cs.take 8 = SNAPSHOT_MAGIC ∧ ((bytes x).drop (c + 16)).take 32 ≠ List.replicate 32 0 ∧
+      ((bytes x).drop (c + 16)).take 32 = feed.val.map (·.val) ∧
+      (cs.drop 16).take 32 = feed.val.map (·.val) ∧ cs[104]! = 0 ∧ cs[107]! ≠ 7 ∧
+      le cs 96 8 ≠ 0 ∧ le cs 116 8 ≤ ps.val ∧ carried.val - le cs 116 8 ≤ maxAge.val ∧
+      le cs 164 8 ≤ le cs 116 8 ∧ le cs 164 8 ≤ le (bytes x) (c + 701) 8 ∧
+      le cs 116 8 ≤ le cs 124 8 ∧ le cs 456 16 ≠ 0 ∧
+      ((bytes x).drop (c + 80)).take 32 = quote.val.map (·.val) ∧ le cs 216 16 ≠ 0 ∧
+      le cs 216 16 ≤ le cs 200 16 ∧ le cs 200 16 ≤ le cs 232 16 ∧
+      (m.conv v).feed = feed.val.map (·.val) ∧ (m.conv v).revision = le cs 96 8 ∧
+      (m.conv v).slot = le cs 116 8 ∧ (m.conv v).validUntil = le cs 124 8 ∧
+      (m.conv v).lower = le cs 216 16 ∧ (m.conv v).upper = le cs 232 16 ∧
+      (m.conv v).floor = le cs 456 16 ∧ (m.conv v).support = none := by
+  have hs := (h x feed ps carried maxAge quote).ok_spec hok
+  have hl : (bytes x).length = x.val.length := by simp [bytes]
+  obtain ⟨c, cs, hcs, hb, hlen, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14,
+    a15, a16, a17, hv⟩ := degradedConverter_ok hs
+  rw [hv]
+  exact ⟨c, cs, hcs, hb, by rw [← hl]; exact hlen, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11,
+    a12, a13, a14, a15, a16, a17, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end Headline.OracleEvidence
