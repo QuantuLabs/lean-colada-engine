@@ -242,3 +242,14 @@ Headline.Increase
 Headline.FreezeCore
 Headline.Freeze
 Headline.Accept
+# Codecs of MarketMarginVNext and OwnerBucketTraderVNext (state/accounts.rs).
+Spec.ByteLayout
+Spec.MarginCodecM
+Spec.BucketCodecM
+Props.ByteLayout
+Props.MarginCodec
+Props.BucketCodec
+Interface.MarginCodec
+Interface.BucketCodec
+Headline.MarginCodec
+Headline.BucketCodec
