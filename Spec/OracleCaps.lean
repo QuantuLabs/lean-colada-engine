@@ -240,6 +240,18 @@ theorem overlap_none_iff {legs : List (Support × Bool)} (h1 : ¬ (real legs = [
   cases (real legs).any (fun l => l.1.isNone) <;> cases sampledSet legs <;>
     cases short (common legs) <;> simp
 
+/-- On every leg list, refused exactly when the leg set is sampled and a real leg has no support
+    or the common support is missing, inverted or shorter than 120 s: a sampled leg set has a real
+    leg, so the all-`POINT` case is never refused. -/
+theorem overlap_none_iff_any (legs : List (Support × Bool)) :
+    overlap legs = none ↔
+      sampledSet legs = true ∧
+      ((real legs).any (fun l => l.1.isNone) = true ∨ short (common legs) = true) := by
+  by_cases h1 : real legs = [] ∧ legs ≠ []
+  · rw [overlap_all_point h1.2 h1.1]
+    simp [sampledSet, h1.1]
+  · exact overlap_none_iff h1
+
 /-- Without a sampled leg set, `overlap` never refuses: it answers `None` when a real leg has no
     support, else the common support. -/
 theorem overlap_unsampled {legs : List (Support × Bool)} (hs : sampledSet legs = false)
