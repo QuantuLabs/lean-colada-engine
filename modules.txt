@@ -242,7 +242,7 @@ Headline.Increase
 Headline.FreezeCore
 Headline.Freeze
 Headline.Accept
-# LEAN-P13: the eight cross collateral moves of cross.rs, both ways, refusals included; the four conversions to ProgramError of error.rs (feature solana); wide of net_exposure_within_limit, stated alone.
+# LEAN-P13: the eight cross collateral moves of cross.rs, both ways, refusals included; the four conversions to ProgramError of error.rs (feature solana); wide of net_exposure_within_limit, stated alone; the cross moves with the two account encoders of state/cross.rs.
 Spec.CrossM
 Props.CrossM
 Interface.CrossM
@@ -253,3 +253,7 @@ Headline.ProgramError
 Spec.NetWideM
 Interface.NetWide
 Headline.NetWide
+Spec.CrossMEnc
+Props.CrossMEnc
+Interface.CrossMEnc
+Headline.CrossMEnc
