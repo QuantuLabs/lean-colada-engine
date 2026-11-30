@@ -11,7 +11,7 @@
 -/
 module
 @[expose] public section
-namespace RealSpec.CrossM
+namespace Spec.CrossM
 
 /-- `u64::MAX`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
@@ -234,4 +234,4 @@ def sweep (b : Bucket) (a : Alloc) (eb ea : Nat) : Except Nat (Step (Bucket × A
      { status := .swept, funded := 0, required := 0, returnable := 0,
        revision := a.revision + 1 }))
 
-end RealSpec.CrossM
+end Spec.CrossM

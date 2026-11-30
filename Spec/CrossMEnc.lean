@@ -10,8 +10,8 @@
 module
 public import Spec.CrossM
 @[expose] public section
-namespace RealSpec.CrossMEnc
-open RealSpec.CrossM
+namespace Spec.CrossMEnc
+open Spec.CrossM
 
 /-- `EngineError::InvalidAccountData`, a built-in variant, read as `2^32 + 2`. -/
 def INVALID_ACCOUNT_DATA : Nat := 2 ^ 32 + 2
@@ -29,4 +29,4 @@ def statusOk (a : Alloc) : Bool :=
   | .reserved =>
     a.funded != 0 && a.required != 0 && decide (a.required ≤ a.funded) && a.returnable == 0
 
-end RealSpec.CrossMEnc
+end Spec.CrossMEnc

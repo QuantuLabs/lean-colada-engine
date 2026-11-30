@@ -13,7 +13,7 @@ public import Spec.RouteRestCapsM
 open Aeneas Aeneas.Std Result
 
 namespace Interface.RouteRestCaps
-open RealSpec.RouteRestCapsM
+open Spec.RouteRestCapsM
 
 /-- `EngineError::InvalidAccountData`, a built-in variant, read as `2^32 + 2`. -/
 def INVALID_ACCOUNT_DATA : Nat := 2 ^ 32 + 2

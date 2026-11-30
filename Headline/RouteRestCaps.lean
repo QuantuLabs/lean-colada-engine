@@ -14,7 +14,7 @@ public import Headline.RouteRest
 open Aeneas Aeneas.Std Result
 
 namespace Headline.RouteRestCaps
-open Interface.RouteRestCaps RealSpec.RouteRestCapsM RealSpec.RouteRestM
+open Interface.RouteRestCaps Spec.RouteRestCapsM RealSpec.RouteRestM
 
 variable {m : Interface.RouteRest.Model}
 

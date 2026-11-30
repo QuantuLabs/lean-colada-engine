@@ -16,9 +16,9 @@ open Interface.NetWide
 variable {m : Model}
 
 /-- What the specification's limbs are, as numbers. -/
-theorem spec_limbs {a b hi lo : Nat} (h : (hi, lo) = RealSpec.NetWideM.wide a b) :
+theorem spec_limbs {a b hi lo : Nat} (h : (hi, lo) = Spec.NetWideM.wide a b) :
     hi = a * b / 2 ^ 64 ∧ lo = a * b % 2 ^ 64 := by
-  simp only [RealSpec.NetWideM.wide, Prod.mk.injEq] at h
+  simp only [Spec.NetWideM.wide, Prod.mk.injEq] at h
   exact h
 
 /-- `wide` answers on every input: it does not panic and does not fail an arithmetic check. -/

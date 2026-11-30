@@ -15,7 +15,7 @@ public import Spec.ProgramErrorM
 open Aeneas Aeneas.Std Result
 
 namespace Interface.ProgramError
-open RealSpec.ProgramErrorM
+open Spec.ProgramErrorM
 open Interface.Error (MathErr mathCode)
 
 /-- The extracted conversions, with an abstract `EngineError` `E` read as `Eng`, an abstract

@@ -3,14 +3,14 @@
   `oracle::route` calls (programs/engine, engine tree d8a4d29f): `sampled_floor_usdc` (caps.rs:55),
   the conversion of a sampled floor to USDC, and `overlap` (caps.rs:89), the common support of the
   priced legs. The definitions are those of lane p6's `Spec/OracleCaps.lean`, word for word, in the
-  namespace `RealSpec.RouteRestCapsM`. A refusal of these functions is always
+  namespace `Spec.RouteRestCapsM`. A refusal of these functions is always
   `InvalidAccountData`: the specifications answer `none` for it. `routeFloor` is the sampled floor
   of `oracle::route::sampled_floor_usdc` (route.rs:274) with them. Integers, options and lists
   only, nothing extracted.
 -/
 module
 @[expose] public section
-namespace RealSpec.RouteRestCapsM
+namespace Spec.RouteRestCapsM
 
 /-- A leg support: `none` (unsupported), or the interval `(start, end)` of its two clocks. -/
 abbrev Support := Option (Nat × Nat)
@@ -69,4 +69,4 @@ def routeFloor : Option Nat → Option Nat → Option (Option Nat)
   | some f, none => some (some f)
   | some f, some l => (sampledFloorUsdc f l 9).map some
 
-end RealSpec.RouteRestCapsM
+end Spec.RouteRestCapsM

@@ -14,7 +14,7 @@ public import Spec.CrossM
 open Aeneas Aeneas.Std Result
 
 namespace Interface.CrossM
-open RealSpec.CrossM
+open Spec.CrossM
 
 /-- The extracted moves and the two encoders, with an abstract `EngineError` `E` read through
     `code`, abstract buckets `B` and allocations `A`, the encoders' bytes `BB` and `AB`, and the
@@ -102,7 +102,7 @@ def Model.AnsBA (m : Model) (b : m.B) (a : m.A) (x : Result (core.result.Result 
   | .ok .same => x = ok (.Ok (b, a))
 
 /-- The two readers of an account determine it; the fields read are values of `u64`; and each
-    move is its specification in `RealSpec.CrossM` on every bucket, allocation and argument. -/
+    move is its specification in `Spec.CrossM` on every bucket, allocation and argument. -/
 structure Refines (m : Model) : Prop where
   bucket_ext : ∀ c c', m.bucket c = m.bucket c' → m.keepB c = m.keepB c' → c = c'
   alloc_ext : ∀ c c', m.alloc c = m.alloc c' → m.keepA c = m.keepA c' → c = c'

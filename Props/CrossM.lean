@@ -1,5 +1,5 @@
 /-
-  Properties of the hand specification of the eight cross collateral moves (`RealSpec.CrossM`):
+  Properties of the hand specification of the eight cross collateral moves (`Spec.CrossM`):
   for each move, what an answer that is not a refusal requires and what it answers; for the
   principal move and the sweep, the converse. Pure natural-number facts; they carry over to the
   extracted Rust through `Interface.CrossM.Refines`.
@@ -8,7 +8,7 @@ module
 public import Spec.CrossM
 @[expose] public section
 
-namespace RealSpec.CrossM
+namespace Spec.CrossM
 
 theorem not_ne_or {α β : Type} {x y : α} {z t : β} (h1 : x = y) (h2 : z = t) :
     ¬ (x ≠ y ∨ z ≠ t) :=
@@ -339,4 +339,4 @@ theorem sweep_write {b : Bucket} {a : Alloc} {eb ea : Nat} (h0 : a.status = .pen
     ite_eq_right (not_ne_or h1 h2), ite_eq_right (show ¬ a.status ≠ .pendingReturn from fun hc => hc h0),
     ite_eq_right (Nat.not_lt.2 h3), ite_eq_right (not_lt_or3 h4 h5 h6)]
 
-end RealSpec.CrossM
+end Spec.CrossM

@@ -5,9 +5,9 @@
 -/
 module
 @[expose] public section
-namespace RealSpec.NetWideM
+namespace Spec.NetWideM
 
 /-- `wide(a, b)`: `a × b` as (high limb, low limb), each of 64 bits. -/
 def wide (a b : Nat) : Nat × Nat := (a * b / 2 ^ 64, a * b % 2 ^ 64)
 
-end RealSpec.NetWideM
+end Spec.NetWideM

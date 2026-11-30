@@ -5,7 +5,7 @@
   `Interface/CrossM.lean`, and each encoder answering `Ok` exactly when its check passes,
   `InvalidAccountData` otherwise, never panicking. The checks on the fields the moves never write
   are read on the rest of the account (`bucketOk`, `allocKeysOk`); the allocation's status rule is
-  `RealSpec.CrossMEnc.statusOk` on the fields read.
+  `Spec.CrossMEnc.statusOk` on the fields read.
 -/
 module
 public import Interface.CrossM
@@ -14,7 +14,7 @@ public import Spec.CrossMEnc
 open Aeneas Aeneas.Std Result
 
 namespace Interface.CrossMEnc
-open RealSpec.CrossM RealSpec.CrossMEnc
+open Spec.CrossM Spec.CrossMEnc
 
 /-- The cross model, with the checks of the two encoders on the fields the moves never write:
     `bucketOk`, the bucket's collateral decimals in `6..=9`, its mint shape in `1..=3` and its five

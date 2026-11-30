@@ -1,6 +1,6 @@
 /-
   Properties of the status rule of `Spec/CrossMEnc.lean` against the eight cross moves
-  (`RealSpec.CrossM`): an allocation that a funding, a reservation, a cancellation or a sweep
+  (`Spec.CrossM`): an allocation that a funding, a reservation, a cancellation or a sweep
   writes passes the rule, whatever the allocation before; a consumption, a decrease and a pending
   return write an allocation that passes it when the allocation before passed it. Pure
   natural-number facts.
@@ -10,8 +10,8 @@ public import Props.CrossM
 public import Spec.CrossMEnc
 @[expose] public section
 
-namespace RealSpec.CrossMEnc
-open RealSpec.CrossM
+namespace Spec.CrossMEnc
+open Spec.CrossM
 
 theorem write_snd {nb b' : Bucket} {na a' : Alloc}
     (h : (Step.write (nb, na) : Step (Bucket × Alloc)) = .write (b', a')) : na = a' :=
@@ -107,4 +107,4 @@ theorem pendingReturn_status {a : Alloc} {er r : Nat} {na : Alloc} (ha : statusO
   · cases hst
   · cases hst
 
-end RealSpec.CrossMEnc
+end Spec.CrossMEnc

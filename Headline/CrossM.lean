@@ -12,7 +12,7 @@ public import Props.CrossM
 open Aeneas Aeneas.Std Result
 
 namespace Headline.CrossM
-open Interface.CrossM RealSpec.CrossM
+open Interface.CrossM Spec.CrossM
 
 /-- A call refused with the code `c`: it returns an error whose code is `c`. -/
 def Refuses (m : Model) {α : Type} (x : Result (core.result.Result α m.E)) (c : Nat) : Prop :=

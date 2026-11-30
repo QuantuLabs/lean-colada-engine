@@ -8,7 +8,7 @@
 -/
 module
 @[expose] public section
-namespace RealSpec.ProgramErrorM
+namespace Spec.ProgramErrorM
 
 /-- `solana_program_error::ProgramError` (3.0.1), its 26 variants in declaration order;
     `Custom` carries a `u32`. -/
@@ -72,4 +72,4 @@ def ofEngine : Eng → Prog
   | .uninitializedAccount => .uninitializedAccount
   | .custom c => .custom c
 
-end RealSpec.ProgramErrorM
+end Spec.ProgramErrorM

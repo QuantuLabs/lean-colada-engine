@@ -12,7 +12,7 @@ public import Props.CrossMEnc
 open Aeneas Aeneas.Std Result
 
 namespace Headline.CrossMEnc
-open Interface.CrossMEnc RealSpec.CrossM RealSpec.CrossMEnc
+open Interface.CrossMEnc Spec.CrossM Spec.CrossMEnc
 
 variable {m : Model}
 
@@ -121,7 +121,7 @@ theorem doneBA_of_ansBA (h : Refines m) {b : m.B} {a : m.A}
 /-! ## On valid accounts: no refusal by an encoder -/
 
 /-- On a bucket that passes its check, the principal move returns exactly what
-    `RealSpec.CrossM.principal` says: its refusal, or the bucket it writes. -/
+    `Spec.CrossM.principal` says: its refusal, or the bucket it writes. -/
 theorem principal_valid (h : Refines m) (b : m.B) (amount s r : Std.U64) (w : Bool)
     (hb : m.bucketOk (m.keepB b) = true) :
     m.DoneB b (m.principal b amount s r w)
@@ -129,7 +129,7 @@ theorem principal_valid (h : Refines m) (b : m.B) (amount s r : Std.U64) (w : Bo
   doneB_of_ansB h hb (h.moves.principal b amount s r w)
 
 /-- On a bucket that passes its check and an allocation whose keys pass theirs, a funding returns
-    exactly what `RealSpec.CrossM.fund` says (the allocation it writes always passes the status
+    exactly what `Spec.CrossM.fund` says (the allocation it writes always passes the status
     rule). -/
 theorem fund_valid (h : Refines m) (b : m.B) (a : m.A) (eb ea f q : Std.U64) (inc : Bool)
     (hb : m.bucketOk (m.keepB b) = true) (hk : m.allocKeysOk (m.keepA a) = true) :
@@ -157,7 +157,7 @@ theorem sweep_valid (h : Refines m) (b : m.B) (a : m.A) (eb ea : Std.U64)
   doneBA_of_ansBA h hb hk (fun _ _ hw => sweep_status hw) (h.moves.sweep b a eb ea)
 
 /-- On a bucket that passes its check and an allocation that passes its own (keys and status
-    rule), a consumption returns exactly what `RealSpec.CrossM.consume` says. -/
+    rule), a consumption returns exactly what `Spec.CrossM.consume` says. -/
 theorem consume_valid (h : Refines m) (b : m.B) (a : m.A) (eb ea f q : Std.U64)
     (hb : m.bucketOk (m.keepB b) = true) (hk : m.allocKeysOk (m.keepA a) = true)
     (hs : statusOk (m.alloc a) = true) :
@@ -166,14 +166,14 @@ theorem consume_valid (h : Refines m) (b : m.B) (a : m.A) (eb ea f q : Std.U64)
   doneBA_of_ansBA h hb hk (fun _ _ hw => consume_status hs hw) (h.moves.consume b a eb ea f q)
 
 /-- On an allocation that passes its check, a decrease returns exactly what
-    `RealSpec.CrossM.decrease` says. -/
+    `Spec.CrossM.decrease` says. -/
 theorem decrease_valid (h : Refines m) (a : m.A) (er q : Std.U64)
     (hk : m.allocKeysOk (m.keepA a) = true) (hs : statusOk (m.alloc a) = true) :
     m.DoneA a (m.decrease a er q) (decrease (m.alloc a) er.val q.val) :=
   doneA_of_ansA h hk (fun _ hw => decrease_status hs hw) (h.moves.decrease a er q)
 
 /-- On an allocation that passes its check, a pending return returns exactly what
-    `RealSpec.CrossM.pendingReturn` says. -/
+    `Spec.CrossM.pendingReturn` says. -/
 theorem pendingReturn_valid (h : Refines m) (a : m.A) (er r : Std.U64)
     (hk : m.allocKeysOk (m.keepA a) = true) (hs : statusOk (m.alloc a) = true) :
     m.DoneA a (m.pendingReturn a er r) (pendingReturn (m.alloc a) er.val r.val) :=
@@ -215,7 +215,7 @@ theorem ansBA_invalid_alloc (h : Refines m) {b : m.B} {a : m.A}
   refine encBA_invalid_alloc h (h2 ▸ hb) ?_
   rw [h4, hk, Bool.false_and]
 
-/-- On a bucket that fails its check, a principal move that `RealSpec.CrossM.principal` lets
+/-- On a bucket that fails its check, a principal move that `Spec.CrossM.principal` lets
     write is refused with `InvalidAccountData`. -/
 theorem principal_invalid (h : Refines m) {b : m.B} {amount s r : Std.U64} {w : Bool}
     {n : Bucket} (hb : m.bucketOk (m.keepB b) = false)
@@ -225,7 +225,7 @@ theorem principal_invalid (h : Refines m) {b : m.B} {amount s r : Std.U64} {w : 
   rw [hw] at ha
   exact ansB_invalid h hb ha
 
-/-- On a bucket that fails its check, a funding that `RealSpec.CrossM.fund` lets write is
+/-- On a bucket that fails its check, a funding that `Spec.CrossM.fund` lets write is
     refused with `InvalidAccountData`; so is one on a valid bucket with an allocation whose keys
     fail theirs. -/
 theorem fund_invalid (h : Refines m) {b : m.B} {a : m.A} {eb ea f q : Std.U64} {inc : Bool}
@@ -285,7 +285,7 @@ theorem sweep_invalid (h : Refines m) {b : m.B} {a : m.A} {eb ea : Std.U64} {nb 
   · exact ansBA_invalid_bucket h hbk ha
   · exact ansBA_invalid_alloc h hbk (hbad.resolve_left (by rw [hbk]; decide)) ha
 
-/-- On an allocation whose keys fail their check, a decrease that `RealSpec.CrossM.decrease`
+/-- On an allocation whose keys fail their check, a decrease that `Spec.CrossM.decrease`
     lets write is refused with `InvalidAccountData`. -/
 theorem decrease_invalid (h : Refines m) {a : m.A} {er q : Std.U64} {n : Alloc}
     (hk : m.allocKeysOk (m.keepA a) = false)

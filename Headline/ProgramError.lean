@@ -11,7 +11,7 @@ public import Interface.ProgramError
 open Aeneas Aeneas.Std Result
 
 namespace Headline.ProgramError
-open Interface.ProgramError RealSpec.ProgramErrorM
+open Interface.ProgramError Spec.ProgramErrorM
 open Interface.Error (MathErr mathCode)
 
 variable {m : Model}
