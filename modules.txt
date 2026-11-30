@@ -152,6 +152,7 @@ Interface.ExpireRewards
 Interface.SolvencyEncodes
 Interface.ValidateLive
 Interface.ConvertWide
+Interface.ConvertCallers
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -204,3 +205,4 @@ Headline.SolvencyEncodes
 Headline.ValidateLive
 Headline.RouteRest
 Headline.ConvertWide
+Headline.ConvertCallers
