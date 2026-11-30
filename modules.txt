@@ -397,3 +397,7 @@ Headline.CrossMEnc
 Spec.RouteRestCapsM
 Interface.RouteRestCaps
 Headline.RouteRestCaps
+
+Spec.OpenFee
+Interface.OpenFee
+Headline.OpenFee
