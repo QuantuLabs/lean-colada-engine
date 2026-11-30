@@ -242,6 +242,8 @@ Headline.Increase
 Headline.FreezeCore
 Headline.Freeze
 Headline.Accept
-# LEAN-P1: the closeout refresh and the two terminal freezes with the conversion they call.
+# LEAN-P1: the closeout refresh and the two terminal freezes with the conversion they call; the increase with its three U256 operations.
 Interface.QuoteCallers
 Headline.QuoteCallers
+Interface.IncreaseExact
+Headline.IncreaseExact
