@@ -249,3 +249,6 @@ Spec.EpisodeCodec
 Props.EpisodeCodec
 Interface.EpisodeCodec
 Headline.EpisodeCodec
+Spec.MatcherCapture
+Interface.MatcherCapture
+Headline.MatcherCapture
