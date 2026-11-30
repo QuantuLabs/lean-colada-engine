@@ -74,6 +74,7 @@ Spec.SolvencyEncodes
 Spec.ValidateLive
 Spec.ConvertWideM
 Spec.SecureFillM
+Spec.DecreaseM
 # Props: properties proven on the specifications only.
 Props.QuoteProps
 Props.QuoteExecProps
@@ -90,6 +91,7 @@ Spec.QuoteModesM
 Props.ExitTimeout
 Props.SessionOrder
 Props.ConvertWide
+Props.Decrease
 # Interface: the extracted functions and the equality statements (no extracted body).
 Interface.Basic
 Interface.ExitTimeout
@@ -153,6 +155,7 @@ Interface.SolvencyEncodes
 Interface.ValidateLive
 Interface.ConvertWide
 Interface.ConvertCallers
+Interface.Decrease
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -206,3 +209,4 @@ Headline.ValidateLive
 Headline.RouteRest
 Headline.ConvertWide
 Headline.ConvertCallers
+Headline.Decrease
