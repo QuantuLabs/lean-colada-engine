@@ -1,0 +1,29 @@
+/-
+  The margin encoder `MarketMarginVNext::encode` (`state/accounts.rs:328`) in the statements of the
+  reclassification of frozen settler rewards (`Interface/SettlerExpiry.lean`) and of the entry into
+  a non-oracle incident (`Interface/Incident.lean`), programs/engine at commit d8a4d29f. Those two
+  files keep the encoder opaque and assume that it returns on every margin. Here each `Refines` is
+  that of its file together with the statement that the encoder returns on every margin, which
+  holds on the extraction of the two functions with the encoder translated.
+  `Headline/MarginEncoder.lean` states their answers and their headline theorems without the
+  hypothesis.
+-/
+module
+public import Interface.SettlerExpiry
+public import Interface.Incident
+@[expose] public section
+open Aeneas Aeneas.Std Result
+
+namespace Interface.MarginEncoder
+
+/-- The statements of `Interface.SettlerExpiry`, and: the margin encoder returns on every margin. -/
+structure SettlerRefines (m : Interface.SettlerExpiry.Model) : Prop where
+  base : Interface.SettlerExpiry.Refines m
+  encode : ∀ x, ∃ r, m.encode x = ok r
+
+/-- The statements of `Interface.Incident`, and: the margin encoder returns on every margin. -/
+structure IncidentRefines (m : Interface.Incident.Model) : Prop where
+  base : Interface.Incident.Refines m
+  encode : ∀ x, ∃ r, m.encode x = ok r
+
+end Interface.MarginEncoder
