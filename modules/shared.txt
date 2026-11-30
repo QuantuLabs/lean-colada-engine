@@ -1,0 +1,8 @@
+# colada-shared modules, in import order; `scripts/check.sh shared` builds them one at a time.
+Shared.Spec.Hashes
+Shared.Spec.TerminalProof
+Shared.Interface.Basic
+Shared.Interface.Hashes
+Shared.Interface.TerminalProof
+Shared.Headline.Hashes
+Shared.Headline.TerminalProof

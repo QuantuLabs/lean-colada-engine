@@ -1,5 +1,5 @@
 name = "lean-colada-engine"
-defaultTargets = ["ColadaEngine", "Spec", "Props", "Interface", "Headline"]
+defaultTargets = ["ColadaEngine", "Spec", "Props", "Interface", "Headline", "Shared"]
 
 # Aeneas Lean backend, nightly-2026.11.25-fb44cb4 (Lean v4.36.0, Mathlib v4.36.0).
 # `vendor/aeneas-lean` is a link to its `backends/lean` directory: `scripts/link-aeneas.sh <dir>`.
@@ -32,3 +32,9 @@ globs = ["Interface.+"]
 [[lean_lib]]
 name = "Headline"
 globs = ["Headline.+"]
+
+# colada-shared: specifications, interface and headline theorems (Shared/Spec, Shared/Interface,
+# Shared/Headline).
+[[lean_lib]]
+name = "Shared"
+globs = ["Shared.+"]

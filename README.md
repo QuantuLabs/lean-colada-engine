@@ -14,6 +14,11 @@ The sections "At the program candidate 65ad1449" and "At the program candidate d
 was checked there, and which functions are proven and stated there; the sections on 006d4f53 and
 3131d3ec say what changed at those sources.
 
+The directory `Shared/` holds the same layers for two functions of the Rust crate `colada-shared`
+(directory `programs/shared`) at the program candidate edba36ea
+(`edba36ea65316b7f8f934ab976bb977a4e824379`): section "colada-shared at the program candidate
+edba36ea".
+
 The engine's rounding is proven on a model extracted automatically from the Rust by an unverified
 translator (Charon and Aeneas, nightly 2026-11-25). For each proven function, a theorem says that
 the extracted function equals a hand-written specification for every input of a stated domain,
@@ -28,6 +33,7 @@ carry over to the extracted functions through these equalities.
 | `Props/`, `ColadaEngine/Proofs/` | Properties proven on the specifications. |
 | `Interface/` | For each island, a structure `Model` that lists the extracted functions with the signatures Aeneas gives them, and a `Prop` structure `Refines` whose fields state what each function returns. No extracted body. |
 | `Headline/` | The headline theorems. Each one takes `Refines m` as a hypothesis and states a property of the functions of `m`. |
+| `Shared/Spec/`, `Shared/Interface/`, `Shared/Headline/` | The same layers for `colada-shared` at edba36ea. |
 | `TRUST.md` | What the theorems rely on. |
 
 The Lean code extracted from the Rust, and the proofs that it satisfies each `Refines` structure,
@@ -1177,6 +1183,19 @@ step, the 38 `quote` functions and six `pnl` functions at 006d4f53 (`Interface/S
   moves the reference toward the oracle price, by at most 1 % of itself and never past it, keeps
   it at most `P_MAX_Q32`, and never moves its slot or unix time backwards.
 
+## colada-shared at the program candidate edba36ea
+
+Two functions of `colada-shared`, each extracted alone, are proven on a model extracted
+automatically from the Rust by an unverified translator (`TRUST.md`, section 7):
+
+| Function | Statement (`Shared/Interface/`) | Headline theorems (`Shared/Headline/`) |
+|---|---|---|
+| `hashes::feed_policy_hash` (hashes.rs:4) | on every input, the result is `to_bytes` of `hashv` on six parts: the 27 bytes `COLADA_MIMIR_V1_FEED_POLICY`, the Mimir program, the registry, the feed, the generation and the configuration, in this order (`Hashes.Refines`) | `binds`: if two digests with the same bytes come from parts with the same concatenated bytes, two equal results computed with generations of the same length come from the same five inputs |
+| `terminal_proof::validate_lifecycle` (terminal_proof.rs:130) | with at least 10 market bytes, 364 runtime bytes and 227 view bytes, the function returns its specification `validateLifecycle`; on any data, an `Ok` means the test passed (`TerminalProof.Refines`) | `ok_bytes` (any data: the market's byte 9 is 4; the runtime's bytes 9, 360, 361, 362 and 363 are 2, 6, 3, 0 or 2, and 3; the view's bytes 9 and 226 are 4 and 3; the obligations are zero), `ok_iff`, `err_code` (75 for the wrapper, 60 for the matcher) |
+
+`hashv` is opaque: no theorem assumes that two different inputs give different digests unless its
+statement says so.
+
 ## What is not covered
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
@@ -1249,6 +1268,11 @@ scripts/link-aeneas.sh <aeneas release>/backends/lean
 lake exe cache get
 scripts/check.sh
 ```
+
+`scripts/check.sh shared` builds the 7 modules of `modules/shared.txt` (`Shared/`) alone, scans
+them and prints their axioms: measured on 2026-11-30, 32 seconds, peak 1,792 MB, 6 theorems with
+the three standard axioms. With no argument the script builds `modules.txt`, then
+`modules/shared.txt`.
 
 `scripts/check.sh` is the check. It builds the 195 modules of `modules.txt` one at a time. It
 refuses `sorry`, an `axiom` declaration, `native_decide`, an import of the extracted code and a Lean

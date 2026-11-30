@@ -5,7 +5,8 @@ unverified translator (Charon and Aeneas, nightly 2026-11-25). No theorem here i
 program as a whole. A theorem holds for the Rust crate `colada-engine` at the program candidate
 d8a4d29f, as far as every point below is faithful.
 Section 5, item 18, says how each extraction was taken again at 65ad1449, and items 25 to 29 how
-at d8a4d29f.
+at d8a4d29f. Section 7 says the same for the Rust crate `colada-shared` at the program candidate
+edba36ea.
 
 ## 1. Two layers
 
@@ -780,3 +781,29 @@ No theorem uses the extraction `Ring65b` yet.
 - The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand
   specification of its net test (the floor read, the skip and the two calls), not a proof about
   that code.
+- In `colada-shared` (section 7): every function other than `hashes::feed_policy_hash` and
+  `terminal_proof::validate_lifecycle`.
+
+## 7. colada-shared
+
+Every theorem about a function of `colada-shared` (`Shared/`, `modules/shared.txt`) is proven on a
+model extracted automatically from the Rust by an unverified translator (Charon and Aeneas, nightly
+2026-11-25), at the program candidate edba36ea, one extraction per function (`--start-from`).
+Library functions without an Aeneas model are modelled by hand from the Rust documentation:
+`<[T] as PartialEq<[U; N]>>::eq` and `ne`, called by `terminal_proof::validate_lifecycle`, with the
+model of the engine's state codec word for word. `solana_sha256_hasher::hashv`,
+`solana_hash::Hash::to_bytes` and the type `solana_hash::Hash` are opaque: the theorems hold
+whatever they return. No theorem is about the compiled program.
+
+Choices in the `Shared/Interface/` statements:
+
+1. `Shared/Interface/Hashes.lean`: `feed_policy_hash` returns `to_bytes` of `hashv` on six parts
+   whose bytes are stated, in order. `binds` (`Shared/Headline/Hashes.lean`) takes one hypothesis on
+   the digest, in its statement: two digests with the same bytes come from parts with the same
+   concatenated bytes. With it, two equal results computed with generations of the same length come
+   from the same five inputs.
+2. `Shared/Interface/TerminalProof.lean`: `validate_lifecycle` equals its specification on data of
+   at least 10 market bytes, 364 runtime bytes and 227 view bytes. On shorter data the Rust indexes
+   out of range and panics; there the statement says that an `Ok` answer means the test passed. A
+   `ProgramError` is read as the `u64` code of `From<ProgramError> for u64`
+   (solana-program-error 3.0.1): `Custom(n)` as `n`.

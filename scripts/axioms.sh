@@ -1,9 +1,11 @@
 #!/usr/bin/env zsh
-# Runs `#print axioms` on every theorem of the public modules of modules.txt, in two Lean
-# processes run one after the other (the plain modules, then the `module` files), and refuses any
-# axiom other than propext, Classical.choice and Quot.sound, and any error.
+# Runs `#print axioms` on every theorem of the public modules of the given lists (by default
+# modules.txt, then each modules/<crate>.txt), in two Lean processes run one after the other (the
+# plain modules, then the `module` files), and refuses any axiom other than propext,
+# Classical.choice and Quot.sound, and any error.
 cd "${0:A:h}/.." || exit 2
-mods=(${(f)"$(grep -v '^#' modules.txt | grep -v '^$')"})
+lists=($@); [ ${#lists} -eq 0 ] && lists=(modules.txt modules/*.txt(N))
+mods=(${(f)"$(cat $lists | grep -v '^#' | grep -v '^$')"})
 out=.lake/axioms; mkdir -p $out
 plain=(); modf=()
 for m in $mods; do

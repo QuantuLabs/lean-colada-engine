@@ -1,0 +1,44 @@
+/-
+  Headline theorem on the extracted `feed_policy_hash` (hashes.rs:4), from
+  `Shared.Interface.Hashes`. `hashv` is opaque: the hypothesis on the digest is part of the
+  statement.
+-/
+module
+public import Shared.Interface.Hashes
+@[expose] public section
+open Aeneas Aeneas.Std Result
+
+namespace Shared.Headline.Hashes
+open Shared.Interface.Hashes Shared.Spec.Hashes Shared.Interface
+
+variable {m : Model}
+
+/-- If two digests with the same bytes (after `to_bytes`) always come from parts with the same
+    concatenated bytes (`hinj`), then two equal results of `feed_policy_hash`, computed with
+    generations of the same length, come from the same five inputs. -/
+theorem binds (h : Refines m)
+    (hinj : ∀ s t b, m.hashv s >>= m.to_bytes = ok b → m.hashv t >>= m.to_bytes = ok b →
+      (parts s).flatten = (parts t).flatten)
+    {mi r f mi' r' f' : Array Std.U8 32#usize} {g c g' c' : Slice Std.U8}
+    {b : Array Std.U8 32#usize} (hg : g.val.length = g'.val.length)
+    (hx : m.feed_policy_hash mi r f g c = ok b) (hy : m.feed_policy_hash mi' r' f' g' c' = ok b) :
+    mi = mi' ∧ r = r' ∧ f = f' ∧ g = g' ∧ c = c' := by
+  obtain ⟨s, hs, hfs⟩ := h.feed_policy_hash mi r f g c
+  obtain ⟨t, ht, hft⟩ := h.feed_policy_hash mi' r' f' g' c'
+  rw [hfs] at hx
+  rw [hft] at hy
+  have hc := hinj s t b hx hy
+  rw [hs, ht] at hc
+  simp only [feedPolicyParts, List.flatten_cons, List.flatten_nil, List.append_nil] at hc
+  have l32 : ∀ x y : Array Std.U8 32#usize, (vals x.val).length = (vals y.val).length := by
+    intro x y
+    simp [vals_length]
+  obtain ⟨e1, hc2⟩ := List.append_inj (List.append_cancel_left hc) (l32 mi mi')
+  obtain ⟨e2, hc3⟩ := List.append_inj hc2 (l32 r r')
+  obtain ⟨e3, hc4⟩ := List.append_inj hc3 (l32 f f')
+  obtain ⟨e4, e5⟩ := List.append_inj hc4 (by simp [vals_length, hg])
+  exact ⟨Aeneas.Std.Array.ext _ _ (vals_inj e1), Aeneas.Std.Array.ext _ _ (vals_inj e2),
+    Aeneas.Std.Array.ext _ _ (vals_inj e3), Aeneas.Std.Slice.ext _ _ (vals_inj e4),
+    Aeneas.Std.Slice.ext _ _ (vals_inj e5)⟩
+
+end Shared.Headline.Hashes
