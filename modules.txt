@@ -82,6 +82,7 @@ Spec.CloseoutRefreshM
 Spec.IncreaseM
 Spec.FreezeCoreM
 Spec.FreezeM
+Spec.AcceptM
 # Props: properties proven on the specifications only.
 Props.QuoteProps
 Props.QuoteExecProps
@@ -106,6 +107,7 @@ Props.CloseoutRefresh
 Props.Increase
 Props.FreezeCore
 Props.Freeze
+Props.Accept
 # Interface: the extracted functions and the equality statements (no extracted body).
 Interface.Basic
 Interface.ExitTimeout
@@ -177,6 +179,7 @@ Interface.CloseoutRefresh
 Interface.Increase
 Interface.FreezeCore
 Interface.Freeze
+Interface.Accept
 # Headline: theorems on the extracted function names, from the Interface and the properties.
 Headline.ExitTimeout
 Headline.OracleBudget
@@ -238,3 +241,4 @@ Headline.CloseoutRefresh
 Headline.Increase
 Headline.FreezeCore
 Headline.Freeze
+Headline.Accept
