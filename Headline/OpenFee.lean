@@ -17,7 +17,7 @@ open Aeneas Aeneas.Std Result
 set_option linter.deprecated false
 
 namespace Headline.OpenFee
-open Interface.OpenFee RealSpec.OpenAllocation RealSpec.OpenFee
+open Interface.OpenFee RealSpec.OpenAllocation Spec.OpenFee
 
 /-! ### Integer facts -/
 

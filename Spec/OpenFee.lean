@@ -14,7 +14,7 @@ public import Spec.PositionShape
 
 set_option linter.deprecated false
 
-namespace RealSpec.OpenFee
+namespace Spec.OpenFee
 open RealSpec.OpenAllocation
 
 /-- `Underflow`. -/
@@ -151,4 +151,4 @@ def increaseWithFee (g : Margin) (t : Bucket) (same : Bool) (shp : Except Nat Un
         { t with free := t.free - a, allocated := t.allocated + a, rev := t.rev + 1 }
         cs n c tf ps plo phi dec
 
-end RealSpec.OpenFee
+end Spec.OpenFee

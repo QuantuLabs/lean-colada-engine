@@ -14,7 +14,7 @@ public import Spec.OpenFee
 open Aeneas Aeneas.Std Result
 
 namespace Interface.OpenFee
-open RealSpec.OpenAllocation RealSpec.OpenFee
+open RealSpec.OpenAllocation Spec.OpenFee
 
 /-- The three extracted functions and their readers. `same` is the test that a margin and a bucket
     name the same market, incarnation, collateral descriptor and descriptor hash. An allocation
