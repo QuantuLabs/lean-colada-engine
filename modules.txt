@@ -328,3 +328,15 @@ Headline.RouteActivation
 Spec.OracleLiveness
 Interface.OracleLiveness
 Headline.OracleLiveness
+
+# Codecs of MarketMarginVNext and OwnerBucketTraderVNext (state/accounts.rs).
+Spec.ByteLayoutM
+Spec.MarginCodecM
+Spec.BucketCodecM
+Props.ByteLayoutM
+Props.MarginCodec
+Props.BucketCodec
+Interface.MarginCodec
+Interface.BucketCodec
+Headline.MarginCodec
+Headline.BucketCodec
