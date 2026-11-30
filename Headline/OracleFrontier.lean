@@ -1,7 +1,8 @@
 /-
   Headline theorems on the extracted functions of `oracle/frontier.rs`, from
   `Interface.OracleFrontier` and `Props/OracleFrontier.lean`: each check answers the first rule
-  that fails in the order of the code and accepts exactly when its rules hold; what a block that
+  that fails in the order of the code, refuses with a rule exactly when it is that first failing
+  rule (the 25 rule names are distinct) and accepts exactly when its rules hold; what a block that
   `validate_frontier` or `reader_block_ok` accepts guarantees to its readers (an F1 block decodes
   and its facts carry the rules, an O1 block decodes and names one of five bits, the witness
   index); the reader dispatch, the deep slots, `has_f1` and the kinds of a code.
@@ -26,6 +27,86 @@ theorem ok_toR_iff (x : Except Rule Unit) :
   rw [← toR_ok_iff]
   exact ⟨fun e => Result.ok_injective e, fun e => by rw [e]⟩
 
+/-! ## The names of the rules are distinct -/
+
+/-- The loop of `ByteArray.toList`: the reversed accumulator, then the bytes from `i` on. -/
+theorem byteArray_toList_loop (bs : ByteArray) : ∀ (i : Nat) (r : List UInt8), i ≤ bs.size →
+    ByteArray.toList.loop bs i r = r.reverse ++ bs.data.toList.drop i := by
+  intro i r hi
+  fun_induction ByteArray.toList.loop bs i r with
+  | case1 i r h ih =>
+    rw [ih (by omega)]
+    have hi' : i < bs.data.size := h
+    have hg : bs.get! i = bs.data[i] := by
+      simp only [ByteArray.get!]
+      exact getElem!_pos bs.data i hi'
+    have hd : bs.data.toList.drop i = bs.get! i :: bs.data.toList.drop (i + 1) := by
+      rw [List.drop_eq_getElem_cons (by simpa using hi'), hg]
+      simp
+    rw [hd]; simp
+  | case2 i r h =>
+    have : i = bs.size := by omega
+    subst this
+    rw [List.drop_eq_nil_of_le (by simp)]
+    simp
+
+/-- `ByteArray.toList` lists the bytes in order. -/
+theorem byteArray_toList (bs : ByteArray) : bs.toList = bs.data.toList := by
+  unfold ByteArray.toList
+  rw [byteArray_toList_loop bs 0 [] (Nat.zero_le _)]
+  simp
+
+/-- The byte values of a `&'static str` literal are the UTF-8 bytes of the string. -/
+theorem toStr_bytes (s : String) (h) :
+    (toStr s h).val.map (·.val) = s.toByteArray.data.toList.map UInt8.toNat := by
+  simp only [toStr, Slice.from_val, byteArray_toList, List.map_map]
+  exact List.map_congr_left (fun a _ => rfl)
+
+/-- The 25 rules of `frontier.rs`. -/
+def allRules : List Rule :=
+  [.notFresh, .floorWithoutFrontier, .tag, .pointBlock, .reserved, .eligibilityCode, .count,
+   .unusedNibble, .kindCode, .preparedExecution, .wireAge, .slotLag, .quietWithoutKind,
+   .sampledWithoutKind, .timeWithoutKind, .pointSupport, .src5Kinds, .src6Kinds, .onlybMask,
+   .witnessHeader, .witnessFormat, .witnessReserved, .witnessRevision, .witnessIndex,
+   .witnessFields]
+
+/-- The UTF-8 byte values of the name of a rule. -/
+def nameBytes (r : Rule) : List Nat := r.name.toByteArray.data.toList.map UInt8.toNat
+
+/-- The first rule whose name has the byte values `b`, if any. -/
+def ruleOfBytes (b : List Nat) : Option Rule := allRules.find? (fun r => nameBytes r == b)
+
+/-- Each rule is found back from the bytes of its name (decided by the kernel, over the 25
+    names). -/
+theorem ruleOfBytes_nameBytes (r : Rule) : ruleOfBytes (nameBytes r) = some r := by
+  cases r <;> decide +kernel
+
+/-- The `&'static str` of a rule has the bytes of its name. -/
+theorem ruleStr_bytes (r : Rule) : (ruleStr r).val.map (·.val) = nameBytes r := by
+  cases r <;> simp only [ruleStr, nameBytes, Rule.name, toStr_bytes]
+
+/-- Two rules have the same `&'static str` exactly when they are the same rule. -/
+theorem ruleStr_inj {r r' : Rule} : ruleStr r = ruleStr r' ↔ r = r' := by
+  refine ⟨fun e => ?_, fun e => by rw [e]⟩
+  have e1 : nameBytes r = nameBytes r' := by rw [← ruleStr_bytes, ← ruleStr_bytes, e]
+  have e2 := congrArg ruleOfBytes e1
+  rw [ruleOfBytes_nameBytes, ruleOfBytes_nameBytes] at e2
+  exact Option.some.inj e2
+
+/-- An answer of the specification is `Err` with the name of `r` exactly when it refuses with
+    `r`. -/
+theorem toR_err_iff (x : Except Rule Unit) (r : Rule) :
+    toR x = .Err (ruleStr r) ↔ x = .error r := by
+  cases x with
+  | ok u => cases u; simp [toR]
+  | error r' => simp [toR, ruleStr_inj]
+
+theorem ok_toR_err_iff (x : Except Rule Unit) (r : Rule) :
+    (ok (toR x) : Result (core.result.Result Unit Str)) = ok (.Err (ruleStr r)) ↔
+      x = .error r := by
+  rw [← toR_err_iff]
+  exact ⟨fun e => Result.ok_injective e, fun e => by rw [e]⟩
+
 /-! ## The checks, rule by rule -/
 
 /-- `validate_f1` never panics on a snapshot of at least 253 bytes and answers the first rule of
@@ -41,6 +122,13 @@ theorem validate_f1_accepts {m : Model} (h : Refines m) (s : Slice Std.U8)
     m.validate_f1 s = ok (.Ok ()) ↔ F1Rules (vals s.val) := by
   rw [h.validate_f1 s hs, ok_toR_iff, validateF1_ok_iff]
 
+/-- `validate_f1` refuses with a rule exactly when it is the first rule of `f1Checks` whose
+    condition is false (`firstFail_error_iff`). -/
+theorem validate_f1_refuses {m : Model} (h : Refines m) (s : Slice Std.U8)
+    (hs : 253 ≤ s.val.length) (r : Rule) :
+    m.validate_f1 s = ok (.Err (ruleStr r)) ↔ firstFail (f1Checks (vals s.val)) = .error r := by
+  rw [validate_f1_rules h s hs, ok_toR_err_iff]
+
 /-- `validate_o1` never panics on a snapshot of at least 430 bytes and answers the first rule of
     `o1Checks` whose condition is false, or `Ok(())`. -/
 theorem validate_o1_rules {m : Model} (h : Refines m) (s : Slice Std.U8)
@@ -54,6 +142,13 @@ theorem validate_o1_accepts {m : Model} (h : Refines m) (s : Slice Std.U8)
     m.validate_o1 s = ok (.Ok ()) ↔ O1Rules (vals s.val) := by
   rw [h.validate_o1 s hs, ok_toR_iff, validateO1_ok_iff]
 
+/-- `validate_o1` refuses with a rule exactly when it is the first rule of `o1Checks` whose
+    condition is false. -/
+theorem validate_o1_refuses {m : Model} (h : Refines m) (s : Slice Std.U8)
+    (hs : 430 ≤ s.val.length) (r : Rule) :
+    m.validate_o1 s = ok (.Err (ruleStr r)) ↔ firstFail (o1Checks (vals s.val)) = .error r := by
+  rw [validate_o1_rules h s hs, ok_toR_err_iff]
+
 /-- `validate_witness` never panics on a snapshot of at least 302 bytes and answers the first
     rule of `witnessChecks` whose condition is false, or `Ok(())`. -/
 theorem validate_witness_rules {m : Model} (h : Refines m) (w s : Slice Std.U8)
@@ -66,6 +161,14 @@ theorem validate_witness_accepts {m : Model} (h : Refines m) (w s : Slice Std.U8
     (hs : 302 ≤ s.val.length) :
     m.validate_witness w s = ok (.Ok ()) ↔ WitnessRules (vals w.val) (vals s.val) := by
   rw [h.validate_witness w s hs, ok_toR_iff, validateWitness_ok_iff]
+
+/-- `validate_witness` refuses with a rule exactly when it is the first rule of `witnessChecks`
+    whose condition is false. -/
+theorem validate_witness_refuses {m : Model} (h : Refines m) (w s : Slice Std.U8)
+    (hs : 302 ≤ s.val.length) (r : Rule) :
+    m.validate_witness w s = ok (.Err (ruleStr r)) ↔
+      firstFail (witnessChecks (vals w.val) (vals s.val)) = .error r := by
+  rw [validate_witness_rules h w s hs, ok_toR_err_iff]
 
 /-- `validate_frontier` never panics; it refuses `not-fresh` on a snapshot that is not 512
     bytes or whose byte 104 is not 0. -/
@@ -81,6 +184,20 @@ theorem validate_frontier_not_fresh {m : Model} (h : Refines m) (s : Slice Std.U
 theorem validate_frontier_rules {m : Model} (h : Refines m) (s : Slice Std.U8) :
     m.validate_frontier s = ok (toR (firstFail (frontierChecks (vals s.val)))) := by
   rw [h.validate_frontier, validateFrontier_checks]
+
+/-- `validate_frontier` refuses with a rule exactly when it is the first rule of `frontierChecks`
+    whose condition is false. -/
+theorem validate_frontier_refuses {m : Model} (h : Refines m) (s : Slice Std.U8) (r : Rule) :
+    m.validate_frontier s = ok (.Err (ruleStr r)) ↔
+      firstFail (frontierChecks (vals s.val)) = .error r := by
+  rw [validate_frontier_rules h s, ok_toR_err_iff]
+
+/-- `validate_frontier` refuses `not-fresh` exactly on a snapshot that is not 512 bytes or whose
+    byte 104 is not 0. -/
+theorem validate_frontier_not_fresh_iff {m : Model} (h : Refines m) (s : Slice Std.U8) :
+    m.validate_frontier s = ok (.Err (ruleStr .notFresh)) ↔
+      ¬ ((vals s.val).length = 512 ∧ (vals s.val)[104]! = 0) := by
+  rw [h.validate_frontier, ok_toR_err_iff, validateFrontier_notFresh_iff]
 
 /-- `validate_frontier` accepts exactly a fresh 512-byte snapshot that, by source (byte 107), on
     sources 5 and 6 has a zero block (on source 6 with a zero floor at 456..472) or an F1 tag that
