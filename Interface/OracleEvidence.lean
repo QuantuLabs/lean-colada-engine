@@ -58,4 +58,28 @@ structure Model where
 def evidenceR (p : Option Std.U128 × Option (Std.U32 × Std.U32)) : Option Nat × Option (Nat × Nat) :=
   (p.1.map (·.val), p.2.map (fun q => (q.1.val, q.2.val)))
 
+/-- On the stated domains: `membership_len` returns `membershipLen` on descriptors of 16 bytes or
+    more; `dual_descriptor`, `compact_dlmm_descriptor` and `classic_converter_at` return their
+    specification on every input; `dual_decision` on records of 8 bytes or more; `evidence` on
+    records of 80 bytes or more and snapshots of 472 bytes or more; `snapshot_matches` on snapshots
+    of 472 bytes or more and records of 80 bytes or more. Each returns (never panics). -/
+structure Refines (m : Model) : Prop where
+  membership_len : ∀ d : Slice Std.U8, 16 ≤ d.val.length →
+    ∃ v, m.membership_len d = ok v ∧ v.val = membershipLen (bytes d)
+  dual_descriptor : ∀ d, Interface.Refines m.code (m.dual_descriptor d) id (dualDescriptor (bytes d))
+  compact_dlmm_descriptor : ∀ d, m.compact_dlmm_descriptor d = ok (compactDlmm (bytes d))
+  dual_decision : ∀ d tuple ev : Slice Std.U8, 8 ≤ ev.val.length →
+    Interface.Refines m.code (m.dual_decision d tuple ev) id
+      (dualDecision (bytes d) (bytes tuple) (bytes ev))
+  evidence : ∀ (ev snap : Slice Std.U8) (nowSlot : Std.U64) (now : Std.I64) (maxAge maxConf : Std.U16)
+    (maxQuiet : Std.I64), 80 ≤ ev.val.length → 472 ≤ snap.val.length →
+    Interface.Refines m.code (m.evidence ev snap nowSlot now maxAge maxConf maxQuiet) evidenceR
+      (evidence (bytes ev) (bytes snap) nowSlot.val now.val maxAge.val maxConf.val maxQuiet.val)
+  snapshot_matches : ∀ (s ev : Slice Std.U8) (revision slot : Std.U64) (converter : Bool),
+    472 ≤ s.val.length → 80 ≤ ev.val.length →
+    Interface.Refines m.code (m.snapshot_matches s ev revision slot converter) id
+      (snapshotMatches (bytes s) (bytes ev) revision.val slot.val converter)
+  classic_converter_at : ∀ x,
+    Interface.Refines m.code (m.classic_converter_at x) (·.val) (classicConverterAt (bytes x))
+
 end Interface.OracleEvidence

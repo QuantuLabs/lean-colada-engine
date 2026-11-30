@@ -123,53 +123,78 @@ def dualDecision (d tuple ev : List Nat) : Except Nat Bool :=
 
 /-! ## The evidence record (80 bytes) and the snapshot -/
 
+/-- Refusal 1 (evidence.rs:191): a native quiet flag (bits 4 to 7 of the flags) other than
+    `F_NATIVE_QUIET`, or without support, or with a quiet age bound of 0 or less, or a support end
+    `fin` more than that bound before `now` (or too far from it for `i64`). -/
+def nativeQuietBad (flags : Nat) (now fin maxQuiet : Int) : Bool :=
+  decide (flags >>> 4 ≠ 0) && (decide (flags >>> 4 ≠ 1) || decide (flags &&& F_SUPPORT = 0) ||
+    decide (maxQuiet ≤ 0) || !subOk now fin || decide (now - fin > maxQuiet))
+
+/-- Refusal 9: a point that is also sampled or quiet, whose oldest ring slot is not the current
+    slot, or without a floor. -/
+def pointBad (flags ring nowSlot floor : Nat) : Bool :=
+  decide (flags &&& F_POINT ≠ 0) && (decide (flags &&& (F_SAMPLED ||| F_QUIET) ≠ 0) ||
+    decide (ring ≠ nowSlot) || decide (floor = 0))
+
+/-- Refusal 10: a sampled record whose support ended more than 60 s before `now` or after it. -/
+def sampledBad (flags : Nat) (now fin : Int) : Bool :=
+  decide (flags &&& F_SAMPLED ≠ 0) &&
+    (!subOk now fin || !(decide (0 ≤ now - fin) && decide (now - fin ≤ 60)))
+
+/-- Refusal 11: a quiet record whose quiet window ends (i64 at 24) or last moved (i64 at 16) after
+    `now`, or whose end slot (u64 at 32) is after the current slot or more than `maxAge` before it. -/
+def quietBad (ev : List Nat) (flags : Nat) (now : Int) (nowSlot maxAge : Nat) : Bool :=
+  decide (flags &&& F_QUIET ≠ 0) && (decide (sle ev 24 > now) || decide (sle ev 16 > now) ||
+    decide (le ev 32 8 > nowSlot) || decide (nowSlot - le ev 32 8 > maxAge))
+
+/-- Refusal 12: sampled or point without a floor. -/
+def floorMissing (flags floor : Nat) : Bool :=
+  decide (flags &&& (F_SAMPLED ||| F_POINT) ≠ 0) && decide (floor = 0)
+
+/-- Refusal 13: a floor without sampled, point or support, unless the flags are 0, the snapshot's
+    source (byte 107) is 1 or 2 and its floor (u128 at 456) is this floor. -/
+def floorUnbacked (snap : List Nat) (flags floor : Nat) : Bool :=
+  decide (floor ≠ 0) && decide (flags &&& (F_SAMPLED ||| F_POINT ||| F_SUPPORT) = 0) &&
+    !(decide (flags = 0) && (snap[107]! == 1 || snap[107]! == 2) && decide (floor = le snap 456 16))
+
+/-- Refusal 14: sampled or quiet without support. -/
+def bandUnsupported (flags : Nat) : Bool :=
+  decide (flags &&& (F_SAMPLED ||| F_QUIET) ≠ 0) && decide (flags &&& F_SUPPORT = 0)
+
+/-- Refusal 15: a support that ends after `now` or lasts less than 120 s (or whose length is too
+    large for `i64`). -/
+def supportBad (flags : Nat) (start fin now : Int) : Bool :=
+  decide (flags &&& F_SUPPORT ≠ 0) &&
+    (decide (fin > now) || !subOk fin start || decide (fin - start < 120))
+
+/-- Refusal 16: without support, a start or an end not 0. -/
+def spanUnsupported (flags : Nat) (start fin : Int) : Bool :=
+  decide (flags &&& F_SUPPORT = 0) && (decide (start ≠ 0) || decide (fin ≠ 0))
+
 /-- The sixteen refusals of `evidence` (evidence.rs:191), in order, on the record `ev` and the
-    snapshot `snap`; flags = byte 7, `k` = byte 3, the effective count = byte 4, the oldest ring
-    slot = u64 at 8, the floor = u128 at 64, the support start and end = i64 at 48 and 56. -/
+    snapshot `snap`; flags = byte 7, `k` = byte 3, the effective count = byte 4, the configured
+    count = byte 2, the oldest ring slot = u64 at 8, the floor = u128 at 64, the support start and
+    end = i64 at 48 and 56: 1. `nativeQuietBad`; 2. bytes 46, 47 not zero; 3.–5. the counts are not
+    `0 < effective ≤ k ≤ configured`; 6.–8. the oldest ring slot is 0, after the current slot, or
+    more than `maxAge` before it; 9.–16. `pointBad`, `sampledBad`, `quietBad`, `floorMissing`,
+    `floorUnbacked`, `bandUnsupported`, `supportBad`, `spanUnsupported`. -/
 def refusals (ev snap : List Nat) (nowSlot : Nat) (now : Int) (maxAge : Nat) (maxQuiet : Int) :
     List Bool :=
   let flags := ev[7]!; let k := ev[3]!; let eff := ev[4]!
   let ring := le ev 8 8; let floor := le ev 64 16
   let start := sle ev 48; let fin := sle ev 56
-  [ -- 1. a native quiet flag (bits 4 to 7) other than `F_NATIVE_QUIET`, without support, with a
-    -- quiet age bound of 0 or less, or past it
-    decide (flags >>> 4 ≠ 0) && (decide (flags >>> 4 ≠ 1) || decide (flags &&& F_SUPPORT = 0) ||
-      decide (maxQuiet ≤ 0) || !subOk now fin || decide (now - fin > maxQuiet)),
-    -- 2. bytes 46, 47 not zero
-    decide (le ev 46 2 ≠ 0),
-    -- 3.–5. the counts: 0 < effective ≤ k ≤ configured (byte 2)
+  [ nativeQuietBad flags now fin maxQuiet, decide (le ev 46 2 ≠ 0),
     decide (eff = 0), decide (eff > k), decide (k > ev[2]!),
-    -- 6.–8. the oldest ring slot: not 0, not after the current slot, at most `maxAge` before it
     decide (ring = 0), decide (ring > nowSlot), decide (nowSlot - ring > maxAge),
-    -- 9. a point that is also sampled or quiet, is not at the current slot, or has no floor
-    decide (flags &&& F_POINT ≠ 0) && (decide (flags &&& (F_SAMPLED ||| F_QUIET) ≠ 0) ||
-      decide (ring ≠ nowSlot) || decide (floor = 0)),
-    -- 10. a sampled record whose support ended more than 60 s ago or in the future
-    decide (flags &&& F_SAMPLED ≠ 0) && (!subOk now fin || !(decide (0 ≤ now - fin) &&
-      decide (now - fin ≤ 60))),
-    -- 11. a quiet record whose quiet window ends or last moved in the future, or whose end slot is
-    -- after the current slot or more than `maxAge` before it
-    decide (flags &&& F_QUIET ≠ 0) && (decide (sle ev 24 > now) || decide (sle ev 16 > now) ||
-      decide (le ev 32 8 > nowSlot) || decide (nowSlot - le ev 32 8 > maxAge)),
-    -- 12. sampled or point without a floor
-    decide (flags &&& (F_SAMPLED ||| F_POINT) ≠ 0) && decide (floor = 0),
-    -- 13. a floor without sampled, point or support, unless the flags are 0, the snapshot's source
-    -- (byte 107) is 1 or 2 and its floor (u128 at 456) is this floor
-    decide (floor ≠ 0) && decide (flags &&& (F_SAMPLED ||| F_POINT ||| F_SUPPORT) = 0) &&
-      !(decide (flags = 0) && (snap[107]! == 1 || snap[107]! == 2) && decide (floor = le snap 456 16)),
-    -- 14. sampled or quiet without support
-    decide (flags &&& (F_SAMPLED ||| F_QUIET) ≠ 0) && decide (flags &&& F_SUPPORT = 0),
-    -- 15. a support that ends in the future or lasts less than 120 s
-    decide (flags &&& F_SUPPORT ≠ 0) && (decide (fin > now) || !subOk fin start ||
-      decide (fin - start < 120)),
-    -- 16. without support, a start or an end not 0
-    decide (flags &&& F_SUPPORT = 0) && (decide (start ≠ 0) || decide (fin ≠ 0)) ]
+    pointBad flags ring nowSlot floor, sampledBad flags now fin, quietBad ev flags now nowSlot maxAge,
+    floorMissing flags floor, floorUnbacked snap flags floor, bandUnsupported flags,
+    supportBad flags start fin now, spanUnsupported flags start fin ]
 
 /-- The stale band of `evidence` (evidence.rs:202): a sampled record whose band (u16 at 42) or close
     (u16 at 44) is above `maxConf`, or a quiet record whose quiet band (u16 at 40) is above it. -/
-def staleBand (ev : List Nat) (maxConf : Nat) : Bool :=
-  (decide (ev[7]! &&& F_SAMPLED ≠ 0) && decide (max (le ev 42 2) (le ev 44 2) > maxConf)) ||
-    (decide (ev[7]! &&& F_QUIET ≠ 0) && decide (le ev 40 2 > maxConf))
+def staleBand (ev : List Nat) (flags maxConf : Nat) : Bool :=
+  (decide (flags &&& F_SAMPLED ≠ 0) && decide (max (le ev 42 2) (le ev 44 2) > maxConf)) ||
+    (decide (flags &&& F_QUIET ≠ 0) && decide (le ev 40 2 > maxConf))
 
 /-- The support `evidence` returns (`span`, caps.rs:80): the point tag `(2^32-1, 2^32-1)` for a
     point, the support's start and end for a supported record when both fit `u32` (otherwise
@@ -188,10 +213,27 @@ def supportOf (ev : List Nat) : Except Nat (Option (Nat × Nat)) :=
 def evidence (ev snap : List Nat) (nowSlot : Nat) (now : Int) (maxAge maxConf : Nat)
     (maxQuiet : Int) : Except Nat (Option Nat × Option (Nat × Nat)) :=
   if (refusals ev snap nowSlot now maxAge maxQuiet).any id then .error INVALID_ACCOUNT_DATA
-  else if staleBand ev maxConf then .error ORDER_STALE_PRICE
+  else if staleBand ev ev[7]! maxConf then .error ORDER_STALE_PRICE
   else match supportOf ev with
     | .error c => .error c
     | .ok sup => .ok (if le ev 64 16 = 0 then none else some (le ev 64 16), sup)
+
+/-- Refusal 1 of `snapshot_matches`: a converter's snapshot of source kind 7 (point). -/
+def converterPoint (src : Nat) (converter : Bool) : Bool := converter && src == 7
+
+/-- Refusal 2: the snapshot's floor `sFloor` (u128 at 456) differs from the record's `evFloor`
+    (u128 at 64), checked for a converter, a snapshot of source kind 6 (sampled) or 7 (point), or a
+    record with a floor. -/
+def floorDiffers (src evFloor sFloor : Nat) (converter : Bool) : Bool :=
+  (converter || src == 6 || src == 7 || decide (evFloor ≠ 0)) && decide (sFloor ≠ evFloor)
+
+/-- Refusal 10: outside a converter, a snapshot of source kind 6 without the sampled flag, or the
+    flag without kind 6. -/
+def sampledDiffers (src flags : Nat) (converter : Bool) : Bool :=
+  !converter && (src == 6) != decide (flags &&& F_SAMPLED ≠ 0)
+
+/-- Refusal 11: a snapshot of source kind 7 without the point flag, or the flag without kind 7. -/
+def pointDiffers (src flags : Nat) : Bool := (src == 7) != decide (flags &&& F_POINT ≠ 0)
 
 /-- The fourteen refusals of `snapshot_matches` (evidence.rs:209), in order: a converter's point
     snapshot; a floor that differs from the record's when the snapshot is a converter's, sampled or
@@ -201,13 +243,12 @@ def evidence (ev snap : List Nat) (nowSlot : Nat) (now : Int) (maxAge maxConf : 
     the reverse; a lower bound of 0, above the price, or a price above the upper bound. -/
 def snapshotRefusals (s ev : List Nat) (revision slot : Nat) (converter : Bool) : List Bool :=
   let src := s[107]!
-  [ converter && src == 7,
-    (converter || src == 6 || src == 7 || decide (le ev 64 16 ≠ 0)) && decide (le s 456 16 ≠ le ev 64 16),
+  [ converterPoint src converter,
+    floorDiffers src (le ev 64 16) (le s 456 16) converter,
     decide (le s 96 8 ≠ revision), decide (le s 116 8 ≠ slot),
     decide (s[252]! ≠ ev[3]!), decide (s[429]! ≠ ev[4]!), decide (s[253]! ≠ ev[5]!),
     decide (s[254]! ≠ ev[6]!), decide (s[428]! > ev[4]!),
-    !converter && (src == 6) != decide (ev[7]! &&& F_SAMPLED ≠ 0),
-    (src == 7) != decide (ev[7]! &&& F_POINT ≠ 0),
+    sampledDiffers src ev[7]! converter, pointDiffers src ev[7]!,
     decide (le s 216 16 = 0), decide (le s 216 16 > le s 200 16), decide (le s 200 16 > le s 232 16) ]
 
 /-- `snapshot_matches` (evidence.rs:209): accepted exactly when no refusal holds, else
