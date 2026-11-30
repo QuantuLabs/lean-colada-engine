@@ -253,3 +253,6 @@ Headline.OracleCapsSampled
 Spec.OracleFeedDepth
 Interface.OracleFeedDepth
 Headline.OracleFeedDepth
+Spec.RouteActivation
+Interface.RouteActivation
+Headline.RouteActivation
