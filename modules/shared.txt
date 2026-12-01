@@ -27,4 +27,6 @@ Shared.RustCore.Iter
 Shared.Spec.TerminalProofTotal
 Shared.Interface.TerminalProofTotal
 
+# The shared models of the mutable slice iterator (`iter_mut`, `enumerate`, `all`);
+# tests/rustcore compares them with the Rust standard library.
 Shared.RustCore.IterMut

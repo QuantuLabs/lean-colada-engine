@@ -30,6 +30,11 @@ if [ $rc -eq 0 ] && (( ${mods[(Ie)Shared.RustCore.Num]} )); then
   lake env lean --run tests/rustcore/CompareAdt.lean tests/rustcore/vectors_adt.tsv >> $log 2>&1 \
     || { echo "tests/rustcore: a shared model differs from the Rust vectors (see $log)"; rc=1; }
 fi
+if [ $rc -eq 0 ] && (( ${mods[(Ie)Shared.RustCore.IterMut]} )); then
+  lake env lean --run tests/rustcore/CompareIterMut.lean tests/rustcore/vectors_itermut.tsv \
+    >> $log 2>&1 \
+    || { echo "tests/rustcore: a shared model differs from the Rust vectors (see $log)"; rc=1; }
+fi
 files=(); for r in $roots; do files+=($r/**/*.lean(N)); done
 python3 scripts/scan.py --lists $lists --roots $roots -- $files > .lake/scan.log; src=$?
 grep '^refused' .lake/scan.log | head -40
