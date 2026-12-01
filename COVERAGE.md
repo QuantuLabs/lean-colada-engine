@@ -16,21 +16,21 @@ its file in that tree, so that a reader with the extraction can find it.
 | Column | Functions |
 |---|---:|
 | Proven | 244 |
-| Proven, on shared models of Rust `core` | 285 |
+| Proven, on shared models of Rust `core` | 286 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 13 |
+| One direction | 12 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
 
-Rows on shared models of Rust `core` that rest only on compared models: 285 of 285.
+Rows on shared models of Rust `core` that rest only on compared models: 286 of 286.
 
 | Rust module | Functions | Proven | Proven, on shared models of Rust `core` | For a stated domain | Under a stated hypothesis | On a hand-written model | One direction | On a rewritten form | Not proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `accounting::close` | 15 | 3 | 11 | 1 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::liquidation` | 14 | 4 | 8 | 0 | 0 | 0 | 2 | 0 | 0 |
+| `accounting::liquidation` | 14 | 4 | 9 | 0 | 0 | 0 | 1 | 0 | 0 |
 | `accounting::pool` | 7 | 1 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::position` | 7 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::ring` | 5 | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 |
@@ -101,7 +101,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 285 of 2
 | `accounting/liquidation.rs` | 321 | `apply_forced_close_incentive_vnext` | Proven, on shared models of Rust `core` | `Instances.Incentive.refines` | `Instances/Incentive.lean` |  |
 | `accounting/liquidation.rs` | 370 | `apply_terminal_liquidation_incentive_vnext` | Proven, on shared models of Rust `core` | `RealEquiv.ExitC.terminal_liquidation_refines` | `RealEquiv/ExitC.lean` |  |
 | `accounting/liquidation.rs` | 399 | `apply_terminal_settlement_incentive_vnext` | Proven, on shared models of Rust `core` | `RealEquiv.ExitC.terminal_settlement_refines` | `RealEquiv/ExitC.lean` |  |
-| `accounting/liquidation.rs` | 423 | `candidate_reclassify_frozen_settler_rewards` | One direction | `Headline.MarginEncoder.reclassify_answer` | `P1/InstEncM.lean` | the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated |
+| `accounting/liquidation.rs` | 423 | `candidate_reclassify_frozen_settler_rewards` | Proven, on shared models of Rust `core` | `FIX8.MarginRQ.reclassify_total` | `FIX8/MarginRQ.lean` |  |
 | `accounting/liquidation.rs` | 444 | `candidate_expire_settler_rewards` | One direction | `Headline.ExpireExact.answer` | `P1/InstExpQ.lean` | the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated |
 | `accounting/liquidation.rs` | 481 | `liquidation_reward_cap_atoms` | Proven, on shared models of Rust `core` | `RXA.InstCC.cap_refines` | `RXA/InstCC.lean` |  |
 | `accounting/mod.rs` | 57 | `LiveLiabilityCandidate::store` | Proven | `P11.ModM.store_val` | `P11/ModM.lean` |  |
