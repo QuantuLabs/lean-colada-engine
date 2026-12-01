@@ -39,6 +39,12 @@ premise is read from that statement.
   `liveCap_liveOne`, `live_liveOne`, `feed_depth_liveOne`, `live_cap_liveOne`: on an account of
   2,506 bytes with one row, the live depth is accepted (2^16), `feed_depth_usd` at minimum end
   slot 0 accepts `(2^16, 1)` quoted in 6 decimals, and `live_cap` accepts 16,384.
+* `notReady`, `decimals7`, `big` and `not_ready_witness`, `first_row_witness`,
+  `decimals_witness`, `overflow_witness`, `live_cap_zeros651`: variants of that account on which
+  the hypotheses of `feed_depth_not_ready_on`, `feed_depth_first_row_on`, `feed_depth_decimals_on`,
+  `live_cap_overflow_on`, `live_cap_depth_error_on` and `live_cap_refusal_on` hold, closed by
+  evaluation. The hypotheses that need the snapshot flag are witnessed in
+  `Headline.OracleFeedDepthSnapshot` and `Headline.OracleFeedDepthSnapshotZero`.
 
 Not established here: anything outside the domain, where the three functions fail
 (`Interface.OracleFeedDepthDomain.FailsOutside`). In particular
@@ -540,5 +546,128 @@ theorem live_cap_liveOne (h : Interface.OracleFeedDepthDomain.Refines m) :
     simp only [readR, Except.ok.injEq] at hs
     exact ⟨b, hr, hs⟩
   | Err e => simp only [readR] at hs; cases hs
+
+/-! ## Variants of the one-row account: witnesses of the refusals -/
+
+/-- `e` is the refusal `c`, as a Boolean that the kernel evaluates. -/
+def isError {α : Type} (e : Except Nat α) (c : Nat) : Bool :=
+  match e with
+  | .error c' => c' == c
+  | .ok _ => false
+
+/-- An `Except` that `isError` reads as the refusal `c` is `.error c`. -/
+theorem eq_error_of_isError {α : Type} {e : Except Nat α} {c : Nat} (h : isError e c = true) :
+    e = .error c := by
+  cases e with
+  | error c' => simp only [isError, beq_iff_eq] at h; rw [h]
+  | ok v => simp only [isError] at h; cases h
+
+/-- Byte `i` of `notReady`: `liveOneByte` with the ring version (byte 2,008) set to 0. -/
+def notReadyByte (i : Nat) : Nat := if i = 2008 then 0 else liveOneByte i
+
+/-- `liveOne` with ring version 0: its one row counts and its completed window is not ready. -/
+def notReady : Slice Std.U8 :=
+  Slice.from ((List.range 2506).map (fun i => ⟨BitVec.ofNat 8 (notReadyByte i)⟩))
+    (length_le_max (by rw [List.length_map, List.length_range]; decide))
+
+/-- Byte `i` of `decimals7`: `liveOneByte` with the configuration byte 1,032 set to 7. -/
+def decimals7Byte (i : Nat) : Nat := if i = 1032 then 7 else liveOneByte i
+
+/-- `liveOne` with its configuration quoted in 7 decimals. -/
+def decimals7 : Slice Std.U8 :=
+  Slice.from ((List.range 2506).map (fun i => ⟨BitVec.ofNat 8 (decimals7Byte i)⟩))
+    (length_le_max (by rw [List.length_map, List.length_range]; decide))
+
+/-- Byte `i` of `big`: `liveOneByte` with the ring's value and completed depth both 2^127 (bytes
+    2,085 and 2,453 are 128, bytes 2,072 and 2,441 are 0). -/
+def bigByte (i : Nat) : Nat :=
+  if i = 2072 ∨ i = 2441 then 0 else if i = 2085 ∨ i = 2453 then 128 else liveOneByte i
+
+/-- `liveOne` with value and completed depth 2^127. -/
+def big : Slice Std.U8 :=
+  Slice.from ((List.range 2506).map (fun i => ⟨BitVec.ofNat 8 (bigByte i)⟩))
+    (length_le_max (by rw [List.length_map, List.length_range]; decide))
+
+/-- `notReady` is in the domain. -/
+theorem domain_notReady : Domain notReady := by
+  unfold Domain
+  decide +kernel
+
+/-- `decimals7` is in the domain. -/
+theorem domain_decimals7 : Domain decimals7 := by
+  unfold Domain
+  decide +kernel
+
+/-- `big` is in the domain. -/
+theorem domain_big : Domain big := by
+  unfold Domain
+  decide +kernel
+
+/-- The live depth of the specification accepts `notReady` with value 2^16: the ring version is not
+    read there. -/
+theorem live_notReady : RealSpec.OracleEvidence.classicLiveDepth (vals notReady) = .ok 65536 :=
+  eq_ok_of_toOption (by decide +kernel)
+
+/-- The live depth of the specification accepts `decimals7` with value 2^16. -/
+theorem live_decimals7 : RealSpec.OracleEvidence.classicLiveDepth (vals decimals7) = .ok 65536 :=
+  eq_ok_of_toOption (by decide +kernel)
+
+/-- The live depth of the specification accepts `big` with value 2^127. -/
+theorem live_big : RealSpec.OracleEvidence.classicLiveDepth (vals big) = .ok (2 ^ 127) :=
+  eq_ok_of_toOption (by decide +kernel)
+
+/-- Witness of `feed_depth_not_ready_on`: on `notReady` at minimum end slot 0, row 0 is inside the
+    data, counts and has ring version 0; every hypothesis is closed by evaluation. -/
+theorem not_ready_witness (hc : Interface.OracleFeedDepth.Refines m)
+    (h : Interface.OracleFeedDepthDomain.Refines m) :
+    ∃ e, m.feed_depth_usd notReady 0#u64 = ok (.Err e) :=
+  feed_depth_not_ready_on hc h domain_notReady 0#u64 (r := 0) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (Or.inl (by decide +kernel))
+
+/-- Witness of `feed_depth_first_row_on`: on `notReady`, from the live depth 2^16, row 0 is the
+    first refusing row, with `WINDOW_NOT_READY`, and `feed_depth_usd` refuses with it. -/
+theorem first_row_witness (hc : Interface.OracleFeedDepth.Refines m)
+    (h : Interface.OracleFeedDepthDomain.Refines m) :
+    ∃ e, m.feed_depth_usd notReady 0#u64 = ok (.Err e) ∧ m.code e = WINDOW_NOT_READY :=
+  feed_depth_first_row_on hc h domain_notReady 0#u64 live_notReady (r := 0) (by decide +kernel)
+    (fun r' hr' => absurd hr' (Nat.not_lt_zero r')) (eq_error_of_isError (by decide +kernel))
+
+/-- Witness of `feed_depth_decimals_on`: on `decimals7`, after the accepted rows `(2^16, 1)`, the
+    configuration is inside the data and quoted in 7 decimals, and `feed_depth_usd` refuses with
+    `InvalidAccountData`. -/
+theorem decimals_witness (hc : Interface.OracleFeedDepth.Refines m)
+    (h : Interface.OracleFeedDepthDomain.Refines m) :
+    ∃ e, m.feed_depth_usd decimals7 0#u64 = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA :=
+  feed_depth_decimals_on hc h domain_decimals7 0#u64 live_decimals7 (d := 65536) (k := 1)
+    (eq_ok_of_toOption (by decide +kernel)) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- Witness of `live_cap_overflow_on`: on `big`, `feed_depth_usd` at minimum end slot 0 accepts
+    `(2^127, 1)` and `2^127 · 2500` leaves 128 bits, so `live_cap` refuses with
+    `InvalidAccountData`. -/
+theorem overflow_witness (hc : Interface.OracleFeedDepth.Refines m)
+    (h : Interface.OracleFeedDepthDomain.Refines m) :
+    ∃ e, m.live_cap big = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
+  obtain ⟨r, hr, hs⟩ := h.feed_depth_usd big 0#u64 domain_big
+  have hf : feedDepthUsd (.ok (2 ^ 127)) (vals big) (0#u64 : Std.U64).val = .ok (2 ^ 127, 1) :=
+    eq_ok_of_toOption (by decide +kernel)
+  rw [live_big, hf] at hs
+  cases r with
+  | Ok p =>
+    simp only [readR, Except.ok.injEq, Prod.mk.injEq] at hs
+    refine live_cap_overflow_on hc h domain_big (d := p.1) (k := p.2) hr ?_
+    rw [hs.1, hs.2]
+    decide
+  | Err e => simp only [readR] at hs; cases hs
+
+/-- Witness of `live_cap_depth_error_on` and `live_cap_refusal_on`: on 651 zero bytes `live_cap`
+    refuses with `InvalidAccountData`. -/
+theorem live_cap_zeros651 (hc : Interface.OracleFeedDepth.Refines m)
+    (h : Interface.OracleFeedDepthDomain.Refines m) :
+    ∃ e, m.live_cap zeros651 = ok (.Err e) ∧
+      m.code e = RealSpec.OracleEvidence.INVALID_ACCOUNT_DATA := by
+  obtain ⟨e', he', hc'⟩ := feed_depth_zeros651 hc h 0#u64
+  obtain ⟨e, he, hce⟩ := live_cap_depth_error_on hc h domain_zeros651 he'
+  exact ⟨e, he, hce.trans hc'⟩
 
 end Headline.OracleFeedDepthDomain
