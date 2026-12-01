@@ -16,8 +16,8 @@ kind is 1") they answer the nonce, reservation and trigger checks of `encode`
 (`Spec.OrderIntentCodec.nonceRefused`, `reservationRefused`, `triggerRefused`). Concrete records
 show each specification passing and refusing.
 
-The statements hold of any model that satisfies `Interface.OrderHelpers.Refines`; this file does
-not establish that the extraction does.
+The statements hold of every model that satisfies `Interface.OrderHelpers.Refines`; `TRUST.md`
+says what the proofs rely on.
 -/
 
 @[expose] public section

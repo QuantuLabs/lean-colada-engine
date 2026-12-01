@@ -17,8 +17,7 @@ the row's ring, `ringAt r + RING_LEN`, passes the usize maximum, and otherwise r
 `Spec/OracleFeedDepth.lean`. `feed_depth_rows` panics with an integer overflow exactly where
 `rowsAt` of `Spec/FeedDepthRows.lean` is `none`, and otherwise returns its answer. The data are
 read as the list of their byte values (`Interface.OracleEvidence.bytes`), an error as its code.
-This file states the properties; it does not prove them and does not establish what the caller
-passes.
+The arguments the caller passes are not stated here. `TRUST.md` says what the proofs rely on.
 -/
 @[expose] public section
 open Aeneas Aeneas.Std Result
