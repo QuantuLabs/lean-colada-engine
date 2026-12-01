@@ -414,3 +414,9 @@ Headline.TerminalCollect
 Spec.TerminalFinalizePlan
 Interface.TerminalFinalizePlan
 Headline.TerminalFinalizePlan
+# Lane rxd: empty_live_book and point_value_cmp of accounting/solvency.rs at the program's release tree 5b65de6c (engine tree 35112c97).
+Spec.EmptyLiveBook
+Interface.EmptyLiveBook
+Headline.EmptyLiveBook
+Interface.PointValueCmp
+Headline.PointValueCmp

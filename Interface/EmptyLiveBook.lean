@@ -1,0 +1,25 @@
+/-
+  `accounting::solvency::empty_live_book` (solvency.rs:433 at the program's release tree 5b65de6c,
+  engine tree 35112c97): its signature as Aeneas gives it, and what it returns, stated against
+  `Spec/EmptyLiveBook.lean`. A solvency account is read as `Solv` of `Spec/LiveLiability.lean`.
+-/
+module
+public import Interface.Basic
+public import Spec.EmptyLiveBook
+@[expose] public section
+open Aeneas Aeneas.Std Result
+
+namespace Interface.EmptyLiveBook
+open RealSpec.EmptyLiveBook (emptyLiveBook)
+
+/-- The solvency account type `S`, read through `solv`, and the function. -/
+structure Model where
+  S : Type
+  solv : S → RealSpec.LiveLiability.Solv
+  empty_live_book : S → Result Bool
+
+/-- On every account, `empty_live_book` returns (no panic) and answers `emptyLiveBook`. -/
+structure Refines (m : Model) : Prop where
+  empty_live_book : ∀ s, m.empty_live_book s = ok (emptyLiveBook (m.solv s))
+
+end Interface.EmptyLiveBook
