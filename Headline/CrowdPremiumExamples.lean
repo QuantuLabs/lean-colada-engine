@@ -4,22 +4,25 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
 module
-public import Headline.CrowdPremiumBooked
+public import Headline.CrowdPremiumChain
 @[expose] public section
 
 /-!
 # Concrete inputs of the crowd premium with the program's closure
 
 Two markets and two trades, evaluated: the hypotheses of `premium_open_booked`,
-`premium_increase_booked`, `ownAfter_certified_bound` and `early_sound_certified` hold on them,
-the premium with the closure of `Spec.CrowdPremiumClosure` is computed, and a wrong value is
-refused. Evaluation of
+`premium_increase_booked`, `ownAfter_certified_bound`, `early_sound_certified`,
+`premium_open_chain` and `premium_increase_chain` hold on them, the premium with the closure of
+`Spec.CrowdPremiumClosure` is computed, a wrong value is refused, and the live liability candidate
+after the trade carries the booked base. Evaluation of
 the specifications only (`decide +kernel`); this file does not establish anything about the
 extraction.
 -/
 
 namespace Headline.CrowdPremiumExamples
 open Spec.CrowdPremium Spec.CrowdPremiumClosure Headline.CrowdPremium Headline.CrowdPremiumBooked
+open Headline.CrowdPremiumChain
+open RealSpec.LiveLiability (openLive resize)
 open RealSpec.IncreaseAt (entryPrice)
 open RealSpec.IncreaseM (entryAfter INVALID_PRICE)
 open RealSpec.PositionShape (OVERFLOW UNDERFLOW INVALID_DATA)
@@ -112,5 +115,78 @@ theorem early_sound_certified_witness :
       ownAfter openExample earlyAt.own = .ok (100 * 2 ^ 32) :=
   ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
     by decide +kernel, eq_ok_of_toOption' (by decide +kernel)⟩
+
+/-! ## The side block after the trade -/
+
+/-- An empty live book as the premium reads it: no secure reference, no side block, empty and
+    live, no base. -/
+def emptyBook : Solv := ⟨false, none, true, 0, 0⟩
+
+/-- The same book as the live liability candidates read it: no aggregates, no side aggregates, no
+    funded loss allowance, a live status. -/
+def emptyAccount : RealSpec.LiveLiability.Solv := ⟨⟨0, 0, 0, 0⟩, none, none, true⟩
+
+/-- The long position of 100 at `2^32` the Open of `openExample` writes (a fee rate of 100
+    bps). -/
+def longPosition : RealSpec.PositionShape.Pos := ⟨true, 100, 2 ^ 32, 100, 0, 0, 0, 0, 100⟩
+
+/-- `longMarket` as the candidates read it: the long's base and entry notional, one obligation,
+    the long's side aggregates, a live status. -/
+def longAccount : RealSpec.LiveLiability.Solv :=
+  ⟨⟨100 * 2 ^ 32, 100, 0, 1⟩, some ⟨100 * 2 ^ 32, 0, 2 ^ 32⟩, none, true⟩
+
+/-- The long position after the Increase of `increaseExample`: 200 at the merged `2^32`. -/
+def longPositionAfter : RealSpec.PositionShape.Pos := ⟨true, 200, 2 ^ 32, 200, 0, 0, 0, 0, 100⟩
+
+/-- The hypotheses of `premium_open_chain` hold together on the empty live book, the Open of
+    `openExample` and the position it writes; the candidate's own side's base is the booked
+    `100 × 2^32`. -/
+theorem premium_open_chain_witness :
+    Agrees emptyBook emptyAccount ∧ ¬ Exempt emptyBook 500 ∧
+      (topAt emptyBook true 100 (2 ^ 32) 0 500 true).early = none ∧
+      premium emptyBook true 100 (2 ^ 32) 0 500 true
+        (ownAfter ⟨false, true, 100, 2 ^ 32, none⟩) = .ok (5000, 100 * 2 ^ 32) ∧
+      longPosition.size = (if true then ((100 : Nat) : Int) else -((100 : Nat) : Int)) ∧
+      0 < 100 ∧ longPosition.entryPrice = 2 ^ 32 ∧
+      (∀ t, emptyAccount.side = some t → t.longBase ≤ emptyAccount.agg.base) ∧
+      (openLive emptyAccount true longPosition (2 ^ 32) 0 (2 ^ 64 - 1)).toOption.isSome = true ∧
+      (openLive emptyAccount true longPosition (2 ^ 32) 0 (2 ^ 64 - 1)).toOption.bind
+        (ownOf true) = some (100 * 2 ^ 32) := by
+  refine ⟨⟨rfl, rfl, by decide⟩, fun h => ?_, by decide +kernel,
+    eq_ok_of_toOption' (by decide +kernel), by decide +kernel, by decide, by decide +kernel,
+    (fun t ht => by cases ht), by decide +kernel, by decide +kernel⟩
+  rcases h with h | h | ⟨-, h⟩
+  · exact absurd h (by decide)
+  · cases h
+  · cases h
+
+/-- The hypotheses of `premium_increase_chain` hold together on `longMarket`, the Increase of
+    `increaseExample`, its source position and the resized one; the candidate's own side's base
+    is the booked `200 × 2^32`. -/
+theorem premium_increase_chain_witness :
+    Agrees longMarket longAccount ∧ ¬ Exempt longMarket 500 ∧
+      (topAt longMarket true 100 (2 ^ 32) 0 500 true).early = none ∧
+      premium longMarket true 100 (2 ^ 32) 0 500 true
+        (ownAfter ⟨true, true, 100, 2 ^ 32, some (100, 2 ^ 32)⟩) = .ok (15000, 200 * 2 ^ 32) ∧
+      entryPrice (100 : Int).natAbs (2 ^ 32) 100 ((100 : Int).natAbs + 100) (2 ^ 32) true =
+        .ok (2 ^ 32) ∧
+      longPosition.size = 100 ∧ longPosition.entryPrice = 2 ^ 32 ∧
+      longPositionAfter.size =
+        (if true then 100 + ((100 : Nat) : Int) else 100 - ((100 : Nat) : Int)) ∧
+      longPositionAfter.entryPrice = 2 ^ 32 ∧ (0 < (100 : Int) ↔ true = true) ∧
+      (100 : Int) ≠ 0 ∧
+      (∀ t, longAccount.side = some t → t.longBase ≤ longAccount.agg.base) ∧
+      (resize longAccount true longPosition longPositionAfter (2 ^ 32) 0 none).toOption.isSome =
+        true ∧
+      (resize longAccount true longPosition longPositionAfter (2 ^ 32) 0 none).toOption.bind
+        (ownOf true) = some (200 * 2 ^ 32) := by
+  refine ⟨⟨rfl, rfl, by decide⟩, fun h => ?_, by decide +kernel,
+    eq_ok_of_toOption' (by decide +kernel), eq_ok_of_toOption' (by decide +kernel),
+    by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide,
+    by decide, (fun t ht => by cases ht; decide), by decide +kernel, by decide +kernel⟩
+  rcases h with h | h | ⟨h, -⟩
+  · exact absurd h (by decide)
+  · cases h
+  · cases h
 
 end Headline.CrowdPremiumExamples

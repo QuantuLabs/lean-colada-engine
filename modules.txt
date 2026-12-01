@@ -423,5 +423,6 @@ Spec.CrowdPremiumClosure
 Interface.CrowdPremiumClosure
 Headline.CrowdPremiumBooked
 Headline.CrowdPremiumBound
+Headline.CrowdPremiumChain
 Headline.CrowdPremiumExamples
 Headline.CrowdPremiumClosure
