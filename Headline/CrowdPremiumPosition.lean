@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
 module
-public import Spec.IncreaseAt
+public import Interface.IncreaseAt
 @[expose] public section
 
 /-!
@@ -23,13 +23,16 @@ was not priced on the booked base (`programs/colada-wrapper/src/instructions/col
   refusal; so the position written by an Increase whose premium was priced is the one the same
   Increase writes when it was not, and the live liability candidate built from it by
   `candidate_resize_live_liability`, which takes no premium, is the same.
+* `increase_at_merged_answer`: on any model that refines `Interface.IncreaseAt` with the three
+  `U256` operations exact, `candidate_increase_position_at` called with the merged entry price
+  that the model's `increase_entry_price` returns on those arguments answers the specification
+  at 0, as the call at 0 does.
 
 Not established here, read from the wrapper: that the execution price is the point price the
 closure used (without a secure reference `secure_step` answers none and the execution price is
 the point price, :3253-3278 and :4152-4160; with one the premium is not priced, :3393-3395); that
-the closure reads the position's size and entry price at bytes 160 and 168; the extraction of
-`candidate_increase_position_at` is related to `increaseAt` by `Interface.IncreaseAt`, not
-composed with this statement here.
+the closure reads the position's size and entry price at bytes 160 and 168 of the position it
+increases.
 -/
 
 namespace Headline.CrowdPremiumPosition
@@ -103,5 +106,51 @@ theorem increaseAt_merged_witness :
 theorem increaseAt_other_merged :
     (increaseAt longPos 100 (2 ^ 32) 0 0 7).toOption.map (fun n => n.entryPrice) = some 7 := by
   decide +kernel
+
+/-! ## On a model of the two functions -/
+
+section Extracted
+open Aeneas Aeneas.Std Result Interface.IncreaseAt
+
+/-- `candidate_increase_position_at` on any model that refines `Interface.IncreaseAt` with the
+    three `U256` operations exact: called with the merged entry price `merged` that the model's
+    `increase_entry_price` returns on the position's absolute size and entry price, the absolute
+    added size, their sum, the price and the side, as the wrapper's closure calls it, it answers
+    the specification at 0, and so does the call at 0. The hypotheses hold on the specification
+    for an Increase of 100 at `2^32` (`increaseAt_merged_witness`). -/
+theorem increase_at_merged_answer {m : Model} (h : RefinesExact m) (p : m.P) (delta : Std.I64)
+    (price : Std.U64) (index : Std.I128) (added : Std.U64) {old entry dn next merged : Std.U64}
+    {buy : Bool} (hold : old.val = (m.pos p).size.natAbs)
+    (hentry : entry.val = (m.pos p).entryPrice) (hdn : dn.val = delta.val.natAbs)
+    (hnext : next.val = old.val + dn.val) (hbuy : buy = side delta.val)
+    (he : m.increase_entry_price old entry dn next price buy = ok (.Ok merged)) :
+    m.atZero.Answer p (m.candidate_increase_position_at p delta price index added merged)
+        (increaseAt (m.pos p) delta.val price.val index.val added.val 0) ∧
+      m.atZero.Answer p (m.candidate_increase_position_at p delta price index added 0#u64)
+        (increaseAt (m.pos p) delta.val price.val index.val added.val 0) := by
+  have ha := h.base.entry h.exact old entry dn next price buy
+  have hs : entryPrice old.val entry.val dn.val next.val price.val buy = .ok merged.val := by
+    cases hs : entryPrice old.val entry.val dn.val next.val price.val buy with
+    | error k =>
+      rw [hs] at ha
+      obtain ⟨e, he', -⟩ := ha
+      rw [he] at he'
+      cases Result.ok_injective he'
+    | ok w =>
+      rw [hs] at ha
+      obtain ⟨w', hw, he'⟩ := ha
+      rw [he] at he'
+      have hv : merged = w' := by
+        have hvw := Result.ok_injective he'
+        cases hvw
+        rfl
+      rw [hv, hw]
+  rw [hnext, hold, hentry, hdn, hbuy] at hs
+  constructor
+  · rw [← increaseAt_merged hs]
+    exact h.base.increase_at h.exact p delta price index added merged
+  · exact h.base.increase_at h.exact p delta price index added 0#u64
+
+end Extracted
 
 end Headline.CrowdPremiumPosition
