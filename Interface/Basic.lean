@@ -12,8 +12,9 @@ public import Aeneas.Std.Core.Result
 # How an extracted function's answer is read at the level of a specification
 
 Each `Interface/<Module>.lean` lists extracted functions with the signatures Aeneas gives them and
-states, with `Refines`, what each one returns. The private overlay instantiates those structures
-with the extracted model and proves the statements; nothing here is extracted.
+states, with `Refines`, what each one returns. The extraction proofs, kept outside this
+repository, instantiate those structures with the extracted model and prove the statements;
+nothing here is extracted.
 -/
 
 @[expose] public section
@@ -69,4 +70,13 @@ theorem spec_err (h : Refines code x f s) {c : Nat} (hs : s = .error c) :
   | Err e => exact ⟨e, hr, Except.error.inj hrs⟩
 
 end Refines
+
+/-- An `Except` whose `mapError` is `.ok w` is `.ok w`: `mapError` changes the error only. The
+    `mapError_ok` of the `Headline` modules are this theorem under the name their proofs use. -/
+theorem mapError_ok {ε ε' α : Type} {f : ε → ε'} {x : Except ε α} {w : α}
+    (h : x.mapError f = .ok w) : x = .ok w := by
+  cases x with
+  | error e => cases h
+  | ok v => cases h; rfl
+
 end Interface

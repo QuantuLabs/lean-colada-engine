@@ -18,8 +18,8 @@ input each one returns (never panics) and reads as its specification of `Spec/Li
 (`lossGross`, `liability`, `remainingUpper`, `positiveRequired`, `feeQuote`), an `EngineError`
 read as its code. The market solvency, the position and the live liability candidate are
 abstract, read through readers into the records of `Spec/LiveClose.lean`. The statements are
-those of `Interface.LiveClose.Refines` for these five functions, without the planners. This file
-states the properties; it does not prove them and does not establish what the planners pass.
+those of `Interface.LiveClose.Refines` for these five functions, without the planners: the
+arguments the planners pass are not stated here. `TRUST.md` says what the proofs rely on.
 -/
 @[expose] public section
 open Aeneas Aeneas.Std Result

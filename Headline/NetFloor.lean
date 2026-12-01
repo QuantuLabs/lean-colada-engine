@@ -89,9 +89,14 @@ theorem no_entry (h : Refines m) (c : m.C) (g0 : Std.U128) (n0 : Std.U64) {s : m
     !held g0.val n0.val (some ((m.sideLong s).val, (m.sideShortEntry s).val)) buy point.val) = _
   rw [not_held_no_entry he, Bool.not_false, Bool.and_true]
 
-/-- `point_value_cmp` answers the exact comparison of `base · point · 10000` and
-    `quote · bps · 2^64` for every 128-bit base and 64-bit point, quote and bps: no 128-bit step
-    wraps. -/
+/-- For every 128-bit base and 64-bit point, quote and bps, `point_value_cmp` returns (no panic,
+    no failed check) the exact comparison of `base · point · 10000` and `quote · bps · 2^64`, the
+    two products taken as natural numbers. The theorem states the returned value only.
+
+    The model is that of `Interface.NetFloor` (solvency.rs:822 at commit d8a4d29f, with
+    `net_exposure_above_floor_allowed`). For the release tree 5b65de6c the same comparison is
+    `Headline.PointValueCmp.exact`, on the model of `Interface.PointValueCmp`, which has this one
+    function. -/
 theorem point_value_cmp_exact (h : Refines m) (base : Std.U128) (point quote bps : Std.U64) :
     m.point_value_cmp base point quote bps =
       ok (compare (base.val * point.val * 10000) (quote.val * bps.val * 2 ^ 64)) :=

@@ -12,7 +12,11 @@ public import Interface.OracleFeedDepth
 
 Headline theorems on the extracted `feed_depth_usd` and `live_cap` of `oracle::admission`, from
 `Interface.OracleFeedDepth`, for every answer of `classic_live_depth`: its error is passed on;
-short data is refused; an accepted 6-decimal depth is at most the live depth and at most the
+for a model whose `classic_live_depth` answers on data of at most 650 bytes, that data is refused
+(`feed_depth_short`; the program's three functions fail on such data, oracle/evidence.rs:398 and
+:399 reading bytes 649 and 650: `Interface.OracleFeedDepthDomain.FailsOutside`, and the census
+row of `feed_depth_usd` cites `DC2.FeedDepthTotal.feed_depth_usd_total`, which states that failure
+for every input); an accepted 6-decimal depth is at most the live depth and at most the
 completed depth of every counted row; a counted row whose window is not ready refuses; a
 9-decimal depth is the conversion of the rows' depth through the snapshot's lower bound; every
 refusal of `feed_depth_usd` is one of its refusals with their codes (short data, the first

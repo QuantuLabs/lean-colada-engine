@@ -148,12 +148,29 @@ theorem premium_accepted_free_witness :
   decide +kernel
 
 /-- A negative control: an Open of 10 USDC on the same market breaks the frozen rule's inequality
-    at the rate of its free lead and pays a premium that is not 0. -/
+    at the rate of its free lead, and its premium is not 0. That the evaluation succeeds, with a
+    premium above 0, is `premium_refused_today_pays_ok`. -/
 theorem premium_refused_today_pays :
     ¬ (topAt ⟨false, some ⟨0, 0⟩, false, 0, 0⟩ true 10000000 (2 ^ 32) 1000000 500 true).leadAfter
         (10000000 * 2 ^ 32) * 2 ^ 32 * 10000 ≤ 1000000 * max 500 netCapBps * 2 ^ 64 ∧
       (premium ⟨false, some ⟨0, 0⟩, false, 0, 0⟩ true 10000000 (2 ^ 32) 1000000 500 true
         (fun x => .ok (x + 10000000 * 2 ^ 32))).toOption.map (fun r => r.1) ≠ some 0 := by
   decide +kernel
+
+/-- The evaluation of the negative control `premium_refused_today_pays` succeeds: the Open of
+    10 USDC on that market returns the premium 940,900,000, above 0, and the booked base
+    `10,000,000 × 2^32`. -/
+theorem premium_refused_today_pays_ok :
+    ∃ c, premium ⟨false, some ⟨0, 0⟩, false, 0, 0⟩ true 10000000 (2 ^ 32) 1000000 500 true
+        (fun x => .ok (x + 10000000 * 2 ^ 32)) = .ok (c, 10000000 * 2 ^ 32) ∧ 0 < c := by
+  have h : (premium ⟨false, some ⟨0, 0⟩, false, 0, 0⟩ true 10000000 (2 ^ 32) 1000000 500 true
+      (fun x => .ok (x + 10000000 * 2 ^ 32))).toOption = some (940900000, 10000000 * 2 ^ 32) := by
+    decide +kernel
+  refine ⟨940900000, ?_, by decide⟩
+  revert h
+  cases premium ⟨false, some ⟨0, 0⟩, false, 0, 0⟩ true 10000000 (2 ^ 32) 1000000 500 true
+      (fun x => .ok (x + 10000000 * 2 ^ 32)) with
+  | error e => intro h; cases h
+  | ok r => intro h; cases h; rfl
 
 end Headline.CrowdPremiumRounding

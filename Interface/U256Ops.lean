@@ -14,11 +14,11 @@ The extracted `num::u256` operations of `U256` at commit d8a4d29f that `Interfac
 state, and the two `num::q64` products: `checked_add` (u256.rs:35), `checked_sub` (u256.rs:49),
 `checked_mul_u64` (u256.rs:69), `checked_mul_u128` (u256.rs:83), `div_rem_bounded`
 (u256.rs:100), `div_ceil_bounded` (u256.rs:146), `mul_q64_floor` (q64.rs:4) and `mul_q64_ceil`
-(q64.rs:16). Their limb loops over `iter_mut` are read through the hand model of `TRUST.md`
-(section 4). For each one, its signature and what it returns on every input: the exact result,
-or a refusal with a named error, never a wrapped value. A `U256` is its four 64-bit limbs,
-least significant first, worth `Interface.U256.value`; `MathError` is read as
-`Interface.Error.MathErr`.
+(q64.rs:16). Their limb loops over `iter_mut` are read through the hand model of `NOTES.md`
+(section 4, item 6), on which each loop runs `for index in 0..4`. For each one, its signature and
+what it returns on every input: the exact result, or a refusal with a named error, never a wrapped
+value. A `U256` is its four 64-bit limbs, least significant first, worth `Interface.U256.value`;
+`MathError` is read as `Interface.Error.MathErr`.
 
 No extracted body: `Refines` states what the extracted functions return; the extracted code and the
 proofs that it satisfies it are kept outside this repository.

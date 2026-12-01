@@ -21,11 +21,13 @@ supplies that record (`IteratorMut`), `Iterator::enumerate` and `Enumerate::next
 backward functions, and `<IterMut<'a, T> as Iterator>::all` (a method the trait implementation
 of `IterMut` overrides, so the generated implementation names it).
 
-Each model is characterised on every input (one equation per answer of the inner iterator): the
-forward part is the documented Rust behaviour, and the same as the translator library's model for
-the shared iterator; the backward function gives the value given back to the place it was read
-from. The translated `read_u64_array` of the engine (`programs/engine/src/state/accounts.rs:1329`,
-program 5b65de6c) uses these models for its loop.
+Each model is characterised on every input (one equation per answer of the inner iterator; for
+`all`, the answer and the iterator returned for every closure, from the closure's answers along
+the elements it is called on, or its failure or non-termination): the forward part is the
+documented Rust behaviour, and the same as the translator library's model for the shared iterator;
+the backward function gives the value given back to the place it was read from. The translated
+`read_u64_array` of the engine (`programs/engine/src/state/accounts.rs:1329`, program 5b65de6c)
+uses these models for its loop.
 
 Not established here: the agreement of the models with Rust's standard library, which is tested,
 not proven, on the 4,394 calls of `tests/rustcore/vectors_itermut.tsv` (written by `rustc`
@@ -179,8 +181,11 @@ theorem IteratorEnumerateMut.next_inner_div {I : Type u} {Item : Type v}
     IteratorEnumerateMut.next inst self = div := by
   simp only [IteratorEnumerateMut.next, h, bind_div]
 
-/-- The backward function of `Enumerate::next` writes through the inner iterator's backward
-    function the item part of the value given back, and keeps the count of the adapter given. -/
+/-- The record update that `next_none` and `next_some` return as the backward function of
+    `Enumerate::next`, applied: the inner iterator's backward function receives the item part of
+    the value given back, and the count of the adapter given is kept. The statement is a
+    definitional identity of that record update; the backward function `Enumerate::next` returns
+    is stated by `next_none` and `next_some`. -/
 theorem IteratorEnumerateMut.back_apply {I : Type u} {Item : Type v}
     (back : I → Option Item → I) (e : core.iter.adapters.enumerate.Enumerate I)
     (o : Option (Usize × Item)) :
@@ -190,7 +195,9 @@ theorem IteratorEnumerateMut.back_apply {I : Type u} {Item : Type v}
   rfl
 
 /-- With a closure that keeps no state, `allScan` answers whether every element satisfies the
-    predicate, and stops after the first element that does not. -/
+    predicate, and stops after the first element that does not. The position returned is stated by
+    `allScan_pred`, and the result for every closure by `allScan_answers`, `allScan_fail` and
+    `allScan_div`. -/
 theorem allScan_val {T : Type u} {F : Type} (inst : core.ops.function.FnMut F T Bool)
     (p : T → Bool) (f : F) (hp : ∀ x, inst.call_mut f x = ok (p x, f)) :
     ∀ (xs : List T) (i : Nat), ∃ j, allScan inst f xs i = ok (xs.all p, j)
@@ -202,7 +209,9 @@ theorem allScan_val {T : Type u} {F : Type} (inst : core.ops.function.FnMut F T 
     · exact ⟨j, by simp [allScan, hp, hx, hj]⟩
 
 /-- `IterMut::all` with a closure that keeps no state: `true` exactly when every element not yet
-    yielded satisfies the predicate; the backward function is the identity. -/
+    yielded satisfies the predicate; the backward function is the identity. The iterator returned
+    is stated by `all_pred`, and the result for every closure by `all_answers`, `all_fail` and
+    `all_div`. -/
 theorem core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all_val {T : Type u}
     {F : Type} (inst : core.ops.function.FnMut F T Bool) (p : T → Bool) (f : F)
     (hp : ∀ x, inst.call_mut f x = ok (p x, f)) (it : core.slice.iter.IterMut T) :
@@ -212,5 +221,210 @@ theorem core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all_va
   refine ⟨j, ?_⟩
   simp only [core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all, hj, bind_ok]
   rfl
+
+/-! ## Characterisation of `allScan` and `IterMut::all` for every closure
+
+As for the shared iterator (`Shared/RustCore/Iter.lean`), the closure's answers are given position
+by position along the elements it is called on: `g j` is the state before the call at position `j`
+(`g 0` is the state passed in) and `p j` is the answer, the call leaving the state `g (j + 1)`.
+Only the calls the model makes are constrained: those up to the first answer `false`. A call that
+fails or does not terminate gives the model's result (`_fail`, `_div`). The statements for a
+closure that keeps no state (`_pred`) are derived from them. -/
+
+/-- `allScan` when the closure answers `p j` from the state `g j` at each position `j` it is called
+    on: `false` and the position just after the first element whose answer is `false`, or `true`
+    and the position just after the last element when every answer is `true` (positions counted
+    from `i`). -/
+theorem allScan_answers {T : Type u} {F : Type} (inst : core.ops.function.FnMut F T Bool) :
+    ∀ (xs : List T) (p : Nat → Bool) (g : Nat → F),
+      (∀ j (h : j < xs.length), (∀ k < j, p k = true) →
+        inst.call_mut (g j) xs[j] = ok (p j, g (j + 1))) →
+      ∀ i, allScan inst (g 0) xs i =
+        match (List.range xs.length).find? (fun k => !p k) with
+        | some k => ok (false, i + k + 1)
+        | none => ok (true, i + xs.length)
+  | [], _, _, _, i => by simp [allScan]
+  | x :: xs, p, g, hg, i => by
+    have h0 : inst.call_mut (g 0) x = ok (p 0, g 1) :=
+      hg 0 (by simp) (fun k hk => absurd hk (Nat.not_lt_zero k))
+    have hr : (List.range (xs.length + 1)).find? (fun k => !p k) =
+        if !p 0 then some 0
+        else ((List.range xs.length).find? (fun k => !p (k + 1))).map (· + 1) := by
+      rw [List.range_succ_eq_map]
+      cases h : p 0 <;> simp [List.find?_map, h]
+    rw [List.length_cons, hr]
+    cases hs : p 0
+    · rw [hs] at h0
+      simp only [allScan, h0, bind_ok, Aeneas.Std.uncurry_apply_pair, Bool.false_eq_true,
+        ite_false, Bool.not_false, ite_true]
+    · have ih := allScan_answers inst xs (fun k => p (k + 1)) (fun k => g (k + 1))
+        (fun j hj hpre => by
+          have h1 := hg (j + 1) (by simp only [List.length_cons]; omega) (fun k hk => by
+            cases k with
+            | zero => exact hs
+            | succ k => exact hpre k (by omega))
+          rw [List.getElem_cons_succ] at h1
+          exact h1)
+        (i + 1)
+      rw [hs] at h0
+      simp only [Nat.zero_add] at ih
+      simp only [allScan, h0, bind_ok, Aeneas.Std.uncurry_apply_pair, ite_true, Bool.not_true,
+        Bool.false_eq_true, ite_false, ih]
+      cases (List.range xs.length).find? (fun k => !p (k + 1)) with
+      | none =>
+        simp only [Option.map_none, ok.injEq, Prod.mk.injEq, true_and]
+        omega
+      | some k =>
+        simp only [Option.map_some, ok.injEq, Prod.mk.injEq, true_and]
+        omega
+
+/-- `allScan` when the closure answers `true` from the state `g j` at each position `j < k` and
+    its call at position `k` fails with `e`: the same failure. -/
+theorem allScan_fail {T : Type u} {F : Type} (inst : core.ops.function.FnMut F T Bool)
+    (e : Error) :
+    ∀ (xs : List T) (g : Nat → F) (k : Nat) (hk : k < xs.length),
+      (∀ j (h : j < k),
+        inst.call_mut (g j) (xs[j]'(Nat.lt_trans h hk)) = ok (true, g (j + 1))) →
+      inst.call_mut (g k) xs[k] = fail e →
+      ∀ i, allScan inst (g 0) xs i = fail e
+  | [], _, _, hk, _, _, _ => absurd hk (Nat.not_lt_zero _)
+  | x :: xs, g, 0, _, _, he, i => by
+    rw [List.getElem_cons_zero] at he
+    simp only [allScan, he, bind_fail]
+  | x :: xs, g, k + 1, hk, hpre, he, i => by
+    have h0 := hpre 0 (Nat.succ_pos k)
+    have ih := allScan_fail inst e xs (fun j => g (j + 1)) k
+      (by simp only [List.length_cons] at hk; omega)
+      (fun j hj => by
+        have h1 := hpre (j + 1) (by omega)
+        rw [List.getElem_cons_succ] at h1
+        exact h1)
+      (by rw [List.getElem_cons_succ] at he; exact he) (i + 1)
+    rw [List.getElem_cons_zero] at h0
+    simp only [Nat.zero_add] at ih h0
+    simp only [allScan, h0, bind_ok, Aeneas.Std.uncurry_apply_pair, ite_true, ih]
+
+/-- `allScan` when the closure answers `true` from the state `g j` at each position `j < k` and
+    its call at position `k` does not terminate: it does not terminate. -/
+theorem allScan_div {T : Type u} {F : Type} (inst : core.ops.function.FnMut F T Bool) :
+    ∀ (xs : List T) (g : Nat → F) (k : Nat) (hk : k < xs.length),
+      (∀ j (h : j < k),
+        inst.call_mut (g j) (xs[j]'(Nat.lt_trans h hk)) = ok (true, g (j + 1))) →
+      inst.call_mut (g k) xs[k] = div →
+      ∀ i, allScan inst (g 0) xs i = div
+  | [], _, _, hk, _, _, _ => absurd hk (Nat.not_lt_zero _)
+  | x :: xs, g, 0, _, _, he, i => by
+    rw [List.getElem_cons_zero] at he
+    simp only [allScan, he, bind_div]
+  | x :: xs, g, k + 1, hk, hpre, he, i => by
+    have h0 := hpre 0 (Nat.succ_pos k)
+    have ih := allScan_div inst xs (fun j => g (j + 1)) k
+      (by simp only [List.length_cons] at hk; omega)
+      (fun j hj => by
+        have h1 := hpre (j + 1) (by omega)
+        rw [List.getElem_cons_succ] at h1
+        exact h1)
+      (by rw [List.getElem_cons_succ] at he; exact he) (i + 1)
+    rw [List.getElem_cons_zero] at h0
+    simp only [Nat.zero_add] at ih h0
+    simp only [allScan, h0, bind_ok, Aeneas.Std.uncurry_apply_pair, ite_true, ih]
+
+/-- `allScan` with a closure that keeps no state and answers `pr x` on every element `x`: `false`
+    and the position just after the first element that fails `pr`, or `true` and the position
+    just after the last element (positions counted from `i`). -/
+theorem allScan_pred {T : Type u} {F : Type} (inst : core.ops.function.FnMut F T Bool)
+    (pr : T → Bool) (f : F) (hp : ∀ x, inst.call_mut f x = ok (pr x, f)) (xs : List T)
+    (i : Nat) :
+    allScan inst f xs i =
+      match xs.findIdx? (fun x => !pr x) with
+      | some k => ok (false, i + k + 1)
+      | none => ok (true, i + xs.length) := by
+  have h := allScan_answers inst xs (fun k => if h : k < xs.length then pr xs[k] else false)
+    (fun _ => f) (fun j hj _ => by simp only [dite_eq_left_of_eq_true (eq_true hj)]; exact hp _) i
+  have key : ∀ (ys : List T) (r : Nat → Bool), (∀ k (h : k < ys.length), r k = !pr ys[k]) →
+      (List.range ys.length).find? r = ys.findIdx? (fun x => !pr x) := by
+    intro ys
+    induction ys with
+    | nil => intro _ _; rfl
+    | cons y ys ih =>
+      intro r hr
+      have h0 : r 0 = !pr y := hr 0 (by simp)
+      have ih' := ih (fun k => r (k + 1)) (fun k hk => by
+        have h1 := hr (k + 1) (by simp only [List.length_cons]; omega)
+        rw [List.getElem_cons_succ] at h1
+        exact h1)
+      rw [List.length_cons, List.range_succ_eq_map, List.findIdx?_cons, ← h0]
+      cases h1 : r 0
+      · simp only [List.find?_cons, h1, List.find?_map, Function.comp_def, Nat.succ_eq_add_one,
+          ih', Bool.false_eq_true, ite_false]
+      · simp only [List.find?_cons, h1, ite_true]
+  have hfind : (List.range xs.length).find?
+      (fun k => !(if h : k < xs.length then pr xs[k] else false)) =
+      xs.findIdx? (fun x => !pr x) :=
+    key xs _ (fun k hk => by simp only [dite_eq_left_of_eq_true (eq_true hk)])
+  simp only [hfind] at h
+  exact h
+
+/-- `IterMut::all` when the closure answers `p j` from the state `g j` at each position `j` it is
+    called on, positions counted from the first element not yet yielded: `false` and the iterator
+    just after the first element whose answer is `false`, or `true` and the iterator at the end of
+    the slice when every answer is `true`; the backward function is the identity. -/
+theorem core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all_answers
+    {T : Type u} {F : Type} (inst : core.ops.function.FnMut F T Bool)
+    (it : core.slice.iter.IterMut T) (p : Nat → Bool) (g : Nat → F)
+    (hg : ∀ j (h : j < (it.slice.val.drop it.i).length), (∀ k < j, p k = true) →
+      inst.call_mut (g j) (it.slice.val.drop it.i)[j] = ok (p j, g (j + 1))) :
+    core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all inst it (g 0) =
+      match (List.range (it.slice.val.drop it.i).length).find? (fun k => !p k) with
+      | some k => ok (false, { it with i := it.i + k + 1 }, fun it1 => it1)
+      | none =>
+        ok (true, { it with i := it.i + (it.slice.val.drop it.i).length }, fun it1 => it1) := by
+  have h := allScan_answers inst (it.slice.val.drop it.i) p g hg it.i
+  unfold core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all
+  rw [h]
+  cases (List.range (it.slice.val.drop it.i).length).find? (fun k => !p k) <;>
+    simp only [bind_ok, Aeneas.Std.uncurry_apply_pair]
+
+/-- `IterMut::all` when the closure answers `true` from the state `g j` at each position `j < k`
+    (counted from the first element not yet yielded) and its call at position `k` fails with `e`:
+    the same failure. -/
+theorem core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all_fail {T : Type u}
+    {F : Type} (inst : core.ops.function.FnMut F T Bool) (it : core.slice.iter.IterMut T)
+    (g : Nat → F) (k : Nat) (hk : k < (it.slice.val.drop it.i).length)
+    (hpre : ∀ j (h : j < k), inst.call_mut (g j)
+      ((it.slice.val.drop it.i)[j]'(Nat.lt_trans h hk)) = ok (true, g (j + 1)))
+    (e : Error) (he : inst.call_mut (g k) (it.slice.val.drop it.i)[k] = fail e) :
+    core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all inst it (g 0) =
+      fail e := by
+  unfold core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all
+  rw [allScan_fail inst e _ g k hk hpre he it.i, bind_fail]
+
+/-- `IterMut::all` when the closure answers `true` from the state `g j` at each position `j < k`
+    and its call at position `k` does not terminate: it does not terminate. -/
+theorem core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all_div {T : Type u}
+    {F : Type} (inst : core.ops.function.FnMut F T Bool) (it : core.slice.iter.IterMut T)
+    (g : Nat → F) (k : Nat) (hk : k < (it.slice.val.drop it.i).length)
+    (hpre : ∀ j (h : j < k), inst.call_mut (g j)
+      ((it.slice.val.drop it.i)[j]'(Nat.lt_trans h hk)) = ok (true, g (j + 1)))
+    (he : inst.call_mut (g k) (it.slice.val.drop it.i)[k] = div) :
+    core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all inst it (g 0) = div := by
+  unfold core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all
+  rw [allScan_div inst _ g k hk hpre he it.i, bind_div]
+
+/-- `IterMut::all` with a closure that keeps no state and answers `pr x` on every element `x`:
+    `List.all pr` of the elements not yet yielded, the iterator just after the first element that
+    fails `pr` or at the end of the slice when none does, and the identity backward function. -/
+theorem core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all_pred {T : Type u}
+    {F : Type} (inst : core.ops.function.FnMut F T Bool) (pr : T → Bool) (f : F)
+    (hp : ∀ x, inst.call_mut f x = ok (pr x, f)) (it : core.slice.iter.IterMut T) :
+    core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all inst it f =
+      match (it.slice.val.drop it.i).findIdx? (fun x => !pr x) with
+      | some k => ok (false, { it with i := it.i + k + 1 }, fun it1 => it1)
+      | none =>
+        ok (true, { it with i := it.i + (it.slice.val.drop it.i).length }, fun it1 => it1) := by
+  unfold core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all
+  rw [allScan_pred inst pr f hp (it.slice.val.drop it.i) it.i]
+  cases (it.slice.val.drop it.i).findIdx? (fun x => !pr x) <;>
+    simp only [bind_ok, Aeneas.Std.uncurry_apply_pair]
 
 end RustCore

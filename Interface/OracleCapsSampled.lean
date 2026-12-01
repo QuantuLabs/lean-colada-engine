@@ -14,7 +14,7 @@ Interface of two extracted functions of `oracle::caps` (programs/engine/src/orac
 engine tree d8a4d29f): the conversion of a sampled floor to USDC `sampled_floor_usdc` (:55) and
 the common support of the priced legs `overlap` (:89). The extraction is made from a copy of the
 engine whose limb loops and leg passes run over index ranges and whose division loop is a
-separate function (`TRUST.md`, scratch forms).
+separate function (`NOTES.md`, section 4, item 17).
 
 No extracted body: `Refines` states what the extracted functions return; the extracted code and the
 proofs that it satisfies it are kept outside this repository.

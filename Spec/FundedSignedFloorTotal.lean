@@ -21,8 +21,9 @@ from `2^127` on is returned wrapped (`u128::MAX` gives `-1`), and the negative b
 the sum leaves `u128` or equals `2^127`.
 
 The only caller, `funded_net_and_capped` (`pnl.rs:16`), passes two quotients, the price's
-`n * |exit - entry| / entry` and the funding's `n * (d >> 64) + (n * (d as u64)) >> 64`, with
-`n ≤ 2^44`; both are below `2^109` (`callers_in_domain`).
+`n * |exit - entry| / entry` and the funding's `n * (d >> 64) + ((n * (d as u64)) >> 64)`
+(`pnl.rs:37`), with `n ≤ 2^44`; both satisfy the premise `quotient + 1 < 2^127`
+(`callers_in_domain`).
 
 Integers only; no extracted code.
 -/
@@ -66,7 +67,7 @@ theorem fundedSignedFloorTotal_of_lt {negative : Bool} {quotient : Nat} {remaind
 /-- The two quotients `funded_net_and_capped` (`pnl.rs:16-45`) passes to `funded_signed_floor`,
     for a size of magnitude at most `FUNDED_MAX_ENTRY`, a nonzero `u64` entry, a `u64` exit and
     two `i128` funding indices: the price's `n * |exit - entry| / entry` and the funding's
-    `n * (d / 2^64) + n * (d % 2^64) / 2^64` (`d = |current - checkpoint|`) are both inside the
+    `n * (d / 2^64) + (n * (d % 2^64)) / 2^64` (`d = |current - checkpoint|`) are both inside the
     premise `quotient + 1 < 2^127`. -/
 theorem callers_in_domain (size : Int) (entry exit : Nat) (checkpoint current : Int)
     (hn : size.natAbs ≤ FUNDED_MAX_ENTRY) (he : 0 < entry) (hx : exit ≤ 2 ^ 64 - 1)
@@ -104,8 +105,9 @@ theorem fundedSignedFloorTotal_witness_not : fundedSignedFloorTotal true 5 true 
   have h' := Except.ok.inj h
   omega
 
-/-- The input of the reading's entry for `pnl.rs:8` (positive, quotient `u128::MAX`, no
-    remainder): the Rust's `as i128` returns `-1`, the unbounded specification `2^128 - 1`. -/
+/-- A positive quotient `u128::MAX` with no remainder, outside the premise
+    `quotient + 1 < 2^127`: the `as i128` of `funded_signed_floor` (`pnl.rs:8`) wraps it to `-1`,
+    where the unbounded specification gives `2^128 - 1`. -/
 theorem fundedSignedFloorTotal_wrap :
     fundedSignedFloorTotal false (2 ^ 128 - 1) false = .ok (-1) ∧
       fundedSignedFloor false (2 ^ 128 - 1) false = 2 ^ 128 - 1 := by

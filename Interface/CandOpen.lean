@@ -9,10 +9,10 @@ public import Interface.Basic
 public import Spec.CandOpenM
 
 /-!
-# Interface of the extracted open cost of the candidate engine source
+# Interface of the extracted open cost of the engine at commit c28dc4d3
 
-Interface of the extracted open cost of the CANDIDATE engine source (program integration
-branch, programs/engine at commit c28dc4d3): `quote::execution::open_cost_quote_e6`.
+Interface of the extracted open cost of the engine (programs/engine at commit c28dc4d3):
+`quote::execution::open_cost_quote_e6`.
 
 No extracted body: `Refines` states what the extracted functions return; the extracted code and the
 proofs that it satisfies it are kept outside this repository.

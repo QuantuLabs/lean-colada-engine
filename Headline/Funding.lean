@@ -29,14 +29,15 @@ open Interface.Funding ColadaEngineM.Funding
 
 variable {m : Model}
 
+/-- An `Except` whose `mapError` is `.ok a` is `.ok a` (`Interface.mapError_ok`). -/
 theorem mapError_ok {ε ε' α : Type} {f : ε → ε'} {x : Except ε α} {a : α}
-    (h : x.mapError f = .ok a) : x = .ok a := by
-  cases x <;> simp_all [Except.mapError]
+    (h : x.mapError f = .ok a) : x = .ok a :=
+  Interface.mapError_ok h
 
 theorem i64_in (x : Std.I64) : I64_MIN ≤ x.val ∧ x.val ≤ I64_MAX := by
   have h := x.hBounds
   have c := consts
-  simp [IScalarTy.numBits] at h
+  simp only [IScalarTy.numBits, Nat.add_one_sub_one, Int.reducePow, Int.reduceNeg] at h
   rw [c.2.2.1, c.2.2.2.1]
   omega
 

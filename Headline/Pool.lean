@@ -28,12 +28,10 @@ open Interface.Pool RealSpec.PoolM RealSpec.PoolFeeM RealSpec.PoolCountM
 
 variable {m : Model}
 
-/-- An `Except` whose `mapError` is `.ok w` is `.ok w`. -/
+/-- An `Except` whose `mapError` is `.ok w` is `.ok w` (`Interface.mapError_ok`). -/
 theorem mapError_ok {ε ε' α : Type} {f : ε → ε'} {x : Except ε α} {w : α}
-    (h : x.mapError f = .ok w) : x = .ok w := by
-  cases x with
-  | error e => cases h
-  | ok v => cases h; rfl
+    (h : x.mapError f = .ok w) : x = .ok w :=
+  Interface.mapError_ok h
 
 /-- A successful deposit `vnext_pool_add a c s mo d` mints `n` shares, the contribution's exact
     proportion `c · s / d` rounded down: `n · d ≤ c · s < (n + 1) · d`, at least 1 and at least

@@ -240,7 +240,8 @@ the position (item 151).
 Rounding (`cost_area`, `first_atoms_free`) is stated on the specifications. An Open within the
 previous rule's free part pays 0 on every path of the premium, with the extraction and the hand
 model of the closure; an Open of 10 USDC on the witness's market fails that rule and pays a premium
-that is not 0 (`premium_refused_today_pays`).
+that is not 0 (`premium_refused_today_pays`): its evaluation succeeds with the premium 940,900,000
+(`premium_refused_today_pays_ok`).
 
 ## Functions on a length or no-overflow premise, stated on every input, at 5b65de6c
 
@@ -556,7 +557,9 @@ option or the result holds, otherwise the option or the result unchanged.
 
 Each model is in `Shared/RustCore/`, named in the namespace `RustCore` after the path Aeneas gives
 the function (for example `RustCore.core.option.Option.and_then`); its characterisation theorems
-are the model's name followed by the suffix shown (`search_val` is a theorem on its own).
+are the model's name followed by the suffix shown (`search_val`, `search_answers`,
+`search_fail`, `search_div`, `scanUntil_answers`, `scanUntil_fail`, `scanUntil_div`,
+`scanUntil_pred`, `items_slice` and `back_slice` are theorems on their own).
 
 | Rust function | Characterisation | Vectors | Copies proven equal |
 |---|---|---:|---:|
@@ -630,11 +633,19 @@ are the model's name followed by the suffix shown (`search_val` is a theorem on 
 | `Result::ok` | `_ok`, `_err` | 234 | 18 of 18 |
 | `Result::or` | `_ok`, `_err` | 456 | 3 of 3 |
 | `Result::unwrap_or_else` | `_ok`, `_err` | 234 | 1 of 1 |
-| `slice::Iter::all` | `_val` | 541 | 22 of 22 |
-| `slice::Iter::any` | `_val` | 541 | 4 of 4 |
-| `slice::Iter::rposition` | `_val`, `search_val` | 541 | 4 of 4 |
+| `slice::Iter::all` | `_answers`, `_fail`, `_div`, `_pred`, `_val` | 541 | 22 of 22 |
+| `slice::Iter::any` | `_answers`, `_fail`, `_div`, `_pred`, `_val` | 541 | 4 of 4 |
+| `slice::Iter::rposition` | `_answers`, `_fail`, `_div`, `_pred`, `_val`, `search_val` | 541 | 4 of 4 |
 | `Option<&mut T>::ok_or` (`okOrBack`) | `_some`, `_none` | 218 | 16 of 16 |
 | `?` on `Result<&mut T, E>`, `branch` (`branchBack`) | `_ok`, `_err` | 234 | 16 of 16 |
+
+For `all`, `any` and `rposition` of the slice iterator and `all` of `IterMut`, the `_answers`,
+`_fail` and `_div` statements give the result for every closure, the answer and the iterator
+returned, from the closure's answers along the elements it is called on; `_pred` is the case of a
+closure that keeps no state. The `rposition` statements take the slice iterator's own `next` and
+`next_back` as the instances, as every extraction passes them. The vectors compare the answer (the
+Boolean, or the index for `rposition`) and, for `IterMut::all`, the number of elements left
+(`tests/rustcore/CompareAdt.lean`, `tests/rustcore/CompareIterMut.lean`).
 
 What stays opaque:
 
@@ -658,10 +669,12 @@ name (the generated names are renamed to them; there is no copy to prove equal):
 - `IteratorMut.enumerate.trait_default`: `Iterator::enumerate` (provided method), `_eq`; 2,197
   vectors.
 - `IteratorEnumerateMut.next`: `<Enumerate<I> as Iterator>::next` with its backward function,
-  `next_none`, `next_some`, `next_fail`, `next_inner_fail`, `next_inner_div`, `back_apply`; 2,197
-  vectors.
+  `next_none`, `next_some`, `next_fail`, `next_inner_fail`, `next_inner_div` (`back_apply` is the
+  record-update identity of the backward function these return); 2,197 vectors.
 - `core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all`:
-  `<IterMut<'a, T> as Iterator>::all`, `all_val` (with `allScan_val`); 2,197 vectors.
+  `<IterMut<'a, T> as Iterator>::all`, `all_answers`, `all_fail`, `all_div`, `all_pred`, `all_val`
+  (with `allScan_answers`, `allScan_fail`, `allScan_div`, `allScan_pred`, `allScan_val`); 2,197
+  vectors.
 
 Each is characterised on every input, and compared with the Rust standard library on the 4,394
 calls of `tests/rustcore/vectors_itermut.tsv`, produced by `rustc` 1.98.0 from

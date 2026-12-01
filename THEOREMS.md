@@ -428,9 +428,10 @@ d8a4d29f; Rust `accounting::solvency`. The function is test code or no longer in
   `lead · point · 10000 ≤ backing · 3000 · 2^64`.
 - `none_before`, `no_entry`: without side aggregates before the trade, or when the trade's own side
   has no entry notional, the function answers as `net_exposure_within_limit` at 3,000 bps.
-- `point_value_cmp_exact`: `point_value_cmp` answers the exact comparison of `base · point · 10000`
-  and `quote · bps · 2^64` for every 128-bit base and 64-bit point, quote and bps: no 128-bit step
-  wraps.
+- `point_value_cmp_exact`: `point_value_cmp` returns the exact comparison of `base · point · 10000`
+  and `quote · bps · 2^64` for every 128-bit base and 64-bit point, quote and bps, on the model of
+  `Interface.NetFloor` (commit d8a4d29f). For the release tree 5b65de6c the same comparison is
+  `Headline.PointValueCmp.exact` (section "Comparison in limbs").
 - `constants`: `NET_FLOOR_DEFAULT_BPS` is 500, `NET_CAP_BPS` 3,000 and `NET_SIDE_GAIN_BPS` 300.
 
 ## Convert
@@ -963,9 +964,11 @@ commit d8a4d29f; Rust `convert`, `secure`; `s` is the scale of 6 to 9 decimals.
   value at the price does not exceed the quote.
 - `quote_rounds_down`: a quote value is `⌊atoms · price · 10^6 / (s · 2^64)⌋`; a `u64` amount at a
   `u128` price never leaves the envelope.
-- `debit_invalid_decimals`, `debit_zero_price`, `debit_out_of_envelope` (and the same for the payout
-  and the quote value): refused with `InvalidDecimals` outside 6 to 9 decimals, with `ZeroPrice` for
-  a zero price, with `OutOfEnvelope` from `quote · s ≥ 2^192` on.
+- `debit_invalid_decimals`, `debit_zero_price`, `debit_out_of_envelope`; for the payout
+  `payout_invalid_decimals`, `payout_zero_price`, `payout_out_of_envelope`; for the quote value
+  `quote_invalid_decimals`, `quote_zero_price`: refused with `InvalidDecimals` outside 6 to 9
+  decimals, with `ZeroPrice` for a zero price, with `OutOfEnvelope` (debit and payout) from
+  `quote · s ≥ 2^192` on.
 - `credited_value`: the credited value is the quote value rounded down, times 5000/10000 rounded
   down.
 - `cap_min`: `cap_quote_wide` answers the smaller of the value and the cap.
