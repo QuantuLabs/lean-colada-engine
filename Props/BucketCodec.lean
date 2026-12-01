@@ -409,9 +409,10 @@ theorem decode_shaped (role : Nat) (b : List Nat) (hb : Bytes b) (s : Bucket)
 macro "bk_write_tac" : tactic => `(tactic| (
   obtain ⟨_, _, _, _, _, _, _, _, _⟩ := ‹Lens _ _›
   unfold layout
-  simp (disch := simp [ring_length, *]) only [List.append_assoc, write_append_right, write_append_left,
-    write_head, List.length_append, List.length_cons, List.length_nil, le_length, ring_length,
-    List.length_replicate, Nat.reduceAdd, Nat.reduceSub, Nat.reduceMul, Nat.zero_add, *]))
+  simp (disch := simp [ring_length, *]) only [List.append_assoc, write_append_right,
+    write_append_left, write_head, List.length_append, List.length_cons, List.length_nil,
+    le_length, ring_length, List.length_replicate, Nat.reduceAdd, Nat.reduceSub, Nat.reduceMul,
+    Nat.zero_add, *]))
 
 section
 variable (mg : List Nat) (role : Nat) (s : Bucket) (hL : Lens mg s)
