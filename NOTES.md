@@ -1601,318 +1601,180 @@ amounts (`rdO`); the binding test is a field of the model (`same`). The Increase
 operations the specification does not have (the allocation from the free atoms; the position's
 allocated atoms plus the allocation); the proof shows that neither ever fails.
 
-93. **The program source f1d121a7 and its extractions.** The five planners `plan_live_close`,
-   `plan_live_close_full`, `plan_live_decrease` (`accounting/close.rs`),
-   `plan_terminal_collect_vnext` and `plan_terminal_finalize_vnext` (`accounting/terminal.rs`) are
-   proven at the program source f1d121a7 (engine tree 7da52968), taken with `git archive`. There the
-   program holds them in forms with one continuing path per branching: `plan_live_close` calls five
-   helpers once each, `plan_terminal_collect_vnext` is written anew, `plan_terminal_finalize_vnext`
-   calls three helpers; `plan_live_close_full` and `plan_live_decrease` are as at d8a4d29f. The
-   engine tree differs from that of d8a4d29f in four files only. `accounting/close.rs` and
-   `accounting/terminal.rs` hold the new forms. The previous bodies stay there as test-only
-   references, against which the program repository tested the new forms (boundary sets and random
-   inputs, no mismatch); that test is the only link between these theorems and the bodies at
-   d8a4d29f. `num/u256.rs` and `accounting/ring.rs` now hold in the program the loop forms of
-   section 4, items 6 and 7 (the four limb loops over `0..4`, `checked_bucket_claim_total` and
-   `apply_trader_ring_plan` over index ranges), with test-only references as well. For the five
-   planners these loop forms are therefore the program's own text: the layers below find the
-   extracted declarations the same text as those of the private overlay. The engine's `Cargo.toml`
-   gets a `[workspace]` stanza and the lock file of the shared copy `eng-u256form`, so that Charon
-   builds it alone and offline; no Rust source file is changed.
-   - **The runs.** Charon and Aeneas run once per planner, `--start-from` on it, `-sequential`,
-     with no opaque name, except in the decrease. Charon 307 to 318 MB (the collect's peak was not
-     kept); Aeneas 723 MB (finalize), 826 MB (collect), 853 MB (live close), 864 MB (full close),
-     957 MB (decrease). No refused body. The decrease taken with the full close and nothing opaque
-     made Aeneas pass the 2.5 GB
-     cap: `PositionVNext::validate_intrinsic`, reached through `candidate_decrease_position` and
-     `PositionVNext::encode`, is 267,561 LLBC lines. The decrease is therefore taken alone with the
-     account encoders `crate::state::accounts::_::encode` opaque, as in item 49.
-   - **The post-processing.** Aeneas ends with code 1 on one thing only, the name clash of two
-     `FnOnce` implementations, which the post-processing renames (as in item 90). Two layout scripts
-     rejoin and reindent lines; a token comparison checks that they change no token.
-   - **The layers.** Each extraction is copied into the namespace of a layer over the extractions it
-     extends, by the transplant script: a declaration that a base holds as the same text resolves to
-     the base's, and the others are copied word for word. (live close) over the private overlay
-     (item 48) and the private overlay (item 52): 86 and 35 shared declarations the same text, 7
-     differing (the library functions the bases model, section 3), 72 added. (full close) over these
-     and the private overlay: one declaration added, `plan_live_close_full`; its `plan_live_close`
-     is the private overlay's, the same 1,522 tokens. (decrease) over the private overlay: 86, 36
-     and 66 the same text, 13 differing as above, 31 added. (collect): 84, 27 and 56 the same text,
-     13 differing, 4 added. (finalize) over these and the private overlay: 11 added. The scripts
-     compare the text of the declarations, not Lean. The library functions no base declares are the
-     hand models of section 3, word for word.
-   - **The raw extractions.** The five Aeneas outputs as generated stay in the overlay's
-     `pl/val/{LClose, LFull, LDec, TCol, TFin}`, outside the library; nothing imports them.
+**93.** The program source f1d121a7 (engine tree 7da52968). The five planners `plan_live_close`,
+`plan_live_close_full`, `plan_live_decrease` (`accounting/close.rs`), `plan_terminal_collect_vnext`
+and `plan_terminal_finalize_vnext` (`accounting/terminal.rs`) are proven at this source, where the
+program holds them in forms with one continuing path per branching (`plan_live_close` calls five
+helpers once each, the collect is written anew, the finalize calls three helpers; the full close
+and the decrease are as at d8a4d29f). The engine tree differs from that of d8a4d29f in four files.
+`accounting/close.rs` and `accounting/terminal.rs` keep the previous bodies as test-only references,
+against which the program repository tested the new forms (boundary sets and random inputs, no
+mismatch): that test is the only link between these theorems and the bodies at d8a4d29f.
+`num/u256.rs` and `accounting/ring.rs` hold the loop forms of section 4, items 6 and 7, so that for
+the five planners these forms are the program's own text. The engine's manifest gets a workspace
+stanza and a lock file so that the translator builds it alone and offline; no Rust source file is
+changed. Each planner is translated on its own with no opaque name, except the decrease, taken with
+the account encoders opaque as in item 49 (with them translated, the translation passed its memory
+cap). After Aeneas, two `FnOnce` implementations with the same name are renamed (section 2) and two
+layout scripts change no token (checked by a token comparison). Each extraction is copied into a
+layer over the extractions it extends: a declaration that a base holds as the same text resolves to
+the base's, the others are copied word for word; scripts compare the text, not Lean. The library
+functions no base declares are the hand models of section 3, word for word.
 
-94. **The live close planners at f1d121a7, both ways (`Interface/LiveClose.lean`).**
-   `plan_live_close`, `plan_live_close_full` and the five helpers
-   `owner_delta_loss_and_gross_credit`, `live_close_liability`, `remaining_positive_upper`,
-   `live_positive_atoms_required` and `live_close_fee_quote_e6` are proven against
-   `Spec/LiveClose.lean` on every input, refusals included, each with its code.
-   - **What the interface reads.** A margin as item 40's `Margin`, and whether its lifecycle is
-     `Active`, `CloseOnly` or `SafetyOnly` (`closable`). A solvency account through its aggregates,
-     side aggregates, funded loss (remaining and spent quote), whether its runtime status is
-     `Live` and its terminal phase `Inactive`, and its revision (`Solvency`). A trader bucket
-     through its free and allocated atoms, its count of open unsettled positions, its owner side
-     and fee side (ring, mature amount, cursor, maturity slot) and its revision (`Bucket`). A
-     position through the fields its shape check reads (`Pos`, as `Interface/PositionShape.lean`
-     does), its allocated atoms, final nonce, locked minimum pnl for a fee and revision
-     (`Position`). A live liability candidate as item 39's `Cand`. A plan through all 28 fields of
-     `LiveCloseFullApplyPlan`, its final position status as "is `Finalized`" (`Close`). The four
-     binding tests are fields of the model (`sameS`, `sameT`, `sameP`, `sameSP`), whose instance is
-     the test the Rust makes. An `EngineError` is read as a code: `Custom(c)` as `c`, the five other
-     variants as `2^32 + 0..4`.
-   - **The callees.** The live liability and the vault ledger check are handled with the lemmas of
-     items 39 and 40 (`RealEquiv/Live*.lean`), the funded loss with those of item 28
-     (`Exit2S.lean`), copied onto the private overlay with their names replaced (`LiveS2`).
-     Declarations that name functions this layer does not hold are left out of the copies:
-     `observe_refines` of `LiveO`, the close reward part of `Exit2C` (item 27), and `clone_obs`,
-     `writeClose` and `apply_close_eq` of `Exit2S`. The conversions, the final debit,
-     `quote_e6_floor_wide` and the ring plan are those of the bases, with their proofs (items 48 and
-     52).
-   - **A restated definition.** `Spec/LiveClose.lean` restates `claimTotal` of
-     `Interface/RingClaim.lean` word for word: importing that file clashes in the overlay with the
-     namespace.
+**94.** The live close planners at f1d121a7, both ways (`Interface/LiveClose.lean`):
+`plan_live_close`, `plan_live_close_full` and the five helpers (`owner_delta_loss_and_gross_credit`,
+`live_close_liability`, `remaining_positive_upper`, `live_positive_atoms_required`,
+`live_close_fee_quote_e6`) against `Spec/LiveClose.lean` on every input, refusals with their codes.
+The interface reads a margin as item 40 does, with whether its lifecycle is `Active`, `CloseOnly`
+or `SafetyOnly`; a solvency account, a trader bucket and a position through the fields the planners
+read (`Solvency`, `Bucket`, `Position`, the last with the `Pos` of `Interface/PositionShape.lean`);
+a live liability candidate as item 39's `Cand`; a plan through all 28 fields of
+`LiveCloseFullApplyPlan`. The four binding tests are fields of the model (`sameS`, `sameT`,
+`sameP`, `sameSP`), whose instance is the test the Rust makes. The live liability, the vault ledger
+check and the funded loss are handled with the lemmas of items 39, 40 and 28; the conversions, the
+final debit, `quote_e6_floor_wide` and the ring plan are those of items 48 and 52 with their proofs.
+`Spec/LiveClose.lean` restates `claimTotal` of `Interface/RingClaim.lean` word for word (importing
+that file clashes with the namespace of the extraction).
 
-95. **The live decrease at f1d121a7, both ways (`Interface/LiveDecrease.lean`).**
-   `plan_live_decrease` is proven against `Spec/LiveDecrease.lean` on every input on which the
-   position encoder returns (item 96), refusals included, each with its code. The model is the live
-   close model of item 94 with the encoder's answer (`encodes p reduce enc`) and the planner. The
-   specification decreases the position as item 49's `Spec/DecreaseM.lean`, takes the encoder's
-   answer `enc` (`none`: it succeeds, `some c`: it refuses with the code `c`, returned as it is),
-   resizes the live liability as item 39's `resize` without a parent cap, and closes the slice as
-   `close` of item 94, with the position's own final nonce. The instance's `encodes p reduce enc`
-   says: whenever the decrease of the position is accepted, the encoder returns, on the position
-   with the six fields the decrease writes (size, notional, funding checkpoint and remainder,
-   allocated atoms, revision), an answer read as `enc`. holds for every answer of the encoder. The
-   proofs of item 49 for `candidate_decrease_position` and of item 39 for the resizing are copied
-   onto the private overlay with their names replaced; in the private overlay the `FnOnce` instance
-   of `ok_or_else` takes the name this extraction gives it
-   (`accounting.overflow_error.Insts.CoreOpsFunctionFnOnceTupleEngineError`), and `open_refines` is
-   left out of the private overlay (this layer does not hold `candidate_open_live_liability`).
+**95.** The live decrease at f1d121a7, both ways (`Interface/LiveDecrease.lean`):
+`plan_live_decrease` against `Spec/LiveDecrease.lean` on every input on which the position encoder
+returns (item 96), refusals with their codes. The model is item 94's with the planner and the
+encoder's answer (`encodes p reduce enc`: whenever the decrease of the position is accepted, the
+encoder returns, on the position with the six fields the decrease writes, an answer read as `enc`;
+`none` it succeeds, `some c` it refuses with the code `c`, returned as it is). The specification
+decreases the position as `Spec/DecreaseM.lean` (item 49), resizes the live liability as item 39's
+`resize` without a parent cap, and closes the slice as item 94's `close` with the position's own
+final nonce. The statements hold for every answer of the encoder.
 
-96. **Hypothesis of item 95: the position encoder returns on the resized position.**
-   `PositionVNext::encode` is an `opaque` constant in the private overlay. The statements of the
-   decrease hold for each answer it gives and assume that it returns (no panic) on the resized
-   position. Its source is the same at f1d121a7 as at edba36ea and d8a4d29f (`state/accounts.rs`,
-   the same git blob a81086ba), and item 60's `encode_returns` proves on that encoder's own
-   extraction that it returns on every position. The two extractions are not composed in Lean. On
-   the second extraction of the decrease, with the encoder translated (item 101), this hypothesis
-   is not needed.
+**96.** Hypothesis of item 95: the position encoder returns on the resized position.
+`PositionVNext::encode` is an `opaque` constant in this extraction; the statements of the decrease
+hold for each answer it gives and assume that it returns (no panic) on the resized position. Its
+source is the same at f1d121a7 as at edba36ea and d8a4d29f (`state/accounts.rs`, the same git blob
+a81086ba), and item 60's `encode_returns` proves on that encoder's own extraction that it returns on
+every position; the two extractions are not composed in Lean. On the second extraction of the
+decrease, with the encoder translated (item 101), this hypothesis is not needed.
 
-97. **The terminal collect at f1d121a7, both ways (`Interface/TerminalCollect.lean`).**
-   `plan_terminal_collect_vnext` is proven against `Spec/TerminalCollect.lean` on every input,
-   refusals included, each with its code. The accounts are read as in item 94, and further:
-   whether the margin's lifecycle is `Settled` (`settled`); the solvency account's runtime status
-   `Terminal`, terminal phase `Collecting`, terminal funding freeze slot, terminal asset, `h`, low
-   and high prices, the low and high collateral prices of its last joint observation, its cumulative
-   funding index and its terminal positive total (`Terminal`); the position's terminal transition
-   nonce and forced close reward revision (`TPos`). A plan is read through the fields of
-   `TerminalCollectApplyPlanVNext` (`Collect`).
+**97.** The terminal collect at f1d121a7, both ways (`Interface/TerminalCollect.lean`):
+`plan_terminal_collect_vnext` against `Spec/TerminalCollect.lean` on every input, refusals with
+their codes. The accounts are read as in item 94, plus whether the margin is `Settled`, the terminal
+fields of the solvency account with the low and high collateral prices of its last joint observation
+(`Terminal`), and the position's terminal transition nonce and forced close reward revision
+(`TPos`); a plan through the fields of `TerminalCollectApplyPlanVNext`.
 
-98. **The terminal finalize at f1d121a7, both ways (`Interface/TerminalFinalizePlan.lean`).**
-   `plan_terminal_finalize_vnext` is proven against `Spec/TerminalFinalizePlan.lean` on every input,
-   refusals included, each with its code. Its three helpers `terminal_fee_quote_e6`,
-   `terminal_claim_exceeds` and `terminal_next_bad_debt` are proven inside that proof. The files are
-   named `TerminalFinalizePlan` because `Spec/Interface/Headline/TerminalFinalize.lean` hold item
-   36's `terminal_finalize_economic_position`.
-   - **What the interface reads.** The margin as in item 94 and whether its lifecycle is
-     `Settled`. The solvency account through its runtime status `Terminal`, terminal phase
-     `ClaimsReady`, funding freeze slot, terminal low and high prices, `h`, position obligation
-     count, open positive liability, terminal positive total and revision (`TermS`). The bucket as
-     in item 94. The position through its status `Collected`, signed size, entry price, entry
-     notional, pnl remainder, funding checkpoint and remainder, allocated atoms, whether its
-     trading session and its authorization lane are all 32 zero bytes, its lane sequence and lane
-     identifier, terminal gross credit, locked minimum pnl and fee rate, final nonce and revision
-     (`TermP`). A plan through the fields of `TerminalFinalizeApplyPlanVNext` (`Final`).
-   - **One binding.** The planner tests only that the solvency account names the margin's market,
-     incarnation, collateral descriptor and descriptor hash (`sameS`, a field of the model whose
-     instance is the Rust test). The bindings of the bucket and of the position are tested by its
-     caller in the wrapper (`terminal_finalize_plan_from_accounts`: `validate_bucket_account`,
-     `PositionVNext::validate_account`), which is not covered (section 6).
-   - **The `u128` product.** The payable credit is computed as `u128::from(gross) * u128::from(h)
-     >> 64`, with the Aeneas library's model of `From<u64> for u128`; the proof shows that the
-     product fits `u128` once `h ≤ 2^64`, which the sequence check has established.
+**98.** The terminal finalize at f1d121a7, both ways (`Interface/TerminalFinalizePlan.lean`; the
+name keeps apart item 36's `TerminalFinalize` files): `plan_terminal_finalize_vnext` against
+`Spec/TerminalFinalizePlan.lean` on every input, refusals with their codes, its three helpers
+(`terminal_fee_quote_e6`, `terminal_claim_exceeds`, `terminal_next_bad_debt`) proven inside that
+proof. The accounts are read through the fields the planner reads (`TermS`, `TermP`, with the bucket
+as in item 94), a plan through the fields of `TerminalFinalizeApplyPlanVNext`. The planner tests
+only that the solvency account names the margin's market, incarnation, collateral descriptor and
+descriptor hash (`sameS`, a field of the model whose instance is the Rust test); the bindings of the
+bucket and of the position are tested by its caller in the wrapper
+(`terminal_finalize_plan_from_accounts`: `validate_bucket_account`,
+`PositionVNext::validate_account`), which is not covered (section 6). The payable credit
+`u128::from(gross) * u128::from(h) >> 64` uses the Aeneas library's model of `From<u64> for u128`;
+the proof shows that the product fits `u128` once `h ≤ 2^64`, which the sequence check has
+established.
 
-99. **Axiom check of items 94 to 98.** The overlay files print the axioms of the 50 theorems of the
-   five chains (the refinements, the instances, and the headline theorems on the extraction: 15, 16,
-   8 and 11): each rests on `propext` and `Quot.sound`, and 28 of them also on `Classical.choice`.
-   No `sorry`, `admit`, `axiom`, `native_decide` or `implemented_by` appears in the Lean files of
-   the overlay's folder (the templates Aeneas writes, `*_Template.lean.txt`, are not Lean files).
+**99.** Axiom check of items 94 to 98: the 50 theorems of the five chains rest on `propext` and
+`Quot.sound`, 28 of them also on `Classical.choice`; no `sorry`, `admit`, `axiom`, `native_decide`
+or `implemented_by` appears in the Lean files of the extraction.
 
-100. **`plan_live_close` with the override `match` inline (a copy of the source with one edit).** At
-   f1d121a7 `plan_live_close` takes the live liability through the helper `live_close_liability`, a
-   `match` on the candidate the wrapper passes. The program repository proposes the form with that
-   `match` written inline in `plan_live_close`, as in the test-only reference body, and the helper
-   removed. A copy of the source of item 93 with this one edit of `accounting/close.rs` (the diff is
-   kept in the overlay) is translated three times as in item 93, `--start-from` `plan_live_close`,
-   `plan_live_close_full` and `plan_live_decrease` (the last with the account encoders opaque):
-   Charon 217 to 309 MB, Aeneas 1,315, 1,271 and 1,392 MB, no refused body, the same `FnOnce` name
-   clash only. Against the layers of item 93, every declaration of the three is the same text as a
-   base's except the inline `plan_live_close` (and `live_close_liability` is gone); the full close
-   and the decrease are word for word those of the private overlay. The layer holds the inline
-   `plan_live_close` and copies of the other two in its namespace, so that they call it; no hand
-   model is added (section 3 unchanged).
-   - **The equalities.** : the two `plan_live_close` are equal on every input (without a candidate
-     by `rfl`, with a candidate `c`). : the two full closes and the two decreases are equal on every
-     input.
-   - **What carries over.** The refinements of items 94 and 95 hold of the inline form as they
-     are (the last under the hypothesis of item 96), and so do the headline theorems on the
-     extraction (the decrease where the encoder answers, the close and the decrease conserve
-     backing, claims payable and free atoms). The helper's own statement in item 94 has no
-     counterpart, and no instance of `Interface.LiveClose` is made for the inline form: that
-     interface's model names the helper.
-   - **Axioms.** prints the axioms of these 14 theorems: each rests on `propext`, `Classical.choice`
-     and `Quot.sound`.
-   - **Scope.** The program does not hold this form at f1d121a7; the theorems are about this edit,
-     and another writing of the inline `match` needs the three translations and the comparison with
-     the layers again. The program repository measured this form 28 CU cheaper per live exit and 61
-     per Decrease; no CU figure is checked here.
+**100.** `plan_live_close` with the override `match` inline, on a copy of the source of item 93 with
+one edit of `accounting/close.rs`: the `match` on the candidate that the helper
+`live_close_liability` makes is written inline, as in the test-only reference body, and the helper
+removed, the form the program repository proposes. The program does not hold this form at
+f1d121a7: the theorems are about this edit, and another writing of the inline `match` needs the
+translations and the comparison with the layers again. The copy is translated three times as in
+item 93; every declaration is the same text as a base's except the inline `plan_live_close`. The two
+`plan_live_close` are proven equal on every input, and so are the two full closes and the two
+decreases; the refinements of items 94 and 95 (the last under the hypothesis of item 96) and the
+headline theorems on the extraction hold of the inline form. The helper's own statement has no
+counterpart, and no instance of `Interface.LiveClose` is made for the inline form (that interface's
+model names the helper). The 14 theorems rest on `propext`, `Classical.choice` and `Quot.sound`. The
+program repository's compute-unit figures for this form are not checked here.
 
-101. **The live decrease at f1d121a7 with the position encoder translated.** `plan_live_decrease`
-   is extracted a second time from the program source of item 93, `--start-from` on it,
-   `-sequential`, with `crate::state::accounts::_::validate_intrinsic` the only opaque name, as in
-   item 56: Aeneas 906 MB, so that `PositionVNext::encode`, `validate_locked_fee_bps`,
-   `encode_header`, `encode_prefix` and the byte writers are translated. The post-processing is that
-   of item 93 and a script of the private overlay, which renames the four calls of
-   `Option::ok_or` and `Try::branch` on a mutable reference to `okOrBack` and `branchBack`. Against
-   the layers of item 93 and the private overlay (item 56), every declaration is the same text as
-   a base's: the encoder's twelve as the private overlay's (`POSITION_MAGIC`, `LAYOUT_VERSION` and
-   `encode_header` are the same three declarations, grouped in other blocks), the others as those of
-   the private overlay. Only `PositionVNext::encode`, `candidate_decrease_position` and
-   `plan_live_decrease` reach the encoder. The layer holds the models of `RangeInclusive::contains`,
-   `okOrBack`, `branchBack` and `validate_intrinsic` word for word from the private overlay (section
-   3; section 4, item 8), the encoder's twelve declarations, and the two functions that call it, in
-   its namespace so that they call it. A print with full names shows the statements below on the
-   private overlay's `plan_live_decrease`, which calls the private overlay's
-   `candidate_decrease_position` and encoder; the only names of the private overlay they reach are
-   closures and `candidate_resize_live_liability`, which do not reach the encoder.
-   - **The proofs.** The proofs of the encoder (item 56) and those of the decrease are copied onto
-     the private overlay by namespace (the writer copy leaves out `read_bytes_eq`: this layer holds
-     no decoder). : on a position whose locked fee passes `validate_locked_fee_bps` and which
-     `validate_intrinsic` accepts, the encoder answers bytes, on the others `InvalidAccountData`
-     (2^32 + 2) (`encode_answer`). So the premise `encodes` of item 95 holds on every input with
-     that answer (`encodes_all`), and the decrease is stated on every input with no hypothesis on
-     the encoder: `decrease_refines` (`decrease` of `Spec/LiveDecrease.lean`), `decrease_returns`
-     (no panic), `decrease_conserves`, and `decrease_encoder_refused` (a resized position the
-     encoder refuses gives `InvalidAccountData`).
-   - **What this changes.** On this extraction the hypothesis of item 96 is replaced by the model
-     of `validate_intrinsic` of section 4, item 8, which says which positions the encoder refuses.
-     Items 95 and 96 stay as they are for the extraction in the private overlay.
-   - **Axioms.** prints the axioms of 16 theorems: each rests on `propext`, `Classical.choice` and
-     `Quot.sound`.
+**101.** The live decrease at f1d121a7 with the position encoder translated: `plan_live_decrease` is
+extracted a second time from the source of item 93, with `validate_intrinsic` the only opaque name
+(as in item 56), so that `PositionVNext::encode`, `validate_locked_fee_bps`, the header and prefix
+encoders and the byte writers are translated; the calls of `Option::ok_or` and `Try::branch` on a
+mutable reference are renamed to the hand models `okOrBack` and `branchBack`. Every declaration is
+the same text as a base's (compared by a script). The layer holds the models of
+`RangeInclusive::contains`, `okOrBack`, `branchBack` (section 3) and `validate_intrinsic` (section
+4, item 8), and a print with full names shows that the statements are on the layer's
+`plan_live_decrease`, which calls the layer's decrease and encoder. On a position whose locked fee
+passes `validate_locked_fee_bps` and which `validate_intrinsic` accepts, the encoder answers bytes,
+on the others `InvalidAccountData` (`encode_answer`); so the premise of item 95 holds on every input
+(`encodes_all`), and the decrease is stated on every input with no hypothesis on the encoder
+(`decrease_refines`, `decrease_returns`, `decrease_conserves`, `decrease_encoder_refused`). On this
+extraction the hypothesis of item 96 is replaced by the model of `validate_intrinsic` of section 4,
+item 8; items 95 and 96 stay as they are for the other extraction. The 16 theorems rest on
+`propext`, `Classical.choice` and `Quot.sound`.
 
-102. **The release commit 5b65de6c and its extraction.** The source is `git archive 5b65de6c
-   programs` of the program repository (engine tree 35112c97; no worktree of that repository was
-   made). One Charon and Aeneas run, `--start-from` on `crowd_premium_quote_e6` and
-   `q64_ratio_floor`, `-sequential`, no opaque name: Charon 299 MB, Aeneas 291 MB, under the 2,500
-   MB cap. Every body is translated: the nine functions of this item, `point_value_cmp` and
-   `empty_live_book` with them, and the types they read. The LLBC `prem_rel.llbc` (3,815,714 bytes,
-   sha256 starting 7a7c58addedc7c0a) embeds seven engine files (`lib.rs`, `accounting/mod.rs`,
-   `accounting/solvency.rs`, `error.rs`, `state/mod.rs`, `state/accounts.rs`, `secure.rs`), each
-   byte for byte the blob of 5b65de6c. `Funs.lean` (1,850 lines) is post-processed by the rules of
-   section 2. Aeneas run again on the saved LLBC (298 MB), with the same post-processing, gives
-   `Types.lean` and `Funs.lean` identical to the proven ones. The three library functions it calls
-   without a model in the Aeneas library are modelled by hand in the private overlay (section 3), as
-   definitions, with no axiom. The extraction is the overlay's, built by the overlay's
-   `[[lean_lib]]` block.
+**102.** The release commit 5b65de6c (engine tree 35112c97) and its extraction: one translation from
+`crowd_premium_quote_e6` and `q64_ratio_floor` with no opaque name, every body translated (the nine
+functions of items 103 and 104, `point_value_cmp`, `empty_live_book` and the types they read). The
+seven engine files the translator's output embeds are each byte for byte the blob of 5b65de6c, and
+a second Aeneas run on the saved output gives the same Lean text. The three library functions it
+calls without a model in the Aeneas library are modelled by hand (section 3), as definitions, with
+no axiom.
 
-103. **The limb arithmetic, both ways (`Interface/CrowdPremium.lean`).** Each function equals its
-   specification of `Spec/CrowdPremium.lean`, including when it fails and with which failure:
-   - `wide_product` (:857), on every input: `a × b` as its two 64-bit limbs.
-   - `div_wide_digit` (:869), when `high` is below the divisor: `floor((high × 2^64 + low) / d)`.
-     Its two correction loops are proven to terminate, with the invariant `q × d1 + rest = u` and
-     `T < (q + 1) × v` (Knuth's algorithm D, two 32-bit digits). `div_wide` calls it with
-     `high % d`, so always on this domain; with `high ≥ d` it is not stated (section 6).
-   - `div_wide` (:907), on every input: the same quotient for a nonzero divisor; a division by
-     zero (`fail divisionByZero`) at `d = 0`.
-   - `q64_ratio_floor` (:917), on every input: `floor(n × 2^64 / d)`, `None` at `d = 0`.
-   - `square_over` (:923), on every input: `floor(z² / w)` of the low 64 bits of `z` (the function
-     reads `z as u64`; the premium calls it with `z < 2^55`); a division by zero at `w = 0`.
-   - `point_value` (:930), on every input: `floor(x × p / 2^64)`, never failing.
-   - `backing_share` (:939), on every input (`backingShareAny`): with `q = floor(B / 10,000)` and
-     `r = B mod 10,000`, `(q × bps mod 2^64) + floor(r × bps / 10,000)` (the Rust's two
-     `wrapping_mul`), and an overflow panic (`fail integerOverflow`) where that sum is `2^64` or
-     more. It is `floor(B × bps / 10,000)` whenever that is below `2^64`, so for every
-     `bps ≤ 10,000` (`backingShareAny_eq`; the Rust's comment says "for `bps` below 10,000", and
-     the premium passes the field below 10,000 or `max(field, 3,000)`).
+**103.** The limb arithmetic, both ways (`Interface/CrowdPremium.lean`): each function equals its
+specification of `Spec/CrowdPremium.lean`, failures included. Domains and readings:
+`div_wide_digit` is stated when `high` is below the divisor (`div_wide` calls it with `high % d`;
+the premise is kept, as "What is not covered" says), with its two correction loops proven to
+terminate; `square_over` reads `z as u64`, the low 64 bits (the premium calls it with `z < 2^55`);
+`backing_share` is stated on every input as the Rust's two `wrapping_mul` sum
+(`(q × bps mod 2^64) + floor(r × bps / 10,000)`, with `q` and `r` the quotient and remainder of `B`
+by 10,000), with an overflow panic where that sum is `2^64` or more; it is `floor(B × bps / 10,000)`
+whenever that is below `2^64`, so for every `bps ≤ 10,000` (the Rust's comment says "for `bps` below
+10,000"; the premium passes the field below 10,000 or `max(field, 3,000)`). `wide_product`,
+`div_wide`, `q64_ratio_floor` and `point_value` are stated on every input, a division by zero where
+the divisor is 0.
 
-104. **`crowd_premium_quote_e6_at` and `crowd_premium_quote_e6`, both ways.** The specification
-   `premiumAt` (`Spec/CrowdPremium.lean`) states the rule in the program's order: the field (0 reads
-   as 500), the zero certificate, the gain key (`point_value_cmp` against the entry notional moved
-   by 300 bps), the free lead, the second certificate, the closure's call, the lead and excess
-   tests, the refusal at `z1 ≥ 2^55`, the premium `floor(z1² / D) − floor(z0² / D)` with `D =
-   divisor × max(F, 1)` and its conversion to `u64` (refused at `2^64` or more). Refusals are
-   `ExecutionBoundsExceeded`, code 36.
-   - `crowd_premium_quote_e6_at` (:1002), for every shift below 128 and every nonzero divisor: an
-     early answer is `Ok (0, 0)` without calling the closure; otherwise the extracted function is
-     the closure's call at the own side's base followed by a continuation that returns on every
-     answer of the call and reads as `premiumAt` with that answer (field `premium_at_any`). Field
-     `premium_at`, kept: for every answer `c` of the call, when it returns, the function returns and
-     reads as `premiumAt` with `c`.
-   - `crowd_premium_quote_e6` (:953), for every input: `Ok (0, 0)` on its exempt paths (a field of
-     10,000 or more, a secure reference, no side block outside an empty Live book), the closure
-     never called (`premium_exempt`); otherwise it is `crowd_premium_quote_e6_at` at the side block
-     (or the empty block of an empty Live book) with the constants `NET_HOT_OPPOSING_CREDIT_SHIFT`
-     and `NET_PREMIUM_WIDTH_DIVISOR` read from the extraction, 0 and 2, and the two statements above
-     follow (`premium_any`, `premium`).
+**104.** `crowd_premium_quote_e6_at` and `crowd_premium_quote_e6`, both ways: the specification
+`premiumAt` states the rule in the program's order (refusals `ExecutionBoundsExceeded`, code 36).
+`crowd_premium_quote_e6_at` is stated here for every shift below 128 and every nonzero divisor
+(item 163 states the others): an early answer is `Ok (0, 0)` without calling the closure; otherwise
+the function is the closure's call followed by a continuation that returns on every answer of the
+call and reads as `premiumAt` with that answer (`premium_at_any`). `crowd_premium_quote_e6` is
+stated on every input: `Ok (0, 0)` on its exempt paths, the closure never called
+(`premium_exempt`); otherwise `crowd_premium_quote_e6_at` with the constants
+`NET_HOT_OPPOSING_CREDIT_SHIFT` and `NET_PREMIUM_WIDTH_DIVISOR` read from the extraction, 0 and 2
+(`premium_any`).
 
-105. **The closure `own_after`.** The Rust takes `own_after: impl FnOnce(u128) -> Result<u128,
-   EngineError>`. The extraction takes a type `T0`, an instance `inst` of `core.ops.function.FnOnce
-   T0 U128 (Result U128 EngineError)` and a value `own_after : T0`, and calls `inst.call_once
-   own_after x`. Every statement quantifies over the three: any type, any instance, any value. The
-   statements `premium_at_any` and `premium_any` carry **no hypothesis on the closure**: they say
-   what the function is in terms of the call, so a call that fails makes the function fail with the
-   same error and a call that does not return makes the function not return, and a call that answers
-   `Ok v` or `Err e` gives `premiumAt` with that answer. The older fields `premium_at` and `premium`
-   take as premise that the call answers some `c` when it is reached (one premise each, about the
-   closure's call, not about any engine function); they are kept for the theorems written on them.
-   The theorems that read the closure's answer (`extracted_at_after` and those built on it) take
-   "the call at the own side's base answers `Ok v`" as a premise and hold for every `v`: a case of
-   the analysis, not an assumed answer. What the program's closures answer (the base an Open or an
-   Increase books) is not stated (section 6).
+**105.** The closure `own_after`. The Rust takes `own_after: impl FnOnce(u128) -> Result<u128,
+EngineError>`; the extraction takes a type, an instance of `FnOnce` on it and a value, and every
+statement quantifies over the three. `premium_at_any` and `premium_any` carry no hypothesis on the
+closure: they say what the function is in terms of the call, so a call that fails makes the function
+fail with the same error, a call that does not return makes the function not return, and a call that
+answers `Ok v` or `Err e` gives `premiumAt` with that answer. The older fields `premium_at` and
+`premium` take as premise that the call answers some `c` when it is reached (a premise about the
+closure's call, not about an engine function); they are kept for the theorems written on them. The
+theorems that read the closure's answer (`extracted_at_after` and those built on it) take "the call
+at the own side's base answers `Ok v`" as a premise and hold for every `v`. What the program's
+closures answer (the base an Open or an Increase books) is not stated ("What is not covered").
 
-106. **Readers and constants.** The answer `(premium, base after)` is read as `(premium.val,
-   base.val)` (`Interface.CrowdPremium.rd`); the closure's answer as its value or its error's code.
-   The code of an `EngineError` is that of section 5 for the other interfaces: `Custom(c)` is `c`,
-   the five `ProgramError` variants are `2^32` to `2^32 + 4`. The program's
-   `ColadaError::ExecutionBoundsExceeded.into` is, on the extraction, `Custom` of its discriminant,
-   code 36. The constants `NET_FLOOR_DEFAULT_BPS` (500), `NET_CAP_BPS` (3,000), `NET_SIDE_GAIN_BPS`
-   (300), `NET_HOT_OPPOSING_CREDIT_SHIFT` (0) and `NET_PREMIUM_WIDTH_DIVISOR` (2) are the
-   extraction's; the specification writes them as numbers and the proofs check each against the
-   extraction.
+**106.** Readers and constants: the answer `(premium, base after)` is read as the pair of values,
+the closure's answer as its value or its error's code, an `EngineError` as in the other interfaces;
+`ColadaError::ExecutionBoundsExceeded.into` is, on the extraction, `Custom` of its discriminant,
+code 36. The constants `NET_FLOOR_DEFAULT_BPS` (500), `NET_CAP_BPS` (3,000), `NET_SIDE_GAIN_BPS`
+(300), `NET_HOT_OPPOSING_CREDIT_SHIFT` (0) and `NET_PREMIUM_WIDTH_DIVISOR` (2) are the extraction's;
+the specification writes them as numbers, and the proofs check each against the extraction.
 
-107. **Two callees, read through the overlay's own models.** The gain key calls `point_value_cmp`
-   (:807): its extracted text is proven equal to `compare (base × point × 10,000) (quote × bps ×
-   2^64)` on every input (with the 4-tuple `cmp` of section 3), and the premium's proofs use that
-   lemma. `crowd_premium_quote_e6` calls `empty_live_book` (:433): the model (no funded loss, no
-   position, status Live) is proven equal to its extracted text. Neither row is the overlay's;
-   neither answer is assumed.
+**107.** Two callees: the extracted `point_value_cmp` is proven equal to `compare (base × point ×
+10,000) (quote × bps × 2^64)` on every input (with the 4-tuple `cmp` of section 3), and the model of
+`empty_live_book` (no funded loss, no position, status Live) is proven equal to its extracted text;
+neither answer is assumed.
 
-108. **The headline theorems on the extraction (`Headline/CrowdPremium.lean`).** On any `Model`
-   with `Refines`, and on the extraction through the private overlay: no premium on the exempt paths
-   and on an early return (`extracted_exempt`, `extracted_at_early`), when the lead does not grow
-   (`extracted_at_no_growth`) and when the lead after is worth at most the free lead
-   (`extracted_at_within_free`); every premium charged is `floor(z1² / D) − floor(z0² / D)` and the
-   base returned is the closure's (`extracted_at_formula`); a refusal exactly when the lead and its
-   excess grow and `z1 ≥ 2^55` or the premium is `2^64` or more, with code 36
-   (`extracted_at_refused`); monotone in the closure's answer, refusal included
-   (`extracted_at_mono`); telescoping over landed calls (`Landed`: a call with its arguments, its
-   closure and its answer `Ok (p, b)`; `extracted_fills_telescope`: chained at a fixed `D`, the
-   premiums sum to at least `floor(z_end² / D) − floor(z_start² / D)`, and to exactly that when the
-   excess only grows; one step differs from the area `(z_end² − z_start²) / D` by less than one
-   atom, `stepCost_area`). These hold for every shift below 128 and every nonzero divisor. The entry
-   point's theorems use the shipped 0 and 2: `extracted_exempt`, `extracted_premium`,
-   `extracted_closure_fails`, the private overlay, which makes a landed call of
-   `crowd_premium_quote_e6` a landed call of `crowd_premium_quote_e6_at` at 0 and 2, so that the
-   telescoping applies to the entry point (at 0 the other side counts in full, `credit_shift_zero`;
-   at 2, `D = 2 × max(F, 1)`, `width_divisor_two`).
+**108.** The headline theorems on the extraction (`Headline/CrowdPremium.lean`, listed in
+`THEOREMS.md`) hold for every shift below 128 and every nonzero divisor; the entry point's theorems
+use the shipped 0 and 2, and the telescoping applies to the entry point through the proof that a
+landed call of `crowd_premium_quote_e6` is a landed call of `crowd_premium_quote_e6_at` at 0 and 2.
 
-109. **Axiom check of items 103 to 108.** prints the axioms of the 174 theorems of the chain: 117
-   of the overlay modules `Limb`, `Limb2`, `Share`, `DivWide`, `Cmp`, `AtTail`, `AtMid`, `At`,
-   `AtTop`, `Top`, `AtAny`, `Inst`, `Head`, and 57 of `Headline/CrowdPremium.lean`. 165 rest on
-   `propext`, `Classical.choice` and `Quot.sound` or a subset of them, 9 on none; no other axiom. No
-   `sorry`, `admit`, declared axiom, `native_decide` or `implemented_by` in the overlay's files.
+**109.** Axiom check of items 103 to 108: of the 174 theorems of the chain, 165 rest on `propext`,
+`Classical.choice` and `Quot.sound` or a subset of them and 9 on none; no other axiom, and no
+`sorry`, `admit`, declared axiom, `native_decide` or `implemented_by` in the extraction's files.
 
 110. **The Mimir price normalisation at 5b65de6c.** The statements of
    `Interface/RouteMimir.lean` (`pow10_u128`, `normalize_mimir_price_x64` and
