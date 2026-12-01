@@ -1169,553 +1169,267 @@ equality through `agrees`, which the instance defines as the equality of the 20 
 position with its entry notional set to 0, which the instance defines as the extracted record
 update of `position.entry_notional_quote_e6 = 0`.
 
-37. **Position shape, the 192-bit product, sum and difference, and the contribution of a position at
-    d8a4d29f.** `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`,
-    `u192_checked_sub` and `position_contribution` (`accounting::solvency`) are proven on the
-    extraction in the private overlay, taken with `--start-from` on these five, with `-sequential`
-    and
-    the opaque list of item 33 (no opaque name reached); no refused body, no `FnOnce` rename. The
-    check is proven against `Spec/PositionShape.lean`, which lists the ten tests of the Rust's `||`
-    chain in their order, one per `if`; the funding remainder test, `u64::try_from` of the remainder
-    matching `Ok(r)` with `r` below the absolute value of the size, is read as `remainderFits`: the
-    remainder is from 0 to `u64::MAX` and below the absolute value of the size.
-    `Interface/PositionShape.lean` reads a position through the nine fields the check reads (`Pos`;
-    the status as the test that it is `Open`) and states that the size it reads is that of an `i64`
-    (`size_bound`, proven from the type), which the converse of the headline `shape_iff` uses. The
-    product is stated on `value`, the number the three limbs of the result make, least significant
-    first; the proof shows that neither the low product, the high product nor their sum overflows
-    `u128`. The sum is stated on `value` as `add192`: the sum when it is below `2^192`, `Overflow`
-    otherwise; the proof follows the three passes of the loop, the carry staying at most 1. The
-    difference is stated as `sub192`: the difference when the first number is at least the second,
-    `Underflow` otherwise; each pass of the loop is shown to keep the new limb, plus the limb taken
-    and the borrow, equal to the limb of the first number plus the new borrow times `2^64`.
-    `position_contribution` is stated as `contribution`: the refusal of the check, or the three
-    amounts, the funding remainder read as `toNat` (the Rust `as u64`, exact once the check holds:
-    the remainder is from 0 to below the absolute value of the size). The interface also states that
-    the funding checkpoint it reads is that of an `i128` (`checkpoint_bound`, proven from the type),
-    which `contribution_values` uses to show that the 192-bit sum never overflows (`|size| ·
-    |checkpoint| ≤ 2^190`).
-38. **`U256` operations and `q64` products at d8a4d29f.** `checked_add`, `checked_sub`,
-    `checked_mul_u64`, `checked_mul_u128`, `div_rem_bounded` and `div_ceil_bounded` (`num::u256`),
-    and `mul_q64_floor` and `mul_q64_ceil` (`num::q64`), are proven on the extraction in the private
-    overlay (section 4, item 6), taken with `--start-from` on the two modules and `-sequential`; no
-    refused body, no opaque name. `Interface/U256Ops.lean` reads a `U256` as its value
-    (`Interface.U256.value`) and a `MathError` as `MathErr`, and states each function on every
-    input: the exact result when it is in range, the named error otherwise. The proofs of the three
-    loops follow them limb by limb with the carry or borrow at most 1. The division is proven as the
-    Rust computes it: when the high limbs of both numbers are zero, with the `u128` division;
-    otherwise, from the index of the top nonzero limb (`rposition`, through its model), bit by bit
-    from the top significant bit down to bit 0, by induction: after the bits above `k`, the quotient
-    and the remainder are those of the value shifted right by `k`, and the remainder stays below the
-    denominator and below `2^255`, so the doubling of the remainder never overflows. The proofs copy
-    the `U256` lemmas of the private overlay for this extraction's `U256`: the two extractions
-    declare an instance of the same name at the root and cannot be imported together.
-39. **Live liability at d8a4d29f.** `aggregate_from_solvency`, `live_upper`, `compute_live_upper`,
-    `select_live_upper` and the candidates `candidate_observe_live_liability`,
-    `candidate_open_live_liability`, `candidate_remove_live_liability` and
-    `candidate_resize_live_liability` (`accounting::solvency`) are proven on the extraction in the
-    private overlay, taken with `--start-from` on these functions and `candidate_open_allocation`,
-    `-sequential` and the opaque names of the private overlay; no refused body, and no opaque name
-    reached. The `U256` arithmetic of `live_upper` runs on the hand model of the limb loops (section
-    4, item 6). `Interface/LiveLiability.lean` reads an account through the fields the candidates
-    read (`Solv`: the aggregates, the side aggregates, the remaining quote of the funded loss
-    allowance and whether the runtime status is live), a position as `Pos`, as
-    `Interface/PositionShape.lean` does, and a candidate as `Cand` (the aggregates, the upper bound
-    and the side aggregates). The binding check of a position to the account (the same market,
-    incarnation, collateral descriptor and descriptor hash) is a field of the model (`same`,
-    `sameQ`), whose instance is the test the Rust makes, field by field. `compute_live_upper` and
-    `select_live_upper` are stated as changing only the upper bound of the candidate they take
-    (`Sets`). The resizing replaces the funding product of the open position by that of the resized
-    one with a 192-bit difference then a 192-bit sum, read as `swap192`. The proof of `live_upper`
-    shows that the numerator never overflows `U256`: it stays below `2^194`. The proofs copy those
-    of `Exit5S`, `Exit6`, `SolvStep` and `U256H` for this extraction.
-40. **Open allocation at d8a4d29f.** `candidate_open_allocation` (`accounting::position`) and the
-    vault ledger check it makes, `validate_vault_ledger`, are proven on the extraction in the
-    private
-    overlay (item 39). `Interface/OpenAllocation.lean` reads a margin through the eight fields the
-    allocation reads or writes (`Margin`: whether its lifecycle is `Active`, its bad debt, its
-    recognized raw atoms, its seed, allocated user, backing and payable claim atoms, and its
-    revision) and a trader bucket through four (`Bucket`: its free atoms, its allocated atoms, its
-    count of open unsettled positions and its revision); `idG` and `idT` read the other fields, and
-    the statement `keeps` says that a candidate's margin and bucket keep them. The binding check is
-    a field of the model (`same`), whose instance is the test the Rust makes. The subtraction of the
-    allocation from the bucket's free atoms, which the Rust makes with `checked_sub`, is not in the
-    specification: the proof shows that it never fails once the allocation is at most the free
-    atoms.
-41. **Settler reward expiry at d8a4d29f.** `candidate_expire_settler_rewards`
-    (`accounting::liquidation`) and `MarketMarginVNext::free_user_atoms_total` are proven on the
-    extraction in the private overlay (opaque margin encoder and wide conversions), by the private
-    overlay. `Interface/ExpireRewards.lean` reads a margin through the eight fields the expiry reads
-    or writes (`Margin`: its pending settler reward atoms, its settlement reward epoch, its
-    revision, its payable claim, backing, seed and allocated user atoms, and its recognized raw
-    atoms); `idG` reads the other fields, and the statement `keeps` says that a candidate's margin
-    keeps them. The binding check and the readiness test (market settled, solvency account terminal,
-    collecting, funding not frozen) are fields of the model (`same`, `ready`), whose instances are
-    the tests the Rust makes. The statements assume that the margin encoder returns on every margin
-    and that `atoms_debit_ceil_wide` returns on the terminal positive quote, and read their answers:
-    the encoder's answers on the margin and on the margin after (`next`), and the conversion's value
-    or error code. The subtraction of the backing delta from the pending rewards, which the Rust
-    makes with `checked_sub`, is not in the specification: the proof shows that it never fails, the
-    backing delta being at most the pending rewards.
-42. **Solvency encoding check at d8a4d29f.** `solvency_encodes_to` (`accounting::solvency`) is
-    proven on its own extraction, one of the 12 of the census translated one at a time with
-    `-sequential` and the opaque list of item 33 (item 36), against `Spec/SolvencyEncodes.lean`.
-    The solvency encoder `MarketSolvencyVNext::encode` is reached and kept opaque; the external
-    functions of the extraction are `opaque` constants. `Interface/SolvencyEncodes.lean` keeps the
-    account and the bytes abstract (`B`, with its equality) and states the answer as
-    `encodesTo` of the encoder's answer; the byte comparison `[u8; 768] == [u8; 768]` is proven to
-    be equality of the two arrays.
-43. **Live solvency check at d8a4d29f.** `validate_live_inactive_unlatched_solvency` and
-    `observation_is_identity_shape` (`accounting::solvency`) are proven on the extraction of the
-    first, one of the 12 of item 36, against `Spec/ValidateLive.lean` and `identityShape` of
-    `Spec/SolvencyCheck.lean`; the solvency encoder is reached and kept opaque. The proof of
-    `observation_is_identity_shape` repeats that of item 35 on the types of this extraction.
-    `Interface/ValidateLive.lean` reads an account through `Live` (whether its status is `Live`,
-    whether its terminal phase is `Inactive`, its funding freeze slot, and whether each of its four
-    keys is 32 zero bytes) and its last joint observation through `Obs`. The seven tests the Rust
-    makes with `||` all return `InvalidAccountData`, so the specification tests them as one
-    condition (`Live.ready`).
-44. **State byte helpers at 8f7606dd.** The writers `put32` and `put64` (`state::orders`),
-    `write_array32` and `write_u64` (`state::cross`), the readers `get32`, `get64`,
-    `read_array32` and `read_u64`, the account checks `header` and `zero` (`state::orders`) and
-    `CrossAllocationStatusVNext::decode` were proven outside this repository with no `Interface/`
-    statement. `Interface/StateBytes.lean` states them as the overlay's theorems give them: a
-    writer with its bytes inside the output, as the output with the value at the offset and every
-    other byte unchanged (`WritesAt`, `WritesNum`); `get32` and `get64` with their bytes inside
-    the input; `read_array32` and `read_u64` with the end of their bytes inside a `usize`;
-    `header` and `zero` on inputs they accept, with nothing on the inputs they refuse; `decode`
-    on every byte, the status read through its `repr(u8)` value.
-45. **Matcher byte helpers at 8f7606dd.** `custom`, `array::<N>`, `zeros`, `header` and `put`
-    (`state::matcher`) were proven outside this repository with no `Interface/` statement.
-    `Interface/MatcherBytes.lean` reads `MatcherError` through the number of each variant, as
-    `Interface/Error.lean` does, and names the four variants that `header` and `array` return.
-    `array` and `zeros` are stated with the end of their bytes inside a `usize`, `header` for a
-    length of at least 9, and `put` with the value inside the output, as the overlay's theorems
-    are.
-46. **Account byte helpers at 8f7606dd.** `validate_locked_fee_bps`, `decode_bool`, the four enum
-    decoders, `U192VNext::from_le_limbs` and `to_le_limbs`, `read_u8` and `is_zero32`
-    (`state::accounts`) were proven outside this repository in a plain Lean file (item 8). The
-    overlay repeats those proofs in a `module` file, which its Instance imports.
-    `Interface/AccountsBytes.lean` leaves the enum and `U192VNext` types abstract: an enum decoder
-    is stated by the bytes it accepts, with nothing on the value it returns, and the two limb
-    functions by their round trip, as the overlay's theorems give them.
-47. **Route functions at 8f7606dd.** `normalize_price`, `cap_from_floor`,
-    `requested_collateral_scalar`, `observation_span_within_limit`, `route_cap_clamp`,
-    `cap_v2_robust_notional`, `pow10_u128`, `normalize_mimir_price_x64`,
-    `normalize_mimir_price_x64_ceil`, `invalid`, `typed_observation`,
-    `OrdinaryLegObservation::has_temporal_floor`, `leg_support`, `finish_route_collateral`,
-    `sampled_floor_usdc`, `finish_sampled_collateral`, `sampled_shared_cap` and
-    `clamp_sampled_via` (`oracle::route`), with `live_point_cap` and `sampled_caps`
-    (`oracle::caps`) and `OracleSample::has_temporal_floor` (`state::matcher`), were proven outside
-    this repository in plain Lean files (item 8). The
-    overlay repeats those proofs in `module` files, against `Spec/RouteM.lean`,
-    `Spec/RouteCapM.lean`, `Spec/RouteMimirM.lean` and `Spec/RouteRestM.lean`, `module` copies of
-    `Spec/Route.lean`, `Spec/RouteCap.lean`, `Spec/RouteMimir.lean` and `Spec/RouteRest.lean` (the
-    same declarations word for word, in the namespaces `RealSpec.RouteM`, `RealSpec.RouteCapM`,
-    `RealSpec.RouteMimirM` and `RealSpec.RouteRestM`). The four extractions that hold these
-    functions cannot be imported together (each defines an instance of the same name), so
-    `cap_v2_robust_notional`, the three Mimir functions and the twelve functions of the last
-    extraction have their own `Interface/RouteCap.lean`, `Interface/RouteMimir.lean` and
-    `Interface/RouteRest.lean`. In that extraction `caps::overlap` and `caps::sampled_floor_usdc`
-    are opaque: the model of `Interface/RouteRest.lean` carries them as functions (the instance
-    gives their hand models), and the statements take their answers as hypotheses.
+**37.** Position shape, the 192-bit operations and the contribution of a position at d8a4d29f:
+`Spec/PositionShape.lean` lists the ten tests of the Rust's `||` chain in their order; the funding
+remainder test (`u64::try_from` of the remainder matching `Ok(r)` with `r` below `|size|`) is read
+as `remainderFits`. `Interface/PositionShape.lean` reads a position through the nine fields the
+check reads and states that the size is that of an `i64` (`size_bound`, from the type). The
+product, sum and difference are stated on `value`, the number of the three limbs (`add192`: the sum
+below `2^192`, `Overflow` otherwise; `sub192`: the difference when the first is at least the
+second, `Underflow` otherwise). `position_contribution` reads the remainder as `toNat` (the Rust
+`as u64`, exact once the check holds), and the checkpoint is that of an `i128`
+(`checkpoint_bound`), so the 192-bit sum never overflows (`|size| · |checkpoint| ≤ 2^190`).
 
-48. **Conversions, secure fills and four callers at d8a4d29f.** The nine `convert` functions that go
-    through `U256` (`compose_confidence_bps`, `quote_e6_floor_wide`, `atom_ratio_wide`,
-    `atoms_debit_ceil_wide`, `atoms_payout_floor_wide`, `credited_quote_e6_wide`, `cap_quote_wide`,
-    `open_pre_haircut_requirement`, `final_debit_partition`) and `secure::secure_fill` and
-    `secure::checked_secure_fill` are proven on one extraction, taken with `--start-from` on these
-    eleven and on `degraded_close_price`, `liquidation_reward_cap_atoms`,
-    `closeout_capacity_sufficient_vnext` and `candidate_open_pool_fee`, with `-sequential` and
-    `--opaque` on the account encoders, `apply_trader_ring_plan` and `checked_bucket_claim_total`,
-    from the copy of section 4, item 6 (Charon 298 MB, Aeneas 355 MB, no refused body), against
-    `Spec/ConvertWideM.lean` and `Spec/SecureFillM.lean`. Its `U256` declarations are the text of
-    those of `U256H`, whose proofs are reused under a renamed namespace. In this extraction the four
-    callers call the conversions and the fill; their bodies are those of their earlier extractions,
-    whose proofs are reused. `Interface/ConvertCallers.lean` states them with models that hold no
-    conversion and no fill: the statements of `Interface/CloseExit.lean`,
-    `Interface/CloseoutCap.lean` and `Interface/PoolFee.lean` that took their answers as hypotheses
-    are restated without them. A `U256` is read through the value of its four limbs, a `MathError`
-    through `ColadaEngineM.MathError`.
-49. **The nine accounting functions at d8a4d29f.** `candidate_decrease_position`,
-    `apply_live_decrease_position_plan` (with `decrease_remaining_allocated_atoms`, which it calls),
-    `candidate_increase_position`, `candidate_funding_accrual_vnext`,
-    `candidate_enter_terminal_observation_only_vnext`, `candidate_refresh_closeout_capacity_vnext`
-    and `candidate_freeze_terminal_coverage_core_vnext` are proven each on its extraction of the 12
-    of item 36 (one at a time, `-sequential`, the opaque list of item 33), against
-    `Spec/DecreaseM.lean`, `Spec/DecreasePlanM.lean`, `Spec/IncreaseM.lean`,
-    `Spec/FundingAccrualM.lean`, `Spec/TerminalEntryM.lean`, `Spec/CloseoutRefreshM.lean` and
-    `Spec/FreezeCoreM.lean`. The extraction of `candidate_freeze_terminal_coverage_vnext` is that of
-    the freeze core plus three types (`OwnerBucketTraderVNext`, `PositionStatusVNext`,
-    `PositionVNext`), the derived `PartialEq` of `PositionStatusVNext` and the wrapper; the
-    extraction of `candidate_accept_joint_observation_secure_vnext` is that of the funding accrual
-    (the same text for its 12 types, 7 functions and 3 external functions) plus 3 types, 23
-    functions and the `Clone` model of `Option`. In both cases the declarations that the larger
-    extraction adds are copied into the namespace of the proven one, after a check that every shared
-    declaration is the same text, so the wrapper calls the proven core and the acceptance the proven
-    checks; they are proven against `Spec/FreezeM.lean` and `Spec/AcceptM.lean`. The acceptance
-    repeats the proofs of the private overlay (item 35) on its types: the identity shape, the
-    192-bit order, the aggregate check and the live liability check. Opaque in these extractions:
-    `PositionVNext::encode` in the decrease, the plan and the increase (the statements hold whatever
-    it returns); `MarketSolvencyVNext::encode` in the others (the statements of the accrual and of
-    the terminal entry assume that it returns on the account, those of the acceptance that it
-    returns on the account and on the candidate, and those of the refresh and the freezes hold
-    whatever it returns); `quote_e6_floor_wide` in the refresh and the freezes (the statements hold
-    for each of its answers, read through `quoteR`); and `checked_mul_u64`, `div_rem_bounded` and
-    `div_ceil_bounded` in the increase, whose statements assume `U256Exact`, word for word the
-    answers that `Interface/U256Ops.lean` proves of them. Each interface reads the accounts through
-    the fields the function reads, states the fields it writes, and states that the other fields are
-    those of the account.
+**38.** `U256` operations and `q64` products at d8a4d29f, on the hand model of section 4, item 6:
+`Interface/U256Ops.lean` reads a `U256` as its value and a `MathError` as `MathErr`, and states each
+function on every input: the exact result when in range, the named error otherwise. The division is
+stated as the Rust computes it (the `u128` division when both high limbs are zero, otherwise bit by
+bit from the top nonzero limb, found by `rposition`). This extraction and that of item 39 declare
+an instance of the same name at the root and cannot be loaded together.
 
-50. **Closeout refresh and terminal freezes with their conversion.**
-    `candidate_refresh_closeout_capacity_vnext`, `candidate_freeze_terminal_coverage_core_vnext` and
-    `candidate_freeze_terminal_coverage_vnext` were extracted again at d8a4d29f with
-    `quote_e6_floor_wide` not opaque (the encoders opaque as in item 49), from the source copy with
-    the limb loops over `0..4` (section 4, item 6). The declarations this extraction adds to that of
-    the conversions of item 48 are copied word for word into its namespace, after a check that each
-    shared declaration is the same text (41 shared, 3 differ: the opaque conversion pieces of item
-    49's extractions) and that the extraction is the union of the two, block for block (109
-    declarations). The proofs of item 49 for the three functions are copied by namespace onto the
-    private overlay and build unchanged. `Interface/QuoteCallers.lean` extends the three models of
-    item 49 with the backing atoms and the lower price the conversion reads, and its `Refines` adds
-    the statement that the conversion returns, on every input, the answer `quoteAnswer` that item 48
-    proves (`quote_e6_floor_wide` returns `⌊atoms · price · 10^6 / (scale · 2^64)⌋`, code 72 for
-    decimals outside 6..9, code 29 for a zero price). The statements of item 49 on these three
-    functions no longer hold "for each answer" of the conversion: `Headline/QuoteCallers.lean`
-    states the certificate and the terminal asset with the conversion's value.
+**39.** Live liability at d8a4d29f (the `U256` arithmetic of `live_upper` on the hand model of
+section 4, item 6): `Interface/LiveLiability.lean` reads an account through the fields the
+candidates read (`Solv`), a position as `Pos` and a candidate as `Cand`. The binding check of a
+position to the account is a field of the model (`same`, `sameQ`), whose instance is the test the
+Rust makes. `compute_live_upper` and `select_live_upper` change only the upper bound (`Sets`); the
+resizing's 192-bit difference then sum is read as `swap192`; the numerator of `live_upper` stays
+below `2^194`.
 
-51. **The increase with its `U256` operations.** `candidate_increase_position` was extracted again
-    at d8a4d29f with `checked_mul_u64`, `div_rem_bounded` and `div_ceil_bounded` not opaque (the
-    position encoder, the ring plan writer and the claim total opaque), from the same source copy,
-    and copied into the namespace of the conversions (3 differ, the three operations that item 49's
-    extraction kept opaque, 81 declarations the same text as the extraction). The proofs of item 49
-    are copied by namespace onto it and build unchanged. `Interface/IncreaseExact.lean`'s `Refines`
-    is that of item 49 together with `U256Exact`, and the overlay proves `U256Exact` on this
-    extraction from the proofs of item 38 (on the hand model of the limb loops): the theorems of
-    `Headline/IncreaseExact.lean` take no hypothesis on the three operations.
+**40.** Open allocation at d8a4d29f: `Interface/OpenAllocation.lean` reads a margin through eight
+fields (`Margin`) and a trader bucket through four (`Bucket`); `idG` and `idT` read the other
+fields, and `keeps` says a candidate keeps them. The binding check is a field of the model (`same`).
+The Rust's `checked_sub` of the allocation from the free atoms is not in the specification: the
+proof shows that it never fails once the allocation is at most the free atoms.
 
-52. **`accounting::ring` at d8a4d29f.** `checked_bucket_claim_total`, `apply_trader_ring_plan`,
-    `candidate_trader_claim_payout`, `plan_trader_ring` and `advance_trader_ring` were extracted at
-    d8a4d29f with the functions of `accounting/mod.rs` (`require_same_binding`,
-    `validate_vault_ledger`, `validate_maintenance_liquidation_vnext`, the margin store and the
-    eight error helpers), from the source copy of section 4, item 7, the state encoders opaque, with
-    `-sequential`; the post-processing renames the `FnOnce` instances of the error helpers passed to
-    `ok_or_else` (7 definitions, section 2). The declarations are copied into the namespace of the
-    conversions: 69 shared declarations the same text, 4 differ (section 3), 64 added; 130
-    declarations the same text as the extraction. The proofs of item 13 are copied by namespace onto
-    it and build with the `FnOnce` instance name as the only change: `plan_trader_ring` and
-    `advance_trader_ring` are proven at d8a4d29f. `Interface/RingClaim.lean` reads a ring through
-    its 50 cells (`cell`), a plan through its seven fields (`Plan`), a margin through the eight
-    fields of `Spec/OpenAllocation.lean` (`Margin`), a bucket through its two sides (item 13's
-    `owner` and `fee`), its two paid nonces and its revision (`Bucket`), and a candidate through its
-    margin, bucket, payout and vault after the payout (`Claim`); `idG` reads the other fields of the
-    margin (all but the payable claim atoms, the recognized raw atoms and the revision), and `idT k`
-    the fields of the bucket a claim of kind `k` does not write (all but the four fields of the
-    side, its paid nonce and the revision). The statements: the claim total returns on every bucket
-    the answer `claimTotal`; the plan writer returns, on a disabled plan or one whose issue index is
-    below 50, the side `applyPlan` gives (its cells are `Headline.Ring.after`), and fails (the Rust
-    panics: the issue index is outside the ring) on an enabled plan whose issue index is 50 or more;
-    the claim returns on every input the answer `claim`, which reads `require_same_binding` as the
-    model's test `same` (its instance is the test the Rust makes), `validate_vault_ledger` as
-    `marketFree` of `Spec/OpenAllocation.lean` (item 40) and `advance_trader_ring` as item 13 does;
-    a candidate keeps the fields `idG` and `idT` read. On an `Err` of `advance_trader_ring`, the
-    claim returns that error and no candidate, and the statements say nothing of the bucket
-    `advance_trader_ring` returned. The codes used: 4 (`NoFeesToClaim`), 12 (`Overflow`), 42
-    (`NoPnlToClaim`), 73 (`CollateralProfileMismatch`), 74 (`CollateralLedgerMismatch`), 75
-    (`OperationSequenceMismatch`), 77 (`CollateralConservationViolation`), `2^32 + 2`
-    (`InvalidAccountData`).
+**41.** Settler reward expiry at d8a4d29f: `Interface/ExpireRewards.lean` reads a margin through
+eight fields (`Margin`) and the others (`idG`); the binding check and the readiness test are fields
+of the model (`same`, `ready`). The statements assume that the margin encoder returns on every
+margin and that `atoms_debit_ceil_wide` returns on the terminal positive quote, and read their
+answers (item 53 removes both). The Rust's `checked_sub` of the backing delta from the pending
+rewards is not in the specification: the proof shows that it never fails.
 
-53. **The settler reward expiry with its conversion and the margin encoder.**
-    `candidate_expire_settler_rewards` was extracted again at d8a4d29f, with the four other
-    functions of item 29, with no account encoder opaque: `atoms_debit_ceil_wide` and
-    `MarketMarginVNext::encode` (with `validate_intrinsic`, `free_user_atoms_total`,
-    `encode_header`, `encode_prefix` and the byte writers) are translated, from the source copy of
-    section 4, item 6; the post-processing renames the `FnOnce` instance of the error helpers (7
-    definitions, section 2). The declarations are copied into the namespace of the conversions: 93
-    shared declarations the same text, 7 differ (section 3), 39 added; 130 declarations the same
-    text as the extraction. The two call sites of `Option::ok_or` and `Try::branch` on a mutable
-    reference in the byte writers are modelled as in the earlier extractions (section 3). The proofs
-    of item 41 build unchanged on it, copied by namespace. The proof that the margin encoder returns
-    on every margin (its specification `Spec/MarginCodecM.lean` and its overlay proofs of
-    `validate_intrinsic` and of the encoder) is copied by namespace, after a check that the
-    encoder's declarations are the same text in the extraction and in this one (24 the same; 4
-    differ only by where a block ends, or are not called by the encoder).
-    `Interface/ExpireExact.lean`'s `Refines` is item 41's with the debit's answer on every `u64`
-    quote, price and decimals (`debitAnswer`: `⌈quote · scale · 2^64 / (price · 10^6)⌉`, 72 for
-    decimals outside 6..9, 29 for a zero price) and the encoder returning on every margin, both
-    proven on this extraction: `Headline/ExpireExact.lean` states the expiry with no hypothesis.
+**42.** Solvency encoding check at d8a4d29f: `Interface/SolvencyEncodes.lean` keeps the account and
+the bytes abstract (`B`, with its equality) and states the answer as `encodesTo` of the opaque
+encoder's answer; the comparison `[u8; 768] == [u8; 768]` is proven to be equality.
 
-54. **The reclassification and the non-oracle incident with the margin encoder.** On the
-    extraction of item 53, the proofs of items 29 and 34 build unchanged, copied by namespace.
-    `Interface/MarginEncoder.lean` states `SettlerRefines` and `IncidentRefines`: the statements of
-    `Interface/SettlerExpiry.lean` and of `Interface/Incident.lean`, and the margin encoder
-    returning on every margin, proven on this extraction as in item 53.
-    `Headline/MarginEncoder.lean`
-    restates the headline theorems of items 29 and 34 with no hypothesis on the encoder.
+**43.** Live solvency check at d8a4d29f: `Interface/ValidateLive.lean` reads an account through
+`Live` (status `Live`, phase `Inactive`, funding freeze slot, each of its four keys 32 zero bytes)
+and its last joint observation through `Obs`; the seven tests the Rust joins with `||` all return
+`InvalidAccountData`, and the specification tests them as one condition (`Live.ready`).
 
-55. **The bucket appliers and the terminal entry with the ring applier and the margin encoder.** The
-    four functions of item 33 were extracted again at d8a4d29f with no account encoder opaque and
-    the ring applier translated, from the source copy of section 4, item 7, with `-sequential`; the
-    post-processing renames the `FnOnce` instance of the error helpers (4 definitions, section 2).
-    The declarations are copied into the namespaces of the conversions and of the ring (so that the
-    ring applier is item 52's). The proofs of item 33 and the encoder proofs of item 53 build
-    unchanged on it, copied by namespace. `Interface/BucketRing.lean` reads a ring of a bucket as a
-    side (`side`: its 50 cells, mature amount, cursor and maturity slot) and a ring plan through its
-    seven fields (`rdP`, as in item 52); a plan fits when it is disabled or its issue index is below
-    50 (`Fits`). Its `Refines` is item 33's with: the ring applier returns, on a plan that fits, the
-    side `Interface.RingClaim.applyPlan` gives, and fails (the Rust panics) on the others (item 52);
-    each applier fails with the error of the first ring call that fails (the owner ring, then the
-    fee ring); a decrease that `RealSpec.CloseExit.remaining` refuses is refused with
-    `InvalidArgument` before any ring call; the margin encoder returns on every margin. The last
-    three are proven on the extraction by unfolding the appliers. `Headline/BucketRing.lean` states
-    the three appliers on plans that fit, with the two rings they write equal to `applyPlan` of the
-    bucket's rings and the plans, the panics on a plan that does not fit, and the terminal entry,
-    with no hypothesis on the ring applier or the encoder. The ring plans come from the five
-    planners that Aeneas refuses: the statements take them as given.
+**44.** State byte helpers at 8f7606dd (`Interface/StateBytes.lean`), stated as the proofs with the
+extraction give them: a writer with its bytes inside the output, as the output with the value at the
+offset and every other byte unchanged; `get32` and `get64` with their bytes inside the input;
+`read_array32` and `read_u64` with the end of their bytes inside a `usize`; `header` and `zero` on
+the inputs they accept, with nothing on the inputs they refuse; `CrossAllocationStatusVNext::decode`
+on every byte.
 
-56. **The terminal finalize of a position with the position encoder.**
-    `terminal_finalize_economic_position` was extracted again at d8a4d29f with `--start-from` on it,
-    `-sequential`, and `validate_intrinsic` the only opaque name (section 4, item 8), so that
-    `PositionVNext::encode`, `validate_locked_fee_bps`, `encode_header`, `encode_prefix` and the
-    byte writers are translated. The extraction of the position encoder is copied into the overlay,
-    and this extraction is copied into its namespace: 13 shared declarations the same text, 4 differ
-    (`RangeInclusive::contains` and `validate_intrinsic`, and `encode_header` and `POSITION_MAGIC`,
-    the same text once the block boundaries are normalized), 4 added (the function, `ColadaError`
-    and the `From<ColadaError>` conversion). The proofs of item 36 build unchanged on it, copied by
-    namespace, and so do the proofs of the encoder (`pos_encode_ok`, `pos_encode_err_fee`,
-    `pos_encode_err_intrinsic`). `Interface/TerminalFinalizeEnc.lean` extends the model of item 36
-    with the position's locked fee (`fee`) and the answer of `validate_intrinsic` (`intrinsic`); a
-    position is `valid` when its fee is 0 or between 100 and 5,000 bps (`feeOk`, the test of
-    `validate_locked_fee_bps`) and `intrinsic` accepts it. Its `Refines` is item 36's with: the
-    encoder returns bytes on a valid position and `InvalidAccountData` on the others.
-    `Headline/TerminalFinalizeEnc.lean` states the function on every position (it returns, and
-    answers `Model.answer`: item 36's specification on a valid position, `InvalidAccountData` on the
-    others), and restates the headline theorems of item 36 with no hypothesis on the encoder's
-    answer. The instance reads `intrinsic` as the model of item 8.
+**45.** Matcher byte helpers at 8f7606dd (`Interface/MatcherBytes.lean`): `MatcherError` is read by
+variant number; `array` and `zeros` are stated with the end of their bytes inside a `usize`,
+`header` for a length of at least 9, and `put` with the value inside the output.
 
-57. **The funding accrual with the solvency encoder.** `candidate_funding_accrual_vnext` was
-    extracted again at d8a4d29f with `--start-from` on it, `-sequential`, and `validate_intrinsic`
-    the only opaque name (section 4, item 8), so that `MarketSolvencyVNext::encode`,
-    `JointObservationVNext::validate_common`, `encode_header` and the byte writers are translated;
-    its library functions are modelled word for word as in item 49's extraction of the accrual
-    (section 3). The extraction of the solvency encoder is copied into the overlay, and this
-    extraction is copied into its namespace: 43 shared declarations the same text, the encoder among
-    them, 4 differ (`slice::Iter::all` and `validate_intrinsic`, and `encode_header` and
-    `MARKET_SOLVENCY_MAGIC`, the same text once the block boundaries are normalized), 37 added. Of
-    the 48 declarations of item 49's extraction of the accrual, 47 are the same text in the private
-    overlay; the last is the encoder, opaque there and translated here. The proofs of item 49 for
-    the accrual build unchanged on it, copied by namespace, and so do the proofs of the encoder
-    (`solv_encode_ok`, `solv_encode_err_intrinsic`, `solv_encode_err_jo`).
-    `Interface/FundingAccrualEnc.lean` extends the model of `Interface/FundingAccrual.lean` with the
-    answer of `validate_intrinsic` on the account (`intrinsic`) and that of `validate_common` on its
-    last joint observation (`observation`); an account is `valid` when both accept it. Its `Refines`
-    is that of `Interface/FundingAccrual.lean` with: the encoder returns bytes on a valid account
-    and `InvalidAccountData` on the others. `Headline/FundingAccrualEnc.lean` states the accrual on
-    every account, premium and target slot (it returns, and answers `Model.answer`: `accrual` of
-    `Spec/FundingAccrualM.lean` with an encoder that returns, on a valid account;
-    `InvalidAccountData` on the others), and restates `refuses_live` and `refuses_state` of
-    `Headline/FundingAccrual.lean` with no hypothesis on the encoder's answer. The instance reads
-    `intrinsic` as the model of item 8, and `observation` as the statement of what the extracted
-    `validate_common` accepts (`joValid`, proven of it).
+**46.** Account byte helpers at 8f7606dd (`Interface/AccountsBytes.lean`): the enum and `U192VNext`
+types are abstract; an enum decoder is stated by the bytes it accepts, with nothing on the value it
+returns, and the two limb functions by their round trip.
 
-58. **The observation-only terminal entry with the solvency encoder.**
-    `candidate_enter_terminal_observation_only_vnext` was extracted again at d8a4d29f as in item 57
-    (`--start-from` on it, `-sequential`, `validate_intrinsic` the only opaque name), with its
-    library functions modelled word for word as in item 49's extraction of the entry (section 3),
-    and copied into the namespace of the extraction of the encoder: 43 shared declarations the same
-    text, the encoder among them, the same 4 differences as in item 57, 28 added. Of the 39
-    declarations of item 49's extraction of the entry, 38 are the same text in the private overlay;
-    the last is the encoder, opaque there and translated here. The proofs of item 49 for the entry
-    build unchanged on it, copied by namespace, and so do the proofs of the encoder.
-    `Interface/TerminalEntryEnc.lean` extends the model of `Interface/TerminalEntry.lean` as item 57
-    extends that of the accrual (`intrinsic`, `observation`, `valid`), with `Model.spec` (`enter` of
-    `Spec/TerminalEntryM.lean` with an encoder that returns, on a valid account;
-    `InvalidAccountData` on the others) and `Model.Final` (the function's result for an answer of
-    the specification, the candidate's encoding resolved: the candidate when it is valid,
-    `InvalidAccountData` otherwise). Its `Refines` is that of `Interface/TerminalEntry.lean` with
-    the encoder's answer of item 57. `Headline/TerminalEntryEnc.lean` states the entry on every
-    account and observation (it returns, and answers `Model.spec` as `Model.Final` says), states
-    that a returned candidate comes from a valid account and is valid, and restates `refuses_live`
-    and `refuses_state` of `Headline/TerminalEntry.lean` with no hypothesis on the encoder's answer.
-    The instance reads `intrinsic` and `observation` as item 57 does.
+**47.** Route functions at 8f7606dd: the four extractions that hold them cannot be loaded together
+(each defines an instance of the same name), so `Interface/RouteCap.lean`,
+`Interface/RouteMimir.lean` and `Interface/RouteRest.lean` are separate. In the last,
+`caps::overlap` and `caps::sampled_floor_usdc` are opaque: its model carries them as functions (the
+instance gives their hand models, section 4, items 2 and 3), and the statements take their answers
+as hypotheses.
 
-59. **The joint-observation acceptance with the solvency encoder.**
-    `candidate_accept_joint_observation_secure_vnext` was extracted again at d8a4d29f as in item 57
-    (`--start-from` on it, `-sequential`, `validate_intrinsic` the only opaque name), with its
-    library functions modelled word for word as in item 49's extractions (section 3), and copied
-    into the namespaces of the extraction of the encoder and of item 57's extraction: 44 shared
-    declarations the same text as in the private overlay, the encoder among them, 15 as in the
-    private overlay, the same 4 differences as in item 57, 30 added. Of the 32 declarations of item
-    49's extraction of the acceptance (over that of the accrual), 31 are the same text in the new
-    extraction, and the last, the acceptance itself, differs only in its line layout (the same 2,855
-    tokens); the encoder, opaque in item 49's extraction of the accrual, is translated here. The
-    proofs of item 49 for the acceptance build unchanged on it, copied by namespace, and so do the
-    proofs of the encoder. `Interface/AcceptEnc.lean` extends the model of `Interface/Accept.lean`
-    as item 57 extends that of the accrual (`intrinsic`, `observation`, `valid`), with the bytes the
-    encoder writes for a valid account (`img`), the encoder's answer as the specification reads it
-    (`encA`: `img` on a valid account, `InvalidAccountData` otherwise), `Model.spec` (`accept` of
-    `Spec/AcceptM.lean` on the `encA` of the account and of the candidate) and `Model.Final` (the
-    function's result for an answer of the specification, the commit's encoding resolved: the commit
-    when the account committed is valid, `InvalidAccountData` otherwise). Its `Refines` is that of
-    `Interface/Accept.lean` with: the encoder writes `img` on a valid account and refuses the others
-    with `InvalidAccountData`. `Headline/AcceptEnc.lean` states the acceptance on every input (it
-    returns, and answers `Model.spec` as `Model.Final` says); an answer that is not a refusal comes
-    from a valid account and a valid candidate, is no write exactly when the commit kind is
-    `Observe` and the candidate's bytes are the account's, and is otherwise the commit of a valid
-    account with the solvency revision plus one, below `2^64`; and it restates `requires` and
-    `refuses_secure` of `Headline/Accept.lean` with no hypothesis on the encoder's answer. The
-    instance reads `intrinsic` and `observation` as item 57 does, and `img` as the bytes the
-    extracted encoder returns, which on a valid account are the image of the layout (`solvImg`, by
-    `solv_encode_ok`): on the extraction, no write exactly when the commit kind is `Observe` and the
-    candidate's image is the account's.
+**48.** Conversions, secure fills and four callers at d8a4d29f: the nine `convert` functions through
+`U256`, `secure::secure_fill` and `secure::checked_secure_fill` are proven on one extraction from
+the copy of section 4, item 6, against `Spec/ConvertWideM.lean` and `Spec/SecureFillM.lean`; a
+`U256` is read through the value of its four limbs, a `MathError` through `ColadaEngineM.MathError`.
+In it the four callers (`degraded_close_price`, `liquidation_reward_cap_atoms`,
+`closeout_capacity_sufficient_vnext`, `candidate_open_pool_fee`) call the conversions and the fill:
+`Interface/ConvertCallers.lean` restates the statements of `Interface/CloseExit.lean`,
+`Interface/CloseoutCap.lean` and `Interface/PoolFee.lean` without the hypotheses on their answers.
 
-60. **Solvency account and joint observation codecs at d8a4d29f.** `MarketSolvencyVNext::encode`
-   (`state/accounts.rs:541`), and `JointObservationVNext::encode` (`:437`), `decode` (`:467`),
-   `is_zero` (`:502`) and `validate_common` (`:507`), are translated from one extraction at edba36ea
-   (the engine tree of d8a4d29f, unmodified; `--start-from` on the solvency encoder, the joint
-   observation codec and the readers and checks the solvency decoder calls, `-sequential`, the two
-   `validate_intrinsic` opaque; no refused body; Charon 306 MB, Aeneas 2,218 MB). After Aeneas, the
-   call sites of `Option::ok_or` and `Try::branch` on a mutable borrow are renamed to the two models
-   of section 3 that carry a backward function, and two scripts of the overlay change the layout of
-   the text only, tokens unchanged: the private overlay joins the match alternatives that the Aeneas
-   printer splits over lines, and the private overlay re-indents the lines that the printer puts at
-   its floor column past a nesting depth of about 34. `MarketSolvencyVNext::decode` and the two
-   `validate_intrinsic` are taken from the copy of section 4, item 9. `Interface/SolvencyCodec.lean`
-   keeps both account types abstract and reads them through all their fields (`Fields`, `JoFields`:
-   each field with its Rust type, the status and the phase as their `repr(u8)` values, each optional
-   part as an `Option` of its fields, the kind of secure reference as `lifted`), the bytes as their
-   values and an error as its code (`InvalidAccountData` `2^32 + 2`). `Layout` and `JoLayout` state
-   an encoding field by field: a number as its Rust `to_le_bytes` at its offset, a key as its 32
-   bytes, the joint observation's 256 bytes at 248 of the account, each optional part behind its
-   8-byte marker (the side aggregates when present, with `long_entry_max` at 752, otherwise the
-   funded loss), every other byte zero. The encoders are stated on every value (`EncodeRefines`);
-   `is_zero` and `validate_common` on every observation, by `JoZero` and `JoFail`, the 18 refusals
-   of the Rust in its order (`JoChecksRefines`); the joint observation decoder on every input
-   (`JoDecodeRefines`); the solvency decoder on every input, by what it returns (`decode`) and by
-   its answer on the bytes of an account both validations accept (`decode_ok`) (`DecodeRefines`),
-   from which `Headline/SolvencyCodec.lean` derives that it refuses exactly the other inputs. The
-   statements of `MarketSolvencyVNext::encode` hold with the model of `validate_intrinsic`, and
-   those of the decoder and of the validation on the extraction of the copy (section 4, item 9).
-   `encode_returns` (`Headline/SolvencyCodec.lean`) says that the encoder returns on every account:
-   the hypothesis made of this encoder, opaque in other extractions, by the statements of
-   `candidate_funding_accrual_vnext` and `candidate_enter_terminal_observation_only_vnext` (it
-   returns on the account), of `candidate_accept_joint_observation_secure_vnext` (on the account and
-   on the candidate, item 49), and of `solvency_encodes_to` and
-   `validate_live_inactive_unlatched_solvency` (items 42 and 43), holds for the Rust function on
-   this extraction; the two extractions are not composed in Lean.
+**49.** The nine accounting functions at d8a4d29f (`candidate_decrease_position`,
+`apply_live_decrease_position_plan`, `candidate_increase_position`,
+`candidate_funding_accrual_vnext`, `candidate_enter_terminal_observation_only_vnext`,
+`candidate_refresh_closeout_capacity_vnext`, the two freezes and
+`candidate_accept_joint_observation_secure_vnext`). Opaque in their extractions:
+`PositionVNext::encode` in the decrease, the plan and the increase (the statements hold whatever it
+returns); `MarketSolvencyVNext::encode` in the others (as in "What is not covered");
+`quote_e6_floor_wide` in the refresh and the freezes (the statements hold for each of its answers,
+read through `quoteR`); and `checked_mul_u64`, `div_rem_bounded` and `div_ceil_bounded` in the
+increase, whose statements assume `U256Exact`, word for word what `Interface/U256Ops.lean` proves
+of them. Each interface reads the accounts through the fields the function reads, states the fields
+it writes, and states that the other fields are those of the account. The extractions of the freeze
+wrapper and of the acceptance are those of the freeze core and of the accrual with the added
+declarations copied in, after a text check that every shared declaration is the same.
 
-61. **Position codec at d8a4d29f.** `PositionVNext::encode` (`state/accounts.rs:849`) and `decode`
-   (`:893`) are translated from their own extraction at edba36ea (`--start-from` on the two,
-   `-sequential`, `validate_intrinsic` opaque and taken from the copy of section 4, item 9; no
-   refused body; Charon 298 MB,
-   Aeneas 654 MB), with the same renaming and the same two layout scripts as section 5, item 60.
-   `Interface/PositionCodec.lean` reads a position through all its fields (`Fields`: the status as
-   its `repr(u8)` value, the episode pending flag and the forced close kind as their `u8` values,
-   `pnl_remainder`, which the account does not store, as its value), and states its 416 bytes field
-   by field (`Layout`: byte 413 holds the two flags, bytes 414 and 415 are zero). The encoder is
-   stated on every position (`EncodeRefines`, with `validate_locked_fee_bps`: accepted exactly on
-   0 and 100..=5000); the decoder on every input (`DecodeRefines`), with the uniqueness of the
-   position laid out as given bytes among those with the same `pnl_remainder`, which
-   `validate_intrinsic` accepts only at 0. `encode_returns` (`Headline/PositionCodec.lean`) says
-   that the encoder returns on every position: the statements of
-   `terminal_finalize_economic_position` (item 36), made on every position whose encoding returns,
-   cover every position on this extraction, and the statements of the decrease, the plan and the
-   increase (item 49), which hold whatever the encoder returns, can be read with the answer that
-   `encode_ok_iff` gives; the extractions are not composed in Lean.
+**50.** Closeout refresh and terminal freezes with their conversion (d8a4d29f):
+`Interface/QuoteCallers.lean` adds to the models of item 49 the backing atoms and the lower price
+the conversion reads, and to its `Refines` that the conversion returns, on every input, the answer
+of item 48 (`⌊atoms · price · 10^6 / (scale · 2^64)⌋`, code 72 for decimals outside 6..9, 29 for a
+zero price); `Headline/QuoteCallers.lean` states the certificate and the terminal asset with the
+conversion's value. The extraction is the union of item 48's and item 49's, checked block for block
+by text.
 
-62. **The two validations at d8a4d29f.** `Interface/AccountChecks.lean` states
-   `MarketSolvencyVNext::validate_intrinsic` and `PositionVNext::validate_intrinsic` on every
-   account and every position (`SolvencyChecksRefines`, `PositionChecksRefines`): `Ok` when the
-   fields pass `SolvencyOk` or `PositionOk`, `InvalidAccountData` otherwise. The two tests are the
-   checks of the Rust in its order over the fields of `Interface/SolvencyCodec.lean` and
-   `Interface/PositionCodec.lean`: the status and the phase as their `repr(u8)` values, each `return
-   Err(InvalidAccountData)` a test that fails, `u64::try_from` as its range and `unsigned_abs` as
-   the absolute value, the final `match` of the solvency checks a `match` on the status, the phase
-   and the latch with the arms of the Rust. `Headline/AccountChecks.lean` derives that each
-   validation accepts exactly the values that pass its test, that the solvency encoder returns `Ok`
-   exactly when the account passes `SolvencyOk` and its joint observation is all zero or passes
-   `validate_common`, that the position encoder returns `Ok` exactly when the fee is allowed and the
-   position passes `PositionOk`, and that every value a decoder returns passes its test. Proven on
-   the extraction of the copy of section 4, item 9, whose functions are proven equal to the models
-   of that item; each test is proven equal to the model's test on the fields of every value
-   (`solv_ok_eq`, `pos_ok_eq`).
+**51.** The increase with its `U256` operations (d8a4d29f): `Interface/IncreaseExact.lean`'s
+`Refines` is item 49's with `U256Exact`, proven on this extraction from item 38 (on the hand model
+of the limb loops); `Headline/IncreaseExact.lean` takes no hypothesis on the three operations.
 
-63. **The byte codecs of `state::{reward, cross, orders}` at d8a4d29f.** Each record is read
-   through `view`, the values of its fields as a `Spec.<Record>Codec.Record` (a byte, a `u16`, a
-   `u64` as its value; a `[u8; 32]` as its 32 byte values; an `i64` as its integer value, which
-   the bytes hold as its 64 bits, `Spec.OrderIntentCodec.i64Bits`; the cross allocation status as
-   its discriminant), and an `EngineError` through `code` (`Custom(c)` as `c`, the built-in
-   variants as `2^32 + k`, `InvalidAccountData` as `2^32 + 2`). `Refines` says that `encode`
-   returns, and never panics, the answer of `Spec.<Record>Codec.encode` on the record read, its
-   bytes as byte values, and `decode` the answer of `Spec.<Record>Codec.decode` on the byte values
-   of its input; that two records read the same are the same record; and that every record read
-   fits the Rust types of its fields. The specifications are written from the Rust: the bytes
-   `encode` writes, field by field at the offsets of the Rust, and the checks of `encode` and
-   `decode` in the order of the Rust.
+**52.** `accounting::ring` at d8a4d29f, from the copy of section 4, item 7, with the functions of
+`accounting/mod.rs`: `Interface/RingClaim.lean` reads a ring through its 50 cells, a plan through
+its seven fields, a margin through the eight fields of `Spec/OpenAllocation.lean`, a bucket through
+its two sides, its two paid nonces and its revision, and a candidate through its margin, bucket,
+payout and vault after the payout; `idG` and `idT k` read the fields not written. Stated: the claim
+total returns `claimTotal` on every bucket; the plan writer returns, on a disabled plan or one whose
+issue index is below 50, the side `applyPlan` gives, and fails (the Rust panics) on an enabled plan
+whose issue index is 50 or more; the claim returns `claim` on every input, reading
+`require_same_binding` as the model's test `same` (its instance is the Rust's test),
+`validate_vault_ledger` as `marketFree` and `advance_trader_ring` as item 13 does. On an `Err` of
+`advance_trader_ring`, the claim returns that error and no candidate. Codes: 4, 12, 42, 73, 74, 75,
+77 and `2^32 + 2`.
 
-64. **The model of the matcher position readers.** The overlay's gives
-   `Interface/MatcherPositionCodec.lean` the model of the extraction: `viewL` and `view` read the
-   locator and the position through the values of their fields as the statement describes (a byte, a
-   `u16` or a `u64` as its value, an array as its byte values, an `i64` or `i128` as the value of
-   its two's-complement bits, the accrued flag as a Boolean), and `code` reads an `EngineError` as
-   for the other codecs (`Custom(c)` as `c`). Both are injective (`viewL_inj`, `view_inj`).
+**53.** The settler reward expiry with its conversion and the margin encoder (d8a4d29f): with
+`atoms_debit_ceil_wide` and `MarketMarginVNext::encode` translated (from the copy of section 4, item
+6; the two call sites of `Option::ok_or` and `Try::branch` on a mutable reference modelled as in
+section 3), `Interface/ExpireExact.lean`'s `Refines` is item 41's with the debit's answer on every
+`u64` quote, price and decimals (`⌈quote · scale · 2^64 / (price · 10^6)⌉`, 72 for decimals outside
+6..9, 29 for a zero price) and the encoder returning on every margin, both proven:
+`Headline/ExpireExact.lean` states the expiry with no hypothesis. The encoder's declarations are
+checked to be the same text as in the margin codec's extraction.
 
-65. `Interface/OracleStored.lean`. An `EngineError` is read as a code: `Custom(c)` as `c`, the five
-   built-in variants as `2^32 + 0..4`; every refusal of `stored.rs` is `InvalidInstructionData`,
-   `2^32 + 1`. The extraction's `FreshnessMode` is read as the specification's `Mode` through a
-   reading that the interface requires to be one-to-one and onto (`mode_inj`, `mode_onto`). A
-   snapshot is read as the list of its byte values; an `i64` as its 64 bits (`bv.toNat`); the answer
-   of `persisted_cells` as the list of its three booleans. The constants of the file are fields of
-   the model, with their values in the specification.
+**54.** The reclassification and the non-oracle incident with the margin encoder (d8a4d29f), on the
+extraction of item 53: `Interface/MarginEncoder.lean` states `SettlerRefines` and
+`IncidentRefines` (the statements of items 29 and 34 with the encoder returning on every margin),
+and `Headline/MarginEncoder.lean` restates their headline theorems with no hypothesis on the
+encoder.
 
-66. `raw_slot` calls `oracle::composite::is_csp`; its equality with the specification's `isCsp` (the
-   first 8 bytes are `MIMIRCSP`) is proven inside (`is_csp_eq`), for every snapshot. `composite` is
-   the: no statement about `is_csp` is added to `Interface/`.
+**55.** The bucket appliers and the terminal entry with the ring applier and the margin encoder
+(d8a4d29f, from the copy of section 4, item 7): `Interface/BucketRing.lean` reads a ring of a bucket
+as a side and a ring plan through its seven fields; a plan fits when it is disabled or its issue
+index is below 50 (`Fits`). Its `Refines` is item 33's with: the ring applier returns, on a plan
+that fits, the side `Interface.RingClaim.applyPlan` gives, and fails (the Rust panics) on the
+others; each applier fails with the error of the first ring call that fails (the owner ring, then
+the fee ring); a decrease that `RealSpec.CloseExit.remaining` refuses is refused with
+`InvalidArgument` before any ring call; the margin encoder returns on every margin.
+`Headline/BucketRing.lean` states the appliers on plans that fit and the terminal entry with no
+hypothesis on the ring applier or the encoder; the ring plans are taken as given ("What is not
+covered").
 
-67. `Interface/OracleComposite.lean`. An `EngineError` is read as a code (`Custom(c)` as `c`, the
-   five built-in variants as `2^32 + 0..4`); every refusal of `composite.rs` is
-   `InvalidAccountData`, `2^32 + 2`. A slice is read as the list of its byte values; the extracted
-   `Layout` (ten `usize` fields) through `view`, the record of their values; the extracted
-   `stored::FreshnessMode` through `live`, which the interface requires to be one-to-one and onto
-   (`live_inj`, `live_onto`). `Layout::row` and `Layout::ring_at` are stated when the
-   specification's
-   offset fits a `usize`; the readers when the end offset does; `membership_len` on 16 bytes or more
-   and `facts` on the bytes it reads (both index the data directly). `classify_degraded` is stated
-   on every account except the accounts of at most 109 bytes that pass its header test, and its
-   panic on those is stated separately (`classify_degraded_panics`).
+**56.** The terminal finalize of a position with the position encoder (d8a4d29f,
+`validate_intrinsic` the only opaque name): `Interface/TerminalFinalizeEnc.lean` adds to item 36's
+model the locked fee and the answer of `validate_intrinsic` (`intrinsic`); a position is `valid`
+when its fee is 0 or between 100 and 5,000 bps and `intrinsic` accepts it, and the encoder returns
+bytes on a valid position and `InvalidAccountData` on the others.
+`Headline/TerminalFinalizeEnc.lean` states the function on every position. The instance reads
+`intrinsic` as the model of section 4, item 8.
 
-68. The specification reads `stored::age_bound_for` and `stored::age_ok` with its own definitions
-   `ageBound` and `ageOk`, proven equal to this extraction's copies of the two functions inside
-   (`age_bound_for_eq`, `age_ok_eq`); no statement about them is added to `Interface/`.
+**57.** The funding accrual with the solvency encoder (d8a4d29f, `validate_intrinsic` the only
+opaque name): `Interface/FundingAccrualEnc.lean` adds the answers of `validate_intrinsic` on the
+account (`intrinsic`) and of `validate_common` on its last joint observation (`observation`); an
+account is `valid` when both accept it, and the encoder returns bytes on a valid account and
+`InvalidAccountData` on the others. `Headline/FundingAccrualEnc.lean` states the accrual on every
+account, premium and target slot, and restates `refuses_live` and `refuses_state` with no hypothesis
+on the encoder. The instance reads `intrinsic` as the model of section 4, item 8, and `observation`
+as what the extracted `validate_common` accepts (`joValid`, proven of it).
 
-69. `RefinesLayout` and `RefinesLiveDepth` of `Interface/OracleEvidence.lean`, the statements of
-   `layout` and `classic_live_depth` of `oracle::evidence`, are proven, each (`refines_layout`,
-   `refines_live_depth`) and together (`refines`, for the structure `Refines` of
-   `Interface/OracleEvidenceLayout.lean`, whose two fields are the two statements), by the model of
-   the private overlay: the extracted `layout` and `classic_live_depth` of the private overlay (its
-   ten
-   other functions fail; the two statements do not read them), an error read as its code (every
-   refusal of the two functions is `InvalidAccountData`, `2^32 + 2`), the extracted `Geometry` read
-   as the record of the values its fields hold, the depth as its value. Its readings of
-   `ClassicConverter`, `ConverterLeg` and `ConverterRefusal` are those of the overlay's; the two
-   statements do not use them. The domains are those of the interface: at most 10 rows in all and an
-   account of at most 10 MiB for `layout`, an account of 651 bytes to 10 MiB whose bytes 649 and 650
-   add up to at most 10 for `classic_live_depth`.
+**58.** The observation-only terminal entry with the solvency encoder (as item 57):
+`Interface/TerminalEntryEnc.lean` adds `intrinsic`, `observation`, `valid`, `Model.spec` and
+`Model.Final` (the candidate's encoding resolved); `Headline/TerminalEntryEnc.lean` states the entry
+on every account and observation, that a returned candidate comes from a valid account and is valid,
+and restates `refuses_live` and `refuses_state` with no hypothesis on the encoder.
 
-70. **Oracle caps, route, admission and liveness at d8a4d29f.** An `EngineError` is read as a code:
-   `Custom(c)` as `c`, the five built-in variants as `2^32 + 0..4`; `MathError` as
-   `Interface.Error.MathErr` (`Interface/RouteActivation.lean`). Byte data is read as the list of
-   its byte values; an `i64` read from bytes as its 64 bits (`bv.toNat`) in
-   `Interface/OracleCaps.lean`, and as its signed value in `Interface/OracleLiveness.lean`.
-   `Interface/OracleLiveness.lean` leaves the extraction's `Rule` and `Liveness` abstract, with
-   readings as the specification's types that it requires to be one to one (`rule_inj`, `live_inj`);
-   `Degraded` reads its integers by their values. `carried_shape` and `validate_degraded` are
-   private and called by `classify` only after `header_valid`, that is on 512 bytes: they are stated
-   on every slice of at least 512 bytes (on a shorter slice they can index past its end). `classify`
-   and `t2` are stated on every slice. The 16 rules of `validate_degraded` and their conditions are
-   the `need` checks of `Spec.OracleLiveness.validateDegraded`, in the Rust order, so each refusal
-   has its rule; the seven cold-zero ranges and the plan hash are the loop over the array of pairs,
-   proven by induction on the pairs left.
+**59.** The joint-observation acceptance with the solvency encoder (as item 57):
+`Interface/AcceptEnc.lean` adds `intrinsic`, `observation`, `valid`, the bytes the encoder writes
+for a valid account (`img`), the encoder's answer as the specification reads it (`encA`),
+`Model.spec` and `Model.Final` (the commit's encoding resolved). `Headline/AcceptEnc.lean` states
+the acceptance on every input: an answer that is not a refusal comes from a valid account and a
+valid candidate, is no write exactly when the commit kind is `Observe` and the candidate's bytes are
+the account's, and is otherwise the commit of a valid account with the solvency revision plus one,
+below `2^64`; it restates `requires` and `refuses_secure` with no hypothesis on the encoder. The
+instance reads `img` as the bytes the extracted encoder returns (`solvImg`, by `solv_encode_ok`).
+
+**60.** Solvency account and joint observation codecs at d8a4d29f, from one extraction at edba36ea
+(the engine tree of d8a4d29f, unmodified; the two `validate_intrinsic` opaque): after Aeneas, the
+call sites of `Option::ok_or` and `Try::branch` on a mutable borrow are renamed to the two models of
+section 3 with a backward function, and two scripts change the layout of the text only, tokens
+unchanged (match alternatives joined; lines past a nesting depth of about 34 re-indented). The
+decoder and the two validations are those of the copy of section 4, item 9.
+`Interface/SolvencyCodec.lean` keeps both account types abstract and reads them through all their
+fields (`Fields`, `JoFields`), the bytes as their values and an error as its code; `Layout` and
+`JoLayout` state an encoding field by field (the joint observation's 256 bytes at 248, each
+optional part behind its 8-byte marker, every other byte zero). The encoders are stated on every
+value; `is_zero` and `validate_common` on every observation (the 18 refusals of the Rust in its
+order); both decoders on every input. The encoder's statements hold with the model of
+`validate_intrinsic`. `encode_returns` says that the encoder returns on every account: the
+hypothesis made of it where it is opaque holds for the Rust function on this extraction; the
+extractions are not composed in Lean.
+
+**61.** Position codec at d8a4d29f (same renaming and layout scripts as item 60):
+`Interface/PositionCodec.lean` reads a position through all its fields (`pnl_remainder`, which the
+account does not store, as its value) and states its 416 bytes field by field (byte 413 holds the
+two flags, bytes 414 and 415 are zero). The encoder is stated on every position, with
+`validate_locked_fee_bps` accepting exactly 0 and 100..=5000; the decoder on every input, with the
+uniqueness of the position laid out as given bytes among those with the same `pnl_remainder`, which
+`validate_intrinsic` accepts only at 0. `encode_returns` says that the encoder returns on every
+position; the extractions are not composed in Lean.
+
+**62.** The two validations at d8a4d29f: `Interface/AccountChecks.lean` states both
+`validate_intrinsic` on every account and position: `Ok` when the fields pass `SolvencyOk` or
+`PositionOk` (the checks of the Rust in its order, `u64::try_from` as its range, `unsigned_abs` as
+the absolute value), `InvalidAccountData` otherwise. `Headline/AccountChecks.lean` derives that each
+validation accepts exactly the values that pass its test, when each encoder returns `Ok`, and that
+every value a decoder returns passes its test. Proven on the extraction of the copy of section 4,
+item 9, whose functions are proven equal to the models of that item (`solv_ok_eq`, `pos_ok_eq`).
+
+**63.** The byte codecs of `state::{reward, cross, orders}` at d8a4d29f: each record is read through
+`view`, the values of its fields as a `Spec.<Record>Codec.Record` (an `i64` as its integer value,
+which the bytes hold as its 64 bits; the cross allocation status as its discriminant), and an
+`EngineError` through `code`. `Refines` says that `encode` returns, never panics, the answer of the
+specification on the record read, and `decode` the specification's answer on the byte values of its
+input; that two records read the same are the same record; and that every record read fits the Rust
+types of its fields. The specifications are written from the Rust, field by field at its offsets,
+with its checks in its order.
+
+**64.** The matcher position readers: `Interface/MatcherPositionCodec.lean` reads the locator and
+the position through the values of their fields (an `i64` or `i128` as the value of its
+two's-complement bits, the accrued flag as a Boolean); both readings are injective (`viewL_inj`,
+`view_inj`).
+
+**65.** `Interface/OracleStored.lean`: every refusal of `stored.rs` is `InvalidInstructionData`,
+`2^32 + 1`. `FreshnessMode` is read as the specification's `Mode` through a reading required one to
+one and onto (`mode_inj`, `mode_onto`); a snapshot as its byte values; an `i64` as its 64 bits; the
+answer of `persisted_cells` as its three Booleans. The constants of the file are fields of the
+model, with their values in the specification.
+
+**66.** `raw_slot` calls `oracle::composite::is_csp`; its equality with the specification's `isCsp`
+(the first 8 bytes are `MIMIRCSP`) is proven with the extraction, for every snapshot; no statement
+about `is_csp` is added to `Interface/`.
+
+**67.** `Interface/OracleComposite.lean`: every refusal of `composite.rs` is `InvalidAccountData`.
+The extracted `Layout` is read through `view` and `stored::FreshnessMode` through `live` (required
+one to one and onto). `Layout::row` and `Layout::ring_at` are stated when the specification's offset
+fits a `usize`, the readers when the end offset does, `membership_len` on 16 bytes or more and
+`facts` on the bytes it reads; `classify_degraded` on every account except those of at most 109
+bytes that pass its header test, where its panic is stated separately
+(`classify_degraded_panics`).
+
+**68.** The specification reads `stored::age_bound_for` and `stored::age_ok` with its own
+definitions `ageBound` and `ageOk`, proven equal to the extraction's copies with the extraction; no
+statement about them is added to `Interface/`.
+
+**69.** `RefinesLayout` and `RefinesLiveDepth` (`Interface/OracleEvidence.lean`) read an error as
+its code (every refusal of the two functions is `InvalidAccountData`) and `Geometry` as the record
+of its field values. Their domains: at most 10 rows in all and an account of at most 10 MiB for
+`layout`; an account of 651 bytes to 10 MiB whose bytes 649 and 650 add up to at most 10 for
+`classic_live_depth`.
+
+**70.** Oracle caps, route, admission and liveness at d8a4d29f: `MathError` is read as `MathErr`
+(`Interface/RouteActivation.lean`); an `i64` read from bytes as its 64 bits in
+`Interface/OracleCaps.lean` and as its signed value in `Interface/OracleLiveness.lean`, which leaves
+`Rule` and `Liveness` abstract with readings required one to one. `carried_shape` and
+`validate_degraded` are stated on slices of at least 512 bytes (on a shorter slice they can index
+past its end); `classify` and `t2` on every slice. The 16 rules of `validate_degraded` are the
+`need` checks of `Spec.OracleLiveness.validateDegraded` in the Rust's order.
 
 71. **Margin account codec at d8a4d29f.** `MarketMarginVNext::encode` (`state/accounts.rs:328`),
    `decode` (`:359`) and `validate_intrinsic` (`:409`) are proven on the extraction `MmCodec` of
