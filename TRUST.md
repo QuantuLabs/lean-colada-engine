@@ -28,7 +28,7 @@ edba36ea.
   against the published main 6bf0e76 for the functions counted then, and the contributions of 30/11
   as built against this repository), a program loads the module with its private part and collects
   the axioms of every declaration, as `#print axioms` does: theorems, definitions, instances,
-  private and generated declarations. 1,376 modules (counted once per side), 111,867 declarations:
+  private and generated declarations. 1,481 modules (counted once per side), 120,037 declarations:
   the only axioms reached are `propext`, `Classical.choice` and `Quot.sound`. The same program
   lists, for each function counted, the overlay theorem that links its extraction to the `Refines`
   statement it proves; a function for which none is found is not counted, and one whose statements
@@ -47,37 +47,9 @@ edba36ea.
   kept as records. No module that a counted function relies on imports them, and the check above
   never loads them.
 - **Rewritten forms and hand models of engine bodies** (2026-11-30). The census counts apart the
-  functions whose proof rests on one of these; each is described in section 4. Form: the four
-  `num::u256` limb loops written `for index in 0..4` over the same array (section 4, item 6)
-  (contribution fin6 (used by e2, p1, p6, p11, p14); compared with the Rust: a differential test of
-  contribution p1: 400 boundary pairs and 10,000,000 generated ones through checked_add,
-  checked_sub, checked_mul_u64, div_rem_bounded, div_ceil_bounded, 0 mismatch; 32 functions). Form:
-  `oracle::evidence`: `dual_descriptor`, `evidence`, `snapshot_matches`, `layout`,
-  `contributor_ring_slot`, `classic_live_depth`, `degraded_converter` with their row and error
-  helpers (contribution p10 (p5 E1-E3); compared with the Rust: none in the lane: argued from the
-  text, not tested; 10 functions). Form: `MarketSolvencyVNext::decode` and the two
-  `validate_intrinsic` (p2's forms) (contribution p2; compared with the Rust: a differential test of
-  contribution p2: 10,000,000 inputs per test (two validations, the decoder), 0 mismatch; where a
-  proof goes through p2's hand model of one of these bodies, a theorem `...Forms.<function>_eq`,
-  loaded by the audits with the three standard axioms only, proves the hand model equal to the
-  extraction of the form on every input; 8 functions). Form: `caps::sampled_floor_usdc` and
-  `caps::overlap` (with `div_limbs`) (contribution p6 (used by p13); compared with the Rust: none in
-  the lane: argued from the text, not tested; 7 functions). Form: `oracle::composite` `layout`,
-  `identity` (`ok_or_else` on a borrow) and `classify_degraded` (`matches!` in a guard)
-  (contribution p5; compared with the Rust: none in the lane: argued from the two texts, not tested;
-  4 functions). Form: `frontier::decode_f1`, `validate_f1` (contribution p9 (extraction by p4);
-  compared with the Rust: none in the lane: argued from the text, not tested; 4 functions). Form:
-  `checked_bucket_claim_total`: the claim sum without `?` inside the loop (contribution p1; compared
-  with the Rust: a differential test of contribution p1: 24 boundary inputs and 10,000,000 generated
-  buckets, 0 mismatch; 2 functions). Form: `admission::feed_depth_usd` (contribution p6; compared
-  with the Rust: none in the lane: argued from the text, not tested; 2 functions). Form:
-  `apply_trader_ring_plan`: the two ring loops by index (contribution p1; compared with the Rust: a
-  differential test of contribution p1: 96 boundary plans and 10,000,000 generated rings and plans,
-  0 mismatch; 1 function). Form: `route::generation` (contribution p6; compared with the Rust: none
-  in the lane: argued from the text, not tested; 1 function). Form: `stored::raw_slot` (contribution
-  p4; compared with the Rust: none in the lane: argued from the text, not tested; 1 function). Hand
-  model: hand model of the promoted constant `-18..=18` of `normalize_mimir_price_x64` (section 4,
-  item 1) (contribution 6bf0e76; compared with the Rust: none: read, not tested; 3 functions).
+  functions whose proof rests on one of these; each is described in section 4. Hand model: hand
+  model of the promoted constant `-18..=18` of `normalize_mimir_price_x64` (section 4, item 1)
+  (contribution 6bf0e76; compared with the Rust: none: read, not tested; 3 functions).
 
 A reader of this repository alone checks that the headline theorems follow from the `Refines`
 statements and that the properties hold for the specifications. That the Rust satisfies the
@@ -325,6 +297,12 @@ The models of these five rows are the models of the same Rust functions in the r
 word.
 
 With this row alone, "That is 198 models" becomes 201.
+
+The extractions taken from 88c321dd use the hand models of the extractions they replace, word for
+word, with the namespace renamed, except one: `layout_row` of `oracle::evidence` no longer calls
+`Iterator::any`, so the extraction of `oracle::evidence` has 15 functions without a model in the
+Aeneas library (16 before) and the extraction of `oracle::admission` with `feed_depth_usd` 10 (11
+before); the hand model of `Iterator::any` is not used by either.
 
 ## 4. Hand models of Rust code that Aeneas did not translate faithfully
 
@@ -727,6 +705,33 @@ No theorem uses the extraction `Ring65b` yet.
    `for index in 0..4`; the 11 functions reach these loops only through `quote_e6_floor_wide`,
    whose proof is the one of the conversions' extraction (section 5, item 48). Add
    `Interface/AccountingMod.lean` to the interfaces proven on this hand model of the loops.
+
+23. **The forms of `oracle::{stored, frontier, composite, evidence, caps, route, admission}` in the
+   program (candidate 88c321dd).** The program candidate 88c321dd (engine tree
+   ffea2dba9786a8313fd128e9634453958a4b699c) is edba36ea with the forms of this section for
+   `stored::raw_slot`, `frontier::decode_f1` and `validate_f1`, `composite::layout`, `identity` and
+   `classify_degraded`, the seven forms of `oracle::evidence`, `caps::sampled_floor_usdc` and
+   `overlap`, `route::generation` and `admission::feed_depth_usd` written into
+   `programs/engine/src/oracle/`, each earlier body kept as a test-only reference. Its text differs
+   from the forms the proofs were written on by `#[inline(always)]` on 21 helpers, three helpers made
+   private, one `let` without `mut`, whitespace, and one change of text: `layout_row` tests the member
+   flags of a membership record with the loop `flag_above_one` (evidence.rs:349,
+   `for i in 0..k { if rec[68+65*i]>1 { above=true; break; } }`) instead of `.any(…)`. The seven
+   extractions of these functions are taken again from its source with the same Charon and Aeneas
+   commands; every engine file Charon read is, byte for byte, the file of 88c321dd. After the
+   post-processing of the earlier extractions (`read_discriminant` qualified, a parameter `error`
+   renamed `error1`, one `let` of `oracle::frontier` typed `Bool`, and, for `oracle::composite`,
+   item 15's removal of the `any` field), the Lean of
+   `oracle::stored`, `route::generation`, `oracle::frontier` and `oracle::composite` is byte for byte
+   the text the proofs were written on; the route path with its two `caps` callees has the same
+   definitions with other doc comments; `oracle::evidence` and `oracle::admission` have the same
+   definitions apart from `layout_row`, the new `flag_above_one`, and the closure of `.any(…)`, gone.
+   The proofs are run again on the seven extractions, copied by namespace; one lemma is new:
+   `flag_above_one rec k` returns `(List.range' 0 k).any (fun i => rec[68 + 65 i] > 1)` on every
+   record of at least `65 k + 4` bytes (`flag_eq`, by induction on the loop), the value the earlier
+   proof obtained for `.any(…)` from the hand model of `Iterator::any`. For these functions the forms
+   are the program's own text at 88c321dd, no longer an argued equality with it; with the text of
+   edba36ea they remain an argued equality.
 
 ## 5. Choices in the `Interface/` statements
 
@@ -2037,20 +2042,14 @@ No theorem uses the extraction `Ring65b` yet.
   difference, not proven. The extraction of the program does not translate these three bodies (the
   2.5 GB cap); the program is unchanged.
 
-- `oracle::composite::layout`, `identity`, `classify_degraded` and `conversion_feed_id` (which calls
-  `layout`), and `layout` and `classic_live_depth` of `oracle::evidence`, as the program writes them:
-  their statements are proven on the forms of section 4, whose equality in outcome with the source is
-  argued, not proven, until the program carries the forms and the extraction is taken again from it.
 
 - `layout` of `oracle::evidence` on more than 10 rows in all, and `classic_live_depth` on an
   account whose bytes 649 and 650 add up to more than 10: `Interface/OracleEvidence.lean` states
   nothing there.
 
-- `caps::sampled_floor_usdc`, `caps::overlap`, `route::generation`, `admission::feed_depth_usd`,
-  `admission::live_cap` and `route::activation_depth_quote_e6` as the program writes them: their
-  statements (`Interface/OracleCapsSampled.lean`, `Interface/RouteGeneration.lean`,
-  `Interface/OracleFeedDepth.lean`, `Interface/RouteActivation.lean`) are proven on the forms of
-  section 4, whose equality with the source is argued, not proven.
+- `route::activation_depth_quote_e6` as the program writes it: its statements
+  (`Interface/RouteActivation.lean`) are proven on a form of section 4, whose equality with the
+  source is argued, not proven.
 
 - The answer of `oracle::evidence::classic_live_depth` (`oracle/evidence.rs:272`) in the
   statements of `Interface/OracleFeedDepth.lean`: it is extracted with `feed_depth_usd` and
@@ -2063,9 +2062,6 @@ No theorem uses the extraction `Ring65b` yet.
   it: the statements of `Interface/BucketCodec.lean` about `read_u64_array`, `decode_with_role`,
   `decode` and `decode_cross` are proven on the hand model of section 4 (the ring reader).
 
-- `oracle::evidence` as the program writes it: the statements of `Interface/OracleEvidence.lean` are
-  proven on the seven forms of section 4 (`oracle::evidence`), whose equality with the source is
-  argued, not proven.
 
 ## 7. colada-shared
 

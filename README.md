@@ -631,7 +631,7 @@ which calls the others), `execution_guard_for_status_and_oracle`, `derive_invent
 `inventory_widening_bps` and `concentration_caps_admissible`, no longer exist at c28dc4d3 and after:
 their specifications in `Spec/Quote.lean` and `Spec/Policy.lean` describe 8f7606dd only.
 
-### At the program candidate d8a4d29f: the engine census
+### At the program commit 411a6cc5 (engine tree a581cb55): the engine census
 
 The census below is the text census of the crate at d8a4d29f (the engine of edba36ea): every `fn`
 with a body outside test code, 475 functions, methods and trait implementations included. "Proven":
@@ -639,32 +639,35 @@ a theorem says that the extracted function equals its specification, including w
 with which error, on a model extracted automatically from the Rust by an unverified translator from
 the program's own text (neither the function nor a function it calls is rewritten, and none of them
 is replaced by a body written by hand in Lean), with no hypothesis on the answer of another
-function; the text is the candidate d8a4d29f's, or, for the functions named as such below, the text
-of a branch of the program that adopts a form (the extraction embeds that branch's source files byte
-for byte); "on a rewritten form": the same, on the extraction of a copy of the source in which the
-function, or a function it calls, is written in another form that the translators take (that the
-form answers as the original Rust is read and tested, not proven; TRUST.md, section 4); "on a hand
-model of a body": the extraction calls a body written by hand in Lean for a function of the engine
-(the function itself or one it calls) instead of its extraction (TRUST.md, section 4); "under a
-declared hypothesis": every statement about the function takes as a hypothesis the answer of a
-function kept `opaque` in its extraction (named below); "stated one way only": the statement says
-what a successful call returns, and not when the call fails; "stated, not proven": its `Refines`
-statement is in `Interface/` and no proof of it is merged. The count is computed from the census,
-the functions each merged contribution lists, and the axiom check of the overlay, which names for
-each function the overlay theorem that links its extraction to its `Refines` statement and reads the
-hypotheses of those statements (TRUST.md, section 1); it is not added by hand.
+function; the text is the program's at 411a6cc5: edba36ea (whose engine is d8a4d29f's) with the
+forms of TRUST.md, section 4, written into the program by three branches and merged (wt/prog-forms-a
+f1d121a7, wt/prog-forms-b 14ee7551, wt/prog-forms-c 88c321dd), every file a branch changed being in
+the merge as that branch wrote it; every declaration of an extraction a proof relies on (functions,
+their callees, types) has, in 411a6cc5's source, the text it was translated from; "on a rewritten
+form": the same, on the extraction of a copy of the source in which the function, or a function it
+calls, is written in another form that the translators take (that the form answers as the original
+Rust is read and tested, not proven; TRUST.md, section 4); "on a hand model of a body": the
+extraction calls a body written by hand in Lean for a function of the engine (the function itself or
+one it calls) instead of its extraction (TRUST.md, section 4); "under a declared hypothesis": every
+statement about the function takes as a hypothesis the answer of a function kept `opaque` in its
+extraction (named below); "stated one way only": the statement says what a successful call returns,
+and not when the call fails; "stated, not proven": its `Refines` statement is in `Interface/` and no
+proof of it is merged. The count is computed from the census, the functions each merged contribution
+lists, and the axiom check of the overlay, which names for each function the overlay theorem that
+links its extraction to its `Refines` statement and reads the hypotheses of those statements
+(TRUST.md, section 1); it is not added by hand.
 
 | Rust module | Functions | Proven | On a rewritten form | On a hand model of a body | Under a declared hypothesis | Stated one way only | Stated, not proven | Not yet proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `accounting::close` | 10 | 7 | 0 | 0 | 0 | 0 | 0 | 3 |
-| `accounting::liquidation` | 14 | 12 | 2 | 0 | 0 | 0 | 0 | 0 |
-| `accounting` (`mod.rs`) | 12 | 11 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::liquidation` | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting` (`mod.rs`) | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::pool` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::position` | 6 | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::ring` | 5 | 2 | 3 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::solvency` | 31 | 24 | 7 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::position` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::ring` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::solvency` | 31 | 31 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::terminal` | 17 | 15 | 0 | 0 | 0 | 0 | 0 | 2 |
-| `convert` | 13 | 5 | 8 | 0 | 0 | 0 | 0 | 0 |
+| `convert` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `cross` | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `error` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `exposure` | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -672,85 +675,49 @@ hypotheses of those statements (TRUST.md, section 1); it is not added by hand.
 | `margin` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `num::bytes` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `num::i128` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `num::q64` | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
-| `num::u256` | 13 | 7 | 6 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::admission` | 11 | 9 | 2 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::caps` | 16 | 14 | 2 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::composite` | 17 | 13 | 4 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::evidence` | 12 | 4 | 8 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::frontier` | 15 | 11 | 4 | 0 | 0 | 0 | 0 | 0 |
+| `num::q64` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `num::u256` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::admission` | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::caps` | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::composite` | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::evidence` | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::frontier` | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::liveness` | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::route` | 20 | 12 | 5 | 3 | 0 | 0 | 0 | 0 |
-| `oracle::stored` | 13 | 12 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::route` | 20 | 17 | 0 | 3 | 0 | 0 | 0 | 0 |
+| `oracle::stored` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `pnl` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `quote::execution` | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `quote::guard` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `quote::policy` | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `quote::premium` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `quote::spread` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `secure` | 6 | 4 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `secure` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `session` | 18 | 18 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::accounts` | 58 | 50 | 8 | 0 | 0 | 0 | 0 | 0 |
+| `state::accounts` | 58 | 58 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::cross` | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::episode` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::feed_oi` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::matcher` | 25 | 25 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::orders` | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::reward` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **475** | **399** | **68** | **3** | **0** | **0** | **0** | **5** |
+| **Total** | **475** | **467** | **0** | **3** | **0** | **0** | **0** | **5** |
 
-In all, 399 of the 475 functions are proven on the program's own text (393 at d8a4d29f, 6 at a
-branch of the program that adopts their form), 68 more on a rewritten form, 3 on a hand model of a
-body. Of the 399, 6 are proven on the program's source at wt/prog-forms-b 14ee7551, the branch of
-the program that adopts the form (the candidate d8a4d29f still has the original body; the extraction
-is that branch's text byte for byte): `CrossAllocationVNext::encode`,
-`CrossAllocationVNext::decode`, `PositionAuthorizationLocatorVNext::decode`,
-`PositionVNext::decode`, `OrderIntentVNext::encode`, `OrderIntentVNext::decode`. Of the counted
-functions, 165 were added on 30/11 (section "At the program candidate d8a4d29f: functions added on
-30/11"). 11 of the 305, stated one way only before, now have their refusals stated too:
-`candidate_open_pool_fee`, `candidate_open_allocation_with_pool_fee`,
+In all, 467 of the 475 functions are proven on the program's own text at 411a6cc5, 3 on a hand model
+of a body. Of the counted functions, 165 were added on 30/11 (section "At the program candidate
+d8a4d29f: functions added on 30/11"). 11 of the 305, stated one way only before, now have their
+refusals stated too: `candidate_open_pool_fee`, `candidate_open_allocation_with_pool_fee`,
 `candidate_increase_allocation_with_pool_fee`, `candidate_cross_principal`, `candidate_cross_fund`,
 `candidate_cross_reserve_order`, `candidate_cross_cancel_order`, `candidate_cross_consume_order`,
-`candidate_cross_decrease`, `candidate_cross_pending_return`, `candidate_cross_sweep`. 7 of the 305,
+`candidate_cross_decrease`, `candidate_cross_pending_return`, `candidate_cross_sweep`. 8 of the 305,
 under a declared hypothesis before, are now proven with no hypothesis on another function's answer:
 `candidate_enter_non_oracle_incident_vnext`, `candidate_reclassify_frozen_settler_rewards`,
-`validate_live_inactive_unlatched_solvency`, `solvency_encodes_to`,
-`candidate_accept_joint_observation_secure_vnext`, `candidate_enter_terminal_margin_vnext`,
-`terminal_finalize_economic_position`. The 305 of the published main 6bf0e76 counted as proven the
-functions stated one way only, those under a declared hypothesis and those on a rewritten form or a
-hand model; counted as here, they are 246 (26 more on a rewritten form, 14 on a hand model of a
-body, 8 under a declared hypothesis, 11 stated one way only).
-
-Proven on a rewritten form, by form (the forms, the tests that compare them with the Rust and the
-lanes that wrote them are in TRUST.md, section 4): the four `num::u256` limb loops written `for
-index in 0..4` over the same array (TRUST.md section 4, item 6): `U256::checked_add`,
-`U256::checked_mul_u128`, `U256::checked_mul_u64`, `U256::checked_sub`, `U256::div_ceil_bounded`,
-`U256::div_rem_bounded`, `activation_depth_quote_e6`, `atom_ratio_wide`, `atoms_debit_ceil_wide`,
-`atoms_payout_floor_wide`, `candidate_expire_settler_rewards`,
-`candidate_increase_allocation_with_pool_fee`, `candidate_observe_live_liability`,
-`candidate_open_allocation_with_pool_fee`, `candidate_open_live_liability`,
-`candidate_open_pool_fee`, `candidate_remove_live_liability`, `candidate_resize_live_liability`,
-`checked_secure_fill`, `compose_confidence_bps`, `compute_live_upper`, `credited_quote_e6_wide`,
-`final_debit_partition`, `liquidation_reward_cap_atoms`, `live_upper`, `mul_q64_ceil`,
-`mul_q64_floor`, `open_pre_haircut_requirement`, `quote_e6_floor_wide`, `secure_fill`,
-`select_live_upper`, `validate_maintenance_liquidation_vnext`; `oracle::evidence`:
-`dual_descriptor`, `evidence`, `snapshot_matches`, `layout`, `contributor_ring_slot`,
-`classic_live_depth`, `degraded_converter` with their row and error helpers: `classic_live_depth`,
-`contributor_ring_slot`, `degraded_converter`, `dual_decision`, `dual_descriptor`, `evidence`,
-`feed_depth_usd`, `layout`, `live_cap`, `snapshot_matches`; `MarketSolvencyVNext::decode` and the
-two `validate_intrinsic` (p2's forms): `JointObservationVNext::decode`,
-`JointObservationVNext::encode`, `MarketSolvencyVNext::decode`, `MarketSolvencyVNext::encode`,
-`MarketSolvencyVNext::validate_intrinsic`, `PositionVNext::decode`, `PositionVNext::encode`,
-`PositionVNext::validate_intrinsic`; `caps::sampled_floor_usdc` and `caps::overlap` (with
-`div_limbs`): `clamp_sampled_via`, `feed_depth_usd`, `finish_route_collateral`,
-`finish_sampled_collateral`, `live_cap`, `overlap`, `sampled_floor_usdc`; `oracle::composite`
-`layout`, `identity` (`ok_or_else` on a borrow) and `classify_degraded` (`matches!` in a guard):
-`classify_degraded`, `conversion_feed_id`, `identity`, `layout`; `frontier::decode_f1`,
-`validate_f1`: `decode_f1`, `reader_block_ok`, `validate_f1`, `validate_frontier`;
-`checked_bucket_claim_total`: the claim sum without `?` inside the loop:
-`candidate_trader_claim_payout`, `checked_bucket_claim_total`; `admission::feed_depth_usd`:
-`feed_depth_usd`, `live_cap`; `apply_trader_ring_plan`: the two ring loops by index:
-`apply_trader_ring_plan`; `route::generation`: `generation`; `stored::raw_slot`: `raw_slot`.
+`candidate_expire_settler_rewards`, `validate_live_inactive_unlatched_solvency`,
+`solvency_encodes_to`, `candidate_accept_joint_observation_secure_vnext`,
+`candidate_enter_terminal_margin_vnext`, `terminal_finalize_economic_position`. The 305 of the
+published main 6bf0e76 counted as proven the functions stated one way only, those under a declared
+hypothesis and those on a rewritten form or a hand model; counted as here, they are 272 (0 more on a
+rewritten form, 14 on a hand model of a body, 8 under a declared hypothesis, 11 stated one way
+only).
 
 Proven on a hand model of a body, by model: hand model of the promoted constant `-18..=18` of
 `normalize_mimir_price_x64` (TRUST.md section 4, item 1): `normalize_mimir_price_x64`,
@@ -963,16 +930,18 @@ group; the census above counts them. Statements and hypotheses are in `TRUST.md`
 - `oracle::stored` (13 functions: `FreshnessMode::{flag, from_authenticated_flag}`, `age_bound`,
   `age_bound_for`, `live_age_bound`, `age_ok`, `persisted_cells`, `raw_slot`, and the readers
   `u16a`, `u32a`, `u64a`, `i64a`, `u128a`) is translated from its own extraction (`--start-from
-  crate::oracle::stored`, with `caps::read` and `composite::is_csp`, which it calls), with no refused
-  body and three hand models of library functions (`TRUST.md`, section 3). Aeneas stops on the
-  `matches!(snapshot.get(107), …)` line of `raw_slot`; the extraction is taken from a copy of the
-  source where that line is written with `snapshot.len() > 107 && matches!(snapshot[107], …)`,
+  crate::oracle::stored`, with `caps::read` and `composite::is_csp`, which it calls), with no
+  refused body and three hand models of library functions (`TRUST.md`, section 3). Aeneas stops on
+  the `matches!(snapshot.get(107), …)` line of `raw_slot`; the extraction is taken from a copy of
+  the source where that line is written with `snapshot.len() > 107 && matches!(snapshot[107], …)`,
   which returns the same value (`TRUST.md`, section 4); taken from the unchanged source, the
-  extraction has the same definitions apart from the body of `raw_slot`. The 13 functions, the
-  closure of `persisted_cells` (through `core::array::from_fn`) and the constants of the file are
-  proven for every input against `Spec/OracleStored.lean`, and stated here
-  (`Interface/OracleStored.lean`), with properties (`Props/OracleStored.lean`) and headline theorems
-  (`Headline/OracleStored.lean`). No hypothesis, no opaque function.
+  extraction has the same definitions apart from the body of `raw_slot`. The program candidate
+  88c321dd carries this form: the extraction taken again from its source is the same Lean text, so
+  these functions are proven on the program's own text there. The 13 functions, the closure of
+  `persisted_cells` (through `core::array::from_fn`) and the constants of the file are proven for
+  every input against `Spec/OracleStored.lean`, and stated here (`Interface/OracleStored.lean`),
+  with properties (`Props/OracleStored.lean`) and headline theorems (`Headline/OracleStored.lean`).
+  No hypothesis, no opaque function.
 - An observation is accepted by `age_ok` exactly inside its bounds: the oldest component slot is
   not 0 and not after the publication slot, the publication slot is not after the current slot, and
   the current slot is at most the policy age and at most the cap of the mode past the oldest
@@ -1008,14 +977,15 @@ group; the census above counts them. Statements and hypotheses are in `TRUST.md`
   `ok_or_else(bad)` on an `Option` of a borrow) and `classify_degraded` ("Could not match the
   contexts", at `matches!(data[319], 0 | 2)` in a match guard). The extraction is taken from the
   program's source with the four `ok_or_else(bad)` written `ok_or_else(|| bad())` and the `matches!`
-  written `(data[319] == 0 || data[319] == 2)`: a rewritten form whose outcome is argued, not proven,
-  to be the program's (`TRUST.md`, section 4). Taken from the program's own text, the extraction has
-  the same definitions apart from those three bodies and the four closures the form adds. The 17
-  functions are proven against `Spec/OracleComposite.lean` and stated here
-  (`Interface/OracleComposite.lean`), with properties (`Props/OracleComposite.lean`) and headline
-  theorems (`Headline/OracleComposite.lean`): 13 on the program's own text, and `layout`, `identity`,
-  `classify_degraded` and `conversion_feed_id` (which calls `layout`) on the rewritten form. No
-  hypothesis, no opaque function.
+  written `(data[319] == 0 || data[319] == 2)`: a form that the program candidate 88c321dd carries
+  (`TRUST.md`, section 4): taken again from 88c321dd's source, the extraction is the same Lean text.
+  Taken from the text of edba36ea, the extraction has the same definitions apart from those three
+  bodies and the four closures the form adds. The 17 functions are proven against
+  `Spec/OracleComposite.lean` and stated here (`Interface/OracleComposite.lean`), with properties
+  (`Props/OracleComposite.lean`) and headline theorems (`Headline/OracleComposite.lean`): 13 on the
+  text of edba36ea, and the 17 on the text of 88c321dd, which carries the form of `layout`,
+  `identity`, `classify_degraded` and `conversion_feed_id` (which calls `layout`). No hypothesis, no
+  opaque function.
 - Domains: `layout`, `component_span_ok`, `snapshot_age_ok`, `conversion_feed_id`, `identity`,
   `is_csp` and `notice_kind` for every input; `Layout::row` and `Layout::ring_at` when the offset
   fits a `usize`; the readers when the end offset fits a `usize`; `membership_len` on descriptors of
@@ -1053,14 +1023,17 @@ group; the census above counts them. Statements and hypotheses are in `TRUST.md`
   composite price, its confidence and its dispersion are read from the authenticated snapshot.
 - `oracle::evidence::layout` (evidence.rs:225) and `oracle::evidence::classic_live_depth`
   (evidence.rs:272) are proven against `Spec/OracleEvidence.lean` on a rewritten form of their Rust
-  (`TRUST.md`, section 4): Aeneas refuses the program's text of both bodies and of `dual_descriptor`,
-  which `layout` calls. In the form, the bodies of their loops are moved into functions and the
-  `matches!` of `dual_descriptor` into a function `dual_shape`, with an outcome argued, not proven,
-  to be the program's. The extraction of `oracle::evidence` on that form is copied, with its namespace
-  renamed, in the overlay's `p5/P5/EvAll`. Their statements are `RefinesLayout` and `RefinesLiveDepth` of
-  `Interface/OracleEvidence.lean`, taken together as `Refines` in
-  `Interface/OracleEvidenceLayout.lean`, proven by the model of the overlay's `p5/P5/EvInst.lean`,
-  with properties (`Props/OracleEvidenceLayout.lean`) and headline theorems
+  (`TRUST.md`, section 4): Aeneas refuses the program's text of both bodies and of
+  `dual_descriptor`, which `layout` calls. In the form, the bodies of their loops are moved into
+  functions and the `matches!` of `dual_descriptor` into a function `dual_shape`, and the program
+  candidate 88c321dd carries this form, with one change of text: `layout_row` tests the member flags
+  of a membership record with the loop `flag_above_one` (evidence.rs:349) in place of `.any(…)`. On
+  the extraction taken again from 88c321dd's source both functions are proven again, the loop
+  returning the `.any` over the member flags (`flag_eq`). The extraction of `oracle::evidence` on
+  that form is copied, with its namespace renamed, in the overlay's `p5/P5/EvAll`. Their statements
+  are `RefinesLayout` and `RefinesLiveDepth` of `Interface/OracleEvidence.lean`, taken together as
+  `Refines` in `Interface/OracleEvidenceLayout.lean`, proven by the model of the overlay's
+  `p5/P5/EvInst.lean`, with properties (`Props/OracleEvidenceLayout.lean`) and headline theorems
   (`Headline/OracleEvidenceLayout.lean`). No hypothesis, no opaque function.
 - Domains: `layout` on at most 10 rows in all (`n` rows of the feed and `s` of its converter, the ten
   slots of the geometry) and an account of at most 10 MiB; `classic_live_depth` on an account of 651
@@ -1081,28 +1054,27 @@ group; the census above counts them. Statements and hypotheses are in `TRUST.md`
   (`2^index`) is not in the mask (u64 at 294 of the account); refuses a ring whose bit was seen
   before, that does not open with `MIMIRRNG`, whose newest slot (u64 at 64) is not the u64 at 116 of
   the account, or whose value (u128 at 112) is 0; then refuses a mask of 0 or bits seen other than
-  the mask. Otherwise it returns the least value of the rings read, from 1 to `2^128 − 1`.
-
-`#print axioms` on the 44 theorems of `p5/P5/AxComp.lean` (for `oracle::composite`:
-the 21 equalities of the overlay, its instance `P5.CompInst.refines` and the 22 headline theorems)
-and on the 23 of `p5/P5/AxEv.lean` (for `layout` and `classic_live_depth` of
-`oracle::evidence`: the two equalities of the overlay with their row and loop lemmas, the three
-theorems of its instance, the 6 headline theorems and the 4 properties they use) lists `propext`,
-`Classical.choice` and `Quot.sound` only. Builds, one module per `lake build`: 695 MB
-(`Headline.OracleEvidenceLayout`) to 2,007 MB (`P5.EvRow`).
-
-#### `oracle::{caps, route, admission, liveness}`
-
-Proven on a model extracted automatically from the Rust by an unverified translator (Charon and
-Aeneas), against hand specifications (`Spec/`), stated in `Interface/`, with headline theorems
-(`Headline/`). No hypothesis is declared and no function of these models is kept opaque. Six of
-the 21 are proven on a rewritten form of the source that the program does not carry yet, with the
-same outcome on every input (argued from the text, not proven; `TRUST.md`, section 4):
-`caps::sampled_floor_usdc`, `caps::overlap`, `route::generation`, `admission::feed_depth_usd` and
-`admission::live_cap` (extracted with `evidence::classic_live_depth` and `evidence::layout`, which
-`feed_depth_usd` calls, from the form of `oracle/evidence.rs` on which
-`Interface/OracleEvidence.lean` is proven), and `route::activation_depth_quote_e6` (the `num::u256`
-loops written over `0..4`). The 15 others are proven on the unchanged source.
+  the mask. Otherwise it returns the least value of the rings read, from 1 to `2^128 − 1`. `#print
+  axioms` on the 44 theorems of `p5/P5/AxComp.lean` (for `oracle::composite`: the 21 equalities of
+  the overlay, its instance `P5.CompInst.refines` and the 22 headline theorems) and on the 23 of
+  `p5/P5/AxEv.lean` (for `layout` and `classic_live_depth` of `oracle::evidence`: the two equalities
+  of the overlay with their row and loop lemmas, the three theorems of its instance, the 6 headline
+  theorems and the 4 properties they use) lists `propext`, `Classical.choice` and `Quot.sound` only.
+  Builds, one module per `lake build`: 695 MB (`Headline.OracleEvidenceLayout`) to 2,007 MB
+  (`P5.EvRow`). #### `oracle::{caps, route, admission, liveness}` Proven on a model extracted
+  automatically from the Rust by an unverified translator (Charon and Aeneas), against hand
+  specifications (`Spec/`), stated in `Interface/`, with headline theorems (`Headline/`). No
+  hypothesis is declared and no function of these models is kept opaque. Six of the 21 are proven on
+  a rewritten form of the source that the program does not carry yet, with the same outcome on every
+  input (argued from the text, not proven; `TRUST.md`, section 4): `caps::sampled_floor_usdc`,
+  `caps::overlap`, `route::generation`, `admission::feed_depth_usd` and `admission::live_cap`
+  (extracted with `evidence::classic_live_depth` and `evidence::layout`, which `feed_depth_usd`
+  calls, from the form of `oracle/evidence.rs` on which `Interface/OracleEvidence.lean` is proven),
+  and `route::activation_depth_quote_e6` (the `num::u256` loops written over `0..4`). The 15 others
+  are proven on the unchanged source. The program candidate 88c321dd carries the forms of the first
+  five: their extractions taken again from its source have the same definitions (apart from
+  `oracle::evidence::layout_row`, which tests the member flags with the loop `flag_above_one`), the
+  proofs run again on them, and these five are proven on the program's own text there.
 
 - `oracle::caps` (`Headline/OracleCaps.lean`, `Headline/OracleCapsSampled.lean`). The readers
   `u16a`, `u64a`, `i64a`, `u128a` return the little-endian value of their 2, 8, 8 (bit pattern) or
@@ -1207,19 +1179,20 @@ loops written over `0..4`). The 15 others are proven on the unchanged source.
 - `oracle::frontier` (15 functions: the readers `u16a`, `u32a`, `u64a`, `zero`, the rule check
   `need`, `kind_of`, the decoders `decode_f1` and `decode_o1`, the checks `validate_f1`,
   `validate_o1`, `validate_frontier`, `deep_slots_ok`, `reader_block_ok`, `has_f1` and
-  `validate_witness`) is translated from its own extraction, with no refused body and hand models
-  of library functions (`TRUST.md`, section 3). Aeneas refuses the body of `validate_f1` (an early
-  return inside the loop over the kind codes) and the Lean it generates for the loop of
-  `decode_f1` (over `kinds.iter_mut().zip(nib).take(n)`) does not typecheck; the extraction is
-  taken from a copy of the source where these two loops are written in a form that returns the
-  same answers (`TRUST.md`, section 4); taken from the unchanged source, the extraction has the
-  same definitions apart from these two functions and the iterator instances of the second loop.
-  The 15 functions are proven against `Spec/OracleFrontier.lean` for every input, `validate_f1`,
-  `validate_o1` and `validate_witness` on snapshots of at least 253, 430 and 302 bytes (the
-  512-byte snapshot `validate_frontier` passes to the first two), and the three readers inside the
-  data; stated here (`Interface/OracleFrontier.lean`), with properties
-  (`Props/OracleFrontier.lean`) and headline theorems (`Headline/OracleFrontier.lean`). No
-  hypothesis, no opaque function in any statement.
+  `validate_witness`) is translated from its own extraction, with no refused body and hand models of
+  library functions (`TRUST.md`, section 3). Aeneas refuses the body of `validate_f1` (an early
+  return inside the loop over the kind codes) and the Lean it generates for the loop of `decode_f1`
+  (over `kinds.iter_mut().zip(nib).take(n)`) does not typecheck; the extraction is taken from a copy
+  of the source where these two loops are written in a form that returns the same answers
+  (`TRUST.md`, section 4); taken from the unchanged source, the extraction has the same definitions
+  apart from these two functions and the iterator instances of the second loop. The program
+  candidate 88c321dd carries this form: the extraction taken again from its source is the same Lean
+  text, so these functions are proven on the program's own text there. The 15 functions are proven
+  against `Spec/OracleFrontier.lean` for every input, `validate_f1`, `validate_o1` and
+  `validate_witness` on snapshots of at least 253, 430 and 302 bytes (the 512-byte snapshot
+  `validate_frontier` passes to the first two), and the three readers inside the data; stated here
+  (`Interface/OracleFrontier.lean`), with properties (`Props/OracleFrontier.lean`) and headline
+  theorems (`Headline/OracleFrontier.lean`). No hypothesis, no opaque function in any statement.
 - Each check answers the first rule that fails, in the order of the code, as a list of rules with
   their conditions (`f1Checks`, `o1Checks`, `witnessChecks`, `frontierChecks`): a check refuses
   with a rule exactly when that rule's condition is false and every earlier one holds, and accepts
@@ -1265,7 +1238,12 @@ loops written over `0..4`). The 15 others are proven on the unchanged source.
   extraction is taken from a copy of the source with seven forms that keep the same expressions in
   the same order: a `matches!` moved into a function, the long conditions written as one test per
   `||` term with their compound terms in functions, the loop bodies in functions with the loop
-  stopping at the first error, and `ok_or_else(|| bad())` (`TRUST.md`, section 4).
+  stopping at the first error, and `ok_or_else(|| bad())` (`TRUST.md`, section 4). The program
+  candidate 88c321dd carries these forms, with one change of text: `layout_row` tests the member
+  flags of a membership record with the loop `flag_above_one` (evidence.rs:349) in place of
+  `.any(…)`. The extraction taken again from its source has the same definitions apart from
+  `layout_row` and the new `flag_above_one`, with 15 hand models (no `Iterator::any`); the proofs
+  run again on it, so these functions are proven on the program's own text there.
 - The ten functions `membership_len`, `dual_descriptor`, `compact_dlmm_descriptor`, `dual_decision`,
   `evidence`, `snapshot_matches`, `classic_converter_at`, `classic_converter_leg`,
   `degraded_converter` and `contributor_ring_slot` are proven against `Spec/OracleEvidence.lean` on
@@ -1485,7 +1463,9 @@ the census.
   `Interface/OracleCapsSampled.lean` is proven, and the proofs of the two callees are reused (three
   hypotheses, in TRUST section 5); the callees' specification is that of `Spec/OracleCaps.lean`,
   restated word for word. The three cap steps never raise a cap, now with no hypothesis on the
-  callees.
+  callees. The program candidate 88c321dd carries that form of `oracle::caps`: the extraction taken
+  again from its source has the same definitions (other doc comments), and the proofs run again on
+  it, so the path and its two callees are proven on the program's own text there.
 
 #### The Open fee and its two callers in `accounting::position`, both ways
 
@@ -1528,6 +1508,80 @@ refusals of the position's shape check, then those of the vault ledger check; wi
 unsettled position, its allocated atoms are the position's, and the amount is at least 1 and at most
 both the bucket's and the market's free atoms; with `MarketBadDebt` (118); and with `Overflow` on
 any of its four counters. It then charges the fee on its candidate.
+
+#### lane a's forms, now on the program's text f1d121a7
+
+- Lean Colada Engine, lane a's forms re-extracted from the program's source (`git archive f1d121a7`), with the
+  lanes' own commands, each LLBC holding only files byte-identical to that commit:
+  - ten extractions give the same Lean text, byte for byte, as the extractions the lanes proved (after the
+    post-processing each lane applied): the activation depth of `oracle::route` (`P6.Act`), the `U256` helpers and
+    the Q64 products of `num` (`RealEngine.U256H`), the live liabilities of `accounting::solvency`
+    (`RealEngine.Live`), `accounting/mod.rs` (lane p11's `Mod`, island `P11.MT`), `accounting::ring` (lane p1's
+    `VRP`, `VRING`, island `P1.RG`), the settler reward expiry (`VEXP`, `VEXQ`, islands `P1.RX`, `P1.RQ`), the
+    position increase (`VINC`, island `P1.RI`) and the two callers of the Open pool fee (`VFEE`, island `P14.RF`):
+    the lanes' theorems hold as they are;
+  - the wide conversions (`E2.ConvW`: `convert`, `secure`, the `U256` operations, the degraded close price, the
+    settler reward cap and the closeout capacity check, the Open pool fee) differ from the proven text only in the
+    line numbers of four comments; every one of its 109 declarations, compiled from the program's text
+    (`RXA.ConvWP`), is proven equal by `rfl` to the one the lanes proved (`RXA.ConvWEq`), and the seven theorems the
+    rows rest on are restated with the program's functions: `RXA.InstCW.refines` (the eleven wide conversions),
+    `RXA.InstCC.deg_refines`, `cap_refines`, `fee_refines`, `RXA.InstInc.refines` (`checked_mul_u64`,
+    `div_rem_bounded`, `div_ceil_bounded`), `RXA.QC.sufficient_refines` (`checked_mul_u128`) and
+    `RXA.InstFee.refines` (`candidate_open_pool_fee`).
+- Axioms of every theorem above and of the lane theorems they rest on, by lane-int1's kernel-level audit: `propext`,
+  `Classical.choice`, `Quot.sound` only.
+
+#### lane b's forms, now on the program's text 14ee7551
+
+- Lean Colada Engine, lane b's forms re-extracted from the program's source (`git archive 14ee7551`), each LLBC holding
+  only files byte-identical to that commit:
+  - three extractions give the same Lean text, byte for byte, as lane p3's islands (`P3/CrossA`, `P3/OrdI`,
+    `P3/PosF`): lane p3's theorems hold as they are for the cross allocation decoder, the order intent encoder and
+    decoder, and the two position readers of `state::matcher`;
+  - six extractions (four forms, and the two base extractions of the account codecs of `state::accounts`) differ
+    from the proven text only in the line numbers of their comments or in line wrapping; for each, every function of
+    the program's extraction is proven equal (`rfl`, 197 bridges) to the function the lane proved, and the lanes'
+    theorems are carried over in the namespace `RXB`.
+- The account codecs of `state::accounts` with every function taken from the program's extraction:
+  `RXB.InstSolvProg` (`MarketSolvencyVNext::encode`, `::decode`, `JointObservationVNext::encode`, `::decode`,
+  `::validate_common`, `::is_zero`, `MarketSolvencyVNext::validate_intrinsic`) and `RXB.InstPosProg`
+  (`PositionVNext::encode`, `::decode`, `::validate_intrinsic`, `validate_locked_fee_bps`) are proven equal to lane
+  p2's models, so lane p2's refinement theorems and headline statements hold for them (`encode_ok_iff`,
+  `decode_ok_checks`, `decode_refused_iff`, `jo_decode_refused_iff`, …).
+- The hand model `solvDecode` of the solvency decoder of `state::accounts` is no longer a hypothesis: the program's
+  extraction of that decoder, with its three helpers, returns what `solvDecode` returns on every input
+  (`RXB.Solv.Forms.decode_eq`), and `Interface.SolvencyCodec.DecodeRefines` holds for the model built on it
+  (`RXB.InstSolvProg.decode_refines`).
+- The hand models of the two `validate_intrinsic` checks of `state::accounts`, used by the encoders and decoders of
+  positions, solvency accounts and joint observations, are each proven equal, on every input, to the program's
+  extraction of the check (`RXB.Solv.Forms.validate_intrinsic_eq`, `RXB.Pos.Forms.validate_intrinsic_eq`, and on
+  lane p1's copies `RXB.SZ.Forms.validate_intrinsic_eq`, `RXB.PZ.Forms.validate_intrinsic_eq`).
+- Axioms of every theorem above and of the lane theorems they rest on: `propext`, `Classical.choice`, `Quot.sound`
+  only (some bridges use fewer).
+- Two more functions of lane b's forms, in the matcher and the wrapper crates (the envelope decoder of
+  `collateral_vnext` and the field check of the collateral descriptor), now translate from the program's source under
+  the 2.5 GB cap and their Lean elaborates; nothing is stated or proven about them yet.
+
+#### the oracle functions taken again from the program's own source at 88c321dd
+
+- The program candidate 88c321dd (`88c321dd`, engine tree ffea2dba) is edba36ea with the forms of
+  `TRUST.md`, section 4, for `oracle::{stored, frontier, composite, evidence, caps, route, admission}`
+  written into the program, their earlier bodies kept as test-only references. The extractions of these
+  functions are taken again from its source with the same Charon and Aeneas commands; every engine file
+  Charon read is, byte for byte, the file of 88c321dd. For `oracle::stored`, `route::generation`,
+  `oracle::frontier` and `oracle::composite` the generated Lean is the text the proofs were written on
+  (after the same post-processing); for the sampled collateral path of `oracle::route` with its two
+  `caps` callees, the same definitions with other doc comments; for `oracle::evidence` and
+  `oracle::admission`, the same definitions apart from `layout_row`, which tests the member flags of a
+  membership record with the loop `flag_above_one` (evidence.rs:349) in place of `.any(…)`. The proofs
+  are run again on these extractions (the overlay's `rxc/RXC`); the loop is proven to return the `.any`
+  over the member flags on every record that holds them (`flag_eq`), so no hand model of
+  `Iterator::any` is used any more. The models refine `Interface/OracleStored.lean`,
+  `Interface/RouteGeneration.lean`, `Interface/OracleFrontier.lean`, `Interface/OracleComposite.lean`,
+  `Interface/RouteRestCaps.lean`, `Interface/OracleEvidence.lean`, `Interface/OracleEvidenceLayout.lean`
+  and `Interface/OracleFeedDepth.lean` on the program's own text. `#print axioms` on the 487 theorems of
+  these eight chains lists `propext`, `Classical.choice` and `Quot.sound` only. Builds, one module per
+  `lake build`: 936 MB to 2,036 MB.
 
 ## Headline theorems
 
@@ -2735,11 +2789,10 @@ Sampled floor and leg overlap (`Headline/OracleCapsSampled.lean`, `oracle::caps`
   without support or a common support missing, inverted or shorter than 120 s.
 - `overlap_unsampled_accepts`: an unsampled leg set that is not all `POINT` is never refused; it gives
   `None` when a real leg has no support, else the common support of the real legs.
-- `overlap_sampled_inside`: an accepted sampled leg set gives a common support `(s, e)` with `s ≤ e`,
-  at least 120 s long, inside the interval of every leg that is not `POINT`.
-
-Feed depth and live cap (`Headline/OracleFeedDepth.lean`, `oracle::admission`, on a form of the
-source, for every answer of `classic_live_depth`, which is extracted with them):
+- `overlap_sampled_inside`: an accepted sampled leg set gives a common support `(s, e)` with `s ≤
+  e`, at least 120 s long, inside the interval of every leg that is not `POINT`. Feed depth and live
+  cap (`Headline/OracleFeedDepth.lean`, `oracle::admission`, on the program's own text at 88c321dd,
+  for every answer of `classic_live_depth`, which is extracted with them):
 - `feed_depth_live_error`: an error of the live depth is the answer of `feed_depth_usd`.
 - `feed_depth_short`: data of at most 650 bytes gives `InvalidAccountData`.
 - `feed_depth_six`: an accepted 6-decimal feed depth is at most the live depth and at most the
@@ -3108,7 +3161,7 @@ statement says so.
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The 5 functions of the census not proven at d8a4d29f, by Rust module:
+- The 5 functions of the census not proven at 411a6cc5, by Rust module:
   `accounting::close`: `plan_live_close_full`, `plan_live_close`, `plan_live_decrease`;
   `accounting::terminal`: `plan_terminal_collect_vnext`, `plan_terminal_finalize_vnext`.
 - The statements of `Interface/CloseExit.lean`, `Interface/CloseoutCap.lean` and
@@ -3196,13 +3249,10 @@ statement says so.
 - `oracle::evidence::layout` on more than 10 rows in all, and `classic_live_depth` on an account
   whose bytes 649 and 650 add up to more than 10: `Interface/OracleEvidence.lean` states nothing
   there.
-- The program's own text of `oracle::composite` `layout`, `identity`, `classify_degraded` and
-  `conversion_feed_id`, and of `oracle::evidence` `layout` and `classic_live_depth`: these are proven on
-  a rewritten form whose outcome is argued, not proven, to be the program's. They are proven on the
-  program once it carries the form and the extraction is taken again from its source.
-- `caps::sampled_floor_usdc`, `caps::overlap`, `route::generation`, `admission::feed_depth_usd`,
-  `admission::live_cap` and `route::activation_depth_quote_e6` as the program writes them: they are
-  proven on forms of the source whose equality with the program's text is argued, not proven.
+- `route::activation_depth_quote_e6` as the program writes it: it is proven on a form of the source
+  whose equality with the program's text is argued, not proven (the program candidate 88c321dd
+  carries the forms of `caps::sampled_floor_usdc`, `caps::overlap`, `route::generation`,
+  `admission::feed_depth_usd` and `admission::live_cap`, which are proven on its text).
 - The answer of `oracle::evidence::classic_live_depth` in the statements of
   `admission::feed_depth_usd` and `admission::live_cap`: it is extracted with them, and their
   statements hold for each answer it returns (its error, passed on, or a live depth), and say
