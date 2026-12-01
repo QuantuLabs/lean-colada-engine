@@ -964,9 +964,11 @@ commit d8a4d29f; Rust `convert`, `secure`; `s` is the scale of 6 to 9 decimals.
   value at the price does not exceed the quote.
 - `quote_rounds_down`: a quote value is `⌊atoms · price · 10^6 / (s · 2^64)⌋`; a `u64` amount at a
   `u128` price never leaves the envelope.
-- `debit_invalid_decimals`, `debit_zero_price`, `debit_out_of_envelope` (and the same for the payout
-  and the quote value): refused with `InvalidDecimals` outside 6 to 9 decimals, with `ZeroPrice` for
-  a zero price, with `OutOfEnvelope` from `quote · s ≥ 2^192` on.
+- `debit_invalid_decimals`, `debit_zero_price`, `debit_out_of_envelope`; for the payout
+  `payout_invalid_decimals`, `payout_zero_price`, `payout_out_of_envelope`; for the quote value
+  `quote_invalid_decimals`, `quote_zero_price`: refused with `InvalidDecimals` outside 6 to 9
+  decimals, with `ZeroPrice` for a zero price, with `OutOfEnvelope` (debit and payout) from
+  `quote · s ≥ 2^192` on.
 - `credited_value`: the credited value is the quote value rounded down, times 5000/10000 rounded
   down.
 - `cap_min`: `cap_quote_wide` answers the smaller of the value and the cap.
