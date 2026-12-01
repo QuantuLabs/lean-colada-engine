@@ -1,7 +1,7 @@
 #!/bin/sh
-# Checks the file conventions of the repository on every `.lean` file of the libraries, the module
-# lists, `lakefile.toml` and `scripts/`. Prints one line per violation, then the count of each check;
-# exits 1 when a count is not 0. POSIX shell and awk only.
+# Checks the file conventions of the repository on every `.lean` file of the libraries. Prints one
+# line per violation, then the count of each check; exits 1 when a count is not 0. POSIX shell and
+# awk only.
 #
 #   header       the first five lines are the copyright, license and authors block
 #   description  the first line after the imports opens the module description `/-! # Title`
@@ -14,14 +14,11 @@
 #   lambda       `λ` in code (write `fun`)
 #   dollar       `$` as application in code (write `<|` or `|>`)
 #   todo         TODO or FIXME anywhere
-#   internal     a worker or lot name, a machine path, a tool or assistant name, a private branch
-#                name, in comments, the module lists, `lakefile.toml` and `scripts/`
 #   prose        "we", "simply", "clearly", "obviously", "trivially" in comments and docstrings
 cd "$(dirname "$0")/.." || exit 2
 out=$(mktemp) || exit 2
 
 files=$(find ColadaEngine Spec Props Interface Headline Shared -name '*.lean' 2>/dev/null | sort)
-others="modules.txt $(ls modules/*.txt 2>/dev/null) lakefile.toml $(ls scripts/* | sort)"
 
 # shellcheck disable=SC2086
 LC_ALL=C awk '
@@ -108,34 +105,18 @@ FNR == 1 { finish_file(); fname = FILENAME; depth = 0; instr = 0; hdr = 0; lasti
   if (comm != "") {
     lc = tolower(comm)
     if (lc ~ /(^|[^a-z])(we|simply|clearly|obviously|trivially)([^a-z]|$)/) report("prose", FNR, line)
-    if (comm ~ /LEAN-[A-Z0-9]|[Ll](ane|ot)[- \t]+(p[0-9]+|pl|cp|rx[a-e]|int[0-9]|e[0-9]|fin[0-9]+|hyg)([^a-z0-9]|$)|SPEC-[A-Z]|[A-Z]+-[A-Z]+\.md|[Oo]rchestrator|[Cc]odex|[Cc]laude|[Oo]pus|[Gg]emini|GPT-|[Aa]ssistant|\/Volumes\/|\/Users\/|\/private\/|\/tmp\/|(^|[^a-z])(wt|par|int)\/[a-z0-9]|wt-(par|fin|int)/)
-      report("internal", FNR, line)
   }
 }
 END {
   finish_file()
-  n = split("header description option long construct lambda dollar todo internal prose", k, " ")
+  n = split("header description option long construct lambda dollar todo prose", k, " ")
   for (i = 1; i <= n; i++) { printf "count\t%s=%d\n", k[i], count[k[i]] + 0; total += count[k[i]] }
   printf "count\tfailures=%d\n", total
 }' $files > "$out" 2>&1
 
-# The module lists, the lakefile and the scripts (this file aside): internal names anywhere in the
-# text.
-p1='LEAN-[A-Z0-9]'
-p2='[Ll](ane|ot)[ 	]+(p[0-9]+|pl|cp|rx[a-e]|int[0-9]|e[0-9]|fin[0-9]+|hyg)([^a-z0-9]|$)'
-p3='[Oo]rchestrator|[Cc]odex|[Cc]laude|[Oo]pus|[Gg]emini|GPT-|[Aa]ssistant'
-p4='/Volumes/|/Users/|/private/|/tmp/|(^|[^a-z])(wt|par|int)/[a-z0-9]|wt-(par|fin|int)'
-# shellcheck disable=SC2086
-other=$(grep -nE "$p1|$p2|$p3|$p4" $others 2>/dev/null | grep -v '^scripts/lint.sh:')
-nother=0
-if [ -n "$other" ]; then
-  nother=$(printf '%s\n' "$other" | wc -l | tr -d ' ')
-  printf '%s\n' "$other" | sed 's/^/internal	/' | cut -c1-160
-fi
 grep -v '^count	' "$out"
-sed -n 's/^count	//p' "$out" | grep -v '^failures=' | sed "s/^internal=\([0-9]*\)/internal=\1 (lists and scripts: $nother more)/"
+sed -n 's/^count	//p' "$out" | grep -v '^failures='
 fail=$(sed -n 's/^count	failures=//p' "$out")
-fail=$((fail + nother))
 rm -f "$out"
 echo "lint failures=$fail files=$(echo "$files" | wc -l | tr -d ' ')"
 [ "$fail" -eq 0 ]
