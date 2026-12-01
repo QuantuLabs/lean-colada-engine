@@ -3,11 +3,10 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.OracleFeedDepth
 public import Spec.OracleEvidence
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-! # Feed depth and live cap, the live depth composed
 
@@ -29,6 +28,9 @@ callee; here the callee's own statement is composed with it.
 Not established here: the answer on an account of more than 10,485,760 bytes, the largest account
 the Solana runtime allows.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Interface.OracleFeedDepthDomain
 open Interface.OracleFeedDepth
