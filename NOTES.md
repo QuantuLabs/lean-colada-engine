@@ -92,8 +92,6 @@ list below gives every other limit, once.
   state nothing about it; the census row of `feed_depth_usd` cites its statement on every account.
 - That the callers of `t1` pass at least 140 bytes; on shorter data `t1` panics, as its census
   row states.
-- `accounting::solvency::div_wide_digit` (`accounting/solvency.rs:869` at 5b65de6c) is stated for
-  `high < divisor`, the only way its one caller, `div_wide`, calls it (section 5, item 163).
 - What the callers pass: `div_limbs` is stated for every divisor, and which divisors
   `sampled_floor_usdc` passes is outside its statement. The callers of the 30 helpers of `state/`
   at 5b65de6c are not proven again from the helpers' statements; their own statements are those
@@ -206,11 +204,11 @@ functions is that of 5b65de6c.
 | `U256::bit` | `Interface/U256Total.lean` | 8f7606dd (= release) | stops from index 256, at the read of the limb `i / 64` |
 | `crowd_premium_quote_e6_at` | `Interface/CrowdPremiumTotal.lean` | 5b65de6c | overflow at `other >> shift` from a credit shift of 128, where the shift is read; division by zero at `u64::MAX / divisor` for a width divisor of 0, where the width is computed; elsewhere as at shift 0 and as `premiumAt`; `crowd_premium_quote_e6` passes the shift 0 and the divisor 2 (section 5, item 163) |
 
-`validate_degraded` and `carried_shape` (`oracle/liveness.rs:128`, `:87`) are stated on slices of
-512 bytes or more. Both are private functions, each called once: `classify` (`:167`) calls
-`validate_degraded` only on a slice that `header_valid` accepted, which has 512 bytes, and
-`validate_degraded` calls `carried_shape` on its own slice; `classify` is unchanged when either is
-replaced by any function equal to it on slices of 512 bytes.
+`validate_degraded` and `carried_shape` (`oracle/liveness.rs:128`, `:87`) are stated in
+`Interface/` on slices of 512 bytes or more; their census rows cite the statement on every slice:
+on a shorter one, each stops at the first read past its end. Both are private functions, each
+called once: `classify` (`:167`) calls `validate_degraded` only on a slice that `header_valid`
+accepted, which has 512 bytes, and `validate_degraded` calls `carried_shape` on its own slice.
 
 ## Rounding properties of the specifications
 
@@ -871,9 +869,11 @@ has the two ways it stops, `integerOverflow` and `divisionByZero`; `premiumAtTot
 `premiumAt` elsewhere, and without the two evaluations the answer does not depend on the shift
 (`premiumAtTotal_shift`). The closure's answer at the own side's base is required only when the
 call is reached. The one caller, `crowd_premium_quote_e6`, makes the call with the shipped shift 0
-and divisor 2. `div_wide_digit` is stated for `high < divisor`: its one caller, `div_wide`, does
-not call it when `high` is 0, stops with `divisionByZero` before the call when the divisor is 0,
-and otherwise calls it on `high % divisor` (proven with the extraction).
+and divisor 2. `div_wide_digit` is stated on every input: a zero divisor stops with
+`divisionByZero`, and for `high < divisor` the result is the exact quotient of
+`high · 2^64 + low` by the divisor. Its one caller, `div_wide`, does not call it when `high` is 0,
+stops with `divisionByZero` before the call when the divisor is 0, and otherwise calls it on
+`high % divisor` (proven with the extraction).
 
 ### 6. colada-shared
 

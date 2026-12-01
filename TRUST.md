@@ -75,8 +75,8 @@ from one extraction to another:
   prints `#print axioms` for every theorem of the module lists, refuses any other axiom, and
   compares the theorems reported with `scripts/expected/theorems.txt`.
   <!-- cited-theorems-count -->
-  The cited theorems of the census, which live with the extraction, were read the same way (523
-  theorems in 229 modules, on 2026-12-01): the only axioms reached are the same three.
+  The cited theorems of the census, which live with the extraction, were read the same way (524
+  theorems in 232 modules, on 2026-12-01): the only axioms reached are the same three.
 - `decide` is used on finite tables in some files, checked by the kernel; `native_decide` is not
   used (`scripts/scan.py` refuses it).
 

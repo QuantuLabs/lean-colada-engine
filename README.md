@@ -53,8 +53,7 @@ rebuilds the repository from a fresh clone and refuses `sorry`, `admit`, a decla
   function: a callee or an encoder is read through its own proven statement, and a declaration
   without a translated body counts as such a premise. No body written by hand is in its chain
   unless the chain composes its proven equality to the translated body. Its hypotheses hold for at
-  least one input, shown by a witness. A row whose note names a domain (a length, a bound) holds
-  on that domain, and the callers in the engine are proven to respect it.
+  least one input, shown by a witness.
 - Proven, on shared models of Rust `core`: the same, for a function that calls Rust's `core`
   library. Each `core` function used has one Lean model (`Shared/RustCore/`), characterised by a
   theorem for every input and checked against the Rust standard library on the vectors of
