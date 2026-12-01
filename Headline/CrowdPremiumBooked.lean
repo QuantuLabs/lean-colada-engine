@@ -18,7 +18,7 @@ the wrapper's `open_crowd_premium` passes to it
 `Spec.CrowdPremiumClosure.ownAfter`:
 
 * `premium_open_booked`, `premium_increase_booked`: off the exempt paths and the early returns,
-  the premium is SPEC-FINAL §1's at the booked base, `own + floor(notional × 2^64 / point)` for
+  the premium is `after` at the booked base, `own + floor(notional × 2^64 / point)` for
   a fresh Open and `own − floor(size × 2^64 / entry) + floor(next × 2^64 / merged)` for an
   Increase, `merged` the answer of `increase_entry_price`.
 
@@ -85,7 +85,7 @@ theorem premium_late (s : Solv) (buy : Bool) (n p b f : Nat) (cert : Bool)
 
 /-! ## The premium at the booked base -/
 
-/-- SPEC-FINAL §1 at the base a fresh Open books: off the exempt paths and the early returns,
+/-- The premium at the base a fresh Open books: off the exempt paths and the early returns,
     the premium with the program's closure is refused with 29 at a point of 0 and with 12 when
     the booked base reaches `2^128`; otherwise it is `after` at the booked base
     `own + floor(notional × 2^64 / point)`. -/
@@ -103,7 +103,7 @@ theorem premium_open_booked (s : Solv) (buy : Bool) (n p b f : Nat) (cert : Bool
     · simp only [hp, ho, ↓reduceIte]
     · simp only [hp, ho, ↓reduceIte]
 
-/-- SPEC-FINAL §1 at the base an Increase books: off the exempt paths and the early returns,
+/-- The premium at the base an Increase books: off the exempt paths and the early returns,
     the premium with the program's closure, for a position of signed size `sz` entered at
     `entry`, is `after` of the closure's answer: refused with 12 when `|sz| + notional` leaves
     `u64`, with the refusal of `increase_entry_price` (12 or 29), with 13 when the source

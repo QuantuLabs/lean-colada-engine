@@ -107,11 +107,11 @@ def mergedAfter (c : In) : Nat :=
         | .ok merged => merged
   else 0
 
-/-- SPEC-FINAL §1.1 `own1` of a fresh Open: the own side's base plus `floor(n × 2^64 / p)`, the
+/-- The own side's base after a fresh Open: the base before plus `floor(n × 2^64 / p)`, the
     base of a position of notional `n` booked at the point `p`. -/
 def own1Open (own n p : Nat) : Nat := own + n * 2 ^ 64 / p
 
-/-- SPEC-FINAL §1.1 `own1` of an Increase of a position of absolute size `e` entered at `entry`
+/-- The own side's base after an Increase of a position of absolute size `e` entered at `entry`
     by `n`, merged at `merged`: the own side's base minus `floor(e × 2^64 / entry)` plus
     `floor((e + n) × 2^64 / merged)`. -/
 def own1Increase (own e entry n merged : Nat) : Nat :=
