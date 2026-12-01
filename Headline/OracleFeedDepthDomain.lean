@@ -23,14 +23,17 @@ premise is read from that statement.
   `live_cap_refusal_on`: the five theorems on `live_cap`, with no premise on the callee.
 * `feed_depth_not_ready_on`: a counted row whose window is not ready makes `feed_depth_usd` refuse,
   with no premise on the callee.
-* `feed_depth_live_error_on`, `feed_depth_six_on`, `feed_depth_nine_on`: the condition on
-  `classicLiveDepth` of the bytes in place of the callee's answer.
+* `feed_depth_live_error_on`, `feed_depth_six_on`, `feed_depth_nine_on`,
+  `feed_depth_first_row_on`, `feed_depth_config_missing_on`, `feed_depth_decimals_on`,
+  `feed_depth_lower_missing_on`, `feed_depth_conversion_on`: the condition on `classicLiveDepth`
+  of the bytes in place of the callee's answer.
+* `feed_depth_refusal_on`: every refusal of `feed_depth_usd` on the domain, a refusal of the live
+  depth included, with no premise on the callee.
 
-`live_ok` and `live_err` give, in the same way, the premise of each other theorem of
-`Headline.OracleFeedDepth` on the domain. Not established here: anything outside the domain, where
-the three functions fail (`Interface.OracleFeedDepthDomain.FailsOutside`). In particular
+Not established here: anything outside the domain, where the three functions fail
+(`Interface.OracleFeedDepthDomain.FailsOutside`). In particular
 `Headline.OracleFeedDepth.feed_depth_short` takes an answer `Ok` of `classic_live_depth` on an
-account of at most 650 bytes, where the program's function fails.
+account of at most 650 bytes, where the program's function fails: it has no counterpart here.
 -/
 
 @[expose] public section
@@ -200,6 +203,137 @@ theorem feed_depth_nine_on (hc : Interface.OracleFeedDepth.Refines m)
   obtain ⟨live, hlive, hv⟩ := live_ok h hx hl
   rw [← hv]
   exact Headline.OracleFeedDepth.feed_depth_nine hc hlive h9 hs hf
+
+/-! ## Refusals of `feed_depth_usd` on the domain -/
+
+/-- On the domain, the first refusing row `r` below the row count (every row before it accepted)
+    gives the refusal of `feed_depth_usd`, with its code, when the live depth of the specification
+    is accepted. -/
+theorem feed_depth_first_row_on (hc : Interface.OracleFeedDepth.Refines m)
+    (h : Interface.OracleFeedDepthDomain.Refines m) {x : Slice Std.U8} (hx : Domain x)
+    (minEnd : Std.U64) {depth : Nat}
+    (hl : RealSpec.OracleEvidence.classicLiveDepth (vals x) = .ok depth) {r : Nat}
+    (hr : r < (vals x)[H_N]!)
+    (hpre : ∀ r' < r, ∃ o, row (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val r' = .ok o)
+    {c : Nat} (hrc : row (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val r = .error c) :
+    ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = c := by
+  obtain ⟨live, hlive, -⟩ := live_ok h hx hl
+  exact Headline.OracleFeedDepth.feed_depth_first_row hc x minEnd hlive hx.1 hr hpre hrc
+
+/-- On the domain, after accepted rows `(d, k)` from the live depth `depth` of the specification,
+    a configuration not inside the data makes `feed_depth_usd` refuse with `InvalidAccountData`. -/
+theorem feed_depth_config_missing_on (hc : Interface.OracleFeedDepth.Refines m)
+    (h : Interface.OracleFeedDepthDomain.Refines m) {x : Slice Std.U8} (hx : Domain x)
+    (minEnd : Std.U64) {depth : Nat}
+    (hl : RealSpec.OracleEvidence.classicLiveDepth (vals x) = .ok depth) {d k : Nat}
+    (hr : rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
+      depth 0 = .ok (d, k))
+    (hcf : (vals x).length < CONFIG_IMAGE + CONFIG_LEN) :
+    ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
+  obtain ⟨live, hlive, hv⟩ := live_ok h hx hl
+  subst hv
+  exact Headline.OracleFeedDepth.feed_depth_config_missing hc x minEnd hlive hx.1 hr hcf
+
+/-- On the domain, after accepted rows from the live depth `depth` of the specification, a
+    configuration quoted neither in 6 decimals nor in 9 decimals with the snapshot flag set makes
+    `feed_depth_usd` refuse with `InvalidAccountData`. -/
+theorem feed_depth_decimals_on (hc : Interface.OracleFeedDepth.Refines m)
+    (h : Interface.OracleFeedDepthDomain.Refines m) {x : Slice Std.U8} (hx : Domain x)
+    (minEnd : Std.U64) {depth : Nat}
+    (hl : RealSpec.OracleEvidence.classicLiveDepth (vals x) = .ok depth) {d k : Nat}
+    (hr : rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
+      depth 0 = .ok (d, k))
+    (hcf : CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length) (h6 : (vals x)[CONFIG_IMAGE + 119]! ≠ 6)
+    (h9 : ¬ ((vals x)[CONFIG_IMAGE + 119]! = 9 ∧ 0 < (vals x)[H_S]!)) :
+    ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
+  obtain ⟨live, hlive, hv⟩ := live_ok h hx hl
+  subst hv
+  exact Headline.OracleFeedDepth.feed_depth_decimals hc x minEnd hlive hx.1 hr hcf h6 h9
+
+/-- On the domain, after accepted rows from the live depth `depth` of the specification, in 9
+    decimals with the snapshot flag set, a lower bound not inside the data makes `feed_depth_usd`
+    refuse with `InvalidInstructionData`. -/
+theorem feed_depth_lower_missing_on (hc : Interface.OracleFeedDepth.Refines m)
+    (h : Interface.OracleFeedDepthDomain.Refines m) {x : Slice Std.U8} (hx : Domain x)
+    (minEnd : Std.U64) {depth : Nat}
+    (hl : RealSpec.OracleEvidence.classicLiveDepth (vals x) = .ok depth) {d k : Nat}
+    (hr : rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
+      depth 0 = .ok (d, k))
+    (hcf : CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length) (h9 : (vals x)[CONFIG_IMAGE + 119]! = 9)
+    (hs0 : 0 < (vals x)[H_S]!)
+    (hlo : (vals x).length < ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER + 16) :
+    ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = INVALID_INSTRUCTION_DATA := by
+  obtain ⟨live, hlive, hv⟩ := live_ok h hx hl
+  subst hv
+  exact Headline.OracleFeedDepth.feed_depth_lower_missing hc x minEnd hlive hx.1 hr hcf h9 hs0 hlo
+
+/-- On the domain, after accepted rows `(d, k)` from the live depth `depth` of the specification,
+    in 9 decimals with the snapshot flag set and the lower bound `L` inside the data, a conversion
+    `sampledFloorUsdc d L 9` that refuses makes `feed_depth_usd` refuse with
+    `InvalidAccountData`. -/
+theorem feed_depth_conversion_on (hc : Interface.OracleFeedDepth.Refines m)
+    (h : Interface.OracleFeedDepthDomain.Refines m) {x : Slice Std.U8} (hx : Domain x)
+    (minEnd : Std.U64) {depth : Nat}
+    (hl : RealSpec.OracleEvidence.classicLiveDepth (vals x) = .ok depth) {d k : Nat}
+    (hr : rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
+      depth 0 = .ok (d, k))
+    (hcf : CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length) (h9 : (vals x)[CONFIG_IMAGE + 119]! = 9)
+    (hs0 : 0 < (vals x)[H_S]!)
+    (hlo : ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER + 16 ≤ (vals x).length)
+    (hn : Spec.OracleCaps.sampledFloorUsdc d
+      (le (bytes (vals x) (ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER) 16)) 9 = none) :
+    ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
+  obtain ⟨live, hlive, hv⟩ := live_ok h hx hl
+  subst hv
+  exact Headline.OracleFeedDepth.feed_depth_conversion hc x minEnd hlive hx.1 hr hcf h9 hs0 hlo hn
+
+/-- On the domain, every refusal of `feed_depth_usd` is one of the above, with its code: a refusal
+    of the live depth of the specification; or, from an accepted live depth `depth`, the first
+    refusing row, or, after accepted rows `(d, k)`, a missing configuration, a quotation in
+    neither 6 nor 9 decimals with the snapshot flag, a missing lower bound, or a conversion that
+    refuses. -/
+theorem feed_depth_refusal_on (hc : Interface.OracleFeedDepth.Refines m)
+    (h : Interface.OracleFeedDepthDomain.Refines m) {x : Slice Std.U8} (hx : Domain x)
+    (minEnd : Std.U64) {e : m.E} (he : m.feed_depth_usd x minEnd = ok (.Err e)) :
+    RealSpec.OracleEvidence.classicLiveDepth (vals x) = .error (m.code e) ∨
+    ∃ depth, RealSpec.OracleEvidence.classicLiveDepth (vals x) = .ok depth ∧
+    ((∃ r < (vals x)[H_N]!,
+      (∀ r' < r, ∃ o, row (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val r' = .ok o) ∧
+      row (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val r = .error (m.code e)) ∨
+    (∃ d k,
+      rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
+        depth 0 = .ok (d, k) ∧
+      (((vals x).length < CONFIG_IMAGE + CONFIG_LEN ∧ m.code e = INVALID_ACCOUNT_DATA) ∨
+       (CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length ∧ (vals x)[CONFIG_IMAGE + 119]! ≠ 6 ∧
+         ¬ ((vals x)[CONFIG_IMAGE + 119]! = 9 ∧ 0 < (vals x)[H_S]!) ∧
+         m.code e = INVALID_ACCOUNT_DATA) ∨
+       (CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length ∧ (vals x)[CONFIG_IMAGE + 119]! = 9 ∧
+         0 < (vals x)[H_S]! ∧
+         (vals x).length < ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER + 16 ∧
+         m.code e = INVALID_INSTRUCTION_DATA) ∨
+       (CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length ∧ (vals x)[CONFIG_IMAGE + 119]! = 9 ∧
+         0 < (vals x)[H_S]! ∧
+         ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER + 16 ≤ (vals x).length ∧
+         Spec.OracleCaps.sampledFloorUsdc d
+           (le (bytes (vals x) (ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER) 16)) 9 =
+             none ∧
+         m.code e = INVALID_ACCOUNT_DATA)))) := by
+  cases hl : RealSpec.OracleEvidence.classicLiveDepth (vals x) with
+  | error c =>
+    obtain ⟨e', he', hce⟩ := feed_depth_live_error_on hc h hx minEnd hl
+    rw [he] at he'
+    simp only [Result.ok.injEq, core.result.Result.Err.injEq] at he'
+    subst he'
+    exact Or.inl (by rw [hce])
+  | ok depth =>
+    obtain ⟨live, hlive, hv⟩ := live_ok h hx hl
+    subst hv
+    have hs : H_S < (vals x).length := by unfold vals H_S; rw [List.length_map]; exact hx.1
+    rcases Headline.OracleFeedDepth.feed_depth_refusal hc x minEnd hlive he with
+      ⟨hle, -⟩ | ⟨-, hrow⟩ | ⟨-, hrest⟩
+    · omega
+    · exact Or.inr ⟨live.val, rfl, Or.inl hrow⟩
+    · exact Or.inr ⟨live.val, rfl, Or.inr hrest⟩
 
 /-- The hypotheses of the theorems of this file hold for a concrete account: `zeros651` is in the
     domain. -/

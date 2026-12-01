@@ -26,7 +26,11 @@ theorem feed_depth_live_error {m : Model} (h : Refines m) (x : Slice Std.U8) (mi
   (h.feed_depth_usd x minEnd _ hl).spec_err rfl
 
 /-- On data of at most 650 bytes (no snapshot flag byte), a live depth gives `InvalidAccountData`;
-    it never panics. -/
+    it never panics.
+
+    For the program's `classic_live_depth`, which fails on at most 650 bytes, the two premises
+    `hl` and `hs` never hold together: the theorem states nothing about the program, whose three
+    functions fail on such data (`Interface.OracleFeedDepthDomain.FailsOutside`). -/
 theorem feed_depth_short {m : Model} (h : Refines m) (x : Slice Std.U8) (minEnd : Std.U64)
     {live : Std.U128} (hl : m.classic_live_depth x = ok (.Ok live)) (hs : x.val.length ≤ 650) :
     ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
