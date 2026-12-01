@@ -280,11 +280,11 @@ oracle/evidence.rs	294	sm_floor_differs	core models	yes	H1.Ev.sm_floor_differs_a
 oracle/evidence.rs	299	sm_sampled_differs	plain		H1.Ev.sm_sampled_differs_at	H1/Ev/Inst.lean	
 oracle/evidence.rs	307	membership_len	plain		DOM2.Ev.membership_len_total	DOM2/Ev/Evid.lean	
 oracle/evidence.rs	310	layout	core models	yes	DOM2.Ev.layout_total	DOM2/Ev/LayT.lean	
-oracle/evidence.rs	332	layout_row	one direction		H1.Row.row_spec	H1/Row/Inst.lean	on a refusal, the values returned through the mutable borrows are not stated
+oracle/evidence.rs	332	layout_row	core models	yes	FIX7.LayoutRow.row_total	FIX7/LayoutRow.lean	
 oracle/evidence.rs	349	flag_above_one	plain		H1.Flag.flag_spec	H1/Flag/Inst.lean	
-oracle/evidence.rs	358	layout_module	one direction		H1.Module.module_spec	H1/Module/Inst.lean	on a refusal, the values returned through the mutable borrows are not stated
+oracle/evidence.rs	358	layout_module	core models	yes	FIX7.ModuleRow.module_total	FIX7/ModuleRow.lean	
 oracle/evidence.rs	369	contributor_ring_slot	core models	yes	DOM2.Ev.contributor_ring_slot_total	DOM2/Ev/Ring.lean	
-oracle/evidence.rs	383	contributor_ring_slot_row	one direction		H1.Ring.slot_spec	H1/Ring/Slot.lean	on a refusal, the values returned through the mutable borrows are not stated
+oracle/evidence.rs	383	contributor_ring_slot_row	core models	yes	FIX7.RingSlot.slot_total	FIX7/RingSlot.lean	
 oracle/evidence.rs	396	classic_live_depth	core models	yes	DOM2.Ev.classic_live_depth_total	DOM2/Ev/Lay.lean	
 oracle/evidence.rs	413	classic_live_depth_row	core models	yes	FIX6.DepthRow.depth_total	FIX6/DepthRow.lean	
 oracle/evidence.rs	428	classic_converter_at	core models	yes	RXC.E10.Small.classic_converter_at_eq	RXC/E10/Small.lean	
@@ -402,11 +402,11 @@ state/accounts.rs	328	MarketMarginVNext::encode	core models	yes	P7.MmEncS.encode
 state/accounts.rs	359	MarketMarginVNext::decode	core models	yes	P7.MmDecAll.decode_refines	P7/MmDecAll.lean	
 state/accounts.rs	393	MarketMarginVNext::free_user_atoms_total	core models	yes	P7.MmVal.free_refines	P7/MmVal.lean	
 state/accounts.rs	409	MarketMarginVNext::validate_intrinsic	core models	yes	P7.MmVal.validate_refines	P7/MmVal.lean	
-state/accounts.rs	437	JointObservationVNext::encode	one direction		RXB.InstSolvProg.refines	RXB/InstSolvProg.lean	the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields
-state/accounts.rs	467	JointObservationVNext::decode	one direction		RXB.InstSolvProg.jo_refines	RXB/InstSolvProg.lean	the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields
+state/accounts.rs	437	JointObservationVNext::encode	core models	yes	FIX7.SolvCodec.jo_encode_total	FIX7/SolvCodec.lean	
+state/accounts.rs	467	JointObservationVNext::decode	core models	yes	FIX7.SolvCodec.jo_decode_total	FIX7/SolvCodec.lean	
 state/accounts.rs	502	JointObservationVNext::is_zero	plain		RXB.InstSolvProg.jo_checks	RXB/InstSolvProg.lean	
 state/accounts.rs	507	JointObservationVNext::validate_common	core models	yes	RXB.InstSolvProg.jo_checks	RXB/InstSolvProg.lean	
-state/accounts.rs	541	MarketSolvencyVNext::encode	one direction		RXB.InstSolvProg.refines	RXB/InstSolvProg.lean	the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields
+state/accounts.rs	541	MarketSolvencyVNext::encode	core models	yes	FIX7.SolvCodec.encode_total	FIX7/SolvCodec.lean	
 state/accounts.rs	615	MarketSolvencyVNext::decode	core models	yes	RXB.InstSolvProg.decode_refines	RXB/InstSolvProg.lean	
 state/accounts.rs	665	MarketSolvencyVNext::validate_intrinsic	core models	yes	RXB.InstSolvProg.checks_refines	RXB/InstSolvProg.lean	
 state/accounts.rs	692	decode_secure_reference	core models	yes	H2.SolvDec.decode_secure_reference_refines	H2/SolvDec.lean	

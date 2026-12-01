@@ -16,16 +16,16 @@ its file in that tree, so that a reader with the extraction can find it.
 | Column | Functions |
 |---|---:|
 | Proven | 248 |
-| Proven, on shared models of Rust `core` | 289 |
+| Proven, on shared models of Rust `core` | 295 |
 | For a stated domain | 0 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 6 |
+| One direction | 0 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
 
-Rows on shared models of Rust `core` that rest only on compared models: 289 of 289.
+Rows on shared models of Rust `core` that rest only on compared models: 295 of 295.
 
 | Rust module | Functions | Proven | Proven, on shared models of Rust `core` | For a stated domain | Under a stated hypothesis | On a hand-written model | One direction | On a rewritten form | Not proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -50,7 +50,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 289 of 2
 | `oracle::admission` | 13 | 3 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::caps` | 17 | 4 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::composite` | 17 | 4 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::evidence` | 31 | 9 | 19 | 0 | 0 | 0 | 3 | 0 | 0 |
+| `oracle::evidence` | 31 | 9 | 22 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::frontier` | 15 | 7 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::liveness` | 14 | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::route` | 20 | 7 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -63,7 +63,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 289 of 2
 | `quote::spread` | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `secure` | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `session` | 18 | 10 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::accounts` | 72 | 27 | 42 | 0 | 0 | 0 | 3 | 0 | 0 |
+| `state::accounts` | 72 | 27 | 45 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::cross` | 14 | 11 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::episode` | 6 | 4 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::feed_oi` | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -328,11 +328,11 @@ Rows on shared models of Rust `core` that rest only on compared models: 289 of 2
 | `oracle/evidence.rs` | 299 | `sm_sampled_differs` | Proven | `H1.Ev.sm_sampled_differs_at` | `H1/Ev/Inst.lean` |  |
 | `oracle/evidence.rs` | 307 | `membership_len` | Proven | `DOM2.Ev.membership_len_total` | `DOM2/Ev/Evid.lean` |  |
 | `oracle/evidence.rs` | 310 | `layout` | Proven, on shared models of Rust `core` | `DOM2.Ev.layout_total` | `DOM2/Ev/LayT.lean` |  |
-| `oracle/evidence.rs` | 332 | `layout_row` | One direction | `H1.Row.row_spec` | `H1/Row/Inst.lean` | on a refusal, the values returned through the mutable borrows are not stated |
+| `oracle/evidence.rs` | 332 | `layout_row` | Proven, on shared models of Rust `core` | `FIX7.LayoutRow.row_total` | `FIX7/LayoutRow.lean` |  |
 | `oracle/evidence.rs` | 349 | `flag_above_one` | Proven | `H1.Flag.flag_spec` | `H1/Flag/Inst.lean` |  |
-| `oracle/evidence.rs` | 358 | `layout_module` | One direction | `H1.Module.module_spec` | `H1/Module/Inst.lean` | on a refusal, the values returned through the mutable borrows are not stated |
+| `oracle/evidence.rs` | 358 | `layout_module` | Proven, on shared models of Rust `core` | `FIX7.ModuleRow.module_total` | `FIX7/ModuleRow.lean` |  |
 | `oracle/evidence.rs` | 369 | `contributor_ring_slot` | Proven, on shared models of Rust `core` | `DOM2.Ev.contributor_ring_slot_total` | `DOM2/Ev/Ring.lean` |  |
-| `oracle/evidence.rs` | 383 | `contributor_ring_slot_row` | One direction | `H1.Ring.slot_spec` | `H1/Ring/Slot.lean` | on a refusal, the values returned through the mutable borrows are not stated |
+| `oracle/evidence.rs` | 383 | `contributor_ring_slot_row` | Proven, on shared models of Rust `core` | `FIX7.RingSlot.slot_total` | `FIX7/RingSlot.lean` |  |
 | `oracle/evidence.rs` | 396 | `classic_live_depth` | Proven, on shared models of Rust `core` | `DOM2.Ev.classic_live_depth_total` | `DOM2/Ev/Lay.lean` |  |
 | `oracle/evidence.rs` | 413 | `classic_live_depth_row` | Proven, on shared models of Rust `core` | `FIX6.DepthRow.depth_total` | `FIX6/DepthRow.lean` |  |
 | `oracle/evidence.rs` | 428 | `classic_converter_at` | Proven, on shared models of Rust `core` | `RXC.E10.Small.classic_converter_at_eq` | `RXC/E10/Small.lean` |  |
@@ -478,11 +478,11 @@ Rows on shared models of Rust `core` that rest only on compared models: 289 of 2
 | `state/accounts.rs` | 359 | `MarketMarginVNext::decode` | Proven, on shared models of Rust `core` | `P7.MmDecAll.decode_refines` | `P7/MmDecAll.lean` |  |
 | `state/accounts.rs` | 393 | `MarketMarginVNext::free_user_atoms_total` | Proven, on shared models of Rust `core` | `P7.MmVal.free_refines` | `P7/MmVal.lean` |  |
 | `state/accounts.rs` | 409 | `MarketMarginVNext::validate_intrinsic` | Proven, on shared models of Rust `core` | `P7.MmVal.validate_refines` | `P7/MmVal.lean` |  |
-| `state/accounts.rs` | 437 | `JointObservationVNext::encode` | One direction | `RXB.InstSolvProg.refines` | `RXB/InstSolvProg.lean` | the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields |
-| `state/accounts.rs` | 467 | `JointObservationVNext::decode` | One direction | `RXB.InstSolvProg.jo_refines` | `RXB/InstSolvProg.lean` | the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields |
+| `state/accounts.rs` | 437 | `JointObservationVNext::encode` | Proven, on shared models of Rust `core` | `FIX7.SolvCodec.jo_encode_total` | `FIX7/SolvCodec.lean` |  |
+| `state/accounts.rs` | 467 | `JointObservationVNext::decode` | Proven, on shared models of Rust `core` | `FIX7.SolvCodec.jo_decode_total` | `FIX7/SolvCodec.lean` |  |
 | `state/accounts.rs` | 502 | `JointObservationVNext::is_zero` | Proven | `RXB.InstSolvProg.jo_checks` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 507 | `JointObservationVNext::validate_common` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.jo_checks` | `RXB/InstSolvProg.lean` |  |
-| `state/accounts.rs` | 541 | `MarketSolvencyVNext::encode` | One direction | `RXB.InstSolvProg.refines` | `RXB/InstSolvProg.lean` | the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields |
+| `state/accounts.rs` | 541 | `MarketSolvencyVNext::encode` | Proven, on shared models of Rust `core` | `FIX7.SolvCodec.encode_total` | `FIX7/SolvCodec.lean` |  |
 | `state/accounts.rs` | 615 | `MarketSolvencyVNext::decode` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.decode_refines` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 665 | `MarketSolvencyVNext::validate_intrinsic` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.checks_refines` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 692 | `decode_secure_reference` | Proven, on shared models of Rust `core` | `H2.SolvDec.decode_secure_reference_refines` | `H2/SolvDec.lean` |  |
