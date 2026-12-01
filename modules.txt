@@ -434,3 +434,5 @@ Interface.OracleFrontierTotal
 Interface.U256Total
 Interface.RingPlanTotal
 Interface.OracleAdmitTotal
+Spec.CrowdPremiumTotal
+Interface.CrowdPremiumTotal
