@@ -526,3 +526,11 @@ Headline.CrowdPremiumRounding
 Headline.CrowdPremiumPosition
 Headline.CrowdPremiumExamples
 Headline.CrowdPremiumClosure
+
+# The functions of oracle/evidence.rs on every input (program source 5b65de6c).
+Spec.OracleEvidenceTotal
+Interface.OracleEvidenceTotal
+Spec.OracleEvidenceTotalWitness
+# The readers of oracle/liveness.rs on every input (program source 5b65de6c).
+Interface.LivenessTotal
+Interface.LivenessTotalWitness
