@@ -11,12 +11,12 @@ the two proven columns, its domain or what its theorem leaves unstated.
 <!-- census:begin -->
 | Column | Functions |
 |---|---:|
-| Proven | 247 |
+| Proven | 248 |
 | Proven, on shared models of Rust `core` | 295 |
 | For a stated domain | 0 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 1 |
+| One direction | 0 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
@@ -66,8 +66,6 @@ still proven equal to it.
 - The translators (Charon, Aeneas): not verified.
 - The shared models of Rust `core` (`Shared/RustCore/`): compared with the Rust standard library on
   test vectors, not proven equal to it.
-- The one row in the column "One direction": `advance_trader_ring` (accounting/ring.rs:34);
-  `COVERAGE.md` names what its theorem leaves unstated.
 - Whether a specification is the right rule.
 - Statements that take another function's answer as a hypothesis, opaque encoders, rewritten loops
   and specifications of functions no longer in the program: `NOTES.md`, section "What is not

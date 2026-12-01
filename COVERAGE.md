@@ -15,12 +15,12 @@ its file in that tree, so that a reader with the extraction can find it.
 
 | Column | Functions |
 |---|---:|
-| Proven | 247 |
+| Proven | 248 |
 | Proven, on shared models of Rust `core` | 295 |
 | For a stated domain | 0 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 1 |
+| One direction | 0 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
@@ -33,7 +33,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting::liquidation` | 14 | 4 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::pool` | 7 | 2 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::position` | 7 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::ring` | 5 | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `accounting::ring` | 5 | 2 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::solvency` | 38 | 17 | 21 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::terminal` | 20 | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting` (`mod.rs`) | 12 | 10 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -131,7 +131,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting/position.rs` | 305 | `candidate_increase_position_at` | Proven, on shared models of Rust `core` | `DC1.IE.I.at_answer_enc` | `DC1/IE/I.lean` |  |
 | `accounting/position.rs` | 372 | `candidate_decrease_position` | Proven, on shared models of Rust `core` | `DC1.PP.Dec.decrease_answer_enc` | `DC1/PP/Dec.lean` |  |
 | `accounting/ring.rs` | 4 | `checked_bucket_claim_total` | Proven, on shared models of Rust `core` | `P1.RingC.total_refines` | `P1/RingC.lean` |  |
-| `accounting/ring.rs` | 34 | `advance_trader_ring` | One direction | `P1.RingA.advance_refines` | `P1/RingA.lean` | on a refusal, the bucket returned through the mutable borrow is not stated |
+| `accounting/ring.rs` | 34 | `advance_trader_ring` | Proven | `FIX6.RingAdvance.advance_total` | `FIX6/RingAdvance.lean` |  |
 | `accounting/ring.rs` | 123 | `plan_trader_ring` | Proven, on shared models of Rust `core` | `P1.RingP.plan_refines` | `P1/RingP.lean` |  |
 | `accounting/ring.rs` | 194 | `apply_trader_ring_plan` | Proven | `DOM.Ring.apply_total` | `DOM/Ring.lean` |  |
 | `accounting/ring.rs` | 216 | `candidate_trader_claim_payout` | Proven, on shared models of Rust `core` | `P1.RingD.claim_full` | `P1/RingD.lean` |  |

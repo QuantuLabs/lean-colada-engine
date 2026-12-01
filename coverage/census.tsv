@@ -131,7 +131,7 @@ accounting/position.rs	266	increase_entry_price	core models	yes	DC1.IE.I.entry_a
 accounting/position.rs	305	candidate_increase_position_at	core models	yes	DC1.IE.I.at_answer_enc	DC1/IE/I.lean	
 accounting/position.rs	372	candidate_decrease_position	core models	yes	DC1.PP.Dec.decrease_answer_enc	DC1/PP/Dec.lean	
 accounting/ring.rs	4	checked_bucket_claim_total	core models	yes	P1.RingC.total_refines	P1/RingC.lean	
-accounting/ring.rs	34	advance_trader_ring	one direction		P1.RingA.advance_refines	P1/RingA.lean	on a refusal, the bucket returned through the mutable borrow is not stated
+accounting/ring.rs	34	advance_trader_ring	plain		FIX6.RingAdvance.advance_total	FIX6/RingAdvance.lean	
 accounting/ring.rs	123	plan_trader_ring	core models	yes	P1.RingP.plan_refines	P1/RingP.lean	
 accounting/ring.rs	194	apply_trader_ring_plan	plain		DOM.Ring.apply_total	DOM/Ring.lean	
 accounting/ring.rs	216	candidate_trader_claim_payout	core models	yes	P1.RingD.claim_full	P1/RingD.lean	
