@@ -413,6 +413,13 @@ scenario share the count (of the 218 lines of `?` on `Option`, the `none` lines 
 | `Option<&mut T>::ok_or` (`okOrBack`) | `_some`, `_none` | 218 | 16 of 16 |
 | `?` on `Result<&mut T, E>`, `branch` (`branchBack`) | `_ok`, `_err` | 234 | 16 of 16 |
 
+The `TryFrom` models between integer types (the rows `TryFrom<…>` above) give the value on success
+and that the conversion fails; the error value of the standard library of `rustc` 1.98.0, which
+says which bound was passed (`PosOverflow` or `NegOverflow`), is not rendered, in the models or in
+the vectors, and the engine at 5b65de6c does not use it: each of its 49 integer `try_from` calls
+outside test code discards it, 40 through `map_err(|_| …)`, 5 through `unwrap_or`, 2 through
+`matches!` on `Ok`, one through `.ok()` and one through `is_ok_and`.
+
 For `all`, `any` and `rposition` of the slice iterator and `all` of `IterMut`, the `_answers`,
 `_fail` and `_div` statements give the result for every closure, the answer and the iterator
 returned, from the closure's answers along the elements it is called on; `_pred` is the case of a
