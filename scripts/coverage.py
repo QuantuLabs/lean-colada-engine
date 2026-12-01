@@ -63,9 +63,10 @@ def coverage(rows):
         'Every function with a body outside test code of the Rust crate `colada-engine` at the',
         'release commit 5b65de6c (engine tree 35112c97), one row each: the file under',
         '`programs/engine/src` and line, the column its cited theorem supports (columns defined in',
-        '`README.md`), and the cited theorem. The theorems about the extracted code are kept with',
-        'the extraction, outside this repository (`TRUST.md`). The last column gives the domain',
-        'of a row whose theorem is stated on one.',
+        '`README.md`), the cited theorem and its file. The theorems about the extracted code, and',
+        'their files, are kept with the extraction, outside this repository (`TRUST.md`); their',
+        'namespaces are those of that tree. The last column gives the domain of a row whose',
+        'theorem is stated on one.',
         '',
         '| Column | Functions |',
         '|---|---:|',
@@ -84,13 +85,13 @@ def coverage(rows):
         out.append('| %s | %d | ' % (m, mods[m]) + ' | '.join(str(c.get(k, 0)) for k in COLS)
                    + ' |')
     out += ['', '## Functions', '',
-            '| File | Line | Function | Column | Cited theorem | Domain |',
-            '|---|---:|---|---|---|---|']
+            '| File | Line | Function | Column | Cited theorem | Theorem file | Domain |',
+            '|---|---:|---|---|---|---|---|']
     for f, rs in by.items():
         for r in rs:
-            out.append('| `%s` | %s | `%s` | %s | `%s` | %s |' % (
+            out.append('| `%s` | %s | `%s` | %s | `%s` | `%s` | %s |' % (
                 f, r['line'], r['function'], COLS[r['column']], r['theorem'],
-                r['note'].replace('|', '\\|')))
+                r['theorem_file'], r['note'].replace('|', '\\|')))
     return '\n'.join(out) + '\n'
 
 

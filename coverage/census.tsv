@@ -1,544 +1,544 @@
-file	line	function	column	compared	theorem	note
-convert.rs	17	compose_confidence_bps	core models	yes	E2.ConvX.compose_eq	
-convert.rs	37	compose_dispersion_bps	core models	yes	RealEquiv.ConvertBasicC.compose_dispersion_refines	
-convert.rs	64	AuthenticatedQuoteCap::from_authenticated_parent	plain		RealEquiv.ConvertBasicC.from_authenticated_parent_eq	
-convert.rs	83	collateral_scale	plain		E2.ConvB.collateral_scale_refines	
-convert.rs	93	checked_price_bounds	plain		PL.LCQ.price_bounds_eq	
-convert.rs	106	quote_e6_floor_wide	core models	yes	E2.ConvB.quote_eq	
-convert.rs	122	atom_ratio_wide	core models	yes	E2.ConvR.ratio_eq	
-convert.rs	142	atoms_debit_ceil_wide	core models	yes	E2.ConvR.debit_eq	
-convert.rs	151	atoms_payout_floor_wide	core models	yes	E2.ConvR.payout_eq	
-convert.rs	160	credited_quote_e6_wide	core models	yes	E2.ConvK.credited_eq	
-convert.rs	172	cap_quote_wide	core models	yes	E2.ConvK.cap_eq	
-convert.rs	183	open_pre_haircut_requirement	core models	yes	E2.ConvO.open_eq	
-convert.rs	208	final_debit_partition	core models	yes	E2.ConvF.final_eq	
-cross.rs	5	candidate_cross_principal	core models	yes	DC3.InstCrossWrite.candidate_cross_principal_spec	
-cross.rs	35	candidate_cross_fund	core models	yes	DC3.InstCrossWrite.candidate_cross_fund_spec	
-cross.rs	93	candidate_cross_reserve_order	core models	yes	DC3.InstCrossWrite.candidate_cross_reserve_order_spec	
-cross.rs	146	candidate_cross_cancel_order	core models	yes	DC3.InstCrossWrite.candidate_cross_cancel_order_spec	
-cross.rs	188	candidate_cross_consume_order	core models	yes	DC3.InstCrossWrite.candidate_cross_consume_order_spec	
-cross.rs	243	candidate_cross_decrease	plain		DC3.InstCrossWrite.candidate_cross_decrease_spec	
-cross.rs	265	candidate_cross_pending_return	plain		DC3.InstCrossWrite.candidate_cross_pending_return_spec	
-cross.rs	293	candidate_cross_sweep	core models	yes	DC3.InstCrossWrite.candidate_cross_sweep_spec	
-error.rs	164	From<MatcherError> for EngineError::from	plain		P13.InstPErr.eng_matcher	
-error.rs	171	From<MatcherError> for ProgramError::from	plain		P13.InstPErr.prog_matcher	
-error.rs	190	From<ColadaError> for EngineError::from	plain		P13.InstPErr.eng_colada	
-error.rs	197	From<ColadaError> for ProgramError::from	plain		P13.InstPErr.prog_colada	
-error.rs	204	From<EngineError> for ProgramError::from	plain		P13.InstPErr.prog_engine	
-error.rs	217	From<MathError> for EngineError::from	plain		P13.InstPErr.eng_math	
-error.rs	236	From<MathError> for ProgramError::from	plain		P13.InstPErr.prog_math	
-exposure.rs	9	read_beta_limit_raw	plain		DOM3.ExposureStops.read_beta_limit_raw_total	
-exposure.rs	14	effective_beta_limit	plain		RealEquiv.ExposureC.effective_beta_limit_refines	
-exposure.rs	23	beta_limit_quote_e6	plain		DOM3.ExposureStops.beta_limit_total	
-exposure.rs	31	bounded_worst_case_closeout_notional_for_liquidity	core models	yes	RealEquiv.ExposureC.closeout_refines	
-exposure.rs	46	validate_cap_v2_live_post_notional	core models	yes	RealEquiv.ExposureC.validate_cap_refines	
-exposure.rs	72	touch_feed_oi	plain		RealEquiv.ExposureC.touch_refines	
-exposure.rs	94	feed_oi_increment_filled	plain		RealEquiv.ExposureC.increment_refines	
-exposure.rs	115	feed_oi_decrement_filled	plain		RealEquiv.ExposureC.decrement_refines	
-exposure.rs	136	feed_oi_adjust_funded	plain		RealEquiv.ExposureFundedC.adjust_cases	
-exposure.rs	179	feed_oi_risk_total	plain		RealEquiv.ExposureRiskC.risk_total_refines	
-funding.rs	21	clamp_funding_premium_q32	core models	yes	RealEquiv.FundingC.clamp_premium_eq	
-funding.rs	34	funding_rate_q64_64_from_premium_q32	core models	yes	RealEquiv.FundingC.funding_rate_refines	
-funding.rs	46	funding_index_step_q64_64	core models	yes	RealEquiv.FundingC.index_step_refines	
-funding.rs	92	funding_pnl_for_signed_size_values	core models	yes	RealEquiv.PnlC.funding_pnl_refines	
-funding.rs	129	execution_funding_revision	plain		RealEquiv.FundingRevC.execution_funding_revision_refines	
-margin.rs	4	initial_margin_requirement	core models	yes	RealEquiv.MarginC.initial_margin_refines	
-margin.rs	12	margin_requirement_ceil	core models	yes	RealEquiv.MarginC.margin_refines	
-margin.rs	25	validate_requested_initial_margin	plain		RealEquiv.MarginC.validate_refines	
-margin.rs	33	funded_pair_admissible	core models	yes	RealEquiv.MarginC.funded_pair_eq	
-margin.rs	45	margin_pair_admissible	plain		RealEquiv.MarginC.margin_pair_eq	
-pnl.rs	8	funded_signed_floor	plain		DOM3.FundedFloor.outcome	
-pnl.rs	16	funded_net_and_capped	core models	yes	RealEquiv.PnlC.funded_net_refines	
-pnl.rs	48	price_pnl_for_quote_notional	core models	yes	RealEquiv.PnlC.price_pnl_refines	
-pnl.rs	73	close_owner_delta	core models	yes	RealEquiv.PnlC.close_owner_delta_refines	
-secure.rs	31	secure_reference_step	core models	yes	DOM3.SecureTotal.step_outcome	
-secure.rs	41	secure_reference_step_at	core models	yes	DOM3.SecureTotal.step_at_outcome	
-secure.rs	74	secure_fill	core models	yes	E2.ConvS.fill_eq	
-secure.rs	98	checked_secure_fill	core models	yes	E2.ConvS.checked_eq	
-secure.rs	114	secure_breaker_allows_open	core models	yes	DOM3.SecureTotal.breaker_outcome	
-secure.rs	118	secure_breaker_allows_open_sides	core models	yes	DOM3.SecureTotal.breaker_sides_outcome	
-session.rs	6	add_u128	plain		RealEquiv.SessionLegit.add_u128_eq	
-session.rs	15	net_return_bps	core models	yes	RealEquiv.SessionC.net_return_bps_refines	
-session.rs	33	effective_terminal_value	core models	yes	RealEquiv.SessionC.effective_terminal_value_refines	
-session.rs	44	negative_pnl_abs	core models	yes	RealEquiv.SessionC.negative_pnl_abs_refines	
-session.rs	98	zero_pubkey	plain		RealEquiv.SessionScore.zero_pubkey_eq	
-session.rs	103	validate_market_scope_entries	plain		RealEquiv.SessionMarkets.validate_market_scope_entries_eq	
-session.rs	145	market_tuple_lt	plain		RealEquiv.SessionOrder.market_tuple_lt_eq	
-session.rs	165	duration_is_long_lived	plain		RealEquiv.SessionC.duration_is_long_lived_eq	
-session.rs	170	validate_long_lived_limits	plain		RealEquiv.SessionScore.validate_long_lived_limits_eq	
-session.rs	197	pubkey_bytes_lt	plain		RealEquiv.SessionOrder.pubkey_bytes_lt_eq	
-session.rs	212	validate_lane_address_order	plain		RealEquiv.SessionLanes.validate_lane_address_order_eq	
-session.rs	241	legit_confidence_bps	core models	yes	RealEquiv.SessionScore.legit_confidence_bps_refines	
-session.rs	261	legit_score_bps	core models	yes	RealEquiv.SessionLegit.legit_score_bps_refines	
-session.rs	299	nonnegative	plain		RealEquiv.SessionC.nonnegative_refines	
-session.rs	308	legit_metric_values	core models	yes	RealEquiv.SessionMetrics.legit_metric_values_eq	
-session.rs	324	legit_status_code	plain		RealEquiv.SessionScore.legit_status_code_eq	
-session.rs	341	as_i64	core models	yes	RealEquiv.SessionMetrics.as_i64_eq	
-session.rs	346	as_i64_u128	core models	yes	RealEquiv.SessionMetrics.as_i64_u128_eq	
-accounting/close.rs	6	plan_live_close_full	core models	yes	RXE.LCI.refines	
-accounting/close.rs	41	plan_live_close	core models	yes	RXE.LCI.refines	
-accounting/close.rs	259	owner_delta_loss_and_gross_credit	core models	yes	PL.LCP.loss_gross_refines	
-accounting/close.rs	279	live_close_liability	core models	yes	RXE.LCI.refines	
-accounting/close.rs	298	remaining_positive_upper	core models	yes	PL.LCP.upper_refines	
-accounting/close.rs	334	live_positive_atoms_required	core models	yes	PL.LCP.required_refines	
-accounting/close.rs	374	live_close_fee_quote_e6	core models	yes	PL.LCP.fee_refines	
-accounting/close.rs	392	plan_live_decrease	core models	yes	DC1.LD.decrease_answer	
-accounting/close.rs	466	apply_live_close_full_margin_plan	plain		Instances.ExitApply.refines	
-accounting/close.rs	479	apply_live_close_full_bucket_plan	plain		DOM.Ring.close_full_total	
-accounting/close.rs	505	apply_live_close_full_position_plan	plain		Instances.ExitApply.refines	
-accounting/close.rs	532	decrease_remaining_allocated_atoms	core models	yes	RealEquiv.ExitC.decrease_refines	
-accounting/close.rs	554	apply_live_decrease_bucket_plan	core models	yes	DOM.Ring.decrease_total	
-accounting/close.rs	582	apply_live_decrease_position_plan	core models	yes	DC1.PP.M.R.I.plan_answer_enc	
-accounting/close.rs	883	degraded_close_price	domain		RXA.InstCC.deg_refines	when a secure reference is given (`Some`); the branch without one is not stated
-accounting/liquidation.rs	23	candidate_accrue_close_reward_vnext	plain		RealEquiv.Exit2C.accrue_refines	
-accounting/liquidation.rs	51	candidate_claim_close_reward_vnext	plain		RealEquiv.Exit2C.claim_refines	
-accounting/liquidation.rs	118	candidate_forfeit_close_reward_vnext	plain		RealEquiv.Exit2C.forfeit_refines	
-accounting/liquidation.rs	138	validate_protective_settlement_timeout_vnext	core models	yes	Instances.ProtectiveTimeout.validate_eq	
-accounting/liquidation.rs	160	candidate_enter_non_oracle_incident_vnext	core models	yes	Headline.MarginEncoder.enter_answer	
-accounting/liquidation.rs	220	candidate_refresh_closeout_capacity_vnext	core models	yes	DC1.RFP.InstCloQ.refresh_answer_enc	
-accounting/liquidation.rs	280	close_only_valuation_live_vnext	plain		RealEquiv.ExitC.close_only_live_eq	
-accounting/liquidation.rs	289	closeout_capacity_sufficient_vnext	core models	yes	E2.InstCC.cap_refines	
-accounting/liquidation.rs	321	apply_forced_close_incentive_vnext	core models	yes	Instances.Incentive.refines	
-accounting/liquidation.rs	370	apply_terminal_liquidation_incentive_vnext	core models	yes	RealEquiv.ExitC.terminal_liquidation_refines	
-accounting/liquidation.rs	399	apply_terminal_settlement_incentive_vnext	core models	yes	RealEquiv.ExitC.terminal_settlement_refines	
-accounting/liquidation.rs	423	candidate_reclassify_frozen_settler_rewards	core models	yes	Headline.MarginEncoder.reclassify_answer	
-accounting/liquidation.rs	444	candidate_expire_settler_rewards	core models	yes	Headline.ExpireExact.answer	
-accounting/liquidation.rs	481	liquidation_reward_cap_atoms	core models	yes	RXA.InstCC.cap_refines	
-accounting/mod.rs	57	LiveLiabilityCandidate::store	plain		P11.ModM.store_val	
-accounting/mod.rs	191	validate_maintenance_liquidation_vnext	core models	yes	P11.ModM.maintenance_refines	
-accounting/mod.rs	294	profile_error	plain		P11.ModM.profile_eq	
-accounting/mod.rs	299	ledger_error	plain		P11.ModM.ledger_eq	
-accounting/mod.rs	304	sequence_error	plain		P11.ModM.sequence_eq	
-accounting/mod.rs	309	allocation_error	plain		P11.ModM.allocation_eq	
-accounting/mod.rs	314	conservation_error	plain		P11.ModM.conservation_eq	
-accounting/mod.rs	319	overflow_error	plain		P11.ModM.overflow_eq	
-accounting/mod.rs	324	underflow_error	plain		P11.ModM.underflow_eq	
-accounting/mod.rs	329	coverage_refused	plain		P11.ModM.coverage_eq	
-accounting/mod.rs	334	require_same_binding	plain		P11.ModM.binding_refines	
-accounting/mod.rs	352	validate_vault_ledger	core models	yes	P11.InstLedger.refines	
-accounting/pool.rs	14	vnext_pool_add	core models	yes	RealEquiv.PoolC.pool_add_refines	
-accounting/pool.rs	59	vnext_pool_close	core models	yes	RealEquiv.PoolC.pool_close_refines	
-accounting/pool.rs	83	pool_lp_fee_claim_delta	core models	yes	RealEquiv.PoolC.fee_claim_delta_refines	
-accounting/pool.rs	92	pending_pool_lp_position_fee_claim	core models	yes	RealEquiv.PoolFeeC.pending_refines	
-accounting/pool.rs	107	checkpoint_pool_lp_position_fees	core models	yes	RealEquiv.PoolFeeC.checkpoint_refines	
-accounting/pool.rs	118	decode_pool_v2_unresolved_lp_position_count	plain		RealEquiv.PoolCountC.decode_count_value	
-accounting/pool.rs	132	encode_pool_v2_unresolved_lp_position_count	core models	yes	Instances.Pool.refines	
-accounting/position.rs	4	candidate_open_pool_fee	core models	yes	RXA.InstFee.refines	
-accounting/position.rs	103	candidate_open_allocation_with_pool_fee	core models	yes	P14.InstFee.refines	
-accounting/position.rs	129	candidate_open_allocation	core models	yes	P14.OA.open_full	
-accounting/position.rs	186	candidate_increase_allocation_with_pool_fee	core models	yes	P14.InstFee.refines	
-accounting/position.rs	266	increase_entry_price	core models	yes	RXE.IAI.entry_answer	
-accounting/position.rs	305	candidate_increase_position_at	core models	yes	DC1.IE.I.at_answer_enc	
-accounting/position.rs	372	candidate_decrease_position	core models	yes	DC1.PP.Dec.decrease_answer_enc	
-accounting/ring.rs	4	checked_bucket_claim_total	core models	yes	P1.RingC.total_refines	
-accounting/ring.rs	34	advance_trader_ring	plain		P1.RingA.advance_refines	
-accounting/ring.rs	123	plan_trader_ring	core models	yes	P1.RingP.plan_refines	
-accounting/ring.rs	194	apply_trader_ring_plan	plain		DOM.Ring.apply_total	
-accounting/ring.rs	216	candidate_trader_claim_payout	core models	yes	P1.RingD.claim_full	
-accounting/solvency.rs	4	observation_is_identity_shape	plain		RealEquiv.Exit5S.identity_refines	
-accounting/solvency.rs	22	validate_live_inactive_unlatched_solvency	core models	yes	DC1.S.Solv.validate_live_answer	
-accounting/solvency.rs	41	validate_live_liability_candidate	plain		RealEquiv.Exit5S.liability_refines	
-accounting/solvency.rs	59	candidate_funding_accrual_vnext	core models	yes	RXD.InstFAR.answer	
-accounting/solvency.rs	122	solvency_encodes_to	core models	yes	DC1.S.Solv.encodes_to_answer	
-accounting/solvency.rs	130	candidate_accept_joint_observation_secure_vnext	core models	yes	RXD.InstACR.answer	
-accounting/solvency.rs	192	validate_live_close_full_solvency_plan	core models	yes	RealEquiv.Exit5C.close_live_refines	
-accounting/solvency.rs	202	validate_degraded_close_full_solvency_plan	core models	yes	RealEquiv.Exit5D.degraded_refines	
-accounting/solvency.rs	221	validate_close_full_solvency_plan_at	core models	yes	RealEquiv.Exit5C.close_at_refines	
-accounting/solvency.rs	277	apply_live_close_full_solvency_plan	plain		RXD.InstExit2.refines	
-accounting/solvency.rs	295	u192_checked_add	plain		RealEquiv.Exit6C.add_refines	
-accounting/solvency.rs	312	u192_checked_sub	plain		RealEquiv.Exit6B.sub_refines	
-accounting/solvency.rs	335	u192_mul_u64_u128	plain		RealEquiv.Exit6M.mul_val	
-accounting/solvency.rs	343	u192_lt	plain		RealEquiv.Exit5S.lt_eq	
-accounting/solvency.rs	355	validate_position_shape	core models	yes	RealEquiv.Exit6P.shape_refines	
-accounting/solvency.rs	376	position_contribution	core models	yes	RealEquiv.Exit6C.contribution_refines	
-accounting/solvency.rs	388	validate_aggregate_shape	plain		RealEquiv.Exit5S.aggregate_refines	
-accounting/solvency.rs	412	aggregate_from_solvency	core models	yes	RXD.InstLive.refines	
-accounting/solvency.rs	433	empty_live_book	plain		RXD.InstEmpty.empty_live_book_eq	
-accounting/solvency.rs	440	step_side	core models	yes	RXD.InstSolvStep.refines	
-accounting/solvency.rs	470	compute_live_upper	core models	yes	RXD.InstLive.refines	
-accounting/solvency.rs	488	live_upper	core models	yes	RXD.InstLive.refines	
-accounting/solvency.rs	533	spend_funded_loss	plain		RXD.InstExit2.refines	
-accounting/solvency.rs	561	select_live_upper	core models	yes	RXD.InstLive.refines	
-accounting/solvency.rs	586	candidate_observe_live_liability	core models	yes	RXD.InstLive.refines	
-accounting/solvency.rs	602	candidate_open_live_liability	core models	yes	RXD.InstLive.refines	
-accounting/solvency.rs	659	candidate_remove_live_liability	core models	yes	RXD.InstLive.refines	
-accounting/solvency.rs	699	candidate_resize_live_liability	core models	yes	RXD.InstLive.refines	
-accounting/solvency.rs	807	point_value_cmp	core models	yes	RXD.NetCmpC.point_value_cmp_eq	
-accounting/solvency.rs	857	wide_product	plain		CP.Limb.wide_product_spec	
-accounting/solvency.rs	869	div_wide_digit	plain		CP.Limb.div_wide_digit_spec	for high < divisor, the only way it is called
-accounting/solvency.rs	907	div_wide	plain		CP.Inst.refines	
-accounting/solvency.rs	917	q64_ratio_floor	plain		CP.Limb.q64_ratio_floor_spec	
-accounting/solvency.rs	923	square_over	plain		CP.Inst.refines	
-accounting/solvency.rs	930	point_value	plain		CP.Limb.point_value_spec	
-accounting/solvency.rs	939	backing_share	plain		CP.Limb.backing_share_any	
-accounting/solvency.rs	953	crowd_premium_quote_e6	core models	yes	CL.Inst.premium_bind	
-accounting/solvency.rs	1002	crowd_premium_quote_e6_at	core models	yes	CP.Inst.refines	for a shift below 128 and a nonzero width divisor, the only way it is called
-accounting/terminal.rs	4	candidate_enter_terminal_observation_only_vnext	core models	yes	P1.InstTEE.answer	
-accounting/terminal.rs	39	candidate_enter_terminal_margin_vnext	core models	yes	Headline.BucketRing.enter_answer	
-accounting/terminal.rs	62	plan_terminal_collect_vnext	core models	yes	RXE.TCI.refines	
-accounting/terminal.rs	210	apply_terminal_collect_margin_plan_vnext	plain		Instances.ExitApply.refines	
-accounting/terminal.rs	223	apply_terminal_collect_bucket_plan_vnext	plain		Instances.ExitApply.refines	
-accounting/terminal.rs	235	apply_terminal_collect_position_plan_vnext	plain		Instances.ExitApply.collect_position_eq	
-accounting/terminal.rs	262	apply_terminal_collect_solvency_plan_vnext	plain		Instances.ExitApply.collect_solvency_eq	
-accounting/terminal.rs	274	candidate_freeze_terminal_coverage_vnext	core models	yes	DC1.RFP.InstFrzQ.wrap_answer_enc	
-accounting/terminal.rs	321	candidate_freeze_terminal_coverage_core_vnext	core models	yes	DC1.RFP.InstFrzQ.freeze_answer_enc	
-accounting/terminal.rs	390	terminal_fee_quote_e6	core models	yes	PL.TFQ.tfee_refines	
-accounting/terminal.rs	408	terminal_claim_exceeds	plain		PL.TFQ.exceeds_eq	
-accounting/terminal.rs	418	terminal_next_bad_debt	core models	yes	PL.TFQ.nbd_refines	
-accounting/terminal.rs	434	plan_terminal_finalize_vnext	core models	yes	PL.TFQ.finalize_refines	
-accounting/terminal.rs	588	route_closed_terminal_surplus_vnext	core models	yes	RealEquiv.ExitC.route_surplus_refines	
-accounting/terminal.rs	604	apply_terminal_finalize_margin_plan_vnext	plain		Instances.ExitApply.refines	
-accounting/terminal.rs	616	apply_terminal_finalize_bucket_plan_vnext	plain		DOM.Ring.finalize_total	
-accounting/terminal.rs	639	apply_terminal_finalize_position_plan_vnext	plain		Instances.ExitApply.finalize_position_eq	
-accounting/terminal.rs	657	apply_terminal_finalize_solvency_plan_vnext	plain		Instances.ExitApply.refines	
-accounting/terminal.rs	667	terminal_finalize_economic_position	core models	yes	P1.InstTFE.answer	
-accounting/terminal.rs	691	oracle_free_exit_timeout_reached	plain		Instances.ExitTimeout.refines	
-num/bytes.rs	2	read_u128_le	plain		Instances.NumBytes.refines	
-num/bytes.rs	7	write_u128_le	plain		Instances.NumBytes.refines	
-num/i128.rs	4	div_i128_trunc_toward_zero	plain		RealEquiv.FundingC.div_trunc_refines	
-num/i128.rs	14	div_i128_floor	plain		RealEquiv.PnlC.div_floor_refines	
-num/q64.rs	4	mul_q64_floor	plain		RealEquiv.U256HM.mul_q64_floor_eq	
-num/q64.rs	16	mul_q64_ceil	plain		RealEquiv.U256HM.mul_q64_ceil_eq	
-num/u256.rs	13	U256::from_u64	plain		E2.ConvB.from_u64_v	
-num/u256.rs	17	U256::from_u128	plain		RealEquiv.NumU256.from_u128_eq	
-num/u256.rs	21	U256::from_limbs_le	plain		RealEquiv.NumU256.from_limbs_le_eq	
-num/u256.rs	25	U256::compare	plain		RealEquiv.NumU256.compare_eq	
-num/u256.rs	35	U256::checked_add	plain		RealEquiv.U256HA.checked_add_eq	
-num/u256.rs	49	U256::checked_sub	plain		RealEquiv.U256HA.checked_sub_eq	
-num/u256.rs	69	U256::checked_mul_u64	plain		E2.ConvUA.checked_mul_u64_eq	
-num/u256.rs	83	U256::checked_mul_u128	plain		E2.ConvUM.checked_mul_u128_eq	
-num/u256.rs	89	U256::checked_shl_64	plain		E2.ConvUM.shl64_eq	
-num/u256.rs	96	U256::bit	plain		DOM.U256.bit_total	
-num/u256.rs	100	U256::div_rem_bounded	core models	yes	E2.ConvUE.div_rem_bounded_eq	
-num/u256.rs	146	U256::div_ceil_bounded	core models	yes	E2.ConvUE.div_ceil_bounded_eq	
-num/u256.rs	155	U256::try_u64	plain		E2.CloV.try_u64_eq	
-oracle/admission.rs	22	bad	plain		RealEquiv.OracleAdmit.bad_eq	
-oracle/admission.rs	26	u64a	core models	yes	RealEquiv.OracleAdmit.u64a_eq	
-oracle/admission.rs	28	u128a	core models	yes	RealEquiv.OracleAdmit.u128a_eq	
-oracle/admission.rs	31	quality_policy_hash	plain		RealEquiv.OracleBudget.quality_policy_hash_spec	
-oracle/admission.rs	39	is_quality	core models	yes	RealEquiv.OracleBudget.is_quality_spec	
-oracle/admission.rs	45	depth_multiple_bps	plain		RealEquiv.OracleBudget.depth_multiple_bps_eq	
-oracle/admission.rs	51	depth_budget	core models	yes	RealEquiv.OracleBudget.depth_budget_refines	
-oracle/admission.rs	60	feed_depth_usd	core models	yes	DC2.FeedDepthTotal.feed_depth_usd_total	
-oracle/admission.rs	78	feed_depth_rows	core models	yes	H1.Depth.h1_rows	
-oracle/admission.rs	95	feed_depth_row	core models	yes	H1.Depth.h1_row	
-oracle/admission.rs	112	live_cap	core models	yes	DC2.FeedDepthTotal.live_cap_total	
-oracle/admission.rs	237	zero	core models	yes	DOM.Admit.zero_total	
-oracle/admission.rs	243	canonical_ticker	core models	yes	DOM.Admit.canonical_ticker_total	
-oracle/caps.rs	6	read	core models	yes	RealEquiv.OracleAdmit.read_eq	
-oracle/caps.rs	12	u16a	core models	yes	P6.CapsM.u16a_eq	
-oracle/caps.rs	14	u64a	core models	yes	P6.CapsM.u64a_eq	
-oracle/caps.rs	16	i64a	core models	yes	P6.CapsM.i64a_eq	
-oracle/caps.rs	18	u128a	core models	yes	P6.CapsM.u128a_eq	
-oracle/caps.rs	20	bad	plain		P6.CapsM.bad_eq	
-oracle/caps.rs	30	live_cap_mode	plain		P6.CapsM.live_cap_mode_eq	
-oracle/caps.rs	33	live_point_cap	core models	yes	P13.RC.RouteRestM.live_point_cap_val	
-oracle/caps.rs	35	live_point_market_cap	core models	yes	P6.CapsM.live_point_market_cap_val	
-oracle/caps.rs	39	sampled_caps	core models	yes	P13.RC.RouteRestM.sampled_caps_val	
-oracle/caps.rs	44	secure_caps	core models	yes	P6.CapsM.secure_caps_val	
-oracle/caps.rs	49	point_caps	core models	yes	P6.CapsM.point_caps_val	
-oracle/caps.rs	55	sampled_floor_usdc	core models	yes	RXC.RCProgc.CapsXM.sampled_floor_usdc_eq	
-oracle/caps.rs	80	div_limbs	plain		H1.Caps.div_limbs_spec	
-oracle/caps.rs	92	span	core models	yes	P6.CapsM.span_eq	
-oracle/caps.rs	96	meet	plain		P6.CapsM.meet_eq	
-oracle/caps.rs	101	overlap	core models	yes	RXC.RCProgc.CapsXO.overlap_eq	
-oracle/composite.rs	33	Layout::row	plain		DOM.Comp.row_total	
-oracle/composite.rs	37	Layout::ring_at	plain		DOM.Comp.ring_at_total	
-oracle/composite.rs	43	layout	core models	yes	RXC.C5.CompLay.layout_eq	
-oracle/composite.rs	56	membership_len	plain		DOM.Comp.membership_len_total	
-oracle/composite.rs	77	bad	plain		RXC.C5.CompRead.bad_eq	
-oracle/composite.rs	81	a32	core models	yes	DOM.Comp.a32_total	
-oracle/composite.rs	85	u16a	core models	yes	DOM.Comp.u16a_total	
-oracle/composite.rs	89	u64a	core models	yes	DOM.Comp.u64a_total	
-oracle/composite.rs	93	u128a	core models	yes	DOM.Comp.u128a_total	
-oracle/composite.rs	98	classify_degraded	core models	yes	RXC.C5.CompClassEq.classify_degraded_eq	
-oracle/composite.rs	115	component_span_ok	core models	yes	RXC.C5.CompSpan.component_span_ok_eq	
-oracle/composite.rs	137	snapshot_age_ok	core models	yes	RXC.C5.CompAge.snapshot_age_ok_eq	
-oracle/composite.rs	163	conversion_feed_id	core models	yes	RXC.C5.CompMisc.conversion_feed_id_eq	
-oracle/composite.rs	173	identity	core models	yes	RXC.C5.CompMisc.identity_eq	
-oracle/composite.rs	179	is_csp	core models	yes	RXC.C5.CompMisc.is_csp_eq	
-oracle/composite.rs	185	notice_kind	core models	yes	RXC.C5.CompMisc.notice_kind_eq	
-oracle/composite.rs	193	facts	core models	yes	DOM.Comp.facts_total	
-oracle/evidence.rs	156	dual_descriptor	core models	yes	RXC.E10.Small.dual_descriptor_eq	
-oracle/evidence.rs	165	dual_shape	plain		RXC.E10.Small.dual_shape_eq	
-oracle/evidence.rs	168	compact_dlmm_descriptor	core models	yes	RXC.E10.Small.compact_dlmm_descriptor_eq	
-oracle/evidence.rs	174	dual_decision	core models	yes	DOM2.Ev.dual_decision_total	
-oracle/evidence.rs	189	evidence	core models	yes	DOM2.Ev.evidence_total	
-oracle/evidence.rs	216	ev_native_quiet_bad	core models	yes	RXC.E10.EvHelp.ev_native_quiet_bad_eq	
-oracle/evidence.rs	221	ev_point_bad	plain		RXC.E10.EvHelp.ev_point_bad_eq	
-oracle/evidence.rs	226	ev_sampled_bad	core models	yes	RXC.E10.EvHelp.ev_sampled_bad_eq	
-oracle/evidence.rs	231	ev_quiet_bad	core models	yes	H1.Ev.ev_quiet_bad_at	
-oracle/evidence.rs	237	ev_floor_missing	plain		RXC.E10.EvHelp.ev_floor_missing_eq	
-oracle/evidence.rs	242	ev_floor_unbacked	core models	yes	H1.Ev.ev_floor_unbacked_at	
-oracle/evidence.rs	247	ev_band_unsupported	plain		RXC.E10.EvHelp.ev_band_unsupported_eq	
-oracle/evidence.rs	252	ev_support_bad	core models	yes	RXC.E10.EvHelp.ev_support_bad_eq	
-oracle/evidence.rs	257	ev_span_unsupported	plain		RXC.E10.EvHelp.ev_span_unsupported_eq	
-oracle/evidence.rs	262	ev_band_above	core models	yes	H1.Ev.ev_band_above_at	
-oracle/evidence.rs	269	snapshot_matches	core models	yes	DOM2.Ev.snapshot_matches_total	
-oracle/evidence.rs	289	sm_converter_point	plain		H1.Ev.sm_converter_point_at	
-oracle/evidence.rs	294	sm_floor_differs	core models	yes	H1.Ev.sm_floor_differs_at	
-oracle/evidence.rs	299	sm_sampled_differs	plain		H1.Ev.sm_sampled_differs_at	
-oracle/evidence.rs	307	membership_len	plain		DOM2.Ev.membership_len_total	
-oracle/evidence.rs	310	layout	core models	yes	DOM2.Ev.layout_total	
-oracle/evidence.rs	332	layout_row	core models	yes	H1.Row.row_spec	
-oracle/evidence.rs	349	flag_above_one	plain		H1.Flag.flag_spec	
-oracle/evidence.rs	358	layout_module	core models	yes	H1.Module.module_spec	
-oracle/evidence.rs	369	contributor_ring_slot	core models	yes	DOM2.Ev.contributor_ring_slot_total	
-oracle/evidence.rs	383	contributor_ring_slot_row	core models	yes	H1.Ring.slot_spec	
-oracle/evidence.rs	396	classic_live_depth	core models	yes	DOM2.Ev.classic_live_depth_total	
-oracle/evidence.rs	413	classic_live_depth_row	core models	yes	H1.RingD.depth_spec	
-oracle/evidence.rs	428	classic_converter_at	core models	yes	RXC.E10.Small.classic_converter_at_eq	
-oracle/evidence.rs	452	classic_converter_leg	core models	yes	RXC.E10.Leg.classic_converter_leg_eq	
-oracle/evidence.rs	480	degraded_converter	core models	yes	RXC.E10.Degr.degraded_converter_eq	
-oracle/frontier.rs	19	u16a	plain		DOM.Front.u16a_total	
-oracle/frontier.rs	21	u32a	plain		DOM.Front.u32a_total	
-oracle/frontier.rs	23	u64a	plain		DOM.Front.u64a_total	
-oracle/frontier.rs	29	zero	core models	yes	RXC.F9.FrontierA.zero_eq	
-oracle/frontier.rs	31	need	plain		RXC.F9.FrontierA.need_eq	
-oracle/frontier.rs	34	kind_of	plain		RXC.F9.FrontierA.kind_of_eq	
-oracle/frontier.rs	61	decode_f1	core models	yes	RXC.F9.FrontierD.decode_f1_eq	
-oracle/frontier.rs	76	decode_o1	plain		RXC.F9.FrontierA.decode_o1_eq	
-oracle/frontier.rs	84	validate_f1	core models	yes	DOM.Front.validate_f1_total	
-oracle/frontier.rs	122	validate_o1	core models	yes	DOM.Front.validate_o1_total	
-oracle/frontier.rs	131	validate_frontier	core models	yes	RXC.F9.FrontierE.validate_frontier_eq	
-oracle/frontier.rs	154	deep_slots_ok	core models	yes	RXC.F9.FrontierB.deep_slots_ok_eq	
-oracle/frontier.rs	161	reader_block_ok	core models	yes	RXC.F9.FrontierE.reader_block_ok_eq	
-oracle/frontier.rs	169	has_f1	plain		RXC.F9.FrontierA.has_f1_eq	
-oracle/frontier.rs	172	validate_witness	core models	yes	DOM.Front.validate_witness_total	
-oracle/liveness.rs	48	u16_at	plain		DOM2.Live.u16_at_total	
-oracle/liveness.rs	53	u64_at	plain		DOM2.Live.u64_at_total	
-oracle/liveness.rs	60	i64_at	plain		DOM2.Live.i64_at_total	
-oracle/liveness.rs	65	u128_at	plain		DOM2.Live.u128_at_total	
-oracle/liveness.rs	72	zero	core models	yes	DOM2.Live.zero_total	
-oracle/liveness.rs	77	need	plain		RealEquiv.LivenessHelpers.need_eq	
-oracle/liveness.rs	82	header_valid	core models	yes	RealEquiv.LivenessT1.header_valid_eq	
-oracle/liveness.rs	87	carried_shape	core models	yes	P6.LiveM.carried_shape_eq	for slices of 512 bytes or more, the only way it is called
-oracle/liveness.rs	128	validate_degraded	core models	yes	P6.LiveM.validate_degraded_eq	for slices of 512 bytes or more, the only way it is called
-oracle/liveness.rs	167	classify	core models	yes	P6.LiveM.classify_eq	
-oracle/liveness.rs	178	timeout_reached	plain		RealEquiv.ExitTimeout.timeout_reached_eq	
-oracle/liveness.rs	186	past_retained_exit	plain		RealEquiv.ExitTimeout.past_retained_exit_eq	
-oracle/liveness.rs	193	t1	core models	yes	RealEquiv.LivenessT1.t1_eq	
-oracle/liveness.rs	205	t2	core models	yes	P6.LiveM.t2_eq	
-oracle/route.rs	11	cap_v2_robust_notional	plain		RealEquiv.RouteCapM.cap_v2_refines	
-oracle/route.rs	33	normalize_mimir_price_x64	core models	yes	RT.RMProof.normalize_refines	
-oracle/route.rs	61	normalize_mimir_price_x64_ceil	core models	yes	RT.RMProof.normalize_ceil_refines	
-oracle/route.rs	83	pow10_u128	plain		RT.RMProof.pow10_refines	
-oracle/route.rs	94	invalid	plain		RXC.RCProgc.RouteRestM.invalid_eq	
-oracle/route.rs	124	normalize_price	core models	yes	RealEquiv.RouteM.normalize_price_refines	
-oracle/route.rs	162	cap_from_floor	core models	yes	RealEquiv.RouteM.cap_from_floor_refines	
-oracle/route.rs	174	requested_collateral_scalar	core models	yes	RealEquiv.RouteM.requested_eq	
-oracle/route.rs	179	typed_observation	plain		RECB.Route.typed_observation_eq	
-oracle/route.rs	216	observation_span_within_limit	core models	yes	RealEquiv.RouteM.span_eq	
-oracle/route.rs	237	OrdinaryLegObservation::has_temporal_floor	plain		RXC.RCProgc.RouteRestM.leg_temporal_eq	
-oracle/route.rs	243	generation	core models	yes	RXC.G6.GenM.generation_eq	
-oracle/route.rs	249	leg_support	plain		RXC.RCProgc.RouteRestM.leg_support_eq	
-oracle/route.rs	254	route_cap_clamp	plain		RealEquiv.RouteM.clamp_eq	
-oracle/route.rs	259	finish_route_collateral	core models	yes	RT2.Route.finish_route_collateral_eq	
-oracle/route.rs	274	sampled_floor_usdc	core models	yes	RT2.Route.sampled_floor_usdc_eq	
-oracle/route.rs	285	finish_sampled_collateral	core models	yes	RT2.Route.finish_sampled_collateral_eq	
-oracle/route.rs	311	sampled_shared_cap	core models	yes	RT2.Route.sampled_shared_cap_eq	
-oracle/route.rs	316	clamp_sampled_via	core models	yes	RT2.Route.clamp_sampled_via_eq	
-oracle/route.rs	384	activation_depth_quote_e6	core models	yes	P6.ActQ.activation_eq	
-oracle/stored.rs	35	FreshnessMode::flag	plain		P4.StoredM.flag_eq	
-oracle/stored.rs	43	FreshnessMode::from_authenticated_flag	plain		P4.StoredM.from_flag_eq	
-oracle/stored.rs	53	age_bound	plain		P4.StoredM.age_bound_eq	
-oracle/stored.rs	58	age_bound_for	plain		P4.StoredM.age_bound_for_eq	
-oracle/stored.rs	66	live_age_bound	plain		P4.StoredM.live_age_bound_eq	
-oracle/stored.rs	71	age_ok	plain		P4.StoredM.age_ok_eq	
-oracle/stored.rs	87	persisted_cells	plain		P4.StoredM.persisted_cells_eq	
-oracle/stored.rs	99	raw_slot	core models	yes	P4.StoredM.raw_slot_eq	
-oracle/stored.rs	107	u16a	core models	yes	P4.StoredM.u16a_eq	
-oracle/stored.rs	111	u32a	core models	yes	P4.StoredM.u32a_eq	
-oracle/stored.rs	115	u64a	core models	yes	P4.StoredM.u64a_eq	
-oracle/stored.rs	119	i64a	core models	yes	P4.StoredM.i64a_eq	
-oracle/stored.rs	123	u128a	core models	yes	P4.StoredM.u128a_eq	
-quote/execution.rs	12	oracle_deviation_ok	core models	yes	RealEquiv.QuoteC.oracle_deviation_ok_refines	
-quote/execution.rs	52	ParentMarketPricingV1::from_vnext	plain		RealEquiv.QuoteModesC.market_from_vnext	
-quote/execution.rs	69	ParentRuntimePricingV1::from_vnext	plain		RealEquiv.QuoteModesC.runtime_from_vnext	
-quote/execution.rs	87	quote_execution_parent_v1	core models	yes	RealEquiv.QuoteC.quote_execution_parent_v1_refines	
-quote/execution.rs	118	open_cost_quote_e6	core models	yes	RealEquiv.CandOpenCost.open_cost_quote_e6_refines	
-quote/execution.rs	142	max_abs_execution_closeout_price_parent_v1	core models	yes	RealEquiv.QuoteC.max_abs_execution_closeout_price_parent_v1_refines	
-quote/execution.rs	180	inventory_transition_parent_v1	core models	yes	RealEquiv.QuoteC.inventory_transition_parent_v1_refines	
-quote/execution.rs	229	VNextMode::action	plain		RealEquiv.QuoteModesC.action_eq	
-quote/execution.rs	243	VNextMode::mode	plain		RealEquiv.QuoteModesC.mode_eq	
-quote/execution.rs	259	cached_close_revision_contract	plain		RealEquiv.QuoteCloseC.cached_close_eq	
-quote/execution.rs	280	position_lifecycle_admissible	plain		RealEquiv.QuoteAdmitC.lifecycle_eq	
-quote/execution.rs	296	position_notional_admissible	plain		RealEquiv.QuoteAdmitC.notional_eq	
-quote/execution.rs	311	funding_remainder_is_canonical	core models	yes	RealEquiv.QuoteAdmitC.funding_remainder_eq	
-quote/execution.rs	319	position_resize	core models	yes	RealEquiv.QuoteResizeC.position_resize_refines	
-quote/execution.rs	374	degraded_quote	core models	yes	RealEquiv.QuoteDegradedC.degraded_quote_refines	
-quote/execution.rs	416	observation_span_within_limit	core models	yes	RealEquiv.QuoteAdmitC.observation_span_eq	
-quote/guard.rs	23	execution_guard_for_status_and_oracle	plain		RealEquiv.PolicyC.guard_eq	
-quote/guard.rs	45	execution_guard_precedence_rank	plain		RealEquiv.PolicyC.rank_eq	
-quote/guard.rs	59	strictest_execution_guard	plain		RealEquiv.PolicyC.strictest_eq	
-quote/policy.rs	98	has_single_source_temporal_depth_flag	plain		RealEquiv.PolicyC.td_eq	
-quote/policy.rs	103	has_single_source_native_twap_flag	plain		RealEquiv.PolicyC.twap_eq	
-quote/policy.rs	108	has_single_source_proof_flag	plain		RealEquiv.PolicyC.proof_eq	
-quote/policy.rs	114	has_multiple_single_source_proof_flags	plain		RealEquiv.PolicyC.multiple_eq	
-quote/policy.rs	120	is_valid_mimir_routeability_status	plain		RealEquiv.PolicyC.routeability_eq	
-quote/policy.rs	125	is_valid_mimir_risk_tier	plain		RealEquiv.PolicyC.risk_eq	
-quote/policy.rs	133	cap_safety_factor_matches_risk_tier	plain		RealEquiv.PolicyC.cap_safety_eq	
-quote/policy.rs	144	is_valid_mimir_policy_tier	plain		RealEquiv.PolicyC.policy_tier_eq	
-quote/policy.rs	185	temporal_depth_policy_shape	plain		RealEquiv.PolicyC.temporal_depth_eq	
-quote/policy.rs	206	validate_numeric_envelope	core models	yes	RealEquiv.PolicyC.envelope_eq	
-quote/policy.rs	225	is_margin_pair_admissible	plain		RealEquiv.PolicyC.margin_pair_eq	
-quote/premium.rs	7	next_vol_ema_q32	core models	yes	RealEquiv.QuoteC.next_vol_ema_q32_refines	
-quote/premium.rs	31	derive_inventory_premium_q32	core models	yes	RealEquiv.QuoteC.derive_inventory_premium_q32_refines	
-quote/premium.rs	47	smoothed_oracle_premium_q32	core models	yes	RealEquiv.QuoteC.smoothed_oracle_premium_q32_refines	
-quote/premium.rs	59	q32_from_signed_bps	core models	yes	RealEquiv.QuoteC.q32_from_signed_bps_refines	
-quote/premium.rs	69	apply_signed_q32_premium	plain		RealEquiv.QuoteC.apply_signed_q32_premium_refines	
-quote/spread.rs	7	apply_spread	core models	yes	RealEquiv.QuoteC.apply_spread_refines	
-quote/spread.rs	36	default_max_total_spread_bps	core models	yes	RealEquiv.QuoteC.default_max_total_spread_bps_eq	
-quote/spread.rs	42	effective_total_spread_q32_bps	core models	yes	RealEquiv.QuoteC.effective_total_spread_q32_bps_refines	
-quote/spread.rs	73	inventory_widening_q32_bps	core models	yes	RealEquiv.QuoteC.inventory_widening_q32_bps_refines	
-state/accounts.rs	60	MarketLifecycleVNext::decode	plain		RECC.lifecycle_decode	
-state/accounts.rs	85	RuntimeStatusVNext::decode	plain		RECC.runtime_status_decode	
-state/accounts.rs	108	PositionStatusVNext::decode	plain		P2.PosDec.status_dec	
-state/accounts.rs	131	TerminalPhaseVNext::decode	plain		RECC.terminal_phase_decode	
-state/accounts.rs	150	U192VNext::from_le_limbs	plain		RECC.u192_from_le_limbs	
-state/accounts.rs	155	U192VNext::to_le_limbs	plain		RECC.u192_to_le_limbs	
-state/accounts.rs	160	U192VNext::is_zero	plain		P8.InstAccW.refines	
-state/accounts.rs	328	MarketMarginVNext::encode	core models	yes	P7.MmEncS.encode_refines	
-state/accounts.rs	359	MarketMarginVNext::decode	core models	yes	P7.MmDecAll.decode_refines	
-state/accounts.rs	393	MarketMarginVNext::free_user_atoms_total	core models	yes	P7.MmVal.free_refines	
-state/accounts.rs	409	MarketMarginVNext::validate_intrinsic	core models	yes	P7.MmVal.validate_refines	
-state/accounts.rs	437	JointObservationVNext::encode	core models	yes	RXB.InstSolvProg.refines	
-state/accounts.rs	467	JointObservationVNext::decode	core models	yes	RXB.InstSolvProg.jo_refines	
-state/accounts.rs	502	JointObservationVNext::is_zero	plain		RXB.InstSolvProg.jo_checks	
-state/accounts.rs	507	JointObservationVNext::validate_common	core models	yes	RXB.InstSolvProg.jo_checks	
-state/accounts.rs	541	MarketSolvencyVNext::encode	core models	yes	RXB.InstSolvProg.refines	
-state/accounts.rs	615	MarketSolvencyVNext::decode	core models	yes	RXB.InstSolvProg.decode_refines	
-state/accounts.rs	665	MarketSolvencyVNext::validate_intrinsic	core models	yes	RXB.InstSolvProg.checks_refines	
-state/accounts.rs	692	decode_secure_reference	core models	yes	H2.SolvDec.decode_secure_reference_refines	
-state/accounts.rs	707	decode_closeout_capacity	core models	yes	H2.SolvDec.decode_closeout_capacity_refines	
-state/accounts.rs	730	decode_loss_or_side	core models	yes	H2.SolvDec.decode_loss_or_side_refines	
-state/accounts.rs	762	solvency_scalars_ok	core models	yes	H2.SolvChecks.solvency_scalars_ok_refines	
-state/accounts.rs	776	solvency_uninitialized_ok	plain		H2.SolvChecks.solvency_uninitialized_ok_refines	
-state/accounts.rs	798	solvency_funded_ok	plain		H2.SolvChecks.solvency_funded_ok_refines	
-state/accounts.rs	810	solvency_side_ok	plain		H2.SolvChecks.solvency_side_ok_refines	
-state/accounts.rs	824	solvency_secure_ok	core models	yes	H2.SolvChecks.solvency_secure_ok_refines	
-state/accounts.rs	839	solvency_capacity_ok	plain		H2.SolvChecks.solvency_capacity_ok_refines	
-state/accounts.rs	851	solvency_phase_ok	plain		H2.SolvChecks.solvency_phase_ok_refines	
-state/accounts.rs	887	PositionVNext::encode	core models	yes	RXB.InstPosProg.refines	
-state/accounts.rs	931	PositionVNext::decode	core models	yes	RXB.InstPosProg.decode_refines	
-state/accounts.rs	986	PositionVNext::validate_intrinsic	core models	yes	RXB.InstPosProg.checks_refines	
-state/accounts.rs	1007	position_episode_flag_ok	plain		H2.PosChecks.position_episode_flag_ok_refines	
-state/accounts.rs	1020	position_episode_ok	plain		H2.PosChecks.position_episode_ok_refines	
-state/accounts.rs	1039	position_forced_ok	plain		H2.PosChecks.position_forced_ok_refines	
-state/accounts.rs	1054	position_open_ok	core models	yes	H2.PosChecks.position_open_ok_refines	
-state/accounts.rs	1078	OwnerBucketTraderVNext::encode	core models	yes	P7.BkWS.encode_trader_refines	
-state/accounts.rs	1083	OwnerBucketTraderVNext::encode_cross	core models	yes	P7.BkWS.encode_cross_refines	
-state/accounts.rs	1088	OwnerBucketTraderVNext::encode_with_role	core models	yes	P7.BkWS.encode_refines	
-state/accounts.rs	1138	OwnerBucketTraderVNext::decode	core models	yes	RNG.RingRead.decode_spec	
-state/accounts.rs	1143	OwnerBucketTraderVNext::decode_cross	core models	yes	RNG.RingRead.decode_cross_spec	
-state/accounts.rs	1148	OwnerBucketTraderVNext::decode_with_role	core models	yes	RNG.RingRead.decode_with_role_spec	
-state/accounts.rs	1206	validate_locked_fee_bps	core models	yes	P2.InstPosEnc.fee_spec	
-state/accounts.rs	1215	decode_bool	plain		P7.MmDecAll.decode_bool_eq	
-state/accounts.rs	1224	is_zero32	core models	yes	RealEquiv.AccountsCodecM.is_zero32_eq	
-state/accounts.rs	1229	decode_header	core models	yes	P8.AccR.decode_header_spec	
-state/accounts.rs	1241	encode_header	core models	yes	P8.AccW.encode_header_spec	
-state/accounts.rs	1254	encode_prefix	core models	yes	P8.AccW.encode_prefix_spec	
-state/accounts.rs	1268	require_zero	core models	yes	P8.AccR.require_zero_spec	
-state/accounts.rs	1282	read_u8	core models	yes	RealEquiv.AccountsCodecM.read_u8_eq	
-state/accounts.rs	1289	read_u16	plain		RealEquiv.AccountsCodecRead.read_u16_eq	
-state/accounts.rs	1293	read_i16	plain		P8.AccR.read_i16_eq	
-state/accounts.rs	1297	read_u32	plain		RealEquiv.AccountsCodecRead.read_u32_eq	
-state/accounts.rs	1301	read_u64	plain		RealEquiv.AccountsCodecRead.read_u64_eq	
-state/accounts.rs	1305	read_i64	plain		P8.AccR.read_i64_eq	
-state/accounts.rs	1309	read_u192	plain		P8.AccR.read_u192_eq	
-state/accounts.rs	1317	read_u128	plain		RealEquiv.AccountsCodecRead.read_u128_eq	
-state/accounts.rs	1321	read_i128	plain		P8.AccR.read_i128_eq	
-state/accounts.rs	1325	read_array32	plain		RealEquiv.AccountsCodecRead.read_array32_eq	
-state/accounts.rs	1329	read_u64_array	core models	yes	RNG.RingRead.read_u64_array_spec	
-state/accounts.rs	1349	read_bytes	plain		RealEquiv.AccountsCodecRead.read_bytes_eq	
-state/accounts.rs	1363	write_u8	core models	yes	P8.AccW.write_u8_spec	
-state/accounts.rs	1370	write_u16	core models	yes	P8.AccW.write_u16_spec	
-state/accounts.rs	1374	write_i16	core models	yes	P8.AccW.write_i16_spec	
-state/accounts.rs	1378	write_u32	core models	yes	P8.AccW.write_u32_spec	
-state/accounts.rs	1382	write_u64	core models	yes	P8.AccW.write_u64_spec	
-state/accounts.rs	1386	write_i64	core models	yes	P8.AccW.write_i64_spec	
-state/accounts.rs	1390	write_u192	core models	yes	P8.AccW.write_u192_spec	
-state/accounts.rs	1397	write_u128	core models	yes	P8.AccW.write_u128_spec	
-state/accounts.rs	1401	write_i128	core models	yes	P8.AccW.write_i128_spec	
-state/accounts.rs	1405	write_array32	core models	yes	P8.AccW.write_array32_spec	
-state/accounts.rs	1409	write_u64_array	core models	yes	P7.InstBucket.refines	
-state/accounts.rs	1430	write_bytes	core models	yes	P8.AccW.write_bytes_spec	
-state/cross.rs	22	CrossAllocationStatusVNext::decode	plain		RECC.cross_status_decode	
-state/cross.rs	69	CrossBucketVNext::encode	core models	yes	P3.CrossBEnc.encode_spec	
-state/cross.rs	99	CrossBucketVNext::decode	core models	yes	P3.CrossBDec.decode_spec	
-state/cross.rs	129	CrossAllocationVNext::encode	plain		P3.CrossAEnc.encode_spec	
-state/cross.rs	164	CrossAllocationVNext::decode	core models	yes	P3.CrossADec.decode_spec	
-state/cross.rs	195	CrossAllocationVNext::ready_invalid	plain		H2.Cross.ready_invalid_refines	
-state/cross.rs	203	CrossAllocationVNext::active_invalid	plain		H2.Cross.active_invalid_refines	
-state/cross.rs	211	CrossAllocationVNext::reserved_invalid	plain		H2.Cross.reserved_invalid_refines	
-state/cross.rs	220	CrossAllocationVNext::pending_return_invalid	plain		H2.Cross.pending_return_invalid_refines	
-state/cross.rs	226	CrossAllocationVNext::swept_invalid	plain		H2.Cross.swept_invalid_refines	
-state/cross.rs	235	read_array32	plain		P3.CrossADec.read_array32_eq	
-state/cross.rs	244	read_u64	plain		P3.CrossADec.read_u64_eq	
-state/cross.rs	255	write_array32	plain		P3.CrossAEnc.step32	
-state/cross.rs	260	write_u64	plain		P3.CrossAEnc.step64	
-state/episode.rs	38	VNextEpisodeCarry::encode	plain		P12.EpisodeEnc.encode_spec	
-state/episode.rs	84	VNextEpisodeCarry::decode	core models	yes	P12.EpisodeDec.decode_spec	
-state/episode.rs	118	VNextEpisodeCarry::net_pnl_quote_e6	core models	yes	P12.EpisodeDec.net_pnl_spec	
-state/episode.rs	127	read_array	plain		DOM3.EpisodeStops.read_array_total	
-state/episode.rs	136	read_u64	plain		Instances.EpisodeRead.episode_read_u64	
-state/episode.rs	147	read_i64	plain		Instances.EpisodeRead.episode_read_i64	
-state/feed_oi.rs	29	FeedOiAccount::funded_filled_quote_e6	plain		RealEquiv.ExposureFundedC.filled_read	
-state/feed_oi.rs	36	FeedOiAccount::funded_open_count	plain		RealEquiv.ExposureFundedC.count_read	
-state/feed_oi.rs	43	FeedOiAccount::reserved_tail_is_zero	core models	yes	P12.FeedOiTail.tail_eq	
-state/matcher.rs	54	OracleSample::has_temporal_floor	plain		P13.RC.RouteRestM.sample_temporal_eq	
-state/matcher.rs	196	MatcherMarketVNext::decode	core models	yes	P12.MatMkDec.decode_spec	
-state/matcher.rs	269	MatcherMarketVNext::encode	plain		P12.MatMkEnc.encode_spec	
-state/matcher.rs	376	MatcherRuntimeVNext::decode	core models	yes	P12.MatRtDec.decode_spec	
-state/matcher.rs	458	MatcherRuntimeVNext::encode	plain		P12.MatRtEnc.encode_spec	
-state/matcher.rs	547	PositionAuthorizationLocatorVNext::decode	core models	yes	P3.PosLoc.locatorDecode_spec	
-state/matcher.rs	581	closed_without_pending	plain		H2.Matcher.closed_without_pending_refines	
-state/matcher.rs	586	pending_invalid	core models	yes	H2.Matcher.pending_invalid_refines	
-state/matcher.rs	597	status2_invalid	plain		H2.Matcher.status2_invalid_refines	
-state/matcher.rs	602	status3_invalid	plain		H2.Matcher.status3_invalid_refines	
-state/matcher.rs	607	status45_invalid	plain		H2.Matcher.status45_invalid_refines	
-state/matcher.rs	612	open_closed_invalid	plain		H2.Matcher.open_closed_invalid_refines	
-state/matcher.rs	617	ts_without_slot	plain		H2.Matcher.ts_without_slot_refines	
-state/matcher.rs	622	slot_without_terminal	plain		H2.Matcher.slot_without_terminal_refines	
-state/matcher.rs	628	PositionVNext::decode	core models	yes	P3.PosDec.decode_spec	
-state/matcher.rs	721	TerminalEconomicPrestate::capture	plain		P12.MatCapture.refines	
-state/matcher.rs	733	custom	plain		RealEquiv.StateCodecMatcher.custom_eq	
-state/matcher.rs	738	array	core models	yes	RealEquiv.StateCodecRW.array_eq	
-state/matcher.rs	745	u16_at	core models	yes	RealEquiv.StateCodecRW.u16_at_eq	
-state/matcher.rs	750	u32_at	core models	yes	RealEquiv.StateCodecRW.u32_at_eq	
-state/matcher.rs	755	i32_at	core models	yes	RealEquiv.StateCodecMatcher.i32_at_eq	
-state/matcher.rs	760	u64_at	core models	yes	RealEquiv.StateCodecRW.u64_at_eq	
-state/matcher.rs	765	i64_at	core models	yes	RealEquiv.StateCodecMatcher.i64_at_eq	
-state/matcher.rs	770	u128_at	core models	yes	RealEquiv.StateCodecRW.u128_at_eq	
-state/matcher.rs	775	zeros	core models	yes	RealEquiv.StateCodecMatcher.zeros_eq	
-state/matcher.rs	781	header	core models	yes	RealEquiv.StateCodecMatcher.header_eq	
-state/matcher.rs	798	put	plain		DOM3.MatcherStops.put_total	
-state/matcher.rs	803	put_u16	plain		DOM3.MatcherStops.put_u16_total	
-state/matcher.rs	808	put_u32	plain		DOM3.MatcherStops.put_u32_total	
-state/matcher.rs	813	put_i32	plain		DOM3.MatcherStops.put_i32_total	
-state/matcher.rs	818	put_u64	plain		DOM3.MatcherStops.put_u64_total	
-state/matcher.rs	823	put_i64	plain		DOM3.MatcherStops.put_i64_total	
-state/matcher.rs	828	put_u128	plain		DOM3.MatcherStops.put_u128_total	
-state/orders.rs	106	OrderFrontierVNext::encode	plain		DC3.OrdersDecode.frontier_encode_ok	
-state/orders.rs	130	OrderFrontierVNext::decode	core models	yes	DC3.OrdersDecode.order_frontier_decode_spec	
-state/orders.rs	152	PositionOrdersVNext::encode	plain		DC3.OrdersDecode.position_encode_ok	
-state/orders.rs	184	PositionOrdersVNext::decode	core models	yes	DC3.OrdersDecode.position_orders_decode_spec	
-state/orders.rs	209	OrderIntentVNext::encode	plain		P3.OrdIEnc.encode_spec	
-state/orders.rs	300	OrderIntentVNext::decode	core models	yes	P3.OrdIDec.decode_spec	
-state/orders.rs	359	OrderIntentVNext::nonce_domain_invalid	plain		H2.Orders.nonce_domain_invalid_refines	
-state/orders.rs	365	OrderIntentVNext::limit_reservation_invalid	plain		H2.Orders.limit_reservation_invalid_refines	
-state/orders.rs	375	OrderIntentVNext::close_trigger_invalid	plain		H2.Orders.close_trigger_invalid_refines	
-state/orders.rs	386	header	core models	yes	DC3.OrdersDecode.header_eq	
-state/orders.rs	394	zero	core models	yes	P3.OrdIW.zero_eq	
-state/orders.rs	402	put16	plain		P3.OrdIW.put16_eq	
-state/orders.rs	407	put64	plain		P3.OrdIW.put64_eq	
-state/orders.rs	412	put_i64	plain		P3.OrdIW.put_i64_eq	
-state/orders.rs	417	put32	plain		P3.OrdIW.put32_eq	
-state/orders.rs	422	get16	plain		P3.OrdIW.get16_eq	
-state/orders.rs	431	get64	plain		P3.OrdIW.get64_eq	
-state/orders.rs	440	get_i64	plain		P3.OrdIW.get_i64_eq	
-state/orders.rs	449	get32	plain		P3.OrdIW.get32_eq	
-state/reward.rs	30	CloseRewardVNext::encode	plain		P3.RewardEnc.encode_spec	
-state/reward.rs	56	CloseRewardVNext::decode	core models	yes	P3.RewardDec.decode_spec	
-state/reward.rs	84	read_array	plain		P3.RewardDec.read_array_eq	
-state/reward.rs	93	read_u64	plain		P3.RewardDec.read_u64_eq	
+file	line	function	column	compared	theorem	theorem_file	note
+convert.rs	17	compose_confidence_bps	core models	yes	E2.ConvX.compose_eq	E2/ConvX.lean	
+convert.rs	37	compose_dispersion_bps	core models	yes	RealEquiv.ConvertBasicC.compose_dispersion_refines	RealEquiv/ConvertBasicC.lean	
+convert.rs	64	AuthenticatedQuoteCap::from_authenticated_parent	plain		RealEquiv.ConvertBasicC.from_authenticated_parent_eq	RealEquiv/ConvertBasicC.lean	
+convert.rs	83	collateral_scale	plain		E2.ConvB.collateral_scale_refines	E2/ConvB.lean	
+convert.rs	93	checked_price_bounds	plain		PL.LCQ.price_bounds_eq	PL/LCQ.lean	
+convert.rs	106	quote_e6_floor_wide	core models	yes	E2.ConvB.quote_eq	E2/ConvB.lean	
+convert.rs	122	atom_ratio_wide	core models	yes	E2.ConvR.ratio_eq	E2/ConvR.lean	
+convert.rs	142	atoms_debit_ceil_wide	core models	yes	E2.ConvR.debit_eq	E2/ConvR.lean	
+convert.rs	151	atoms_payout_floor_wide	core models	yes	E2.ConvR.payout_eq	E2/ConvR.lean	
+convert.rs	160	credited_quote_e6_wide	core models	yes	E2.ConvK.credited_eq	E2/ConvK.lean	
+convert.rs	172	cap_quote_wide	core models	yes	E2.ConvK.cap_eq	E2/ConvK.lean	
+convert.rs	183	open_pre_haircut_requirement	core models	yes	E2.ConvO.open_eq	E2/ConvO.lean	
+convert.rs	208	final_debit_partition	core models	yes	E2.ConvF.final_eq	E2/ConvF.lean	
+cross.rs	5	candidate_cross_principal	core models	yes	DC3.InstCrossWrite.candidate_cross_principal_spec	DC3/InstCrossWrite.lean	
+cross.rs	35	candidate_cross_fund	core models	yes	DC3.InstCrossWrite.candidate_cross_fund_spec	DC3/InstCrossWrite.lean	
+cross.rs	93	candidate_cross_reserve_order	core models	yes	DC3.InstCrossWrite.candidate_cross_reserve_order_spec	DC3/InstCrossWrite.lean	
+cross.rs	146	candidate_cross_cancel_order	core models	yes	DC3.InstCrossWrite.candidate_cross_cancel_order_spec	DC3/InstCrossWrite.lean	
+cross.rs	188	candidate_cross_consume_order	core models	yes	DC3.InstCrossWrite.candidate_cross_consume_order_spec	DC3/InstCrossWrite.lean	
+cross.rs	243	candidate_cross_decrease	plain		DC3.InstCrossWrite.candidate_cross_decrease_spec	DC3/InstCrossWrite.lean	
+cross.rs	265	candidate_cross_pending_return	plain		DC3.InstCrossWrite.candidate_cross_pending_return_spec	DC3/InstCrossWrite.lean	
+cross.rs	293	candidate_cross_sweep	core models	yes	DC3.InstCrossWrite.candidate_cross_sweep_spec	DC3/InstCrossWrite.lean	
+error.rs	164	From<MatcherError> for EngineError::from	plain		P13.InstPErr.eng_matcher	P13/InstPErr.lean	
+error.rs	171	From<MatcherError> for ProgramError::from	plain		P13.InstPErr.prog_matcher	P13/InstPErr.lean	
+error.rs	190	From<ColadaError> for EngineError::from	plain		P13.InstPErr.eng_colada	P13/InstPErr.lean	
+error.rs	197	From<ColadaError> for ProgramError::from	plain		P13.InstPErr.prog_colada	P13/InstPErr.lean	
+error.rs	204	From<EngineError> for ProgramError::from	plain		P13.InstPErr.prog_engine	P13/InstPErr.lean	
+error.rs	217	From<MathError> for EngineError::from	plain		P13.InstPErr.eng_math	P13/InstPErr.lean	
+error.rs	236	From<MathError> for ProgramError::from	plain		P13.InstPErr.prog_math	P13/InstPErr.lean	
+exposure.rs	9	read_beta_limit_raw	plain		DOM3.ExposureStops.read_beta_limit_raw_total	DOM3/ExposureStops.lean	
+exposure.rs	14	effective_beta_limit	plain		RealEquiv.ExposureC.effective_beta_limit_refines	RealEquiv/ExposureC.lean	
+exposure.rs	23	beta_limit_quote_e6	plain		DOM3.ExposureStops.beta_limit_total	DOM3/ExposureStops.lean	
+exposure.rs	31	bounded_worst_case_closeout_notional_for_liquidity	core models	yes	RealEquiv.ExposureC.closeout_refines	RealEquiv/ExposureC.lean	
+exposure.rs	46	validate_cap_v2_live_post_notional	core models	yes	RealEquiv.ExposureC.validate_cap_refines	RealEquiv/ExposureC.lean	
+exposure.rs	72	touch_feed_oi	plain		RealEquiv.ExposureC.touch_refines	RealEquiv/ExposureC.lean	
+exposure.rs	94	feed_oi_increment_filled	plain		RealEquiv.ExposureC.increment_refines	RealEquiv/ExposureC.lean	
+exposure.rs	115	feed_oi_decrement_filled	plain		RealEquiv.ExposureC.decrement_refines	RealEquiv/ExposureC.lean	
+exposure.rs	136	feed_oi_adjust_funded	plain		RealEquiv.ExposureFundedC.adjust_cases	RealEquiv/ExposureFundedC.lean	
+exposure.rs	179	feed_oi_risk_total	plain		RealEquiv.ExposureRiskC.risk_total_refines	RealEquiv/ExposureRiskC.lean	
+funding.rs	21	clamp_funding_premium_q32	core models	yes	RealEquiv.FundingC.clamp_premium_eq	RealEquiv/FundingC.lean	
+funding.rs	34	funding_rate_q64_64_from_premium_q32	core models	yes	RealEquiv.FundingC.funding_rate_refines	RealEquiv/FundingC.lean	
+funding.rs	46	funding_index_step_q64_64	core models	yes	RealEquiv.FundingC.index_step_refines	RealEquiv/FundingC.lean	
+funding.rs	92	funding_pnl_for_signed_size_values	core models	yes	RealEquiv.PnlC.funding_pnl_refines	RealEquiv/PnlFundingC.lean	
+funding.rs	129	execution_funding_revision	plain		RealEquiv.FundingRevC.execution_funding_revision_refines	RealEquiv/FundingRevC.lean	
+margin.rs	4	initial_margin_requirement	core models	yes	RealEquiv.MarginC.initial_margin_refines	RealEquiv/MarginC.lean	
+margin.rs	12	margin_requirement_ceil	core models	yes	RealEquiv.MarginC.margin_refines	RealEquiv/MarginC.lean	
+margin.rs	25	validate_requested_initial_margin	plain		RealEquiv.MarginC.validate_refines	RealEquiv/MarginC.lean	
+margin.rs	33	funded_pair_admissible	core models	yes	RealEquiv.MarginC.funded_pair_eq	RealEquiv/MarginC.lean	
+margin.rs	45	margin_pair_admissible	plain		RealEquiv.MarginC.margin_pair_eq	RealEquiv/MarginC.lean	
+pnl.rs	8	funded_signed_floor	plain		DOM3.FundedFloor.outcome	DOM3/FundedFloor.lean	
+pnl.rs	16	funded_net_and_capped	core models	yes	RealEquiv.PnlC.funded_net_refines	RealEquiv/PnlC.lean	
+pnl.rs	48	price_pnl_for_quote_notional	core models	yes	RealEquiv.PnlC.price_pnl_refines	RealEquiv/PnlC.lean	
+pnl.rs	73	close_owner_delta	core models	yes	RealEquiv.PnlC.close_owner_delta_refines	RealEquiv/PnlCloseFundedC.lean	
+secure.rs	31	secure_reference_step	core models	yes	DOM3.SecureTotal.step_outcome	DOM3/SecureTotal.lean	
+secure.rs	41	secure_reference_step_at	core models	yes	DOM3.SecureTotal.step_at_outcome	DOM3/SecureTotal.lean	
+secure.rs	74	secure_fill	core models	yes	E2.ConvS.fill_eq	E2/ConvS.lean	
+secure.rs	98	checked_secure_fill	core models	yes	E2.ConvS.checked_eq	E2/ConvS.lean	
+secure.rs	114	secure_breaker_allows_open	core models	yes	DOM3.SecureTotal.breaker_outcome	DOM3/SecureTotal.lean	
+secure.rs	118	secure_breaker_allows_open_sides	core models	yes	DOM3.SecureTotal.breaker_sides_outcome	DOM3/SecureTotal.lean	
+session.rs	6	add_u128	plain		RealEquiv.SessionLegit.add_u128_eq	RealEquiv/SessionLegit.lean	
+session.rs	15	net_return_bps	core models	yes	RealEquiv.SessionC.net_return_bps_refines	RealEquiv/SessionC.lean	
+session.rs	33	effective_terminal_value	core models	yes	RealEquiv.SessionC.effective_terminal_value_refines	RealEquiv/SessionC.lean	
+session.rs	44	negative_pnl_abs	core models	yes	RealEquiv.SessionC.negative_pnl_abs_refines	RealEquiv/SessionC.lean	
+session.rs	98	zero_pubkey	plain		RealEquiv.SessionScore.zero_pubkey_eq	RealEquiv/SessionScore.lean	
+session.rs	103	validate_market_scope_entries	plain		RealEquiv.SessionMarkets.validate_market_scope_entries_eq	RealEquiv/SessionMarkets.lean	
+session.rs	145	market_tuple_lt	plain		RealEquiv.SessionOrder.market_tuple_lt_eq	RealEquiv/SessionOrder.lean	
+session.rs	165	duration_is_long_lived	plain		RealEquiv.SessionC.duration_is_long_lived_eq	RealEquiv/SessionC.lean	
+session.rs	170	validate_long_lived_limits	plain		RealEquiv.SessionScore.validate_long_lived_limits_eq	RealEquiv/SessionScore.lean	
+session.rs	197	pubkey_bytes_lt	plain		RealEquiv.SessionOrder.pubkey_bytes_lt_eq	RealEquiv/SessionOrder.lean	
+session.rs	212	validate_lane_address_order	plain		RealEquiv.SessionLanes.validate_lane_address_order_eq	RealEquiv/SessionLanes.lean	
+session.rs	241	legit_confidence_bps	core models	yes	RealEquiv.SessionScore.legit_confidence_bps_refines	RealEquiv/SessionScore.lean	
+session.rs	261	legit_score_bps	core models	yes	RealEquiv.SessionLegit.legit_score_bps_refines	RealEquiv/SessionLegit.lean	
+session.rs	299	nonnegative	plain		RealEquiv.SessionC.nonnegative_refines	RealEquiv/SessionC.lean	
+session.rs	308	legit_metric_values	core models	yes	RealEquiv.SessionMetrics.legit_metric_values_eq	RealEquiv/SessionMetrics.lean	
+session.rs	324	legit_status_code	plain		RealEquiv.SessionScore.legit_status_code_eq	RealEquiv/SessionScore.lean	
+session.rs	341	as_i64	core models	yes	RealEquiv.SessionMetrics.as_i64_eq	RealEquiv/SessionMetrics.lean	
+session.rs	346	as_i64_u128	core models	yes	RealEquiv.SessionMetrics.as_i64_u128_eq	RealEquiv/SessionMetrics.lean	
+accounting/close.rs	6	plan_live_close_full	core models	yes	RXE.LCI.refines	RXE/LCI.lean	
+accounting/close.rs	41	plan_live_close	core models	yes	RXE.LCI.refines	RXE/LCI.lean	
+accounting/close.rs	259	owner_delta_loss_and_gross_credit	core models	yes	PL.LCP.loss_gross_refines	PL/LCP.lean	
+accounting/close.rs	279	live_close_liability	core models	yes	RXE.LCI.refines	RXE/LCI.lean	
+accounting/close.rs	298	remaining_positive_upper	core models	yes	PL.LCP.upper_refines	PL/LCP.lean	
+accounting/close.rs	334	live_positive_atoms_required	core models	yes	PL.LCP.required_refines	PL/LCP.lean	
+accounting/close.rs	374	live_close_fee_quote_e6	core models	yes	PL.LCP.fee_refines	PL/LCP.lean	
+accounting/close.rs	392	plan_live_decrease	core models	yes	DC1.LD.decrease_answer	DC1/LD.lean	
+accounting/close.rs	466	apply_live_close_full_margin_plan	plain		Instances.ExitApply.refines	Instances/ExitApply.lean	
+accounting/close.rs	479	apply_live_close_full_bucket_plan	plain		DOM.Ring.close_full_total	DOM/Ring.lean	
+accounting/close.rs	505	apply_live_close_full_position_plan	plain		Instances.ExitApply.refines	Instances/ExitApply.lean	
+accounting/close.rs	532	decrease_remaining_allocated_atoms	core models	yes	RealEquiv.ExitC.decrease_refines	RealEquiv/ExitC.lean	
+accounting/close.rs	554	apply_live_decrease_bucket_plan	core models	yes	DOM.Ring.decrease_total	DOM/RingDec.lean	
+accounting/close.rs	582	apply_live_decrease_position_plan	core models	yes	DC1.PP.M.R.I.plan_answer_enc	DC1/PP/A.lean	
+accounting/close.rs	883	degraded_close_price	domain		RXA.InstCC.deg_refines	RXA/InstCC.lean	when a secure reference is given (`Some`); the branch without one is not stated
+accounting/liquidation.rs	23	candidate_accrue_close_reward_vnext	plain		RealEquiv.Exit2C.accrue_refines	RealEquiv/Exit2C.lean	
+accounting/liquidation.rs	51	candidate_claim_close_reward_vnext	plain		RealEquiv.Exit2C.claim_refines	RealEquiv/Exit2C.lean	
+accounting/liquidation.rs	118	candidate_forfeit_close_reward_vnext	plain		RealEquiv.Exit2C.forfeit_refines	RealEquiv/Exit2C.lean	
+accounting/liquidation.rs	138	validate_protective_settlement_timeout_vnext	core models	yes	Instances.ProtectiveTimeout.validate_eq	Instances/ProtectiveTimeout.lean	
+accounting/liquidation.rs	160	candidate_enter_non_oracle_incident_vnext	core models	yes	Headline.MarginEncoder.enter_answer	P1/InstEncM.lean	
+accounting/liquidation.rs	220	candidate_refresh_closeout_capacity_vnext	core models	yes	DC1.RFP.InstCloQ.refresh_answer_enc	DC1/RFP/Enc.lean	
+accounting/liquidation.rs	280	close_only_valuation_live_vnext	plain		RealEquiv.ExitC.close_only_live_eq	RealEquiv/ExitC.lean	
+accounting/liquidation.rs	289	closeout_capacity_sufficient_vnext	core models	yes	E2.InstCC.cap_refines	E2/InstCC.lean	
+accounting/liquidation.rs	321	apply_forced_close_incentive_vnext	core models	yes	Instances.Incentive.refines	Instances/Incentive.lean	
+accounting/liquidation.rs	370	apply_terminal_liquidation_incentive_vnext	core models	yes	RealEquiv.ExitC.terminal_liquidation_refines	RealEquiv/ExitC.lean	
+accounting/liquidation.rs	399	apply_terminal_settlement_incentive_vnext	core models	yes	RealEquiv.ExitC.terminal_settlement_refines	RealEquiv/ExitC.lean	
+accounting/liquidation.rs	423	candidate_reclassify_frozen_settler_rewards	core models	yes	Headline.MarginEncoder.reclassify_answer	P1/InstEncM.lean	
+accounting/liquidation.rs	444	candidate_expire_settler_rewards	core models	yes	Headline.ExpireExact.answer	P1/InstExpQ.lean	
+accounting/liquidation.rs	481	liquidation_reward_cap_atoms	core models	yes	RXA.InstCC.cap_refines	RXA/InstCC.lean	
+accounting/mod.rs	57	LiveLiabilityCandidate::store	plain		P11.ModM.store_val	P11/ModM.lean	
+accounting/mod.rs	191	validate_maintenance_liquidation_vnext	core models	yes	P11.ModM.maintenance_refines	P11/ModM.lean	
+accounting/mod.rs	294	profile_error	plain		P11.ModM.profile_eq	P11/ModM.lean	
+accounting/mod.rs	299	ledger_error	plain		P11.ModM.ledger_eq	P11/ModM.lean	
+accounting/mod.rs	304	sequence_error	plain		P11.ModM.sequence_eq	P11/ModM.lean	
+accounting/mod.rs	309	allocation_error	plain		P11.ModM.allocation_eq	P11/ModM.lean	
+accounting/mod.rs	314	conservation_error	plain		P11.ModM.conservation_eq	P11/ModM.lean	
+accounting/mod.rs	319	overflow_error	plain		P11.ModM.overflow_eq	P11/ModM.lean	
+accounting/mod.rs	324	underflow_error	plain		P11.ModM.underflow_eq	P11/ModM.lean	
+accounting/mod.rs	329	coverage_refused	plain		P11.ModM.coverage_eq	P11/ModM.lean	
+accounting/mod.rs	334	require_same_binding	plain		P11.ModM.binding_refines	P11/ModM.lean	
+accounting/mod.rs	352	validate_vault_ledger	core models	yes	P11.InstLedger.refines	P11/InstLedger.lean	
+accounting/pool.rs	14	vnext_pool_add	core models	yes	RealEquiv.PoolC.pool_add_refines	RealEquiv/PoolC.lean	
+accounting/pool.rs	59	vnext_pool_close	core models	yes	RealEquiv.PoolC.pool_close_refines	RealEquiv/PoolC.lean	
+accounting/pool.rs	83	pool_lp_fee_claim_delta	core models	yes	RealEquiv.PoolC.fee_claim_delta_refines	RealEquiv/PoolC.lean	
+accounting/pool.rs	92	pending_pool_lp_position_fee_claim	core models	yes	RealEquiv.PoolFeeC.pending_refines	RealEquiv/PoolFeeC.lean	
+accounting/pool.rs	107	checkpoint_pool_lp_position_fees	core models	yes	RealEquiv.PoolFeeC.checkpoint_refines	RealEquiv/PoolFeeC.lean	
+accounting/pool.rs	118	decode_pool_v2_unresolved_lp_position_count	plain		RealEquiv.PoolCountC.decode_count_value	RealEquiv/PoolCountC.lean	
+accounting/pool.rs	132	encode_pool_v2_unresolved_lp_position_count	core models	yes	Instances.Pool.refines	Instances/Pool.lean	
+accounting/position.rs	4	candidate_open_pool_fee	core models	yes	RXA.InstFee.refines	RXA/InstFee.lean	
+accounting/position.rs	103	candidate_open_allocation_with_pool_fee	core models	yes	P14.InstFee.refines	P14/InstFee.lean	
+accounting/position.rs	129	candidate_open_allocation	core models	yes	P14.OA.open_full	P14/OA.lean	
+accounting/position.rs	186	candidate_increase_allocation_with_pool_fee	core models	yes	P14.InstFee.refines	P14/InstFee.lean	
+accounting/position.rs	266	increase_entry_price	core models	yes	RXE.IAI.entry_answer	RXE/IAI.lean	
+accounting/position.rs	305	candidate_increase_position_at	core models	yes	DC1.IE.I.at_answer_enc	DC1/IE/I.lean	
+accounting/position.rs	372	candidate_decrease_position	core models	yes	DC1.PP.Dec.decrease_answer_enc	DC1/PP/Dec.lean	
+accounting/ring.rs	4	checked_bucket_claim_total	core models	yes	P1.RingC.total_refines	P1/RingC.lean	
+accounting/ring.rs	34	advance_trader_ring	plain		P1.RingA.advance_refines	P1/RingA.lean	
+accounting/ring.rs	123	plan_trader_ring	core models	yes	P1.RingP.plan_refines	P1/RingP.lean	
+accounting/ring.rs	194	apply_trader_ring_plan	plain		DOM.Ring.apply_total	DOM/Ring.lean	
+accounting/ring.rs	216	candidate_trader_claim_payout	core models	yes	P1.RingD.claim_full	P1/RingD.lean	
+accounting/solvency.rs	4	observation_is_identity_shape	plain		RealEquiv.Exit5S.identity_refines	RealEquiv/Exit5S.lean	
+accounting/solvency.rs	22	validate_live_inactive_unlatched_solvency	core models	yes	DC1.S.Solv.validate_live_answer	DC1/S/Solv.lean	
+accounting/solvency.rs	41	validate_live_liability_candidate	plain		RealEquiv.Exit5S.liability_refines	RealEquiv/Exit5S.lean	
+accounting/solvency.rs	59	candidate_funding_accrual_vnext	core models	yes	RXD.InstFAR.answer	RXD/InstFAR.lean	
+accounting/solvency.rs	122	solvency_encodes_to	core models	yes	DC1.S.Solv.encodes_to_answer	DC1/S/Solv.lean	
+accounting/solvency.rs	130	candidate_accept_joint_observation_secure_vnext	core models	yes	RXD.InstACR.answer	RXD/InstACR.lean	
+accounting/solvency.rs	192	validate_live_close_full_solvency_plan	core models	yes	RealEquiv.Exit5C.close_live_refines	RealEquiv/Exit5C.lean	
+accounting/solvency.rs	202	validate_degraded_close_full_solvency_plan	core models	yes	RealEquiv.Exit5D.degraded_refines	RealEquiv/Exit5D.lean	
+accounting/solvency.rs	221	validate_close_full_solvency_plan_at	core models	yes	RealEquiv.Exit5C.close_at_refines	RealEquiv/Exit5C.lean	
+accounting/solvency.rs	277	apply_live_close_full_solvency_plan	plain		RXD.InstExit2.refines	RXD/InstExit2.lean	
+accounting/solvency.rs	295	u192_checked_add	plain		RealEquiv.Exit6C.add_refines	RealEquiv/Exit6C.lean	
+accounting/solvency.rs	312	u192_checked_sub	plain		RealEquiv.Exit6B.sub_refines	RealEquiv/Exit6B.lean	
+accounting/solvency.rs	335	u192_mul_u64_u128	plain		RealEquiv.Exit6M.mul_val	RealEquiv/Exit6M.lean	
+accounting/solvency.rs	343	u192_lt	plain		RealEquiv.Exit5S.lt_eq	RealEquiv/Exit5S.lean	
+accounting/solvency.rs	355	validate_position_shape	core models	yes	RealEquiv.Exit6P.shape_refines	RealEquiv/Exit6P.lean	
+accounting/solvency.rs	376	position_contribution	core models	yes	RealEquiv.Exit6C.contribution_refines	RealEquiv/Exit6C.lean	
+accounting/solvency.rs	388	validate_aggregate_shape	plain		RealEquiv.Exit5S.aggregate_refines	RealEquiv/Exit5S.lean	
+accounting/solvency.rs	412	aggregate_from_solvency	core models	yes	RXD.InstLive.refines	RXD/InstLive.lean	
+accounting/solvency.rs	433	empty_live_book	plain		RXD.InstEmpty.empty_live_book_eq	RXD/InstEmpty.lean	
+accounting/solvency.rs	440	step_side	core models	yes	RXD.InstSolvStep.refines	RXD/InstSolvStep.lean	
+accounting/solvency.rs	470	compute_live_upper	core models	yes	RXD.InstLive.refines	RXD/InstLive.lean	
+accounting/solvency.rs	488	live_upper	core models	yes	RXD.InstLive.refines	RXD/InstLive.lean	
+accounting/solvency.rs	533	spend_funded_loss	plain		RXD.InstExit2.refines	RXD/InstExit2.lean	
+accounting/solvency.rs	561	select_live_upper	core models	yes	RXD.InstLive.refines	RXD/InstLive.lean	
+accounting/solvency.rs	586	candidate_observe_live_liability	core models	yes	RXD.InstLive.refines	RXD/InstLive.lean	
+accounting/solvency.rs	602	candidate_open_live_liability	core models	yes	RXD.InstLive.refines	RXD/InstLive.lean	
+accounting/solvency.rs	659	candidate_remove_live_liability	core models	yes	RXD.InstLive.refines	RXD/InstLive.lean	
+accounting/solvency.rs	699	candidate_resize_live_liability	core models	yes	RXD.InstLive.refines	RXD/InstLive.lean	
+accounting/solvency.rs	807	point_value_cmp	core models	yes	RXD.NetCmpC.point_value_cmp_eq	RXD/NetCmpC.lean	
+accounting/solvency.rs	857	wide_product	plain		CP.Limb.wide_product_spec	CP/Limb.lean	
+accounting/solvency.rs	869	div_wide_digit	plain		CP.Limb.div_wide_digit_spec	CP/DivWide.lean	for high < divisor, the only way it is called
+accounting/solvency.rs	907	div_wide	plain		CP.Inst.refines	CP/Inst.lean	
+accounting/solvency.rs	917	q64_ratio_floor	plain		CP.Limb.q64_ratio_floor_spec	CP/DivWide.lean	
+accounting/solvency.rs	923	square_over	plain		CP.Inst.refines	CP/Inst.lean	
+accounting/solvency.rs	930	point_value	plain		CP.Limb.point_value_spec	CP/Limb2.lean	
+accounting/solvency.rs	939	backing_share	plain		CP.Limb.backing_share_any	CP/Share.lean	
+accounting/solvency.rs	953	crowd_premium_quote_e6	core models	yes	CL.Inst.premium_bind	CL/Inst.lean	
+accounting/solvency.rs	1002	crowd_premium_quote_e6_at	core models	yes	CP.Inst.refines	CP/Inst.lean	for a shift below 128 and a nonzero width divisor, the only way it is called
+accounting/terminal.rs	4	candidate_enter_terminal_observation_only_vnext	core models	yes	P1.InstTEE.answer	P1/InstTEE.lean	
+accounting/terminal.rs	39	candidate_enter_terminal_margin_vnext	core models	yes	Headline.BucketRing.enter_answer	P1/InstBkR.lean	
+accounting/terminal.rs	62	plan_terminal_collect_vnext	core models	yes	RXE.TCI.refines	RXE/TCI.lean	
+accounting/terminal.rs	210	apply_terminal_collect_margin_plan_vnext	plain		Instances.ExitApply.refines	Instances/ExitApply.lean	
+accounting/terminal.rs	223	apply_terminal_collect_bucket_plan_vnext	plain		Instances.ExitApply.refines	Instances/ExitApply.lean	
+accounting/terminal.rs	235	apply_terminal_collect_position_plan_vnext	plain		Instances.ExitApply.collect_position_eq	Instances/ExitApply.lean	
+accounting/terminal.rs	262	apply_terminal_collect_solvency_plan_vnext	plain		Instances.ExitApply.collect_solvency_eq	Instances/ExitApply.lean	
+accounting/terminal.rs	274	candidate_freeze_terminal_coverage_vnext	core models	yes	DC1.RFP.InstFrzQ.wrap_answer_enc	DC1/RFP/Enc.lean	
+accounting/terminal.rs	321	candidate_freeze_terminal_coverage_core_vnext	core models	yes	DC1.RFP.InstFrzQ.freeze_answer_enc	DC1/RFP/Enc.lean	
+accounting/terminal.rs	390	terminal_fee_quote_e6	core models	yes	PL.TFQ.tfee_refines	PL/TFQ.lean	
+accounting/terminal.rs	408	terminal_claim_exceeds	plain		PL.TFQ.exceeds_eq	PL/TFQ.lean	
+accounting/terminal.rs	418	terminal_next_bad_debt	core models	yes	PL.TFQ.nbd_refines	PL/TFQ.lean	
+accounting/terminal.rs	434	plan_terminal_finalize_vnext	core models	yes	PL.TFQ.finalize_refines	PL/TFQ.lean	
+accounting/terminal.rs	588	route_closed_terminal_surplus_vnext	core models	yes	RealEquiv.ExitC.route_surplus_refines	RealEquiv/ExitC.lean	
+accounting/terminal.rs	604	apply_terminal_finalize_margin_plan_vnext	plain		Instances.ExitApply.refines	Instances/ExitApply.lean	
+accounting/terminal.rs	616	apply_terminal_finalize_bucket_plan_vnext	plain		DOM.Ring.finalize_total	DOM/Ring.lean	
+accounting/terminal.rs	639	apply_terminal_finalize_position_plan_vnext	plain		Instances.ExitApply.finalize_position_eq	Instances/ExitApply.lean	
+accounting/terminal.rs	657	apply_terminal_finalize_solvency_plan_vnext	plain		Instances.ExitApply.refines	Instances/ExitApply.lean	
+accounting/terminal.rs	667	terminal_finalize_economic_position	core models	yes	P1.InstTFE.answer	P1/InstTFE.lean	
+accounting/terminal.rs	691	oracle_free_exit_timeout_reached	plain		Instances.ExitTimeout.refines	Instances/ExitTimeout.lean	
+num/bytes.rs	2	read_u128_le	plain		Instances.NumBytes.refines	Instances/NumBytes.lean	
+num/bytes.rs	7	write_u128_le	plain		Instances.NumBytes.refines	Instances/NumBytes.lean	
+num/i128.rs	4	div_i128_trunc_toward_zero	plain		RealEquiv.FundingC.div_trunc_refines	RealEquiv/FundingC.lean	
+num/i128.rs	14	div_i128_floor	plain		RealEquiv.PnlC.div_floor_refines	RealEquiv/PnlC.lean	
+num/q64.rs	4	mul_q64_floor	plain		RealEquiv.U256HM.mul_q64_floor_eq	RealEquiv/U256HM.lean	
+num/q64.rs	16	mul_q64_ceil	plain		RealEquiv.U256HM.mul_q64_ceil_eq	RealEquiv/U256HM.lean	
+num/u256.rs	13	U256::from_u64	plain		E2.ConvB.from_u64_v	E2/ConvB.lean	
+num/u256.rs	17	U256::from_u128	plain		RealEquiv.NumU256.from_u128_eq	RealEquiv/NumU256.lean	
+num/u256.rs	21	U256::from_limbs_le	plain		RealEquiv.NumU256.from_limbs_le_eq	RealEquiv/NumU256.lean	
+num/u256.rs	25	U256::compare	plain		RealEquiv.NumU256.compare_eq	RealEquiv/NumU256.lean	
+num/u256.rs	35	U256::checked_add	plain		RealEquiv.U256HA.checked_add_eq	RealEquiv/U256HA.lean	
+num/u256.rs	49	U256::checked_sub	plain		RealEquiv.U256HA.checked_sub_eq	RealEquiv/U256HA.lean	
+num/u256.rs	69	U256::checked_mul_u64	plain		E2.ConvUA.checked_mul_u64_eq	E2/ConvUA.lean	
+num/u256.rs	83	U256::checked_mul_u128	plain		E2.ConvUM.checked_mul_u128_eq	E2/ConvUM.lean	
+num/u256.rs	89	U256::checked_shl_64	plain		E2.ConvUM.shl64_eq	E2/ConvUM.lean	
+num/u256.rs	96	U256::bit	plain		DOM.U256.bit_total	DOM/U256.lean	
+num/u256.rs	100	U256::div_rem_bounded	core models	yes	E2.ConvUE.div_rem_bounded_eq	E2/ConvUE.lean	
+num/u256.rs	146	U256::div_ceil_bounded	core models	yes	E2.ConvUE.div_ceil_bounded_eq	E2/ConvUE.lean	
+num/u256.rs	155	U256::try_u64	plain		E2.CloV.try_u64_eq	E2/CloV.lean	
+oracle/admission.rs	22	bad	plain		RealEquiv.OracleAdmit.bad_eq	RealEquiv/OracleAdmit.lean	
+oracle/admission.rs	26	u64a	core models	yes	RealEquiv.OracleAdmit.u64a_eq	RealEquiv/OracleAdmit.lean	
+oracle/admission.rs	28	u128a	core models	yes	RealEquiv.OracleAdmit.u128a_eq	RealEquiv/OracleAdmit.lean	
+oracle/admission.rs	31	quality_policy_hash	plain		RealEquiv.OracleBudget.quality_policy_hash_spec	RealEquiv/OracleBudget.lean	
+oracle/admission.rs	39	is_quality	core models	yes	RealEquiv.OracleBudget.is_quality_spec	RealEquiv/OracleBudget.lean	
+oracle/admission.rs	45	depth_multiple_bps	plain		RealEquiv.OracleBudget.depth_multiple_bps_eq	RealEquiv/OracleBudget.lean	
+oracle/admission.rs	51	depth_budget	core models	yes	RealEquiv.OracleBudget.depth_budget_refines	RealEquiv/OracleBudget.lean	
+oracle/admission.rs	60	feed_depth_usd	core models	yes	DC2.FeedDepthTotal.feed_depth_usd_total	DC2/FeedDepthTotal.lean	
+oracle/admission.rs	78	feed_depth_rows	core models	yes	H1.Depth.h1_rows	H1/Depth/Inst.lean	
+oracle/admission.rs	95	feed_depth_row	core models	yes	H1.Depth.h1_row	H1/Depth/Inst.lean	
+oracle/admission.rs	112	live_cap	core models	yes	DC2.FeedDepthTotal.live_cap_total	DC2/FeedDepthTotal.lean	
+oracle/admission.rs	237	zero	core models	yes	DOM.Admit.zero_total	DOM/Admit.lean	
+oracle/admission.rs	243	canonical_ticker	core models	yes	DOM.Admit.canonical_ticker_total	DOM/Admit.lean	
+oracle/caps.rs	6	read	core models	yes	RealEquiv.OracleAdmit.read_eq	RealEquiv/OracleAdmit.lean	
+oracle/caps.rs	12	u16a	core models	yes	P6.CapsM.u16a_eq	P6/CapsM.lean	
+oracle/caps.rs	14	u64a	core models	yes	P6.CapsM.u64a_eq	P6/CapsM.lean	
+oracle/caps.rs	16	i64a	core models	yes	P6.CapsM.i64a_eq	P6/CapsM.lean	
+oracle/caps.rs	18	u128a	core models	yes	P6.CapsM.u128a_eq	P6/CapsM.lean	
+oracle/caps.rs	20	bad	plain		P6.CapsM.bad_eq	P6/CapsM.lean	
+oracle/caps.rs	30	live_cap_mode	plain		P6.CapsM.live_cap_mode_eq	P6/CapsM.lean	
+oracle/caps.rs	33	live_point_cap	core models	yes	P13.RC.RouteRestM.live_point_cap_val	P13/RC/RouteRestM.lean	
+oracle/caps.rs	35	live_point_market_cap	core models	yes	P6.CapsM.live_point_market_cap_val	P6/CapsM.lean	
+oracle/caps.rs	39	sampled_caps	core models	yes	P13.RC.RouteRestM.sampled_caps_val	P13/RC/RouteRestM.lean	
+oracle/caps.rs	44	secure_caps	core models	yes	P6.CapsM.secure_caps_val	P6/CapsM.lean	
+oracle/caps.rs	49	point_caps	core models	yes	P6.CapsM.point_caps_val	P6/CapsM.lean	
+oracle/caps.rs	55	sampled_floor_usdc	core models	yes	RXC.RCProgc.CapsXM.sampled_floor_usdc_eq	RXC/RCProgc/CapsXM.lean	
+oracle/caps.rs	80	div_limbs	plain		H1.Caps.div_limbs_spec	H1/Caps/Inst.lean	
+oracle/caps.rs	92	span	core models	yes	P6.CapsM.span_eq	P6/CapsM.lean	
+oracle/caps.rs	96	meet	plain		P6.CapsM.meet_eq	P6/CapsM.lean	
+oracle/caps.rs	101	overlap	core models	yes	RXC.RCProgc.CapsXO.overlap_eq	RXC/RCProgc/CapsXO.lean	
+oracle/composite.rs	33	Layout::row	plain		DOM.Comp.row_total	DOM/Comp.lean	
+oracle/composite.rs	37	Layout::ring_at	plain		DOM.Comp.ring_at_total	DOM/Comp.lean	
+oracle/composite.rs	43	layout	core models	yes	RXC.C5.CompLay.layout_eq	RXC/C5/CompLay.lean	
+oracle/composite.rs	56	membership_len	plain		DOM.Comp.membership_len_total	DOM/Comp.lean	
+oracle/composite.rs	77	bad	plain		RXC.C5.CompRead.bad_eq	RXC/C5/CompRead.lean	
+oracle/composite.rs	81	a32	core models	yes	DOM.Comp.a32_total	DOM/Comp.lean	
+oracle/composite.rs	85	u16a	core models	yes	DOM.Comp.u16a_total	DOM/Comp.lean	
+oracle/composite.rs	89	u64a	core models	yes	DOM.Comp.u64a_total	DOM/Comp.lean	
+oracle/composite.rs	93	u128a	core models	yes	DOM.Comp.u128a_total	DOM/Comp.lean	
+oracle/composite.rs	98	classify_degraded	core models	yes	RXC.C5.CompClassEq.classify_degraded_eq	RXC/C5/CompClassEq.lean	
+oracle/composite.rs	115	component_span_ok	core models	yes	RXC.C5.CompSpan.component_span_ok_eq	RXC/C5/CompSpan.lean	
+oracle/composite.rs	137	snapshot_age_ok	core models	yes	RXC.C5.CompAge.snapshot_age_ok_eq	RXC/C5/CompAge.lean	
+oracle/composite.rs	163	conversion_feed_id	core models	yes	RXC.C5.CompMisc.conversion_feed_id_eq	RXC/C5/CompMisc.lean	
+oracle/composite.rs	173	identity	core models	yes	RXC.C5.CompMisc.identity_eq	RXC/C5/CompMisc.lean	
+oracle/composite.rs	179	is_csp	core models	yes	RXC.C5.CompMisc.is_csp_eq	RXC/C5/CompMisc.lean	
+oracle/composite.rs	185	notice_kind	core models	yes	RXC.C5.CompMisc.notice_kind_eq	RXC/C5/CompMisc.lean	
+oracle/composite.rs	193	facts	core models	yes	DOM.Comp.facts_total	DOM/Comp.lean	
+oracle/evidence.rs	156	dual_descriptor	core models	yes	RXC.E10.Small.dual_descriptor_eq	RXC/E10/Small.lean	
+oracle/evidence.rs	165	dual_shape	plain		RXC.E10.Small.dual_shape_eq	RXC/E10/Small.lean	
+oracle/evidence.rs	168	compact_dlmm_descriptor	core models	yes	RXC.E10.Small.compact_dlmm_descriptor_eq	RXC/E10/Small.lean	
+oracle/evidence.rs	174	dual_decision	core models	yes	DOM2.Ev.dual_decision_total	DOM2/Ev/Evid.lean	
+oracle/evidence.rs	189	evidence	core models	yes	DOM2.Ev.evidence_total	DOM2/Ev/Evid.lean	
+oracle/evidence.rs	216	ev_native_quiet_bad	core models	yes	RXC.E10.EvHelp.ev_native_quiet_bad_eq	RXC/E10/EvHelp.lean	
+oracle/evidence.rs	221	ev_point_bad	plain		RXC.E10.EvHelp.ev_point_bad_eq	RXC/E10/EvHelp.lean	
+oracle/evidence.rs	226	ev_sampled_bad	core models	yes	RXC.E10.EvHelp.ev_sampled_bad_eq	RXC/E10/EvHelp.lean	
+oracle/evidence.rs	231	ev_quiet_bad	core models	yes	H1.Ev.ev_quiet_bad_at	H1/Ev/Inst.lean	
+oracle/evidence.rs	237	ev_floor_missing	plain		RXC.E10.EvHelp.ev_floor_missing_eq	RXC/E10/EvHelp.lean	
+oracle/evidence.rs	242	ev_floor_unbacked	core models	yes	H1.Ev.ev_floor_unbacked_at	H1/Ev/Inst.lean	
+oracle/evidence.rs	247	ev_band_unsupported	plain		RXC.E10.EvHelp.ev_band_unsupported_eq	RXC/E10/EvHelp.lean	
+oracle/evidence.rs	252	ev_support_bad	core models	yes	RXC.E10.EvHelp.ev_support_bad_eq	RXC/E10/EvHelp.lean	
+oracle/evidence.rs	257	ev_span_unsupported	plain		RXC.E10.EvHelp.ev_span_unsupported_eq	RXC/E10/EvHelp.lean	
+oracle/evidence.rs	262	ev_band_above	core models	yes	H1.Ev.ev_band_above_at	H1/Ev/Inst.lean	
+oracle/evidence.rs	269	snapshot_matches	core models	yes	DOM2.Ev.snapshot_matches_total	DOM2/Ev/Snap.lean	
+oracle/evidence.rs	289	sm_converter_point	plain		H1.Ev.sm_converter_point_at	H1/Ev/Inst.lean	
+oracle/evidence.rs	294	sm_floor_differs	core models	yes	H1.Ev.sm_floor_differs_at	H1/Ev/Inst.lean	
+oracle/evidence.rs	299	sm_sampled_differs	plain		H1.Ev.sm_sampled_differs_at	H1/Ev/Inst.lean	
+oracle/evidence.rs	307	membership_len	plain		DOM2.Ev.membership_len_total	DOM2/Ev/Evid.lean	
+oracle/evidence.rs	310	layout	core models	yes	DOM2.Ev.layout_total	DOM2/Ev/LayT.lean	
+oracle/evidence.rs	332	layout_row	core models	yes	H1.Row.row_spec	H1/Row/Inst.lean	
+oracle/evidence.rs	349	flag_above_one	plain		H1.Flag.flag_spec	H1/Flag/Inst.lean	
+oracle/evidence.rs	358	layout_module	core models	yes	H1.Module.module_spec	H1/Module/Inst.lean	
+oracle/evidence.rs	369	contributor_ring_slot	core models	yes	DOM2.Ev.contributor_ring_slot_total	DOM2/Ev/Ring.lean	
+oracle/evidence.rs	383	contributor_ring_slot_row	core models	yes	H1.Ring.slot_spec	H1/Ring/Slot.lean	
+oracle/evidence.rs	396	classic_live_depth	core models	yes	DOM2.Ev.classic_live_depth_total	DOM2/Ev/Lay.lean	
+oracle/evidence.rs	413	classic_live_depth_row	core models	yes	H1.RingD.depth_spec	H1/Ring/Depth.lean	
+oracle/evidence.rs	428	classic_converter_at	core models	yes	RXC.E10.Small.classic_converter_at_eq	RXC/E10/Small.lean	
+oracle/evidence.rs	452	classic_converter_leg	core models	yes	RXC.E10.Leg.classic_converter_leg_eq	RXC/E10/Leg.lean	
+oracle/evidence.rs	480	degraded_converter	core models	yes	RXC.E10.Degr.degraded_converter_eq	RXC/E10/Degr.lean	
+oracle/frontier.rs	19	u16a	plain		DOM.Front.u16a_total	DOM/Front.lean	
+oracle/frontier.rs	21	u32a	plain		DOM.Front.u32a_total	DOM/Front.lean	
+oracle/frontier.rs	23	u64a	plain		DOM.Front.u64a_total	DOM/Front.lean	
+oracle/frontier.rs	29	zero	core models	yes	RXC.F9.FrontierA.zero_eq	RXC/F9/FrontierA.lean	
+oracle/frontier.rs	31	need	plain		RXC.F9.FrontierA.need_eq	RXC/F9/FrontierA.lean	
+oracle/frontier.rs	34	kind_of	plain		RXC.F9.FrontierA.kind_of_eq	RXC/F9/FrontierA.lean	
+oracle/frontier.rs	61	decode_f1	core models	yes	RXC.F9.FrontierD.decode_f1_eq	RXC/F9/FrontierD.lean	
+oracle/frontier.rs	76	decode_o1	plain		RXC.F9.FrontierA.decode_o1_eq	RXC/F9/FrontierA.lean	
+oracle/frontier.rs	84	validate_f1	core models	yes	DOM.Front.validate_f1_total	DOM/Front.lean	
+oracle/frontier.rs	122	validate_o1	core models	yes	DOM.Front.validate_o1_total	DOM/Front.lean	
+oracle/frontier.rs	131	validate_frontier	core models	yes	RXC.F9.FrontierE.validate_frontier_eq	RXC/F9/FrontierE.lean	
+oracle/frontier.rs	154	deep_slots_ok	core models	yes	RXC.F9.FrontierB.deep_slots_ok_eq	RXC/F9/FrontierB.lean	
+oracle/frontier.rs	161	reader_block_ok	core models	yes	RXC.F9.FrontierE.reader_block_ok_eq	RXC/F9/FrontierE.lean	
+oracle/frontier.rs	169	has_f1	plain		RXC.F9.FrontierA.has_f1_eq	RXC/F9/FrontierA.lean	
+oracle/frontier.rs	172	validate_witness	core models	yes	DOM.Front.validate_witness_total	DOM/FrontW.lean	
+oracle/liveness.rs	48	u16_at	plain		DOM2.Live.u16_at_total	DOM2/Live/Total.lean	
+oracle/liveness.rs	53	u64_at	plain		DOM2.Live.u64_at_total	DOM2/Live/Total.lean	
+oracle/liveness.rs	60	i64_at	plain		DOM2.Live.i64_at_total	DOM2/Live/Total.lean	
+oracle/liveness.rs	65	u128_at	plain		DOM2.Live.u128_at_total	DOM2/Live/Total.lean	
+oracle/liveness.rs	72	zero	core models	yes	DOM2.Live.zero_total	DOM2/Live/Total.lean	
+oracle/liveness.rs	77	need	plain		RealEquiv.LivenessHelpers.need_eq	RealEquiv/LivenessHelpers.lean	
+oracle/liveness.rs	82	header_valid	core models	yes	RealEquiv.LivenessT1.header_valid_eq	RealEquiv/LivenessT1.lean	
+oracle/liveness.rs	87	carried_shape	core models	yes	P6.LiveM.carried_shape_eq	P6/LiveM.lean	for slices of 512 bytes or more, the only way it is called
+oracle/liveness.rs	128	validate_degraded	core models	yes	P6.LiveM.validate_degraded_eq	P6/LiveM.lean	for slices of 512 bytes or more, the only way it is called
+oracle/liveness.rs	167	classify	core models	yes	P6.LiveM.classify_eq	P6/LiveM.lean	
+oracle/liveness.rs	178	timeout_reached	plain		RealEquiv.ExitTimeout.timeout_reached_eq	RealEquiv/ExitTimeout.lean	
+oracle/liveness.rs	186	past_retained_exit	plain		RealEquiv.ExitTimeout.past_retained_exit_eq	RealEquiv/ExitTimeout.lean	
+oracle/liveness.rs	193	t1	core models	yes	RealEquiv.LivenessT1.t1_eq	RealEquiv/LivenessT1.lean	
+oracle/liveness.rs	205	t2	core models	yes	P6.LiveM.t2_eq	P6/LiveM.lean	
+oracle/route.rs	11	cap_v2_robust_notional	plain		RealEquiv.RouteCapM.cap_v2_refines	RealEquiv/RouteCapM.lean	
+oracle/route.rs	33	normalize_mimir_price_x64	core models	yes	RT.RMProof.normalize_refines	RT/RMProof.lean	
+oracle/route.rs	61	normalize_mimir_price_x64_ceil	core models	yes	RT.RMProof.normalize_ceil_refines	RT/RMProof.lean	
+oracle/route.rs	83	pow10_u128	plain		RT.RMProof.pow10_refines	RT/RMProof.lean	
+oracle/route.rs	94	invalid	plain		RXC.RCProgc.RouteRestM.invalid_eq	RXC/RCProgc/RouteRestM.lean	
+oracle/route.rs	124	normalize_price	core models	yes	RealEquiv.RouteM.normalize_price_refines	RealEquiv/RouteNormalizeM.lean	
+oracle/route.rs	162	cap_from_floor	core models	yes	RealEquiv.RouteM.cap_from_floor_refines	RealEquiv/RouteM.lean	
+oracle/route.rs	174	requested_collateral_scalar	core models	yes	RealEquiv.RouteM.requested_eq	RealEquiv/RouteM.lean	
+oracle/route.rs	179	typed_observation	plain		RECB.Route.typed_observation_eq	RT2/Route/Typed.lean	
+oracle/route.rs	216	observation_span_within_limit	core models	yes	RealEquiv.RouteM.span_eq	RealEquiv/RouteM.lean	
+oracle/route.rs	237	OrdinaryLegObservation::has_temporal_floor	plain		RXC.RCProgc.RouteRestM.leg_temporal_eq	RXC/RCProgc/RouteRestM.lean	
+oracle/route.rs	243	generation	core models	yes	RXC.G6.GenM.generation_eq	RXC/G6/GenM.lean	
+oracle/route.rs	249	leg_support	plain		RXC.RCProgc.RouteRestM.leg_support_eq	RXC/RCProgc/RouteRestM.lean	
+oracle/route.rs	254	route_cap_clamp	plain		RealEquiv.RouteM.clamp_eq	RealEquiv/RouteM.lean	
+oracle/route.rs	259	finish_route_collateral	core models	yes	RT2.Route.finish_route_collateral_eq	RT2/Route/RestEq.lean	
+oracle/route.rs	274	sampled_floor_usdc	core models	yes	RT2.Route.sampled_floor_usdc_eq	RT2/Route/RestEq.lean	
+oracle/route.rs	285	finish_sampled_collateral	core models	yes	RT2.Route.finish_sampled_collateral_eq	RT2/Route/RestEq.lean	
+oracle/route.rs	311	sampled_shared_cap	core models	yes	RT2.Route.sampled_shared_cap_eq	RT2/Route/RestEq.lean	
+oracle/route.rs	316	clamp_sampled_via	core models	yes	RT2.Route.clamp_sampled_via_eq	RT2/Route/RestEq.lean	
+oracle/route.rs	384	activation_depth_quote_e6	core models	yes	P6.ActQ.activation_eq	P6/ActQ.lean	
+oracle/stored.rs	35	FreshnessMode::flag	plain		P4.StoredM.flag_eq	P4/StoredM.lean	
+oracle/stored.rs	43	FreshnessMode::from_authenticated_flag	plain		P4.StoredM.from_flag_eq	P4/StoredM.lean	
+oracle/stored.rs	53	age_bound	plain		P4.StoredM.age_bound_eq	P4/StoredM.lean	
+oracle/stored.rs	58	age_bound_for	plain		P4.StoredM.age_bound_for_eq	P4/StoredM.lean	
+oracle/stored.rs	66	live_age_bound	plain		P4.StoredM.live_age_bound_eq	P4/StoredM.lean	
+oracle/stored.rs	71	age_ok	plain		P4.StoredM.age_ok_eq	P4/StoredM.lean	
+oracle/stored.rs	87	persisted_cells	plain		P4.StoredM.persisted_cells_eq	P4/StoredM.lean	
+oracle/stored.rs	99	raw_slot	core models	yes	P4.StoredM.raw_slot_eq	P4/StoredM.lean	
+oracle/stored.rs	107	u16a	core models	yes	P4.StoredM.u16a_eq	P4/StoredM.lean	
+oracle/stored.rs	111	u32a	core models	yes	P4.StoredM.u32a_eq	P4/StoredM.lean	
+oracle/stored.rs	115	u64a	core models	yes	P4.StoredM.u64a_eq	P4/StoredM.lean	
+oracle/stored.rs	119	i64a	core models	yes	P4.StoredM.i64a_eq	P4/StoredM.lean	
+oracle/stored.rs	123	u128a	core models	yes	P4.StoredM.u128a_eq	P4/StoredM.lean	
+quote/execution.rs	12	oracle_deviation_ok	core models	yes	RealEquiv.QuoteC.oracle_deviation_ok_refines	RealEquiv/QuoteVolC.lean	
+quote/execution.rs	52	ParentMarketPricingV1::from_vnext	plain		RealEquiv.QuoteModesC.market_from_vnext	RealEquiv/QuoteModesC.lean	
+quote/execution.rs	69	ParentRuntimePricingV1::from_vnext	plain		RealEquiv.QuoteModesC.runtime_from_vnext	RealEquiv/QuoteModesC.lean	
+quote/execution.rs	87	quote_execution_parent_v1	core models	yes	RealEquiv.QuoteC.quote_execution_parent_v1_refines	RealEquiv/QuoteExecC.lean	
+quote/execution.rs	118	open_cost_quote_e6	core models	yes	RealEquiv.CandOpenCost.open_cost_quote_e6_refines	RealEquiv/CandOpenCost.lean	
+quote/execution.rs	142	max_abs_execution_closeout_price_parent_v1	core models	yes	RealEquiv.QuoteC.max_abs_execution_closeout_price_parent_v1_refines	RealEquiv/QuoteMaxAbsC.lean	
+quote/execution.rs	180	inventory_transition_parent_v1	core models	yes	RealEquiv.QuoteC.inventory_transition_parent_v1_refines	RealEquiv/QuoteTransC.lean	
+quote/execution.rs	229	VNextMode::action	plain		RealEquiv.QuoteModesC.action_eq	RealEquiv/QuoteModesC.lean	
+quote/execution.rs	243	VNextMode::mode	plain		RealEquiv.QuoteModesC.mode_eq	RealEquiv/QuoteModesC.lean	
+quote/execution.rs	259	cached_close_revision_contract	plain		RealEquiv.QuoteCloseC.cached_close_eq	RealEquiv/QuoteCloseC.lean	
+quote/execution.rs	280	position_lifecycle_admissible	plain		RealEquiv.QuoteAdmitC.lifecycle_eq	RealEquiv/QuoteAdmitC.lean	
+quote/execution.rs	296	position_notional_admissible	plain		RealEquiv.QuoteAdmitC.notional_eq	RealEquiv/QuoteAdmitC.lean	
+quote/execution.rs	311	funding_remainder_is_canonical	core models	yes	RealEquiv.QuoteAdmitC.funding_remainder_eq	RealEquiv/QuoteAdmitC.lean	
+quote/execution.rs	319	position_resize	core models	yes	RealEquiv.QuoteResizeC.position_resize_refines	RealEquiv/QuoteResizeC.lean	
+quote/execution.rs	374	degraded_quote	core models	yes	RealEquiv.QuoteDegradedC.degraded_quote_refines	RealEquiv/QuoteDegradedC.lean	
+quote/execution.rs	416	observation_span_within_limit	core models	yes	RealEquiv.QuoteAdmitC.observation_span_eq	RealEquiv/QuoteAdmitC.lean	
+quote/guard.rs	23	execution_guard_for_status_and_oracle	plain		RealEquiv.PolicyC.guard_eq	RealEquiv/PolicyC.lean	
+quote/guard.rs	45	execution_guard_precedence_rank	plain		RealEquiv.PolicyC.rank_eq	RealEquiv/PolicyC.lean	
+quote/guard.rs	59	strictest_execution_guard	plain		RealEquiv.PolicyC.strictest_eq	RealEquiv/PolicyC.lean	
+quote/policy.rs	98	has_single_source_temporal_depth_flag	plain		RealEquiv.PolicyC.td_eq	RealEquiv/PolicyC.lean	
+quote/policy.rs	103	has_single_source_native_twap_flag	plain		RealEquiv.PolicyC.twap_eq	RealEquiv/PolicyC.lean	
+quote/policy.rs	108	has_single_source_proof_flag	plain		RealEquiv.PolicyC.proof_eq	RealEquiv/PolicyC.lean	
+quote/policy.rs	114	has_multiple_single_source_proof_flags	plain		RealEquiv.PolicyC.multiple_eq	RealEquiv/PolicyC.lean	
+quote/policy.rs	120	is_valid_mimir_routeability_status	plain		RealEquiv.PolicyC.routeability_eq	RealEquiv/PolicyC.lean	
+quote/policy.rs	125	is_valid_mimir_risk_tier	plain		RealEquiv.PolicyC.risk_eq	RealEquiv/PolicyC.lean	
+quote/policy.rs	133	cap_safety_factor_matches_risk_tier	plain		RealEquiv.PolicyC.cap_safety_eq	RealEquiv/PolicyC.lean	
+quote/policy.rs	144	is_valid_mimir_policy_tier	plain		RealEquiv.PolicyC.policy_tier_eq	RealEquiv/PolicyC.lean	
+quote/policy.rs	185	temporal_depth_policy_shape	plain		RealEquiv.PolicyC.temporal_depth_eq	RealEquiv/PolicyC.lean	
+quote/policy.rs	206	validate_numeric_envelope	core models	yes	RealEquiv.PolicyC.envelope_eq	RealEquiv/PolicyEnvelopeC.lean	
+quote/policy.rs	225	is_margin_pair_admissible	plain		RealEquiv.PolicyC.margin_pair_eq	RealEquiv/PolicyC.lean	
+quote/premium.rs	7	next_vol_ema_q32	core models	yes	RealEquiv.QuoteC.next_vol_ema_q32_refines	RealEquiv/QuoteVolC.lean	
+quote/premium.rs	31	derive_inventory_premium_q32	core models	yes	RealEquiv.QuoteC.derive_inventory_premium_q32_refines	RealEquiv/QuotePremiumC.lean	
+quote/premium.rs	47	smoothed_oracle_premium_q32	core models	yes	RealEquiv.QuoteC.smoothed_oracle_premium_q32_refines	RealEquiv/QuotePremiumC.lean	
+quote/premium.rs	59	q32_from_signed_bps	core models	yes	RealEquiv.QuoteC.q32_from_signed_bps_refines	RealEquiv/QuotePremiumC.lean	
+quote/premium.rs	69	apply_signed_q32_premium	plain		RealEquiv.QuoteC.apply_signed_q32_premium_refines	RealEquiv/QuoteSignedC.lean	
+quote/spread.rs	7	apply_spread	core models	yes	RealEquiv.QuoteC.apply_spread_refines	RealEquiv/QuoteApplyC.lean	
+quote/spread.rs	36	default_max_total_spread_bps	core models	yes	RealEquiv.QuoteC.default_max_total_spread_bps_eq	RealEquiv/QuoteVolC.lean	
+quote/spread.rs	42	effective_total_spread_q32_bps	core models	yes	RealEquiv.QuoteC.effective_total_spread_q32_bps_refines	RealEquiv/QuoteTotalC.lean	
+quote/spread.rs	73	inventory_widening_q32_bps	core models	yes	RealEquiv.QuoteC.inventory_widening_q32_bps_refines	RealEquiv/QuoteWidenC.lean	
+state/accounts.rs	60	MarketLifecycleVNext::decode	plain		RECC.lifecycle_decode	RECC/AccountsLifecycle.lean	
+state/accounts.rs	85	RuntimeStatusVNext::decode	plain		RECC.runtime_status_decode	RECC/AccountsSolvency.lean	
+state/accounts.rs	108	PositionStatusVNext::decode	plain		P2.PosDec.status_dec	P2/PosDec.lean	
+state/accounts.rs	131	TerminalPhaseVNext::decode	plain		RECC.terminal_phase_decode	RECC/AccountsSolvency.lean	
+state/accounts.rs	150	U192VNext::from_le_limbs	plain		RECC.u192_from_le_limbs	RECC/AccountsSolvency.lean	
+state/accounts.rs	155	U192VNext::to_le_limbs	plain		RECC.u192_to_le_limbs	RECC/AccountsSolvency.lean	
+state/accounts.rs	160	U192VNext::is_zero	plain		P8.InstAccW.refines	P8/InstAccW.lean	
+state/accounts.rs	328	MarketMarginVNext::encode	core models	yes	P7.MmEncS.encode_refines	P7/MmEncS.lean	
+state/accounts.rs	359	MarketMarginVNext::decode	core models	yes	P7.MmDecAll.decode_refines	P7/MmDecAll.lean	
+state/accounts.rs	393	MarketMarginVNext::free_user_atoms_total	core models	yes	P7.MmVal.free_refines	P7/MmVal.lean	
+state/accounts.rs	409	MarketMarginVNext::validate_intrinsic	core models	yes	P7.MmVal.validate_refines	P7/MmVal.lean	
+state/accounts.rs	437	JointObservationVNext::encode	core models	yes	RXB.InstSolvProg.refines	RXB/InstSolvProg.lean	
+state/accounts.rs	467	JointObservationVNext::decode	core models	yes	RXB.InstSolvProg.jo_refines	RXB/InstSolvProg.lean	
+state/accounts.rs	502	JointObservationVNext::is_zero	plain		RXB.InstSolvProg.jo_checks	RXB/InstSolvProg.lean	
+state/accounts.rs	507	JointObservationVNext::validate_common	core models	yes	RXB.InstSolvProg.jo_checks	RXB/InstSolvProg.lean	
+state/accounts.rs	541	MarketSolvencyVNext::encode	core models	yes	RXB.InstSolvProg.refines	RXB/InstSolvProg.lean	
+state/accounts.rs	615	MarketSolvencyVNext::decode	core models	yes	RXB.InstSolvProg.decode_refines	RXB/InstSolvProg.lean	
+state/accounts.rs	665	MarketSolvencyVNext::validate_intrinsic	core models	yes	RXB.InstSolvProg.checks_refines	RXB/InstSolvProg.lean	
+state/accounts.rs	692	decode_secure_reference	core models	yes	H2.SolvDec.decode_secure_reference_refines	H2/SolvDec.lean	
+state/accounts.rs	707	decode_closeout_capacity	core models	yes	H2.SolvDec.decode_closeout_capacity_refines	H2/SolvDec.lean	
+state/accounts.rs	730	decode_loss_or_side	core models	yes	H2.SolvDec.decode_loss_or_side_refines	H2/SolvDec.lean	
+state/accounts.rs	762	solvency_scalars_ok	core models	yes	H2.SolvChecks.solvency_scalars_ok_refines	H2/SolvChecks.lean	
+state/accounts.rs	776	solvency_uninitialized_ok	plain		H2.SolvChecks.solvency_uninitialized_ok_refines	H2/SolvChecks.lean	
+state/accounts.rs	798	solvency_funded_ok	plain		H2.SolvChecks.solvency_funded_ok_refines	H2/SolvChecks.lean	
+state/accounts.rs	810	solvency_side_ok	plain		H2.SolvChecks.solvency_side_ok_refines	H2/SolvChecks.lean	
+state/accounts.rs	824	solvency_secure_ok	core models	yes	H2.SolvChecks.solvency_secure_ok_refines	H2/SolvChecks.lean	
+state/accounts.rs	839	solvency_capacity_ok	plain		H2.SolvChecks.solvency_capacity_ok_refines	H2/SolvChecks.lean	
+state/accounts.rs	851	solvency_phase_ok	plain		H2.SolvChecks.solvency_phase_ok_refines	H2/SolvChecks.lean	
+state/accounts.rs	887	PositionVNext::encode	core models	yes	RXB.InstPosProg.refines	RXB/InstPosProg.lean	
+state/accounts.rs	931	PositionVNext::decode	core models	yes	RXB.InstPosProg.decode_refines	RXB/InstPosProg.lean	
+state/accounts.rs	986	PositionVNext::validate_intrinsic	core models	yes	RXB.InstPosProg.checks_refines	RXB/InstPosProg.lean	
+state/accounts.rs	1007	position_episode_flag_ok	plain		H2.PosChecks.position_episode_flag_ok_refines	H2/PosChecks.lean	
+state/accounts.rs	1020	position_episode_ok	plain		H2.PosChecks.position_episode_ok_refines	H2/PosChecks.lean	
+state/accounts.rs	1039	position_forced_ok	plain		H2.PosChecks.position_forced_ok_refines	H2/PosChecks.lean	
+state/accounts.rs	1054	position_open_ok	core models	yes	H2.PosChecks.position_open_ok_refines	H2/PosChecks.lean	
+state/accounts.rs	1078	OwnerBucketTraderVNext::encode	core models	yes	P7.BkWS.encode_trader_refines	P7/BkWS.lean	
+state/accounts.rs	1083	OwnerBucketTraderVNext::encode_cross	core models	yes	P7.BkWS.encode_cross_refines	P7/BkWS.lean	
+state/accounts.rs	1088	OwnerBucketTraderVNext::encode_with_role	core models	yes	P7.BkWS.encode_refines	P7/BkWS.lean	
+state/accounts.rs	1138	OwnerBucketTraderVNext::decode	core models	yes	RNG.RingRead.decode_spec	RNG/RingRead.lean	
+state/accounts.rs	1143	OwnerBucketTraderVNext::decode_cross	core models	yes	RNG.RingRead.decode_cross_spec	RNG/RingRead.lean	
+state/accounts.rs	1148	OwnerBucketTraderVNext::decode_with_role	core models	yes	RNG.RingRead.decode_with_role_spec	RNG/RingRead.lean	
+state/accounts.rs	1206	validate_locked_fee_bps	core models	yes	P2.InstPosEnc.fee_spec	P2/InstPosEnc.lean	
+state/accounts.rs	1215	decode_bool	plain		P7.MmDecAll.decode_bool_eq	P7/MmDecAll.lean	
+state/accounts.rs	1224	is_zero32	core models	yes	RealEquiv.AccountsCodecM.is_zero32_eq	RealEquiv/AccountsCodecM.lean	
+state/accounts.rs	1229	decode_header	core models	yes	P8.AccR.decode_header_spec	P8/AccR.lean	
+state/accounts.rs	1241	encode_header	core models	yes	P8.AccW.encode_header_spec	P8/AccW.lean	
+state/accounts.rs	1254	encode_prefix	core models	yes	P8.AccW.encode_prefix_spec	P8/AccW.lean	
+state/accounts.rs	1268	require_zero	core models	yes	P8.AccR.require_zero_spec	P8/AccR.lean	
+state/accounts.rs	1282	read_u8	core models	yes	RealEquiv.AccountsCodecM.read_u8_eq	RealEquiv/AccountsCodecM.lean	
+state/accounts.rs	1289	read_u16	plain		RealEquiv.AccountsCodecRead.read_u16_eq	RealEquiv/AccountsCodecRead.lean	
+state/accounts.rs	1293	read_i16	plain		P8.AccR.read_i16_eq	P8/AccR.lean	
+state/accounts.rs	1297	read_u32	plain		RealEquiv.AccountsCodecRead.read_u32_eq	RealEquiv/AccountsCodecRead.lean	
+state/accounts.rs	1301	read_u64	plain		RealEquiv.AccountsCodecRead.read_u64_eq	RealEquiv/AccountsCodecRead.lean	
+state/accounts.rs	1305	read_i64	plain		P8.AccR.read_i64_eq	P8/AccR.lean	
+state/accounts.rs	1309	read_u192	plain		P8.AccR.read_u192_eq	P8/AccR.lean	
+state/accounts.rs	1317	read_u128	plain		RealEquiv.AccountsCodecRead.read_u128_eq	RealEquiv/AccountsCodecRead.lean	
+state/accounts.rs	1321	read_i128	plain		P8.AccR.read_i128_eq	P8/AccR.lean	
+state/accounts.rs	1325	read_array32	plain		RealEquiv.AccountsCodecRead.read_array32_eq	RealEquiv/AccountsCodecRead.lean	
+state/accounts.rs	1329	read_u64_array	core models	yes	RNG.RingRead.read_u64_array_spec	RNG/RingRead.lean	
+state/accounts.rs	1349	read_bytes	plain		RealEquiv.AccountsCodecRead.read_bytes_eq	RealEquiv/AccountsCodecRead.lean	
+state/accounts.rs	1363	write_u8	core models	yes	P8.AccW.write_u8_spec	P8/AccW.lean	
+state/accounts.rs	1370	write_u16	core models	yes	P8.AccW.write_u16_spec	P8/AccW.lean	
+state/accounts.rs	1374	write_i16	core models	yes	P8.AccW.write_i16_spec	P8/AccW.lean	
+state/accounts.rs	1378	write_u32	core models	yes	P8.AccW.write_u32_spec	P8/AccW.lean	
+state/accounts.rs	1382	write_u64	core models	yes	P8.AccW.write_u64_spec	P8/AccW.lean	
+state/accounts.rs	1386	write_i64	core models	yes	P8.AccW.write_i64_spec	P8/AccW.lean	
+state/accounts.rs	1390	write_u192	core models	yes	P8.AccW.write_u192_spec	P8/AccW.lean	
+state/accounts.rs	1397	write_u128	core models	yes	P8.AccW.write_u128_spec	P8/AccW.lean	
+state/accounts.rs	1401	write_i128	core models	yes	P8.AccW.write_i128_spec	P8/AccW.lean	
+state/accounts.rs	1405	write_array32	core models	yes	P8.AccW.write_array32_spec	P8/AccW.lean	
+state/accounts.rs	1409	write_u64_array	core models	yes	P7.InstBucket.refines	P7/InstBucket.lean	
+state/accounts.rs	1430	write_bytes	core models	yes	P8.AccW.write_bytes_spec	P8/AccW.lean	
+state/cross.rs	22	CrossAllocationStatusVNext::decode	plain		RECC.cross_status_decode	RECC/CrossStatus.lean	
+state/cross.rs	69	CrossBucketVNext::encode	core models	yes	P3.CrossBEnc.encode_spec	P3/CrossBEnc.lean	
+state/cross.rs	99	CrossBucketVNext::decode	core models	yes	P3.CrossBDec.decode_spec	P3/CrossBDec.lean	
+state/cross.rs	129	CrossAllocationVNext::encode	plain		P3.CrossAEnc.encode_spec	P3/CrossAEnc.lean	
+state/cross.rs	164	CrossAllocationVNext::decode	core models	yes	P3.CrossADec.decode_spec	P3/CrossADec.lean	
+state/cross.rs	195	CrossAllocationVNext::ready_invalid	plain		H2.Cross.ready_invalid_refines	H2/Cross.lean	
+state/cross.rs	203	CrossAllocationVNext::active_invalid	plain		H2.Cross.active_invalid_refines	H2/Cross.lean	
+state/cross.rs	211	CrossAllocationVNext::reserved_invalid	plain		H2.Cross.reserved_invalid_refines	H2/Cross.lean	
+state/cross.rs	220	CrossAllocationVNext::pending_return_invalid	plain		H2.Cross.pending_return_invalid_refines	H2/Cross.lean	
+state/cross.rs	226	CrossAllocationVNext::swept_invalid	plain		H2.Cross.swept_invalid_refines	H2/Cross.lean	
+state/cross.rs	235	read_array32	plain		P3.CrossADec.read_array32_eq	P3/CrossADec.lean	
+state/cross.rs	244	read_u64	plain		P3.CrossADec.read_u64_eq	P3/CrossADec.lean	
+state/cross.rs	255	write_array32	plain		P3.CrossAEnc.step32	P3/CrossAEnc.lean	
+state/cross.rs	260	write_u64	plain		P3.CrossAEnc.step64	P3/CrossAEnc.lean	
+state/episode.rs	38	VNextEpisodeCarry::encode	plain		P12.EpisodeEnc.encode_spec	P12/EpisodeEnc.lean	
+state/episode.rs	84	VNextEpisodeCarry::decode	core models	yes	P12.EpisodeDec.decode_spec	P12/EpisodeDec.lean	
+state/episode.rs	118	VNextEpisodeCarry::net_pnl_quote_e6	core models	yes	P12.EpisodeDec.net_pnl_spec	P12/EpisodeDec.lean	
+state/episode.rs	127	read_array	plain		DOM3.EpisodeStops.read_array_total	DOM3/EpisodeStops.lean	
+state/episode.rs	136	read_u64	plain		Instances.EpisodeRead.episode_read_u64	Instances/EpisodeRead.lean	
+state/episode.rs	147	read_i64	plain		Instances.EpisodeRead.episode_read_i64	Instances/EpisodeRead.lean	
+state/feed_oi.rs	29	FeedOiAccount::funded_filled_quote_e6	plain		RealEquiv.ExposureFundedC.filled_read	RealEquiv/ExposureFundedC.lean	
+state/feed_oi.rs	36	FeedOiAccount::funded_open_count	plain		RealEquiv.ExposureFundedC.count_read	RealEquiv/ExposureFundedC.lean	
+state/feed_oi.rs	43	FeedOiAccount::reserved_tail_is_zero	core models	yes	P12.FeedOiTail.tail_eq	P12/FeedOiTail.lean	
+state/matcher.rs	54	OracleSample::has_temporal_floor	plain		P13.RC.RouteRestM.sample_temporal_eq	P13/RC/RouteRestM.lean	
+state/matcher.rs	196	MatcherMarketVNext::decode	core models	yes	P12.MatMkDec.decode_spec	P12/MatMkDec.lean	
+state/matcher.rs	269	MatcherMarketVNext::encode	plain		P12.MatMkEnc.encode_spec	P12/MatMkEnc.lean	
+state/matcher.rs	376	MatcherRuntimeVNext::decode	core models	yes	P12.MatRtDec.decode_spec	P12/MatRtDec.lean	
+state/matcher.rs	458	MatcherRuntimeVNext::encode	plain		P12.MatRtEnc.encode_spec	P12/MatRtEnc.lean	
+state/matcher.rs	547	PositionAuthorizationLocatorVNext::decode	core models	yes	P3.PosLoc.locatorDecode_spec	P3/PosLoc.lean	
+state/matcher.rs	581	closed_without_pending	plain		H2.Matcher.closed_without_pending_refines	H2/Matcher.lean	
+state/matcher.rs	586	pending_invalid	core models	yes	H2.Matcher.pending_invalid_refines	H2/Matcher.lean	
+state/matcher.rs	597	status2_invalid	plain		H2.Matcher.status2_invalid_refines	H2/Matcher.lean	
+state/matcher.rs	602	status3_invalid	plain		H2.Matcher.status3_invalid_refines	H2/Matcher.lean	
+state/matcher.rs	607	status45_invalid	plain		H2.Matcher.status45_invalid_refines	H2/Matcher.lean	
+state/matcher.rs	612	open_closed_invalid	plain		H2.Matcher.open_closed_invalid_refines	H2/Matcher.lean	
+state/matcher.rs	617	ts_without_slot	plain		H2.Matcher.ts_without_slot_refines	H2/Matcher.lean	
+state/matcher.rs	622	slot_without_terminal	plain		H2.Matcher.slot_without_terminal_refines	H2/Matcher.lean	
+state/matcher.rs	628	PositionVNext::decode	core models	yes	P3.PosDec.decode_spec	P3/PosDec.lean	
+state/matcher.rs	721	TerminalEconomicPrestate::capture	plain		P12.MatCapture.refines	P12/MatCapture.lean	
+state/matcher.rs	733	custom	plain		RealEquiv.StateCodecMatcher.custom_eq	RealEquiv/StateCodecMatcher.lean	
+state/matcher.rs	738	array	core models	yes	RealEquiv.StateCodecRW.array_eq	RealEquiv/StateCodecRW.lean	
+state/matcher.rs	745	u16_at	core models	yes	RealEquiv.StateCodecRW.u16_at_eq	RealEquiv/StateCodecRW.lean	
+state/matcher.rs	750	u32_at	core models	yes	RealEquiv.StateCodecRW.u32_at_eq	RealEquiv/StateCodecRW.lean	
+state/matcher.rs	755	i32_at	core models	yes	RealEquiv.StateCodecMatcher.i32_at_eq	RealEquiv/StateCodecMatcher.lean	
+state/matcher.rs	760	u64_at	core models	yes	RealEquiv.StateCodecRW.u64_at_eq	RealEquiv/StateCodecRW.lean	
+state/matcher.rs	765	i64_at	core models	yes	RealEquiv.StateCodecMatcher.i64_at_eq	RealEquiv/StateCodecMatcher.lean	
+state/matcher.rs	770	u128_at	core models	yes	RealEquiv.StateCodecRW.u128_at_eq	RealEquiv/StateCodecRW.lean	
+state/matcher.rs	775	zeros	core models	yes	RealEquiv.StateCodecMatcher.zeros_eq	RealEquiv/StateCodecMatcher.lean	
+state/matcher.rs	781	header	core models	yes	RealEquiv.StateCodecMatcher.header_eq	RealEquiv/StateCodecMatcher.lean	
+state/matcher.rs	798	put	plain		DOM3.MatcherStops.put_total	DOM3/MatcherStops.lean	
+state/matcher.rs	803	put_u16	plain		DOM3.MatcherStops.put_u16_total	DOM3/MatcherStops.lean	
+state/matcher.rs	808	put_u32	plain		DOM3.MatcherStops.put_u32_total	DOM3/MatcherStops.lean	
+state/matcher.rs	813	put_i32	plain		DOM3.MatcherStops.put_i32_total	DOM3/MatcherStops.lean	
+state/matcher.rs	818	put_u64	plain		DOM3.MatcherStops.put_u64_total	DOM3/MatcherStops.lean	
+state/matcher.rs	823	put_i64	plain		DOM3.MatcherStops.put_i64_total	DOM3/MatcherStops.lean	
+state/matcher.rs	828	put_u128	plain		DOM3.MatcherStops.put_u128_total	DOM3/MatcherStops.lean	
+state/orders.rs	106	OrderFrontierVNext::encode	plain		DC3.OrdersDecode.frontier_encode_ok	DC3/OrdersDecode.lean	
+state/orders.rs	130	OrderFrontierVNext::decode	core models	yes	DC3.OrdersDecode.order_frontier_decode_spec	DC3/OrdersDecode.lean	
+state/orders.rs	152	PositionOrdersVNext::encode	plain		DC3.OrdersDecode.position_encode_ok	DC3/OrdersDecode.lean	
+state/orders.rs	184	PositionOrdersVNext::decode	core models	yes	DC3.OrdersDecode.position_orders_decode_spec	DC3/OrdersDecode.lean	
+state/orders.rs	209	OrderIntentVNext::encode	plain		P3.OrdIEnc.encode_spec	P3/OrdIEnc.lean	
+state/orders.rs	300	OrderIntentVNext::decode	core models	yes	P3.OrdIDec.decode_spec	P3/OrdIDec.lean	
+state/orders.rs	359	OrderIntentVNext::nonce_domain_invalid	plain		H2.Orders.nonce_domain_invalid_refines	H2/Orders.lean	
+state/orders.rs	365	OrderIntentVNext::limit_reservation_invalid	plain		H2.Orders.limit_reservation_invalid_refines	H2/Orders.lean	
+state/orders.rs	375	OrderIntentVNext::close_trigger_invalid	plain		H2.Orders.close_trigger_invalid_refines	H2/Orders.lean	
+state/orders.rs	386	header	core models	yes	DC3.OrdersDecode.header_eq	DC3/OrdersDecode.lean	
+state/orders.rs	394	zero	core models	yes	P3.OrdIW.zero_eq	P3/OrdIW.lean	
+state/orders.rs	402	put16	plain		P3.OrdIW.put16_eq	P3/OrdIW.lean	
+state/orders.rs	407	put64	plain		P3.OrdIW.put64_eq	P3/OrdIW.lean	
+state/orders.rs	412	put_i64	plain		P3.OrdIW.put_i64_eq	P3/OrdIW.lean	
+state/orders.rs	417	put32	plain		P3.OrdIW.put32_eq	P3/OrdIW.lean	
+state/orders.rs	422	get16	plain		P3.OrdIW.get16_eq	P3/OrdIW.lean	
+state/orders.rs	431	get64	plain		P3.OrdIW.get64_eq	P3/OrdIW.lean	
+state/orders.rs	440	get_i64	plain		P3.OrdIW.get_i64_eq	P3/OrdIW.lean	
+state/orders.rs	449	get32	plain		P3.OrdIW.get32_eq	P3/OrdIW.lean	
+state/reward.rs	30	CloseRewardVNext::encode	plain		P3.RewardEnc.encode_spec	P3/RewardEnc.lean	
+state/reward.rs	56	CloseRewardVNext::decode	core models	yes	P3.RewardDec.decode_spec	P3/RewardDec.lean	
+state/reward.rs	84	read_array	plain		P3.RewardDec.read_array_eq	P3/RewardDec.lean	
+state/reward.rs	93	read_u64	plain		P3.RewardDec.read_u64_eq	P3/RewardDec.lean	
