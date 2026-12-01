@@ -425,3 +425,5 @@ Spec.MemberFlags
 Interface.MemberFlags
 Spec.FeedDepthRows
 Interface.FeedDepthRows
+Spec.RingRows
+Interface.RingRows
