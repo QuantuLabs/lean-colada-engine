@@ -552,7 +552,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 284 of 2
 | `state/cross.rs` | 235 | `read_array32` | Proven | `P3.CrossADec.read_array32_eq` | `P3/CrossADec.lean` |  |
 | `state/cross.rs` | 244 | `read_u64` | Proven | `P3.CrossADec.read_u64_eq` | `P3/CrossADec.lean` |  |
 | `state/cross.rs` | 255 | `write_array32` | One direction | `P3.CrossAEnc.step32` | `P3/CrossAEnc.lean` | stated for a write inside the slice; the length of the returned slice is not stated |
-| `state/cross.rs` | 260 | `write_u64` | Proven | `P3.CrossAEnc.step64` | `P3/CrossAEnc.lean` |  |
+| `state/cross.rs` | 260 | `write_u64` | Proven | `FIX9.CrossBytes.write_u64_total` | `FIX9/CrossBytes.lean` |  |
 | `state/episode.rs` | 38 | `VNextEpisodeCarry::encode` | Proven | `P12.EpisodeEnc.encode_spec` | `P12/EpisodeEnc.lean` |  |
 | `state/episode.rs` | 84 | `VNextEpisodeCarry::decode` | Proven, on shared models of Rust `core` | `P12.EpisodeDec.decode_spec` | `P12/EpisodeDec.lean` |  |
 | `state/episode.rs` | 118 | `VNextEpisodeCarry::net_pnl_quote_e6` | Proven, on shared models of Rust `core` | `P12.EpisodeDec.net_pnl_spec` | `P12/EpisodeDec.lean` |  |
