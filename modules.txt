@@ -440,3 +440,21 @@ Headline.CrowdPremium
 # Lane pl: the live close, live decrease and terminal exit planners (program source f1d121a7).
 # oracle::route, Mimir price normalisation (program source 5b65de6c): headline theorems.
 Headline.RouteMimir
+
+# The helper functions of accounting/ and oracle/ on every input (program source 5b65de6c).
+Spec.EvidenceHelpers
+Interface.EvidenceHelpers
+Interface.TerminalHelpers
+Interface.CloseHelpers
+Spec.CapsHelpers
+Interface.CapsHelpers
+Spec.MemberFlags
+Interface.MemberFlags
+Spec.FeedDepthRows
+Interface.FeedDepthRows
+Spec.RingRows
+Interface.RingRows
+Spec.ModuleRow
+Interface.ModuleRow
+Spec.LayoutRow
+Interface.LayoutRow
