@@ -10,8 +10,8 @@ for every row outside the two proven columns, its domain, hypothesis or model.
 
 | Column | Functions |
 |---|---:|
-| Proven | 248 |
-| Proven, on shared models of Rust `core` | 294 |
+| Proven | 247 |
+| Proven, on shared models of Rust `core` | 295 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
@@ -25,9 +25,9 @@ for every row outside the two proven columns, its domain, hypothesis or model.
   no body written by hand is in its chain, and its hypotheses hold for at least one input.
 - Proven, on shared models of Rust `core`: the same, where the extraction calls functions of Rust's
   `core` library, which the translator does not translate, through bodies written by hand that are
-  each proven equal to the one shared model of that function (`Shared/RustCore/`); the shared models
-  are compared with the Rust standard library on test vectors, not proven equal to it (294 of the
-  294 rows rest only on compared models).
+  each proven equal to the one shared model of that function, or through the shared model itself
+  (`Shared/RustCore/`); the shared models are compared with the Rust standard library on test
+  vectors, not proven equal to it (295 of the 295 rows rest only on compared models).
 - For a stated domain: the cited theorem holds on a stated domain (a length, a bound), the domain is
   named with the row below, and no theorem gives the result outside it or proves that every caller
   respects it.
@@ -84,8 +84,8 @@ stated contract.
 | `Headline/` | The headline theorems. Each one takes `Refines m` as a hypothesis and states a property of the functions of `m`. |
 | `Shared/Spec/`, `Shared/Props/`, `Shared/Interface/`, `Shared/Headline/` | The same layers for `colada-shared` at edba36ea. |
 | `TRUST.md` | What the theorems rely on. |
-| `Shared/RustCore/` | One model for each Rust `core` function that the extractions call and that the Aeneas library does not define (75 functions), with a theorem that characterises it for every input. `TRUST.md`, section 3, lists them. |
-| `tests/rustcore/` | Results of the Rust standard library for these models (28,836 calls, `rustc` 1.98.0), the Rust programs that produce them (`gen.rs`, `gen_adt.rs`) and the Lean programs that compare them with the models (`Compare.lean`, `CompareAdt.lean`). |
+| `Shared/RustCore/` | One model for each Rust `core` function that the extractions call and that the Aeneas library does not define (75 functions, and in `IterMut.lean` four for the iteration over mutable borrows), with a theorem that characterises it for every input. `TRUST.md`, section 3, lists them. |
+| `tests/rustcore/` | Results of the Rust standard library for these models (28,836 calls, and 4,394 for the iteration over mutable borrows; `rustc` 1.98.0), the Rust programs that produce them (`gen.rs`, `gen_adt.rs`, `gen_itermut.rs`) and the Lean programs that compare them with the models (`Compare.lean`, `CompareAdt.lean`, `CompareIterMut.lean`). |
 
 The Lean code extracted from the Rust, and the proofs that it satisfies each `Refines` structure,
 are kept outside this repository, next to the Rust source they come from. This repository builds
@@ -748,16 +748,16 @@ extraction read, or the extraction was taken again from the program's source at 
 | `quote::spread` | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `secure` | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `session` | 18 | 10 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::accounts` | 72 | 28 | 44 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::accounts` | 72 | 27 | 45 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::cross` | 14 | 11 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::episode` | 6 | 4 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::feed_oi` | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::matcher` | 33 | 19 | 14 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::orders` | 19 | 14 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::reward` | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **543** | **248** | **294** | **1** | **0** | **0** | **0** | **0** | **0** |
+| **Total** | **543** | **247** | **295** | **1** | **0** | **0** | **0** | **0** | **0** |
 
-In all, of the 543 functions: 248 proven, 294 proven on shared models of Rust `core`, 1 for a stated
+In all, of the 543 functions: 247 proven, 295 proven on shared models of Rust `core`, 1 for a stated
 domain, 0 under a stated hypothesis, 0 on a hand-written model, 0 one direction, 0 on a rewritten
 form and 0 not proven. Of the 471 functions of the census of d8a4d29f that are in the program at
 5b65de6c, 470 are in the two proven columns; of the 72 new functions, all 72.

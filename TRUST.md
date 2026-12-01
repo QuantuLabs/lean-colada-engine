@@ -13,7 +13,7 @@ d8a4d29f. Section 7 says the same for the Rust crate `colada-shared` at the prog
 edba36ea.
 
 The census of `README.md` counts, row by row, what holds for the same crate at the release commit
-5b65de6c (engine tree 35112c97): of its 543 functions, 248 proven, 294 proven on shared models of
+5b65de6c (engine tree 35112c97): of its 543 functions, 247 proven, 295 proven on shared models of
 Rust `core`, 1 for a stated domain, 0 under a stated hypothesis, 0 on a hand-written model, 0 one
 direction, 0 on a rewritten form and 0 not proven.
 
