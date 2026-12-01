@@ -169,7 +169,7 @@ theorem early_sound_closure (i : AtIn) (c : In) (hcert : (!c.increase || c.buy) 
 theorem early_certified (i : AtIn) {r : Nat × Nat} (hf : i.fieldBps < 10000)
     (h : i.early = some r) : i.certified = true := by
   unfold AtIn.early at h
-  rw [if_neg (Nat.not_le.mpr hf)] at h
+  rw [ite_eq_right (Nat.not_le.mpr hf)] at h
   cases hc : i.certified
   · simp only [hc, Bool.false_and, Bool.false_eq_true, ↓reduceIte, reduceCtorEq] at h
   · rfl
