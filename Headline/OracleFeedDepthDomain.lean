@@ -32,6 +32,10 @@ premise is read from that statement.
 * `domain_witness`, `classicLiveDepth_zeros651`, `feed_depth_zeros651`: on 651 zero bytes the
   domain holds, the live depth of the specification refuses with `InvalidAccountData`, and
   `feed_depth_usd` refuses with it.
+* `liveOne`, `domain_liveOne`, `classicLiveDepth_liveOne`, `feedDepthUsd_liveOne`,
+  `liveCap_liveOne`, `live_liveOne`, `feed_depth_liveOne`, `live_cap_liveOne`: on an account of
+  2,506 bytes with one row, the live depth is accepted (2^16), `feed_depth_usd` at minimum end
+  slot 0 accepts `(2^16, 1)` quoted in 6 decimals, and `live_cap` accepts 16,384.
 
 Not established here: anything outside the domain, where the three functions fail
 (`Interface.OracleFeedDepthDomain.FailsOutside`). In particular
@@ -373,5 +377,89 @@ theorem feed_depth_zeros651 (hc : Interface.OracleFeedDepth.Refines m)
     ∃ e, m.feed_depth_usd zeros651 minEnd = ok (.Err e) ∧
       m.code e = RealSpec.OracleEvidence.INVALID_ACCOUNT_DATA :=
   feed_depth_live_error_on hc h domain_zeros651 minEnd classicLiveDepth_zeros651
+
+/-! ## An account of one row with an accepted live depth -/
+
+/-- Byte `i` of `liveOne`, a feed of one row: row counts 1 and 0 (bytes 649 and 650), contributor
+    mask 1 (byte 294), configuration quoted in 6 decimals (byte 1,032, that is 913 + 119). The
+    row's descriptor at 1,558 has one external (byte 1,560), one member (byte 1,572) and a derived
+    binding (byte 1,573 is 2). Its ring at 1,958 opens with `MIMIRRNG` and has index 0 (byte
+    2,006), version 1 (byte 2,008), newest slot 0, value 2^16 (byte 2,072), completed end slot 1
+    (byte 2,406) and completed depth 2^24 (byte 2,441). The membership record at 2,502 is
+    `1, 0, 0, 1`. Every other byte is 0. -/
+def liveOneByte (i : Nat) : Nat :=
+  if i = 294 ∨ i = 649 ∨ i = 1560 ∨ i = 1572 ∨ i = 2008 ∨ i = 2072 ∨ i = 2406 ∨ i = 2441 ∨
+      i = 2502 ∨ i = 2505 then 1
+  else if i = 1032 then 6
+  else if i = 1573 then 2
+  else if 1958 ≤ i ∧ i < 1966 then RealSpec.OracleEvidence.RING_MAGIC[i - 1958]!
+  else 0
+
+/-- An account of 2,506 bytes, `liveOneByte`: its layout ends with the membership record of its
+    one row. -/
+def liveOne : Slice Std.U8 :=
+  Slice.from ((List.range 2506).map (fun i => ⟨BitVec.ofNat 8 (liveOneByte i)⟩))
+    (length_le_max (by rw [List.length_map, List.length_range]; decide))
+
+/-- An `Except` whose `toOption` is `some a` is `.ok a`. -/
+theorem eq_ok_of_toOption {α : Type} {e : Except Nat α} {a : α} (h : e.toOption = some a) :
+    e = .ok a := by
+  cases e with
+  | error c => cases h
+  | ok v => cases h; rfl
+
+/-- `liveOne` is in the domain. -/
+theorem domain_liveOne : Domain liveOne := by
+  unfold Domain
+  decide +kernel
+
+/-- A witness of the premise of `live_ok`: the live depth of the specification accepts `liveOne`,
+    with the value 2^16 of its one counted row. -/
+theorem classicLiveDepth_liveOne :
+    RealSpec.OracleEvidence.classicLiveDepth (vals liveOne) = .ok 65536 :=
+  eq_ok_of_toOption (by decide +kernel)
+
+/-- From the live depth 2^16, the feed depth of the specification on `liveOne` at minimum end slot
+    0 is `(2^16, 1)`: the row counts with completed depth 2^24, the quotation is in 6 decimals. -/
+theorem feedDepthUsd_liveOne : feedDepthUsd (.ok 65536) (vals liveOne) 0 = .ok (65536, 1) :=
+  eq_ok_of_toOption (by decide +kernel)
+
+/-- From the live depth 2^16, the live cap of the specification on `liveOne` is
+    `2^16 · 2500 / 10^4 = 16384` (one counted row). -/
+theorem liveCap_liveOne : liveCap (.ok 65536) (vals liveOne) = .ok 16384 :=
+  eq_ok_of_toOption (by decide +kernel)
+
+/-- On `liveOne`, `classic_live_depth` returns `Ok` of value 2^16. -/
+theorem live_liveOne (h : Interface.OracleFeedDepthDomain.Refines m) :
+    ∃ live : Std.U128, m.classic_live_depth liveOne = ok (.Ok live) ∧ live.val = 65536 :=
+  live_ok h domain_liveOne classicLiveDepth_liveOne
+
+/-- On `liveOne`, `feed_depth_usd` at minimum end slot 0 returns `Ok (d, k)` with `d` of value 2^16
+    and `k` of value 1, quoted in 6 decimals: with `domain_liveOne` and `classicLiveDepth_liveOne`,
+    the hypotheses of `feed_depth_six_on` hold together. -/
+theorem feed_depth_liveOne (h : Interface.OracleFeedDepthDomain.Refines m) :
+    (vals liveOne)[CONFIG_IMAGE + 119]! = 6 ∧
+      ∃ d k, m.feed_depth_usd liveOne 0#u64 = ok (.Ok (d, k)) ∧ d.val = 65536 ∧ k.val = 1 := by
+  refine ⟨by decide +kernel, ?_⟩
+  obtain ⟨r, hr, hs⟩ := h.feed_depth_usd liveOne 0#u64 domain_liveOne
+  have h0 : (0#u64 : Std.U64).val = 0 := by decide
+  rw [classicLiveDepth_liveOne, h0, feedDepthUsd_liveOne] at hs
+  cases r with
+  | Ok p =>
+    simp only [readR, Except.ok.injEq, Prod.mk.injEq] at hs
+    exact ⟨p.1, p.2, hr, hs.1, hs.2⟩
+  | Err e => simp only [readR] at hs; cases hs
+
+/-- On `liveOne`, `live_cap` returns `Ok` of value 16384: the hypothesis of `live_cap_le_cap_on`
+    and `live_cap_budget_on` holds. -/
+theorem live_cap_liveOne (h : Interface.OracleFeedDepthDomain.Refines m) :
+    ∃ b : Std.U128, m.live_cap liveOne = ok (.Ok b) ∧ b.val = 16384 := by
+  obtain ⟨r, hr, hs⟩ := h.live_cap liveOne domain_liveOne
+  rw [classicLiveDepth_liveOne, liveCap_liveOne] at hs
+  cases r with
+  | Ok b =>
+    simp only [readR, Except.ok.injEq] at hs
+    exact ⟨b, hr, hs⟩
+  | Err e => simp only [readR] at hs; cases hs
 
 end Headline.OracleFeedDepthDomain
