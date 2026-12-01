@@ -588,7 +588,8 @@ theorem stepPanics_never (rate : Nat) (r : Reference) (p slot : Nat) (unix : Int
 
 /-- Above the bound the Rust does panic: when the reference minus the allowed move still exceeds
     `P_MAX_Q32`, the range `[lo, hi]` is empty and every non-frozen step except a zero-move fresh
-    one reaches the inverted `clamp` (715 of the 20,000 differential vectors on `main`). -/
+    one reaches the inverted `clamp` (715 of the 20,000 differential vectors of the earlier
+    repository). -/
 theorem stepPanics_above (rate : Nat) (r : Reference) (p slot : Nat) (unix : Int) (mode : StepMode)
     (h : P_MAX_Q32 < r.refQ32 - stepDelta rate r slot unix) (hm : mode ≠ .frozen)
     (hz : ¬ (stepDelta rate r slot unix = 0 ∧ mode = .fresh)) : stepPanics rate
@@ -615,9 +616,9 @@ theorem stepChain_safe (r : Reference) (l : List (Nat × Nat × Int × StepMode)
       (fun j hj => hp j (List.mem_cons_of_mem _ hj))
 
 
-/-- A differential vector of `main` (`diff/sample/math.secure_reference_step.jsonl`) on which the
-    Rust panics `min > max`: an `Open` step from a reference above `P_MAX_Q32` with a slot earlier
-    than the stored one (zero allowed movement). -/
+/-- A differential vector of the earlier repository (`diff/sample/math.secure_reference_step.jsonl`)
+    on which the Rust panics `min > max`: an `Open` step from a reference above `P_MAX_Q32` with a
+    slot earlier than the stored one (zero allowed movement). -/
 theorem stepPanics_vector : stepPanics 200 ⟨true, 945228797002606842953818353979, 8628474613279768,
     -268435457⟩ 17069736459245831626 8628474613279690 (-268429973) .open := by
   have hd : stepDelta 200 ⟨true, 945228797002606842953818353979, 8628474613279768, -268435457⟩

@@ -15,8 +15,8 @@ Rust source: colada-engine/src/math.rs:518-633 (commit 5a45cbd).
 The 256-bit helpers used by `secure_fill` (`checked_mul_u64`, `div_rem_bounded`,
 `div_ceil_bounded`, `try_u64`) are taken at their exact `Nat` meaning: product (error at
 2^256), floor/ceil quotient (error only on a zero divisor), narrowing (error at 2^64). That
-those helpers compute exactly this is the subject of `Spec/U256.lean`; here every divisor is
-below 2^64, and every product below 2^192.
+those helpers compute exactly this is stated in `Interface/U256.lean` and `Interface/U256Ops.lean`;
+here every divisor is below 2^64, and every product below 2^192.
 -/
 
 namespace ColadaEngine.Secure

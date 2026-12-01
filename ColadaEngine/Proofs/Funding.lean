@@ -10,7 +10,8 @@ import ColadaEngine.Spec.Funding
 # Properties of the funding specification
 
 Proofs about the funding specification (`ColadaEngine/Spec/Funding.lean`).
-Every theorem is about the executable definitions the differential test runs.
+Every theorem is about the executable definitions that the differential test of the earlier
+repository runs.
 
 Rust source: `funding.rs` and `math.rs` under `colada-engine/src` at commit 5a45cbd, as
 `ColadaEngine.Spec.Funding` gives it.

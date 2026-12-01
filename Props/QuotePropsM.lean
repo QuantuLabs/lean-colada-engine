@@ -14,8 +14,8 @@ public import Mathlib.Order.MinMax
 
 Properties of the hand specification of the PropAMM pricing at the program candidate 006d4f53
 (`RealSpec.QuoteM`: spreads in bps · 2³², amounts and premiums rounded against the trader).
-Pure integer arithmetic; they carry over to the extracted Rust through the equality theorems of
-`RealEquiv.Quote*C`.
+Pure integer arithmetic; they carry over to the extracted Rust through the equality theorems kept
+outside this repository.
 
 Rust source: `quote/spread.rs` under `programs/engine/src` at commit 006d4f53, as `Spec.QuoteM`
 gives it.

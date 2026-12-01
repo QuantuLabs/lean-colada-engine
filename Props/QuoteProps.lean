@@ -13,7 +13,7 @@ import Mathlib.Order.MinMax
 
 Properties of the hand specification of the PropAMM pricing (`RealSpec.Quote`) that the product
 relies on. Pure integer arithmetic; they carry over to the extracted Rust through the equality
-theorems of `RealEquiv.Quote*`.
+theorems kept outside this repository.
 -/
 
 namespace RealSpec.Quote
