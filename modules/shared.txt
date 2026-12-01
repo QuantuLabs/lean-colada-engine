@@ -10,3 +10,10 @@ Shared.Interface.RetirementProof
 Shared.Headline.Hashes
 Shared.Headline.TerminalProof
 Shared.Headline.RetirementProof
+Shared.RustCore.Basic
+Shared.RustCore.Num
+Shared.RustCore.Convert
+Shared.RustCore.Option
+Shared.RustCore.Result
+Shared.RustCore.Cmp
+Shared.RustCore.Iter
