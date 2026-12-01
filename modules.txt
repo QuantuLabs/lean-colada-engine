@@ -430,3 +430,13 @@ Headline.IncreaseAt
 Spec.CrowdPremium
 Interface.CrowdPremium
 Headline.CrowdPremium
+
+# LEAN-P1: the closeout refresh and the two terminal freezes with the conversion they call; the increase with its three U256 operations; accounting::ring: the claim total, the plan writer and the claim payout; the settler reward expiry with the conversion and the margin encoder it calls; the reclassification and the non-oracle incident with the margin encoder; the bucket appliers and the terminal entry with the ring applier and the margin encoder; the terminal finalize of a position with the position encoder; the funding accrual, the observation-only terminal entry and the joint-observation acceptance with the solvency encoder.
+# LEAN-P2: codecs of state::accounts (solvency account, joint observation, position).
+# Lane p3: the byte codecs of state::{reward, cross, orders} (close reward, cross bucket, cross allocation, order intent records).
+# Lane p6 (oracle caps, route, admission, liveness): specifications, interfaces and headlines.
+# state/accounts.rs byte writers, readers and checks (lane p8): specification, properties, interface, headline.
+# LEAN-P13: the eight cross collateral moves of cross.rs, both ways, refusals included; the four conversions to ProgramError of error.rs (feature solana); wide of net_exposure_within_limit, stated alone; the cross moves with the two account encoders of state/cross.rs; the sampled collateral path of oracle::route with its two caps callees.
+# Lane pl: the live close, live decrease and terminal exit planners (program source f1d121a7).
+# oracle::route, Mimir price normalisation (program source 5b65de6c): headline theorems.
+Headline.RouteMimir
