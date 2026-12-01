@@ -22,10 +22,9 @@ and the proofs that it satisfies them are kept outside this repository.
 -/
 
 @[expose] public section
-open Aeneas Aeneas.Std Result
 
 namespace Headline.Session
-open Interface.Session RealSpec.SessionM RealSpec.SessionOrder
+open Aeneas Aeneas.Std Result Interface.Session RealSpec.SessionM RealSpec.SessionOrder
 
 variable {m : Model}
 

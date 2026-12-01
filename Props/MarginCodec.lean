@@ -392,7 +392,6 @@ variable (s : Margin) (hm : s.market.length = 32) (hd : s.descriptor.length = 32
   (hh : s.descriptorHash.length = 32) (hv : s.vault.length = 32)
 include hm hd hh hv
 
-/-- The pieces of the layout, written in place with `write`. -/
 macro "write_tac" : tactic => `(tactic| (
   unfold layout
   simp (disch := simp [MAGIC, *]) only [List.append_assoc, write_append_right, write_append_left,

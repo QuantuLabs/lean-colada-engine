@@ -6,7 +6,8 @@
 #   header       the first five lines are the copyright, license and authors block
 #   description  the first line after the imports opens the module description `/-! # Title`
 #   option       a `set_option` that is not scoped with `in`
-#   long         a line over 100 characters (a line with a URL excepted)
+#   long         a line over 100 characters (a line with a URL excepted, and a line in the body of
+#                a custom macro the module description names: the macro records its layout)
 #   construct    in code: axiom, sorry, admit, native_decide, opaque, partial, unsafe,
 #                noncomputable, implemented_by, grind, aesop, a custom macro, notation or syntax
 #                (a custom one whose quoted name the module description names in backquotes passes)
@@ -65,7 +66,7 @@ function finish_file() {
   if (!descok) report("description", lastimport + 1, "no module description `/-! # Title` right after the imports")
 }
 FNR == 1 { finish_file(); fname = FILENAME; depth = 0; instr = 0; hdr = 0; lastimport = 0
-           state = "head"; descok = 0; indesc = 0; desc = "" }
+           state = "head"; descok = 0; indesc = 0; desc = ""; inmacro = 0 }
 {
   line = $0
   if (FNR == 1 && line == "/-") hdr++
@@ -89,7 +90,9 @@ FNR == 1 { finish_file(); fname = FILENAME; depth = 0; instr = 0; hdr = 0; lasti
     state = "body"; if (line ~ /^# /) descok = 1
   }
   if (indesc) { desc = desc " " line; if (depth == 0) indesc = 0 }
-  if (chars(line) > 100 && line !~ /https?:\/\//) report("long", FNR, line)
+  if (line ~ /^[ \t]*$/) inmacro = 0
+  if (code ~ /^[ \t]*((local|scoped)[ \t]+)?macro[ \t]/ && stated(line)) inmacro = 1
+  if (chars(line) > 100 && line !~ /https?:\/\// && !inmacro) report("long", FNR, line)
   if (line ~ /TODO|FIXME/) report("todo", FNR, line)
   if (code ~ /^[ \t]*set_option[ \t]/ && code !~ /[ \t]in[ \t]*$/) report("option", FNR, line)
   pad = " " code " "
