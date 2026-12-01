@@ -1510,7 +1510,7 @@ determine it (`solvency_ext`); the equity as an integer, the requirement as a na
 **80.** `validate_vault_ledger` has its own model (`LedgerModel` in `Interface/AccountingMod.lean`):
 a margin read as the `Margin` of `Spec/OpenAllocation.lean`, the answer against `marketFree`. Its
 instance is the extraction of the live liability at d8a4d29f with the reading and the equality
-proven there (`rdG`, `ledger_refines`). That extraction and the one of item 3 declare the same
+proven there (`rdG`, `ledger_refines`). That extraction and the one of item 79 declare the same
 top-level instance, so no module imports both: the two instances and their axiom checks are in
 separate modules.
 
