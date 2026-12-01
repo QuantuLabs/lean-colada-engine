@@ -28,7 +28,9 @@ def adverse (delta : Int) (point exec : Nat) : Nat :=
 /-- `open_cost_quote_e6` (quote/execution.rs:118): what the price spread would have cost an Open of
     signed notional `delta` (quote e6). At the point the notional buys `|delta| / point` units;
     filling them at the execution price costs `adverse` more per unit. Rounded up:
-    `⌈|delta| · adverse / point⌉`. -/
+    `⌈|delta| · adverse / point⌉`. This is the value on success: the Rust refuses a zero point with
+    `InvalidOraclePrice` (where this formula gives `0`) and a cost above `u64::MAX` with
+    `Overflow`; the complete `Result` is `Interface.CandOpen.Refines.open_cost_quote_e6`. -/
 def openCost (delta : Int) (point exec : Nat) : Nat :=
   (delta.natAbs * adverse delta point exec + point - 1) / point
 
