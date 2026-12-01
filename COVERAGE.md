@@ -360,7 +360,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `oracle/liveness.rs` | 72 | `zero` | Proven, on shared models of Rust `core` | `DOM2.Live.zero_total` | `DOM2/Live/Total.lean` |  |
 | `oracle/liveness.rs` | 77 | `need` | Proven | `RealEquiv.LivenessHelpers.need_eq` | `RealEquiv/LivenessHelpers.lean` |  |
 | `oracle/liveness.rs` | 82 | `header_valid` | Proven, on shared models of Rust `core` | `RealEquiv.LivenessT1.header_valid_eq` | `RealEquiv/LivenessT1.lean` |  |
-| `oracle/liveness.rs` | 87 | `carried_shape` | Proven, on shared models of Rust `core` | `P6.LiveM.carried_shape_eq` | `P6/LiveM.lean` | for slices of 512 bytes or more, the only way it is called |
+| `oracle/liveness.rs` | 87 | `carried_shape` | Proven, on shared models of Rust `core` | `FIX13.LiveShape.carried_shape_total` | `FIX13/LiveShape.lean` |  |
 | `oracle/liveness.rs` | 128 | `validate_degraded` | Proven, on shared models of Rust `core` | `P6.LiveM.validate_degraded_eq` | `P6/LiveM.lean` | for slices of 512 bytes or more, the only way it is called |
 | `oracle/liveness.rs` | 167 | `classify` | Proven, on shared models of Rust `core` | `P6.LiveM.classify_eq` | `P6/LiveM.lean` |  |
 | `oracle/liveness.rs` | 178 | `timeout_reached` | Proven | `RealEquiv.ExitTimeout.timeout_reached_eq` | `RealEquiv/ExitTimeout.lean` |  |
