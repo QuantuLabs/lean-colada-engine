@@ -9,8 +9,10 @@
 # allowlist (the roots of this repository, Aeneas, Mathlib, Lean's own); a theorem the axiom
 # listing does not reach; a public file in no list, a listed module with no file, and lists that
 # differ from scripts/expected/modules.txt. Then runs scripts/lint.sh (the file conventions) and
-# scripts/axioms.sh on the same lists.
+# scripts/axioms.sh on the same lists. First, scripts/coverage.py --check refuses a COVERAGE.md
+# or a README.md census table that differs from coverage/census.tsv.
 cd "${0:A:h}/.." || exit 2
+python3 scripts/coverage.py --check || exit 1
 if [ -n "$1" ]; then
   [ -f modules/$1.txt ] || { echo "no list modules/$1.txt"; exit 2; }
   lists=(modules/$1.txt); roots=(${(C)1})

@@ -8,6 +8,7 @@ the function; its statement, as the build prints it, decides the column. Section
 commit 5b65de6c (engine tree 35112c97): the engine census" gives the table by Rust module and names,
 for every row outside the two proven columns, its domain, hypothesis or model.
 
+<!-- census:begin -->
 | Column | Functions |
 |---|---:|
 | Proven | 247 |
@@ -19,6 +20,7 @@ for every row outside the two proven columns, its domain, hypothesis or model.
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
+<!-- census:end -->
 
 - Proven: one cited theorem, about the function's own extracted definition, gives for every input
   the returned value and the exact failure; it takes no premise on the answer of another function,
