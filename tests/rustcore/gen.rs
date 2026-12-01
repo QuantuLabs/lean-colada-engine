@@ -14,6 +14,7 @@
 // One line per call: `function<TAB>input<TAB>...<TAB>result`, where the result is `ok v` (a
 // value, `true` or `false` included), `some v`, `none`, `err` (`Err` of a conversion) or
 // `panic`. Regenerating the file is optional: the comparison reads the committed vectors.
+// The models that take closures or instances have their vectors in `gen_adt.rs`.
 
 use std::convert::TryFrom;
 use std::panic;

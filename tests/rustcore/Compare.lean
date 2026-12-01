@@ -17,8 +17,8 @@ summary line; exits with code 1 when a line differs or names a function without 
 Run from the repository root:
 `lake env lean --run tests/rustcore/Compare.lean tests/rustcore/vectors.tsv`.
 
-The comparison covers the integer functions only; the `Option`, `Result`, comparison and
-iterator models take closures and instances and are characterised by their theorems.
+The comparison covers the integer functions; the models that take closures or instances
+(`Option`, `Result`, comparisons, iterators) are compared by `tests/rustcore/CompareAdt.lean`.
 -/
 
 open Aeneas Aeneas.Std

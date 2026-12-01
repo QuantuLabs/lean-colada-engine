@@ -1,0 +1,4351 @@
+option.and_then	none	ok None
+option.filter	none	ok None
+option.is_none_or	none	ok true
+option.ok_or_else	none	ok Err(9)
+option.or_else	none	ok Some(42)
+option.copied	none	ok None
+option.clone	none	ok None
+option.as_mut.write7	none	ok None
+option.question	none	ok None
+option.as_mut.ok_or.write7	none	ok (Err(9), None)
+option.map_or	none	0	ok 0
+option.map_or	none	7	ok 7
+option.and_then	0	ok None
+option.filter	0	ok Some(0)
+option.is_none_or	0	ok true
+option.ok_or_else	0	ok Ok(0)
+option.or_else	0	ok Some(0)
+option.copied	0	ok Some(0)
+option.clone	0	ok Some(0)
+option.as_mut.write7	0	ok Some(7)
+option.question	0	ok Some(0)
+option.as_mut.ok_or.write7	0	ok (Ok(0), Some(7))
+option.map_or	0	0	ok 0
+option.map_or	0	7	ok 0
+option.and_then	1	ok Some(0)
+option.filter	1	ok None
+option.is_none_or	1	ok false
+option.ok_or_else	1	ok Ok(1)
+option.or_else	1	ok Some(1)
+option.copied	1	ok Some(1)
+option.clone	1	ok Some(1)
+option.as_mut.write7	1	ok Some(7)
+option.question	1	ok Some(0)
+option.as_mut.ok_or.write7	1	ok (Ok(1), Some(7))
+option.map_or	1	0	ok 0
+option.map_or	1	7	ok 0
+option.and_then	2	ok Some(1)
+option.filter	2	ok Some(2)
+option.is_none_or	2	ok true
+option.ok_or_else	2	ok Ok(2)
+option.or_else	2	ok Some(2)
+option.copied	2	ok Some(2)
+option.clone	2	ok Some(2)
+option.as_mut.write7	2	ok Some(7)
+option.question	2	ok Some(1)
+option.as_mut.ok_or.write7	2	ok (Ok(2), Some(7))
+option.map_or	2	0	ok 0
+option.map_or	2	7	ok 0
+option.and_then	3	ok None
+option.filter	3	ok None
+option.is_none_or	3	ok false
+option.ok_or_else	3	ok Ok(3)
+option.or_else	3	ok Some(3)
+option.copied	3	ok Some(3)
+option.clone	3	ok Some(3)
+option.as_mut.write7	3	ok Some(7)
+option.question	3	ok Some(1)
+option.as_mut.ok_or.write7	3	ok (Ok(3), Some(7))
+option.map_or	3	0	ok 1
+option.map_or	3	7	ok 1
+option.and_then	4	ok Some(2)
+option.filter	4	ok Some(4)
+option.is_none_or	4	ok true
+option.ok_or_else	4	ok Ok(4)
+option.or_else	4	ok Some(4)
+option.copied	4	ok Some(4)
+option.clone	4	ok Some(4)
+option.as_mut.write7	4	ok Some(7)
+option.question	4	ok Some(2)
+option.as_mut.ok_or.write7	4	ok (Ok(4), Some(7))
+option.map_or	4	0	ok 1
+option.map_or	4	7	ok 1
+option.and_then	5	ok Some(2)
+option.filter	5	ok None
+option.is_none_or	5	ok false
+option.ok_or_else	5	ok Ok(5)
+option.or_else	5	ok Some(5)
+option.copied	5	ok Some(5)
+option.clone	5	ok Some(5)
+option.as_mut.write7	5	ok Some(7)
+option.question	5	ok Some(2)
+option.as_mut.ok_or.write7	5	ok (Ok(5), Some(7))
+option.map_or	5	0	ok 1
+option.map_or	5	7	ok 1
+option.and_then	6	ok None
+option.filter	6	ok Some(6)
+option.is_none_or	6	ok true
+option.ok_or_else	6	ok Ok(6)
+option.or_else	6	ok Some(6)
+option.copied	6	ok Some(6)
+option.clone	6	ok Some(6)
+option.as_mut.write7	6	ok Some(7)
+option.question	6	ok Some(3)
+option.as_mut.ok_or.write7	6	ok (Ok(6), Some(7))
+option.map_or	6	0	ok 2
+option.map_or	6	7	ok 2
+option.and_then	7	ok Some(3)
+option.filter	7	ok None
+option.is_none_or	7	ok false
+option.ok_or_else	7	ok Ok(7)
+option.or_else	7	ok Some(7)
+option.copied	7	ok Some(7)
+option.clone	7	ok Some(7)
+option.as_mut.write7	7	ok Some(7)
+option.question	7	ok Some(3)
+option.as_mut.ok_or.write7	7	ok (Ok(7), Some(7))
+option.map_or	7	0	ok 2
+option.map_or	7	7	ok 2
+option.and_then	8	ok Some(4)
+option.filter	8	ok Some(8)
+option.is_none_or	8	ok true
+option.ok_or_else	8	ok Ok(8)
+option.or_else	8	ok Some(8)
+option.copied	8	ok Some(8)
+option.clone	8	ok Some(8)
+option.as_mut.write7	8	ok Some(7)
+option.question	8	ok Some(4)
+option.as_mut.ok_or.write7	8	ok (Ok(8), Some(7))
+option.map_or	8	0	ok 2
+option.map_or	8	7	ok 2
+option.and_then	9	ok None
+option.filter	9	ok None
+option.is_none_or	9	ok false
+option.ok_or_else	9	ok Ok(9)
+option.or_else	9	ok Some(9)
+option.copied	9	ok Some(9)
+option.clone	9	ok Some(9)
+option.as_mut.write7	9	ok Some(7)
+option.question	9	ok Some(4)
+option.as_mut.ok_or.write7	9	ok (Ok(9), Some(7))
+option.map_or	9	0	ok 3
+option.map_or	9	7	ok 3
+option.and_then	10	ok Some(5)
+option.filter	10	ok Some(10)
+option.is_none_or	10	ok true
+option.ok_or_else	10	ok Ok(10)
+option.or_else	10	ok Some(10)
+option.copied	10	ok Some(10)
+option.clone	10	ok Some(10)
+option.as_mut.write7	10	ok Some(7)
+option.question	10	ok Some(5)
+option.as_mut.ok_or.write7	10	ok (Ok(10), Some(7))
+option.map_or	10	0	ok 3
+option.map_or	10	7	ok 3
+option.and_then	11	ok Some(5)
+option.filter	11	ok None
+option.is_none_or	11	ok false
+option.ok_or_else	11	ok Ok(11)
+option.or_else	11	ok Some(11)
+option.copied	11	ok Some(11)
+option.clone	11	ok Some(11)
+option.as_mut.write7	11	ok Some(7)
+option.question	11	ok Some(5)
+option.as_mut.ok_or.write7	11	ok (Ok(11), Some(7))
+option.map_or	11	0	ok 3
+option.map_or	11	7	ok 3
+option.and_then	12	ok None
+option.filter	12	ok Some(12)
+option.is_none_or	12	ok true
+option.ok_or_else	12	ok Ok(12)
+option.or_else	12	ok Some(12)
+option.copied	12	ok Some(12)
+option.clone	12	ok Some(12)
+option.as_mut.write7	12	ok Some(7)
+option.question	12	ok Some(6)
+option.as_mut.ok_or.write7	12	ok (Ok(12), Some(7))
+option.map_or	12	0	ok 4
+option.map_or	12	7	ok 4
+option.and_then	4294967296	ok Some(2147483648)
+option.filter	4294967296	ok Some(4294967296)
+option.is_none_or	4294967296	ok true
+option.ok_or_else	4294967296	ok Ok(4294967296)
+option.or_else	4294967296	ok Some(4294967296)
+option.copied	4294967296	ok Some(4294967296)
+option.clone	4294967296	ok Some(4294967296)
+option.as_mut.write7	4294967296	ok Some(7)
+option.question	4294967296	ok Some(2147483648)
+option.as_mut.ok_or.write7	4294967296	ok (Ok(4294967296), Some(7))
+option.map_or	4294967296	0	ok 1431655765
+option.map_or	4294967296	7	ok 1431655765
+option.and_then	18446744073709551613	ok Some(9223372036854775806)
+option.filter	18446744073709551613	ok None
+option.is_none_or	18446744073709551613	ok false
+option.ok_or_else	18446744073709551613	ok Ok(18446744073709551613)
+option.or_else	18446744073709551613	ok Some(18446744073709551613)
+option.copied	18446744073709551613	ok Some(18446744073709551613)
+option.clone	18446744073709551613	ok Some(18446744073709551613)
+option.as_mut.write7	18446744073709551613	ok Some(7)
+option.question	18446744073709551613	ok Some(9223372036854775806)
+option.as_mut.ok_or.write7	18446744073709551613	ok (Ok(18446744073709551613), Some(7))
+option.map_or	18446744073709551613	0	ok 6148914691236517204
+option.map_or	18446744073709551613	7	ok 6148914691236517204
+option.and_then	18446744073709551614	ok Some(9223372036854775807)
+option.filter	18446744073709551614	ok Some(18446744073709551614)
+option.is_none_or	18446744073709551614	ok true
+option.ok_or_else	18446744073709551614	ok Ok(18446744073709551614)
+option.or_else	18446744073709551614	ok Some(18446744073709551614)
+option.copied	18446744073709551614	ok Some(18446744073709551614)
+option.clone	18446744073709551614	ok Some(18446744073709551614)
+option.as_mut.write7	18446744073709551614	ok Some(7)
+option.question	18446744073709551614	ok Some(9223372036854775807)
+option.as_mut.ok_or.write7	18446744073709551614	ok (Ok(18446744073709551614), Some(7))
+option.map_or	18446744073709551614	0	ok 6148914691236517204
+option.map_or	18446744073709551614	7	ok 6148914691236517204
+option.and_then	18446744073709551615	ok None
+option.filter	18446744073709551615	ok None
+option.is_none_or	18446744073709551615	ok false
+option.ok_or_else	18446744073709551615	ok Ok(18446744073709551615)
+option.or_else	18446744073709551615	ok Some(18446744073709551615)
+option.copied	18446744073709551615	ok Some(18446744073709551615)
+option.clone	18446744073709551615	ok Some(18446744073709551615)
+option.as_mut.write7	18446744073709551615	ok Some(7)
+option.question	18446744073709551615	ok Some(9223372036854775807)
+option.as_mut.ok_or.write7	18446744073709551615	ok (Ok(18446744073709551615), Some(7))
+option.map_or	18446744073709551615	0	ok 6148914691236517205
+option.map_or	18446744073709551615	7	ok 6148914691236517205
+option.eq	none	none	ok true
+option.eq	none	0	ok false
+option.eq	none	1	ok false
+option.eq	none	2	ok false
+option.eq	none	3	ok false
+option.eq	none	6	ok false
+option.eq	none	7	ok false
+option.eq	none	18446744073709551614	ok false
+option.eq	none	18446744073709551615	ok false
+option.eq	0	none	ok false
+option.eq	0	0	ok true
+option.eq	0	1	ok false
+option.eq	0	2	ok false
+option.eq	0	3	ok false
+option.eq	0	6	ok false
+option.eq	0	7	ok false
+option.eq	0	18446744073709551614	ok false
+option.eq	0	18446744073709551615	ok false
+option.eq	1	none	ok false
+option.eq	1	0	ok false
+option.eq	1	1	ok true
+option.eq	1	2	ok false
+option.eq	1	3	ok false
+option.eq	1	6	ok false
+option.eq	1	7	ok false
+option.eq	1	18446744073709551614	ok false
+option.eq	1	18446744073709551615	ok false
+option.eq	2	none	ok false
+option.eq	2	0	ok false
+option.eq	2	1	ok false
+option.eq	2	2	ok true
+option.eq	2	3	ok false
+option.eq	2	6	ok false
+option.eq	2	7	ok false
+option.eq	2	18446744073709551614	ok false
+option.eq	2	18446744073709551615	ok false
+option.eq	3	none	ok false
+option.eq	3	0	ok false
+option.eq	3	1	ok false
+option.eq	3	2	ok false
+option.eq	3	3	ok true
+option.eq	3	6	ok false
+option.eq	3	7	ok false
+option.eq	3	18446744073709551614	ok false
+option.eq	3	18446744073709551615	ok false
+option.eq	6	none	ok false
+option.eq	6	0	ok false
+option.eq	6	1	ok false
+option.eq	6	2	ok false
+option.eq	6	3	ok false
+option.eq	6	6	ok true
+option.eq	6	7	ok false
+option.eq	6	18446744073709551614	ok false
+option.eq	6	18446744073709551615	ok false
+option.eq	7	none	ok false
+option.eq	7	0	ok false
+option.eq	7	1	ok false
+option.eq	7	2	ok false
+option.eq	7	3	ok false
+option.eq	7	6	ok false
+option.eq	7	7	ok true
+option.eq	7	18446744073709551614	ok false
+option.eq	7	18446744073709551615	ok false
+option.eq	18446744073709551614	none	ok false
+option.eq	18446744073709551614	0	ok false
+option.eq	18446744073709551614	1	ok false
+option.eq	18446744073709551614	2	ok false
+option.eq	18446744073709551614	3	ok false
+option.eq	18446744073709551614	6	ok false
+option.eq	18446744073709551614	7	ok false
+option.eq	18446744073709551614	18446744073709551614	ok true
+option.eq	18446744073709551614	18446744073709551615	ok false
+option.eq	18446744073709551615	none	ok false
+option.eq	18446744073709551615	0	ok false
+option.eq	18446744073709551615	1	ok false
+option.eq	18446744073709551615	2	ok false
+option.eq	18446744073709551615	3	ok false
+option.eq	18446744073709551615	6	ok false
+option.eq	18446744073709551615	7	ok false
+option.eq	18446744073709551615	18446744073709551614	ok false
+option.eq	18446744073709551615	18446744073709551615	ok true
+option.transpose	none	ok Ok(None)
+option.transpose	ok:0	ok Ok(Some(0))
+option.transpose	err:0	ok Err(0)
+option.transpose	ok:1	ok Ok(Some(1))
+option.transpose	err:1	ok Err(1)
+option.transpose	ok:2	ok Ok(Some(2))
+option.transpose	err:2	ok Err(2)
+option.transpose	ok:3	ok Ok(Some(3))
+option.transpose	err:3	ok Err(3)
+option.transpose	ok:4	ok Ok(Some(4))
+option.transpose	err:4	ok Err(4)
+option.transpose	ok:5	ok Ok(Some(5))
+option.transpose	err:5	ok Err(5)
+option.transpose	ok:6	ok Ok(Some(6))
+option.transpose	err:6	ok Err(6)
+option.transpose	ok:7	ok Ok(Some(7))
+option.transpose	err:7	ok Err(7)
+option.transpose	ok:8	ok Ok(Some(8))
+option.transpose	err:8	ok Err(8)
+option.transpose	ok:9	ok Ok(Some(9))
+option.transpose	err:9	ok Err(9)
+option.transpose	ok:10	ok Ok(Some(10))
+option.transpose	err:10	ok Err(10)
+option.transpose	ok:11	ok Ok(Some(11))
+option.transpose	err:11	ok Err(11)
+option.transpose	ok:12	ok Ok(Some(12))
+option.transpose	err:12	ok Err(12)
+option.transpose	ok:4294967296	ok Ok(Some(4294967296))
+option.transpose	err:4294967296	ok Err(4294967296)
+option.transpose	ok:18446744073709551613	ok Ok(Some(18446744073709551613))
+option.transpose	err:18446744073709551613	ok Err(18446744073709551613)
+option.transpose	ok:18446744073709551614	ok Ok(Some(18446744073709551614))
+option.transpose	err:18446744073709551614	ok Err(18446744073709551614)
+option.transpose	ok:18446744073709551615	ok Ok(Some(18446744073709551615))
+option.transpose	err:18446744073709551615	ok Err(18446744073709551615)
+bool.then_some	false	0	ok None
+bool.then_some	false	1	ok None
+bool.then_some	false	2	ok None
+bool.then_some	false	3	ok None
+bool.then_some	false	6	ok None
+bool.then_some	false	7	ok None
+bool.then_some	false	18446744073709551614	ok None
+bool.then_some	false	18446744073709551615	ok None
+bool.then_some	true	0	ok Some(0)
+bool.then_some	true	1	ok Some(1)
+bool.then_some	true	2	ok Some(2)
+bool.then_some	true	3	ok Some(3)
+bool.then_some	true	6	ok Some(6)
+bool.then_some	true	7	ok Some(7)
+bool.then_some	true	18446744073709551614	ok Some(18446744073709551614)
+bool.then_some	true	18446744073709551615	ok Some(18446744073709551615)
+result.and_then	ok:0	ok Err(0)
+result.is_err	ok:0	ok false
+result.is_ok_and	ok:0	ok true
+result.ok	ok:0	ok Some(0)
+result.unwrap_or_else	ok:0	ok 0
+result.map_or	ok:0	0	ok 0
+result.map_or	ok:0	7	ok 0
+result.as_mut.question.write7	ok:0	ok (Ok(()), 7)
+result.and_then	err:0	ok Err(0)
+result.is_err	err:0	ok true
+result.is_ok_and	err:0	ok false
+result.ok	err:0	ok None
+result.unwrap_or_else	err:0	ok 0
+result.map_or	err:0	0	ok 0
+result.map_or	err:0	7	ok 7
+result.as_mut.question.write7	err:0	ok (Err(0), -)
+result.and_then	ok:1	ok Ok(0)
+result.is_err	ok:1	ok false
+result.is_ok_and	ok:1	ok false
+result.ok	ok:1	ok Some(1)
+result.unwrap_or_else	ok:1	ok 1
+result.map_or	ok:1	0	ok 0
+result.map_or	ok:1	7	ok 0
+result.as_mut.question.write7	ok:1	ok (Ok(()), 7)
+result.and_then	err:1	ok Err(1)
+result.is_err	err:1	ok true
+result.is_ok_and	err:1	ok false
+result.ok	err:1	ok None
+result.unwrap_or_else	err:1	ok 0
+result.map_or	err:1	0	ok 0
+result.map_or	err:1	7	ok 7
+result.as_mut.question.write7	err:1	ok (Err(1), -)
+result.and_then	ok:2	ok Ok(1)
+result.is_err	ok:2	ok false
+result.is_ok_and	ok:2	ok true
+result.ok	ok:2	ok Some(2)
+result.unwrap_or_else	ok:2	ok 2
+result.map_or	ok:2	0	ok 0
+result.map_or	ok:2	7	ok 0
+result.as_mut.question.write7	ok:2	ok (Ok(()), 7)
+result.and_then	err:2	ok Err(2)
+result.is_err	err:2	ok true
+result.is_ok_and	err:2	ok false
+result.ok	err:2	ok None
+result.unwrap_or_else	err:2	ok 1
+result.map_or	err:2	0	ok 0
+result.map_or	err:2	7	ok 7
+result.as_mut.question.write7	err:2	ok (Err(2), -)
+result.and_then	ok:3	ok Err(3)
+result.is_err	ok:3	ok false
+result.is_ok_and	ok:3	ok false
+result.ok	ok:3	ok Some(3)
+result.unwrap_or_else	ok:3	ok 3
+result.map_or	ok:3	0	ok 1
+result.map_or	ok:3	7	ok 1
+result.as_mut.question.write7	ok:3	ok (Ok(()), 7)
+result.and_then	err:3	ok Err(3)
+result.is_err	err:3	ok true
+result.is_ok_and	err:3	ok false
+result.ok	err:3	ok None
+result.unwrap_or_else	err:3	ok 1
+result.map_or	err:3	0	ok 0
+result.map_or	err:3	7	ok 7
+result.as_mut.question.write7	err:3	ok (Err(3), -)
+result.and_then	ok:4	ok Ok(2)
+result.is_err	ok:4	ok false
+result.is_ok_and	ok:4	ok true
+result.ok	ok:4	ok Some(4)
+result.unwrap_or_else	ok:4	ok 4
+result.map_or	ok:4	0	ok 1
+result.map_or	ok:4	7	ok 1
+result.as_mut.question.write7	ok:4	ok (Ok(()), 7)
+result.and_then	err:4	ok Err(4)
+result.is_err	err:4	ok true
+result.is_ok_and	err:4	ok false
+result.ok	err:4	ok None
+result.unwrap_or_else	err:4	ok 2
+result.map_or	err:4	0	ok 0
+result.map_or	err:4	7	ok 7
+result.as_mut.question.write7	err:4	ok (Err(4), -)
+result.and_then	ok:5	ok Ok(2)
+result.is_err	ok:5	ok false
+result.is_ok_and	ok:5	ok false
+result.ok	ok:5	ok Some(5)
+result.unwrap_or_else	ok:5	ok 5
+result.map_or	ok:5	0	ok 1
+result.map_or	ok:5	7	ok 1
+result.as_mut.question.write7	ok:5	ok (Ok(()), 7)
+result.and_then	err:5	ok Err(5)
+result.is_err	err:5	ok true
+result.is_ok_and	err:5	ok false
+result.ok	err:5	ok None
+result.unwrap_or_else	err:5	ok 2
+result.map_or	err:5	0	ok 0
+result.map_or	err:5	7	ok 7
+result.as_mut.question.write7	err:5	ok (Err(5), -)
+result.and_then	ok:6	ok Err(6)
+result.is_err	ok:6	ok false
+result.is_ok_and	ok:6	ok true
+result.ok	ok:6	ok Some(6)
+result.unwrap_or_else	ok:6	ok 6
+result.map_or	ok:6	0	ok 2
+result.map_or	ok:6	7	ok 2
+result.as_mut.question.write7	ok:6	ok (Ok(()), 7)
+result.and_then	err:6	ok Err(6)
+result.is_err	err:6	ok true
+result.is_ok_and	err:6	ok false
+result.ok	err:6	ok None
+result.unwrap_or_else	err:6	ok 3
+result.map_or	err:6	0	ok 0
+result.map_or	err:6	7	ok 7
+result.as_mut.question.write7	err:6	ok (Err(6), -)
+result.and_then	ok:7	ok Ok(3)
+result.is_err	ok:7	ok false
+result.is_ok_and	ok:7	ok false
+result.ok	ok:7	ok Some(7)
+result.unwrap_or_else	ok:7	ok 7
+result.map_or	ok:7	0	ok 2
+result.map_or	ok:7	7	ok 2
+result.as_mut.question.write7	ok:7	ok (Ok(()), 7)
+result.and_then	err:7	ok Err(7)
+result.is_err	err:7	ok true
+result.is_ok_and	err:7	ok false
+result.ok	err:7	ok None
+result.unwrap_or_else	err:7	ok 3
+result.map_or	err:7	0	ok 0
+result.map_or	err:7	7	ok 7
+result.as_mut.question.write7	err:7	ok (Err(7), -)
+result.and_then	ok:8	ok Ok(4)
+result.is_err	ok:8	ok false
+result.is_ok_and	ok:8	ok true
+result.ok	ok:8	ok Some(8)
+result.unwrap_or_else	ok:8	ok 8
+result.map_or	ok:8	0	ok 2
+result.map_or	ok:8	7	ok 2
+result.as_mut.question.write7	ok:8	ok (Ok(()), 7)
+result.and_then	err:8	ok Err(8)
+result.is_err	err:8	ok true
+result.is_ok_and	err:8	ok false
+result.ok	err:8	ok None
+result.unwrap_or_else	err:8	ok 4
+result.map_or	err:8	0	ok 0
+result.map_or	err:8	7	ok 7
+result.as_mut.question.write7	err:8	ok (Err(8), -)
+result.and_then	ok:9	ok Err(9)
+result.is_err	ok:9	ok false
+result.is_ok_and	ok:9	ok false
+result.ok	ok:9	ok Some(9)
+result.unwrap_or_else	ok:9	ok 9
+result.map_or	ok:9	0	ok 3
+result.map_or	ok:9	7	ok 3
+result.as_mut.question.write7	ok:9	ok (Ok(()), 7)
+result.and_then	err:9	ok Err(9)
+result.is_err	err:9	ok true
+result.is_ok_and	err:9	ok false
+result.ok	err:9	ok None
+result.unwrap_or_else	err:9	ok 4
+result.map_or	err:9	0	ok 0
+result.map_or	err:9	7	ok 7
+result.as_mut.question.write7	err:9	ok (Err(9), -)
+result.and_then	ok:10	ok Ok(5)
+result.is_err	ok:10	ok false
+result.is_ok_and	ok:10	ok true
+result.ok	ok:10	ok Some(10)
+result.unwrap_or_else	ok:10	ok 10
+result.map_or	ok:10	0	ok 3
+result.map_or	ok:10	7	ok 3
+result.as_mut.question.write7	ok:10	ok (Ok(()), 7)
+result.and_then	err:10	ok Err(10)
+result.is_err	err:10	ok true
+result.is_ok_and	err:10	ok false
+result.ok	err:10	ok None
+result.unwrap_or_else	err:10	ok 5
+result.map_or	err:10	0	ok 0
+result.map_or	err:10	7	ok 7
+result.as_mut.question.write7	err:10	ok (Err(10), -)
+result.and_then	ok:11	ok Ok(5)
+result.is_err	ok:11	ok false
+result.is_ok_and	ok:11	ok false
+result.ok	ok:11	ok Some(11)
+result.unwrap_or_else	ok:11	ok 11
+result.map_or	ok:11	0	ok 3
+result.map_or	ok:11	7	ok 3
+result.as_mut.question.write7	ok:11	ok (Ok(()), 7)
+result.and_then	err:11	ok Err(11)
+result.is_err	err:11	ok true
+result.is_ok_and	err:11	ok false
+result.ok	err:11	ok None
+result.unwrap_or_else	err:11	ok 5
+result.map_or	err:11	0	ok 0
+result.map_or	err:11	7	ok 7
+result.as_mut.question.write7	err:11	ok (Err(11), -)
+result.and_then	ok:12	ok Err(12)
+result.is_err	ok:12	ok false
+result.is_ok_and	ok:12	ok true
+result.ok	ok:12	ok Some(12)
+result.unwrap_or_else	ok:12	ok 12
+result.map_or	ok:12	0	ok 4
+result.map_or	ok:12	7	ok 4
+result.as_mut.question.write7	ok:12	ok (Ok(()), 7)
+result.and_then	err:12	ok Err(12)
+result.is_err	err:12	ok true
+result.is_ok_and	err:12	ok false
+result.ok	err:12	ok None
+result.unwrap_or_else	err:12	ok 6
+result.map_or	err:12	0	ok 0
+result.map_or	err:12	7	ok 7
+result.as_mut.question.write7	err:12	ok (Err(12), -)
+result.and_then	ok:4294967296	ok Ok(2147483648)
+result.is_err	ok:4294967296	ok false
+result.is_ok_and	ok:4294967296	ok true
+result.ok	ok:4294967296	ok Some(4294967296)
+result.unwrap_or_else	ok:4294967296	ok 4294967296
+result.map_or	ok:4294967296	0	ok 1431655765
+result.map_or	ok:4294967296	7	ok 1431655765
+result.as_mut.question.write7	ok:4294967296	ok (Ok(()), 7)
+result.and_then	err:4294967296	ok Err(4294967296)
+result.is_err	err:4294967296	ok true
+result.is_ok_and	err:4294967296	ok false
+result.ok	err:4294967296	ok None
+result.unwrap_or_else	err:4294967296	ok 2147483648
+result.map_or	err:4294967296	0	ok 0
+result.map_or	err:4294967296	7	ok 7
+result.as_mut.question.write7	err:4294967296	ok (Err(4294967296), -)
+result.and_then	ok:18446744073709551613	ok Ok(9223372036854775806)
+result.is_err	ok:18446744073709551613	ok false
+result.is_ok_and	ok:18446744073709551613	ok false
+result.ok	ok:18446744073709551613	ok Some(18446744073709551613)
+result.unwrap_or_else	ok:18446744073709551613	ok 18446744073709551613
+result.map_or	ok:18446744073709551613	0	ok 6148914691236517204
+result.map_or	ok:18446744073709551613	7	ok 6148914691236517204
+result.as_mut.question.write7	ok:18446744073709551613	ok (Ok(()), 7)
+result.and_then	err:18446744073709551613	ok Err(18446744073709551613)
+result.is_err	err:18446744073709551613	ok true
+result.is_ok_and	err:18446744073709551613	ok false
+result.ok	err:18446744073709551613	ok None
+result.unwrap_or_else	err:18446744073709551613	ok 9223372036854775806
+result.map_or	err:18446744073709551613	0	ok 0
+result.map_or	err:18446744073709551613	7	ok 7
+result.as_mut.question.write7	err:18446744073709551613	ok (Err(18446744073709551613), -)
+result.and_then	ok:18446744073709551614	ok Ok(9223372036854775807)
+result.is_err	ok:18446744073709551614	ok false
+result.is_ok_and	ok:18446744073709551614	ok true
+result.ok	ok:18446744073709551614	ok Some(18446744073709551614)
+result.unwrap_or_else	ok:18446744073709551614	ok 18446744073709551614
+result.map_or	ok:18446744073709551614	0	ok 6148914691236517204
+result.map_or	ok:18446744073709551614	7	ok 6148914691236517204
+result.as_mut.question.write7	ok:18446744073709551614	ok (Ok(()), 7)
+result.and_then	err:18446744073709551614	ok Err(18446744073709551614)
+result.is_err	err:18446744073709551614	ok true
+result.is_ok_and	err:18446744073709551614	ok false
+result.ok	err:18446744073709551614	ok None
+result.unwrap_or_else	err:18446744073709551614	ok 9223372036854775807
+result.map_or	err:18446744073709551614	0	ok 0
+result.map_or	err:18446744073709551614	7	ok 7
+result.as_mut.question.write7	err:18446744073709551614	ok (Err(18446744073709551614), -)
+result.and_then	ok:18446744073709551615	ok Err(18446744073709551615)
+result.is_err	ok:18446744073709551615	ok false
+result.is_ok_and	ok:18446744073709551615	ok false
+result.ok	ok:18446744073709551615	ok Some(18446744073709551615)
+result.unwrap_or_else	ok:18446744073709551615	ok 18446744073709551615
+result.map_or	ok:18446744073709551615	0	ok 6148914691236517205
+result.map_or	ok:18446744073709551615	7	ok 6148914691236517205
+result.as_mut.question.write7	ok:18446744073709551615	ok (Ok(()), 7)
+result.and_then	err:18446744073709551615	ok Err(18446744073709551615)
+result.is_err	err:18446744073709551615	ok true
+result.is_ok_and	err:18446744073709551615	ok false
+result.ok	err:18446744073709551615	ok None
+result.unwrap_or_else	err:18446744073709551615	ok 9223372036854775807
+result.map_or	err:18446744073709551615	0	ok 0
+result.map_or	err:18446744073709551615	7	ok 7
+result.as_mut.question.write7	err:18446744073709551615	ok (Err(18446744073709551615), -)
+result.or	ok:0	ok:0	ok Ok(0)
+result.or	ok:0	err:0	ok Ok(0)
+result.or	ok:0	ok:1	ok Ok(0)
+result.or	ok:0	err:1	ok Ok(0)
+result.or	ok:0	ok:2	ok Ok(0)
+result.or	ok:0	err:2	ok Ok(0)
+result.or	ok:0	ok:3	ok Ok(0)
+result.or	ok:0	err:3	ok Ok(0)
+result.or	ok:0	ok:6	ok Ok(0)
+result.or	ok:0	err:6	ok Ok(0)
+result.or	ok:0	ok:7	ok Ok(0)
+result.or	ok:0	err:7	ok Ok(0)
+result.or	ok:0	ok:18446744073709551614	ok Ok(0)
+result.or	ok:0	err:18446744073709551614	ok Ok(0)
+result.or	ok:0	ok:18446744073709551615	ok Ok(0)
+result.or	ok:0	err:18446744073709551615	ok Ok(0)
+result.or	err:0	ok:0	ok Ok(0)
+result.or	err:0	err:0	ok Err(0)
+result.or	err:0	ok:1	ok Ok(1)
+result.or	err:0	err:1	ok Err(1)
+result.or	err:0	ok:2	ok Ok(2)
+result.or	err:0	err:2	ok Err(2)
+result.or	err:0	ok:3	ok Ok(3)
+result.or	err:0	err:3	ok Err(3)
+result.or	err:0	ok:6	ok Ok(6)
+result.or	err:0	err:6	ok Err(6)
+result.or	err:0	ok:7	ok Ok(7)
+result.or	err:0	err:7	ok Err(7)
+result.or	err:0	ok:18446744073709551614	ok Ok(18446744073709551614)
+result.or	err:0	err:18446744073709551614	ok Err(18446744073709551614)
+result.or	err:0	ok:18446744073709551615	ok Ok(18446744073709551615)
+result.or	err:0	err:18446744073709551615	ok Err(18446744073709551615)
+result.or	ok:1	ok:0	ok Ok(1)
+result.or	ok:1	err:0	ok Ok(1)
+result.or	ok:1	ok:1	ok Ok(1)
+result.or	ok:1	err:1	ok Ok(1)
+result.or	ok:1	ok:2	ok Ok(1)
+result.or	ok:1	err:2	ok Ok(1)
+result.or	ok:1	ok:3	ok Ok(1)
+result.or	ok:1	err:3	ok Ok(1)
+result.or	ok:1	ok:6	ok Ok(1)
+result.or	ok:1	err:6	ok Ok(1)
+result.or	ok:1	ok:7	ok Ok(1)
+result.or	ok:1	err:7	ok Ok(1)
+result.or	ok:1	ok:18446744073709551614	ok Ok(1)
+result.or	ok:1	err:18446744073709551614	ok Ok(1)
+result.or	ok:1	ok:18446744073709551615	ok Ok(1)
+result.or	ok:1	err:18446744073709551615	ok Ok(1)
+result.or	err:1	ok:0	ok Ok(0)
+result.or	err:1	err:0	ok Err(0)
+result.or	err:1	ok:1	ok Ok(1)
+result.or	err:1	err:1	ok Err(1)
+result.or	err:1	ok:2	ok Ok(2)
+result.or	err:1	err:2	ok Err(2)
+result.or	err:1	ok:3	ok Ok(3)
+result.or	err:1	err:3	ok Err(3)
+result.or	err:1	ok:6	ok Ok(6)
+result.or	err:1	err:6	ok Err(6)
+result.or	err:1	ok:7	ok Ok(7)
+result.or	err:1	err:7	ok Err(7)
+result.or	err:1	ok:18446744073709551614	ok Ok(18446744073709551614)
+result.or	err:1	err:18446744073709551614	ok Err(18446744073709551614)
+result.or	err:1	ok:18446744073709551615	ok Ok(18446744073709551615)
+result.or	err:1	err:18446744073709551615	ok Err(18446744073709551615)
+result.or	ok:2	ok:0	ok Ok(2)
+result.or	ok:2	err:0	ok Ok(2)
+result.or	ok:2	ok:1	ok Ok(2)
+result.or	ok:2	err:1	ok Ok(2)
+result.or	ok:2	ok:2	ok Ok(2)
+result.or	ok:2	err:2	ok Ok(2)
+result.or	ok:2	ok:3	ok Ok(2)
+result.or	ok:2	err:3	ok Ok(2)
+result.or	ok:2	ok:6	ok Ok(2)
+result.or	ok:2	err:6	ok Ok(2)
+result.or	ok:2	ok:7	ok Ok(2)
+result.or	ok:2	err:7	ok Ok(2)
+result.or	ok:2	ok:18446744073709551614	ok Ok(2)
+result.or	ok:2	err:18446744073709551614	ok Ok(2)
+result.or	ok:2	ok:18446744073709551615	ok Ok(2)
+result.or	ok:2	err:18446744073709551615	ok Ok(2)
+result.or	err:2	ok:0	ok Ok(0)
+result.or	err:2	err:0	ok Err(0)
+result.or	err:2	ok:1	ok Ok(1)
+result.or	err:2	err:1	ok Err(1)
+result.or	err:2	ok:2	ok Ok(2)
+result.or	err:2	err:2	ok Err(2)
+result.or	err:2	ok:3	ok Ok(3)
+result.or	err:2	err:3	ok Err(3)
+result.or	err:2	ok:6	ok Ok(6)
+result.or	err:2	err:6	ok Err(6)
+result.or	err:2	ok:7	ok Ok(7)
+result.or	err:2	err:7	ok Err(7)
+result.or	err:2	ok:18446744073709551614	ok Ok(18446744073709551614)
+result.or	err:2	err:18446744073709551614	ok Err(18446744073709551614)
+result.or	err:2	ok:18446744073709551615	ok Ok(18446744073709551615)
+result.or	err:2	err:18446744073709551615	ok Err(18446744073709551615)
+result.or	ok:3	ok:0	ok Ok(3)
+result.or	ok:3	err:0	ok Ok(3)
+result.or	ok:3	ok:1	ok Ok(3)
+result.or	ok:3	err:1	ok Ok(3)
+result.or	ok:3	ok:2	ok Ok(3)
+result.or	ok:3	err:2	ok Ok(3)
+result.or	ok:3	ok:3	ok Ok(3)
+result.or	ok:3	err:3	ok Ok(3)
+result.or	ok:3	ok:6	ok Ok(3)
+result.or	ok:3	err:6	ok Ok(3)
+result.or	ok:3	ok:7	ok Ok(3)
+result.or	ok:3	err:7	ok Ok(3)
+result.or	ok:3	ok:18446744073709551614	ok Ok(3)
+result.or	ok:3	err:18446744073709551614	ok Ok(3)
+result.or	ok:3	ok:18446744073709551615	ok Ok(3)
+result.or	ok:3	err:18446744073709551615	ok Ok(3)
+result.or	err:3	ok:0	ok Ok(0)
+result.or	err:3	err:0	ok Err(0)
+result.or	err:3	ok:1	ok Ok(1)
+result.or	err:3	err:1	ok Err(1)
+result.or	err:3	ok:2	ok Ok(2)
+result.or	err:3	err:2	ok Err(2)
+result.or	err:3	ok:3	ok Ok(3)
+result.or	err:3	err:3	ok Err(3)
+result.or	err:3	ok:6	ok Ok(6)
+result.or	err:3	err:6	ok Err(6)
+result.or	err:3	ok:7	ok Ok(7)
+result.or	err:3	err:7	ok Err(7)
+result.or	err:3	ok:18446744073709551614	ok Ok(18446744073709551614)
+result.or	err:3	err:18446744073709551614	ok Err(18446744073709551614)
+result.or	err:3	ok:18446744073709551615	ok Ok(18446744073709551615)
+result.or	err:3	err:18446744073709551615	ok Err(18446744073709551615)
+result.or	ok:6	ok:0	ok Ok(6)
+result.or	ok:6	err:0	ok Ok(6)
+result.or	ok:6	ok:1	ok Ok(6)
+result.or	ok:6	err:1	ok Ok(6)
+result.or	ok:6	ok:2	ok Ok(6)
+result.or	ok:6	err:2	ok Ok(6)
+result.or	ok:6	ok:3	ok Ok(6)
+result.or	ok:6	err:3	ok Ok(6)
+result.or	ok:6	ok:6	ok Ok(6)
+result.or	ok:6	err:6	ok Ok(6)
+result.or	ok:6	ok:7	ok Ok(6)
+result.or	ok:6	err:7	ok Ok(6)
+result.or	ok:6	ok:18446744073709551614	ok Ok(6)
+result.or	ok:6	err:18446744073709551614	ok Ok(6)
+result.or	ok:6	ok:18446744073709551615	ok Ok(6)
+result.or	ok:6	err:18446744073709551615	ok Ok(6)
+result.or	err:6	ok:0	ok Ok(0)
+result.or	err:6	err:0	ok Err(0)
+result.or	err:6	ok:1	ok Ok(1)
+result.or	err:6	err:1	ok Err(1)
+result.or	err:6	ok:2	ok Ok(2)
+result.or	err:6	err:2	ok Err(2)
+result.or	err:6	ok:3	ok Ok(3)
+result.or	err:6	err:3	ok Err(3)
+result.or	err:6	ok:6	ok Ok(6)
+result.or	err:6	err:6	ok Err(6)
+result.or	err:6	ok:7	ok Ok(7)
+result.or	err:6	err:7	ok Err(7)
+result.or	err:6	ok:18446744073709551614	ok Ok(18446744073709551614)
+result.or	err:6	err:18446744073709551614	ok Err(18446744073709551614)
+result.or	err:6	ok:18446744073709551615	ok Ok(18446744073709551615)
+result.or	err:6	err:18446744073709551615	ok Err(18446744073709551615)
+result.or	ok:7	ok:0	ok Ok(7)
+result.or	ok:7	err:0	ok Ok(7)
+result.or	ok:7	ok:1	ok Ok(7)
+result.or	ok:7	err:1	ok Ok(7)
+result.or	ok:7	ok:2	ok Ok(7)
+result.or	ok:7	err:2	ok Ok(7)
+result.or	ok:7	ok:3	ok Ok(7)
+result.or	ok:7	err:3	ok Ok(7)
+result.or	ok:7	ok:6	ok Ok(7)
+result.or	ok:7	err:6	ok Ok(7)
+result.or	ok:7	ok:7	ok Ok(7)
+result.or	ok:7	err:7	ok Ok(7)
+result.or	ok:7	ok:18446744073709551614	ok Ok(7)
+result.or	ok:7	err:18446744073709551614	ok Ok(7)
+result.or	ok:7	ok:18446744073709551615	ok Ok(7)
+result.or	ok:7	err:18446744073709551615	ok Ok(7)
+result.or	err:7	ok:0	ok Ok(0)
+result.or	err:7	err:0	ok Err(0)
+result.or	err:7	ok:1	ok Ok(1)
+result.or	err:7	err:1	ok Err(1)
+result.or	err:7	ok:2	ok Ok(2)
+result.or	err:7	err:2	ok Err(2)
+result.or	err:7	ok:3	ok Ok(3)
+result.or	err:7	err:3	ok Err(3)
+result.or	err:7	ok:6	ok Ok(6)
+result.or	err:7	err:6	ok Err(6)
+result.or	err:7	ok:7	ok Ok(7)
+result.or	err:7	err:7	ok Err(7)
+result.or	err:7	ok:18446744073709551614	ok Ok(18446744073709551614)
+result.or	err:7	err:18446744073709551614	ok Err(18446744073709551614)
+result.or	err:7	ok:18446744073709551615	ok Ok(18446744073709551615)
+result.or	err:7	err:18446744073709551615	ok Err(18446744073709551615)
+result.or	ok:18446744073709551614	ok:0	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	err:0	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	ok:1	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	err:1	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	ok:2	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	err:2	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	ok:3	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	err:3	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	ok:6	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	err:6	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	ok:7	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	err:7	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	ok:18446744073709551614	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	err:18446744073709551614	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	ok:18446744073709551615	ok Ok(18446744073709551614)
+result.or	ok:18446744073709551614	err:18446744073709551615	ok Ok(18446744073709551614)
+result.or	err:18446744073709551614	ok:0	ok Ok(0)
+result.or	err:18446744073709551614	err:0	ok Err(0)
+result.or	err:18446744073709551614	ok:1	ok Ok(1)
+result.or	err:18446744073709551614	err:1	ok Err(1)
+result.or	err:18446744073709551614	ok:2	ok Ok(2)
+result.or	err:18446744073709551614	err:2	ok Err(2)
+result.or	err:18446744073709551614	ok:3	ok Ok(3)
+result.or	err:18446744073709551614	err:3	ok Err(3)
+result.or	err:18446744073709551614	ok:6	ok Ok(6)
+result.or	err:18446744073709551614	err:6	ok Err(6)
+result.or	err:18446744073709551614	ok:7	ok Ok(7)
+result.or	err:18446744073709551614	err:7	ok Err(7)
+result.or	err:18446744073709551614	ok:18446744073709551614	ok Ok(18446744073709551614)
+result.or	err:18446744073709551614	err:18446744073709551614	ok Err(18446744073709551614)
+result.or	err:18446744073709551614	ok:18446744073709551615	ok Ok(18446744073709551615)
+result.or	err:18446744073709551614	err:18446744073709551615	ok Err(18446744073709551615)
+result.or	ok:18446744073709551615	ok:0	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	err:0	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	ok:1	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	err:1	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	ok:2	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	err:2	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	ok:3	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	err:3	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	ok:6	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	err:6	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	ok:7	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	err:7	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	ok:18446744073709551614	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	err:18446744073709551614	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	ok:18446744073709551615	ok Ok(18446744073709551615)
+result.or	ok:18446744073709551615	err:18446744073709551615	ok Ok(18446744073709551615)
+result.or	err:18446744073709551615	ok:0	ok Ok(0)
+result.or	err:18446744073709551615	err:0	ok Err(0)
+result.or	err:18446744073709551615	ok:1	ok Ok(1)
+result.or	err:18446744073709551615	err:1	ok Err(1)
+result.or	err:18446744073709551615	ok:2	ok Ok(2)
+result.or	err:18446744073709551615	err:2	ok Err(2)
+result.or	err:18446744073709551615	ok:3	ok Ok(3)
+result.or	err:18446744073709551615	err:3	ok Err(3)
+result.or	err:18446744073709551615	ok:6	ok Ok(6)
+result.or	err:18446744073709551615	err:6	ok Err(6)
+result.or	err:18446744073709551615	ok:7	ok Ok(7)
+result.or	err:18446744073709551615	err:7	ok Err(7)
+result.or	err:18446744073709551615	ok:18446744073709551614	ok Ok(18446744073709551614)
+result.or	err:18446744073709551615	err:18446744073709551614	ok Err(18446744073709551614)
+result.or	err:18446744073709551615	ok:18446744073709551615	ok Ok(18446744073709551615)
+result.or	err:18446744073709551615	err:18446744073709551615	ok Err(18446744073709551615)
+ordering.eq	Less	Less	ok true
+ordering.eq	Less	Equal	ok false
+ordering.eq	Less	Greater	ok false
+ordering.eq	Equal	Less	ok false
+ordering.eq	Equal	Equal	ok true
+ordering.eq	Equal	Greater	ok false
+ordering.eq	Greater	Less	ok false
+ordering.eq	Greater	Equal	ok false
+ordering.eq	Greater	Greater	ok true
+pair.eq	1,1	1,1	ok true
+pair.ne	1,1	1,1	ok false
+pair.eq	1,1	1,2	ok false
+pair.ne	1,1	1,2	ok true
+pair.eq	1,1	1,3	ok false
+pair.ne	1,1	1,3	ok true
+pair.eq	1,1	2,1	ok false
+pair.ne	1,1	2,1	ok true
+pair.eq	1,1	2,2	ok false
+pair.ne	1,1	2,2	ok true
+pair.eq	1,1	2,3	ok false
+pair.ne	1,1	2,3	ok true
+pair.eq	1,1	3,1	ok false
+pair.ne	1,1	3,1	ok true
+pair.eq	1,1	3,2	ok false
+pair.ne	1,1	3,2	ok true
+pair.eq	1,1	3,3	ok false
+pair.ne	1,1	3,3	ok true
+pair.eq	1,2	1,1	ok false
+pair.ne	1,2	1,1	ok true
+pair.eq	1,2	1,2	ok true
+pair.ne	1,2	1,2	ok false
+pair.eq	1,2	1,3	ok false
+pair.ne	1,2	1,3	ok true
+pair.eq	1,2	2,1	ok false
+pair.ne	1,2	2,1	ok true
+pair.eq	1,2	2,2	ok false
+pair.ne	1,2	2,2	ok true
+pair.eq	1,2	2,3	ok false
+pair.ne	1,2	2,3	ok true
+pair.eq	1,2	3,1	ok false
+pair.ne	1,2	3,1	ok true
+pair.eq	1,2	3,2	ok false
+pair.ne	1,2	3,2	ok true
+pair.eq	1,2	3,3	ok false
+pair.ne	1,2	3,3	ok true
+pair.eq	1,3	1,1	ok false
+pair.ne	1,3	1,1	ok true
+pair.eq	1,3	1,2	ok false
+pair.ne	1,3	1,2	ok true
+pair.eq	1,3	1,3	ok true
+pair.ne	1,3	1,3	ok false
+pair.eq	1,3	2,1	ok false
+pair.ne	1,3	2,1	ok true
+pair.eq	1,3	2,2	ok false
+pair.ne	1,3	2,2	ok true
+pair.eq	1,3	2,3	ok false
+pair.ne	1,3	2,3	ok true
+pair.eq	1,3	3,1	ok false
+pair.ne	1,3	3,1	ok true
+pair.eq	1,3	3,2	ok false
+pair.ne	1,3	3,2	ok true
+pair.eq	1,3	3,3	ok false
+pair.ne	1,3	3,3	ok true
+pair.eq	2,1	1,1	ok false
+pair.ne	2,1	1,1	ok true
+pair.eq	2,1	1,2	ok false
+pair.ne	2,1	1,2	ok true
+pair.eq	2,1	1,3	ok false
+pair.ne	2,1	1,3	ok true
+pair.eq	2,1	2,1	ok true
+pair.ne	2,1	2,1	ok false
+pair.eq	2,1	2,2	ok false
+pair.ne	2,1	2,2	ok true
+pair.eq	2,1	2,3	ok false
+pair.ne	2,1	2,3	ok true
+pair.eq	2,1	3,1	ok false
+pair.ne	2,1	3,1	ok true
+pair.eq	2,1	3,2	ok false
+pair.ne	2,1	3,2	ok true
+pair.eq	2,1	3,3	ok false
+pair.ne	2,1	3,3	ok true
+pair.eq	2,2	1,1	ok false
+pair.ne	2,2	1,1	ok true
+pair.eq	2,2	1,2	ok false
+pair.ne	2,2	1,2	ok true
+pair.eq	2,2	1,3	ok false
+pair.ne	2,2	1,3	ok true
+pair.eq	2,2	2,1	ok false
+pair.ne	2,2	2,1	ok true
+pair.eq	2,2	2,2	ok true
+pair.ne	2,2	2,2	ok false
+pair.eq	2,2	2,3	ok false
+pair.ne	2,2	2,3	ok true
+pair.eq	2,2	3,1	ok false
+pair.ne	2,2	3,1	ok true
+pair.eq	2,2	3,2	ok false
+pair.ne	2,2	3,2	ok true
+pair.eq	2,2	3,3	ok false
+pair.ne	2,2	3,3	ok true
+pair.eq	2,3	1,1	ok false
+pair.ne	2,3	1,1	ok true
+pair.eq	2,3	1,2	ok false
+pair.ne	2,3	1,2	ok true
+pair.eq	2,3	1,3	ok false
+pair.ne	2,3	1,3	ok true
+pair.eq	2,3	2,1	ok false
+pair.ne	2,3	2,1	ok true
+pair.eq	2,3	2,2	ok false
+pair.ne	2,3	2,2	ok true
+pair.eq	2,3	2,3	ok true
+pair.ne	2,3	2,3	ok false
+pair.eq	2,3	3,1	ok false
+pair.ne	2,3	3,1	ok true
+pair.eq	2,3	3,2	ok false
+pair.ne	2,3	3,2	ok true
+pair.eq	2,3	3,3	ok false
+pair.ne	2,3	3,3	ok true
+pair.eq	3,1	1,1	ok false
+pair.ne	3,1	1,1	ok true
+pair.eq	3,1	1,2	ok false
+pair.ne	3,1	1,2	ok true
+pair.eq	3,1	1,3	ok false
+pair.ne	3,1	1,3	ok true
+pair.eq	3,1	2,1	ok false
+pair.ne	3,1	2,1	ok true
+pair.eq	3,1	2,2	ok false
+pair.ne	3,1	2,2	ok true
+pair.eq	3,1	2,3	ok false
+pair.ne	3,1	2,3	ok true
+pair.eq	3,1	3,1	ok true
+pair.ne	3,1	3,1	ok false
+pair.eq	3,1	3,2	ok false
+pair.ne	3,1	3,2	ok true
+pair.eq	3,1	3,3	ok false
+pair.ne	3,1	3,3	ok true
+pair.eq	3,2	1,1	ok false
+pair.ne	3,2	1,1	ok true
+pair.eq	3,2	1,2	ok false
+pair.ne	3,2	1,2	ok true
+pair.eq	3,2	1,3	ok false
+pair.ne	3,2	1,3	ok true
+pair.eq	3,2	2,1	ok false
+pair.ne	3,2	2,1	ok true
+pair.eq	3,2	2,2	ok false
+pair.ne	3,2	2,2	ok true
+pair.eq	3,2	2,3	ok false
+pair.ne	3,2	2,3	ok true
+pair.eq	3,2	3,1	ok false
+pair.ne	3,2	3,1	ok true
+pair.eq	3,2	3,2	ok true
+pair.ne	3,2	3,2	ok false
+pair.eq	3,2	3,3	ok false
+pair.ne	3,2	3,3	ok true
+pair.eq	3,3	1,1	ok false
+pair.ne	3,3	1,1	ok true
+pair.eq	3,3	1,2	ok false
+pair.ne	3,3	1,2	ok true
+pair.eq	3,3	1,3	ok false
+pair.ne	3,3	1,3	ok true
+pair.eq	3,3	2,1	ok false
+pair.ne	3,3	2,1	ok true
+pair.eq	3,3	2,2	ok false
+pair.ne	3,3	2,2	ok true
+pair.eq	3,3	2,3	ok false
+pair.ne	3,3	2,3	ok true
+pair.eq	3,3	3,1	ok false
+pair.ne	3,3	3,1	ok true
+pair.eq	3,3	3,2	ok false
+pair.ne	3,3	3,2	ok true
+pair.eq	3,3	3,3	ok true
+pair.ne	3,3	3,3	ok false
+triple.ne	1,1,1	1,1,1	ok false
+triple.ne	1,1,1	1,1,2	ok true
+triple.ne	1,1,1	1,2,1	ok true
+triple.ne	1,1,1	1,2,2	ok true
+triple.ne	1,1,1	2,1,1	ok true
+triple.ne	1,1,1	2,1,2	ok true
+triple.ne	1,1,1	2,2,1	ok true
+triple.ne	1,1,1	2,2,2	ok true
+triple.ne	1,1,2	1,1,1	ok true
+triple.ne	1,1,2	1,1,2	ok false
+triple.ne	1,1,2	1,2,1	ok true
+triple.ne	1,1,2	1,2,2	ok true
+triple.ne	1,1,2	2,1,1	ok true
+triple.ne	1,1,2	2,1,2	ok true
+triple.ne	1,1,2	2,2,1	ok true
+triple.ne	1,1,2	2,2,2	ok true
+triple.ne	1,2,1	1,1,1	ok true
+triple.ne	1,2,1	1,1,2	ok true
+triple.ne	1,2,1	1,2,1	ok false
+triple.ne	1,2,1	1,2,2	ok true
+triple.ne	1,2,1	2,1,1	ok true
+triple.ne	1,2,1	2,1,2	ok true
+triple.ne	1,2,1	2,2,1	ok true
+triple.ne	1,2,1	2,2,2	ok true
+triple.ne	1,2,2	1,1,1	ok true
+triple.ne	1,2,2	1,1,2	ok true
+triple.ne	1,2,2	1,2,1	ok true
+triple.ne	1,2,2	1,2,2	ok false
+triple.ne	1,2,2	2,1,1	ok true
+triple.ne	1,2,2	2,1,2	ok true
+triple.ne	1,2,2	2,2,1	ok true
+triple.ne	1,2,2	2,2,2	ok true
+triple.ne	2,1,1	1,1,1	ok true
+triple.ne	2,1,1	1,1,2	ok true
+triple.ne	2,1,1	1,2,1	ok true
+triple.ne	2,1,1	1,2,2	ok true
+triple.ne	2,1,1	2,1,1	ok false
+triple.ne	2,1,1	2,1,2	ok true
+triple.ne	2,1,1	2,2,1	ok true
+triple.ne	2,1,1	2,2,2	ok true
+triple.ne	2,1,2	1,1,1	ok true
+triple.ne	2,1,2	1,1,2	ok true
+triple.ne	2,1,2	1,2,1	ok true
+triple.ne	2,1,2	1,2,2	ok true
+triple.ne	2,1,2	2,1,1	ok true
+triple.ne	2,1,2	2,1,2	ok false
+triple.ne	2,1,2	2,2,1	ok true
+triple.ne	2,1,2	2,2,2	ok true
+triple.ne	2,2,1	1,1,1	ok true
+triple.ne	2,2,1	1,1,2	ok true
+triple.ne	2,2,1	1,2,1	ok true
+triple.ne	2,2,1	1,2,2	ok true
+triple.ne	2,2,1	2,1,1	ok true
+triple.ne	2,2,1	2,1,2	ok true
+triple.ne	2,2,1	2,2,1	ok false
+triple.ne	2,2,1	2,2,2	ok true
+triple.ne	2,2,2	1,1,1	ok true
+triple.ne	2,2,2	1,1,2	ok true
+triple.ne	2,2,2	1,2,1	ok true
+triple.ne	2,2,2	1,2,2	ok true
+triple.ne	2,2,2	2,1,1	ok true
+triple.ne	2,2,2	2,1,2	ok true
+triple.ne	2,2,2	2,2,1	ok true
+triple.ne	2,2,2	2,2,2	ok false
+quad.cmp	1,1,1,1	1,1,1,1	ok Equal
+quad.cmp	1,1,1,1	1,1,1,2	ok Less
+quad.cmp	1,1,1,1	1,1,2,1	ok Less
+quad.cmp	1,1,1,1	1,1,2,2	ok Less
+quad.cmp	1,1,1,1	1,2,1,1	ok Less
+quad.cmp	1,1,1,1	1,2,1,2	ok Less
+quad.cmp	1,1,1,1	1,2,2,1	ok Less
+quad.cmp	1,1,1,1	1,2,2,2	ok Less
+quad.cmp	1,1,1,1	2,1,1,1	ok Less
+quad.cmp	1,1,1,1	2,1,1,2	ok Less
+quad.cmp	1,1,1,1	2,1,2,1	ok Less
+quad.cmp	1,1,1,1	2,1,2,2	ok Less
+quad.cmp	1,1,1,1	2,2,1,1	ok Less
+quad.cmp	1,1,1,1	2,2,1,2	ok Less
+quad.cmp	1,1,1,1	2,2,2,1	ok Less
+quad.cmp	1,1,1,1	2,2,2,2	ok Less
+quad.cmp	1,1,1,2	1,1,1,1	ok Greater
+quad.cmp	1,1,1,2	1,1,1,2	ok Equal
+quad.cmp	1,1,1,2	1,1,2,1	ok Less
+quad.cmp	1,1,1,2	1,1,2,2	ok Less
+quad.cmp	1,1,1,2	1,2,1,1	ok Less
+quad.cmp	1,1,1,2	1,2,1,2	ok Less
+quad.cmp	1,1,1,2	1,2,2,1	ok Less
+quad.cmp	1,1,1,2	1,2,2,2	ok Less
+quad.cmp	1,1,1,2	2,1,1,1	ok Less
+quad.cmp	1,1,1,2	2,1,1,2	ok Less
+quad.cmp	1,1,1,2	2,1,2,1	ok Less
+quad.cmp	1,1,1,2	2,1,2,2	ok Less
+quad.cmp	1,1,1,2	2,2,1,1	ok Less
+quad.cmp	1,1,1,2	2,2,1,2	ok Less
+quad.cmp	1,1,1,2	2,2,2,1	ok Less
+quad.cmp	1,1,1,2	2,2,2,2	ok Less
+quad.cmp	1,1,2,1	1,1,1,1	ok Greater
+quad.cmp	1,1,2,1	1,1,1,2	ok Greater
+quad.cmp	1,1,2,1	1,1,2,1	ok Equal
+quad.cmp	1,1,2,1	1,1,2,2	ok Less
+quad.cmp	1,1,2,1	1,2,1,1	ok Less
+quad.cmp	1,1,2,1	1,2,1,2	ok Less
+quad.cmp	1,1,2,1	1,2,2,1	ok Less
+quad.cmp	1,1,2,1	1,2,2,2	ok Less
+quad.cmp	1,1,2,1	2,1,1,1	ok Less
+quad.cmp	1,1,2,1	2,1,1,2	ok Less
+quad.cmp	1,1,2,1	2,1,2,1	ok Less
+quad.cmp	1,1,2,1	2,1,2,2	ok Less
+quad.cmp	1,1,2,1	2,2,1,1	ok Less
+quad.cmp	1,1,2,1	2,2,1,2	ok Less
+quad.cmp	1,1,2,1	2,2,2,1	ok Less
+quad.cmp	1,1,2,1	2,2,2,2	ok Less
+quad.cmp	1,1,2,2	1,1,1,1	ok Greater
+quad.cmp	1,1,2,2	1,1,1,2	ok Greater
+quad.cmp	1,1,2,2	1,1,2,1	ok Greater
+quad.cmp	1,1,2,2	1,1,2,2	ok Equal
+quad.cmp	1,1,2,2	1,2,1,1	ok Less
+quad.cmp	1,1,2,2	1,2,1,2	ok Less
+quad.cmp	1,1,2,2	1,2,2,1	ok Less
+quad.cmp	1,1,2,2	1,2,2,2	ok Less
+quad.cmp	1,1,2,2	2,1,1,1	ok Less
+quad.cmp	1,1,2,2	2,1,1,2	ok Less
+quad.cmp	1,1,2,2	2,1,2,1	ok Less
+quad.cmp	1,1,2,2	2,1,2,2	ok Less
+quad.cmp	1,1,2,2	2,2,1,1	ok Less
+quad.cmp	1,1,2,2	2,2,1,2	ok Less
+quad.cmp	1,1,2,2	2,2,2,1	ok Less
+quad.cmp	1,1,2,2	2,2,2,2	ok Less
+quad.cmp	1,2,1,1	1,1,1,1	ok Greater
+quad.cmp	1,2,1,1	1,1,1,2	ok Greater
+quad.cmp	1,2,1,1	1,1,2,1	ok Greater
+quad.cmp	1,2,1,1	1,1,2,2	ok Greater
+quad.cmp	1,2,1,1	1,2,1,1	ok Equal
+quad.cmp	1,2,1,1	1,2,1,2	ok Less
+quad.cmp	1,2,1,1	1,2,2,1	ok Less
+quad.cmp	1,2,1,1	1,2,2,2	ok Less
+quad.cmp	1,2,1,1	2,1,1,1	ok Less
+quad.cmp	1,2,1,1	2,1,1,2	ok Less
+quad.cmp	1,2,1,1	2,1,2,1	ok Less
+quad.cmp	1,2,1,1	2,1,2,2	ok Less
+quad.cmp	1,2,1,1	2,2,1,1	ok Less
+quad.cmp	1,2,1,1	2,2,1,2	ok Less
+quad.cmp	1,2,1,1	2,2,2,1	ok Less
+quad.cmp	1,2,1,1	2,2,2,2	ok Less
+quad.cmp	1,2,1,2	1,1,1,1	ok Greater
+quad.cmp	1,2,1,2	1,1,1,2	ok Greater
+quad.cmp	1,2,1,2	1,1,2,1	ok Greater
+quad.cmp	1,2,1,2	1,1,2,2	ok Greater
+quad.cmp	1,2,1,2	1,2,1,1	ok Greater
+quad.cmp	1,2,1,2	1,2,1,2	ok Equal
+quad.cmp	1,2,1,2	1,2,2,1	ok Less
+quad.cmp	1,2,1,2	1,2,2,2	ok Less
+quad.cmp	1,2,1,2	2,1,1,1	ok Less
+quad.cmp	1,2,1,2	2,1,1,2	ok Less
+quad.cmp	1,2,1,2	2,1,2,1	ok Less
+quad.cmp	1,2,1,2	2,1,2,2	ok Less
+quad.cmp	1,2,1,2	2,2,1,1	ok Less
+quad.cmp	1,2,1,2	2,2,1,2	ok Less
+quad.cmp	1,2,1,2	2,2,2,1	ok Less
+quad.cmp	1,2,1,2	2,2,2,2	ok Less
+quad.cmp	1,2,2,1	1,1,1,1	ok Greater
+quad.cmp	1,2,2,1	1,1,1,2	ok Greater
+quad.cmp	1,2,2,1	1,1,2,1	ok Greater
+quad.cmp	1,2,2,1	1,1,2,2	ok Greater
+quad.cmp	1,2,2,1	1,2,1,1	ok Greater
+quad.cmp	1,2,2,1	1,2,1,2	ok Greater
+quad.cmp	1,2,2,1	1,2,2,1	ok Equal
+quad.cmp	1,2,2,1	1,2,2,2	ok Less
+quad.cmp	1,2,2,1	2,1,1,1	ok Less
+quad.cmp	1,2,2,1	2,1,1,2	ok Less
+quad.cmp	1,2,2,1	2,1,2,1	ok Less
+quad.cmp	1,2,2,1	2,1,2,2	ok Less
+quad.cmp	1,2,2,1	2,2,1,1	ok Less
+quad.cmp	1,2,2,1	2,2,1,2	ok Less
+quad.cmp	1,2,2,1	2,2,2,1	ok Less
+quad.cmp	1,2,2,1	2,2,2,2	ok Less
+quad.cmp	1,2,2,2	1,1,1,1	ok Greater
+quad.cmp	1,2,2,2	1,1,1,2	ok Greater
+quad.cmp	1,2,2,2	1,1,2,1	ok Greater
+quad.cmp	1,2,2,2	1,1,2,2	ok Greater
+quad.cmp	1,2,2,2	1,2,1,1	ok Greater
+quad.cmp	1,2,2,2	1,2,1,2	ok Greater
+quad.cmp	1,2,2,2	1,2,2,1	ok Greater
+quad.cmp	1,2,2,2	1,2,2,2	ok Equal
+quad.cmp	1,2,2,2	2,1,1,1	ok Less
+quad.cmp	1,2,2,2	2,1,1,2	ok Less
+quad.cmp	1,2,2,2	2,1,2,1	ok Less
+quad.cmp	1,2,2,2	2,1,2,2	ok Less
+quad.cmp	1,2,2,2	2,2,1,1	ok Less
+quad.cmp	1,2,2,2	2,2,1,2	ok Less
+quad.cmp	1,2,2,2	2,2,2,1	ok Less
+quad.cmp	1,2,2,2	2,2,2,2	ok Less
+quad.cmp	2,1,1,1	1,1,1,1	ok Greater
+quad.cmp	2,1,1,1	1,1,1,2	ok Greater
+quad.cmp	2,1,1,1	1,1,2,1	ok Greater
+quad.cmp	2,1,1,1	1,1,2,2	ok Greater
+quad.cmp	2,1,1,1	1,2,1,1	ok Greater
+quad.cmp	2,1,1,1	1,2,1,2	ok Greater
+quad.cmp	2,1,1,1	1,2,2,1	ok Greater
+quad.cmp	2,1,1,1	1,2,2,2	ok Greater
+quad.cmp	2,1,1,1	2,1,1,1	ok Equal
+quad.cmp	2,1,1,1	2,1,1,2	ok Less
+quad.cmp	2,1,1,1	2,1,2,1	ok Less
+quad.cmp	2,1,1,1	2,1,2,2	ok Less
+quad.cmp	2,1,1,1	2,2,1,1	ok Less
+quad.cmp	2,1,1,1	2,2,1,2	ok Less
+quad.cmp	2,1,1,1	2,2,2,1	ok Less
+quad.cmp	2,1,1,1	2,2,2,2	ok Less
+quad.cmp	2,1,1,2	1,1,1,1	ok Greater
+quad.cmp	2,1,1,2	1,1,1,2	ok Greater
+quad.cmp	2,1,1,2	1,1,2,1	ok Greater
+quad.cmp	2,1,1,2	1,1,2,2	ok Greater
+quad.cmp	2,1,1,2	1,2,1,1	ok Greater
+quad.cmp	2,1,1,2	1,2,1,2	ok Greater
+quad.cmp	2,1,1,2	1,2,2,1	ok Greater
+quad.cmp	2,1,1,2	1,2,2,2	ok Greater
+quad.cmp	2,1,1,2	2,1,1,1	ok Greater
+quad.cmp	2,1,1,2	2,1,1,2	ok Equal
+quad.cmp	2,1,1,2	2,1,2,1	ok Less
+quad.cmp	2,1,1,2	2,1,2,2	ok Less
+quad.cmp	2,1,1,2	2,2,1,1	ok Less
+quad.cmp	2,1,1,2	2,2,1,2	ok Less
+quad.cmp	2,1,1,2	2,2,2,1	ok Less
+quad.cmp	2,1,1,2	2,2,2,2	ok Less
+quad.cmp	2,1,2,1	1,1,1,1	ok Greater
+quad.cmp	2,1,2,1	1,1,1,2	ok Greater
+quad.cmp	2,1,2,1	1,1,2,1	ok Greater
+quad.cmp	2,1,2,1	1,1,2,2	ok Greater
+quad.cmp	2,1,2,1	1,2,1,1	ok Greater
+quad.cmp	2,1,2,1	1,2,1,2	ok Greater
+quad.cmp	2,1,2,1	1,2,2,1	ok Greater
+quad.cmp	2,1,2,1	1,2,2,2	ok Greater
+quad.cmp	2,1,2,1	2,1,1,1	ok Greater
+quad.cmp	2,1,2,1	2,1,1,2	ok Greater
+quad.cmp	2,1,2,1	2,1,2,1	ok Equal
+quad.cmp	2,1,2,1	2,1,2,2	ok Less
+quad.cmp	2,1,2,1	2,2,1,1	ok Less
+quad.cmp	2,1,2,1	2,2,1,2	ok Less
+quad.cmp	2,1,2,1	2,2,2,1	ok Less
+quad.cmp	2,1,2,1	2,2,2,2	ok Less
+quad.cmp	2,1,2,2	1,1,1,1	ok Greater
+quad.cmp	2,1,2,2	1,1,1,2	ok Greater
+quad.cmp	2,1,2,2	1,1,2,1	ok Greater
+quad.cmp	2,1,2,2	1,1,2,2	ok Greater
+quad.cmp	2,1,2,2	1,2,1,1	ok Greater
+quad.cmp	2,1,2,2	1,2,1,2	ok Greater
+quad.cmp	2,1,2,2	1,2,2,1	ok Greater
+quad.cmp	2,1,2,2	1,2,2,2	ok Greater
+quad.cmp	2,1,2,2	2,1,1,1	ok Greater
+quad.cmp	2,1,2,2	2,1,1,2	ok Greater
+quad.cmp	2,1,2,2	2,1,2,1	ok Greater
+quad.cmp	2,1,2,2	2,1,2,2	ok Equal
+quad.cmp	2,1,2,2	2,2,1,1	ok Less
+quad.cmp	2,1,2,2	2,2,1,2	ok Less
+quad.cmp	2,1,2,2	2,2,2,1	ok Less
+quad.cmp	2,1,2,2	2,2,2,2	ok Less
+quad.cmp	2,2,1,1	1,1,1,1	ok Greater
+quad.cmp	2,2,1,1	1,1,1,2	ok Greater
+quad.cmp	2,2,1,1	1,1,2,1	ok Greater
+quad.cmp	2,2,1,1	1,1,2,2	ok Greater
+quad.cmp	2,2,1,1	1,2,1,1	ok Greater
+quad.cmp	2,2,1,1	1,2,1,2	ok Greater
+quad.cmp	2,2,1,1	1,2,2,1	ok Greater
+quad.cmp	2,2,1,1	1,2,2,2	ok Greater
+quad.cmp	2,2,1,1	2,1,1,1	ok Greater
+quad.cmp	2,2,1,1	2,1,1,2	ok Greater
+quad.cmp	2,2,1,1	2,1,2,1	ok Greater
+quad.cmp	2,2,1,1	2,1,2,2	ok Greater
+quad.cmp	2,2,1,1	2,2,1,1	ok Equal
+quad.cmp	2,2,1,1	2,2,1,2	ok Less
+quad.cmp	2,2,1,1	2,2,2,1	ok Less
+quad.cmp	2,2,1,1	2,2,2,2	ok Less
+quad.cmp	2,2,1,2	1,1,1,1	ok Greater
+quad.cmp	2,2,1,2	1,1,1,2	ok Greater
+quad.cmp	2,2,1,2	1,1,2,1	ok Greater
+quad.cmp	2,2,1,2	1,1,2,2	ok Greater
+quad.cmp	2,2,1,2	1,2,1,1	ok Greater
+quad.cmp	2,2,1,2	1,2,1,2	ok Greater
+quad.cmp	2,2,1,2	1,2,2,1	ok Greater
+quad.cmp	2,2,1,2	1,2,2,2	ok Greater
+quad.cmp	2,2,1,2	2,1,1,1	ok Greater
+quad.cmp	2,2,1,2	2,1,1,2	ok Greater
+quad.cmp	2,2,1,2	2,1,2,1	ok Greater
+quad.cmp	2,2,1,2	2,1,2,2	ok Greater
+quad.cmp	2,2,1,2	2,2,1,1	ok Greater
+quad.cmp	2,2,1,2	2,2,1,2	ok Equal
+quad.cmp	2,2,1,2	2,2,2,1	ok Less
+quad.cmp	2,2,1,2	2,2,2,2	ok Less
+quad.cmp	2,2,2,1	1,1,1,1	ok Greater
+quad.cmp	2,2,2,1	1,1,1,2	ok Greater
+quad.cmp	2,2,2,1	1,1,2,1	ok Greater
+quad.cmp	2,2,2,1	1,1,2,2	ok Greater
+quad.cmp	2,2,2,1	1,2,1,1	ok Greater
+quad.cmp	2,2,2,1	1,2,1,2	ok Greater
+quad.cmp	2,2,2,1	1,2,2,1	ok Greater
+quad.cmp	2,2,2,1	1,2,2,2	ok Greater
+quad.cmp	2,2,2,1	2,1,1,1	ok Greater
+quad.cmp	2,2,2,1	2,1,1,2	ok Greater
+quad.cmp	2,2,2,1	2,1,2,1	ok Greater
+quad.cmp	2,2,2,1	2,1,2,2	ok Greater
+quad.cmp	2,2,2,1	2,2,1,1	ok Greater
+quad.cmp	2,2,2,1	2,2,1,2	ok Greater
+quad.cmp	2,2,2,1	2,2,2,1	ok Equal
+quad.cmp	2,2,2,1	2,2,2,2	ok Less
+quad.cmp	2,2,2,2	1,1,1,1	ok Greater
+quad.cmp	2,2,2,2	1,1,1,2	ok Greater
+quad.cmp	2,2,2,2	1,1,2,1	ok Greater
+quad.cmp	2,2,2,2	1,1,2,2	ok Greater
+quad.cmp	2,2,2,2	1,2,1,1	ok Greater
+quad.cmp	2,2,2,2	1,2,1,2	ok Greater
+quad.cmp	2,2,2,2	1,2,2,1	ok Greater
+quad.cmp	2,2,2,2	1,2,2,2	ok Greater
+quad.cmp	2,2,2,2	2,1,1,1	ok Greater
+quad.cmp	2,2,2,2	2,1,1,2	ok Greater
+quad.cmp	2,2,2,2	2,1,2,1	ok Greater
+quad.cmp	2,2,2,2	2,1,2,2	ok Greater
+quad.cmp	2,2,2,2	2,2,1,1	ok Greater
+quad.cmp	2,2,2,2	2,2,1,2	ok Greater
+quad.cmp	2,2,2,2	2,2,2,1	ok Greater
+quad.cmp	2,2,2,2	2,2,2,2	ok Equal
+array3.cmp	1,1,1	1,1,1	ok Equal
+array3.cmp	1,1,1	1,1,2	ok Less
+array3.cmp	1,1,1	1,1,3	ok Less
+array3.cmp	1,1,1	1,2,1	ok Less
+array3.cmp	1,1,1	1,2,2	ok Less
+array3.cmp	1,1,1	1,2,3	ok Less
+array3.cmp	1,1,1	1,3,1	ok Less
+array3.cmp	1,1,1	1,3,2	ok Less
+array3.cmp	1,1,1	1,3,3	ok Less
+array3.cmp	1,1,1	2,1,1	ok Less
+array3.cmp	1,1,1	2,1,2	ok Less
+array3.cmp	1,1,1	2,1,3	ok Less
+array3.cmp	1,1,1	2,2,1	ok Less
+array3.cmp	1,1,1	2,2,2	ok Less
+array3.cmp	1,1,1	2,2,3	ok Less
+array3.cmp	1,1,1	2,3,1	ok Less
+array3.cmp	1,1,1	2,3,2	ok Less
+array3.cmp	1,1,1	2,3,3	ok Less
+array3.cmp	1,1,1	3,1,1	ok Less
+array3.cmp	1,1,1	3,1,2	ok Less
+array3.cmp	1,1,1	3,1,3	ok Less
+array3.cmp	1,1,1	3,2,1	ok Less
+array3.cmp	1,1,1	3,2,2	ok Less
+array3.cmp	1,1,1	3,2,3	ok Less
+array3.cmp	1,1,1	3,3,1	ok Less
+array3.cmp	1,1,1	3,3,2	ok Less
+array3.cmp	1,1,1	3,3,3	ok Less
+array3.cmp	1,1,2	1,1,1	ok Greater
+array3.cmp	1,1,2	1,1,2	ok Equal
+array3.cmp	1,1,2	1,1,3	ok Less
+array3.cmp	1,1,2	1,2,1	ok Less
+array3.cmp	1,1,2	1,2,2	ok Less
+array3.cmp	1,1,2	1,2,3	ok Less
+array3.cmp	1,1,2	1,3,1	ok Less
+array3.cmp	1,1,2	1,3,2	ok Less
+array3.cmp	1,1,2	1,3,3	ok Less
+array3.cmp	1,1,2	2,1,1	ok Less
+array3.cmp	1,1,2	2,1,2	ok Less
+array3.cmp	1,1,2	2,1,3	ok Less
+array3.cmp	1,1,2	2,2,1	ok Less
+array3.cmp	1,1,2	2,2,2	ok Less
+array3.cmp	1,1,2	2,2,3	ok Less
+array3.cmp	1,1,2	2,3,1	ok Less
+array3.cmp	1,1,2	2,3,2	ok Less
+array3.cmp	1,1,2	2,3,3	ok Less
+array3.cmp	1,1,2	3,1,1	ok Less
+array3.cmp	1,1,2	3,1,2	ok Less
+array3.cmp	1,1,2	3,1,3	ok Less
+array3.cmp	1,1,2	3,2,1	ok Less
+array3.cmp	1,1,2	3,2,2	ok Less
+array3.cmp	1,1,2	3,2,3	ok Less
+array3.cmp	1,1,2	3,3,1	ok Less
+array3.cmp	1,1,2	3,3,2	ok Less
+array3.cmp	1,1,2	3,3,3	ok Less
+array3.cmp	1,1,3	1,1,1	ok Greater
+array3.cmp	1,1,3	1,1,2	ok Greater
+array3.cmp	1,1,3	1,1,3	ok Equal
+array3.cmp	1,1,3	1,2,1	ok Less
+array3.cmp	1,1,3	1,2,2	ok Less
+array3.cmp	1,1,3	1,2,3	ok Less
+array3.cmp	1,1,3	1,3,1	ok Less
+array3.cmp	1,1,3	1,3,2	ok Less
+array3.cmp	1,1,3	1,3,3	ok Less
+array3.cmp	1,1,3	2,1,1	ok Less
+array3.cmp	1,1,3	2,1,2	ok Less
+array3.cmp	1,1,3	2,1,3	ok Less
+array3.cmp	1,1,3	2,2,1	ok Less
+array3.cmp	1,1,3	2,2,2	ok Less
+array3.cmp	1,1,3	2,2,3	ok Less
+array3.cmp	1,1,3	2,3,1	ok Less
+array3.cmp	1,1,3	2,3,2	ok Less
+array3.cmp	1,1,3	2,3,3	ok Less
+array3.cmp	1,1,3	3,1,1	ok Less
+array3.cmp	1,1,3	3,1,2	ok Less
+array3.cmp	1,1,3	3,1,3	ok Less
+array3.cmp	1,1,3	3,2,1	ok Less
+array3.cmp	1,1,3	3,2,2	ok Less
+array3.cmp	1,1,3	3,2,3	ok Less
+array3.cmp	1,1,3	3,3,1	ok Less
+array3.cmp	1,1,3	3,3,2	ok Less
+array3.cmp	1,1,3	3,3,3	ok Less
+array3.cmp	1,2,1	1,1,1	ok Greater
+array3.cmp	1,2,1	1,1,2	ok Greater
+array3.cmp	1,2,1	1,1,3	ok Greater
+array3.cmp	1,2,1	1,2,1	ok Equal
+array3.cmp	1,2,1	1,2,2	ok Less
+array3.cmp	1,2,1	1,2,3	ok Less
+array3.cmp	1,2,1	1,3,1	ok Less
+array3.cmp	1,2,1	1,3,2	ok Less
+array3.cmp	1,2,1	1,3,3	ok Less
+array3.cmp	1,2,1	2,1,1	ok Less
+array3.cmp	1,2,1	2,1,2	ok Less
+array3.cmp	1,2,1	2,1,3	ok Less
+array3.cmp	1,2,1	2,2,1	ok Less
+array3.cmp	1,2,1	2,2,2	ok Less
+array3.cmp	1,2,1	2,2,3	ok Less
+array3.cmp	1,2,1	2,3,1	ok Less
+array3.cmp	1,2,1	2,3,2	ok Less
+array3.cmp	1,2,1	2,3,3	ok Less
+array3.cmp	1,2,1	3,1,1	ok Less
+array3.cmp	1,2,1	3,1,2	ok Less
+array3.cmp	1,2,1	3,1,3	ok Less
+array3.cmp	1,2,1	3,2,1	ok Less
+array3.cmp	1,2,1	3,2,2	ok Less
+array3.cmp	1,2,1	3,2,3	ok Less
+array3.cmp	1,2,1	3,3,1	ok Less
+array3.cmp	1,2,1	3,3,2	ok Less
+array3.cmp	1,2,1	3,3,3	ok Less
+array3.cmp	1,2,2	1,1,1	ok Greater
+array3.cmp	1,2,2	1,1,2	ok Greater
+array3.cmp	1,2,2	1,1,3	ok Greater
+array3.cmp	1,2,2	1,2,1	ok Greater
+array3.cmp	1,2,2	1,2,2	ok Equal
+array3.cmp	1,2,2	1,2,3	ok Less
+array3.cmp	1,2,2	1,3,1	ok Less
+array3.cmp	1,2,2	1,3,2	ok Less
+array3.cmp	1,2,2	1,3,3	ok Less
+array3.cmp	1,2,2	2,1,1	ok Less
+array3.cmp	1,2,2	2,1,2	ok Less
+array3.cmp	1,2,2	2,1,3	ok Less
+array3.cmp	1,2,2	2,2,1	ok Less
+array3.cmp	1,2,2	2,2,2	ok Less
+array3.cmp	1,2,2	2,2,3	ok Less
+array3.cmp	1,2,2	2,3,1	ok Less
+array3.cmp	1,2,2	2,3,2	ok Less
+array3.cmp	1,2,2	2,3,3	ok Less
+array3.cmp	1,2,2	3,1,1	ok Less
+array3.cmp	1,2,2	3,1,2	ok Less
+array3.cmp	1,2,2	3,1,3	ok Less
+array3.cmp	1,2,2	3,2,1	ok Less
+array3.cmp	1,2,2	3,2,2	ok Less
+array3.cmp	1,2,2	3,2,3	ok Less
+array3.cmp	1,2,2	3,3,1	ok Less
+array3.cmp	1,2,2	3,3,2	ok Less
+array3.cmp	1,2,2	3,3,3	ok Less
+array3.cmp	1,2,3	1,1,1	ok Greater
+array3.cmp	1,2,3	1,1,2	ok Greater
+array3.cmp	1,2,3	1,1,3	ok Greater
+array3.cmp	1,2,3	1,2,1	ok Greater
+array3.cmp	1,2,3	1,2,2	ok Greater
+array3.cmp	1,2,3	1,2,3	ok Equal
+array3.cmp	1,2,3	1,3,1	ok Less
+array3.cmp	1,2,3	1,3,2	ok Less
+array3.cmp	1,2,3	1,3,3	ok Less
+array3.cmp	1,2,3	2,1,1	ok Less
+array3.cmp	1,2,3	2,1,2	ok Less
+array3.cmp	1,2,3	2,1,3	ok Less
+array3.cmp	1,2,3	2,2,1	ok Less
+array3.cmp	1,2,3	2,2,2	ok Less
+array3.cmp	1,2,3	2,2,3	ok Less
+array3.cmp	1,2,3	2,3,1	ok Less
+array3.cmp	1,2,3	2,3,2	ok Less
+array3.cmp	1,2,3	2,3,3	ok Less
+array3.cmp	1,2,3	3,1,1	ok Less
+array3.cmp	1,2,3	3,1,2	ok Less
+array3.cmp	1,2,3	3,1,3	ok Less
+array3.cmp	1,2,3	3,2,1	ok Less
+array3.cmp	1,2,3	3,2,2	ok Less
+array3.cmp	1,2,3	3,2,3	ok Less
+array3.cmp	1,2,3	3,3,1	ok Less
+array3.cmp	1,2,3	3,3,2	ok Less
+array3.cmp	1,2,3	3,3,3	ok Less
+array3.cmp	1,3,1	1,1,1	ok Greater
+array3.cmp	1,3,1	1,1,2	ok Greater
+array3.cmp	1,3,1	1,1,3	ok Greater
+array3.cmp	1,3,1	1,2,1	ok Greater
+array3.cmp	1,3,1	1,2,2	ok Greater
+array3.cmp	1,3,1	1,2,3	ok Greater
+array3.cmp	1,3,1	1,3,1	ok Equal
+array3.cmp	1,3,1	1,3,2	ok Less
+array3.cmp	1,3,1	1,3,3	ok Less
+array3.cmp	1,3,1	2,1,1	ok Less
+array3.cmp	1,3,1	2,1,2	ok Less
+array3.cmp	1,3,1	2,1,3	ok Less
+array3.cmp	1,3,1	2,2,1	ok Less
+array3.cmp	1,3,1	2,2,2	ok Less
+array3.cmp	1,3,1	2,2,3	ok Less
+array3.cmp	1,3,1	2,3,1	ok Less
+array3.cmp	1,3,1	2,3,2	ok Less
+array3.cmp	1,3,1	2,3,3	ok Less
+array3.cmp	1,3,1	3,1,1	ok Less
+array3.cmp	1,3,1	3,1,2	ok Less
+array3.cmp	1,3,1	3,1,3	ok Less
+array3.cmp	1,3,1	3,2,1	ok Less
+array3.cmp	1,3,1	3,2,2	ok Less
+array3.cmp	1,3,1	3,2,3	ok Less
+array3.cmp	1,3,1	3,3,1	ok Less
+array3.cmp	1,3,1	3,3,2	ok Less
+array3.cmp	1,3,1	3,3,3	ok Less
+array3.cmp	1,3,2	1,1,1	ok Greater
+array3.cmp	1,3,2	1,1,2	ok Greater
+array3.cmp	1,3,2	1,1,3	ok Greater
+array3.cmp	1,3,2	1,2,1	ok Greater
+array3.cmp	1,3,2	1,2,2	ok Greater
+array3.cmp	1,3,2	1,2,3	ok Greater
+array3.cmp	1,3,2	1,3,1	ok Greater
+array3.cmp	1,3,2	1,3,2	ok Equal
+array3.cmp	1,3,2	1,3,3	ok Less
+array3.cmp	1,3,2	2,1,1	ok Less
+array3.cmp	1,3,2	2,1,2	ok Less
+array3.cmp	1,3,2	2,1,3	ok Less
+array3.cmp	1,3,2	2,2,1	ok Less
+array3.cmp	1,3,2	2,2,2	ok Less
+array3.cmp	1,3,2	2,2,3	ok Less
+array3.cmp	1,3,2	2,3,1	ok Less
+array3.cmp	1,3,2	2,3,2	ok Less
+array3.cmp	1,3,2	2,3,3	ok Less
+array3.cmp	1,3,2	3,1,1	ok Less
+array3.cmp	1,3,2	3,1,2	ok Less
+array3.cmp	1,3,2	3,1,3	ok Less
+array3.cmp	1,3,2	3,2,1	ok Less
+array3.cmp	1,3,2	3,2,2	ok Less
+array3.cmp	1,3,2	3,2,3	ok Less
+array3.cmp	1,3,2	3,3,1	ok Less
+array3.cmp	1,3,2	3,3,2	ok Less
+array3.cmp	1,3,2	3,3,3	ok Less
+array3.cmp	1,3,3	1,1,1	ok Greater
+array3.cmp	1,3,3	1,1,2	ok Greater
+array3.cmp	1,3,3	1,1,3	ok Greater
+array3.cmp	1,3,3	1,2,1	ok Greater
+array3.cmp	1,3,3	1,2,2	ok Greater
+array3.cmp	1,3,3	1,2,3	ok Greater
+array3.cmp	1,3,3	1,3,1	ok Greater
+array3.cmp	1,3,3	1,3,2	ok Greater
+array3.cmp	1,3,3	1,3,3	ok Equal
+array3.cmp	1,3,3	2,1,1	ok Less
+array3.cmp	1,3,3	2,1,2	ok Less
+array3.cmp	1,3,3	2,1,3	ok Less
+array3.cmp	1,3,3	2,2,1	ok Less
+array3.cmp	1,3,3	2,2,2	ok Less
+array3.cmp	1,3,3	2,2,3	ok Less
+array3.cmp	1,3,3	2,3,1	ok Less
+array3.cmp	1,3,3	2,3,2	ok Less
+array3.cmp	1,3,3	2,3,3	ok Less
+array3.cmp	1,3,3	3,1,1	ok Less
+array3.cmp	1,3,3	3,1,2	ok Less
+array3.cmp	1,3,3	3,1,3	ok Less
+array3.cmp	1,3,3	3,2,1	ok Less
+array3.cmp	1,3,3	3,2,2	ok Less
+array3.cmp	1,3,3	3,2,3	ok Less
+array3.cmp	1,3,3	3,3,1	ok Less
+array3.cmp	1,3,3	3,3,2	ok Less
+array3.cmp	1,3,3	3,3,3	ok Less
+array3.cmp	2,1,1	1,1,1	ok Greater
+array3.cmp	2,1,1	1,1,2	ok Greater
+array3.cmp	2,1,1	1,1,3	ok Greater
+array3.cmp	2,1,1	1,2,1	ok Greater
+array3.cmp	2,1,1	1,2,2	ok Greater
+array3.cmp	2,1,1	1,2,3	ok Greater
+array3.cmp	2,1,1	1,3,1	ok Greater
+array3.cmp	2,1,1	1,3,2	ok Greater
+array3.cmp	2,1,1	1,3,3	ok Greater
+array3.cmp	2,1,1	2,1,1	ok Equal
+array3.cmp	2,1,1	2,1,2	ok Less
+array3.cmp	2,1,1	2,1,3	ok Less
+array3.cmp	2,1,1	2,2,1	ok Less
+array3.cmp	2,1,1	2,2,2	ok Less
+array3.cmp	2,1,1	2,2,3	ok Less
+array3.cmp	2,1,1	2,3,1	ok Less
+array3.cmp	2,1,1	2,3,2	ok Less
+array3.cmp	2,1,1	2,3,3	ok Less
+array3.cmp	2,1,1	3,1,1	ok Less
+array3.cmp	2,1,1	3,1,2	ok Less
+array3.cmp	2,1,1	3,1,3	ok Less
+array3.cmp	2,1,1	3,2,1	ok Less
+array3.cmp	2,1,1	3,2,2	ok Less
+array3.cmp	2,1,1	3,2,3	ok Less
+array3.cmp	2,1,1	3,3,1	ok Less
+array3.cmp	2,1,1	3,3,2	ok Less
+array3.cmp	2,1,1	3,3,3	ok Less
+array3.cmp	2,1,2	1,1,1	ok Greater
+array3.cmp	2,1,2	1,1,2	ok Greater
+array3.cmp	2,1,2	1,1,3	ok Greater
+array3.cmp	2,1,2	1,2,1	ok Greater
+array3.cmp	2,1,2	1,2,2	ok Greater
+array3.cmp	2,1,2	1,2,3	ok Greater
+array3.cmp	2,1,2	1,3,1	ok Greater
+array3.cmp	2,1,2	1,3,2	ok Greater
+array3.cmp	2,1,2	1,3,3	ok Greater
+array3.cmp	2,1,2	2,1,1	ok Greater
+array3.cmp	2,1,2	2,1,2	ok Equal
+array3.cmp	2,1,2	2,1,3	ok Less
+array3.cmp	2,1,2	2,2,1	ok Less
+array3.cmp	2,1,2	2,2,2	ok Less
+array3.cmp	2,1,2	2,2,3	ok Less
+array3.cmp	2,1,2	2,3,1	ok Less
+array3.cmp	2,1,2	2,3,2	ok Less
+array3.cmp	2,1,2	2,3,3	ok Less
+array3.cmp	2,1,2	3,1,1	ok Less
+array3.cmp	2,1,2	3,1,2	ok Less
+array3.cmp	2,1,2	3,1,3	ok Less
+array3.cmp	2,1,2	3,2,1	ok Less
+array3.cmp	2,1,2	3,2,2	ok Less
+array3.cmp	2,1,2	3,2,3	ok Less
+array3.cmp	2,1,2	3,3,1	ok Less
+array3.cmp	2,1,2	3,3,2	ok Less
+array3.cmp	2,1,2	3,3,3	ok Less
+array3.cmp	2,1,3	1,1,1	ok Greater
+array3.cmp	2,1,3	1,1,2	ok Greater
+array3.cmp	2,1,3	1,1,3	ok Greater
+array3.cmp	2,1,3	1,2,1	ok Greater
+array3.cmp	2,1,3	1,2,2	ok Greater
+array3.cmp	2,1,3	1,2,3	ok Greater
+array3.cmp	2,1,3	1,3,1	ok Greater
+array3.cmp	2,1,3	1,3,2	ok Greater
+array3.cmp	2,1,3	1,3,3	ok Greater
+array3.cmp	2,1,3	2,1,1	ok Greater
+array3.cmp	2,1,3	2,1,2	ok Greater
+array3.cmp	2,1,3	2,1,3	ok Equal
+array3.cmp	2,1,3	2,2,1	ok Less
+array3.cmp	2,1,3	2,2,2	ok Less
+array3.cmp	2,1,3	2,2,3	ok Less
+array3.cmp	2,1,3	2,3,1	ok Less
+array3.cmp	2,1,3	2,3,2	ok Less
+array3.cmp	2,1,3	2,3,3	ok Less
+array3.cmp	2,1,3	3,1,1	ok Less
+array3.cmp	2,1,3	3,1,2	ok Less
+array3.cmp	2,1,3	3,1,3	ok Less
+array3.cmp	2,1,3	3,2,1	ok Less
+array3.cmp	2,1,3	3,2,2	ok Less
+array3.cmp	2,1,3	3,2,3	ok Less
+array3.cmp	2,1,3	3,3,1	ok Less
+array3.cmp	2,1,3	3,3,2	ok Less
+array3.cmp	2,1,3	3,3,3	ok Less
+array3.cmp	2,2,1	1,1,1	ok Greater
+array3.cmp	2,2,1	1,1,2	ok Greater
+array3.cmp	2,2,1	1,1,3	ok Greater
+array3.cmp	2,2,1	1,2,1	ok Greater
+array3.cmp	2,2,1	1,2,2	ok Greater
+array3.cmp	2,2,1	1,2,3	ok Greater
+array3.cmp	2,2,1	1,3,1	ok Greater
+array3.cmp	2,2,1	1,3,2	ok Greater
+array3.cmp	2,2,1	1,3,3	ok Greater
+array3.cmp	2,2,1	2,1,1	ok Greater
+array3.cmp	2,2,1	2,1,2	ok Greater
+array3.cmp	2,2,1	2,1,3	ok Greater
+array3.cmp	2,2,1	2,2,1	ok Equal
+array3.cmp	2,2,1	2,2,2	ok Less
+array3.cmp	2,2,1	2,2,3	ok Less
+array3.cmp	2,2,1	2,3,1	ok Less
+array3.cmp	2,2,1	2,3,2	ok Less
+array3.cmp	2,2,1	2,3,3	ok Less
+array3.cmp	2,2,1	3,1,1	ok Less
+array3.cmp	2,2,1	3,1,2	ok Less
+array3.cmp	2,2,1	3,1,3	ok Less
+array3.cmp	2,2,1	3,2,1	ok Less
+array3.cmp	2,2,1	3,2,2	ok Less
+array3.cmp	2,2,1	3,2,3	ok Less
+array3.cmp	2,2,1	3,3,1	ok Less
+array3.cmp	2,2,1	3,3,2	ok Less
+array3.cmp	2,2,1	3,3,3	ok Less
+array3.cmp	2,2,2	1,1,1	ok Greater
+array3.cmp	2,2,2	1,1,2	ok Greater
+array3.cmp	2,2,2	1,1,3	ok Greater
+array3.cmp	2,2,2	1,2,1	ok Greater
+array3.cmp	2,2,2	1,2,2	ok Greater
+array3.cmp	2,2,2	1,2,3	ok Greater
+array3.cmp	2,2,2	1,3,1	ok Greater
+array3.cmp	2,2,2	1,3,2	ok Greater
+array3.cmp	2,2,2	1,3,3	ok Greater
+array3.cmp	2,2,2	2,1,1	ok Greater
+array3.cmp	2,2,2	2,1,2	ok Greater
+array3.cmp	2,2,2	2,1,3	ok Greater
+array3.cmp	2,2,2	2,2,1	ok Greater
+array3.cmp	2,2,2	2,2,2	ok Equal
+array3.cmp	2,2,2	2,2,3	ok Less
+array3.cmp	2,2,2	2,3,1	ok Less
+array3.cmp	2,2,2	2,3,2	ok Less
+array3.cmp	2,2,2	2,3,3	ok Less
+array3.cmp	2,2,2	3,1,1	ok Less
+array3.cmp	2,2,2	3,1,2	ok Less
+array3.cmp	2,2,2	3,1,3	ok Less
+array3.cmp	2,2,2	3,2,1	ok Less
+array3.cmp	2,2,2	3,2,2	ok Less
+array3.cmp	2,2,2	3,2,3	ok Less
+array3.cmp	2,2,2	3,3,1	ok Less
+array3.cmp	2,2,2	3,3,2	ok Less
+array3.cmp	2,2,2	3,3,3	ok Less
+array3.cmp	2,2,3	1,1,1	ok Greater
+array3.cmp	2,2,3	1,1,2	ok Greater
+array3.cmp	2,2,3	1,1,3	ok Greater
+array3.cmp	2,2,3	1,2,1	ok Greater
+array3.cmp	2,2,3	1,2,2	ok Greater
+array3.cmp	2,2,3	1,2,3	ok Greater
+array3.cmp	2,2,3	1,3,1	ok Greater
+array3.cmp	2,2,3	1,3,2	ok Greater
+array3.cmp	2,2,3	1,3,3	ok Greater
+array3.cmp	2,2,3	2,1,1	ok Greater
+array3.cmp	2,2,3	2,1,2	ok Greater
+array3.cmp	2,2,3	2,1,3	ok Greater
+array3.cmp	2,2,3	2,2,1	ok Greater
+array3.cmp	2,2,3	2,2,2	ok Greater
+array3.cmp	2,2,3	2,2,3	ok Equal
+array3.cmp	2,2,3	2,3,1	ok Less
+array3.cmp	2,2,3	2,3,2	ok Less
+array3.cmp	2,2,3	2,3,3	ok Less
+array3.cmp	2,2,3	3,1,1	ok Less
+array3.cmp	2,2,3	3,1,2	ok Less
+array3.cmp	2,2,3	3,1,3	ok Less
+array3.cmp	2,2,3	3,2,1	ok Less
+array3.cmp	2,2,3	3,2,2	ok Less
+array3.cmp	2,2,3	3,2,3	ok Less
+array3.cmp	2,2,3	3,3,1	ok Less
+array3.cmp	2,2,3	3,3,2	ok Less
+array3.cmp	2,2,3	3,3,3	ok Less
+array3.cmp	2,3,1	1,1,1	ok Greater
+array3.cmp	2,3,1	1,1,2	ok Greater
+array3.cmp	2,3,1	1,1,3	ok Greater
+array3.cmp	2,3,1	1,2,1	ok Greater
+array3.cmp	2,3,1	1,2,2	ok Greater
+array3.cmp	2,3,1	1,2,3	ok Greater
+array3.cmp	2,3,1	1,3,1	ok Greater
+array3.cmp	2,3,1	1,3,2	ok Greater
+array3.cmp	2,3,1	1,3,3	ok Greater
+array3.cmp	2,3,1	2,1,1	ok Greater
+array3.cmp	2,3,1	2,1,2	ok Greater
+array3.cmp	2,3,1	2,1,3	ok Greater
+array3.cmp	2,3,1	2,2,1	ok Greater
+array3.cmp	2,3,1	2,2,2	ok Greater
+array3.cmp	2,3,1	2,2,3	ok Greater
+array3.cmp	2,3,1	2,3,1	ok Equal
+array3.cmp	2,3,1	2,3,2	ok Less
+array3.cmp	2,3,1	2,3,3	ok Less
+array3.cmp	2,3,1	3,1,1	ok Less
+array3.cmp	2,3,1	3,1,2	ok Less
+array3.cmp	2,3,1	3,1,3	ok Less
+array3.cmp	2,3,1	3,2,1	ok Less
+array3.cmp	2,3,1	3,2,2	ok Less
+array3.cmp	2,3,1	3,2,3	ok Less
+array3.cmp	2,3,1	3,3,1	ok Less
+array3.cmp	2,3,1	3,3,2	ok Less
+array3.cmp	2,3,1	3,3,3	ok Less
+array3.cmp	2,3,2	1,1,1	ok Greater
+array3.cmp	2,3,2	1,1,2	ok Greater
+array3.cmp	2,3,2	1,1,3	ok Greater
+array3.cmp	2,3,2	1,2,1	ok Greater
+array3.cmp	2,3,2	1,2,2	ok Greater
+array3.cmp	2,3,2	1,2,3	ok Greater
+array3.cmp	2,3,2	1,3,1	ok Greater
+array3.cmp	2,3,2	1,3,2	ok Greater
+array3.cmp	2,3,2	1,3,3	ok Greater
+array3.cmp	2,3,2	2,1,1	ok Greater
+array3.cmp	2,3,2	2,1,2	ok Greater
+array3.cmp	2,3,2	2,1,3	ok Greater
+array3.cmp	2,3,2	2,2,1	ok Greater
+array3.cmp	2,3,2	2,2,2	ok Greater
+array3.cmp	2,3,2	2,2,3	ok Greater
+array3.cmp	2,3,2	2,3,1	ok Greater
+array3.cmp	2,3,2	2,3,2	ok Equal
+array3.cmp	2,3,2	2,3,3	ok Less
+array3.cmp	2,3,2	3,1,1	ok Less
+array3.cmp	2,3,2	3,1,2	ok Less
+array3.cmp	2,3,2	3,1,3	ok Less
+array3.cmp	2,3,2	3,2,1	ok Less
+array3.cmp	2,3,2	3,2,2	ok Less
+array3.cmp	2,3,2	3,2,3	ok Less
+array3.cmp	2,3,2	3,3,1	ok Less
+array3.cmp	2,3,2	3,3,2	ok Less
+array3.cmp	2,3,2	3,3,3	ok Less
+array3.cmp	2,3,3	1,1,1	ok Greater
+array3.cmp	2,3,3	1,1,2	ok Greater
+array3.cmp	2,3,3	1,1,3	ok Greater
+array3.cmp	2,3,3	1,2,1	ok Greater
+array3.cmp	2,3,3	1,2,2	ok Greater
+array3.cmp	2,3,3	1,2,3	ok Greater
+array3.cmp	2,3,3	1,3,1	ok Greater
+array3.cmp	2,3,3	1,3,2	ok Greater
+array3.cmp	2,3,3	1,3,3	ok Greater
+array3.cmp	2,3,3	2,1,1	ok Greater
+array3.cmp	2,3,3	2,1,2	ok Greater
+array3.cmp	2,3,3	2,1,3	ok Greater
+array3.cmp	2,3,3	2,2,1	ok Greater
+array3.cmp	2,3,3	2,2,2	ok Greater
+array3.cmp	2,3,3	2,2,3	ok Greater
+array3.cmp	2,3,3	2,3,1	ok Greater
+array3.cmp	2,3,3	2,3,2	ok Greater
+array3.cmp	2,3,3	2,3,3	ok Equal
+array3.cmp	2,3,3	3,1,1	ok Less
+array3.cmp	2,3,3	3,1,2	ok Less
+array3.cmp	2,3,3	3,1,3	ok Less
+array3.cmp	2,3,3	3,2,1	ok Less
+array3.cmp	2,3,3	3,2,2	ok Less
+array3.cmp	2,3,3	3,2,3	ok Less
+array3.cmp	2,3,3	3,3,1	ok Less
+array3.cmp	2,3,3	3,3,2	ok Less
+array3.cmp	2,3,3	3,3,3	ok Less
+array3.cmp	3,1,1	1,1,1	ok Greater
+array3.cmp	3,1,1	1,1,2	ok Greater
+array3.cmp	3,1,1	1,1,3	ok Greater
+array3.cmp	3,1,1	1,2,1	ok Greater
+array3.cmp	3,1,1	1,2,2	ok Greater
+array3.cmp	3,1,1	1,2,3	ok Greater
+array3.cmp	3,1,1	1,3,1	ok Greater
+array3.cmp	3,1,1	1,3,2	ok Greater
+array3.cmp	3,1,1	1,3,3	ok Greater
+array3.cmp	3,1,1	2,1,1	ok Greater
+array3.cmp	3,1,1	2,1,2	ok Greater
+array3.cmp	3,1,1	2,1,3	ok Greater
+array3.cmp	3,1,1	2,2,1	ok Greater
+array3.cmp	3,1,1	2,2,2	ok Greater
+array3.cmp	3,1,1	2,2,3	ok Greater
+array3.cmp	3,1,1	2,3,1	ok Greater
+array3.cmp	3,1,1	2,3,2	ok Greater
+array3.cmp	3,1,1	2,3,3	ok Greater
+array3.cmp	3,1,1	3,1,1	ok Equal
+array3.cmp	3,1,1	3,1,2	ok Less
+array3.cmp	3,1,1	3,1,3	ok Less
+array3.cmp	3,1,1	3,2,1	ok Less
+array3.cmp	3,1,1	3,2,2	ok Less
+array3.cmp	3,1,1	3,2,3	ok Less
+array3.cmp	3,1,1	3,3,1	ok Less
+array3.cmp	3,1,1	3,3,2	ok Less
+array3.cmp	3,1,1	3,3,3	ok Less
+array3.cmp	3,1,2	1,1,1	ok Greater
+array3.cmp	3,1,2	1,1,2	ok Greater
+array3.cmp	3,1,2	1,1,3	ok Greater
+array3.cmp	3,1,2	1,2,1	ok Greater
+array3.cmp	3,1,2	1,2,2	ok Greater
+array3.cmp	3,1,2	1,2,3	ok Greater
+array3.cmp	3,1,2	1,3,1	ok Greater
+array3.cmp	3,1,2	1,3,2	ok Greater
+array3.cmp	3,1,2	1,3,3	ok Greater
+array3.cmp	3,1,2	2,1,1	ok Greater
+array3.cmp	3,1,2	2,1,2	ok Greater
+array3.cmp	3,1,2	2,1,3	ok Greater
+array3.cmp	3,1,2	2,2,1	ok Greater
+array3.cmp	3,1,2	2,2,2	ok Greater
+array3.cmp	3,1,2	2,2,3	ok Greater
+array3.cmp	3,1,2	2,3,1	ok Greater
+array3.cmp	3,1,2	2,3,2	ok Greater
+array3.cmp	3,1,2	2,3,3	ok Greater
+array3.cmp	3,1,2	3,1,1	ok Greater
+array3.cmp	3,1,2	3,1,2	ok Equal
+array3.cmp	3,1,2	3,1,3	ok Less
+array3.cmp	3,1,2	3,2,1	ok Less
+array3.cmp	3,1,2	3,2,2	ok Less
+array3.cmp	3,1,2	3,2,3	ok Less
+array3.cmp	3,1,2	3,3,1	ok Less
+array3.cmp	3,1,2	3,3,2	ok Less
+array3.cmp	3,1,2	3,3,3	ok Less
+array3.cmp	3,1,3	1,1,1	ok Greater
+array3.cmp	3,1,3	1,1,2	ok Greater
+array3.cmp	3,1,3	1,1,3	ok Greater
+array3.cmp	3,1,3	1,2,1	ok Greater
+array3.cmp	3,1,3	1,2,2	ok Greater
+array3.cmp	3,1,3	1,2,3	ok Greater
+array3.cmp	3,1,3	1,3,1	ok Greater
+array3.cmp	3,1,3	1,3,2	ok Greater
+array3.cmp	3,1,3	1,3,3	ok Greater
+array3.cmp	3,1,3	2,1,1	ok Greater
+array3.cmp	3,1,3	2,1,2	ok Greater
+array3.cmp	3,1,3	2,1,3	ok Greater
+array3.cmp	3,1,3	2,2,1	ok Greater
+array3.cmp	3,1,3	2,2,2	ok Greater
+array3.cmp	3,1,3	2,2,3	ok Greater
+array3.cmp	3,1,3	2,3,1	ok Greater
+array3.cmp	3,1,3	2,3,2	ok Greater
+array3.cmp	3,1,3	2,3,3	ok Greater
+array3.cmp	3,1,3	3,1,1	ok Greater
+array3.cmp	3,1,3	3,1,2	ok Greater
+array3.cmp	3,1,3	3,1,3	ok Equal
+array3.cmp	3,1,3	3,2,1	ok Less
+array3.cmp	3,1,3	3,2,2	ok Less
+array3.cmp	3,1,3	3,2,3	ok Less
+array3.cmp	3,1,3	3,3,1	ok Less
+array3.cmp	3,1,3	3,3,2	ok Less
+array3.cmp	3,1,3	3,3,3	ok Less
+array3.cmp	3,2,1	1,1,1	ok Greater
+array3.cmp	3,2,1	1,1,2	ok Greater
+array3.cmp	3,2,1	1,1,3	ok Greater
+array3.cmp	3,2,1	1,2,1	ok Greater
+array3.cmp	3,2,1	1,2,2	ok Greater
+array3.cmp	3,2,1	1,2,3	ok Greater
+array3.cmp	3,2,1	1,3,1	ok Greater
+array3.cmp	3,2,1	1,3,2	ok Greater
+array3.cmp	3,2,1	1,3,3	ok Greater
+array3.cmp	3,2,1	2,1,1	ok Greater
+array3.cmp	3,2,1	2,1,2	ok Greater
+array3.cmp	3,2,1	2,1,3	ok Greater
+array3.cmp	3,2,1	2,2,1	ok Greater
+array3.cmp	3,2,1	2,2,2	ok Greater
+array3.cmp	3,2,1	2,2,3	ok Greater
+array3.cmp	3,2,1	2,3,1	ok Greater
+array3.cmp	3,2,1	2,3,2	ok Greater
+array3.cmp	3,2,1	2,3,3	ok Greater
+array3.cmp	3,2,1	3,1,1	ok Greater
+array3.cmp	3,2,1	3,1,2	ok Greater
+array3.cmp	3,2,1	3,1,3	ok Greater
+array3.cmp	3,2,1	3,2,1	ok Equal
+array3.cmp	3,2,1	3,2,2	ok Less
+array3.cmp	3,2,1	3,2,3	ok Less
+array3.cmp	3,2,1	3,3,1	ok Less
+array3.cmp	3,2,1	3,3,2	ok Less
+array3.cmp	3,2,1	3,3,3	ok Less
+array3.cmp	3,2,2	1,1,1	ok Greater
+array3.cmp	3,2,2	1,1,2	ok Greater
+array3.cmp	3,2,2	1,1,3	ok Greater
+array3.cmp	3,2,2	1,2,1	ok Greater
+array3.cmp	3,2,2	1,2,2	ok Greater
+array3.cmp	3,2,2	1,2,3	ok Greater
+array3.cmp	3,2,2	1,3,1	ok Greater
+array3.cmp	3,2,2	1,3,2	ok Greater
+array3.cmp	3,2,2	1,3,3	ok Greater
+array3.cmp	3,2,2	2,1,1	ok Greater
+array3.cmp	3,2,2	2,1,2	ok Greater
+array3.cmp	3,2,2	2,1,3	ok Greater
+array3.cmp	3,2,2	2,2,1	ok Greater
+array3.cmp	3,2,2	2,2,2	ok Greater
+array3.cmp	3,2,2	2,2,3	ok Greater
+array3.cmp	3,2,2	2,3,1	ok Greater
+array3.cmp	3,2,2	2,3,2	ok Greater
+array3.cmp	3,2,2	2,3,3	ok Greater
+array3.cmp	3,2,2	3,1,1	ok Greater
+array3.cmp	3,2,2	3,1,2	ok Greater
+array3.cmp	3,2,2	3,1,3	ok Greater
+array3.cmp	3,2,2	3,2,1	ok Greater
+array3.cmp	3,2,2	3,2,2	ok Equal
+array3.cmp	3,2,2	3,2,3	ok Less
+array3.cmp	3,2,2	3,3,1	ok Less
+array3.cmp	3,2,2	3,3,2	ok Less
+array3.cmp	3,2,2	3,3,3	ok Less
+array3.cmp	3,2,3	1,1,1	ok Greater
+array3.cmp	3,2,3	1,1,2	ok Greater
+array3.cmp	3,2,3	1,1,3	ok Greater
+array3.cmp	3,2,3	1,2,1	ok Greater
+array3.cmp	3,2,3	1,2,2	ok Greater
+array3.cmp	3,2,3	1,2,3	ok Greater
+array3.cmp	3,2,3	1,3,1	ok Greater
+array3.cmp	3,2,3	1,3,2	ok Greater
+array3.cmp	3,2,3	1,3,3	ok Greater
+array3.cmp	3,2,3	2,1,1	ok Greater
+array3.cmp	3,2,3	2,1,2	ok Greater
+array3.cmp	3,2,3	2,1,3	ok Greater
+array3.cmp	3,2,3	2,2,1	ok Greater
+array3.cmp	3,2,3	2,2,2	ok Greater
+array3.cmp	3,2,3	2,2,3	ok Greater
+array3.cmp	3,2,3	2,3,1	ok Greater
+array3.cmp	3,2,3	2,3,2	ok Greater
+array3.cmp	3,2,3	2,3,3	ok Greater
+array3.cmp	3,2,3	3,1,1	ok Greater
+array3.cmp	3,2,3	3,1,2	ok Greater
+array3.cmp	3,2,3	3,1,3	ok Greater
+array3.cmp	3,2,3	3,2,1	ok Greater
+array3.cmp	3,2,3	3,2,2	ok Greater
+array3.cmp	3,2,3	3,2,3	ok Equal
+array3.cmp	3,2,3	3,3,1	ok Less
+array3.cmp	3,2,3	3,3,2	ok Less
+array3.cmp	3,2,3	3,3,3	ok Less
+array3.cmp	3,3,1	1,1,1	ok Greater
+array3.cmp	3,3,1	1,1,2	ok Greater
+array3.cmp	3,3,1	1,1,3	ok Greater
+array3.cmp	3,3,1	1,2,1	ok Greater
+array3.cmp	3,3,1	1,2,2	ok Greater
+array3.cmp	3,3,1	1,2,3	ok Greater
+array3.cmp	3,3,1	1,3,1	ok Greater
+array3.cmp	3,3,1	1,3,2	ok Greater
+array3.cmp	3,3,1	1,3,3	ok Greater
+array3.cmp	3,3,1	2,1,1	ok Greater
+array3.cmp	3,3,1	2,1,2	ok Greater
+array3.cmp	3,3,1	2,1,3	ok Greater
+array3.cmp	3,3,1	2,2,1	ok Greater
+array3.cmp	3,3,1	2,2,2	ok Greater
+array3.cmp	3,3,1	2,2,3	ok Greater
+array3.cmp	3,3,1	2,3,1	ok Greater
+array3.cmp	3,3,1	2,3,2	ok Greater
+array3.cmp	3,3,1	2,3,3	ok Greater
+array3.cmp	3,3,1	3,1,1	ok Greater
+array3.cmp	3,3,1	3,1,2	ok Greater
+array3.cmp	3,3,1	3,1,3	ok Greater
+array3.cmp	3,3,1	3,2,1	ok Greater
+array3.cmp	3,3,1	3,2,2	ok Greater
+array3.cmp	3,3,1	3,2,3	ok Greater
+array3.cmp	3,3,1	3,3,1	ok Equal
+array3.cmp	3,3,1	3,3,2	ok Less
+array3.cmp	3,3,1	3,3,3	ok Less
+array3.cmp	3,3,2	1,1,1	ok Greater
+array3.cmp	3,3,2	1,1,2	ok Greater
+array3.cmp	3,3,2	1,1,3	ok Greater
+array3.cmp	3,3,2	1,2,1	ok Greater
+array3.cmp	3,3,2	1,2,2	ok Greater
+array3.cmp	3,3,2	1,2,3	ok Greater
+array3.cmp	3,3,2	1,3,1	ok Greater
+array3.cmp	3,3,2	1,3,2	ok Greater
+array3.cmp	3,3,2	1,3,3	ok Greater
+array3.cmp	3,3,2	2,1,1	ok Greater
+array3.cmp	3,3,2	2,1,2	ok Greater
+array3.cmp	3,3,2	2,1,3	ok Greater
+array3.cmp	3,3,2	2,2,1	ok Greater
+array3.cmp	3,3,2	2,2,2	ok Greater
+array3.cmp	3,3,2	2,2,3	ok Greater
+array3.cmp	3,3,2	2,3,1	ok Greater
+array3.cmp	3,3,2	2,3,2	ok Greater
+array3.cmp	3,3,2	2,3,3	ok Greater
+array3.cmp	3,3,2	3,1,1	ok Greater
+array3.cmp	3,3,2	3,1,2	ok Greater
+array3.cmp	3,3,2	3,1,3	ok Greater
+array3.cmp	3,3,2	3,2,1	ok Greater
+array3.cmp	3,3,2	3,2,2	ok Greater
+array3.cmp	3,3,2	3,2,3	ok Greater
+array3.cmp	3,3,2	3,3,1	ok Greater
+array3.cmp	3,3,2	3,3,2	ok Equal
+array3.cmp	3,3,2	3,3,3	ok Less
+array3.cmp	3,3,3	1,1,1	ok Greater
+array3.cmp	3,3,3	1,1,2	ok Greater
+array3.cmp	3,3,3	1,1,3	ok Greater
+array3.cmp	3,3,3	1,2,1	ok Greater
+array3.cmp	3,3,3	1,2,2	ok Greater
+array3.cmp	3,3,3	1,2,3	ok Greater
+array3.cmp	3,3,3	1,3,1	ok Greater
+array3.cmp	3,3,3	1,3,2	ok Greater
+array3.cmp	3,3,3	1,3,3	ok Greater
+array3.cmp	3,3,3	2,1,1	ok Greater
+array3.cmp	3,3,3	2,1,2	ok Greater
+array3.cmp	3,3,3	2,1,3	ok Greater
+array3.cmp	3,3,3	2,2,1	ok Greater
+array3.cmp	3,3,3	2,2,2	ok Greater
+array3.cmp	3,3,3	2,2,3	ok Greater
+array3.cmp	3,3,3	2,3,1	ok Greater
+array3.cmp	3,3,3	2,3,2	ok Greater
+array3.cmp	3,3,3	2,3,3	ok Greater
+array3.cmp	3,3,3	3,1,1	ok Greater
+array3.cmp	3,3,3	3,1,2	ok Greater
+array3.cmp	3,3,3	3,1,3	ok Greater
+array3.cmp	3,3,3	3,2,1	ok Greater
+array3.cmp	3,3,3	3,2,2	ok Greater
+array3.cmp	3,3,3	3,2,3	ok Greater
+array3.cmp	3,3,3	3,3,1	ok Greater
+array3.cmp	3,3,3	3,3,2	ok Greater
+array3.cmp	3,3,3	3,3,3	ok Equal
+slice.eq.array3	-	1,1,1	ok false
+slice.ne.array3	-	1,1,1	ok true
+ref_slice.eq.array3	-	1,1,1	ok false
+slice.eq.array3	-	1,1,2	ok false
+slice.ne.array3	-	1,1,2	ok true
+ref_slice.eq.array3	-	1,1,2	ok false
+slice.eq.array3	-	1,2,1	ok false
+slice.ne.array3	-	1,2,1	ok true
+ref_slice.eq.array3	-	1,2,1	ok false
+slice.eq.array3	-	1,2,2	ok false
+slice.ne.array3	-	1,2,2	ok true
+ref_slice.eq.array3	-	1,2,2	ok false
+slice.eq.array3	-	2,1,1	ok false
+slice.ne.array3	-	2,1,1	ok true
+ref_slice.eq.array3	-	2,1,1	ok false
+slice.eq.array3	-	2,1,2	ok false
+slice.ne.array3	-	2,1,2	ok true
+ref_slice.eq.array3	-	2,1,2	ok false
+slice.eq.array3	-	2,2,1	ok false
+slice.ne.array3	-	2,2,1	ok true
+ref_slice.eq.array3	-	2,2,1	ok false
+slice.eq.array3	-	2,2,2	ok false
+slice.ne.array3	-	2,2,2	ok true
+ref_slice.eq.array3	-	2,2,2	ok false
+slice.eq.array3	1	1,1,1	ok false
+slice.ne.array3	1	1,1,1	ok true
+ref_slice.eq.array3	1	1,1,1	ok false
+slice.eq.array3	1	1,1,2	ok false
+slice.ne.array3	1	1,1,2	ok true
+ref_slice.eq.array3	1	1,1,2	ok false
+slice.eq.array3	1	1,2,1	ok false
+slice.ne.array3	1	1,2,1	ok true
+ref_slice.eq.array3	1	1,2,1	ok false
+slice.eq.array3	1	1,2,2	ok false
+slice.ne.array3	1	1,2,2	ok true
+ref_slice.eq.array3	1	1,2,2	ok false
+slice.eq.array3	1	2,1,1	ok false
+slice.ne.array3	1	2,1,1	ok true
+ref_slice.eq.array3	1	2,1,1	ok false
+slice.eq.array3	1	2,1,2	ok false
+slice.ne.array3	1	2,1,2	ok true
+ref_slice.eq.array3	1	2,1,2	ok false
+slice.eq.array3	1	2,2,1	ok false
+slice.ne.array3	1	2,2,1	ok true
+ref_slice.eq.array3	1	2,2,1	ok false
+slice.eq.array3	1	2,2,2	ok false
+slice.ne.array3	1	2,2,2	ok true
+ref_slice.eq.array3	1	2,2,2	ok false
+slice.eq.array3	2	1,1,1	ok false
+slice.ne.array3	2	1,1,1	ok true
+ref_slice.eq.array3	2	1,1,1	ok false
+slice.eq.array3	2	1,1,2	ok false
+slice.ne.array3	2	1,1,2	ok true
+ref_slice.eq.array3	2	1,1,2	ok false
+slice.eq.array3	2	1,2,1	ok false
+slice.ne.array3	2	1,2,1	ok true
+ref_slice.eq.array3	2	1,2,1	ok false
+slice.eq.array3	2	1,2,2	ok false
+slice.ne.array3	2	1,2,2	ok true
+ref_slice.eq.array3	2	1,2,2	ok false
+slice.eq.array3	2	2,1,1	ok false
+slice.ne.array3	2	2,1,1	ok true
+ref_slice.eq.array3	2	2,1,1	ok false
+slice.eq.array3	2	2,1,2	ok false
+slice.ne.array3	2	2,1,2	ok true
+ref_slice.eq.array3	2	2,1,2	ok false
+slice.eq.array3	2	2,2,1	ok false
+slice.ne.array3	2	2,2,1	ok true
+ref_slice.eq.array3	2	2,2,1	ok false
+slice.eq.array3	2	2,2,2	ok false
+slice.ne.array3	2	2,2,2	ok true
+ref_slice.eq.array3	2	2,2,2	ok false
+slice.eq.array3	1,1	1,1,1	ok false
+slice.ne.array3	1,1	1,1,1	ok true
+ref_slice.eq.array3	1,1	1,1,1	ok false
+slice.eq.array3	1,1	1,1,2	ok false
+slice.ne.array3	1,1	1,1,2	ok true
+ref_slice.eq.array3	1,1	1,1,2	ok false
+slice.eq.array3	1,1	1,2,1	ok false
+slice.ne.array3	1,1	1,2,1	ok true
+ref_slice.eq.array3	1,1	1,2,1	ok false
+slice.eq.array3	1,1	1,2,2	ok false
+slice.ne.array3	1,1	1,2,2	ok true
+ref_slice.eq.array3	1,1	1,2,2	ok false
+slice.eq.array3	1,1	2,1,1	ok false
+slice.ne.array3	1,1	2,1,1	ok true
+ref_slice.eq.array3	1,1	2,1,1	ok false
+slice.eq.array3	1,1	2,1,2	ok false
+slice.ne.array3	1,1	2,1,2	ok true
+ref_slice.eq.array3	1,1	2,1,2	ok false
+slice.eq.array3	1,1	2,2,1	ok false
+slice.ne.array3	1,1	2,2,1	ok true
+ref_slice.eq.array3	1,1	2,2,1	ok false
+slice.eq.array3	1,1	2,2,2	ok false
+slice.ne.array3	1,1	2,2,2	ok true
+ref_slice.eq.array3	1,1	2,2,2	ok false
+slice.eq.array3	1,2	1,1,1	ok false
+slice.ne.array3	1,2	1,1,1	ok true
+ref_slice.eq.array3	1,2	1,1,1	ok false
+slice.eq.array3	1,2	1,1,2	ok false
+slice.ne.array3	1,2	1,1,2	ok true
+ref_slice.eq.array3	1,2	1,1,2	ok false
+slice.eq.array3	1,2	1,2,1	ok false
+slice.ne.array3	1,2	1,2,1	ok true
+ref_slice.eq.array3	1,2	1,2,1	ok false
+slice.eq.array3	1,2	1,2,2	ok false
+slice.ne.array3	1,2	1,2,2	ok true
+ref_slice.eq.array3	1,2	1,2,2	ok false
+slice.eq.array3	1,2	2,1,1	ok false
+slice.ne.array3	1,2	2,1,1	ok true
+ref_slice.eq.array3	1,2	2,1,1	ok false
+slice.eq.array3	1,2	2,1,2	ok false
+slice.ne.array3	1,2	2,1,2	ok true
+ref_slice.eq.array3	1,2	2,1,2	ok false
+slice.eq.array3	1,2	2,2,1	ok false
+slice.ne.array3	1,2	2,2,1	ok true
+ref_slice.eq.array3	1,2	2,2,1	ok false
+slice.eq.array3	1,2	2,2,2	ok false
+slice.ne.array3	1,2	2,2,2	ok true
+ref_slice.eq.array3	1,2	2,2,2	ok false
+slice.eq.array3	2,1	1,1,1	ok false
+slice.ne.array3	2,1	1,1,1	ok true
+ref_slice.eq.array3	2,1	1,1,1	ok false
+slice.eq.array3	2,1	1,1,2	ok false
+slice.ne.array3	2,1	1,1,2	ok true
+ref_slice.eq.array3	2,1	1,1,2	ok false
+slice.eq.array3	2,1	1,2,1	ok false
+slice.ne.array3	2,1	1,2,1	ok true
+ref_slice.eq.array3	2,1	1,2,1	ok false
+slice.eq.array3	2,1	1,2,2	ok false
+slice.ne.array3	2,1	1,2,2	ok true
+ref_slice.eq.array3	2,1	1,2,2	ok false
+slice.eq.array3	2,1	2,1,1	ok false
+slice.ne.array3	2,1	2,1,1	ok true
+ref_slice.eq.array3	2,1	2,1,1	ok false
+slice.eq.array3	2,1	2,1,2	ok false
+slice.ne.array3	2,1	2,1,2	ok true
+ref_slice.eq.array3	2,1	2,1,2	ok false
+slice.eq.array3	2,1	2,2,1	ok false
+slice.ne.array3	2,1	2,2,1	ok true
+ref_slice.eq.array3	2,1	2,2,1	ok false
+slice.eq.array3	2,1	2,2,2	ok false
+slice.ne.array3	2,1	2,2,2	ok true
+ref_slice.eq.array3	2,1	2,2,2	ok false
+slice.eq.array3	2,2	1,1,1	ok false
+slice.ne.array3	2,2	1,1,1	ok true
+ref_slice.eq.array3	2,2	1,1,1	ok false
+slice.eq.array3	2,2	1,1,2	ok false
+slice.ne.array3	2,2	1,1,2	ok true
+ref_slice.eq.array3	2,2	1,1,2	ok false
+slice.eq.array3	2,2	1,2,1	ok false
+slice.ne.array3	2,2	1,2,1	ok true
+ref_slice.eq.array3	2,2	1,2,1	ok false
+slice.eq.array3	2,2	1,2,2	ok false
+slice.ne.array3	2,2	1,2,2	ok true
+ref_slice.eq.array3	2,2	1,2,2	ok false
+slice.eq.array3	2,2	2,1,1	ok false
+slice.ne.array3	2,2	2,1,1	ok true
+ref_slice.eq.array3	2,2	2,1,1	ok false
+slice.eq.array3	2,2	2,1,2	ok false
+slice.ne.array3	2,2	2,1,2	ok true
+ref_slice.eq.array3	2,2	2,1,2	ok false
+slice.eq.array3	2,2	2,2,1	ok false
+slice.ne.array3	2,2	2,2,1	ok true
+ref_slice.eq.array3	2,2	2,2,1	ok false
+slice.eq.array3	2,2	2,2,2	ok false
+slice.ne.array3	2,2	2,2,2	ok true
+ref_slice.eq.array3	2,2	2,2,2	ok false
+slice.eq.array3	1,1,1	1,1,1	ok true
+slice.ne.array3	1,1,1	1,1,1	ok false
+ref_slice.eq.array3	1,1,1	1,1,1	ok true
+slice.eq.array3	1,1,1	1,1,2	ok false
+slice.ne.array3	1,1,1	1,1,2	ok true
+ref_slice.eq.array3	1,1,1	1,1,2	ok false
+slice.eq.array3	1,1,1	1,2,1	ok false
+slice.ne.array3	1,1,1	1,2,1	ok true
+ref_slice.eq.array3	1,1,1	1,2,1	ok false
+slice.eq.array3	1,1,1	1,2,2	ok false
+slice.ne.array3	1,1,1	1,2,2	ok true
+ref_slice.eq.array3	1,1,1	1,2,2	ok false
+slice.eq.array3	1,1,1	2,1,1	ok false
+slice.ne.array3	1,1,1	2,1,1	ok true
+ref_slice.eq.array3	1,1,1	2,1,1	ok false
+slice.eq.array3	1,1,1	2,1,2	ok false
+slice.ne.array3	1,1,1	2,1,2	ok true
+ref_slice.eq.array3	1,1,1	2,1,2	ok false
+slice.eq.array3	1,1,1	2,2,1	ok false
+slice.ne.array3	1,1,1	2,2,1	ok true
+ref_slice.eq.array3	1,1,1	2,2,1	ok false
+slice.eq.array3	1,1,1	2,2,2	ok false
+slice.ne.array3	1,1,1	2,2,2	ok true
+ref_slice.eq.array3	1,1,1	2,2,2	ok false
+slice.eq.array3	1,1,2	1,1,1	ok false
+slice.ne.array3	1,1,2	1,1,1	ok true
+ref_slice.eq.array3	1,1,2	1,1,1	ok false
+slice.eq.array3	1,1,2	1,1,2	ok true
+slice.ne.array3	1,1,2	1,1,2	ok false
+ref_slice.eq.array3	1,1,2	1,1,2	ok true
+slice.eq.array3	1,1,2	1,2,1	ok false
+slice.ne.array3	1,1,2	1,2,1	ok true
+ref_slice.eq.array3	1,1,2	1,2,1	ok false
+slice.eq.array3	1,1,2	1,2,2	ok false
+slice.ne.array3	1,1,2	1,2,2	ok true
+ref_slice.eq.array3	1,1,2	1,2,2	ok false
+slice.eq.array3	1,1,2	2,1,1	ok false
+slice.ne.array3	1,1,2	2,1,1	ok true
+ref_slice.eq.array3	1,1,2	2,1,1	ok false
+slice.eq.array3	1,1,2	2,1,2	ok false
+slice.ne.array3	1,1,2	2,1,2	ok true
+ref_slice.eq.array3	1,1,2	2,1,2	ok false
+slice.eq.array3	1,1,2	2,2,1	ok false
+slice.ne.array3	1,1,2	2,2,1	ok true
+ref_slice.eq.array3	1,1,2	2,2,1	ok false
+slice.eq.array3	1,1,2	2,2,2	ok false
+slice.ne.array3	1,1,2	2,2,2	ok true
+ref_slice.eq.array3	1,1,2	2,2,2	ok false
+slice.eq.array3	1,2,1	1,1,1	ok false
+slice.ne.array3	1,2,1	1,1,1	ok true
+ref_slice.eq.array3	1,2,1	1,1,1	ok false
+slice.eq.array3	1,2,1	1,1,2	ok false
+slice.ne.array3	1,2,1	1,1,2	ok true
+ref_slice.eq.array3	1,2,1	1,1,2	ok false
+slice.eq.array3	1,2,1	1,2,1	ok true
+slice.ne.array3	1,2,1	1,2,1	ok false
+ref_slice.eq.array3	1,2,1	1,2,1	ok true
+slice.eq.array3	1,2,1	1,2,2	ok false
+slice.ne.array3	1,2,1	1,2,2	ok true
+ref_slice.eq.array3	1,2,1	1,2,2	ok false
+slice.eq.array3	1,2,1	2,1,1	ok false
+slice.ne.array3	1,2,1	2,1,1	ok true
+ref_slice.eq.array3	1,2,1	2,1,1	ok false
+slice.eq.array3	1,2,1	2,1,2	ok false
+slice.ne.array3	1,2,1	2,1,2	ok true
+ref_slice.eq.array3	1,2,1	2,1,2	ok false
+slice.eq.array3	1,2,1	2,2,1	ok false
+slice.ne.array3	1,2,1	2,2,1	ok true
+ref_slice.eq.array3	1,2,1	2,2,1	ok false
+slice.eq.array3	1,2,1	2,2,2	ok false
+slice.ne.array3	1,2,1	2,2,2	ok true
+ref_slice.eq.array3	1,2,1	2,2,2	ok false
+slice.eq.array3	1,2,2	1,1,1	ok false
+slice.ne.array3	1,2,2	1,1,1	ok true
+ref_slice.eq.array3	1,2,2	1,1,1	ok false
+slice.eq.array3	1,2,2	1,1,2	ok false
+slice.ne.array3	1,2,2	1,1,2	ok true
+ref_slice.eq.array3	1,2,2	1,1,2	ok false
+slice.eq.array3	1,2,2	1,2,1	ok false
+slice.ne.array3	1,2,2	1,2,1	ok true
+ref_slice.eq.array3	1,2,2	1,2,1	ok false
+slice.eq.array3	1,2,2	1,2,2	ok true
+slice.ne.array3	1,2,2	1,2,2	ok false
+ref_slice.eq.array3	1,2,2	1,2,2	ok true
+slice.eq.array3	1,2,2	2,1,1	ok false
+slice.ne.array3	1,2,2	2,1,1	ok true
+ref_slice.eq.array3	1,2,2	2,1,1	ok false
+slice.eq.array3	1,2,2	2,1,2	ok false
+slice.ne.array3	1,2,2	2,1,2	ok true
+ref_slice.eq.array3	1,2,2	2,1,2	ok false
+slice.eq.array3	1,2,2	2,2,1	ok false
+slice.ne.array3	1,2,2	2,2,1	ok true
+ref_slice.eq.array3	1,2,2	2,2,1	ok false
+slice.eq.array3	1,2,2	2,2,2	ok false
+slice.ne.array3	1,2,2	2,2,2	ok true
+ref_slice.eq.array3	1,2,2	2,2,2	ok false
+slice.eq.array3	2,1,1	1,1,1	ok false
+slice.ne.array3	2,1,1	1,1,1	ok true
+ref_slice.eq.array3	2,1,1	1,1,1	ok false
+slice.eq.array3	2,1,1	1,1,2	ok false
+slice.ne.array3	2,1,1	1,1,2	ok true
+ref_slice.eq.array3	2,1,1	1,1,2	ok false
+slice.eq.array3	2,1,1	1,2,1	ok false
+slice.ne.array3	2,1,1	1,2,1	ok true
+ref_slice.eq.array3	2,1,1	1,2,1	ok false
+slice.eq.array3	2,1,1	1,2,2	ok false
+slice.ne.array3	2,1,1	1,2,2	ok true
+ref_slice.eq.array3	2,1,1	1,2,2	ok false
+slice.eq.array3	2,1,1	2,1,1	ok true
+slice.ne.array3	2,1,1	2,1,1	ok false
+ref_slice.eq.array3	2,1,1	2,1,1	ok true
+slice.eq.array3	2,1,1	2,1,2	ok false
+slice.ne.array3	2,1,1	2,1,2	ok true
+ref_slice.eq.array3	2,1,1	2,1,2	ok false
+slice.eq.array3	2,1,1	2,2,1	ok false
+slice.ne.array3	2,1,1	2,2,1	ok true
+ref_slice.eq.array3	2,1,1	2,2,1	ok false
+slice.eq.array3	2,1,1	2,2,2	ok false
+slice.ne.array3	2,1,1	2,2,2	ok true
+ref_slice.eq.array3	2,1,1	2,2,2	ok false
+slice.eq.array3	2,1,2	1,1,1	ok false
+slice.ne.array3	2,1,2	1,1,1	ok true
+ref_slice.eq.array3	2,1,2	1,1,1	ok false
+slice.eq.array3	2,1,2	1,1,2	ok false
+slice.ne.array3	2,1,2	1,1,2	ok true
+ref_slice.eq.array3	2,1,2	1,1,2	ok false
+slice.eq.array3	2,1,2	1,2,1	ok false
+slice.ne.array3	2,1,2	1,2,1	ok true
+ref_slice.eq.array3	2,1,2	1,2,1	ok false
+slice.eq.array3	2,1,2	1,2,2	ok false
+slice.ne.array3	2,1,2	1,2,2	ok true
+ref_slice.eq.array3	2,1,2	1,2,2	ok false
+slice.eq.array3	2,1,2	2,1,1	ok false
+slice.ne.array3	2,1,2	2,1,1	ok true
+ref_slice.eq.array3	2,1,2	2,1,1	ok false
+slice.eq.array3	2,1,2	2,1,2	ok true
+slice.ne.array3	2,1,2	2,1,2	ok false
+ref_slice.eq.array3	2,1,2	2,1,2	ok true
+slice.eq.array3	2,1,2	2,2,1	ok false
+slice.ne.array3	2,1,2	2,2,1	ok true
+ref_slice.eq.array3	2,1,2	2,2,1	ok false
+slice.eq.array3	2,1,2	2,2,2	ok false
+slice.ne.array3	2,1,2	2,2,2	ok true
+ref_slice.eq.array3	2,1,2	2,2,2	ok false
+slice.eq.array3	2,2,1	1,1,1	ok false
+slice.ne.array3	2,2,1	1,1,1	ok true
+ref_slice.eq.array3	2,2,1	1,1,1	ok false
+slice.eq.array3	2,2,1	1,1,2	ok false
+slice.ne.array3	2,2,1	1,1,2	ok true
+ref_slice.eq.array3	2,2,1	1,1,2	ok false
+slice.eq.array3	2,2,1	1,2,1	ok false
+slice.ne.array3	2,2,1	1,2,1	ok true
+ref_slice.eq.array3	2,2,1	1,2,1	ok false
+slice.eq.array3	2,2,1	1,2,2	ok false
+slice.ne.array3	2,2,1	1,2,2	ok true
+ref_slice.eq.array3	2,2,1	1,2,2	ok false
+slice.eq.array3	2,2,1	2,1,1	ok false
+slice.ne.array3	2,2,1	2,1,1	ok true
+ref_slice.eq.array3	2,2,1	2,1,1	ok false
+slice.eq.array3	2,2,1	2,1,2	ok false
+slice.ne.array3	2,2,1	2,1,2	ok true
+ref_slice.eq.array3	2,2,1	2,1,2	ok false
+slice.eq.array3	2,2,1	2,2,1	ok true
+slice.ne.array3	2,2,1	2,2,1	ok false
+ref_slice.eq.array3	2,2,1	2,2,1	ok true
+slice.eq.array3	2,2,1	2,2,2	ok false
+slice.ne.array3	2,2,1	2,2,2	ok true
+ref_slice.eq.array3	2,2,1	2,2,2	ok false
+slice.eq.array3	2,2,2	1,1,1	ok false
+slice.ne.array3	2,2,2	1,1,1	ok true
+ref_slice.eq.array3	2,2,2	1,1,1	ok false
+slice.eq.array3	2,2,2	1,1,2	ok false
+slice.ne.array3	2,2,2	1,1,2	ok true
+ref_slice.eq.array3	2,2,2	1,1,2	ok false
+slice.eq.array3	2,2,2	1,2,1	ok false
+slice.ne.array3	2,2,2	1,2,1	ok true
+ref_slice.eq.array3	2,2,2	1,2,1	ok false
+slice.eq.array3	2,2,2	1,2,2	ok false
+slice.ne.array3	2,2,2	1,2,2	ok true
+ref_slice.eq.array3	2,2,2	1,2,2	ok false
+slice.eq.array3	2,2,2	2,1,1	ok false
+slice.ne.array3	2,2,2	2,1,1	ok true
+ref_slice.eq.array3	2,2,2	2,1,1	ok false
+slice.eq.array3	2,2,2	2,1,2	ok false
+slice.ne.array3	2,2,2	2,1,2	ok true
+ref_slice.eq.array3	2,2,2	2,1,2	ok false
+slice.eq.array3	2,2,2	2,2,1	ok false
+slice.ne.array3	2,2,2	2,2,1	ok true
+ref_slice.eq.array3	2,2,2	2,2,1	ok false
+slice.eq.array3	2,2,2	2,2,2	ok true
+slice.ne.array3	2,2,2	2,2,2	ok false
+ref_slice.eq.array3	2,2,2	2,2,2	ok true
+slice.eq.array3	1,1,1,1	1,1,1	ok false
+slice.ne.array3	1,1,1,1	1,1,1	ok true
+ref_slice.eq.array3	1,1,1,1	1,1,1	ok false
+slice.eq.array3	1,1,1,1	1,1,2	ok false
+slice.ne.array3	1,1,1,1	1,1,2	ok true
+ref_slice.eq.array3	1,1,1,1	1,1,2	ok false
+slice.eq.array3	1,1,1,1	1,2,1	ok false
+slice.ne.array3	1,1,1,1	1,2,1	ok true
+ref_slice.eq.array3	1,1,1,1	1,2,1	ok false
+slice.eq.array3	1,1,1,1	1,2,2	ok false
+slice.ne.array3	1,1,1,1	1,2,2	ok true
+ref_slice.eq.array3	1,1,1,1	1,2,2	ok false
+slice.eq.array3	1,1,1,1	2,1,1	ok false
+slice.ne.array3	1,1,1,1	2,1,1	ok true
+ref_slice.eq.array3	1,1,1,1	2,1,1	ok false
+slice.eq.array3	1,1,1,1	2,1,2	ok false
+slice.ne.array3	1,1,1,1	2,1,2	ok true
+ref_slice.eq.array3	1,1,1,1	2,1,2	ok false
+slice.eq.array3	1,1,1,1	2,2,1	ok false
+slice.ne.array3	1,1,1,1	2,2,1	ok true
+ref_slice.eq.array3	1,1,1,1	2,2,1	ok false
+slice.eq.array3	1,1,1,1	2,2,2	ok false
+slice.ne.array3	1,1,1,1	2,2,2	ok true
+ref_slice.eq.array3	1,1,1,1	2,2,2	ok false
+slice.eq.array3	1,1,1,2	1,1,1	ok false
+slice.ne.array3	1,1,1,2	1,1,1	ok true
+ref_slice.eq.array3	1,1,1,2	1,1,1	ok false
+slice.eq.array3	1,1,1,2	1,1,2	ok false
+slice.ne.array3	1,1,1,2	1,1,2	ok true
+ref_slice.eq.array3	1,1,1,2	1,1,2	ok false
+slice.eq.array3	1,1,1,2	1,2,1	ok false
+slice.ne.array3	1,1,1,2	1,2,1	ok true
+ref_slice.eq.array3	1,1,1,2	1,2,1	ok false
+slice.eq.array3	1,1,1,2	1,2,2	ok false
+slice.ne.array3	1,1,1,2	1,2,2	ok true
+ref_slice.eq.array3	1,1,1,2	1,2,2	ok false
+slice.eq.array3	1,1,1,2	2,1,1	ok false
+slice.ne.array3	1,1,1,2	2,1,1	ok true
+ref_slice.eq.array3	1,1,1,2	2,1,1	ok false
+slice.eq.array3	1,1,1,2	2,1,2	ok false
+slice.ne.array3	1,1,1,2	2,1,2	ok true
+ref_slice.eq.array3	1,1,1,2	2,1,2	ok false
+slice.eq.array3	1,1,1,2	2,2,1	ok false
+slice.ne.array3	1,1,1,2	2,2,1	ok true
+ref_slice.eq.array3	1,1,1,2	2,2,1	ok false
+slice.eq.array3	1,1,1,2	2,2,2	ok false
+slice.ne.array3	1,1,1,2	2,2,2	ok true
+ref_slice.eq.array3	1,1,1,2	2,2,2	ok false
+slice.eq.array3	1,1,2,1	1,1,1	ok false
+slice.ne.array3	1,1,2,1	1,1,1	ok true
+ref_slice.eq.array3	1,1,2,1	1,1,1	ok false
+slice.eq.array3	1,1,2,1	1,1,2	ok false
+slice.ne.array3	1,1,2,1	1,1,2	ok true
+ref_slice.eq.array3	1,1,2,1	1,1,2	ok false
+slice.eq.array3	1,1,2,1	1,2,1	ok false
+slice.ne.array3	1,1,2,1	1,2,1	ok true
+ref_slice.eq.array3	1,1,2,1	1,2,1	ok false
+slice.eq.array3	1,1,2,1	1,2,2	ok false
+slice.ne.array3	1,1,2,1	1,2,2	ok true
+ref_slice.eq.array3	1,1,2,1	1,2,2	ok false
+slice.eq.array3	1,1,2,1	2,1,1	ok false
+slice.ne.array3	1,1,2,1	2,1,1	ok true
+ref_slice.eq.array3	1,1,2,1	2,1,1	ok false
+slice.eq.array3	1,1,2,1	2,1,2	ok false
+slice.ne.array3	1,1,2,1	2,1,2	ok true
+ref_slice.eq.array3	1,1,2,1	2,1,2	ok false
+slice.eq.array3	1,1,2,1	2,2,1	ok false
+slice.ne.array3	1,1,2,1	2,2,1	ok true
+ref_slice.eq.array3	1,1,2,1	2,2,1	ok false
+slice.eq.array3	1,1,2,1	2,2,2	ok false
+slice.ne.array3	1,1,2,1	2,2,2	ok true
+ref_slice.eq.array3	1,1,2,1	2,2,2	ok false
+slice.eq.array3	1,1,2,2	1,1,1	ok false
+slice.ne.array3	1,1,2,2	1,1,1	ok true
+ref_slice.eq.array3	1,1,2,2	1,1,1	ok false
+slice.eq.array3	1,1,2,2	1,1,2	ok false
+slice.ne.array3	1,1,2,2	1,1,2	ok true
+ref_slice.eq.array3	1,1,2,2	1,1,2	ok false
+slice.eq.array3	1,1,2,2	1,2,1	ok false
+slice.ne.array3	1,1,2,2	1,2,1	ok true
+ref_slice.eq.array3	1,1,2,2	1,2,1	ok false
+slice.eq.array3	1,1,2,2	1,2,2	ok false
+slice.ne.array3	1,1,2,2	1,2,2	ok true
+ref_slice.eq.array3	1,1,2,2	1,2,2	ok false
+slice.eq.array3	1,1,2,2	2,1,1	ok false
+slice.ne.array3	1,1,2,2	2,1,1	ok true
+ref_slice.eq.array3	1,1,2,2	2,1,1	ok false
+slice.eq.array3	1,1,2,2	2,1,2	ok false
+slice.ne.array3	1,1,2,2	2,1,2	ok true
+ref_slice.eq.array3	1,1,2,2	2,1,2	ok false
+slice.eq.array3	1,1,2,2	2,2,1	ok false
+slice.ne.array3	1,1,2,2	2,2,1	ok true
+ref_slice.eq.array3	1,1,2,2	2,2,1	ok false
+slice.eq.array3	1,1,2,2	2,2,2	ok false
+slice.ne.array3	1,1,2,2	2,2,2	ok true
+ref_slice.eq.array3	1,1,2,2	2,2,2	ok false
+slice.eq.array3	1,2,1,1	1,1,1	ok false
+slice.ne.array3	1,2,1,1	1,1,1	ok true
+ref_slice.eq.array3	1,2,1,1	1,1,1	ok false
+slice.eq.array3	1,2,1,1	1,1,2	ok false
+slice.ne.array3	1,2,1,1	1,1,2	ok true
+ref_slice.eq.array3	1,2,1,1	1,1,2	ok false
+slice.eq.array3	1,2,1,1	1,2,1	ok false
+slice.ne.array3	1,2,1,1	1,2,1	ok true
+ref_slice.eq.array3	1,2,1,1	1,2,1	ok false
+slice.eq.array3	1,2,1,1	1,2,2	ok false
+slice.ne.array3	1,2,1,1	1,2,2	ok true
+ref_slice.eq.array3	1,2,1,1	1,2,2	ok false
+slice.eq.array3	1,2,1,1	2,1,1	ok false
+slice.ne.array3	1,2,1,1	2,1,1	ok true
+ref_slice.eq.array3	1,2,1,1	2,1,1	ok false
+slice.eq.array3	1,2,1,1	2,1,2	ok false
+slice.ne.array3	1,2,1,1	2,1,2	ok true
+ref_slice.eq.array3	1,2,1,1	2,1,2	ok false
+slice.eq.array3	1,2,1,1	2,2,1	ok false
+slice.ne.array3	1,2,1,1	2,2,1	ok true
+ref_slice.eq.array3	1,2,1,1	2,2,1	ok false
+slice.eq.array3	1,2,1,1	2,2,2	ok false
+slice.ne.array3	1,2,1,1	2,2,2	ok true
+ref_slice.eq.array3	1,2,1,1	2,2,2	ok false
+slice.eq.array3	1,2,1,2	1,1,1	ok false
+slice.ne.array3	1,2,1,2	1,1,1	ok true
+ref_slice.eq.array3	1,2,1,2	1,1,1	ok false
+slice.eq.array3	1,2,1,2	1,1,2	ok false
+slice.ne.array3	1,2,1,2	1,1,2	ok true
+ref_slice.eq.array3	1,2,1,2	1,1,2	ok false
+slice.eq.array3	1,2,1,2	1,2,1	ok false
+slice.ne.array3	1,2,1,2	1,2,1	ok true
+ref_slice.eq.array3	1,2,1,2	1,2,1	ok false
+slice.eq.array3	1,2,1,2	1,2,2	ok false
+slice.ne.array3	1,2,1,2	1,2,2	ok true
+ref_slice.eq.array3	1,2,1,2	1,2,2	ok false
+slice.eq.array3	1,2,1,2	2,1,1	ok false
+slice.ne.array3	1,2,1,2	2,1,1	ok true
+ref_slice.eq.array3	1,2,1,2	2,1,1	ok false
+slice.eq.array3	1,2,1,2	2,1,2	ok false
+slice.ne.array3	1,2,1,2	2,1,2	ok true
+ref_slice.eq.array3	1,2,1,2	2,1,2	ok false
+slice.eq.array3	1,2,1,2	2,2,1	ok false
+slice.ne.array3	1,2,1,2	2,2,1	ok true
+ref_slice.eq.array3	1,2,1,2	2,2,1	ok false
+slice.eq.array3	1,2,1,2	2,2,2	ok false
+slice.ne.array3	1,2,1,2	2,2,2	ok true
+ref_slice.eq.array3	1,2,1,2	2,2,2	ok false
+slice.eq.array3	1,2,2,1	1,1,1	ok false
+slice.ne.array3	1,2,2,1	1,1,1	ok true
+ref_slice.eq.array3	1,2,2,1	1,1,1	ok false
+slice.eq.array3	1,2,2,1	1,1,2	ok false
+slice.ne.array3	1,2,2,1	1,1,2	ok true
+ref_slice.eq.array3	1,2,2,1	1,1,2	ok false
+slice.eq.array3	1,2,2,1	1,2,1	ok false
+slice.ne.array3	1,2,2,1	1,2,1	ok true
+ref_slice.eq.array3	1,2,2,1	1,2,1	ok false
+slice.eq.array3	1,2,2,1	1,2,2	ok false
+slice.ne.array3	1,2,2,1	1,2,2	ok true
+ref_slice.eq.array3	1,2,2,1	1,2,2	ok false
+slice.eq.array3	1,2,2,1	2,1,1	ok false
+slice.ne.array3	1,2,2,1	2,1,1	ok true
+ref_slice.eq.array3	1,2,2,1	2,1,1	ok false
+slice.eq.array3	1,2,2,1	2,1,2	ok false
+slice.ne.array3	1,2,2,1	2,1,2	ok true
+ref_slice.eq.array3	1,2,2,1	2,1,2	ok false
+slice.eq.array3	1,2,2,1	2,2,1	ok false
+slice.ne.array3	1,2,2,1	2,2,1	ok true
+ref_slice.eq.array3	1,2,2,1	2,2,1	ok false
+slice.eq.array3	1,2,2,1	2,2,2	ok false
+slice.ne.array3	1,2,2,1	2,2,2	ok true
+ref_slice.eq.array3	1,2,2,1	2,2,2	ok false
+slice.eq.array3	1,2,2,2	1,1,1	ok false
+slice.ne.array3	1,2,2,2	1,1,1	ok true
+ref_slice.eq.array3	1,2,2,2	1,1,1	ok false
+slice.eq.array3	1,2,2,2	1,1,2	ok false
+slice.ne.array3	1,2,2,2	1,1,2	ok true
+ref_slice.eq.array3	1,2,2,2	1,1,2	ok false
+slice.eq.array3	1,2,2,2	1,2,1	ok false
+slice.ne.array3	1,2,2,2	1,2,1	ok true
+ref_slice.eq.array3	1,2,2,2	1,2,1	ok false
+slice.eq.array3	1,2,2,2	1,2,2	ok false
+slice.ne.array3	1,2,2,2	1,2,2	ok true
+ref_slice.eq.array3	1,2,2,2	1,2,2	ok false
+slice.eq.array3	1,2,2,2	2,1,1	ok false
+slice.ne.array3	1,2,2,2	2,1,1	ok true
+ref_slice.eq.array3	1,2,2,2	2,1,1	ok false
+slice.eq.array3	1,2,2,2	2,1,2	ok false
+slice.ne.array3	1,2,2,2	2,1,2	ok true
+ref_slice.eq.array3	1,2,2,2	2,1,2	ok false
+slice.eq.array3	1,2,2,2	2,2,1	ok false
+slice.ne.array3	1,2,2,2	2,2,1	ok true
+ref_slice.eq.array3	1,2,2,2	2,2,1	ok false
+slice.eq.array3	1,2,2,2	2,2,2	ok false
+slice.ne.array3	1,2,2,2	2,2,2	ok true
+ref_slice.eq.array3	1,2,2,2	2,2,2	ok false
+slice.eq.array3	2,1,1,1	1,1,1	ok false
+slice.ne.array3	2,1,1,1	1,1,1	ok true
+ref_slice.eq.array3	2,1,1,1	1,1,1	ok false
+slice.eq.array3	2,1,1,1	1,1,2	ok false
+slice.ne.array3	2,1,1,1	1,1,2	ok true
+ref_slice.eq.array3	2,1,1,1	1,1,2	ok false
+slice.eq.array3	2,1,1,1	1,2,1	ok false
+slice.ne.array3	2,1,1,1	1,2,1	ok true
+ref_slice.eq.array3	2,1,1,1	1,2,1	ok false
+slice.eq.array3	2,1,1,1	1,2,2	ok false
+slice.ne.array3	2,1,1,1	1,2,2	ok true
+ref_slice.eq.array3	2,1,1,1	1,2,2	ok false
+slice.eq.array3	2,1,1,1	2,1,1	ok false
+slice.ne.array3	2,1,1,1	2,1,1	ok true
+ref_slice.eq.array3	2,1,1,1	2,1,1	ok false
+slice.eq.array3	2,1,1,1	2,1,2	ok false
+slice.ne.array3	2,1,1,1	2,1,2	ok true
+ref_slice.eq.array3	2,1,1,1	2,1,2	ok false
+slice.eq.array3	2,1,1,1	2,2,1	ok false
+slice.ne.array3	2,1,1,1	2,2,1	ok true
+ref_slice.eq.array3	2,1,1,1	2,2,1	ok false
+slice.eq.array3	2,1,1,1	2,2,2	ok false
+slice.ne.array3	2,1,1,1	2,2,2	ok true
+ref_slice.eq.array3	2,1,1,1	2,2,2	ok false
+slice.eq.array3	2,1,1,2	1,1,1	ok false
+slice.ne.array3	2,1,1,2	1,1,1	ok true
+ref_slice.eq.array3	2,1,1,2	1,1,1	ok false
+slice.eq.array3	2,1,1,2	1,1,2	ok false
+slice.ne.array3	2,1,1,2	1,1,2	ok true
+ref_slice.eq.array3	2,1,1,2	1,1,2	ok false
+slice.eq.array3	2,1,1,2	1,2,1	ok false
+slice.ne.array3	2,1,1,2	1,2,1	ok true
+ref_slice.eq.array3	2,1,1,2	1,2,1	ok false
+slice.eq.array3	2,1,1,2	1,2,2	ok false
+slice.ne.array3	2,1,1,2	1,2,2	ok true
+ref_slice.eq.array3	2,1,1,2	1,2,2	ok false
+slice.eq.array3	2,1,1,2	2,1,1	ok false
+slice.ne.array3	2,1,1,2	2,1,1	ok true
+ref_slice.eq.array3	2,1,1,2	2,1,1	ok false
+slice.eq.array3	2,1,1,2	2,1,2	ok false
+slice.ne.array3	2,1,1,2	2,1,2	ok true
+ref_slice.eq.array3	2,1,1,2	2,1,2	ok false
+slice.eq.array3	2,1,1,2	2,2,1	ok false
+slice.ne.array3	2,1,1,2	2,2,1	ok true
+ref_slice.eq.array3	2,1,1,2	2,2,1	ok false
+slice.eq.array3	2,1,1,2	2,2,2	ok false
+slice.ne.array3	2,1,1,2	2,2,2	ok true
+ref_slice.eq.array3	2,1,1,2	2,2,2	ok false
+slice.eq.array3	2,1,2,1	1,1,1	ok false
+slice.ne.array3	2,1,2,1	1,1,1	ok true
+ref_slice.eq.array3	2,1,2,1	1,1,1	ok false
+slice.eq.array3	2,1,2,1	1,1,2	ok false
+slice.ne.array3	2,1,2,1	1,1,2	ok true
+ref_slice.eq.array3	2,1,2,1	1,1,2	ok false
+slice.eq.array3	2,1,2,1	1,2,1	ok false
+slice.ne.array3	2,1,2,1	1,2,1	ok true
+ref_slice.eq.array3	2,1,2,1	1,2,1	ok false
+slice.eq.array3	2,1,2,1	1,2,2	ok false
+slice.ne.array3	2,1,2,1	1,2,2	ok true
+ref_slice.eq.array3	2,1,2,1	1,2,2	ok false
+slice.eq.array3	2,1,2,1	2,1,1	ok false
+slice.ne.array3	2,1,2,1	2,1,1	ok true
+ref_slice.eq.array3	2,1,2,1	2,1,1	ok false
+slice.eq.array3	2,1,2,1	2,1,2	ok false
+slice.ne.array3	2,1,2,1	2,1,2	ok true
+ref_slice.eq.array3	2,1,2,1	2,1,2	ok false
+slice.eq.array3	2,1,2,1	2,2,1	ok false
+slice.ne.array3	2,1,2,1	2,2,1	ok true
+ref_slice.eq.array3	2,1,2,1	2,2,1	ok false
+slice.eq.array3	2,1,2,1	2,2,2	ok false
+slice.ne.array3	2,1,2,1	2,2,2	ok true
+ref_slice.eq.array3	2,1,2,1	2,2,2	ok false
+slice.eq.array3	2,1,2,2	1,1,1	ok false
+slice.ne.array3	2,1,2,2	1,1,1	ok true
+ref_slice.eq.array3	2,1,2,2	1,1,1	ok false
+slice.eq.array3	2,1,2,2	1,1,2	ok false
+slice.ne.array3	2,1,2,2	1,1,2	ok true
+ref_slice.eq.array3	2,1,2,2	1,1,2	ok false
+slice.eq.array3	2,1,2,2	1,2,1	ok false
+slice.ne.array3	2,1,2,2	1,2,1	ok true
+ref_slice.eq.array3	2,1,2,2	1,2,1	ok false
+slice.eq.array3	2,1,2,2	1,2,2	ok false
+slice.ne.array3	2,1,2,2	1,2,2	ok true
+ref_slice.eq.array3	2,1,2,2	1,2,2	ok false
+slice.eq.array3	2,1,2,2	2,1,1	ok false
+slice.ne.array3	2,1,2,2	2,1,1	ok true
+ref_slice.eq.array3	2,1,2,2	2,1,1	ok false
+slice.eq.array3	2,1,2,2	2,1,2	ok false
+slice.ne.array3	2,1,2,2	2,1,2	ok true
+ref_slice.eq.array3	2,1,2,2	2,1,2	ok false
+slice.eq.array3	2,1,2,2	2,2,1	ok false
+slice.ne.array3	2,1,2,2	2,2,1	ok true
+ref_slice.eq.array3	2,1,2,2	2,2,1	ok false
+slice.eq.array3	2,1,2,2	2,2,2	ok false
+slice.ne.array3	2,1,2,2	2,2,2	ok true
+ref_slice.eq.array3	2,1,2,2	2,2,2	ok false
+slice.eq.array3	2,2,1,1	1,1,1	ok false
+slice.ne.array3	2,2,1,1	1,1,1	ok true
+ref_slice.eq.array3	2,2,1,1	1,1,1	ok false
+slice.eq.array3	2,2,1,1	1,1,2	ok false
+slice.ne.array3	2,2,1,1	1,1,2	ok true
+ref_slice.eq.array3	2,2,1,1	1,1,2	ok false
+slice.eq.array3	2,2,1,1	1,2,1	ok false
+slice.ne.array3	2,2,1,1	1,2,1	ok true
+ref_slice.eq.array3	2,2,1,1	1,2,1	ok false
+slice.eq.array3	2,2,1,1	1,2,2	ok false
+slice.ne.array3	2,2,1,1	1,2,2	ok true
+ref_slice.eq.array3	2,2,1,1	1,2,2	ok false
+slice.eq.array3	2,2,1,1	2,1,1	ok false
+slice.ne.array3	2,2,1,1	2,1,1	ok true
+ref_slice.eq.array3	2,2,1,1	2,1,1	ok false
+slice.eq.array3	2,2,1,1	2,1,2	ok false
+slice.ne.array3	2,2,1,1	2,1,2	ok true
+ref_slice.eq.array3	2,2,1,1	2,1,2	ok false
+slice.eq.array3	2,2,1,1	2,2,1	ok false
+slice.ne.array3	2,2,1,1	2,2,1	ok true
+ref_slice.eq.array3	2,2,1,1	2,2,1	ok false
+slice.eq.array3	2,2,1,1	2,2,2	ok false
+slice.ne.array3	2,2,1,1	2,2,2	ok true
+ref_slice.eq.array3	2,2,1,1	2,2,2	ok false
+slice.eq.array3	2,2,1,2	1,1,1	ok false
+slice.ne.array3	2,2,1,2	1,1,1	ok true
+ref_slice.eq.array3	2,2,1,2	1,1,1	ok false
+slice.eq.array3	2,2,1,2	1,1,2	ok false
+slice.ne.array3	2,2,1,2	1,1,2	ok true
+ref_slice.eq.array3	2,2,1,2	1,1,2	ok false
+slice.eq.array3	2,2,1,2	1,2,1	ok false
+slice.ne.array3	2,2,1,2	1,2,1	ok true
+ref_slice.eq.array3	2,2,1,2	1,2,1	ok false
+slice.eq.array3	2,2,1,2	1,2,2	ok false
+slice.ne.array3	2,2,1,2	1,2,2	ok true
+ref_slice.eq.array3	2,2,1,2	1,2,2	ok false
+slice.eq.array3	2,2,1,2	2,1,1	ok false
+slice.ne.array3	2,2,1,2	2,1,1	ok true
+ref_slice.eq.array3	2,2,1,2	2,1,1	ok false
+slice.eq.array3	2,2,1,2	2,1,2	ok false
+slice.ne.array3	2,2,1,2	2,1,2	ok true
+ref_slice.eq.array3	2,2,1,2	2,1,2	ok false
+slice.eq.array3	2,2,1,2	2,2,1	ok false
+slice.ne.array3	2,2,1,2	2,2,1	ok true
+ref_slice.eq.array3	2,2,1,2	2,2,1	ok false
+slice.eq.array3	2,2,1,2	2,2,2	ok false
+slice.ne.array3	2,2,1,2	2,2,2	ok true
+ref_slice.eq.array3	2,2,1,2	2,2,2	ok false
+slice.eq.array3	2,2,2,1	1,1,1	ok false
+slice.ne.array3	2,2,2,1	1,1,1	ok true
+ref_slice.eq.array3	2,2,2,1	1,1,1	ok false
+slice.eq.array3	2,2,2,1	1,1,2	ok false
+slice.ne.array3	2,2,2,1	1,1,2	ok true
+ref_slice.eq.array3	2,2,2,1	1,1,2	ok false
+slice.eq.array3	2,2,2,1	1,2,1	ok false
+slice.ne.array3	2,2,2,1	1,2,1	ok true
+ref_slice.eq.array3	2,2,2,1	1,2,1	ok false
+slice.eq.array3	2,2,2,1	1,2,2	ok false
+slice.ne.array3	2,2,2,1	1,2,2	ok true
+ref_slice.eq.array3	2,2,2,1	1,2,2	ok false
+slice.eq.array3	2,2,2,1	2,1,1	ok false
+slice.ne.array3	2,2,2,1	2,1,1	ok true
+ref_slice.eq.array3	2,2,2,1	2,1,1	ok false
+slice.eq.array3	2,2,2,1	2,1,2	ok false
+slice.ne.array3	2,2,2,1	2,1,2	ok true
+ref_slice.eq.array3	2,2,2,1	2,1,2	ok false
+slice.eq.array3	2,2,2,1	2,2,1	ok false
+slice.ne.array3	2,2,2,1	2,2,1	ok true
+ref_slice.eq.array3	2,2,2,1	2,2,1	ok false
+slice.eq.array3	2,2,2,1	2,2,2	ok false
+slice.ne.array3	2,2,2,1	2,2,2	ok true
+ref_slice.eq.array3	2,2,2,1	2,2,2	ok false
+slice.eq.array3	2,2,2,2	1,1,1	ok false
+slice.ne.array3	2,2,2,2	1,1,1	ok true
+ref_slice.eq.array3	2,2,2,2	1,1,1	ok false
+slice.eq.array3	2,2,2,2	1,1,2	ok false
+slice.ne.array3	2,2,2,2	1,1,2	ok true
+ref_slice.eq.array3	2,2,2,2	1,1,2	ok false
+slice.eq.array3	2,2,2,2	1,2,1	ok false
+slice.ne.array3	2,2,2,2	1,2,1	ok true
+ref_slice.eq.array3	2,2,2,2	1,2,1	ok false
+slice.eq.array3	2,2,2,2	1,2,2	ok false
+slice.ne.array3	2,2,2,2	1,2,2	ok true
+ref_slice.eq.array3	2,2,2,2	1,2,2	ok false
+slice.eq.array3	2,2,2,2	2,1,1	ok false
+slice.ne.array3	2,2,2,2	2,1,1	ok true
+ref_slice.eq.array3	2,2,2,2	2,1,1	ok false
+slice.eq.array3	2,2,2,2	2,1,2	ok false
+slice.ne.array3	2,2,2,2	2,1,2	ok true
+ref_slice.eq.array3	2,2,2,2	2,1,2	ok false
+slice.eq.array3	2,2,2,2	2,2,1	ok false
+slice.ne.array3	2,2,2,2	2,2,1	ok true
+ref_slice.eq.array3	2,2,2,2	2,2,1	ok false
+slice.eq.array3	2,2,2,2	2,2,2	ok false
+slice.ne.array3	2,2,2,2	2,2,2	ok true
+ref_slice.eq.array3	2,2,2,2	2,2,2	ok false
+pair.default	ok (0, 0)
+range_inclusive.contains	0	0	false	0	ok true
+range_inclusive.contains	0	0	false	1	ok false
+range_inclusive.contains	0	0	false	2	ok false
+range_inclusive.contains	0	0	false	3	ok false
+range_inclusive.contains	0	0	false	5	ok false
+range_inclusive.contains	0	0	false	6	ok false
+range_inclusive.contains	0	0	false	18446744073709551614	ok false
+range_inclusive.contains	0	0	false	18446744073709551615	ok false
+range_inclusive.contains	0	0	true	0	ok false
+range_inclusive.contains	0	0	true	1	ok false
+range_inclusive.contains	0	0	true	2	ok false
+range_inclusive.contains	0	0	true	3	ok false
+range_inclusive.contains	0	0	true	5	ok false
+range_inclusive.contains	0	0	true	6	ok false
+range_inclusive.contains	0	0	true	18446744073709551614	ok false
+range_inclusive.contains	0	0	true	18446744073709551615	ok false
+range_inclusive.contains	0	1	false	0	ok true
+range_inclusive.contains	0	1	false	1	ok true
+range_inclusive.contains	0	1	false	2	ok false
+range_inclusive.contains	0	1	false	3	ok false
+range_inclusive.contains	0	1	false	5	ok false
+range_inclusive.contains	0	1	false	6	ok false
+range_inclusive.contains	0	1	false	18446744073709551614	ok false
+range_inclusive.contains	0	1	false	18446744073709551615	ok false
+range_inclusive.contains	1	1	true	0	ok false
+range_inclusive.contains	1	1	true	1	ok false
+range_inclusive.contains	1	1	true	2	ok false
+range_inclusive.contains	1	1	true	3	ok false
+range_inclusive.contains	1	1	true	5	ok false
+range_inclusive.contains	1	1	true	6	ok false
+range_inclusive.contains	1	1	true	18446744073709551614	ok false
+range_inclusive.contains	1	1	true	18446744073709551615	ok false
+range_inclusive.contains	0	2	false	0	ok true
+range_inclusive.contains	0	2	false	1	ok true
+range_inclusive.contains	0	2	false	2	ok true
+range_inclusive.contains	0	2	false	3	ok false
+range_inclusive.contains	0	2	false	5	ok false
+range_inclusive.contains	0	2	false	6	ok false
+range_inclusive.contains	0	2	false	18446744073709551614	ok false
+range_inclusive.contains	0	2	false	18446744073709551615	ok false
+range_inclusive.contains	2	2	true	0	ok false
+range_inclusive.contains	2	2	true	1	ok false
+range_inclusive.contains	2	2	true	2	ok false
+range_inclusive.contains	2	2	true	3	ok false
+range_inclusive.contains	2	2	true	5	ok false
+range_inclusive.contains	2	2	true	6	ok false
+range_inclusive.contains	2	2	true	18446744073709551614	ok false
+range_inclusive.contains	2	2	true	18446744073709551615	ok false
+range_inclusive.contains	0	5	false	0	ok true
+range_inclusive.contains	0	5	false	1	ok true
+range_inclusive.contains	0	5	false	2	ok true
+range_inclusive.contains	0	5	false	3	ok true
+range_inclusive.contains	0	5	false	5	ok true
+range_inclusive.contains	0	5	false	6	ok false
+range_inclusive.contains	0	5	false	18446744073709551614	ok false
+range_inclusive.contains	0	5	false	18446744073709551615	ok false
+range_inclusive.contains	5	5	true	0	ok false
+range_inclusive.contains	5	5	true	1	ok false
+range_inclusive.contains	5	5	true	2	ok false
+range_inclusive.contains	5	5	true	3	ok false
+range_inclusive.contains	5	5	true	5	ok false
+range_inclusive.contains	5	5	true	6	ok false
+range_inclusive.contains	5	5	true	18446744073709551614	ok false
+range_inclusive.contains	5	5	true	18446744073709551615	ok false
+range_inclusive.contains	0	18446744073709551615	false	0	ok true
+range_inclusive.contains	0	18446744073709551615	false	1	ok true
+range_inclusive.contains	0	18446744073709551615	false	2	ok true
+range_inclusive.contains	0	18446744073709551615	false	3	ok true
+range_inclusive.contains	0	18446744073709551615	false	5	ok true
+range_inclusive.contains	0	18446744073709551615	false	6	ok true
+range_inclusive.contains	0	18446744073709551615	false	18446744073709551614	ok true
+range_inclusive.contains	0	18446744073709551615	false	18446744073709551615	ok true
+range_inclusive.contains	1	0	false	0	ok false
+range_inclusive.contains	1	0	false	1	ok false
+range_inclusive.contains	1	0	false	2	ok false
+range_inclusive.contains	1	0	false	3	ok false
+range_inclusive.contains	1	0	false	5	ok false
+range_inclusive.contains	1	0	false	6	ok false
+range_inclusive.contains	1	0	false	18446744073709551614	ok false
+range_inclusive.contains	1	0	false	18446744073709551615	ok false
+range_inclusive.contains	1	1	false	0	ok false
+range_inclusive.contains	1	1	false	1	ok true
+range_inclusive.contains	1	1	false	2	ok false
+range_inclusive.contains	1	1	false	3	ok false
+range_inclusive.contains	1	1	false	5	ok false
+range_inclusive.contains	1	1	false	6	ok false
+range_inclusive.contains	1	1	false	18446744073709551614	ok false
+range_inclusive.contains	1	1	false	18446744073709551615	ok false
+range_inclusive.contains	1	1	true	0	ok false
+range_inclusive.contains	1	1	true	1	ok false
+range_inclusive.contains	1	1	true	2	ok false
+range_inclusive.contains	1	1	true	3	ok false
+range_inclusive.contains	1	1	true	5	ok false
+range_inclusive.contains	1	1	true	6	ok false
+range_inclusive.contains	1	1	true	18446744073709551614	ok false
+range_inclusive.contains	1	1	true	18446744073709551615	ok false
+range_inclusive.contains	1	2	false	0	ok false
+range_inclusive.contains	1	2	false	1	ok true
+range_inclusive.contains	1	2	false	2	ok true
+range_inclusive.contains	1	2	false	3	ok false
+range_inclusive.contains	1	2	false	5	ok false
+range_inclusive.contains	1	2	false	6	ok false
+range_inclusive.contains	1	2	false	18446744073709551614	ok false
+range_inclusive.contains	1	2	false	18446744073709551615	ok false
+range_inclusive.contains	2	2	true	0	ok false
+range_inclusive.contains	2	2	true	1	ok false
+range_inclusive.contains	2	2	true	2	ok false
+range_inclusive.contains	2	2	true	3	ok false
+range_inclusive.contains	2	2	true	5	ok false
+range_inclusive.contains	2	2	true	6	ok false
+range_inclusive.contains	2	2	true	18446744073709551614	ok false
+range_inclusive.contains	2	2	true	18446744073709551615	ok false
+range_inclusive.contains	1	5	false	0	ok false
+range_inclusive.contains	1	5	false	1	ok true
+range_inclusive.contains	1	5	false	2	ok true
+range_inclusive.contains	1	5	false	3	ok true
+range_inclusive.contains	1	5	false	5	ok true
+range_inclusive.contains	1	5	false	6	ok false
+range_inclusive.contains	1	5	false	18446744073709551614	ok false
+range_inclusive.contains	1	5	false	18446744073709551615	ok false
+range_inclusive.contains	5	5	true	0	ok false
+range_inclusive.contains	5	5	true	1	ok false
+range_inclusive.contains	5	5	true	2	ok false
+range_inclusive.contains	5	5	true	3	ok false
+range_inclusive.contains	5	5	true	5	ok false
+range_inclusive.contains	5	5	true	6	ok false
+range_inclusive.contains	5	5	true	18446744073709551614	ok false
+range_inclusive.contains	5	5	true	18446744073709551615	ok false
+range_inclusive.contains	1	18446744073709551615	false	0	ok false
+range_inclusive.contains	1	18446744073709551615	false	1	ok true
+range_inclusive.contains	1	18446744073709551615	false	2	ok true
+range_inclusive.contains	1	18446744073709551615	false	3	ok true
+range_inclusive.contains	1	18446744073709551615	false	5	ok true
+range_inclusive.contains	1	18446744073709551615	false	6	ok true
+range_inclusive.contains	1	18446744073709551615	false	18446744073709551614	ok true
+range_inclusive.contains	1	18446744073709551615	false	18446744073709551615	ok true
+range_inclusive.contains	2	0	false	0	ok false
+range_inclusive.contains	2	0	false	1	ok false
+range_inclusive.contains	2	0	false	2	ok false
+range_inclusive.contains	2	0	false	3	ok false
+range_inclusive.contains	2	0	false	5	ok false
+range_inclusive.contains	2	0	false	6	ok false
+range_inclusive.contains	2	0	false	18446744073709551614	ok false
+range_inclusive.contains	2	0	false	18446744073709551615	ok false
+range_inclusive.contains	2	1	false	0	ok false
+range_inclusive.contains	2	1	false	1	ok false
+range_inclusive.contains	2	1	false	2	ok false
+range_inclusive.contains	2	1	false	3	ok false
+range_inclusive.contains	2	1	false	5	ok false
+range_inclusive.contains	2	1	false	6	ok false
+range_inclusive.contains	2	1	false	18446744073709551614	ok false
+range_inclusive.contains	2	1	false	18446744073709551615	ok false
+range_inclusive.contains	2	2	false	0	ok false
+range_inclusive.contains	2	2	false	1	ok false
+range_inclusive.contains	2	2	false	2	ok true
+range_inclusive.contains	2	2	false	3	ok false
+range_inclusive.contains	2	2	false	5	ok false
+range_inclusive.contains	2	2	false	6	ok false
+range_inclusive.contains	2	2	false	18446744073709551614	ok false
+range_inclusive.contains	2	2	false	18446744073709551615	ok false
+range_inclusive.contains	2	2	true	0	ok false
+range_inclusive.contains	2	2	true	1	ok false
+range_inclusive.contains	2	2	true	2	ok false
+range_inclusive.contains	2	2	true	3	ok false
+range_inclusive.contains	2	2	true	5	ok false
+range_inclusive.contains	2	2	true	6	ok false
+range_inclusive.contains	2	2	true	18446744073709551614	ok false
+range_inclusive.contains	2	2	true	18446744073709551615	ok false
+range_inclusive.contains	2	5	false	0	ok false
+range_inclusive.contains	2	5	false	1	ok false
+range_inclusive.contains	2	5	false	2	ok true
+range_inclusive.contains	2	5	false	3	ok true
+range_inclusive.contains	2	5	false	5	ok true
+range_inclusive.contains	2	5	false	6	ok false
+range_inclusive.contains	2	5	false	18446744073709551614	ok false
+range_inclusive.contains	2	5	false	18446744073709551615	ok false
+range_inclusive.contains	5	5	true	0	ok false
+range_inclusive.contains	5	5	true	1	ok false
+range_inclusive.contains	5	5	true	2	ok false
+range_inclusive.contains	5	5	true	3	ok false
+range_inclusive.contains	5	5	true	5	ok false
+range_inclusive.contains	5	5	true	6	ok false
+range_inclusive.contains	5	5	true	18446744073709551614	ok false
+range_inclusive.contains	5	5	true	18446744073709551615	ok false
+range_inclusive.contains	2	18446744073709551615	false	0	ok false
+range_inclusive.contains	2	18446744073709551615	false	1	ok false
+range_inclusive.contains	2	18446744073709551615	false	2	ok true
+range_inclusive.contains	2	18446744073709551615	false	3	ok true
+range_inclusive.contains	2	18446744073709551615	false	5	ok true
+range_inclusive.contains	2	18446744073709551615	false	6	ok true
+range_inclusive.contains	2	18446744073709551615	false	18446744073709551614	ok true
+range_inclusive.contains	2	18446744073709551615	false	18446744073709551615	ok true
+range_inclusive.contains	5	0	false	0	ok false
+range_inclusive.contains	5	0	false	1	ok false
+range_inclusive.contains	5	0	false	2	ok false
+range_inclusive.contains	5	0	false	3	ok false
+range_inclusive.contains	5	0	false	5	ok false
+range_inclusive.contains	5	0	false	6	ok false
+range_inclusive.contains	5	0	false	18446744073709551614	ok false
+range_inclusive.contains	5	0	false	18446744073709551615	ok false
+range_inclusive.contains	5	1	false	0	ok false
+range_inclusive.contains	5	1	false	1	ok false
+range_inclusive.contains	5	1	false	2	ok false
+range_inclusive.contains	5	1	false	3	ok false
+range_inclusive.contains	5	1	false	5	ok false
+range_inclusive.contains	5	1	false	6	ok false
+range_inclusive.contains	5	1	false	18446744073709551614	ok false
+range_inclusive.contains	5	1	false	18446744073709551615	ok false
+range_inclusive.contains	5	2	false	0	ok false
+range_inclusive.contains	5	2	false	1	ok false
+range_inclusive.contains	5	2	false	2	ok false
+range_inclusive.contains	5	2	false	3	ok false
+range_inclusive.contains	5	2	false	5	ok false
+range_inclusive.contains	5	2	false	6	ok false
+range_inclusive.contains	5	2	false	18446744073709551614	ok false
+range_inclusive.contains	5	2	false	18446744073709551615	ok false
+range_inclusive.contains	5	5	false	0	ok false
+range_inclusive.contains	5	5	false	1	ok false
+range_inclusive.contains	5	5	false	2	ok false
+range_inclusive.contains	5	5	false	3	ok false
+range_inclusive.contains	5	5	false	5	ok true
+range_inclusive.contains	5	5	false	6	ok false
+range_inclusive.contains	5	5	false	18446744073709551614	ok false
+range_inclusive.contains	5	5	false	18446744073709551615	ok false
+range_inclusive.contains	5	5	true	0	ok false
+range_inclusive.contains	5	5	true	1	ok false
+range_inclusive.contains	5	5	true	2	ok false
+range_inclusive.contains	5	5	true	3	ok false
+range_inclusive.contains	5	5	true	5	ok false
+range_inclusive.contains	5	5	true	6	ok false
+range_inclusive.contains	5	5	true	18446744073709551614	ok false
+range_inclusive.contains	5	5	true	18446744073709551615	ok false
+range_inclusive.contains	5	18446744073709551615	false	0	ok false
+range_inclusive.contains	5	18446744073709551615	false	1	ok false
+range_inclusive.contains	5	18446744073709551615	false	2	ok false
+range_inclusive.contains	5	18446744073709551615	false	3	ok false
+range_inclusive.contains	5	18446744073709551615	false	5	ok true
+range_inclusive.contains	5	18446744073709551615	false	6	ok true
+range_inclusive.contains	5	18446744073709551615	false	18446744073709551614	ok true
+range_inclusive.contains	5	18446744073709551615	false	18446744073709551615	ok true
+range_inclusive.contains	18446744073709551615	0	false	0	ok false
+range_inclusive.contains	18446744073709551615	0	false	1	ok false
+range_inclusive.contains	18446744073709551615	0	false	2	ok false
+range_inclusive.contains	18446744073709551615	0	false	3	ok false
+range_inclusive.contains	18446744073709551615	0	false	5	ok false
+range_inclusive.contains	18446744073709551615	0	false	6	ok false
+range_inclusive.contains	18446744073709551615	0	false	18446744073709551614	ok false
+range_inclusive.contains	18446744073709551615	0	false	18446744073709551615	ok false
+range_inclusive.contains	18446744073709551615	1	false	0	ok false
+range_inclusive.contains	18446744073709551615	1	false	1	ok false
+range_inclusive.contains	18446744073709551615	1	false	2	ok false
+range_inclusive.contains	18446744073709551615	1	false	3	ok false
+range_inclusive.contains	18446744073709551615	1	false	5	ok false
+range_inclusive.contains	18446744073709551615	1	false	6	ok false
+range_inclusive.contains	18446744073709551615	1	false	18446744073709551614	ok false
+range_inclusive.contains	18446744073709551615	1	false	18446744073709551615	ok false
+range_inclusive.contains	18446744073709551615	2	false	0	ok false
+range_inclusive.contains	18446744073709551615	2	false	1	ok false
+range_inclusive.contains	18446744073709551615	2	false	2	ok false
+range_inclusive.contains	18446744073709551615	2	false	3	ok false
+range_inclusive.contains	18446744073709551615	2	false	5	ok false
+range_inclusive.contains	18446744073709551615	2	false	6	ok false
+range_inclusive.contains	18446744073709551615	2	false	18446744073709551614	ok false
+range_inclusive.contains	18446744073709551615	2	false	18446744073709551615	ok false
+range_inclusive.contains	18446744073709551615	5	false	0	ok false
+range_inclusive.contains	18446744073709551615	5	false	1	ok false
+range_inclusive.contains	18446744073709551615	5	false	2	ok false
+range_inclusive.contains	18446744073709551615	5	false	3	ok false
+range_inclusive.contains	18446744073709551615	5	false	5	ok false
+range_inclusive.contains	18446744073709551615	5	false	6	ok false
+range_inclusive.contains	18446744073709551615	5	false	18446744073709551614	ok false
+range_inclusive.contains	18446744073709551615	5	false	18446744073709551615	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	false	0	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	false	1	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	false	2	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	false	3	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	false	5	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	false	6	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	false	18446744073709551614	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	false	18446744073709551615	ok true
+range_inclusive.contains	18446744073709551615	18446744073709551615	true	0	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	true	1	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	true	2	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	true	3	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	true	5	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	true	6	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	true	18446744073709551614	ok false
+range_inclusive.contains	18446744073709551615	18446744073709551615	true	18446744073709551615	ok false
+slice_iter.all	-	ok true
+slice_iter.any	-	ok false
+slice_iter.rposition	-	ok None
+slice_iter.all	1	ok false
+slice_iter.any	1	ok false
+slice_iter.rposition	1	ok None
+slice_iter.all	2	ok true
+slice_iter.any	2	ok true
+slice_iter.rposition	2	ok Some(0)
+slice_iter.all	3	ok false
+slice_iter.any	3	ok false
+slice_iter.rposition	3	ok None
+slice_iter.all	4	ok true
+slice_iter.any	4	ok true
+slice_iter.rposition	4	ok Some(0)
+slice_iter.all	1,1	ok false
+slice_iter.any	1,1	ok false
+slice_iter.rposition	1,1	ok None
+slice_iter.all	1,2	ok false
+slice_iter.any	1,2	ok true
+slice_iter.rposition	1,2	ok Some(1)
+slice_iter.all	1,3	ok false
+slice_iter.any	1,3	ok false
+slice_iter.rposition	1,3	ok None
+slice_iter.all	1,4	ok false
+slice_iter.any	1,4	ok true
+slice_iter.rposition	1,4	ok Some(1)
+slice_iter.all	2,1	ok false
+slice_iter.any	2,1	ok true
+slice_iter.rposition	2,1	ok Some(0)
+slice_iter.all	2,2	ok true
+slice_iter.any	2,2	ok true
+slice_iter.rposition	2,2	ok Some(1)
+slice_iter.all	2,3	ok false
+slice_iter.any	2,3	ok true
+slice_iter.rposition	2,3	ok Some(0)
+slice_iter.all	2,4	ok true
+slice_iter.any	2,4	ok true
+slice_iter.rposition	2,4	ok Some(1)
+slice_iter.all	3,1	ok false
+slice_iter.any	3,1	ok false
+slice_iter.rposition	3,1	ok None
+slice_iter.all	3,2	ok false
+slice_iter.any	3,2	ok true
+slice_iter.rposition	3,2	ok Some(1)
+slice_iter.all	3,3	ok false
+slice_iter.any	3,3	ok false
+slice_iter.rposition	3,3	ok None
+slice_iter.all	3,4	ok false
+slice_iter.any	3,4	ok true
+slice_iter.rposition	3,4	ok Some(1)
+slice_iter.all	4,1	ok false
+slice_iter.any	4,1	ok true
+slice_iter.rposition	4,1	ok Some(0)
+slice_iter.all	4,2	ok true
+slice_iter.any	4,2	ok true
+slice_iter.rposition	4,2	ok Some(1)
+slice_iter.all	4,3	ok false
+slice_iter.any	4,3	ok true
+slice_iter.rposition	4,3	ok Some(0)
+slice_iter.all	4,4	ok true
+slice_iter.any	4,4	ok true
+slice_iter.rposition	4,4	ok Some(1)
+slice_iter.all	1,1,1	ok false
+slice_iter.any	1,1,1	ok false
+slice_iter.rposition	1,1,1	ok None
+slice_iter.all	1,1,2	ok false
+slice_iter.any	1,1,2	ok true
+slice_iter.rposition	1,1,2	ok Some(2)
+slice_iter.all	1,1,3	ok false
+slice_iter.any	1,1,3	ok false
+slice_iter.rposition	1,1,3	ok None
+slice_iter.all	1,1,4	ok false
+slice_iter.any	1,1,4	ok true
+slice_iter.rposition	1,1,4	ok Some(2)
+slice_iter.all	1,2,1	ok false
+slice_iter.any	1,2,1	ok true
+slice_iter.rposition	1,2,1	ok Some(1)
+slice_iter.all	1,2,2	ok false
+slice_iter.any	1,2,2	ok true
+slice_iter.rposition	1,2,2	ok Some(2)
+slice_iter.all	1,2,3	ok false
+slice_iter.any	1,2,3	ok true
+slice_iter.rposition	1,2,3	ok Some(1)
+slice_iter.all	1,2,4	ok false
+slice_iter.any	1,2,4	ok true
+slice_iter.rposition	1,2,4	ok Some(2)
+slice_iter.all	1,3,1	ok false
+slice_iter.any	1,3,1	ok false
+slice_iter.rposition	1,3,1	ok None
+slice_iter.all	1,3,2	ok false
+slice_iter.any	1,3,2	ok true
+slice_iter.rposition	1,3,2	ok Some(2)
+slice_iter.all	1,3,3	ok false
+slice_iter.any	1,3,3	ok false
+slice_iter.rposition	1,3,3	ok None
+slice_iter.all	1,3,4	ok false
+slice_iter.any	1,3,4	ok true
+slice_iter.rposition	1,3,4	ok Some(2)
+slice_iter.all	1,4,1	ok false
+slice_iter.any	1,4,1	ok true
+slice_iter.rposition	1,4,1	ok Some(1)
+slice_iter.all	1,4,2	ok false
+slice_iter.any	1,4,2	ok true
+slice_iter.rposition	1,4,2	ok Some(2)
+slice_iter.all	1,4,3	ok false
+slice_iter.any	1,4,3	ok true
+slice_iter.rposition	1,4,3	ok Some(1)
+slice_iter.all	1,4,4	ok false
+slice_iter.any	1,4,4	ok true
+slice_iter.rposition	1,4,4	ok Some(2)
+slice_iter.all	2,1,1	ok false
+slice_iter.any	2,1,1	ok true
+slice_iter.rposition	2,1,1	ok Some(0)
+slice_iter.all	2,1,2	ok false
+slice_iter.any	2,1,2	ok true
+slice_iter.rposition	2,1,2	ok Some(2)
+slice_iter.all	2,1,3	ok false
+slice_iter.any	2,1,3	ok true
+slice_iter.rposition	2,1,3	ok Some(0)
+slice_iter.all	2,1,4	ok false
+slice_iter.any	2,1,4	ok true
+slice_iter.rposition	2,1,4	ok Some(2)
+slice_iter.all	2,2,1	ok false
+slice_iter.any	2,2,1	ok true
+slice_iter.rposition	2,2,1	ok Some(1)
+slice_iter.all	2,2,2	ok true
+slice_iter.any	2,2,2	ok true
+slice_iter.rposition	2,2,2	ok Some(2)
+slice_iter.all	2,2,3	ok false
+slice_iter.any	2,2,3	ok true
+slice_iter.rposition	2,2,3	ok Some(1)
+slice_iter.all	2,2,4	ok true
+slice_iter.any	2,2,4	ok true
+slice_iter.rposition	2,2,4	ok Some(2)
+slice_iter.all	2,3,1	ok false
+slice_iter.any	2,3,1	ok true
+slice_iter.rposition	2,3,1	ok Some(0)
+slice_iter.all	2,3,2	ok false
+slice_iter.any	2,3,2	ok true
+slice_iter.rposition	2,3,2	ok Some(2)
+slice_iter.all	2,3,3	ok false
+slice_iter.any	2,3,3	ok true
+slice_iter.rposition	2,3,3	ok Some(0)
+slice_iter.all	2,3,4	ok false
+slice_iter.any	2,3,4	ok true
+slice_iter.rposition	2,3,4	ok Some(2)
+slice_iter.all	2,4,1	ok false
+slice_iter.any	2,4,1	ok true
+slice_iter.rposition	2,4,1	ok Some(1)
+slice_iter.all	2,4,2	ok true
+slice_iter.any	2,4,2	ok true
+slice_iter.rposition	2,4,2	ok Some(2)
+slice_iter.all	2,4,3	ok false
+slice_iter.any	2,4,3	ok true
+slice_iter.rposition	2,4,3	ok Some(1)
+slice_iter.all	2,4,4	ok true
+slice_iter.any	2,4,4	ok true
+slice_iter.rposition	2,4,4	ok Some(2)
+slice_iter.all	3,1,1	ok false
+slice_iter.any	3,1,1	ok false
+slice_iter.rposition	3,1,1	ok None
+slice_iter.all	3,1,2	ok false
+slice_iter.any	3,1,2	ok true
+slice_iter.rposition	3,1,2	ok Some(2)
+slice_iter.all	3,1,3	ok false
+slice_iter.any	3,1,3	ok false
+slice_iter.rposition	3,1,3	ok None
+slice_iter.all	3,1,4	ok false
+slice_iter.any	3,1,4	ok true
+slice_iter.rposition	3,1,4	ok Some(2)
+slice_iter.all	3,2,1	ok false
+slice_iter.any	3,2,1	ok true
+slice_iter.rposition	3,2,1	ok Some(1)
+slice_iter.all	3,2,2	ok false
+slice_iter.any	3,2,2	ok true
+slice_iter.rposition	3,2,2	ok Some(2)
+slice_iter.all	3,2,3	ok false
+slice_iter.any	3,2,3	ok true
+slice_iter.rposition	3,2,3	ok Some(1)
+slice_iter.all	3,2,4	ok false
+slice_iter.any	3,2,4	ok true
+slice_iter.rposition	3,2,4	ok Some(2)
+slice_iter.all	3,3,1	ok false
+slice_iter.any	3,3,1	ok false
+slice_iter.rposition	3,3,1	ok None
+slice_iter.all	3,3,2	ok false
+slice_iter.any	3,3,2	ok true
+slice_iter.rposition	3,3,2	ok Some(2)
+slice_iter.all	3,3,3	ok false
+slice_iter.any	3,3,3	ok false
+slice_iter.rposition	3,3,3	ok None
+slice_iter.all	3,3,4	ok false
+slice_iter.any	3,3,4	ok true
+slice_iter.rposition	3,3,4	ok Some(2)
+slice_iter.all	3,4,1	ok false
+slice_iter.any	3,4,1	ok true
+slice_iter.rposition	3,4,1	ok Some(1)
+slice_iter.all	3,4,2	ok false
+slice_iter.any	3,4,2	ok true
+slice_iter.rposition	3,4,2	ok Some(2)
+slice_iter.all	3,4,3	ok false
+slice_iter.any	3,4,3	ok true
+slice_iter.rposition	3,4,3	ok Some(1)
+slice_iter.all	3,4,4	ok false
+slice_iter.any	3,4,4	ok true
+slice_iter.rposition	3,4,4	ok Some(2)
+slice_iter.all	4,1,1	ok false
+slice_iter.any	4,1,1	ok true
+slice_iter.rposition	4,1,1	ok Some(0)
+slice_iter.all	4,1,2	ok false
+slice_iter.any	4,1,2	ok true
+slice_iter.rposition	4,1,2	ok Some(2)
+slice_iter.all	4,1,3	ok false
+slice_iter.any	4,1,3	ok true
+slice_iter.rposition	4,1,3	ok Some(0)
+slice_iter.all	4,1,4	ok false
+slice_iter.any	4,1,4	ok true
+slice_iter.rposition	4,1,4	ok Some(2)
+slice_iter.all	4,2,1	ok false
+slice_iter.any	4,2,1	ok true
+slice_iter.rposition	4,2,1	ok Some(1)
+slice_iter.all	4,2,2	ok true
+slice_iter.any	4,2,2	ok true
+slice_iter.rposition	4,2,2	ok Some(2)
+slice_iter.all	4,2,3	ok false
+slice_iter.any	4,2,3	ok true
+slice_iter.rposition	4,2,3	ok Some(1)
+slice_iter.all	4,2,4	ok true
+slice_iter.any	4,2,4	ok true
+slice_iter.rposition	4,2,4	ok Some(2)
+slice_iter.all	4,3,1	ok false
+slice_iter.any	4,3,1	ok true
+slice_iter.rposition	4,3,1	ok Some(0)
+slice_iter.all	4,3,2	ok false
+slice_iter.any	4,3,2	ok true
+slice_iter.rposition	4,3,2	ok Some(2)
+slice_iter.all	4,3,3	ok false
+slice_iter.any	4,3,3	ok true
+slice_iter.rposition	4,3,3	ok Some(0)
+slice_iter.all	4,3,4	ok false
+slice_iter.any	4,3,4	ok true
+slice_iter.rposition	4,3,4	ok Some(2)
+slice_iter.all	4,4,1	ok false
+slice_iter.any	4,4,1	ok true
+slice_iter.rposition	4,4,1	ok Some(1)
+slice_iter.all	4,4,2	ok true
+slice_iter.any	4,4,2	ok true
+slice_iter.rposition	4,4,2	ok Some(2)
+slice_iter.all	4,4,3	ok false
+slice_iter.any	4,4,3	ok true
+slice_iter.rposition	4,4,3	ok Some(1)
+slice_iter.all	4,4,4	ok true
+slice_iter.any	4,4,4	ok true
+slice_iter.rposition	4,4,4	ok Some(2)
+slice_iter.all	1,1,1,1	ok false
+slice_iter.any	1,1,1,1	ok false
+slice_iter.rposition	1,1,1,1	ok None
+slice_iter.all	1,1,1,2	ok false
+slice_iter.any	1,1,1,2	ok true
+slice_iter.rposition	1,1,1,2	ok Some(3)
+slice_iter.all	1,1,1,3	ok false
+slice_iter.any	1,1,1,3	ok false
+slice_iter.rposition	1,1,1,3	ok None
+slice_iter.all	1,1,1,4	ok false
+slice_iter.any	1,1,1,4	ok true
+slice_iter.rposition	1,1,1,4	ok Some(3)
+slice_iter.all	1,1,2,1	ok false
+slice_iter.any	1,1,2,1	ok true
+slice_iter.rposition	1,1,2,1	ok Some(2)
+slice_iter.all	1,1,2,2	ok false
+slice_iter.any	1,1,2,2	ok true
+slice_iter.rposition	1,1,2,2	ok Some(3)
+slice_iter.all	1,1,2,3	ok false
+slice_iter.any	1,1,2,3	ok true
+slice_iter.rposition	1,1,2,3	ok Some(2)
+slice_iter.all	1,1,2,4	ok false
+slice_iter.any	1,1,2,4	ok true
+slice_iter.rposition	1,1,2,4	ok Some(3)
+slice_iter.all	1,1,3,1	ok false
+slice_iter.any	1,1,3,1	ok false
+slice_iter.rposition	1,1,3,1	ok None
+slice_iter.all	1,1,3,2	ok false
+slice_iter.any	1,1,3,2	ok true
+slice_iter.rposition	1,1,3,2	ok Some(3)
+slice_iter.all	1,1,3,3	ok false
+slice_iter.any	1,1,3,3	ok false
+slice_iter.rposition	1,1,3,3	ok None
+slice_iter.all	1,1,3,4	ok false
+slice_iter.any	1,1,3,4	ok true
+slice_iter.rposition	1,1,3,4	ok Some(3)
+slice_iter.all	1,1,4,1	ok false
+slice_iter.any	1,1,4,1	ok true
+slice_iter.rposition	1,1,4,1	ok Some(2)
+slice_iter.all	1,1,4,2	ok false
+slice_iter.any	1,1,4,2	ok true
+slice_iter.rposition	1,1,4,2	ok Some(3)
+slice_iter.all	1,1,4,3	ok false
+slice_iter.any	1,1,4,3	ok true
+slice_iter.rposition	1,1,4,3	ok Some(2)
+slice_iter.all	1,1,4,4	ok false
+slice_iter.any	1,1,4,4	ok true
+slice_iter.rposition	1,1,4,4	ok Some(3)
+slice_iter.all	1,2,1,1	ok false
+slice_iter.any	1,2,1,1	ok true
+slice_iter.rposition	1,2,1,1	ok Some(1)
+slice_iter.all	1,2,1,2	ok false
+slice_iter.any	1,2,1,2	ok true
+slice_iter.rposition	1,2,1,2	ok Some(3)
+slice_iter.all	1,2,1,3	ok false
+slice_iter.any	1,2,1,3	ok true
+slice_iter.rposition	1,2,1,3	ok Some(1)
+slice_iter.all	1,2,1,4	ok false
+slice_iter.any	1,2,1,4	ok true
+slice_iter.rposition	1,2,1,4	ok Some(3)
+slice_iter.all	1,2,2,1	ok false
+slice_iter.any	1,2,2,1	ok true
+slice_iter.rposition	1,2,2,1	ok Some(2)
+slice_iter.all	1,2,2,2	ok false
+slice_iter.any	1,2,2,2	ok true
+slice_iter.rposition	1,2,2,2	ok Some(3)
+slice_iter.all	1,2,2,3	ok false
+slice_iter.any	1,2,2,3	ok true
+slice_iter.rposition	1,2,2,3	ok Some(2)
+slice_iter.all	1,2,2,4	ok false
+slice_iter.any	1,2,2,4	ok true
+slice_iter.rposition	1,2,2,4	ok Some(3)
+slice_iter.all	1,2,3,1	ok false
+slice_iter.any	1,2,3,1	ok true
+slice_iter.rposition	1,2,3,1	ok Some(1)
+slice_iter.all	1,2,3,2	ok false
+slice_iter.any	1,2,3,2	ok true
+slice_iter.rposition	1,2,3,2	ok Some(3)
+slice_iter.all	1,2,3,3	ok false
+slice_iter.any	1,2,3,3	ok true
+slice_iter.rposition	1,2,3,3	ok Some(1)
+slice_iter.all	1,2,3,4	ok false
+slice_iter.any	1,2,3,4	ok true
+slice_iter.rposition	1,2,3,4	ok Some(3)
+slice_iter.all	1,2,4,1	ok false
+slice_iter.any	1,2,4,1	ok true
+slice_iter.rposition	1,2,4,1	ok Some(2)
+slice_iter.all	1,2,4,2	ok false
+slice_iter.any	1,2,4,2	ok true
+slice_iter.rposition	1,2,4,2	ok Some(3)
+slice_iter.all	1,2,4,3	ok false
+slice_iter.any	1,2,4,3	ok true
+slice_iter.rposition	1,2,4,3	ok Some(2)
+slice_iter.all	1,2,4,4	ok false
+slice_iter.any	1,2,4,4	ok true
+slice_iter.rposition	1,2,4,4	ok Some(3)
+slice_iter.all	1,3,1,1	ok false
+slice_iter.any	1,3,1,1	ok false
+slice_iter.rposition	1,3,1,1	ok None
+slice_iter.all	1,3,1,2	ok false
+slice_iter.any	1,3,1,2	ok true
+slice_iter.rposition	1,3,1,2	ok Some(3)
+slice_iter.all	1,3,1,3	ok false
+slice_iter.any	1,3,1,3	ok false
+slice_iter.rposition	1,3,1,3	ok None
+slice_iter.all	1,3,1,4	ok false
+slice_iter.any	1,3,1,4	ok true
+slice_iter.rposition	1,3,1,4	ok Some(3)
+slice_iter.all	1,3,2,1	ok false
+slice_iter.any	1,3,2,1	ok true
+slice_iter.rposition	1,3,2,1	ok Some(2)
+slice_iter.all	1,3,2,2	ok false
+slice_iter.any	1,3,2,2	ok true
+slice_iter.rposition	1,3,2,2	ok Some(3)
+slice_iter.all	1,3,2,3	ok false
+slice_iter.any	1,3,2,3	ok true
+slice_iter.rposition	1,3,2,3	ok Some(2)
+slice_iter.all	1,3,2,4	ok false
+slice_iter.any	1,3,2,4	ok true
+slice_iter.rposition	1,3,2,4	ok Some(3)
+slice_iter.all	1,3,3,1	ok false
+slice_iter.any	1,3,3,1	ok false
+slice_iter.rposition	1,3,3,1	ok None
+slice_iter.all	1,3,3,2	ok false
+slice_iter.any	1,3,3,2	ok true
+slice_iter.rposition	1,3,3,2	ok Some(3)
+slice_iter.all	1,3,3,3	ok false
+slice_iter.any	1,3,3,3	ok false
+slice_iter.rposition	1,3,3,3	ok None
+slice_iter.all	1,3,3,4	ok false
+slice_iter.any	1,3,3,4	ok true
+slice_iter.rposition	1,3,3,4	ok Some(3)
+slice_iter.all	1,3,4,1	ok false
+slice_iter.any	1,3,4,1	ok true
+slice_iter.rposition	1,3,4,1	ok Some(2)
+slice_iter.all	1,3,4,2	ok false
+slice_iter.any	1,3,4,2	ok true
+slice_iter.rposition	1,3,4,2	ok Some(3)
+slice_iter.all	1,3,4,3	ok false
+slice_iter.any	1,3,4,3	ok true
+slice_iter.rposition	1,3,4,3	ok Some(2)
+slice_iter.all	1,3,4,4	ok false
+slice_iter.any	1,3,4,4	ok true
+slice_iter.rposition	1,3,4,4	ok Some(3)
+slice_iter.all	1,4,1,1	ok false
+slice_iter.any	1,4,1,1	ok true
+slice_iter.rposition	1,4,1,1	ok Some(1)
+slice_iter.all	1,4,1,2	ok false
+slice_iter.any	1,4,1,2	ok true
+slice_iter.rposition	1,4,1,2	ok Some(3)
+slice_iter.all	1,4,1,3	ok false
+slice_iter.any	1,4,1,3	ok true
+slice_iter.rposition	1,4,1,3	ok Some(1)
+slice_iter.all	1,4,1,4	ok false
+slice_iter.any	1,4,1,4	ok true
+slice_iter.rposition	1,4,1,4	ok Some(3)
+slice_iter.all	1,4,2,1	ok false
+slice_iter.any	1,4,2,1	ok true
+slice_iter.rposition	1,4,2,1	ok Some(2)
+slice_iter.all	1,4,2,2	ok false
+slice_iter.any	1,4,2,2	ok true
+slice_iter.rposition	1,4,2,2	ok Some(3)
+slice_iter.all	1,4,2,3	ok false
+slice_iter.any	1,4,2,3	ok true
+slice_iter.rposition	1,4,2,3	ok Some(2)
+slice_iter.all	1,4,2,4	ok false
+slice_iter.any	1,4,2,4	ok true
+slice_iter.rposition	1,4,2,4	ok Some(3)
+slice_iter.all	1,4,3,1	ok false
+slice_iter.any	1,4,3,1	ok true
+slice_iter.rposition	1,4,3,1	ok Some(1)
+slice_iter.all	1,4,3,2	ok false
+slice_iter.any	1,4,3,2	ok true
+slice_iter.rposition	1,4,3,2	ok Some(3)
+slice_iter.all	1,4,3,3	ok false
+slice_iter.any	1,4,3,3	ok true
+slice_iter.rposition	1,4,3,3	ok Some(1)
+slice_iter.all	1,4,3,4	ok false
+slice_iter.any	1,4,3,4	ok true
+slice_iter.rposition	1,4,3,4	ok Some(3)
+slice_iter.all	1,4,4,1	ok false
+slice_iter.any	1,4,4,1	ok true
+slice_iter.rposition	1,4,4,1	ok Some(2)
+slice_iter.all	1,4,4,2	ok false
+slice_iter.any	1,4,4,2	ok true
+slice_iter.rposition	1,4,4,2	ok Some(3)
+slice_iter.all	1,4,4,3	ok false
+slice_iter.any	1,4,4,3	ok true
+slice_iter.rposition	1,4,4,3	ok Some(2)
+slice_iter.all	1,4,4,4	ok false
+slice_iter.any	1,4,4,4	ok true
+slice_iter.rposition	1,4,4,4	ok Some(3)
+slice_iter.all	2,1,1,1	ok false
+slice_iter.any	2,1,1,1	ok true
+slice_iter.rposition	2,1,1,1	ok Some(0)
+slice_iter.all	2,1,1,2	ok false
+slice_iter.any	2,1,1,2	ok true
+slice_iter.rposition	2,1,1,2	ok Some(3)
+slice_iter.all	2,1,1,3	ok false
+slice_iter.any	2,1,1,3	ok true
+slice_iter.rposition	2,1,1,3	ok Some(0)
+slice_iter.all	2,1,1,4	ok false
+slice_iter.any	2,1,1,4	ok true
+slice_iter.rposition	2,1,1,4	ok Some(3)
+slice_iter.all	2,1,2,1	ok false
+slice_iter.any	2,1,2,1	ok true
+slice_iter.rposition	2,1,2,1	ok Some(2)
+slice_iter.all	2,1,2,2	ok false
+slice_iter.any	2,1,2,2	ok true
+slice_iter.rposition	2,1,2,2	ok Some(3)
+slice_iter.all	2,1,2,3	ok false
+slice_iter.any	2,1,2,3	ok true
+slice_iter.rposition	2,1,2,3	ok Some(2)
+slice_iter.all	2,1,2,4	ok false
+slice_iter.any	2,1,2,4	ok true
+slice_iter.rposition	2,1,2,4	ok Some(3)
+slice_iter.all	2,1,3,1	ok false
+slice_iter.any	2,1,3,1	ok true
+slice_iter.rposition	2,1,3,1	ok Some(0)
+slice_iter.all	2,1,3,2	ok false
+slice_iter.any	2,1,3,2	ok true
+slice_iter.rposition	2,1,3,2	ok Some(3)
+slice_iter.all	2,1,3,3	ok false
+slice_iter.any	2,1,3,3	ok true
+slice_iter.rposition	2,1,3,3	ok Some(0)
+slice_iter.all	2,1,3,4	ok false
+slice_iter.any	2,1,3,4	ok true
+slice_iter.rposition	2,1,3,4	ok Some(3)
+slice_iter.all	2,1,4,1	ok false
+slice_iter.any	2,1,4,1	ok true
+slice_iter.rposition	2,1,4,1	ok Some(2)
+slice_iter.all	2,1,4,2	ok false
+slice_iter.any	2,1,4,2	ok true
+slice_iter.rposition	2,1,4,2	ok Some(3)
+slice_iter.all	2,1,4,3	ok false
+slice_iter.any	2,1,4,3	ok true
+slice_iter.rposition	2,1,4,3	ok Some(2)
+slice_iter.all	2,1,4,4	ok false
+slice_iter.any	2,1,4,4	ok true
+slice_iter.rposition	2,1,4,4	ok Some(3)
+slice_iter.all	2,2,1,1	ok false
+slice_iter.any	2,2,1,1	ok true
+slice_iter.rposition	2,2,1,1	ok Some(1)
+slice_iter.all	2,2,1,2	ok false
+slice_iter.any	2,2,1,2	ok true
+slice_iter.rposition	2,2,1,2	ok Some(3)
+slice_iter.all	2,2,1,3	ok false
+slice_iter.any	2,2,1,3	ok true
+slice_iter.rposition	2,2,1,3	ok Some(1)
+slice_iter.all	2,2,1,4	ok false
+slice_iter.any	2,2,1,4	ok true
+slice_iter.rposition	2,2,1,4	ok Some(3)
+slice_iter.all	2,2,2,1	ok false
+slice_iter.any	2,2,2,1	ok true
+slice_iter.rposition	2,2,2,1	ok Some(2)
+slice_iter.all	2,2,2,2	ok true
+slice_iter.any	2,2,2,2	ok true
+slice_iter.rposition	2,2,2,2	ok Some(3)
+slice_iter.all	2,2,2,3	ok false
+slice_iter.any	2,2,2,3	ok true
+slice_iter.rposition	2,2,2,3	ok Some(2)
+slice_iter.all	2,2,2,4	ok true
+slice_iter.any	2,2,2,4	ok true
+slice_iter.rposition	2,2,2,4	ok Some(3)
+slice_iter.all	2,2,3,1	ok false
+slice_iter.any	2,2,3,1	ok true
+slice_iter.rposition	2,2,3,1	ok Some(1)
+slice_iter.all	2,2,3,2	ok false
+slice_iter.any	2,2,3,2	ok true
+slice_iter.rposition	2,2,3,2	ok Some(3)
+slice_iter.all	2,2,3,3	ok false
+slice_iter.any	2,2,3,3	ok true
+slice_iter.rposition	2,2,3,3	ok Some(1)
+slice_iter.all	2,2,3,4	ok false
+slice_iter.any	2,2,3,4	ok true
+slice_iter.rposition	2,2,3,4	ok Some(3)
+slice_iter.all	2,2,4,1	ok false
+slice_iter.any	2,2,4,1	ok true
+slice_iter.rposition	2,2,4,1	ok Some(2)
+slice_iter.all	2,2,4,2	ok true
+slice_iter.any	2,2,4,2	ok true
+slice_iter.rposition	2,2,4,2	ok Some(3)
+slice_iter.all	2,2,4,3	ok false
+slice_iter.any	2,2,4,3	ok true
+slice_iter.rposition	2,2,4,3	ok Some(2)
+slice_iter.all	2,2,4,4	ok true
+slice_iter.any	2,2,4,4	ok true
+slice_iter.rposition	2,2,4,4	ok Some(3)
+slice_iter.all	2,3,1,1	ok false
+slice_iter.any	2,3,1,1	ok true
+slice_iter.rposition	2,3,1,1	ok Some(0)
+slice_iter.all	2,3,1,2	ok false
+slice_iter.any	2,3,1,2	ok true
+slice_iter.rposition	2,3,1,2	ok Some(3)
+slice_iter.all	2,3,1,3	ok false
+slice_iter.any	2,3,1,3	ok true
+slice_iter.rposition	2,3,1,3	ok Some(0)
+slice_iter.all	2,3,1,4	ok false
+slice_iter.any	2,3,1,4	ok true
+slice_iter.rposition	2,3,1,4	ok Some(3)
+slice_iter.all	2,3,2,1	ok false
+slice_iter.any	2,3,2,1	ok true
+slice_iter.rposition	2,3,2,1	ok Some(2)
+slice_iter.all	2,3,2,2	ok false
+slice_iter.any	2,3,2,2	ok true
+slice_iter.rposition	2,3,2,2	ok Some(3)
+slice_iter.all	2,3,2,3	ok false
+slice_iter.any	2,3,2,3	ok true
+slice_iter.rposition	2,3,2,3	ok Some(2)
+slice_iter.all	2,3,2,4	ok false
+slice_iter.any	2,3,2,4	ok true
+slice_iter.rposition	2,3,2,4	ok Some(3)
+slice_iter.all	2,3,3,1	ok false
+slice_iter.any	2,3,3,1	ok true
+slice_iter.rposition	2,3,3,1	ok Some(0)
+slice_iter.all	2,3,3,2	ok false
+slice_iter.any	2,3,3,2	ok true
+slice_iter.rposition	2,3,3,2	ok Some(3)
+slice_iter.all	2,3,3,3	ok false
+slice_iter.any	2,3,3,3	ok true
+slice_iter.rposition	2,3,3,3	ok Some(0)
+slice_iter.all	2,3,3,4	ok false
+slice_iter.any	2,3,3,4	ok true
+slice_iter.rposition	2,3,3,4	ok Some(3)
+slice_iter.all	2,3,4,1	ok false
+slice_iter.any	2,3,4,1	ok true
+slice_iter.rposition	2,3,4,1	ok Some(2)
+slice_iter.all	2,3,4,2	ok false
+slice_iter.any	2,3,4,2	ok true
+slice_iter.rposition	2,3,4,2	ok Some(3)
+slice_iter.all	2,3,4,3	ok false
+slice_iter.any	2,3,4,3	ok true
+slice_iter.rposition	2,3,4,3	ok Some(2)
+slice_iter.all	2,3,4,4	ok false
+slice_iter.any	2,3,4,4	ok true
+slice_iter.rposition	2,3,4,4	ok Some(3)
+slice_iter.all	2,4,1,1	ok false
+slice_iter.any	2,4,1,1	ok true
+slice_iter.rposition	2,4,1,1	ok Some(1)
+slice_iter.all	2,4,1,2	ok false
+slice_iter.any	2,4,1,2	ok true
+slice_iter.rposition	2,4,1,2	ok Some(3)
+slice_iter.all	2,4,1,3	ok false
+slice_iter.any	2,4,1,3	ok true
+slice_iter.rposition	2,4,1,3	ok Some(1)
+slice_iter.all	2,4,1,4	ok false
+slice_iter.any	2,4,1,4	ok true
+slice_iter.rposition	2,4,1,4	ok Some(3)
+slice_iter.all	2,4,2,1	ok false
+slice_iter.any	2,4,2,1	ok true
+slice_iter.rposition	2,4,2,1	ok Some(2)
+slice_iter.all	2,4,2,2	ok true
+slice_iter.any	2,4,2,2	ok true
+slice_iter.rposition	2,4,2,2	ok Some(3)
+slice_iter.all	2,4,2,3	ok false
+slice_iter.any	2,4,2,3	ok true
+slice_iter.rposition	2,4,2,3	ok Some(2)
+slice_iter.all	2,4,2,4	ok true
+slice_iter.any	2,4,2,4	ok true
+slice_iter.rposition	2,4,2,4	ok Some(3)
+slice_iter.all	2,4,3,1	ok false
+slice_iter.any	2,4,3,1	ok true
+slice_iter.rposition	2,4,3,1	ok Some(1)
+slice_iter.all	2,4,3,2	ok false
+slice_iter.any	2,4,3,2	ok true
+slice_iter.rposition	2,4,3,2	ok Some(3)
+slice_iter.all	2,4,3,3	ok false
+slice_iter.any	2,4,3,3	ok true
+slice_iter.rposition	2,4,3,3	ok Some(1)
+slice_iter.all	2,4,3,4	ok false
+slice_iter.any	2,4,3,4	ok true
+slice_iter.rposition	2,4,3,4	ok Some(3)
+slice_iter.all	2,4,4,1	ok false
+slice_iter.any	2,4,4,1	ok true
+slice_iter.rposition	2,4,4,1	ok Some(2)
+slice_iter.all	2,4,4,2	ok true
+slice_iter.any	2,4,4,2	ok true
+slice_iter.rposition	2,4,4,2	ok Some(3)
+slice_iter.all	2,4,4,3	ok false
+slice_iter.any	2,4,4,3	ok true
+slice_iter.rposition	2,4,4,3	ok Some(2)
+slice_iter.all	2,4,4,4	ok true
+slice_iter.any	2,4,4,4	ok true
+slice_iter.rposition	2,4,4,4	ok Some(3)
+slice_iter.all	3,1,1,1	ok false
+slice_iter.any	3,1,1,1	ok false
+slice_iter.rposition	3,1,1,1	ok None
+slice_iter.all	3,1,1,2	ok false
+slice_iter.any	3,1,1,2	ok true
+slice_iter.rposition	3,1,1,2	ok Some(3)
+slice_iter.all	3,1,1,3	ok false
+slice_iter.any	3,1,1,3	ok false
+slice_iter.rposition	3,1,1,3	ok None
+slice_iter.all	3,1,1,4	ok false
+slice_iter.any	3,1,1,4	ok true
+slice_iter.rposition	3,1,1,4	ok Some(3)
+slice_iter.all	3,1,2,1	ok false
+slice_iter.any	3,1,2,1	ok true
+slice_iter.rposition	3,1,2,1	ok Some(2)
+slice_iter.all	3,1,2,2	ok false
+slice_iter.any	3,1,2,2	ok true
+slice_iter.rposition	3,1,2,2	ok Some(3)
+slice_iter.all	3,1,2,3	ok false
+slice_iter.any	3,1,2,3	ok true
+slice_iter.rposition	3,1,2,3	ok Some(2)
+slice_iter.all	3,1,2,4	ok false
+slice_iter.any	3,1,2,4	ok true
+slice_iter.rposition	3,1,2,4	ok Some(3)
+slice_iter.all	3,1,3,1	ok false
+slice_iter.any	3,1,3,1	ok false
+slice_iter.rposition	3,1,3,1	ok None
+slice_iter.all	3,1,3,2	ok false
+slice_iter.any	3,1,3,2	ok true
+slice_iter.rposition	3,1,3,2	ok Some(3)
+slice_iter.all	3,1,3,3	ok false
+slice_iter.any	3,1,3,3	ok false
+slice_iter.rposition	3,1,3,3	ok None
+slice_iter.all	3,1,3,4	ok false
+slice_iter.any	3,1,3,4	ok true
+slice_iter.rposition	3,1,3,4	ok Some(3)
+slice_iter.all	3,1,4,1	ok false
+slice_iter.any	3,1,4,1	ok true
+slice_iter.rposition	3,1,4,1	ok Some(2)
+slice_iter.all	3,1,4,2	ok false
+slice_iter.any	3,1,4,2	ok true
+slice_iter.rposition	3,1,4,2	ok Some(3)
+slice_iter.all	3,1,4,3	ok false
+slice_iter.any	3,1,4,3	ok true
+slice_iter.rposition	3,1,4,3	ok Some(2)
+slice_iter.all	3,1,4,4	ok false
+slice_iter.any	3,1,4,4	ok true
+slice_iter.rposition	3,1,4,4	ok Some(3)
+slice_iter.all	3,2,1,1	ok false
+slice_iter.any	3,2,1,1	ok true
+slice_iter.rposition	3,2,1,1	ok Some(1)
+slice_iter.all	3,2,1,2	ok false
+slice_iter.any	3,2,1,2	ok true
+slice_iter.rposition	3,2,1,2	ok Some(3)
+slice_iter.all	3,2,1,3	ok false
+slice_iter.any	3,2,1,3	ok true
+slice_iter.rposition	3,2,1,3	ok Some(1)
+slice_iter.all	3,2,1,4	ok false
+slice_iter.any	3,2,1,4	ok true
+slice_iter.rposition	3,2,1,4	ok Some(3)
+slice_iter.all	3,2,2,1	ok false
+slice_iter.any	3,2,2,1	ok true
+slice_iter.rposition	3,2,2,1	ok Some(2)
+slice_iter.all	3,2,2,2	ok false
+slice_iter.any	3,2,2,2	ok true
+slice_iter.rposition	3,2,2,2	ok Some(3)
+slice_iter.all	3,2,2,3	ok false
+slice_iter.any	3,2,2,3	ok true
+slice_iter.rposition	3,2,2,3	ok Some(2)
+slice_iter.all	3,2,2,4	ok false
+slice_iter.any	3,2,2,4	ok true
+slice_iter.rposition	3,2,2,4	ok Some(3)
+slice_iter.all	3,2,3,1	ok false
+slice_iter.any	3,2,3,1	ok true
+slice_iter.rposition	3,2,3,1	ok Some(1)
+slice_iter.all	3,2,3,2	ok false
+slice_iter.any	3,2,3,2	ok true
+slice_iter.rposition	3,2,3,2	ok Some(3)
+slice_iter.all	3,2,3,3	ok false
+slice_iter.any	3,2,3,3	ok true
+slice_iter.rposition	3,2,3,3	ok Some(1)
+slice_iter.all	3,2,3,4	ok false
+slice_iter.any	3,2,3,4	ok true
+slice_iter.rposition	3,2,3,4	ok Some(3)
+slice_iter.all	3,2,4,1	ok false
+slice_iter.any	3,2,4,1	ok true
+slice_iter.rposition	3,2,4,1	ok Some(2)
+slice_iter.all	3,2,4,2	ok false
+slice_iter.any	3,2,4,2	ok true
+slice_iter.rposition	3,2,4,2	ok Some(3)
+slice_iter.all	3,2,4,3	ok false
+slice_iter.any	3,2,4,3	ok true
+slice_iter.rposition	3,2,4,3	ok Some(2)
+slice_iter.all	3,2,4,4	ok false
+slice_iter.any	3,2,4,4	ok true
+slice_iter.rposition	3,2,4,4	ok Some(3)
+slice_iter.all	3,3,1,1	ok false
+slice_iter.any	3,3,1,1	ok false
+slice_iter.rposition	3,3,1,1	ok None
+slice_iter.all	3,3,1,2	ok false
+slice_iter.any	3,3,1,2	ok true
+slice_iter.rposition	3,3,1,2	ok Some(3)
+slice_iter.all	3,3,1,3	ok false
+slice_iter.any	3,3,1,3	ok false
+slice_iter.rposition	3,3,1,3	ok None
+slice_iter.all	3,3,1,4	ok false
+slice_iter.any	3,3,1,4	ok true
+slice_iter.rposition	3,3,1,4	ok Some(3)
+slice_iter.all	3,3,2,1	ok false
+slice_iter.any	3,3,2,1	ok true
+slice_iter.rposition	3,3,2,1	ok Some(2)
+slice_iter.all	3,3,2,2	ok false
+slice_iter.any	3,3,2,2	ok true
+slice_iter.rposition	3,3,2,2	ok Some(3)
+slice_iter.all	3,3,2,3	ok false
+slice_iter.any	3,3,2,3	ok true
+slice_iter.rposition	3,3,2,3	ok Some(2)
+slice_iter.all	3,3,2,4	ok false
+slice_iter.any	3,3,2,4	ok true
+slice_iter.rposition	3,3,2,4	ok Some(3)
+slice_iter.all	3,3,3,1	ok false
+slice_iter.any	3,3,3,1	ok false
+slice_iter.rposition	3,3,3,1	ok None
+slice_iter.all	3,3,3,2	ok false
+slice_iter.any	3,3,3,2	ok true
+slice_iter.rposition	3,3,3,2	ok Some(3)
+slice_iter.all	3,3,3,3	ok false
+slice_iter.any	3,3,3,3	ok false
+slice_iter.rposition	3,3,3,3	ok None
+slice_iter.all	3,3,3,4	ok false
+slice_iter.any	3,3,3,4	ok true
+slice_iter.rposition	3,3,3,4	ok Some(3)
+slice_iter.all	3,3,4,1	ok false
+slice_iter.any	3,3,4,1	ok true
+slice_iter.rposition	3,3,4,1	ok Some(2)
+slice_iter.all	3,3,4,2	ok false
+slice_iter.any	3,3,4,2	ok true
+slice_iter.rposition	3,3,4,2	ok Some(3)
+slice_iter.all	3,3,4,3	ok false
+slice_iter.any	3,3,4,3	ok true
+slice_iter.rposition	3,3,4,3	ok Some(2)
+slice_iter.all	3,3,4,4	ok false
+slice_iter.any	3,3,4,4	ok true
+slice_iter.rposition	3,3,4,4	ok Some(3)
+slice_iter.all	3,4,1,1	ok false
+slice_iter.any	3,4,1,1	ok true
+slice_iter.rposition	3,4,1,1	ok Some(1)
+slice_iter.all	3,4,1,2	ok false
+slice_iter.any	3,4,1,2	ok true
+slice_iter.rposition	3,4,1,2	ok Some(3)
+slice_iter.all	3,4,1,3	ok false
+slice_iter.any	3,4,1,3	ok true
+slice_iter.rposition	3,4,1,3	ok Some(1)
+slice_iter.all	3,4,1,4	ok false
+slice_iter.any	3,4,1,4	ok true
+slice_iter.rposition	3,4,1,4	ok Some(3)
+slice_iter.all	3,4,2,1	ok false
+slice_iter.any	3,4,2,1	ok true
+slice_iter.rposition	3,4,2,1	ok Some(2)
+slice_iter.all	3,4,2,2	ok false
+slice_iter.any	3,4,2,2	ok true
+slice_iter.rposition	3,4,2,2	ok Some(3)
+slice_iter.all	3,4,2,3	ok false
+slice_iter.any	3,4,2,3	ok true
+slice_iter.rposition	3,4,2,3	ok Some(2)
+slice_iter.all	3,4,2,4	ok false
+slice_iter.any	3,4,2,4	ok true
+slice_iter.rposition	3,4,2,4	ok Some(3)
+slice_iter.all	3,4,3,1	ok false
+slice_iter.any	3,4,3,1	ok true
+slice_iter.rposition	3,4,3,1	ok Some(1)
+slice_iter.all	3,4,3,2	ok false
+slice_iter.any	3,4,3,2	ok true
+slice_iter.rposition	3,4,3,2	ok Some(3)
+slice_iter.all	3,4,3,3	ok false
+slice_iter.any	3,4,3,3	ok true
+slice_iter.rposition	3,4,3,3	ok Some(1)
+slice_iter.all	3,4,3,4	ok false
+slice_iter.any	3,4,3,4	ok true
+slice_iter.rposition	3,4,3,4	ok Some(3)
+slice_iter.all	3,4,4,1	ok false
+slice_iter.any	3,4,4,1	ok true
+slice_iter.rposition	3,4,4,1	ok Some(2)
+slice_iter.all	3,4,4,2	ok false
+slice_iter.any	3,4,4,2	ok true
+slice_iter.rposition	3,4,4,2	ok Some(3)
+slice_iter.all	3,4,4,3	ok false
+slice_iter.any	3,4,4,3	ok true
+slice_iter.rposition	3,4,4,3	ok Some(2)
+slice_iter.all	3,4,4,4	ok false
+slice_iter.any	3,4,4,4	ok true
+slice_iter.rposition	3,4,4,4	ok Some(3)
+slice_iter.all	4,1,1,1	ok false
+slice_iter.any	4,1,1,1	ok true
+slice_iter.rposition	4,1,1,1	ok Some(0)
+slice_iter.all	4,1,1,2	ok false
+slice_iter.any	4,1,1,2	ok true
+slice_iter.rposition	4,1,1,2	ok Some(3)
+slice_iter.all	4,1,1,3	ok false
+slice_iter.any	4,1,1,3	ok true
+slice_iter.rposition	4,1,1,3	ok Some(0)
+slice_iter.all	4,1,1,4	ok false
+slice_iter.any	4,1,1,4	ok true
+slice_iter.rposition	4,1,1,4	ok Some(3)
+slice_iter.all	4,1,2,1	ok false
+slice_iter.any	4,1,2,1	ok true
+slice_iter.rposition	4,1,2,1	ok Some(2)
+slice_iter.all	4,1,2,2	ok false
+slice_iter.any	4,1,2,2	ok true
+slice_iter.rposition	4,1,2,2	ok Some(3)
+slice_iter.all	4,1,2,3	ok false
+slice_iter.any	4,1,2,3	ok true
+slice_iter.rposition	4,1,2,3	ok Some(2)
+slice_iter.all	4,1,2,4	ok false
+slice_iter.any	4,1,2,4	ok true
+slice_iter.rposition	4,1,2,4	ok Some(3)
+slice_iter.all	4,1,3,1	ok false
+slice_iter.any	4,1,3,1	ok true
+slice_iter.rposition	4,1,3,1	ok Some(0)
+slice_iter.all	4,1,3,2	ok false
+slice_iter.any	4,1,3,2	ok true
+slice_iter.rposition	4,1,3,2	ok Some(3)
+slice_iter.all	4,1,3,3	ok false
+slice_iter.any	4,1,3,3	ok true
+slice_iter.rposition	4,1,3,3	ok Some(0)
+slice_iter.all	4,1,3,4	ok false
+slice_iter.any	4,1,3,4	ok true
+slice_iter.rposition	4,1,3,4	ok Some(3)
+slice_iter.all	4,1,4,1	ok false
+slice_iter.any	4,1,4,1	ok true
+slice_iter.rposition	4,1,4,1	ok Some(2)
+slice_iter.all	4,1,4,2	ok false
+slice_iter.any	4,1,4,2	ok true
+slice_iter.rposition	4,1,4,2	ok Some(3)
+slice_iter.all	4,1,4,3	ok false
+slice_iter.any	4,1,4,3	ok true
+slice_iter.rposition	4,1,4,3	ok Some(2)
+slice_iter.all	4,1,4,4	ok false
+slice_iter.any	4,1,4,4	ok true
+slice_iter.rposition	4,1,4,4	ok Some(3)
+slice_iter.all	4,2,1,1	ok false
+slice_iter.any	4,2,1,1	ok true
+slice_iter.rposition	4,2,1,1	ok Some(1)
+slice_iter.all	4,2,1,2	ok false
+slice_iter.any	4,2,1,2	ok true
+slice_iter.rposition	4,2,1,2	ok Some(3)
+slice_iter.all	4,2,1,3	ok false
+slice_iter.any	4,2,1,3	ok true
+slice_iter.rposition	4,2,1,3	ok Some(1)
+slice_iter.all	4,2,1,4	ok false
+slice_iter.any	4,2,1,4	ok true
+slice_iter.rposition	4,2,1,4	ok Some(3)
+slice_iter.all	4,2,2,1	ok false
+slice_iter.any	4,2,2,1	ok true
+slice_iter.rposition	4,2,2,1	ok Some(2)
+slice_iter.all	4,2,2,2	ok true
+slice_iter.any	4,2,2,2	ok true
+slice_iter.rposition	4,2,2,2	ok Some(3)
+slice_iter.all	4,2,2,3	ok false
+slice_iter.any	4,2,2,3	ok true
+slice_iter.rposition	4,2,2,3	ok Some(2)
+slice_iter.all	4,2,2,4	ok true
+slice_iter.any	4,2,2,4	ok true
+slice_iter.rposition	4,2,2,4	ok Some(3)
+slice_iter.all	4,2,3,1	ok false
+slice_iter.any	4,2,3,1	ok true
+slice_iter.rposition	4,2,3,1	ok Some(1)
+slice_iter.all	4,2,3,2	ok false
+slice_iter.any	4,2,3,2	ok true
+slice_iter.rposition	4,2,3,2	ok Some(3)
+slice_iter.all	4,2,3,3	ok false
+slice_iter.any	4,2,3,3	ok true
+slice_iter.rposition	4,2,3,3	ok Some(1)
+slice_iter.all	4,2,3,4	ok false
+slice_iter.any	4,2,3,4	ok true
+slice_iter.rposition	4,2,3,4	ok Some(3)
+slice_iter.all	4,2,4,1	ok false
+slice_iter.any	4,2,4,1	ok true
+slice_iter.rposition	4,2,4,1	ok Some(2)
+slice_iter.all	4,2,4,2	ok true
+slice_iter.any	4,2,4,2	ok true
+slice_iter.rposition	4,2,4,2	ok Some(3)
+slice_iter.all	4,2,4,3	ok false
+slice_iter.any	4,2,4,3	ok true
+slice_iter.rposition	4,2,4,3	ok Some(2)
+slice_iter.all	4,2,4,4	ok true
+slice_iter.any	4,2,4,4	ok true
+slice_iter.rposition	4,2,4,4	ok Some(3)
+slice_iter.all	4,3,1,1	ok false
+slice_iter.any	4,3,1,1	ok true
+slice_iter.rposition	4,3,1,1	ok Some(0)
+slice_iter.all	4,3,1,2	ok false
+slice_iter.any	4,3,1,2	ok true
+slice_iter.rposition	4,3,1,2	ok Some(3)
+slice_iter.all	4,3,1,3	ok false
+slice_iter.any	4,3,1,3	ok true
+slice_iter.rposition	4,3,1,3	ok Some(0)
+slice_iter.all	4,3,1,4	ok false
+slice_iter.any	4,3,1,4	ok true
+slice_iter.rposition	4,3,1,4	ok Some(3)
+slice_iter.all	4,3,2,1	ok false
+slice_iter.any	4,3,2,1	ok true
+slice_iter.rposition	4,3,2,1	ok Some(2)
+slice_iter.all	4,3,2,2	ok false
+slice_iter.any	4,3,2,2	ok true
+slice_iter.rposition	4,3,2,2	ok Some(3)
+slice_iter.all	4,3,2,3	ok false
+slice_iter.any	4,3,2,3	ok true
+slice_iter.rposition	4,3,2,3	ok Some(2)
+slice_iter.all	4,3,2,4	ok false
+slice_iter.any	4,3,2,4	ok true
+slice_iter.rposition	4,3,2,4	ok Some(3)
+slice_iter.all	4,3,3,1	ok false
+slice_iter.any	4,3,3,1	ok true
+slice_iter.rposition	4,3,3,1	ok Some(0)
+slice_iter.all	4,3,3,2	ok false
+slice_iter.any	4,3,3,2	ok true
+slice_iter.rposition	4,3,3,2	ok Some(3)
+slice_iter.all	4,3,3,3	ok false
+slice_iter.any	4,3,3,3	ok true
+slice_iter.rposition	4,3,3,3	ok Some(0)
+slice_iter.all	4,3,3,4	ok false
+slice_iter.any	4,3,3,4	ok true
+slice_iter.rposition	4,3,3,4	ok Some(3)
+slice_iter.all	4,3,4,1	ok false
+slice_iter.any	4,3,4,1	ok true
+slice_iter.rposition	4,3,4,1	ok Some(2)
+slice_iter.all	4,3,4,2	ok false
+slice_iter.any	4,3,4,2	ok true
+slice_iter.rposition	4,3,4,2	ok Some(3)
+slice_iter.all	4,3,4,3	ok false
+slice_iter.any	4,3,4,3	ok true
+slice_iter.rposition	4,3,4,3	ok Some(2)
+slice_iter.all	4,3,4,4	ok false
+slice_iter.any	4,3,4,4	ok true
+slice_iter.rposition	4,3,4,4	ok Some(3)
+slice_iter.all	4,4,1,1	ok false
+slice_iter.any	4,4,1,1	ok true
+slice_iter.rposition	4,4,1,1	ok Some(1)
+slice_iter.all	4,4,1,2	ok false
+slice_iter.any	4,4,1,2	ok true
+slice_iter.rposition	4,4,1,2	ok Some(3)
+slice_iter.all	4,4,1,3	ok false
+slice_iter.any	4,4,1,3	ok true
+slice_iter.rposition	4,4,1,3	ok Some(1)
+slice_iter.all	4,4,1,4	ok false
+slice_iter.any	4,4,1,4	ok true
+slice_iter.rposition	4,4,1,4	ok Some(3)
+slice_iter.all	4,4,2,1	ok false
+slice_iter.any	4,4,2,1	ok true
+slice_iter.rposition	4,4,2,1	ok Some(2)
+slice_iter.all	4,4,2,2	ok true
+slice_iter.any	4,4,2,2	ok true
+slice_iter.rposition	4,4,2,2	ok Some(3)
+slice_iter.all	4,4,2,3	ok false
+slice_iter.any	4,4,2,3	ok true
+slice_iter.rposition	4,4,2,3	ok Some(2)
+slice_iter.all	4,4,2,4	ok true
+slice_iter.any	4,4,2,4	ok true
+slice_iter.rposition	4,4,2,4	ok Some(3)
+slice_iter.all	4,4,3,1	ok false
+slice_iter.any	4,4,3,1	ok true
+slice_iter.rposition	4,4,3,1	ok Some(1)
+slice_iter.all	4,4,3,2	ok false
+slice_iter.any	4,4,3,2	ok true
+slice_iter.rposition	4,4,3,2	ok Some(3)
+slice_iter.all	4,4,3,3	ok false
+slice_iter.any	4,4,3,3	ok true
+slice_iter.rposition	4,4,3,3	ok Some(1)
+slice_iter.all	4,4,3,4	ok false
+slice_iter.any	4,4,3,4	ok true
+slice_iter.rposition	4,4,3,4	ok Some(3)
+slice_iter.all	4,4,4,1	ok false
+slice_iter.any	4,4,4,1	ok true
+slice_iter.rposition	4,4,4,1	ok Some(2)
+slice_iter.all	4,4,4,2	ok true
+slice_iter.any	4,4,4,2	ok true
+slice_iter.rposition	4,4,4,2	ok Some(3)
+slice_iter.all	4,4,4,3	ok false
+slice_iter.any	4,4,4,3	ok true
+slice_iter.rposition	4,4,4,3	ok Some(2)
+slice_iter.all	4,4,4,4	ok true
+slice_iter.any	4,4,4,4	ok true
+slice_iter.rposition	4,4,4,4	ok Some(3)
+array3.into_iter.all	1,1,1	ok false
+array3.into_iter.any	1,1,1	ok false
+array3.into_iter.next	1,1,1	ok (Some(1), [1, 1])
+array3.into_iter.all	1,1,2	ok false
+array3.into_iter.any	1,1,2	ok true
+array3.into_iter.next	1,1,2	ok (Some(1), [1, 2])
+array3.into_iter.all	1,1,3	ok false
+array3.into_iter.any	1,1,3	ok false
+array3.into_iter.next	1,1,3	ok (Some(1), [1, 3])
+array3.into_iter.all	1,1,4	ok false
+array3.into_iter.any	1,1,4	ok true
+array3.into_iter.next	1,1,4	ok (Some(1), [1, 4])
+array3.into_iter.all	1,2,1	ok false
+array3.into_iter.any	1,2,1	ok true
+array3.into_iter.next	1,2,1	ok (Some(1), [2, 1])
+array3.into_iter.all	1,2,2	ok false
+array3.into_iter.any	1,2,2	ok true
+array3.into_iter.next	1,2,2	ok (Some(1), [2, 2])
+array3.into_iter.all	1,2,3	ok false
+array3.into_iter.any	1,2,3	ok true
+array3.into_iter.next	1,2,3	ok (Some(1), [2, 3])
+array3.into_iter.all	1,2,4	ok false
+array3.into_iter.any	1,2,4	ok true
+array3.into_iter.next	1,2,4	ok (Some(1), [2, 4])
+array3.into_iter.all	1,3,1	ok false
+array3.into_iter.any	1,3,1	ok false
+array3.into_iter.next	1,3,1	ok (Some(1), [3, 1])
+array3.into_iter.all	1,3,2	ok false
+array3.into_iter.any	1,3,2	ok true
+array3.into_iter.next	1,3,2	ok (Some(1), [3, 2])
+array3.into_iter.all	1,3,3	ok false
+array3.into_iter.any	1,3,3	ok false
+array3.into_iter.next	1,3,3	ok (Some(1), [3, 3])
+array3.into_iter.all	1,3,4	ok false
+array3.into_iter.any	1,3,4	ok true
+array3.into_iter.next	1,3,4	ok (Some(1), [3, 4])
+array3.into_iter.all	1,4,1	ok false
+array3.into_iter.any	1,4,1	ok true
+array3.into_iter.next	1,4,1	ok (Some(1), [4, 1])
+array3.into_iter.all	1,4,2	ok false
+array3.into_iter.any	1,4,2	ok true
+array3.into_iter.next	1,4,2	ok (Some(1), [4, 2])
+array3.into_iter.all	1,4,3	ok false
+array3.into_iter.any	1,4,3	ok true
+array3.into_iter.next	1,4,3	ok (Some(1), [4, 3])
+array3.into_iter.all	1,4,4	ok false
+array3.into_iter.any	1,4,4	ok true
+array3.into_iter.next	1,4,4	ok (Some(1), [4, 4])
+array3.into_iter.all	2,1,1	ok false
+array3.into_iter.any	2,1,1	ok true
+array3.into_iter.next	2,1,1	ok (Some(2), [1, 1])
+array3.into_iter.all	2,1,2	ok false
+array3.into_iter.any	2,1,2	ok true
+array3.into_iter.next	2,1,2	ok (Some(2), [1, 2])
+array3.into_iter.all	2,1,3	ok false
+array3.into_iter.any	2,1,3	ok true
+array3.into_iter.next	2,1,3	ok (Some(2), [1, 3])
+array3.into_iter.all	2,1,4	ok false
+array3.into_iter.any	2,1,4	ok true
+array3.into_iter.next	2,1,4	ok (Some(2), [1, 4])
+array3.into_iter.all	2,2,1	ok false
+array3.into_iter.any	2,2,1	ok true
+array3.into_iter.next	2,2,1	ok (Some(2), [2, 1])
+array3.into_iter.all	2,2,2	ok true
+array3.into_iter.any	2,2,2	ok true
+array3.into_iter.next	2,2,2	ok (Some(2), [2, 2])
+array3.into_iter.all	2,2,3	ok false
+array3.into_iter.any	2,2,3	ok true
+array3.into_iter.next	2,2,3	ok (Some(2), [2, 3])
+array3.into_iter.all	2,2,4	ok true
+array3.into_iter.any	2,2,4	ok true
+array3.into_iter.next	2,2,4	ok (Some(2), [2, 4])
+array3.into_iter.all	2,3,1	ok false
+array3.into_iter.any	2,3,1	ok true
+array3.into_iter.next	2,3,1	ok (Some(2), [3, 1])
+array3.into_iter.all	2,3,2	ok false
+array3.into_iter.any	2,3,2	ok true
+array3.into_iter.next	2,3,2	ok (Some(2), [3, 2])
+array3.into_iter.all	2,3,3	ok false
+array3.into_iter.any	2,3,3	ok true
+array3.into_iter.next	2,3,3	ok (Some(2), [3, 3])
+array3.into_iter.all	2,3,4	ok false
+array3.into_iter.any	2,3,4	ok true
+array3.into_iter.next	2,3,4	ok (Some(2), [3, 4])
+array3.into_iter.all	2,4,1	ok false
+array3.into_iter.any	2,4,1	ok true
+array3.into_iter.next	2,4,1	ok (Some(2), [4, 1])
+array3.into_iter.all	2,4,2	ok true
+array3.into_iter.any	2,4,2	ok true
+array3.into_iter.next	2,4,2	ok (Some(2), [4, 2])
+array3.into_iter.all	2,4,3	ok false
+array3.into_iter.any	2,4,3	ok true
+array3.into_iter.next	2,4,3	ok (Some(2), [4, 3])
+array3.into_iter.all	2,4,4	ok true
+array3.into_iter.any	2,4,4	ok true
+array3.into_iter.next	2,4,4	ok (Some(2), [4, 4])
+array3.into_iter.all	3,1,1	ok false
+array3.into_iter.any	3,1,1	ok false
+array3.into_iter.next	3,1,1	ok (Some(3), [1, 1])
+array3.into_iter.all	3,1,2	ok false
+array3.into_iter.any	3,1,2	ok true
+array3.into_iter.next	3,1,2	ok (Some(3), [1, 2])
+array3.into_iter.all	3,1,3	ok false
+array3.into_iter.any	3,1,3	ok false
+array3.into_iter.next	3,1,3	ok (Some(3), [1, 3])
+array3.into_iter.all	3,1,4	ok false
+array3.into_iter.any	3,1,4	ok true
+array3.into_iter.next	3,1,4	ok (Some(3), [1, 4])
+array3.into_iter.all	3,2,1	ok false
+array3.into_iter.any	3,2,1	ok true
+array3.into_iter.next	3,2,1	ok (Some(3), [2, 1])
+array3.into_iter.all	3,2,2	ok false
+array3.into_iter.any	3,2,2	ok true
+array3.into_iter.next	3,2,2	ok (Some(3), [2, 2])
+array3.into_iter.all	3,2,3	ok false
+array3.into_iter.any	3,2,3	ok true
+array3.into_iter.next	3,2,3	ok (Some(3), [2, 3])
+array3.into_iter.all	3,2,4	ok false
+array3.into_iter.any	3,2,4	ok true
+array3.into_iter.next	3,2,4	ok (Some(3), [2, 4])
+array3.into_iter.all	3,3,1	ok false
+array3.into_iter.any	3,3,1	ok false
+array3.into_iter.next	3,3,1	ok (Some(3), [3, 1])
+array3.into_iter.all	3,3,2	ok false
+array3.into_iter.any	3,3,2	ok true
+array3.into_iter.next	3,3,2	ok (Some(3), [3, 2])
+array3.into_iter.all	3,3,3	ok false
+array3.into_iter.any	3,3,3	ok false
+array3.into_iter.next	3,3,3	ok (Some(3), [3, 3])
+array3.into_iter.all	3,3,4	ok false
+array3.into_iter.any	3,3,4	ok true
+array3.into_iter.next	3,3,4	ok (Some(3), [3, 4])
+array3.into_iter.all	3,4,1	ok false
+array3.into_iter.any	3,4,1	ok true
+array3.into_iter.next	3,4,1	ok (Some(3), [4, 1])
+array3.into_iter.all	3,4,2	ok false
+array3.into_iter.any	3,4,2	ok true
+array3.into_iter.next	3,4,2	ok (Some(3), [4, 2])
+array3.into_iter.all	3,4,3	ok false
+array3.into_iter.any	3,4,3	ok true
+array3.into_iter.next	3,4,3	ok (Some(3), [4, 3])
+array3.into_iter.all	3,4,4	ok false
+array3.into_iter.any	3,4,4	ok true
+array3.into_iter.next	3,4,4	ok (Some(3), [4, 4])
+array3.into_iter.all	4,1,1	ok false
+array3.into_iter.any	4,1,1	ok true
+array3.into_iter.next	4,1,1	ok (Some(4), [1, 1])
+array3.into_iter.all	4,1,2	ok false
+array3.into_iter.any	4,1,2	ok true
+array3.into_iter.next	4,1,2	ok (Some(4), [1, 2])
+array3.into_iter.all	4,1,3	ok false
+array3.into_iter.any	4,1,3	ok true
+array3.into_iter.next	4,1,3	ok (Some(4), [1, 3])
+array3.into_iter.all	4,1,4	ok false
+array3.into_iter.any	4,1,4	ok true
+array3.into_iter.next	4,1,4	ok (Some(4), [1, 4])
+array3.into_iter.all	4,2,1	ok false
+array3.into_iter.any	4,2,1	ok true
+array3.into_iter.next	4,2,1	ok (Some(4), [2, 1])
+array3.into_iter.all	4,2,2	ok true
+array3.into_iter.any	4,2,2	ok true
+array3.into_iter.next	4,2,2	ok (Some(4), [2, 2])
+array3.into_iter.all	4,2,3	ok false
+array3.into_iter.any	4,2,3	ok true
+array3.into_iter.next	4,2,3	ok (Some(4), [2, 3])
+array3.into_iter.all	4,2,4	ok true
+array3.into_iter.any	4,2,4	ok true
+array3.into_iter.next	4,2,4	ok (Some(4), [2, 4])
+array3.into_iter.all	4,3,1	ok false
+array3.into_iter.any	4,3,1	ok true
+array3.into_iter.next	4,3,1	ok (Some(4), [3, 1])
+array3.into_iter.all	4,3,2	ok false
+array3.into_iter.any	4,3,2	ok true
+array3.into_iter.next	4,3,2	ok (Some(4), [3, 2])
+array3.into_iter.all	4,3,3	ok false
+array3.into_iter.any	4,3,3	ok true
+array3.into_iter.next	4,3,3	ok (Some(4), [3, 3])
+array3.into_iter.all	4,3,4	ok false
+array3.into_iter.any	4,3,4	ok true
+array3.into_iter.next	4,3,4	ok (Some(4), [3, 4])
+array3.into_iter.all	4,4,1	ok false
+array3.into_iter.any	4,4,1	ok true
+array3.into_iter.next	4,4,1	ok (Some(4), [4, 1])
+array3.into_iter.all	4,4,2	ok true
+array3.into_iter.any	4,4,2	ok true
+array3.into_iter.next	4,4,2	ok (Some(4), [4, 2])
+array3.into_iter.all	4,4,3	ok false
+array3.into_iter.any	4,4,3	ok true
+array3.into_iter.next	4,4,3	ok (Some(4), [4, 3])
+array3.into_iter.all	4,4,4	ok true
+array3.into_iter.any	4,4,4	ok true
+array3.into_iter.next	4,4,4	ok (Some(4), [4, 4])
+into.i128.call_once	0	ok 0
+into.i128.call_once	1	ok 1
+into.i128.call_once	2	ok 2
+into.i128.call_once	255	ok 255
+into.i128.call_once	65535	ok 65535
+into.i128.call_once	4294967296	ok 4294967296
+into.i128.call_once	18446744073709551615	ok 18446744073709551615

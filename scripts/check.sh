@@ -24,6 +24,8 @@ if [ $rc -eq 0 ] && (( ${mods[(Ie)Shared.RustCore.Num]} )); then
   echo "== tests/rustcore" >> $log
   lake env lean --run tests/rustcore/Compare.lean tests/rustcore/vectors.tsv >> $log 2>&1 \
     || { echo "tests/rustcore: a shared model differs from the Rust vectors (see $log)"; rc=1; }
+  lake env lean --run tests/rustcore/CompareAdt.lean tests/rustcore/vectors_adt.tsv >> $log 2>&1 \
+    || { echo "tests/rustcore: a shared model differs from the Rust vectors (see $log)"; rc=1; }
 fi
 files=(); for r in $roots; do files+=($r/**/*.lean(N)); done
 missing=0
