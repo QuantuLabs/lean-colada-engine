@@ -53,7 +53,7 @@ Rust standard library, not proven equal to it: 16,485 calls in `tests/rustcore/v
 produced by `rustc` 1.98.0 from the generators in `tests/rustcore/` and compared by
 `scripts/check.sh`; no call differs. With the extraction, each extraction's own copy of a `core`
 function is proven equal to the shared model. Two `core` functions have no model and stay opaque
-wherever they occur. The 294 rows of the column "Proven, on shared models of Rust `core`" rest on
+wherever they occur. The 284 rows of the column "Proven, on shared models of Rust `core`" rest on
 these compared models. `NOTES.md`, section 3, lists each model.
 
 ## 5. Hand-written parts

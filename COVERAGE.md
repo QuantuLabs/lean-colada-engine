@@ -16,26 +16,26 @@ its file in that tree, so that a reader with the extraction can find it.
 | Column | Functions |
 |---|---:|
 | Proven | 244 |
-| Proven, on shared models of Rust `core` | 294 |
+| Proven, on shared models of Rust `core` | 284 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 4 |
+| One direction | 14 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
 
-Rows on shared models of Rust `core` that rest only on compared models: 294 of 294.
+Rows on shared models of Rust `core` that rest only on compared models: 284 of 284.
 
 | Rust module | Functions | Proven | Proven, on shared models of Rust `core` | For a stated domain | Under a stated hypothesis | On a hand-written model | One direction | On a rewritten form | Not proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `accounting::close` | 15 | 3 | 11 | 1 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::liquidation` | 14 | 4 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::liquidation` | 14 | 4 | 7 | 0 | 0 | 0 | 3 | 0 | 0 |
 | `accounting::pool` | 7 | 1 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::position` | 7 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::ring` | 5 | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 |
 | `accounting::solvency` | 38 | 17 | 21 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::terminal` | 20 | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::terminal` | 20 | 10 | 9 | 0 | 0 | 0 | 1 | 0 | 0 |
 | `accounting` (`mod.rs`) | 12 | 10 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `convert` | 13 | 3 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `cross` | 8 | 2 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -50,7 +50,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 294 of 2
 | `oracle::admission` | 13 | 3 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::caps` | 17 | 4 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::composite` | 17 | 4 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::evidence` | 31 | 9 | 21 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `oracle::evidence` | 31 | 9 | 18 | 0 | 0 | 0 | 4 | 0 | 0 |
 | `oracle::frontier` | 15 | 7 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::liveness` | 14 | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::route` | 20 | 7 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -63,7 +63,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 294 of 2
 | `quote::spread` | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `secure` | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `session` | 18 | 10 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::accounts` | 72 | 27 | 45 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::accounts` | 72 | 27 | 42 | 0 | 0 | 0 | 3 | 0 | 0 |
 | `state::cross` | 14 | 10 | 3 | 0 | 0 | 0 | 1 | 0 | 0 |
 | `state::episode` | 6 | 4 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::feed_oi` | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -94,15 +94,15 @@ Rows on shared models of Rust `core` that rest only on compared models: 294 of 2
 | `accounting/liquidation.rs` | 51 | `candidate_claim_close_reward_vnext` | Proven | `RealEquiv.Exit2C.claim_refines` | `RealEquiv/Exit2C.lean` |  |
 | `accounting/liquidation.rs` | 118 | `candidate_forfeit_close_reward_vnext` | Proven | `RealEquiv.Exit2C.forfeit_refines` | `RealEquiv/Exit2C.lean` |  |
 | `accounting/liquidation.rs` | 138 | `validate_protective_settlement_timeout_vnext` | Proven, on shared models of Rust `core` | `Instances.ProtectiveTimeout.validate_eq` | `Instances/ProtectiveTimeout.lean` |  |
-| `accounting/liquidation.rs` | 160 | `candidate_enter_non_oracle_incident_vnext` | Proven, on shared models of Rust `core` | `Headline.MarginEncoder.enter_answer` | `P1/InstEncM.lean` |  |
+| `accounting/liquidation.rs` | 160 | `candidate_enter_non_oracle_incident_vnext` | One direction | `Headline.MarginEncoder.enter_answer` | `P1/InstEncM.lean` | the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated |
 | `accounting/liquidation.rs` | 220 | `candidate_refresh_closeout_capacity_vnext` | Proven, on shared models of Rust `core` | `DC1.RFP.InstCloQ.refresh_answer_enc` | `DC1/RFP/Enc.lean` |  |
 | `accounting/liquidation.rs` | 280 | `close_only_valuation_live_vnext` | Proven | `RealEquiv.ExitC.close_only_live_eq` | `RealEquiv/ExitC.lean` |  |
 | `accounting/liquidation.rs` | 289 | `closeout_capacity_sufficient_vnext` | Proven, on shared models of Rust `core` | `E2.InstCC.cap_refines` | `E2/InstCC.lean` |  |
 | `accounting/liquidation.rs` | 321 | `apply_forced_close_incentive_vnext` | Proven, on shared models of Rust `core` | `Instances.Incentive.refines` | `Instances/Incentive.lean` |  |
 | `accounting/liquidation.rs` | 370 | `apply_terminal_liquidation_incentive_vnext` | Proven, on shared models of Rust `core` | `RealEquiv.ExitC.terminal_liquidation_refines` | `RealEquiv/ExitC.lean` |  |
 | `accounting/liquidation.rs` | 399 | `apply_terminal_settlement_incentive_vnext` | Proven, on shared models of Rust `core` | `RealEquiv.ExitC.terminal_settlement_refines` | `RealEquiv/ExitC.lean` |  |
-| `accounting/liquidation.rs` | 423 | `candidate_reclassify_frozen_settler_rewards` | Proven, on shared models of Rust `core` | `Headline.MarginEncoder.reclassify_answer` | `P1/InstEncM.lean` |  |
-| `accounting/liquidation.rs` | 444 | `candidate_expire_settler_rewards` | Proven, on shared models of Rust `core` | `Headline.ExpireExact.answer` | `P1/InstExpQ.lean` |  |
+| `accounting/liquidation.rs` | 423 | `candidate_reclassify_frozen_settler_rewards` | One direction | `Headline.MarginEncoder.reclassify_answer` | `P1/InstEncM.lean` | the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated |
+| `accounting/liquidation.rs` | 444 | `candidate_expire_settler_rewards` | One direction | `Headline.ExpireExact.answer` | `P1/InstExpQ.lean` | the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated |
 | `accounting/liquidation.rs` | 481 | `liquidation_reward_cap_atoms` | Proven, on shared models of Rust `core` | `RXA.InstCC.cap_refines` | `RXA/InstCC.lean` |  |
 | `accounting/mod.rs` | 57 | `LiveLiabilityCandidate::store` | Proven | `P11.ModM.store_val` | `P11/ModM.lean` |  |
 | `accounting/mod.rs` | 191 | `validate_maintenance_liquidation_vnext` | Proven, on shared models of Rust `core` | `P11.ModM.maintenance_refines` | `P11/ModM.lean` |  |
@@ -174,7 +174,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 294 of 2
 | `accounting/solvency.rs` | 953 | `crowd_premium_quote_e6` | Proven, on shared models of Rust `core` | `CL.Inst.premium_bind` | `CL/Inst.lean` |  |
 | `accounting/solvency.rs` | 1002 | `crowd_premium_quote_e6_at` | Proven, on shared models of Rust `core` | `CP.Inst.refines` | `CP/Inst.lean` | for a shift below 128 and a nonzero width divisor, the only way it is called |
 | `accounting/terminal.rs` | 4 | `candidate_enter_terminal_observation_only_vnext` | Proven, on shared models of Rust `core` | `P1.InstTEE.answer` | `P1/InstTEE.lean` |  |
-| `accounting/terminal.rs` | 39 | `candidate_enter_terminal_margin_vnext` | Proven, on shared models of Rust `core` | `Headline.BucketRing.enter_answer` | `P1/InstBkR.lean` |  |
+| `accounting/terminal.rs` | 39 | `candidate_enter_terminal_margin_vnext` | One direction | `Headline.BucketRing.enter_answer` | `P1/InstBkR.lean` | the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated |
 | `accounting/terminal.rs` | 62 | `plan_terminal_collect_vnext` | Proven, on shared models of Rust `core` | `RXE.TCI.refines` | `RXE/TCI.lean` |  |
 | `accounting/terminal.rs` | 210 | `apply_terminal_collect_margin_plan_vnext` | Proven | `Instances.ExitApply.refines` | `Instances/ExitApply.lean` |  |
 | `accounting/terminal.rs` | 223 | `apply_terminal_collect_bucket_plan_vnext` | Proven | `Instances.ExitApply.refines` | `Instances/ExitApply.lean` |  |
@@ -328,11 +328,11 @@ Rows on shared models of Rust `core` that rest only on compared models: 294 of 2
 | `oracle/evidence.rs` | 299 | `sm_sampled_differs` | Proven | `H1.Ev.sm_sampled_differs_at` | `H1/Ev/Inst.lean` |  |
 | `oracle/evidence.rs` | 307 | `membership_len` | Proven | `DOM2.Ev.membership_len_total` | `DOM2/Ev/Evid.lean` |  |
 | `oracle/evidence.rs` | 310 | `layout` | Proven, on shared models of Rust `core` | `DOM2.Ev.layout_total` | `DOM2/Ev/LayT.lean` |  |
-| `oracle/evidence.rs` | 332 | `layout_row` | Proven, on shared models of Rust `core` | `H1.Row.row_spec` | `H1/Row/Inst.lean` |  |
+| `oracle/evidence.rs` | 332 | `layout_row` | One direction | `H1.Row.row_spec` | `H1/Row/Inst.lean` | on a refusal, the values returned through the mutable borrows are not stated |
 | `oracle/evidence.rs` | 349 | `flag_above_one` | Proven | `H1.Flag.flag_spec` | `H1/Flag/Inst.lean` |  |
-| `oracle/evidence.rs` | 358 | `layout_module` | Proven, on shared models of Rust `core` | `H1.Module.module_spec` | `H1/Module/Inst.lean` |  |
+| `oracle/evidence.rs` | 358 | `layout_module` | One direction | `H1.Module.module_spec` | `H1/Module/Inst.lean` | on a refusal, the values returned through the mutable borrows are not stated |
 | `oracle/evidence.rs` | 369 | `contributor_ring_slot` | Proven, on shared models of Rust `core` | `DOM2.Ev.contributor_ring_slot_total` | `DOM2/Ev/Ring.lean` |  |
-| `oracle/evidence.rs` | 383 | `contributor_ring_slot_row` | Proven, on shared models of Rust `core` | `H1.Ring.slot_spec` | `H1/Ring/Slot.lean` |  |
+| `oracle/evidence.rs` | 383 | `contributor_ring_slot_row` | One direction | `H1.Ring.slot_spec` | `H1/Ring/Slot.lean` | on a refusal, the values returned through the mutable borrows are not stated |
 | `oracle/evidence.rs` | 396 | `classic_live_depth` | Proven, on shared models of Rust `core` | `DOM2.Ev.classic_live_depth_total` | `DOM2/Ev/Lay.lean` |  |
 | `oracle/evidence.rs` | 413 | `classic_live_depth_row` | One direction | `H1.RingD.depth_spec` | `H1/Ring/Depth.lean` | on a refusal, the bits seen and the depth returned through the mutable borrows are not stated |
 | `oracle/evidence.rs` | 428 | `classic_converter_at` | Proven, on shared models of Rust `core` | `RXC.E10.Small.classic_converter_at_eq` | `RXC/E10/Small.lean` |  |
@@ -478,11 +478,11 @@ Rows on shared models of Rust `core` that rest only on compared models: 294 of 2
 | `state/accounts.rs` | 359 | `MarketMarginVNext::decode` | Proven, on shared models of Rust `core` | `P7.MmDecAll.decode_refines` | `P7/MmDecAll.lean` |  |
 | `state/accounts.rs` | 393 | `MarketMarginVNext::free_user_atoms_total` | Proven, on shared models of Rust `core` | `P7.MmVal.free_refines` | `P7/MmVal.lean` |  |
 | `state/accounts.rs` | 409 | `MarketMarginVNext::validate_intrinsic` | Proven, on shared models of Rust `core` | `P7.MmVal.validate_refines` | `P7/MmVal.lean` |  |
-| `state/accounts.rs` | 437 | `JointObservationVNext::encode` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.refines` | `RXB/InstSolvProg.lean` |  |
-| `state/accounts.rs` | 467 | `JointObservationVNext::decode` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.jo_refines` | `RXB/InstSolvProg.lean` |  |
+| `state/accounts.rs` | 437 | `JointObservationVNext::encode` | One direction | `RXB.InstSolvProg.refines` | `RXB/InstSolvProg.lean` | the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields |
+| `state/accounts.rs` | 467 | `JointObservationVNext::decode` | One direction | `RXB.InstSolvProg.jo_refines` | `RXB/InstSolvProg.lean` | the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields |
 | `state/accounts.rs` | 502 | `JointObservationVNext::is_zero` | Proven | `RXB.InstSolvProg.jo_checks` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 507 | `JointObservationVNext::validate_common` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.jo_checks` | `RXB/InstSolvProg.lean` |  |
-| `state/accounts.rs` | 541 | `MarketSolvencyVNext::encode` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.refines` | `RXB/InstSolvProg.lean` |  |
+| `state/accounts.rs` | 541 | `MarketSolvencyVNext::encode` | One direction | `RXB.InstSolvProg.refines` | `RXB/InstSolvProg.lean` | the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields |
 | `state/accounts.rs` | 615 | `MarketSolvencyVNext::decode` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.decode_refines` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 665 | `MarketSolvencyVNext::validate_intrinsic` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.checks_refines` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 692 | `decode_secure_reference` | Proven, on shared models of Rust `core` | `H2.SolvDec.decode_secure_reference_refines` | `H2/SolvDec.lean` |  |
