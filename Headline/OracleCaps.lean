@@ -34,6 +34,8 @@ theorem u64a_reads {m : Model} (h : Refines m) (x : Slice Std.U8) (p : Std.Usize
       ∃ e, m.u64a x p = ok (.Err e) ∧ m.code e = INVALID_INSTRUCTION_DATA) :=
   ⟨(h.u64a x p).fits, (h.u64a x p).short⟩
 
+/-- `u16a` returns the little-endian value of the 2 bytes at the offset when they are inside the
+    data, and `InvalidInstructionData` when they are not; it never panics. -/
 theorem u16a_reads {m : Model} (h : Refines m) (x : Slice Std.U8) (p : Std.Usize) :
     (p.val + 2 ≤ x.val.length →
       ∃ v, m.u16a x p = ok (.Ok v) ∧ v.val = leNum (x.val.slice p.val (p.val + 2))) ∧
@@ -41,6 +43,9 @@ theorem u16a_reads {m : Model} (h : Refines m) (x : Slice Std.U8) (p : Std.Usize
       ∃ e, m.u16a x p = ok (.Err e) ∧ m.code e = INVALID_INSTRUCTION_DATA) :=
   ⟨(h.u16a x p).fits, (h.u16a x p).short⟩
 
+/-- `i64a` returns the `i64` whose 64 bits are the little-endian value of the 8 bytes at the
+    offset when they are inside the data, and `InvalidInstructionData` when they are not; it never
+    panics. -/
 theorem i64a_reads {m : Model} (h : Refines m) (x : Slice Std.U8) (p : Std.Usize) :
     (p.val + 8 ≤ x.val.length →
       ∃ v, m.i64a x p = ok (.Ok v) ∧ v.bv.toNat = leNum (x.val.slice p.val (p.val + 8))) ∧
@@ -48,6 +53,8 @@ theorem i64a_reads {m : Model} (h : Refines m) (x : Slice Std.U8) (p : Std.Usize
       ∃ e, m.i64a x p = ok (.Err e) ∧ m.code e = INVALID_INSTRUCTION_DATA) :=
   ⟨(h.i64a x p).fits, (h.i64a x p).short⟩
 
+/-- `u128a` returns the little-endian value of the 16 bytes at the offset when they are inside the
+    data, and `InvalidInstructionData` when they are not; it never panics. -/
 theorem u128a_reads {m : Model} (h : Refines m) (x : Slice Std.U8) (p : Std.Usize) :
     (p.val + 16 ≤ x.val.length →
       ∃ v, m.u128a x p = ok (.Ok v) ∧ v.val = leNum (x.val.slice p.val (p.val + 16))) ∧
@@ -109,8 +116,8 @@ theorem point_caps_choice {m : Model} (h : Refines m) (f : Std.U128) (lift : Boo
     rw [← hv] at hs
     exact ⟨by rw [hv]; rfl, hs⟩
 
-/-- `span` returns the two clocks as `u32` exactly when both are in `0 ..= u32::MAX`, and refuses
-    with `InvalidAccountData` exactly when one of them is not; it never panics. -/
+/-- `span` returns the two clocks as `u32` when both are in `0 ..= u32::MAX`; it never panics.
+    `span_refuses` gives the other case. -/
 theorem span_fits {m : Model} (h : Refines m) {start stop : Std.I64}
     (hs : 0 ≤ start.val ∧ start.val ≤ 2 ^ 32 - 1) (he : 0 ≤ stop.val ∧ stop.val ≤ 2 ^ 32 - 1) :
     ∃ p, m.span start stop = ok (.Ok p) ∧ (p.1.val : Int) = start.val ∧
@@ -123,6 +130,8 @@ theorem span_fits {m : Model} (h : Refines m) {start stop : Std.I64}
   · have := congrArg Prod.fst hpv; simp only at this; rw [this]; omega
   · have := congrArg Prod.snd hpv; simp only at this; rw [this]; omega
 
+/-- `span` refuses with `InvalidAccountData` when one of the two clocks is outside
+    `0 ..= u32::MAX`; it never panics. -/
 theorem span_refuses {m : Model} (h : Refines m) {start stop : Std.I64}
     (hout : ¬ (0 ≤ start.val ∧ start.val ≤ 2 ^ 32 - 1 ∧ 0 ≤ stop.val ∧ stop.val ≤ 2 ^ 32 - 1)) :
     ∃ e, m.span start stop = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
@@ -143,6 +152,7 @@ theorem meet_intervals {m : Model} (h : Refines m) (s0 e0 s1 e1 : Std.U32) :
       Prod.mk.injEq] at hv
     exact ⟨s, e, hc, hv.1, hv.2⟩
 
+/-- `meet` with `None` on either side returns the other support unchanged; it never panics. -/
 theorem meet_none {m : Model} (h : Refines m) (a : Option (Std.U32 × Std.U32)) :
     m.meet a none = ok a ∧ m.meet none a = ok a := by
   have key : ∀ c, supp c = supp a → c = a := by
