@@ -156,7 +156,8 @@ def core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator.next {T : Type
     range has been exhausted by iteration its end bound is excluded, as in the standard library
     (`end_bound` is `Excluded(&self.end)` when `self.exhausted`). -/
 def core.ops.range.RangeInclusive.contains {Idx : Type _} {U : Type _}
-    (_cmpPartialOrdInst : core.cmp.PartialOrd Idx Idx) (cmpPartialOrdInst1 : core.cmp.PartialOrd Idx U)
+    (_cmpPartialOrdInst : core.cmp.PartialOrd Idx Idx)
+    (cmpPartialOrdInst1 : core.cmp.PartialOrd Idx U)
     (cmpPartialOrdInst2 : core.cmp.PartialOrd U Idx) (r : core.ops.range.RangeInclusive Idx)
     (item : U) : Result Bool := do
   let lo ← cmpPartialOrdInst1.le r.start item
@@ -297,7 +298,7 @@ theorem core.ops.range.RangeInclusive.contains_val {Idx U : Type _}
     core.ops.range.RangeInclusive.contains i0 i1 i2 r item =
       ok (lo && if r.exhausted then lt else le) := by
   unfold core.ops.range.RangeInclusive.contains
-  cases lo <;> cases hr : r.exhausted <;> simp [h1, h2, h3, hr]
+  cases lo <;> cases r.exhausted <;> simp [h1, h2, h3]
 
 theorem core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.rposition_eq
     {T P I1 I2 : Type _} (fnInst : core.ops.function.FnMut P I1 Bool)

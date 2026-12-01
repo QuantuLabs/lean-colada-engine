@@ -10,7 +10,7 @@ public import Shared.RustCore.Basic
 # Shared models of the integer methods of Rust `core::num`
 
 The translator does not translate the functions of Rust's `core` library: each extraction of the
-engine supplies a Lean body for the ones it calls. This file holds ONE model per such function of
+engine supplies a Lean body for the ones it calls. This file holds one model per such function of
 `core::num` (the body the extractions use most often), named after the translator's name under the
 namespace `RustCore`, with a docstring quoting the Rust documentation of the function and a
 theorem that gives its result for every input in terms of integers. The program builds with
@@ -409,5 +409,30 @@ theorem core.num.U8.is_ascii_digit_val (x : Std.U8) :
 /-- `u8::is_ascii_uppercase` returns whether `x` is the code of `'A'` to `'Z'`. -/
 theorem core.num.U8.is_ascii_uppercase_val (x : Std.U8) :
     core.num.U8.is_ascii_uppercase x = ok (decide ('A'.toNat ≤ x.val ∧ x.val ≤ 'Z'.toNat)) := rfl
+
+/-! ## The other spellings found in the extractions, equal to the models above -/
+
+/-- `u128::saturating_mul` written with `min`: the product, capped at `u128::MAX`. -/
+theorem core.num.U128.saturating_mul_eq_min (x y : Std.U128) :
+    core.num.U128.saturating_mul x y =
+      ok ⟨BitVec.ofNat 128 (min (x.val * y.val) (2 ^ 128 - 1))⟩ := by
+  obtain ⟨z, hz, hv⟩ := core.num.U128.saturating_mul_val x y
+  have e : (⟨BitVec.ofNat 128 (min (x.val * y.val) (2 ^ 128 - 1))⟩ : Std.U128) = z :=
+    UScalar.eq_of_val_eq (by rw [hv, u128_val _ (by omega)])
+  rw [hz, e]
+
+/-- `u64::checked_shl` written with the bit-vector shift: `x << s` when `s < 64`, `None`
+    otherwise. -/
+theorem core.num.U64.checked_shl_eq_shift (x : Std.U64) (s : Std.U32) :
+    core.num.U64.checked_shl x s = if s.val < 64 then ok (some ⟨x.bv <<< s.val⟩) else ok none := by
+  unfold core.num.U64.checked_shl
+  by_cases h : s.val < 64
+  · have e : (⟨BitVec.ofNat 64 (x.val * 2 ^ s.val)⟩ : Std.U64) = ⟨x.bv <<< s.val⟩ := by
+      apply UScalar.eq_of_val_eq
+      show (BitVec.ofNat 64 (x.val * 2 ^ s.val)).toNat = (x.bv <<< s.val).toNat
+      rw [BitVec.toNat_ofNat, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
+      rfl
+    rw [ite_eq_left h, ite_eq_left h, e]
+  · rw [ite_eq_right h, ite_eq_right h]
 
 end RustCore

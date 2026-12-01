@@ -183,7 +183,7 @@ theorem listEqBy_val {T U : Type _} (inst : core.cmp.PartialEq T U) (e : T → U
   | [], _ :: _ => by simp [listEqBy]
   | _ :: _, [] => by simp [listEqBy]
   | x :: xs, y :: ys => by
-    simp only [listEqBy, he, bind_tc_ok]
+    simp only [listEqBy, he]
     cases hxy : e x y
     · simp [hxy]
     · simp [hxy, listEqBy_val inst e he xs ys]
@@ -222,7 +222,7 @@ theorem lexCmp_val {T : Type _} (c : T → T → Ordering) :
   | [], _ :: _ => rfl
   | _ :: _, [] => rfl
   | x :: xs, y :: ys => by
-    simp only [lexCmp, lexOrd, bind_tc_ok]
+    simp only [lexCmp, lexOrd]
     cases c x y <;> simp [Ordering.then, lexCmp_val c xs ys]
 
 theorem Array.Insts.CoreCmpOrd.cmp_val {T : Type _} {N : Std.Usize} (inst : core.cmp.Ord T)

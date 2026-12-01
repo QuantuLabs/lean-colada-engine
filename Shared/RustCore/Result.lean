@@ -81,8 +81,9 @@ def core.result.Result.unwrap_or_else {T : Type _} {E : Type _} {F : Type _}
 section
 variable {T E U F : Type _}
 
-theorem core.result.Result.and_then_ok (inst : core.ops.function.FnOnce F T (core.result.Result U E))
-    (x : T) (f : F) : core.result.Result.and_then inst (.Ok x) f = inst.call_once f x := rfl
+theorem core.result.Result.and_then_ok
+    (inst : core.ops.function.FnOnce F T (core.result.Result U E)) (x : T) (f : F) :
+    core.result.Result.and_then inst (.Ok x) f = inst.call_once f x := rfl
 theorem core.result.Result.and_then_err
     (inst : core.ops.function.FnOnce F T (core.result.Result U E)) (e : E) (f : F) :
     core.result.Result.and_then inst (.Err e) f = .ok (.Err e) := rfl
