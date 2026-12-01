@@ -8,11 +8,16 @@ module
 public import Shared.Interface.Hashes
 
 /-!
-# Headline theorem on the extracted `feed_policy_hash`
+# A conditional statement on the extracted `feed_policy_hash`, for an injective abstract digest
 
-Headline theorem on the extracted `feed_policy_hash` (hashes.rs:4), from
-`Shared.Interface.Hashes`. `hashv` is opaque: the hypothesis on the digest is part of the
-statement.
+The statements on the extracted `feed_policy_hash` (hashes.rs:4) that hold for the program's digest
+are in `Shared.Headline.HashesPreimage`: equal preimages come from equal inputs
+(`inputs_eq_of_preimage_eq`), and equal results come from equal inputs or from a collision of the
+digest (`inputs_eq_or_collision`). This file keeps `binds`, a statement about a model whose digest
+`hashv` is injective (the hypothesis `hinj`), from `Shared.Interface.Hashes`, where `hashv` is
+opaque. That hypothesis is false for a 32-byte digest that returns on every input, as SHA-256 does
+(`Shared.Headline.HashesPreimage.not_injective_of_total`): `binds` states nothing about the
+program's digest.
 
 The theorems take the `Refines` statements of `Shared.Interface.Hashes` as hypotheses; the extracted
 code and the proofs that it satisfies them are kept outside this repository.
