@@ -419,3 +419,5 @@ Spec.EvidenceHelpers
 Interface.EvidenceHelpers
 Interface.TerminalHelpers
 Interface.CloseHelpers
+Spec.CapsHelpers
+Interface.CapsHelpers
