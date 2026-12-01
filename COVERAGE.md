@@ -191,7 +191,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting/terminal.rs` | 616 | `apply_terminal_finalize_bucket_plan_vnext` | Proven | `DOM.Ring.finalize_total` | `DOM/Ring.lean` |  |
 | `accounting/terminal.rs` | 639 | `apply_terminal_finalize_position_plan_vnext` | Proven | `Instances.ExitApply.finalize_position_eq` | `Instances/ExitApply.lean` |  |
 | `accounting/terminal.rs` | 657 | `apply_terminal_finalize_solvency_plan_vnext` | Proven | `Instances.ExitApply.refines` | `Instances/ExitApply.lean` |  |
-| `accounting/terminal.rs` | 667 | `terminal_finalize_economic_position` | Proven, on shared models of Rust `core` | `P1.InstTFE.answer` | `P1/InstTFE.lean` |  |
+| `accounting/terminal.rs` | 667 | `terminal_finalize_economic_position` | Proven, on shared models of Rust `core` | `FIX12.PosTerm.finalize_total` | `FIX12/PosTerm.lean` |  |
 | `accounting/terminal.rs` | 691 | `oracle_free_exit_timeout_reached` | Proven | `Instances.ExitTimeout.refines` | `Instances/ExitTimeout.lean` |  |
 | `convert.rs` | 17 | `compose_confidence_bps` | Proven, on shared models of Rust `core` | `E2.ConvX.compose_eq` | `E2/ConvX.lean` |  |
 | `convert.rs` | 37 | `compose_dispersion_bps` | Proven, on shared models of Rust `core` | `RealEquiv.ConvertBasicC.compose_dispersion_refines` | `RealEquiv/ConvertBasicC.lean` |  |
