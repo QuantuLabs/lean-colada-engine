@@ -22,18 +22,23 @@ no axiom beyond the three standard ones of Lean.
 <!-- census:end -->
 
 The table counts every function of the crate at the release commit 5b65de6c (engine tree 35112c97):
-every `fn` with a body outside test code. `COVERAGE.md` gives the table by Rust module and one row
-per function, with the theorem that proves it.
+every `fn` with a body outside test code. [`COVERAGE.md`](COVERAGE.md) gives the table by Rust
+module and one row per function, with the full name of the theorem that proves it. Those theorems
+are checked with the extraction of the Rust, which is kept with the Rust source; this repository
+holds the specifications and the statements they prove ([`TRUST.md`](TRUST.md), sections 1 and 2).
 
 ## How it is proven
 
 The Rust source is translated to Lean by [Charon](https://aeneasverif.github.io/charon) and
 [Aeneas](https://aeneasverif.github.io/), a verification toolchain for Rust whose translation is
 formalized and published (references below). For each function, a specification is written in
-plain Lean, and a theorem proves that the translated function equals it: for every input, the
-value it returns and the exact error it raises. Properties of the rules themselves, such
-as the conservation of collateral across funding, are then proven on the specifications
-(`THEOREMS.md`).
+plain Lean, and a theorem proves that the translated function equals it on every input: the value
+it returns, the inputs it refuses with the error of each, and what it gives back through its
+mutable borrows. Properties of the rules themselves are then proven on the specifications, such
+as the funding index step: a successful step over `k` slots grows `index · 9000 + carry` by exactly
+`rate · k` and keeps the carry strictly between -9000 and 9000
+(`Headline.Funding.index_step_conserves`). [`THEOREMS.md`](THEOREMS.md) lists the headline
+theorems.
 
 Every proof is checked by the kernel of [Lean 4](https://lean-lang.org). `scripts/check.sh`
 rebuilds the repository from a fresh clone and refuses `sorry`, `admit`, a declared axiom,
@@ -42,9 +47,14 @@ rebuilds the repository from a fresh clone and refuses `sorry`, `admit`, a decla
 
 ## Reading the table
 
-- Proven: one theorem about the function gives, for every input, the returned value and the exact
-  failure. It takes no premise on the answer of another function, no body written by hand is in
-  its chain, and its hypotheses hold for at least one input.
+- Proven: one theorem about the function's own extracted definition, named in the row, gives for
+  every input the value returned on success, the inputs refused with the error of each, and what a
+  refused call returns, its mutable borrows included. It takes no premise on the answer of another
+  function: a callee or an encoder is read through its own proven statement, and a declaration
+  without a translated body counts as such a premise. No body written by hand is in its chain
+  unless the chain composes its proven equality to the translated body. Its hypotheses hold for at
+  least one input, shown by a witness. A row whose note names a domain (a length, a bound) holds
+  on that domain, and the callers in the engine are proven to respect it.
 - Proven, on shared models of Rust `core`: the same, for a function that calls Rust's `core`
   library. Each `core` function used has one Lean model (`Shared/RustCore/`), characterised by a
   theorem for every input and checked against the Rust standard library on the vectors of
@@ -65,22 +75,24 @@ state.
 The proofs cover the engine crate. The wrapper and matcher programs (account checks, signers,
 CPI), the compilation to SBF and the Solana runtime are outside this repository. `TRUST.md` lists
 what the proofs rely on: the Lean kernel, Mathlib, the translation by Charon and Aeneas, and the
-models of Rust `core`. `NOTES.md` holds the statements and limits outside the census.
+models of Rust `core`. [`NOTES.md`](NOTES.md) holds the statements and limits outside the census.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) says how a change is made.
 
 ## The sources
 
 The census is of the release commit 5b65de6c of the Colada program repository (engine tree
 35112c97, directory `programs/engine`, crate `colada-engine`). The directory `Shared/` holds the
-same layers for three functions of the crate `colada-shared` (directory `programs/shared`) at the
-program candidate edba36ea (`edba36ea65316b7f8f934ab976bb977a4e824379`): `NOTES.md`, section
-"colada-shared at the program candidate edba36ea". Some properties in `NOTES.md` were proven at
+same layers for three functions of the crate `colada-shared` and one helper (directory
+`programs/shared`), extracted at the program candidate edba36ea
+(`edba36ea65316b7f8f934ab976bb977a4e824379`), whose `programs/shared/src` is the same git tree as
+at 5b65de6c: `NOTES.md`, section "colada-shared". Some properties in `NOTES.md` were proven at
 earlier sources of the engine; each section there names its commit.
 
 The Lean code extracted from the Rust, and the proofs that it satisfies each `Refines` structure,
 are kept next to the Rust source they come from, outside this repository. This repository builds
 without them. `scripts/link-aeneas.sh` links the Aeneas Lean library that the extraction and this
-repository both use; the extraction is reproduced by running Charon and Aeneas (release
-`nightly-2026.11.25-fb44cb4`) on the program's source at the release commit.
+repository both use; `TRUST.md`, section 3, gives how an extraction is reproduced with Charon and
+Aeneas (release `nightly-2026.11.25-fb44cb4`) from the program's source.
 
 ## How to check
 
@@ -142,7 +154,7 @@ through `$LAKE` (default: `lake` in this directory).
 The check covers the Lean of this repository: the specifications, their properties, the
 `Interface/` statements and the headline theorems, which take the `Refines` statements as
 hypotheses. That the extracted Lean satisfies the `Refines` statements, and the census, are checked
-with the extraction (`TRUST.md`, section 2), under the same rules.
+with the extraction (`TRUST.md`, section 2).
 
 ## Layout
 
@@ -150,20 +162,13 @@ with the extraction (`TRUST.md`, section 2), under the same rules.
 |---|---|
 | `Spec/`, `ColadaEngine/Spec/` | Specifications, in plain Lean. |
 | `Props/`, `ColadaEngine/Proofs/` | Properties proven on the specifications. |
-| `Interface/` | `Model` (extracted signatures) and `Refines` (what each returns); no body. |
-| `Headline/` | Headline theorems, each taking `Refines m` as a hypothesis. |
+| `Interface/` | `Model` (extracted signatures), readings, `Refines` (what each returns). |
+| `Headline/` | Headline theorems; those about an extracted call take `Refines m` as a premise. |
 | `Shared/` | `colada-shared`; `Shared/RustCore/`: the shared models of Rust `core`. |
 | `tests/rustcore/` | Rust standard library vectors, their generators, the Lean comparisons. |
 | `coverage/` | `census.tsv`: the census, one row per function. |
 | `scripts/` | Check, scan, lint, axiom check, coverage generator, Aeneas link. |
 | `modules.txt`, `modules/` | The module lists the check builds. |
-
-## Files
-
-- `COVERAGE.md`: one row per function of the engine at 5b65de6c, generated.
-- `THEOREMS.md`: the headline theorems.
-- `TRUST.md`: what the proofs rely on.
-- `NOTES.md`: statements and limits outside the census.
 
 ## References
 
@@ -175,10 +180,6 @@ with the extraction (`TRUST.md`, section 2), under the same rules.
   used by the proofs.
 - Related work on Solana in Lean: [lean-svm](https://github.com/aeyakovenko/lean-svm) and
   [Solanalib](https://github.com/solana-foundation/leanprover-solanalib).
-
-## History
-
-Earlier states of this repository remain in the git history.
 
 ## License
 
