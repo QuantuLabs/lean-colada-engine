@@ -1705,21 +1705,24 @@ group; the census above counts them. Statements and hypotheses are in `TRUST.md`
   `oracle::evidence`: the two equalities of the overlay with their row and loop lemmas, the three
   theorems of its instance, the 6 headline theorems and the 4 properties they use) lists `propext`,
   `Classical.choice` and `Quot.sound` only. Builds, one module per `lake build`: 695 MB
-  (`Headline.OracleEvidenceLayout`) to 2,007 MB. #### `oracle::{caps, route, admission, liveness}`
-  Proven on a model extracted automatically from the Rust by an unverified translator (Charon and
-  Aeneas), against hand specifications (`Spec/`), stated in `Interface/`, with headline theorems
-  (`Headline/`). No hypothesis is declared and no function of these models is kept opaque. Six of
-  the 21 are proven on a rewritten form of the source that the program does not carry yet, with the
-  same outcome on every input (argued from the text, not proven; `TRUST.md`, section 4):
-  `caps::sampled_floor_usdc`, `caps::overlap`, `route::generation`, `admission::feed_depth_usd` and
-  `admission::live_cap` (extracted with `evidence::classic_live_depth` and `evidence::layout`, which
-  `feed_depth_usd` calls, from the form of `oracle/evidence.rs` on which
-  `Interface/OracleEvidence.lean` is proven), and `route::activation_depth_quote_e6` (the
-  `num::u256` loops written over `0..4`). The 15 others are proven on the unchanged source. The
-  program candidate 88c321dd carries the forms of the first five: their extractions taken again from
-  its source have the same definitions (apart from `oracle::evidence::layout_row`, which tests the
-  member flags with the loop `flag_above_one`), the proofs run again on them, and these five are
-  proven on the program's own text there.
+  (`Headline.OracleEvidenceLayout`) to 2,007 MB.
+
+#### `oracle::{caps, route, admission, liveness}`
+
+Proven on a model extracted automatically from the Rust by an unverified translator (Charon and
+Aeneas), against hand specifications (`Spec/`), stated in `Interface/`, with headline theorems
+(`Headline/`). No hypothesis is declared and no function of these models is kept opaque. Six of
+the 21 are proven on a rewritten form of the source that the program does not carry yet, with the
+same outcome on every input (argued from the text, not proven; `TRUST.md`, section 4):
+`caps::sampled_floor_usdc`, `caps::overlap`, `route::generation`, `admission::feed_depth_usd` and
+`admission::live_cap` (extracted with `evidence::classic_live_depth` and `evidence::layout`, which
+`feed_depth_usd` calls, from the form of `oracle/evidence.rs` on which
+`Interface/OracleEvidence.lean` is proven), and `route::activation_depth_quote_e6` (the
+`num::u256` loops written over `0..4`). The 15 others are proven on the unchanged source. The
+program candidate 88c321dd carries the forms of the first five: their extractions taken again from
+its source have the same definitions (apart from `oracle::evidence::layout_row`, which tests the
+member flags with the loop `flag_above_one`), the proofs run again on them, and these five are
+proven on the program's own text there.
 
 - `oracle::caps` (`Headline/OracleCaps.lean`, `Headline/OracleCapsSampled.lean`). The readers
   `u16a`, `u64a`, `i64a`, `u128a` return the little-endian value of their 2, 8, 8 (bit pattern) or
