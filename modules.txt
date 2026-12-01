@@ -420,3 +420,5 @@ Interface.EmptyLiveBook
 Headline.EmptyLiveBook
 Interface.PointValueCmp
 Headline.PointValueCmp
+# typed_observation of oracle/route.rs: all 23 fields of the joint observation.
+Interface.RouteTyped
