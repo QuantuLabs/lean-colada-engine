@@ -529,7 +529,7 @@ state/orders.rs	359	OrderIntentVNext::nonce_domain_invalid	plain		H2.Orders.nonc
 state/orders.rs	365	OrderIntentVNext::limit_reservation_invalid	plain		H2.Orders.limit_reservation_invalid_refines	H2/Orders.lean	
 state/orders.rs	375	OrderIntentVNext::close_trigger_invalid	plain		H2.Orders.close_trigger_invalid_refines	H2/Orders.lean	
 state/orders.rs	386	header	core models	yes	FIX10.OrdersHeader.header_total	FIX10/OrdersHeader.lean	
-state/orders.rs	394	zero	core models	yes	P3.OrdIW.zero_eq	P3/OrdIW.lean	
+state/orders.rs	394	zero	core models	yes	FIX10.OrdersZero.zero_total	FIX10/OrdersZero.lean	
 state/orders.rs	402	put16	plain		FIX9.OrdersBytes.put16_total	FIX9/OrdersBytes.lean	
 state/orders.rs	407	put64	plain		FIX9.OrdersBytes.put64_total	FIX9/OrdersBytes.lean	
 state/orders.rs	412	put_i64	plain		FIX9.OrdersBytes.put_i64_total	FIX9/OrdersBytes.lean	
