@@ -94,15 +94,15 @@ accounting/liquidation.rs	23	candidate_accrue_close_reward_vnext	plain		RealEqui
 accounting/liquidation.rs	51	candidate_claim_close_reward_vnext	plain		RealEquiv.Exit2C.claim_refines	RealEquiv/Exit2C.lean	
 accounting/liquidation.rs	118	candidate_forfeit_close_reward_vnext	plain		RealEquiv.Exit2C.forfeit_refines	RealEquiv/Exit2C.lean	
 accounting/liquidation.rs	138	validate_protective_settlement_timeout_vnext	core models	yes	Instances.ProtectiveTimeout.validate_eq	Instances/ProtectiveTimeout.lean	
-accounting/liquidation.rs	160	candidate_enter_non_oracle_incident_vnext	core models	yes	Headline.MarginEncoder.enter_answer	P1/InstEncM.lean	
+accounting/liquidation.rs	160	candidate_enter_non_oracle_incident_vnext	one direction		Headline.MarginEncoder.enter_answer	P1/InstEncM.lean	the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated
 accounting/liquidation.rs	220	candidate_refresh_closeout_capacity_vnext	core models	yes	DC1.RFP.InstCloQ.refresh_answer_enc	DC1/RFP/Enc.lean	
 accounting/liquidation.rs	280	close_only_valuation_live_vnext	plain		RealEquiv.ExitC.close_only_live_eq	RealEquiv/ExitC.lean	
 accounting/liquidation.rs	289	closeout_capacity_sufficient_vnext	core models	yes	E2.InstCC.cap_refines	E2/InstCC.lean	
 accounting/liquidation.rs	321	apply_forced_close_incentive_vnext	core models	yes	Instances.Incentive.refines	Instances/Incentive.lean	
 accounting/liquidation.rs	370	apply_terminal_liquidation_incentive_vnext	core models	yes	RealEquiv.ExitC.terminal_liquidation_refines	RealEquiv/ExitC.lean	
 accounting/liquidation.rs	399	apply_terminal_settlement_incentive_vnext	core models	yes	RealEquiv.ExitC.terminal_settlement_refines	RealEquiv/ExitC.lean	
-accounting/liquidation.rs	423	candidate_reclassify_frozen_settler_rewards	core models	yes	Headline.MarginEncoder.reclassify_answer	P1/InstEncM.lean	
-accounting/liquidation.rs	444	candidate_expire_settler_rewards	core models	yes	Headline.ExpireExact.answer	P1/InstExpQ.lean	
+accounting/liquidation.rs	423	candidate_reclassify_frozen_settler_rewards	one direction		Headline.MarginEncoder.reclassify_answer	P1/InstEncM.lean	the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated
+accounting/liquidation.rs	444	candidate_expire_settler_rewards	one direction		Headline.ExpireExact.answer	P1/InstExpQ.lean	the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated
 accounting/liquidation.rs	481	liquidation_reward_cap_atoms	core models	yes	RXA.InstCC.cap_refines	RXA/InstCC.lean	
 accounting/mod.rs	57	LiveLiabilityCandidate::store	plain		P11.ModM.store_val	P11/ModM.lean	
 accounting/mod.rs	191	validate_maintenance_liquidation_vnext	core models	yes	P11.ModM.maintenance_refines	P11/ModM.lean	
@@ -174,7 +174,7 @@ accounting/solvency.rs	939	backing_share	plain		CP.Limb.backing_share_any	CP/Sha
 accounting/solvency.rs	953	crowd_premium_quote_e6	core models	yes	CL.Inst.premium_bind	CL/Inst.lean	
 accounting/solvency.rs	1002	crowd_premium_quote_e6_at	core models	yes	CP.Inst.refines	CP/Inst.lean	for a shift below 128 and a nonzero width divisor, the only way it is called
 accounting/terminal.rs	4	candidate_enter_terminal_observation_only_vnext	core models	yes	P1.InstTEE.answer	P1/InstTEE.lean	
-accounting/terminal.rs	39	candidate_enter_terminal_margin_vnext	core models	yes	Headline.BucketRing.enter_answer	P1/InstBkR.lean	
+accounting/terminal.rs	39	candidate_enter_terminal_margin_vnext	one direction		Headline.BucketRing.enter_answer	P1/InstBkR.lean	the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated
 accounting/terminal.rs	62	plan_terminal_collect_vnext	core models	yes	RXE.TCI.refines	RXE/TCI.lean	
 accounting/terminal.rs	210	apply_terminal_collect_margin_plan_vnext	plain		Instances.ExitApply.refines	Instances/ExitApply.lean	
 accounting/terminal.rs	223	apply_terminal_collect_bucket_plan_vnext	plain		Instances.ExitApply.refines	Instances/ExitApply.lean	
@@ -280,11 +280,11 @@ oracle/evidence.rs	294	sm_floor_differs	core models	yes	H1.Ev.sm_floor_differs_a
 oracle/evidence.rs	299	sm_sampled_differs	plain		H1.Ev.sm_sampled_differs_at	H1/Ev/Inst.lean	
 oracle/evidence.rs	307	membership_len	plain		DOM2.Ev.membership_len_total	DOM2/Ev/Evid.lean	
 oracle/evidence.rs	310	layout	core models	yes	DOM2.Ev.layout_total	DOM2/Ev/LayT.lean	
-oracle/evidence.rs	332	layout_row	core models	yes	H1.Row.row_spec	H1/Row/Inst.lean	
+oracle/evidence.rs	332	layout_row	one direction		H1.Row.row_spec	H1/Row/Inst.lean	on a refusal, the values returned through the mutable borrows are not stated
 oracle/evidence.rs	349	flag_above_one	plain		H1.Flag.flag_spec	H1/Flag/Inst.lean	
-oracle/evidence.rs	358	layout_module	core models	yes	H1.Module.module_spec	H1/Module/Inst.lean	
+oracle/evidence.rs	358	layout_module	one direction		H1.Module.module_spec	H1/Module/Inst.lean	on a refusal, the values returned through the mutable borrows are not stated
 oracle/evidence.rs	369	contributor_ring_slot	core models	yes	DOM2.Ev.contributor_ring_slot_total	DOM2/Ev/Ring.lean	
-oracle/evidence.rs	383	contributor_ring_slot_row	core models	yes	H1.Ring.slot_spec	H1/Ring/Slot.lean	
+oracle/evidence.rs	383	contributor_ring_slot_row	one direction		H1.Ring.slot_spec	H1/Ring/Slot.lean	on a refusal, the values returned through the mutable borrows are not stated
 oracle/evidence.rs	396	classic_live_depth	core models	yes	DOM2.Ev.classic_live_depth_total	DOM2/Ev/Lay.lean	
 oracle/evidence.rs	413	classic_live_depth_row	one direction		H1.RingD.depth_spec	H1/Ring/Depth.lean	on a refusal, the bits seen and the depth returned through the mutable borrows are not stated
 oracle/evidence.rs	428	classic_converter_at	core models	yes	RXC.E10.Small.classic_converter_at_eq	RXC/E10/Small.lean	
@@ -402,11 +402,11 @@ state/accounts.rs	328	MarketMarginVNext::encode	core models	yes	P7.MmEncS.encode
 state/accounts.rs	359	MarketMarginVNext::decode	core models	yes	P7.MmDecAll.decode_refines	P7/MmDecAll.lean	
 state/accounts.rs	393	MarketMarginVNext::free_user_atoms_total	core models	yes	P7.MmVal.free_refines	P7/MmVal.lean	
 state/accounts.rs	409	MarketMarginVNext::validate_intrinsic	core models	yes	P7.MmVal.validate_refines	P7/MmVal.lean	
-state/accounts.rs	437	JointObservationVNext::encode	core models	yes	RXB.InstSolvProg.refines	RXB/InstSolvProg.lean	
-state/accounts.rs	467	JointObservationVNext::decode	core models	yes	RXB.InstSolvProg.jo_refines	RXB/InstSolvProg.lean	
+state/accounts.rs	437	JointObservationVNext::encode	one direction		RXB.InstSolvProg.refines	RXB/InstSolvProg.lean	the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields
+state/accounts.rs	467	JointObservationVNext::decode	one direction		RXB.InstSolvProg.jo_refines	RXB/InstSolvProg.lean	the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields
 state/accounts.rs	502	JointObservationVNext::is_zero	plain		RXB.InstSolvProg.jo_checks	RXB/InstSolvProg.lean	
 state/accounts.rs	507	JointObservationVNext::validate_common	core models	yes	RXB.InstSolvProg.jo_checks	RXB/InstSolvProg.lean	
-state/accounts.rs	541	MarketSolvencyVNext::encode	core models	yes	RXB.InstSolvProg.refines	RXB/InstSolvProg.lean	
+state/accounts.rs	541	MarketSolvencyVNext::encode	one direction		RXB.InstSolvProg.refines	RXB/InstSolvProg.lean	the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields
 state/accounts.rs	615	MarketSolvencyVNext::decode	core models	yes	RXB.InstSolvProg.decode_refines	RXB/InstSolvProg.lean	
 state/accounts.rs	665	MarketSolvencyVNext::validate_intrinsic	core models	yes	RXB.InstSolvProg.checks_refines	RXB/InstSolvProg.lean	
 state/accounts.rs	692	decode_secure_reference	core models	yes	H2.SolvDec.decode_secure_reference_refines	H2/SolvDec.lean	
