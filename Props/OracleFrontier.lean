@@ -673,7 +673,6 @@ theorem f1_valid_decodes (l : List Nat) (hv : validateFrontier l = .ok ())
     subst ex
     exact ⟨hx, h10⟩
 
-set_option maxRecDepth 8000 in
 /-- A mask below 32 with exactly one bit set is 1, 2, 4, 8 or 16. -/
 theorem mask_one_bit (m : Nat) (h0 : m ≠ 0) (h1 : m &&& (m - 1) = 0) (h2 : m < 32) :
     m = 1 ∨ m = 2 ∨ m = 4 ∨ m = 8 ∨ m = 16 := by
