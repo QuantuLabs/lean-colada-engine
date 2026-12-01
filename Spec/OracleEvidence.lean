@@ -389,7 +389,12 @@ def classicConverterLeg (x : List Nat) (conv : Converter) (livePoint : Bool) : E
     `2^i` for its index `i` (byte 48) below 64, else 0. A row whose bit is not in the mask is
     skipped; otherwise refused (`InvalidAccountData`) when the bit was already seen, the ring does
     not open with `MIMIRRNG`, or its newest slot is 0 or after `nowSlot`; else the bit is added to
-    `seen` and the newest slot lowers `oldest`. -/
+    `seen` and the newest slot lowers `oldest`. A refusal is projected to its error code alone:
+    the Rust has already lowered `all` (`*all=(*all).min(newest)`, evidence.rs:387 at program
+    commit 5b65de6c), so the refused call returns `seen` and `oldest` unchanged and `all` as
+    `min all newest`; the theorem the census row of `contributor_ring_slot_row` cites states
+    these three values on the refusal branch (`seen' = seen ∧ oldest' = oldest ∧
+    all' = min all newest`). -/
 def ringSlotStep (x : List Nat) (mask nowSlot : Nat) (st : Nat × Nat × Nat) (o : Nat) :
     Except Nat (Nat × Nat × Nat) :=
   let ring := (x.drop (o + 400)).take 544

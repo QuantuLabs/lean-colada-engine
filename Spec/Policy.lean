@@ -63,7 +63,9 @@ def temporalDepthShape (flags route risk src venue corr coverage dispersion : Na
     (decide (route = 1) && (decide (risk = 1) && (decide (src = 1) && (decide (venue = 1) &&
       (decide (corr = 1) && (decide (9000 ≤ coverage) && decide (dispersion ≤ 50)))))))
 
-/-- `concentration_caps_admissible` (policy.rs:225). -/
+/-- `concentration_caps_admissible` (policy.rs:225 at commit 8f7606dd): the strategy cap is
+    nonzero and at most the trader cap, which is nonzero and at most 10,000. Part of this
+    specification of the admission rules; no public statement uses it. -/
 def concentrationCaps (trader strategy : Nat) : Bool :=
   decide (strategy ≠ 0) && (decide (trader ≠ 0) && (decide (strategy ≤ trader) &&
     decide (trader ≤ 10000)))

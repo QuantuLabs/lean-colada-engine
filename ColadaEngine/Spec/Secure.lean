@@ -58,17 +58,24 @@ structure Reference where
   deriving DecidableEq, Repr
 
 /-- Rust's `Ord::clamp` on `u128`; the Rust panics when `lo > hi`, which never happens for a
-    reference at most `P_MAX_Q32` (see `Proofs/Secure.lean`). -/
+    reference at most `P_MAX_Q32` (`stepPanics_never` in `ColadaEngine/Proofs/Secure.lean`). -/
 def clampNat (x lo hi : Nat) : Nat :=
   if x < lo then lo else if hi < x then hi else x
 
-/-- math.rs:554 `secure_reference_step_at`: moves the reference toward the oracle price `p`
-    by at most `rate` bps per hour of elapsed time (the smaller of wall-clock and slot time) and
-    at most 1 % per step; a frozen step changes nothing, a fresh step with no allowed movement
-    keeps the old reference and its timestamps.
+/-- math.rs:554 `secure_reference_step_at` (commit 5a45cbd): moves the reference toward the
+    oracle price `p` by at most `rate` bps per hour of elapsed time (the smaller of wall-clock and
+    slot time) and at most 1 % per step. A frozen step changes nothing. Otherwise, with `delta`
+    the allowed movement and `[lo, hi]` the range around the reference: a price inside
+    `[lo, hi]` is taken and the slot and unix time advance, `delta = 0` included (the range is
+    then the reference alone); outside it, a fresh step with `delta = 0` keeps the old reference
+    and its timestamps, and every other step moves to the price clamped into `[lo, hi]`.
     `unix.saturating_sub(r.unix)` is clamped to the `i64` range, then to 0 from below.
-    Precondition for the Rust not to overflow or panic: `r.refQ32 ≤ P_MAX_Q32`
-    (`r.ref_q32 * num` stays below 2^125 and `lo ≤ hi`). -/
+    For `r.refQ32 ≤ P_MAX_Q32`, `r.ref_q32 * num` and `r.ref_q32 + delta` are at most
+    `u128::MAX` (`referenceStepAt_no_overflow`) and `lo ≤ hi` (`stepPanics_never`; `stepPanics` is
+    the condition of the clamp stop). The release function (`secure.rs:41`, program commit
+    5b65de6c) returns the reference unchanged whenever `delta = 0`, before the range test, and
+    checks the rate product as well: its outcome on every input is
+    `RealSpec.SecureStepTotal.stepAtTotal`. -/
 def referenceStepAt (rate : Nat) (r : Reference) (p slot : Nat) (unix : Int) (mode : StepMode) :
     Reference :=
   if mode = .frozen then r else

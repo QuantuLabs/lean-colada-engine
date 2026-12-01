@@ -12,7 +12,7 @@ public import Spec.SolvencyEncodes
 # Hand specification of `candidate_accept_joint_observation_secure_vnext`
 
 Hand specification of `candidate_accept_joint_observation_secure_vnext`
-(accounting/solvency.rs:130) at the program candidate d8a4d29f. In the order of the Rust:
+(accounting/solvency.rs:130) at program commit d8a4d29f. In the order of the Rust:
 `InvalidAccountData` when exactly one of the next and the current secure references is set; the
 check of the solvency account (`validateLive`, on the encoder's answer for the account); the
 shape of the live liability candidate (`liabilityShape`); the identity shape of the observation,
@@ -20,10 +20,14 @@ then of the account's last joint observation; `Overflow` when the funding change
 account's funding revision is `u64::MAX`; `StateVersionMismatch` when a test of the funding
 candidate fails (`fundingOk`). Then whether the candidate account encodes to the bytes of the
 account (`encodesTo`, on the encoder's answer for the candidate): no write for an observation
-that changes no byte, otherwise the candidate with the solvency revision plus one (`Overflow` at
+that changes no byte, otherwise a commit with the solvency revision plus one (`Overflow` at
 `u64::MAX`). Integers, no extracted code; the answers of the encoder are parameters, and the
 fields the candidate takes are stated in `Interface/Accept.lean`. A refusal is the code of its
 error.
+
+`Step` is the decision before the Rust's last call, `candidate.encode()?` on the revised candidate
+(solvency.rs:187): that call is composed in `Interface.AcceptEnc.Model.Final`, which gives the
+commit when the encoder accepts the revised account and `InvalidAccountData` otherwise.
 -/
 
 @[expose] public section
@@ -77,7 +81,9 @@ def fundingOk (i : In) : Bool :=
     (!i.f.changed || !decide (i.f.accrualSlot = i.accrualSlot)) && inRange i.f.remainder &&
     decide (i.represented = i.f.revision) && decide (i.acceptance = i.f.accrualSlot)
 
-/-- What the acceptance answers: no write, or the candidate with this solvency revision. -/
+/-- What the acceptance decides before the final `candidate.encode()?` (solvency.rs:187): no
+    write, or a commit with this solvency revision. The final encode of the revised candidate is
+    composed in `Interface.AcceptEnc.Model.Final`. -/
 inductive Step where
   | noWrite
   | commit (revision : Nat)
@@ -85,7 +91,9 @@ inductive Step where
 /-- After the checks: `Overflow` when the funding changed and the account's funding revision is
     `u64::MAX`; `StateVersionMismatch` when a test of the funding candidate fails; the refusal of
     the encoder on the candidate; no write for an observation whose candidate encodes to the
-    account's bytes; otherwise the solvency revision plus one (`Overflow` at `u64::MAX`). -/
+    account's bytes; otherwise a commit with the solvency revision plus one (`Overflow` at
+    `u64::MAX`), before the final encode of the revised candidate
+    (`Interface.AcceptEnc.Model.Final`). -/
 def tail {B : Type} [DecidableEq B] (e2 : Except Nat B) (bytes : B) (i : In) : Except Nat Step :=
   if i.f.changed = true ∧ 2 ^ 64 ≤ i.fundingRevision + 1 then .error OVERFLOW
   else if fundingOk i = false then .error STATE_VERSION
@@ -96,7 +104,9 @@ def tail {B : Type} [DecidableEq B] (e2 : Except Nat B) (bytes : B) (i : In) : E
       else if 2 ^ 64 ≤ i.revision + 1 then .error OVERFLOW
       else .ok (.commit (i.revision + 1))
 
-/-- The acceptance on the encoder's answers `e1` for the account and `e2` for the candidate. -/
+/-- The acceptance on the encoder's answers `e1` for the account and `e2` for the candidate, up to
+    the decision before the final `candidate.encode()?`; `Interface.AcceptEnc.Model.Final` gives
+    what the function returns with that last call. -/
 def accept {B : Type} [DecidableEq B] (e1 e2 : Except Nat B) (i : In) : Except Nat Step :=
   if i.secureNext ≠ i.secureCur then .error INVALID_DATA
   else match validateLive e1 i.live i.last with

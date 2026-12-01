@@ -75,8 +75,16 @@ theorem layoutTotal_long_witness :
 theorem layoutTotal_eleven : layoutTotal (2 ^ 64 - 1) [] 11 0 = .error .index :=
   rfl
 
-/-- With a row count of `2^64` on the 64-bit `usize`, `layoutTotal` stops on an overflow. -/
+/-- With a row count of `2^64`, one more than the 64-bit `usize` holds (an input of the
+    parameterized model only), `layoutTotal` stops on an overflow; `layoutTotal_overflow_usize`
+    reaches the same stop with operands of the Rust's types. -/
 theorem layoutTotal_overflow : layoutTotal (2 ^ 64 - 1) [] (2 ^ 64) 0 = .error .overflow :=
+  rfl
+
+/-- With `n = 2^64 - 1` rows and `s = 1` converter row, both `usize` values, `n + s` passes the
+    64-bit `usize` maximum: `layoutTotal` stops on an overflow. -/
+theorem layoutTotal_overflow_usize :
+    layoutTotal (2 ^ 64 - 1) [] (2 ^ 64 - 1) 1 = .error .overflow :=
   rfl
 
 set_option maxRecDepth 20000 in
@@ -124,11 +132,20 @@ theorem contributorRingSlotTotal_eleven :
   rfl
 
 set_option maxRecDepth 20000 in
-/-- With a ring end of 944 above a `usize` maximum of 943, `contributorRingSlotTotal` stops on an
-    overflow. -/
+/-- With a ring end of 944 above a `usize` maximum of 943 (an input of the parameterized model),
+    `contributorRingSlotTotal` stops on an overflow; `contributorRingSlotTotal_overflow_usize`
+    reaches the same stop on the 64-bit `usize`. -/
 theorem contributorRingSlotTotal_overflow :
     contributorRingSlotTotal 943 (List.replicate 944 0) (List.replicate 10 0) 1
       (List.replicate 302 0) 0 = .error .overflow :=
+  rfl
+
+set_option maxRecDepth 20000 in
+/-- On the 64-bit `usize`, a row starting at `2^64 - 944`, a `usize`, has its ring end at `2^64`:
+    `contributorRingSlotTotal` stops on an overflow. -/
+theorem contributorRingSlotTotal_overflow_usize :
+    contributorRingSlotTotal (2 ^ 64 - 1) (List.replicate 944 0)
+      ((2 ^ 64 - 944) :: List.replicate 9 0) 1 (List.replicate 302 0) 0 = .error .overflow :=
   rfl
 
 end RealSpec.OracleEvidenceTotal

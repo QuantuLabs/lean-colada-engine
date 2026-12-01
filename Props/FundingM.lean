@@ -19,12 +19,6 @@ Proven on the specification only; `Headline.Funding` states them on the extracte
 
 @[expose] public section
 
-/-!
-  Proofs about the funding specification (`ColadaEngine/Spec/Funding.lean`).
-  Every theorem is about the executable definitions that the differential test of the earlier
-  repository runs.
--/
-
 namespace ColadaEngineM.Funding
 
 /-- The value fits a Rust `i128`. -/

@@ -78,8 +78,9 @@ theorem marginRequirementCeil_mono (n₁ n₂ b₁ b₂ r₂ : Nat) (hn : n₁ �
     simp only [Nat.le_trans hd (by assumption), ite_true]
   · cases h₂
 
-/-- The initial margin is the margin requirement at the initial rate (definitional in the Rust:
-    `initial_margin_requirement` only calls `margin_requirement_ceil`). -/
+/-- Unfolds the alias `initialMarginRequirement` (a rewrite fact, closed by `rfl`): the initial
+    margin is the margin requirement at the initial rate, as in the Rust, where
+    `initial_margin_requirement` only calls `margin_requirement_ceil`. -/
 theorem initialMarginRequirement_eq (notional rate : Nat) :
     initialMarginRequirement notional rate = marginRequirementCeil notional rate := rfl
 

@@ -70,8 +70,10 @@ def resizeExisting (isOpen isCloseFull : Bool) (p : Pos) (delta : Int) : Except 
   else .error VNEXT_POSITION_STATE
 
 /-- `position_resize` (execution.rs:319): a zero or `i64::MIN` delta is refused; an open on an
-    empty slot (status 1) is `Open` when every position field is zero, refused otherwise; any
-    other case goes through the existing-position checks. -/
+    empty slot (status 1) is `Open` when the nine fields the Rust checks are zero (size, entry
+    price, entry notional, PnL remainder, funding checkpoint, funding remainder, forced revision,
+    final nonce, terminal nonce), refused otherwise; any other case goes through the
+    existing-position checks. -/
 def positionResize (isOpen isCloseFull : Bool) (p : Pos) (delta : Int) : Except Nat Resize :=
   if delta = 0 then .error VNEXT_POSITION_STATE
   else if delta = -2 ^ 63 then .error VNEXT_POSITION_STATE

@@ -7,13 +7,12 @@ Authors: Lean Colada Engine Contributors
 module
 
 /-!
-# Hand specification of the open cost of the candidate source
+# Hand specification of `open_cost_quote_e6`
 
-Hand specification of the CANDIDATE open cost of the program integration branch
-(programs/engine/src/quote/execution.rs:118, commit c28dc4d3), as a Lean `module`: the adverse
-price distance `adverse` and the spread cost `openCost`. Integers only, nothing extracted.
-
-A hand-written model: `Interface.CandOpen` states the equality of the extracted functions with it.
+Hand specification of `open_cost_quote_e6` (programs/engine/src/quote/execution.rs:118, program
+commit c28dc4d3), as a Lean `module`: the adverse price distance `adverse` and the spread cost
+`openCost`. Integers only, nothing extracted. `Interface.CandOpen` states the equality of the
+extracted function with it.
 -/
 
 @[expose] public section
@@ -28,7 +27,9 @@ def adverse (delta : Int) (point exec : Nat) : Nat :=
 /-- `open_cost_quote_e6` (quote/execution.rs:118): what the price spread would have cost an Open of
     signed notional `delta` (quote e6). At the point the notional buys `|delta| / point` units;
     filling them at the execution price costs `adverse` more per unit. Rounded up:
-    `⌈|delta| · adverse / point⌉`. -/
+    `⌈|delta| · adverse / point⌉`. This is the value on success: the Rust refuses a zero point with
+    `InvalidOraclePrice` (where this formula gives `0`) and a cost above `u64::MAX` with
+    `Overflow`; the complete `Result` is `Interface.CandOpen.Refines.open_cost_quote_e6`. -/
 def openCost (delta : Int) (point exec : Nat) : Nat :=
   (delta.natAbs * adverse delta point exec + point - 1) / point
 

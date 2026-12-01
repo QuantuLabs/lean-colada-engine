@@ -17,6 +17,11 @@ geometry. They panic when `r` is not a row of the geometry (an index outside an 
 than `o + 944` (a slice range outside the slice). Otherwise they answer `ringSlotStep` and
 `depthStep` of `Spec/OracleEvidence.lean` at `o`. Plain Lean on natural numbers; nothing here is
 extracted. This file does not establish what the callers pass.
+
+The evaluated instances on `[0]` exercise the parameterized model on a one-entry list of row
+starts and small `usize` maxima; the instances named `…_ten` take the Rust's shapes: the ten row
+starts of a `Geometry`, the 64-bit `usize` maximum `2^64 - 1`, the index stop at row 10 and an
+overflow reached with a representable row start.
 -/
 @[expose] public section
 
@@ -43,7 +48,10 @@ def ringStart (umax : Nat) (x : List Nat) (rows : List Nat) (r : Nat) : Except P
 
 /-- `contributor_ring_slot_row` (evidence.rs:383) on every input: the panics of `ringStart`,
     otherwise `ringSlotStep` at the row's start from the state `st` (bits seen, oldest newest slot
-    over all rows, oldest over the contributors). -/
+    over all rows, oldest over the contributors). A refusal is projected to its error code: the
+    state the Rust returns with it (`seen` and `oldest` unchanged, `all` lowered to
+    `min all newest`, evidence.rs:387) is not part of this value; the theorem the census row of
+    `contributor_ring_slot_row` cites states it on the refusal branch. -/
 def ringSlotRowAt (umax : Nat) (x : List Nat) (rows : List Nat) (r mask nowSlot : Nat)
     (st : Nat × Nat × Nat) : Except Panic (Except Nat (Nat × Nat × Nat)) :=
   (ringStart umax x rows r).map (ringSlotStep x mask nowSlot st)
@@ -63,21 +71,51 @@ theorem ringStart_ok (umax : Nat) (x rows : List Nat) (r : Nat) (hr : r < rows.l
   have h3 : ¬ x.length < rows[r]! + 944 := by omega
   simp only [ringStart, h1, h2, h3, ↓reduceIte]
 
-/-- Evaluated instance: row 1 of a one-row geometry is an index panic. -/
+/-- Evaluated instance of the parameterized model: row 1 of a one-entry list is an index panic
+    (`ringStart_index_ten` for the ten entries of the Rust). -/
 theorem ringStart_index : ringStart 3000 [] [0] 1 = .error .index := rfl
 
-/-- Evaluated instance: a ring end above the usize maximum is an overflow. -/
+/-- Evaluated instance of the parameterized model: a ring end above a `usize` maximum of 900 is an
+    overflow (`ringStart_overflow_ten` on the 64-bit `usize`). -/
 theorem ringStart_overflow : ringStart 900 [] [0] 0 = .error .overflow := rfl
 
-/-- Evaluated instance: a ring end past the account is a range panic. -/
+/-- Evaluated instance of the parameterized model: a ring end past the account is a range
+    panic. -/
 theorem ringStart_range : ringStart 3000 [] [0] 0 = .error .range := rfl
 
-/-- Evaluated instance: a 944-byte account holds the ring of the row at 0. -/
+/-- Evaluated instance of the parameterized model: a 944-byte account holds the ring of the row
+    at 0. -/
 theorem ringStart_witness : ringStart 3000 (List.replicate 944 0) [0] 0 = .ok 0 :=
   ringStart_ok 3000 _ [0] 0 (by decide) (by decide) (by rw [List.length_replicate]; decide)
 
 /-- Negative control: an account shorter than the ring gives no row start. -/
 theorem ringStart_rejects : ringStart 3000 [] [0] 0 ≠ .ok 0 := by
   rw [ringStart_range]; exact fun h => by cases h
+
+set_option maxRecDepth 20000 in
+/-- Source-shaped instance, on the 64-bit `usize` and the ten row starts of a geometry: row 10 is
+    an index panic. -/
+theorem ringStart_index_ten : ringStart (2 ^ 64 - 1) [] (List.replicate 10 0) 10 = .error .index :=
+  rfl
+
+set_option maxRecDepth 20000 in
+/-- Source-shaped instance: a row starting at `2^64 - 944`, a `usize`, has its ring end at `2^64`,
+    past the 64-bit `usize` maximum: an overflow. -/
+theorem ringStart_overflow_ten :
+    ringStart (2 ^ 64 - 1) [] ((2 ^ 64 - 944) :: List.replicate 9 0) 0 = .error .overflow := rfl
+
+set_option maxRecDepth 20000 in
+/-- Source-shaped instance: row 1 of a ten-entry geometry, at offset 0, on an empty account is a
+    range panic. -/
+theorem ringStart_range_ten : ringStart (2 ^ 64 - 1) [] (List.replicate 10 0) 1 = .error .range :=
+  rfl
+
+set_option maxRecDepth 20000 in
+/-- Source-shaped instance: the hypotheses of `ringStart_ok` hold for row 0 of a ten-entry
+    geometry on a 944-byte account and the 64-bit `usize`. -/
+theorem ringStart_witness_ten :
+    ringStart (2 ^ 64 - 1) (List.replicate 944 0) (List.replicate 10 0) 0 = .ok 0 :=
+  ringStart_ok _ _ (List.replicate 10 0) 0 (by decide) (by decide)
+    (by rw [List.length_replicate]; decide)
 
 end RealSpec.RingRows

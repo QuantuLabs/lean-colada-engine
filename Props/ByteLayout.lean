@@ -21,9 +21,9 @@ on the extracted functions.
 -/
 
 @[expose] public section
-open Aeneas Aeneas.Std
 
 namespace Props.ByteLayout
+open Aeneas Aeneas.Std
 
 /-- Two lists that agree on the piece `k ..< e` agree at each index of it. -/
 theorem get_of_slice {α : Type} {b b' : List α} {k e i : Nat} (hb : e ≤ b.length)

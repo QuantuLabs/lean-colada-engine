@@ -147,7 +147,8 @@ theorem lifecycle_open (b : List Nat) (h : lifecycleBad b 2 = false) (hp : byte 
   rw [hp', Bool.true_and] at h5
   simp only [Bool.or_eq_false_iff] at h5
   obtain ⟨⟨⟨⟨⟨⟨⟨-, -⟩, g3⟩, -⟩, -⟩, g6⟩, -⟩, -⟩ := h5
-  simp at g3 g6
+  simp only [BEq.rfl, Bool.true_and, Bool.or_eq_false_iff, bne_eq_false_iff_eq, Nat.reduceBEq,
+    Bool.or_self, Bool.not_false] at g3 g6
   exact ⟨g3.1, g3.2, g6.1, g6.2⟩
 
 /-- Pending with status 3: a nonzero terminal nonce, a zero final nonce, a nonzero closed slot. -/

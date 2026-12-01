@@ -30,14 +30,18 @@ namespace Spec.CrowdPremium
 def wideProduct (a b : Nat) : Nat × Nat := (a * b / 2 ^ 64, a * b % 2 ^ 64)
 
 /-- `div_wide_digit(high, low, d)` and `div_wide(high, low, d)`: the quotient of the Euclidean
-    division of `high × 2^64 + low` by `d` (the remainder is `(high × 2^64 + low) % d`). -/
+    division of `high × 2^64 + low` by `d` (the remainder is `(high × 2^64 + low) % d`), for
+    `d ≠ 0`. At `d = 0` this definition gives `0` (Lean's division) where the Rust divides by
+    zero: `Interface.CrowdPremium.Refines` states `div_wide` for `d ≠ 0`, its stop at `d = 0`
+    (`div_wide_zero`) and `div_wide_digit` for `high < d`. -/
 def divWide (high low d : Nat) : Nat := (high * 2 ^ 64 + low) / d
 
 /-- `q64_ratio_floor(n, d)`: `floor(n × 2^64 / d)`, none for `d = 0`. -/
 def q64RatioFloor (n d : Nat) : Option Nat := if d = 0 then none else some (n * 2 ^ 64 / d)
 
 /-- `square_over(z, w)`: `floor(z² / w)` of the low 64 bits of `z` (the function reads `z as u64`);
-    `floor(z² / w)` for `z < 2^64`. -/
+    `floor(z² / w)` for `z < 2^64`, for `w ≠ 0`. At `w = 0` this definition gives `0` where the
+    Rust divides by zero (`Interface.CrowdPremium.Refines.square_over_zero`). -/
 def squareOver (z w : Nat) : Nat := (z % 2 ^ 64) * (z % 2 ^ 64) / w
 
 /-- `point_value(x, p)`: `floor(x × p / 2^64)`. -/

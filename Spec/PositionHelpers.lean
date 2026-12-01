@@ -24,9 +24,9 @@ answer these values: that is the statement of `Interface.PositionHelpers`.
 -/
 
 @[expose] public section
-open Aeneas Aeneas.Std
 
 namespace Spec.PositionHelpers
+open Aeneas Aeneas.Std
 open Interface.PositionCodec (Fields)
 open Interface.AccountChecks (PositionOk)
 
