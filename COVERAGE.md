@@ -172,7 +172,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting/solvency.rs` | 930 | `point_value` | Proven | `CP.Limb.point_value_spec` | `CP/Limb2.lean` |  |
 | `accounting/solvency.rs` | 939 | `backing_share` | Proven | `CP.Limb.backing_share_any` | `CP/Share.lean` |  |
 | `accounting/solvency.rs` | 953 | `crowd_premium_quote_e6` | Proven, on shared models of Rust `core` | `CL.Inst.premium_bind` | `CL/Inst.lean` |  |
-| `accounting/solvency.rs` | 1002 | `crowd_premium_quote_e6_at` | Proven, on shared models of Rust `core` | `CP.Inst.refines` | `CP/Inst.lean` | for a shift below 128 and a nonzero width divisor, the only way it is called |
+| `accounting/solvency.rs` | 1002 | `crowd_premium_quote_e6_at` | Proven, on shared models of Rust `core` | `FIX12.Prem.crowd_premium_quote_e6_at_every` | `FIX12/Prem.lean` |  |
 | `accounting/terminal.rs` | 4 | `candidate_enter_terminal_observation_only_vnext` | Proven, on shared models of Rust `core` | `FIX12.SolvTerm.enter_terminal_total` | `FIX12/SolvTerm.lean` |  |
 | `accounting/terminal.rs` | 39 | `candidate_enter_terminal_margin_vnext` | Proven, on shared models of Rust `core` | `FIX8.MarginRB.enter_total` | `FIX8/MarginRB.lean` |  |
 | `accounting/terminal.rs` | 62 | `plan_terminal_collect_vnext` | Proven, on shared models of Rust `core` | `RXE.TCI.refines` | `RXE/TCI.lean` |  |
