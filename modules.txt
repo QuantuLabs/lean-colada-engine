@@ -429,3 +429,5 @@ Spec.RingRows
 Interface.RingRows
 Spec.ModuleRow
 Interface.ModuleRow
+Spec.LayoutRow
+Interface.LayoutRow
