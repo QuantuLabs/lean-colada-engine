@@ -299,7 +299,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `oracle/composite.rs` | 85 | `u16a` | Proven, on shared models of Rust `core` | `DOM.Comp.u16a_total` | `DOM/Comp.lean` |  |
 | `oracle/composite.rs` | 89 | `u64a` | Proven, on shared models of Rust `core` | `DOM.Comp.u64a_total` | `DOM/Comp.lean` |  |
 | `oracle/composite.rs` | 93 | `u128a` | Proven, on shared models of Rust `core` | `DOM.Comp.u128a_total` | `DOM/Comp.lean` |  |
-| `oracle/composite.rs` | 98 | `classify_degraded` | Proven, on shared models of Rust `core` | `RXC.C5.CompClassEq.classify_degraded_eq` | `RXC/C5/CompClassEq.lean` |  |
+| `oracle/composite.rs` | 98 | `classify_degraded` | Proven, on shared models of Rust `core` | `FIX10.CompClassify.classify_degraded_total` | `FIX10/CompClassify.lean` |  |
 | `oracle/composite.rs` | 115 | `component_span_ok` | Proven, on shared models of Rust `core` | `RXC.C5.CompSpan.component_span_ok_eq` | `RXC/C5/CompSpan.lean` |  |
 | `oracle/composite.rs` | 137 | `snapshot_age_ok` | Proven, on shared models of Rust `core` | `RXC.C5.CompAge.snapshot_age_ok_eq` | `RXC/C5/CompAge.lean` |  |
 | `oracle/composite.rs` | 163 | `conversion_feed_id` | Proven, on shared models of Rust `core` | `RXC.C5.CompMisc.conversion_feed_id_eq` | `RXC/C5/CompMisc.lean` |  |
@@ -365,7 +365,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `oracle/liveness.rs` | 167 | `classify` | Proven, on shared models of Rust `core` | `P6.LiveM.classify_eq` | `P6/LiveM.lean` |  |
 | `oracle/liveness.rs` | 178 | `timeout_reached` | Proven | `RealEquiv.ExitTimeout.timeout_reached_eq` | `RealEquiv/ExitTimeout.lean` |  |
 | `oracle/liveness.rs` | 186 | `past_retained_exit` | Proven | `RealEquiv.ExitTimeout.past_retained_exit_eq` | `RealEquiv/ExitTimeout.lean` |  |
-| `oracle/liveness.rs` | 193 | `t1` | Proven, on shared models of Rust `core` | `RealEquiv.LivenessT1.t1_eq` | `RealEquiv/LivenessT1.lean` |  |
+| `oracle/liveness.rs` | 193 | `t1` | Proven, on shared models of Rust `core` | `FIX10.LivenessT1.t1_total` | `FIX10/LivenessT1.lean` |  |
 | `oracle/liveness.rs` | 205 | `t2` | Proven, on shared models of Rust `core` | `P6.LiveM.t2_eq` | `P6/LiveM.lean` |  |
 | `oracle/route.rs` | 11 | `cap_v2_robust_notional` | Proven | `RealEquiv.RouteCapM.cap_v2_refines` | `RealEquiv/RouteCapM.lean` |  |
 | `oracle/route.rs` | 33 | `normalize_mimir_price_x64` | Proven, on shared models of Rust `core` | `RT.RMProof.normalize_refines` | `RT/RMProof.lean` |  |
@@ -557,8 +557,8 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `state/episode.rs` | 84 | `VNextEpisodeCarry::decode` | Proven, on shared models of Rust `core` | `P12.EpisodeDec.decode_spec` | `P12/EpisodeDec.lean` |  |
 | `state/episode.rs` | 118 | `VNextEpisodeCarry::net_pnl_quote_e6` | Proven, on shared models of Rust `core` | `P12.EpisodeDec.net_pnl_spec` | `P12/EpisodeDec.lean` |  |
 | `state/episode.rs` | 127 | `read_array` | Proven | `DOM3.EpisodeStops.read_array_total` | `DOM3/EpisodeStops.lean` |  |
-| `state/episode.rs` | 136 | `read_u64` | Proven | `Instances.EpisodeRead.episode_read_u64` | `Instances/EpisodeRead.lean` |  |
-| `state/episode.rs` | 147 | `read_i64` | Proven | `Instances.EpisodeRead.episode_read_i64` | `Instances/EpisodeRead.lean` |  |
+| `state/episode.rs` | 136 | `read_u64` | Proven | `FIX10.EpisodeBytes.read_u64_total` | `FIX10/EpisodeBytes.lean` |  |
+| `state/episode.rs` | 147 | `read_i64` | Proven | `FIX10.EpisodeBytes.read_i64_total` | `FIX10/EpisodeBytes.lean` |  |
 | `state/feed_oi.rs` | 29 | `FeedOiAccount::funded_filled_quote_e6` | Proven | `RealEquiv.ExposureFundedC.filled_read` | `RealEquiv/ExposureFundedC.lean` |  |
 | `state/feed_oi.rs` | 36 | `FeedOiAccount::funded_open_count` | Proven | `RealEquiv.ExposureFundedC.count_read` | `RealEquiv/ExposureFundedC.lean` |  |
 | `state/feed_oi.rs` | 43 | `FeedOiAccount::reserved_tail_is_zero` | Proven, on shared models of Rust `core` | `P12.FeedOiTail.tail_eq` | `P12/FeedOiTail.lean` |  |
@@ -579,15 +579,15 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `state/matcher.rs` | 628 | `PositionVNext::decode` | Proven, on shared models of Rust `core` | `P3.PosDec.decode_spec` | `P3/PosDec.lean` |  |
 | `state/matcher.rs` | 721 | `TerminalEconomicPrestate::capture` | Proven | `P12.MatCapture.refines` | `P12/MatCapture.lean` |  |
 | `state/matcher.rs` | 733 | `custom` | Proven | `RealEquiv.StateCodecMatcher.custom_eq` | `RealEquiv/StateCodecMatcher.lean` |  |
-| `state/matcher.rs` | 738 | `array` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecRW.array_eq` | `RealEquiv/StateCodecRW.lean` |  |
-| `state/matcher.rs` | 745 | `u16_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecRW.u16_at_eq` | `RealEquiv/StateCodecRW.lean` |  |
-| `state/matcher.rs` | 750 | `u32_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecRW.u32_at_eq` | `RealEquiv/StateCodecRW.lean` |  |
-| `state/matcher.rs` | 755 | `i32_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecMatcher.i32_at_eq` | `RealEquiv/StateCodecMatcher.lean` |  |
-| `state/matcher.rs` | 760 | `u64_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecRW.u64_at_eq` | `RealEquiv/StateCodecRW.lean` |  |
-| `state/matcher.rs` | 765 | `i64_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecMatcher.i64_at_eq` | `RealEquiv/StateCodecMatcher.lean` |  |
-| `state/matcher.rs` | 770 | `u128_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecRW.u128_at_eq` | `RealEquiv/StateCodecRW.lean` |  |
+| `state/matcher.rs` | 738 | `array` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.array_total` | `FIX10/MatcherBytes.lean` |  |
+| `state/matcher.rs` | 745 | `u16_at` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.u16_at_total` | `FIX10/MatcherBytes.lean` |  |
+| `state/matcher.rs` | 750 | `u32_at` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.u32_at_total` | `FIX10/MatcherBytes.lean` |  |
+| `state/matcher.rs` | 755 | `i32_at` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.i32_at_total` | `FIX10/MatcherBytes.lean` |  |
+| `state/matcher.rs` | 760 | `u64_at` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.u64_at_total` | `FIX10/MatcherBytes.lean` |  |
+| `state/matcher.rs` | 765 | `i64_at` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.i64_at_total` | `FIX10/MatcherBytes.lean` |  |
+| `state/matcher.rs` | 770 | `u128_at` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.u128_at_total` | `FIX10/MatcherBytes.lean` |  |
 | `state/matcher.rs` | 775 | `zeros` | Proven, on shared models of Rust `core` | `FIX9.MatcherZeros.zeros_total` | `FIX9/MatcherZeros.lean` |  |
-| `state/matcher.rs` | 781 | `header` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecMatcher.header_eq` | `RealEquiv/StateCodecMatcher.lean` |  |
+| `state/matcher.rs` | 781 | `header` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.header_total` | `FIX10/MatcherBytes.lean` |  |
 | `state/matcher.rs` | 798 | `put` | Proven | `DOM3.MatcherStops.put_total` | `DOM3/MatcherStops.lean` |  |
 | `state/matcher.rs` | 803 | `put_u16` | Proven | `DOM3.MatcherStops.put_u16_total` | `DOM3/MatcherStops.lean` |  |
 | `state/matcher.rs` | 808 | `put_u32` | Proven | `DOM3.MatcherStops.put_u32_total` | `DOM3/MatcherStops.lean` |  |
@@ -604,8 +604,8 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `state/orders.rs` | 359 | `OrderIntentVNext::nonce_domain_invalid` | Proven | `H2.Orders.nonce_domain_invalid_refines` | `H2/Orders.lean` |  |
 | `state/orders.rs` | 365 | `OrderIntentVNext::limit_reservation_invalid` | Proven | `H2.Orders.limit_reservation_invalid_refines` | `H2/Orders.lean` |  |
 | `state/orders.rs` | 375 | `OrderIntentVNext::close_trigger_invalid` | Proven | `H2.Orders.close_trigger_invalid_refines` | `H2/Orders.lean` |  |
-| `state/orders.rs` | 386 | `header` | Proven, on shared models of Rust `core` | `DC3.OrdersDecode.header_eq` | `DC3/OrdersDecode.lean` |  |
-| `state/orders.rs` | 394 | `zero` | Proven, on shared models of Rust `core` | `P3.OrdIW.zero_eq` | `P3/OrdIW.lean` |  |
+| `state/orders.rs` | 386 | `header` | Proven, on shared models of Rust `core` | `FIX10.OrdersHeader.header_total` | `FIX10/OrdersHeader.lean` |  |
+| `state/orders.rs` | 394 | `zero` | Proven, on shared models of Rust `core` | `FIX10.OrdersZero.zero_total` | `FIX10/OrdersZero.lean` |  |
 | `state/orders.rs` | 402 | `put16` | Proven | `FIX9.OrdersBytes.put16_total` | `FIX9/OrdersBytes.lean` |  |
 | `state/orders.rs` | 407 | `put64` | Proven | `FIX9.OrdersBytes.put64_total` | `FIX9/OrdersBytes.lean` |  |
 | `state/orders.rs` | 412 | `put_i64` | Proven | `FIX9.OrdersBytes.put_i64_total` | `FIX9/OrdersBytes.lean` |  |

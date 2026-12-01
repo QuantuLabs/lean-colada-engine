@@ -251,7 +251,7 @@ oracle/composite.rs	81	a32	core models	yes	DOM.Comp.a32_total	DOM/Comp.lean
 oracle/composite.rs	85	u16a	core models	yes	DOM.Comp.u16a_total	DOM/Comp.lean	
 oracle/composite.rs	89	u64a	core models	yes	DOM.Comp.u64a_total	DOM/Comp.lean	
 oracle/composite.rs	93	u128a	core models	yes	DOM.Comp.u128a_total	DOM/Comp.lean	
-oracle/composite.rs	98	classify_degraded	core models	yes	RXC.C5.CompClassEq.classify_degraded_eq	RXC/C5/CompClassEq.lean	
+oracle/composite.rs	98	classify_degraded	core models	yes	FIX10.CompClassify.classify_degraded_total	FIX10/CompClassify.lean	
 oracle/composite.rs	115	component_span_ok	core models	yes	RXC.C5.CompSpan.component_span_ok_eq	RXC/C5/CompSpan.lean	
 oracle/composite.rs	137	snapshot_age_ok	core models	yes	RXC.C5.CompAge.snapshot_age_ok_eq	RXC/C5/CompAge.lean	
 oracle/composite.rs	163	conversion_feed_id	core models	yes	RXC.C5.CompMisc.conversion_feed_id_eq	RXC/C5/CompMisc.lean	
@@ -317,7 +317,7 @@ oracle/liveness.rs	128	validate_degraded	core models	yes	P6.LiveM.validate_degra
 oracle/liveness.rs	167	classify	core models	yes	P6.LiveM.classify_eq	P6/LiveM.lean	
 oracle/liveness.rs	178	timeout_reached	plain		RealEquiv.ExitTimeout.timeout_reached_eq	RealEquiv/ExitTimeout.lean	
 oracle/liveness.rs	186	past_retained_exit	plain		RealEquiv.ExitTimeout.past_retained_exit_eq	RealEquiv/ExitTimeout.lean	
-oracle/liveness.rs	193	t1	core models	yes	RealEquiv.LivenessT1.t1_eq	RealEquiv/LivenessT1.lean	
+oracle/liveness.rs	193	t1	core models	yes	FIX10.LivenessT1.t1_total	FIX10/LivenessT1.lean	
 oracle/liveness.rs	205	t2	core models	yes	P6.LiveM.t2_eq	P6/LiveM.lean	
 oracle/route.rs	11	cap_v2_robust_notional	plain		RealEquiv.RouteCapM.cap_v2_refines	RealEquiv/RouteCapM.lean	
 oracle/route.rs	33	normalize_mimir_price_x64	core models	yes	RT.RMProof.normalize_refines	RT/RMProof.lean	
@@ -481,8 +481,8 @@ state/episode.rs	38	VNextEpisodeCarry::encode	plain		P12.EpisodeEnc.encode_spec	
 state/episode.rs	84	VNextEpisodeCarry::decode	core models	yes	P12.EpisodeDec.decode_spec	P12/EpisodeDec.lean	
 state/episode.rs	118	VNextEpisodeCarry::net_pnl_quote_e6	core models	yes	P12.EpisodeDec.net_pnl_spec	P12/EpisodeDec.lean	
 state/episode.rs	127	read_array	plain		DOM3.EpisodeStops.read_array_total	DOM3/EpisodeStops.lean	
-state/episode.rs	136	read_u64	plain		Instances.EpisodeRead.episode_read_u64	Instances/EpisodeRead.lean	
-state/episode.rs	147	read_i64	plain		Instances.EpisodeRead.episode_read_i64	Instances/EpisodeRead.lean	
+state/episode.rs	136	read_u64	plain		FIX10.EpisodeBytes.read_u64_total	FIX10/EpisodeBytes.lean	
+state/episode.rs	147	read_i64	plain		FIX10.EpisodeBytes.read_i64_total	FIX10/EpisodeBytes.lean	
 state/feed_oi.rs	29	FeedOiAccount::funded_filled_quote_e6	plain		RealEquiv.ExposureFundedC.filled_read	RealEquiv/ExposureFundedC.lean	
 state/feed_oi.rs	36	FeedOiAccount::funded_open_count	plain		RealEquiv.ExposureFundedC.count_read	RealEquiv/ExposureFundedC.lean	
 state/feed_oi.rs	43	FeedOiAccount::reserved_tail_is_zero	core models	yes	P12.FeedOiTail.tail_eq	P12/FeedOiTail.lean	
@@ -503,15 +503,15 @@ state/matcher.rs	622	slot_without_terminal	plain		H2.Matcher.slot_without_termin
 state/matcher.rs	628	PositionVNext::decode	core models	yes	P3.PosDec.decode_spec	P3/PosDec.lean	
 state/matcher.rs	721	TerminalEconomicPrestate::capture	plain		P12.MatCapture.refines	P12/MatCapture.lean	
 state/matcher.rs	733	custom	plain		RealEquiv.StateCodecMatcher.custom_eq	RealEquiv/StateCodecMatcher.lean	
-state/matcher.rs	738	array	core models	yes	RealEquiv.StateCodecRW.array_eq	RealEquiv/StateCodecRW.lean	
-state/matcher.rs	745	u16_at	core models	yes	RealEquiv.StateCodecRW.u16_at_eq	RealEquiv/StateCodecRW.lean	
-state/matcher.rs	750	u32_at	core models	yes	RealEquiv.StateCodecRW.u32_at_eq	RealEquiv/StateCodecRW.lean	
-state/matcher.rs	755	i32_at	core models	yes	RealEquiv.StateCodecMatcher.i32_at_eq	RealEquiv/StateCodecMatcher.lean	
-state/matcher.rs	760	u64_at	core models	yes	RealEquiv.StateCodecRW.u64_at_eq	RealEquiv/StateCodecRW.lean	
-state/matcher.rs	765	i64_at	core models	yes	RealEquiv.StateCodecMatcher.i64_at_eq	RealEquiv/StateCodecMatcher.lean	
-state/matcher.rs	770	u128_at	core models	yes	RealEquiv.StateCodecRW.u128_at_eq	RealEquiv/StateCodecRW.lean	
+state/matcher.rs	738	array	core models	yes	FIX10.MatcherBytes.array_total	FIX10/MatcherBytes.lean	
+state/matcher.rs	745	u16_at	core models	yes	FIX10.MatcherBytes.u16_at_total	FIX10/MatcherBytes.lean	
+state/matcher.rs	750	u32_at	core models	yes	FIX10.MatcherBytes.u32_at_total	FIX10/MatcherBytes.lean	
+state/matcher.rs	755	i32_at	core models	yes	FIX10.MatcherBytes.i32_at_total	FIX10/MatcherBytes.lean	
+state/matcher.rs	760	u64_at	core models	yes	FIX10.MatcherBytes.u64_at_total	FIX10/MatcherBytes.lean	
+state/matcher.rs	765	i64_at	core models	yes	FIX10.MatcherBytes.i64_at_total	FIX10/MatcherBytes.lean	
+state/matcher.rs	770	u128_at	core models	yes	FIX10.MatcherBytes.u128_at_total	FIX10/MatcherBytes.lean	
 state/matcher.rs	775	zeros	core models	yes	FIX9.MatcherZeros.zeros_total	FIX9/MatcherZeros.lean	
-state/matcher.rs	781	header	core models	yes	RealEquiv.StateCodecMatcher.header_eq	RealEquiv/StateCodecMatcher.lean	
+state/matcher.rs	781	header	core models	yes	FIX10.MatcherBytes.header_total	FIX10/MatcherBytes.lean	
 state/matcher.rs	798	put	plain		DOM3.MatcherStops.put_total	DOM3/MatcherStops.lean	
 state/matcher.rs	803	put_u16	plain		DOM3.MatcherStops.put_u16_total	DOM3/MatcherStops.lean	
 state/matcher.rs	808	put_u32	plain		DOM3.MatcherStops.put_u32_total	DOM3/MatcherStops.lean	
@@ -528,8 +528,8 @@ state/orders.rs	300	OrderIntentVNext::decode	core models	yes	P3.OrdIDec.decode_s
 state/orders.rs	359	OrderIntentVNext::nonce_domain_invalid	plain		H2.Orders.nonce_domain_invalid_refines	H2/Orders.lean	
 state/orders.rs	365	OrderIntentVNext::limit_reservation_invalid	plain		H2.Orders.limit_reservation_invalid_refines	H2/Orders.lean	
 state/orders.rs	375	OrderIntentVNext::close_trigger_invalid	plain		H2.Orders.close_trigger_invalid_refines	H2/Orders.lean	
-state/orders.rs	386	header	core models	yes	DC3.OrdersDecode.header_eq	DC3/OrdersDecode.lean	
-state/orders.rs	394	zero	core models	yes	P3.OrdIW.zero_eq	P3/OrdIW.lean	
+state/orders.rs	386	header	core models	yes	FIX10.OrdersHeader.header_total	FIX10/OrdersHeader.lean	
+state/orders.rs	394	zero	core models	yes	FIX10.OrdersZero.zero_total	FIX10/OrdersZero.lean	
 state/orders.rs	402	put16	plain		FIX9.OrdersBytes.put16_total	FIX9/OrdersBytes.lean	
 state/orders.rs	407	put64	plain		FIX9.OrdersBytes.put64_total	FIX9/OrdersBytes.lean	
 state/orders.rs	412	put_i64	plain		FIX9.OrdersBytes.put_i64_total	FIX9/OrdersBytes.lean	
