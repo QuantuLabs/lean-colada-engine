@@ -506,7 +506,7 @@ state/matcher.rs	733	custom	plain		RealEquiv.StateCodecMatcher.custom_eq	RealEqu
 state/matcher.rs	738	array	core models	yes	FIX10.MatcherBytes.array_total	FIX10/MatcherBytes.lean	
 state/matcher.rs	745	u16_at	core models	yes	FIX10.MatcherBytes.u16_at_total	FIX10/MatcherBytes.lean	
 state/matcher.rs	750	u32_at	core models	yes	FIX10.MatcherBytes.u32_at_total	FIX10/MatcherBytes.lean	
-state/matcher.rs	755	i32_at	core models	yes	RealEquiv.StateCodecMatcher.i32_at_eq	RealEquiv/StateCodecMatcher.lean	
+state/matcher.rs	755	i32_at	core models	yes	FIX10.MatcherBytes.i32_at_total	FIX10/MatcherBytes.lean	
 state/matcher.rs	760	u64_at	core models	yes	RealEquiv.StateCodecRW.u64_at_eq	RealEquiv/StateCodecRW.lean	
 state/matcher.rs	765	i64_at	core models	yes	RealEquiv.StateCodecMatcher.i64_at_eq	RealEquiv/StateCodecMatcher.lean	
 state/matcher.rs	770	u128_at	core models	yes	RealEquiv.StateCodecRW.u128_at_eq	RealEquiv/StateCodecRW.lean	
