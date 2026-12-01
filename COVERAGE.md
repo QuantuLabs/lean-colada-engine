@@ -165,7 +165,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting/solvency.rs` | 699 | `candidate_resize_live_liability` | Proven, on shared models of Rust `core` | `RXD.InstLive.refines` | `RXD/InstLive.lean` |  |
 | `accounting/solvency.rs` | 807 | `point_value_cmp` | Proven, on shared models of Rust `core` | `RXD.NetCmpC.point_value_cmp_eq` | `RXD/NetCmpC.lean` |  |
 | `accounting/solvency.rs` | 857 | `wide_product` | Proven | `CP.Limb.wide_product_spec` | `CP/Limb.lean` |  |
-| `accounting/solvency.rs` | 869 | `div_wide_digit` | Proven | `CP.Limb.div_wide_digit_spec` | `CP/DivWide.lean` | for high < divisor, the only way it is called |
+| `accounting/solvency.rs` | 869 | `div_wide_digit` | Proven | `FIX13.DivWideDigit.div_wide_digit_total` | `FIX13/DivWideDigit.lean` |  |
 | `accounting/solvency.rs` | 907 | `div_wide` | Proven | `CP.Inst.refines` | `CP/Inst.lean` |  |
 | `accounting/solvency.rs` | 917 | `q64_ratio_floor` | Proven | `CP.Limb.q64_ratio_floor_spec` | `CP/DivWide.lean` |  |
 | `accounting/solvency.rs` | 923 | `square_over` | Proven | `CP.Inst.refines` | `CP/Inst.lean` |  |

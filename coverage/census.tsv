@@ -165,7 +165,7 @@ accounting/solvency.rs	659	candidate_remove_live_liability	core models	yes	RXD.I
 accounting/solvency.rs	699	candidate_resize_live_liability	core models	yes	RXD.InstLive.refines	RXD/InstLive.lean	
 accounting/solvency.rs	807	point_value_cmp	core models	yes	RXD.NetCmpC.point_value_cmp_eq	RXD/NetCmpC.lean	
 accounting/solvency.rs	857	wide_product	plain		CP.Limb.wide_product_spec	CP/Limb.lean	
-accounting/solvency.rs	869	div_wide_digit	plain		CP.Limb.div_wide_digit_spec	CP/DivWide.lean	for high < divisor, the only way it is called
+accounting/solvency.rs	869	div_wide_digit	plain		FIX13.DivWideDigit.div_wide_digit_total	FIX13/DivWideDigit.lean	
 accounting/solvency.rs	907	div_wide	plain		CP.Inst.refines	CP/Inst.lean	
 accounting/solvency.rs	917	q64_ratio_floor	plain		CP.Limb.q64_ratio_floor_spec	CP/DivWide.lean	
 accounting/solvency.rs	923	square_over	plain		CP.Inst.refines	CP/Inst.lean	
