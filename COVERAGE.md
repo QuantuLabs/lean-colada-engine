@@ -616,5 +616,5 @@ Rows on shared models of Rust `core` that rest only on compared models: 284 of 2
 | `state/orders.rs` | 449 | `get32` | Proven | `FIX9.OrdersBytes.get32_total` | `FIX9/OrdersBytes.lean` |  |
 | `state/reward.rs` | 30 | `CloseRewardVNext::encode` | Proven | `P3.RewardEnc.encode_spec` | `P3/RewardEnc.lean` |  |
 | `state/reward.rs` | 56 | `CloseRewardVNext::decode` | Proven, on shared models of Rust `core` | `P3.RewardDec.decode_spec` | `P3/RewardDec.lean` |  |
-| `state/reward.rs` | 84 | `read_array` | Proven | `P3.RewardDec.read_array_eq` | `P3/RewardDec.lean` |  |
+| `state/reward.rs` | 84 | `read_array` | Proven | `FIX9.RewardBytes.read_array_total` | `FIX9/RewardBytes.lean` |  |
 | `state/reward.rs` | 93 | `read_u64` | Proven | `P3.RewardDec.read_u64_eq` | `P3/RewardDec.lean` |  |
