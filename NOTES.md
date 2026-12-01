@@ -1423,7 +1423,7 @@ No theorem uses the extraction `Ring65b` yet.
      (whitespace only). Each is part of the private overlay.
    - Same text. For the private overlay the claim "the theorems hold on the program's text" rests on
      a byte comparison of the Lean files (empty `diff`, and for `OrderIntentVNext::decode` the
-     re-indentation `tools/reflow.py`, whitespace only).
+     re-indentation script of the overlay, whitespace only).
    - Shared types. The program's extractions are compiled with the overlay's type declarations,
      whose text equals the program's extraction of the same types but for the `Source:` positions of
      comments. The functions are compared by the Lean kernel (item 5); the type declarations by text
