@@ -122,7 +122,7 @@ accounting/pool.rs	83	pool_lp_fee_claim_delta	core models	yes	RealEquiv.PoolC.fe
 accounting/pool.rs	92	pending_pool_lp_position_fee_claim	core models	yes	RealEquiv.PoolFeeC.pending_refines	RealEquiv/PoolFeeC.lean	
 accounting/pool.rs	107	checkpoint_pool_lp_position_fees	core models	yes	RealEquiv.PoolFeeC.checkpoint_refines	RealEquiv/PoolFeeC.lean	
 accounting/pool.rs	118	decode_pool_v2_unresolved_lp_position_count	plain		RealEquiv.PoolCountC.decode_count_value	RealEquiv/PoolCountC.lean	
-accounting/pool.rs	132	encode_pool_v2_unresolved_lp_position_count	core models	yes	Instances.Pool.refines	Instances/Pool.lean	
+accounting/pool.rs	132	encode_pool_v2_unresolved_lp_position_count	plain		FIX6.PoolCount.encode_total	FIX6/PoolCount.lean	
 accounting/position.rs	4	candidate_open_pool_fee	core models	yes	RXA.InstFee.refines	RXA/InstFee.lean	
 accounting/position.rs	103	candidate_open_allocation_with_pool_fee	core models	yes	P14.InstFee.refines	P14/InstFee.lean	
 accounting/position.rs	129	candidate_open_allocation	core models	yes	P14.OA.open_full	P14/OA.lean	

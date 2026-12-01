@@ -15,8 +15,8 @@ its file in that tree, so that a reader with the extraction can find it.
 
 | Column | Functions |
 |---|---:|
-| Proven | 246 |
-| Proven, on shared models of Rust `core` | 295 |
+| Proven | 247 |
+| Proven, on shared models of Rust `core` | 294 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
@@ -25,13 +25,13 @@ its file in that tree, so that a reader with the extraction can find it.
 | Not proven | 0 |
 | **Total** | **543** |
 
-Rows on shared models of Rust `core` that rest only on compared models: 295 of 295.
+Rows on shared models of Rust `core` that rest only on compared models: 294 of 294.
 
 | Rust module | Functions | Proven | Proven, on shared models of Rust `core` | For a stated domain | Under a stated hypothesis | On a hand-written model | One direction | On a rewritten form | Not proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `accounting::close` | 15 | 3 | 11 | 1 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::liquidation` | 14 | 4 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::pool` | 7 | 1 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::pool` | 7 | 2 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::position` | 7 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::ring` | 5 | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 |
 | `accounting::solvency` | 38 | 17 | 21 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -122,7 +122,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting/pool.rs` | 92 | `pending_pool_lp_position_fee_claim` | Proven, on shared models of Rust `core` | `RealEquiv.PoolFeeC.pending_refines` | `RealEquiv/PoolFeeC.lean` |  |
 | `accounting/pool.rs` | 107 | `checkpoint_pool_lp_position_fees` | Proven, on shared models of Rust `core` | `RealEquiv.PoolFeeC.checkpoint_refines` | `RealEquiv/PoolFeeC.lean` |  |
 | `accounting/pool.rs` | 118 | `decode_pool_v2_unresolved_lp_position_count` | Proven | `RealEquiv.PoolCountC.decode_count_value` | `RealEquiv/PoolCountC.lean` |  |
-| `accounting/pool.rs` | 132 | `encode_pool_v2_unresolved_lp_position_count` | Proven, on shared models of Rust `core` | `Instances.Pool.refines` | `Instances/Pool.lean` |  |
+| `accounting/pool.rs` | 132 | `encode_pool_v2_unresolved_lp_position_count` | Proven | `FIX6.PoolCount.encode_total` | `FIX6/PoolCount.lean` |  |
 | `accounting/position.rs` | 4 | `candidate_open_pool_fee` | Proven, on shared models of Rust `core` | `RXA.InstFee.refines` | `RXA/InstFee.lean` |  |
 | `accounting/position.rs` | 103 | `candidate_open_allocation_with_pool_fee` | Proven, on shared models of Rust `core` | `P14.InstFee.refines` | `P14/InstFee.lean` |  |
 | `accounting/position.rs` | 129 | `candidate_open_allocation` | Proven, on shared models of Rust `core` | `P14.OA.open_full` | `P14/OA.lean` |  |
