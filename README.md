@@ -5,7 +5,7 @@ holds the arithmetic and the accounting of the exchange (margin, PnL, funding, e
 quotes, liquidation, solvency, oracle evidence and the account encodings).
 
 <!-- census:begin -->
-**543 of 543 functions proven on every input.** 3,240 theorems in 501 modules, no `sorry`,
+**543 of 543 functions proven on every input.** 3,246 theorems in 501 modules, no `sorry`,
 no axiom beyond the three standard ones of Lean.
 
 | Column | Functions |

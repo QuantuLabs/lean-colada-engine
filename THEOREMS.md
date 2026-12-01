@@ -1440,6 +1440,16 @@ commit d8a4d29f; Rust `oracle::caps`.
   gives `None` when a real leg has no support, else the common support of the real legs.
 - `overlap_sampled_inside`: an accepted sampled leg set gives a common support `(s, e)` with
   `s ≤ e`, at least 120 s long, inside the interval of every leg that is not `POINT`.
+- `divLimbs_fold_div`, `divLimbsAt_div` (from `divLimbs_fold_five`): on the specification
+  `divLimbsAt` of `div_limbs` at 5b65de6c, for a divisor in `(0, 2^64]` and a starting remainder
+  below it, the five limbs returned are the base-`2^64` digits of
+  `⌊(rem · 2^320 + Σ wᵢ · 2^(64i)) / divisor⌋` (limbs least significant first, as the Rust array)
+  and the remainder after the last step is the remainder of that division.
+- `divLimbsAt_above_two_pow_64`: by evaluation, above `2^64` the limbs are not the quotient:
+  `[0, 0, 0, 0, 1]` by `2^64 + 1` gives five zero limbs, the quotient being
+  `2^192 − 2^128 + 2^64 − 1`.
+- `divLimbsAt_pow_ten`, `divLimbsAt_pow_ten_witness`: at the divisors `sampled_floor_usdc` passes,
+  `10^d` with `d ≤ 18` and the remainder 0, the limbs are the digits of `⌊Σ wᵢ · 2^(64i) / 10^d⌋`.
 
 ## Feed depth and live cap
 [`Headline/OracleFeedDepth.lean`](Headline/OracleFeedDepth.lean),
