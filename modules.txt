@@ -427,3 +427,6 @@ Headline.SolvencyDecoders
 Spec.CrossHelpers
 Interface.CrossHelpers
 Headline.CrossHelpers
+Spec.MatcherHelpers
+Interface.MatcherHelpers
+Headline.MatcherHelpers
