@@ -648,6 +648,7 @@ Interface.Basic Interface.Refines.ok_spec
 Interface.Basic Interface.Refines.err_spec
 Interface.Basic Interface.Refines.spec_ok
 Interface.Basic Interface.Refines.spec_err
+Interface.Basic Interface.mapError_ok
 Interface.Bytes Interface.ReadsAt.fits
 Interface.Bytes Interface.ReadsAt.short
 Headline.ExitTimeout Headline.ExitTimeout.timeout_never_fails

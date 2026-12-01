@@ -28,12 +28,10 @@ open Interface.Incentive RealSpec.Incentive
 
 variable {m : Model}
 
-/-- An `Except` whose `mapError` is `.ok w` is `.ok w`. -/
+/-- An `Except` whose `mapError` is `.ok w` is `.ok w` (`Interface.mapError_ok`). -/
 theorem mapError_ok {ε ε' α : Type} {f : ε → ε'} {x : Except ε α} {w : α}
-    (h : x.mapError f = .ok w) : x = .ok w := by
-  cases x with
-  | error e => cases h
-  | ok v => cases h; rfl
+    (h : x.mapError f = .ok w) : x = .ok w :=
+  Interface.mapError_ok h
 
 /-- A successful liquidation moves the reward from the bucket's free atoms to the margin's payable
     claims: their sum is unchanged. The reward is 5 % of the released atoms rounded down, at most

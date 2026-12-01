@@ -29,12 +29,10 @@ open Interface.Exposure RealSpec.ExposureM RealSpec.ExposureRiskM
 
 variable {m : Model}
 
-/-- An `Except` whose `mapError` is `.ok w` is `.ok w`. -/
+/-- An `Except` whose `mapError` is `.ok w` is `.ok w` (`Interface.mapError_ok`). -/
 theorem mapError_ok {ε ε' α : Type} {f : ε → ε'} {x : Except ε α} {w : α}
-    (h : x.mapError f = .ok w) : x = .ok w := by
-  cases x with
-  | error e => cases h
-  | ok v => cases h; rfl
+    (h : x.mapError f = .ok w) : x = .ok w :=
+  Interface.mapError_ok h
 
 /-- An accepted post-trade notional is at most `2^44`, the policy cap, `κ` of the free equity
     and the open-interest share `bps` of the free equity. -/

@@ -70,4 +70,13 @@ theorem spec_err (h : Refines code x f s) {c : Nat} (hs : s = .error c) :
   | Err e => exact ⟨e, hr, Except.error.inj hrs⟩
 
 end Refines
+
+/-- An `Except` whose `mapError` is `.ok w` is `.ok w`: `mapError` changes the error only. The
+    `mapError_ok` of the `Headline` modules are this theorem under the name their proofs use. -/
+theorem mapError_ok {ε ε' α : Type} {f : ε → ε'} {x : Except ε α} {w : α}
+    (h : x.mapError f = .ok w) : x = .ok w := by
+  cases x with
+  | error e => cases h
+  | ok v => cases h; rfl
+
 end Interface

@@ -28,12 +28,10 @@ open Interface.CloseReward RealSpec.CloseReward
 
 variable {m : Model}
 
-/-- An `Except` whose `mapError` is `.ok w` is `.ok w`. -/
+/-- An `Except` whose `mapError` is `.ok w` is `.ok w` (`Interface.mapError_ok`). -/
 theorem mapError_ok {ε ε' α : Type} {f : ε → ε'} {x : Except ε α} {w : α}
-    (h : x.mapError f = .ok w) : x = .ok w := by
-  cases x with
-  | error e => cases h
-  | ok v => cases h; rfl
+    (h : x.mapError f = .ok w) : x = .ok w :=
+  Interface.mapError_ok h
 
 /-- A successful claim: the reward and the margin name the same market, and the expected
     revision and paid nonce were the reward's; the payout is the liquidation atoms plus the

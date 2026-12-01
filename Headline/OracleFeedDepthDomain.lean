@@ -428,7 +428,7 @@ theorem lower_inside_of_answer (h : Interface.OracleFeedDepthDomain.Refines m)
 /-! ## An account of 651 zero bytes -/
 
 /-- The hypotheses of the theorems of this file hold for a concrete account: `zeros651` is in the
-    domain. -/
+    domain (`Interface.OracleFeedDepthDomain.domain_zeros651`, under the name of this file). -/
 theorem domain_witness : Domain zeros651 := domain_zeros651
 
 /-- A witness of the premise of `live_err` and `feed_depth_live_error_on`: on 651 zero bytes, the
