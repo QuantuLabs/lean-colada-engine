@@ -12,8 +12,6 @@ Hand-written specification of the LP pool accounting of the engine of the Colada
 margin account (`state/accounts.rs:391`): natural numbers only, nothing extracted.
 -/
 
-set_option linter.deprecated false
-
 namespace RealSpec.Pool
 
 /-- Errors of the pool functions. -/
@@ -76,6 +74,7 @@ def poolAdd (m : Margin) (capital supply minOut denominator : Nat) : Except Pool
     | .error e => .error e
     | .ok _ => .ok (addCapital m capital, minted capital supply denominator)
 
+set_option linter.deprecated false in
 /-- A successful add never issues more shares than the contribution's exact proportion, misses it
     by less than one share, mints at least `max 1 minOut`, moves exactly `capital` into backing and
     recognized atoms, and leaves the free user atoms of the account unchanged. -/

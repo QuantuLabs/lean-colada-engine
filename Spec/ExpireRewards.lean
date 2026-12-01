@@ -27,8 +27,6 @@ it.
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.ExpireRewards
 
 /-- The largest `u64`. -/
@@ -162,6 +160,7 @@ theorem free_after {g : Margin} {d : Nat} (hd : d ≤ g.claims) : free (after g 
   rw [hn]
   rfl
 
+set_option linter.deprecated false in
 /-- An expiry never pays more than the pending rewards: a successful expiry was made on the
     margin's own market, once ready, on a margin the encoder accepts; the creator surplus is at
     most the pending settler reward atoms, and the rest of them (the backing delta) moves from the

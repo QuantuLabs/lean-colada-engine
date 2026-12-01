@@ -19,8 +19,6 @@ A hand-written model: `Interface.Pool` states the equality of the extracted func
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.PoolM
 
 /-- Errors of the pool functions. -/
@@ -83,6 +81,7 @@ def poolAdd (m : Margin) (capital supply minOut denominator : Nat) : Except Pool
     | .error e => .error e
     | .ok _ => .ok (addCapital m capital, minted capital supply denominator)
 
+set_option linter.deprecated false in
 /-- A successful add never issues more shares than the contribution's exact proportion, misses it
     by less than one share, mints at least `max 1 minOut`, moves exactly `capital` into backing and
     recognized atoms, and leaves the free user atoms of the account unchanged. -/

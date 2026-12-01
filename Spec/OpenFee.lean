@@ -24,8 +24,6 @@ A hand-written model: `Interface.OpenFee` states the equality of the extracted f
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace Spec.OpenFee
 open RealSpec.OpenAllocation
 

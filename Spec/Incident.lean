@@ -18,8 +18,6 @@ A hand-written model: `Interface.Incident` states the equality of the extracted 
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.Incident
 
 /-- The largest `u64`. -/

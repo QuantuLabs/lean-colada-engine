@@ -13,8 +13,6 @@ Hand-written specification of the LP fee checkpoint of `programs/engine/src/acco
 (commit 8f7606dd), on natural numbers. Nothing here is extracted.
 -/
 
-set_option linter.deprecated false
-
 namespace RealSpec.PoolFee
 open RealSpec.Pool
 
@@ -36,6 +34,7 @@ def checkpointFees (shares pending checkpoint acc : Nat) : Except PoolError Nat 
   | .error e => (.error e, checkpoint, pending)
   | .ok v => (.ok v, acc, v)
 
+set_option linter.deprecated false in
 /-- A second checkpoint at the same accumulator credits nothing more. -/
 theorem checkpoint_twice {sh p c a v : Nat} (h : pendingClaim sh p c a = .ok v) :
     pendingClaim sh v a a = .ok v := by

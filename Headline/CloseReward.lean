@@ -23,8 +23,6 @@ code and the proofs that it satisfies them are kept outside this repository.
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
-set_option linter.deprecated false
-
 namespace Headline.CloseReward
 open Interface.CloseReward RealSpec.CloseReward
 
@@ -62,6 +60,7 @@ theorem claim_pays_within (h : Refines m) {r : m.R} {g : m.M} {vault ex en : Std
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, congrArg Reward.liq h12,
     congrArg Reward.settle h12, k1, k2⟩
 
+set_option linter.deprecated false in
 /-- A claim or a forfeit whose reward and margin name different markets, incarnations,
     collateral descriptors or descriptor hashes, or whose expected revision or paid nonce is not
     the reward's, is refused with `StateVersionMismatch` (35). -/
@@ -111,6 +110,7 @@ theorem accrue_adds (h : Refines m) {r : m.R} {k : m.K} {atoms ex : Std.U64} {ep
   obtain ⟨a1, a2, a3, a4, a5⟩ := accrue_ok hs
   exact ⟨a1, a2, a3, a4, a5, h.accrue_keeps r k atoms ex ep n hx⟩
 
+set_option linter.deprecated false in
 /-- An accrual whose expected revision is not the reward's is refused with
     `StateVersionMismatch` (35). -/
 theorem accrue_refused (h : Refines m) {r : m.R} {k : m.K} {atoms ex : Std.U64} {ep : Std.U32}

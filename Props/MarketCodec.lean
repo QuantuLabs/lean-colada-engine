@@ -25,14 +25,13 @@ Proven on the specification only; `Headline.MarketCodec` states them on the extr
 namespace Props.MarketCodec
 open Spec.CodecBytes Spec.MarketCodec
 
-set_option linter.unusedSimpArgs false
-
 theorem DISC_length : DISC.length = 8 := by decide
 
 theorem bytes_length (r : Record) (h : Fits r) : (bytes r).length = 576 := by
   obtain ⟨f0, f1, f2, f3, f4, f5, ⟨k6, -⟩, ⟨k7, -⟩, ⟨k8, -⟩, ⟨k9, -⟩, ⟨k10, -⟩, ⟨k11, -⟩, f12, f13, f14, ⟨k15, -⟩, f16, f17, f18, f19, f20, f21, ⟨k22, -⟩, ⟨k23, -⟩, ⟨k24, -⟩, ⟨k25, -⟩, f26, f27, f28, f29, f30, f31, f32, f33, f34, f35, f36, f37, f38, f39, f40, f41, f42, f43, f44, f45, ⟨k46, -⟩, ⟨k47, -⟩, f48⟩ := h
   simp only [bytes, List.length_append, DISC_length, List.length_cons, List.length_nil, k6, k7, k8, k9, k10, k11, k15, k22, k23, k24, k25, k46, k47, le_length, zeros_length, Nat.reduceAdd]
 
+set_option linter.unusedSimpArgs false in
 set_option maxHeartbeats 4000000 in
 /-- The fields read from the bytes of a record that fits are the record's: each field is written
     at the offset `decode` reads it from. -/
@@ -70,6 +69,7 @@ theorem fields_bytes (r : Record) (h : Fits r) : fields (bytes r) = r := by
     seg_append_right, List.length_append, DISC_length, List.length_cons, List.length_nil, k6, k7, k8, k9, k10, k11, k15, k22, k23, k24, k25, k46, k47, le_length, zeros_length, seg_self,
     List.headD_cons, e3, e4, e5, e13, e16, e17, e18, e19, e20, e21, e26, e27, e28, e29, e30, e31, e32, e33, e34, e35, e36, e37, e41, e42, e43, e44, e45, e48, Nat.reduceAdd, Nat.reduceSub]
 
+set_option linter.unusedSimpArgs false in
 /-- The bytes of a record that fits pass the checks of `header`. -/
 theorem header_bytes (r : Record) (h : Fits r) : header (bytes r) = true := by
   have hlen := bytes_length r h
@@ -79,6 +79,7 @@ theorem header_bytes (r : Record) (h : Fits r) : header (bytes r) = true := by
     List.length_append, DISC_length, List.length_cons, List.length_nil, k6, k7, k8, k9, k10, k11, k15, k22, k23, k24, k25, k46, k47, le_length, zeros_length, seg_self, beq_self_eq_true,
     Bool.and_self, Bool.and_true, Bool.true_and, Nat.reduceAdd, Nat.reduceSub]
 
+set_option linter.unusedSimpArgs false in
 /-- `decode` of the bytes of a record that fits its Rust types and passes the checks of `valid`
     returns the record. -/
 theorem decode_bytes (r : Record) (hf : Fits r) (hv : valid r = true) :
@@ -98,6 +99,7 @@ theorem seg_one (b : List Nat) (off : Nat) (h : off + 1 ≤ b.length) :
   match hs : seg b off 1, hl with
   | [x], _ => exact ⟨x, rfl⟩
 
+set_option linter.unusedSimpArgs false in
 /-- Bytes that pass the checks of `header` are the bytes of the fields read from them. -/
 theorem bytes_fields (b : List Nat) (hb : Bytes b) (hh : header b = true) :
     bytes (fields b) = b := by
@@ -117,6 +119,7 @@ theorem bytes_fields (b : List Nat) (hb : Bytes b) (hh : header b = true) :
   simp (disch := omega) only [seg_append_seg, seg_append_seg']
   exact seg_all b _ (by rw [hl])
 
+set_option linter.unusedSimpArgs false in
 /-- `decode` accepts exactly the bytes that pass the checks of `header` and whose fields pass the
     checks of `valid`; it returns these fields. -/
 theorem decode_ok_iff (b : List Nat) (r : Record) :
@@ -171,19 +174,23 @@ theorem decode_length (b : List Nat) (h : b.length ≠ 576) :
     decode b = .error VNEXT_ACCOUNT_LENGTH := by
   simp only [decode, h, ne_eq, not_false_eq_true, ↓reduceIte]
 
+set_option linter.unusedSimpArgs false in
 theorem decode_discriminator (b : List Nat) (h1 : b.length = 576) (h : seg b 0 8 ≠ DISC) :
     decode b = .error VNEXT_ACCOUNT_DISCRIMINATOR := by
   simp only [decode, h1, h, ne_eq, eq_self_iff_true, not_true_eq_false, not_false_eq_true, ↓reduceIte]
 
+set_option linter.unusedSimpArgs false in
 theorem decode_version (b : List Nat) (h1 : b.length = 576) (h2 : seg b 0 8 = DISC)
     (h : seg b 8 1 ≠ [1]) : decode b = .error VNEXT_ACCOUNT_VERSION := by
   simp only [decode, h1, h2, h, ne_eq, eq_self_iff_true, not_true_eq_false, not_false_eq_true, ↓reduceIte]
 
+set_option linter.unusedSimpArgs false in
 theorem decode_reserved (b : List Nat) (h1 : b.length = 576) (h2 : seg b 0 8 = DISC)
     (h3 : seg b 8 1 = [1]) (h : seg b 11 5 ≠ zeros 5) :
     decode b = .error VNEXT_ACCOUNT_RESERVED := by
   simp only [decode, h1, h2, h3, h, ne_eq, eq_self_iff_true, not_true_eq_false, not_false_eq_true, ↓reduceIte]
 
+set_option linter.unusedSimpArgs false in
 theorem decode_close_phase (b : List Nat) (hh : header b = true)
     (h : 4 < (seg b 463 1).headD 0) : decode b = .error VNEXT_ACCOUNT_RESERVED := by
   simp only [header, Bool.and_eq_true, beq_iff_eq] at hh
@@ -191,6 +198,7 @@ theorem decode_close_phase (b : List Nat) (hh : header b = true)
   have h5 : 4 < (fields b).close_phase := h
   simp only [decode, h1, h2, h3, h4, h5, ne_eq, eq_self_iff_true, not_true_eq_false, ↓reduceIte]
 
+set_option linter.unusedSimpArgs false in
 theorem decode_consts (b : List Nat) (hh : header b = true) (h5 : (seg b 463 1).headD 0 ≤ 4)
     (h : consts (fields b) = false) : decode b = .error VNEXT_ACCOUNT_VERSION := by
   simp only [header, Bool.and_eq_true, beq_iff_eq] at hh

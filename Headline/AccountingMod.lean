@@ -28,8 +28,6 @@ code and the proofs that it satisfies them are kept outside this repository.
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
-set_option linter.deprecated false
-
 namespace Headline.AccountingMod
 open Interface.AccountingMod RealSpec.AccountingMod ColadaEngineM
 

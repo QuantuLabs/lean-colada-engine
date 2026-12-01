@@ -28,8 +28,6 @@ functions.
 namespace Props.OrderIntentCodec
 open Spec.CodecBytes Spec.OrderIntentCodec
 
-set_option linter.unusedSimpArgs false
-
 /-! ## The readings of an `i64` -/
 
 /-- The 64 bits of an `i64` are below `2^64`. -/
@@ -143,6 +141,7 @@ theorem fields_bytes (r : Record) (h : Fits r) : fields (bytes r) = r := by
     le8 _ (i64Bits_lt _ h.created_unix_ts), i64Of_i64Bits _ h.created_unix_ts,
     le8 _ h.max_live_risk_quote_e6, le8 _ h.max_pool_fee_quote_e6, Nat.reduceAdd, Nat.reduceSub]
 
+set_option linter.unusedSimpArgs false in
 /-- The bytes of a record that fits pass the checks of `decode`. -/
 theorem header_bytes (r : Record) (h : Fits r) : header (bytes r) = true := by
   have hlen := bytes_length r h

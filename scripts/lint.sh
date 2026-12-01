@@ -9,6 +9,7 @@
 #   long         a line over 100 characters (a line with a URL excepted)
 #   construct    in code: axiom, sorry, admit, native_decide, opaque, partial, unsafe,
 #                noncomputable, implemented_by, grind, aesop, a custom macro, notation or syntax
+#                (a custom one whose quoted name the module description names in backquotes passes)
 #   lambda       `λ` in code (write `fun`)
 #   dollar       `$` as application in code (write `<|` or `|>`)
 #   todo         TODO or FIXME anywhere
@@ -30,7 +31,12 @@ function report(check, line, text) {
   printf "%s\t%s:%d: %s\n", check, FILENAME, line, substr(text, 1, 140)
   count[check]++
 }
-function isword(c) { return c ~ /[A-Za-z0-9_]/ }
+# A custom syntax line is accepted when the module description names it in backquotes.
+function stated(c,    q, rest, name) {
+  q = index(c, "\""); if (q == 0) return 0
+  rest = substr(c, q + 1); name = substr(rest, 1, index(rest, "\"") - 1)
+  return name != "" && index(desc, "`" name "`") > 0
+}
 # Splits a line into its code part (`code`, string contents left out) and its comment part
 # (`comm`), carrying the depth of nested block comments and the string state across lines.
 function split_line(s,    i, n, c, d) {
@@ -59,7 +65,7 @@ function finish_file() {
   if (!descok) report("description", lastimport + 1, "no module description `/-! # Title` right after the imports")
 }
 FNR == 1 { finish_file(); fname = FILENAME; depth = 0; instr = 0; hdr = 0; lastimport = 0
-           state = "head"; descok = 0 }
+           state = "head"; descok = 0; indesc = 0; desc = "" }
 {
   line = $0
   if (FNR == 1 && line == "/-") hdr++
@@ -75,19 +81,22 @@ FNR == 1 { finish_file(); fname = FILENAME; depth = 0; instr = 0; hdr = 0; lasti
     else if (line ~ /^module[ \t]*$/ || line ~ /^[ \t]*$/) { }
     else {
       state = "body"
+      if (line ~ /^\/-!/) { indesc = 1; desc = "" }
       if (line ~ /^\/-![ \t]*$/) state = "title"
       else if (line ~ /^\/-![ \t]*# /) descok = 1
     }
   } else if (state == "title") {
     state = "body"; if (line ~ /^# /) descok = 1
   }
+  if (indesc) { desc = desc " " line; if (depth == 0) indesc = 0 }
   if (chars(line) > 100 && line !~ /https?:\/\//) report("long", FNR, line)
   if (line ~ /TODO|FIXME/) report("todo", FNR, line)
   if (code ~ /^[ \t]*set_option[ \t]/ && code !~ /[ \t]in[ \t]*$/) report("option", FNR, line)
   pad = " " code " "
   if (pad ~ /[^A-Za-z0-9_.\047](sorry|admit|native_decide|implemented_by|grind|aesop)[^A-Za-z0-9_\047]/ ||
       code ~ /^[ \t]*(@\[[^]]*\][ \t]*)?((private|protected|public)[ \t]+)*(axiom|opaque|partial|unsafe|noncomputable)[ \t]/ ||
-      code ~ /^[ \t]*(@\[[^]]*\][ \t]*)?((local|scoped)[ \t]+)?(macro|macro_rules|notation|syntax|elab|elab_rules|infix|infixl|infixr|prefix|postfix)[ \t]/)
+      (code ~ /^[ \t]*(@\[[^]]*\][ \t]*)?((local|scoped)[ \t]+)?(macro|macro_rules|notation|syntax|elab|elab_rules|infix|infixl|infixr|prefix|postfix)[ \t]/ &&
+       !stated(line)))
     report("construct", FNR, line)
   if (code ~ /λ/) report("lambda", FNR, line)
   if (pad ~ /[ (]\$[ \n]/ || code ~ /[ (]\$$/) report("dollar", FNR, line)

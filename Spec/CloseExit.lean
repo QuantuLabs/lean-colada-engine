@@ -22,8 +22,6 @@ extracted functions with it.
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.CloseExit
 
 /-- `decrease_remaining_allocated_atoms` for an allocation `allocated`, a position of size `size`
@@ -33,6 +31,7 @@ namespace RealSpec.CloseExit
 def remaining (allocated size reduce : Nat) : Option Nat :=
   if reduce = 0 ∨ size ≤ reduce then none else some (allocated - allocated * reduce / size)
 
+set_option linter.deprecated false in
 /-- The allocation a partial close keeps is the remaining proportion
     `allocated · (size − reduce) / size` rounded up, and at most the allocation: the released slice
     is the reduced proportion rounded down. -/
@@ -57,6 +56,7 @@ theorem remaining_ceil {allocated size reduce v : Nat}
     rw [Nat.sub_mul, Nat.mul_sub]
     refine ⟨?_, ?_, Nat.sub_le _ _⟩ <;> omega
 
+set_option linter.deprecated false in
 /-- The refusal of `decrease_remaining_allocated_atoms`: exactly a zero reduction or one at least
     the position's size. -/
 theorem remaining_none_iff (allocated size reduce : Nat) :
@@ -104,6 +104,7 @@ def price (bound lower upper : Nat) (fill : Option Nat) (buy : Bool) (limit : Na
         (buy = false ∧ execution lower upper f buy recovery < limit) then .error .boundsExceeded
     else .ok (execution lower upper f buy recovery, max bound (execution lower upper f buy recovery))
 
+set_option linter.deprecated false in
 /-- A successful degraded close answers its execution and a bound at least the execution and at
     least the bound passed in; the execution is not 0. -/
 theorem price_ok {bound lower upper limit : Nat} {fill : Option Nat} {buy recovery : Bool}

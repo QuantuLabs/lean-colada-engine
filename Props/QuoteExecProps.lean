@@ -15,8 +15,6 @@ Pure integer arithmetic.
 -/
 
 namespace RealSpec.Quote
-set_option linter.deprecated false
-set_option maxHeartbeats 8000
 
 /-- The premium cap of a market, `⌊maxTotal · 2³² / 10⁴⌋` (Q32). -/
 def premiumCap (maxTotal : Nat) : Nat := maxTotal * 2 ^ 32 / 10000
@@ -46,18 +44,21 @@ theorem q32_of_small (w : Nat) (hw : w < 2 ^ 16) (neg : Bool) :
 theorem premiumCap_mono {a b : Nat} (h : a ≤ b) : premiumCap a ≤ premiumCap b :=
   Nat.div_le_div_right (Nat.mul_le_mul_right _ h)
 
+set_option linter.deprecated false in
 theorem q32_pos (w : Nat) (hw : w < 2 ^ 16) :
     q32FromSignedBps (w : Int) = .ok ((premiumCap w : Nat) : Int) := by
   have h := q32_of_small w hw false
   rw [if_neg Bool.false_ne_true, if_neg Bool.false_ne_true] at h
   exact h
 
+set_option linter.deprecated false in
 theorem q32_neg (w : Nat) (hw : w < 2 ^ 16) :
     q32FromSignedBps (-(w : Int)) = .ok (-((premiumCap w : Nat) : Int)) := by
   have h := q32_of_small w hw true
   rw [if_pos rfl, if_pos rfl] at h
   exact h
 
+set_option linter.deprecated false in
 /-- The target premium of a skew is never larger (in absolute value) than the premium cap. -/
 theorem derive_le_cap {s : Int} {p d M : Nat} {t : Int} (hM : M < 2 ^ 16)
     (h : deriveInventoryPremium s p d M = .ok t) : t.natAbs ≤ premiumCap M := by
@@ -74,6 +75,7 @@ theorem derive_le_cap {s : Int} {p d M : Nat} {t : Int} (hM : M < 2 ^ 16)
     · rw [if_pos hs, q32_neg w hw16] at h; cases h; omega
     · rw [if_neg hs, q32_pos w hw16] at h; cases h; omega
 
+set_option linter.deprecated false in
 /-- Below `maxTotal < 2¹⁶` and with a non-zero depth the target premium always exists. -/
 theorem derive_ok {s : Int} {p d M : Nat} (hM : M < 2 ^ 16) (hd : d ≠ 0) :
     ∃ t, deriveInventoryPremium s p d M = .ok t := by
@@ -95,6 +97,7 @@ theorem smoothed_le_cap {prev target n : Int} {C : Nat} (hp : prev.natAbs ≤ C)
   · obtain ⟨n', hn', h1, h2⟩ := smoothedPremium_down hle
     rw [h] at hn'; cases hn'; omega
 
+set_option linter.deprecated false in
 /-- Premium-cap invariant: a state whose premium is within the cap of its market moves to a state
     whose premium is within the same cap. -/
 theorem inventoryTransition_prem_cap {m : Market} {b : Runtime} {delta ns np : Int}
@@ -118,6 +121,7 @@ theorem inventoryTransition_prem_cap {m : Market} {b : Runtime} {delta ns np : I
         exact smoothed_le_cap hprev (derive_le_cap hM hd) hn
   · rw [if_pos h1] at h; cases h
 
+set_option linter.deprecated false in
 /-- The transition is refused exactly when the new skew leaves `i64` (`Overflow`) or, for a
     non-zero new skew, when the depth is zero (`InvalidState`). -/
 theorem inventoryTransition_ok_iff (m : Market) (b : Runtime) (delta : Int)
@@ -153,6 +157,7 @@ theorem effectiveTotalSpread_depth0 (base mt p vm ve : Nat) (s : Int) :
 theorem applyPremium_sat_ok (price : Nat) (prem : Int) :
     ∃ r, applyPremium price prem true = .ok r := ⟨_, rfl⟩
 
+set_option linter.deprecated false in
 /-- A premium-moved price is in `[1, u64::MAX]`. -/
 theorem applyPremium_range {price : Nat} {prem : Int} {sat : Bool} {mark : Nat}
     (h : applyPremium price prem sat = .ok mark) : 1 ≤ mark ∧ mark ≤ U64_MAX := by
@@ -168,6 +173,7 @@ theorem applyPremium_range {price : Nat} {prem : Int} {sat : Bool} {mark : Nat}
     cases h
     omega
 
+set_option linter.deprecated false in
 /-- With no premium, an in-range price is unchanged. -/
 theorem applyPremium_zero {price : Nat} (sat : Bool) (h1 : 1 ≤ price) (h2 : price ≤ U64_MAX) :
     applyPremium price 0 sat = .ok price := by
@@ -181,6 +187,7 @@ theorem applyPremium_zero {price : Nat} (sat : Bool) (h1 : 1 ≤ price) (h2 : pr
     have e2 : max 1 (min (price : Int) (U64_MAX : Int)) = price := by omega
     rw [e2]; rfl
 
+set_option linter.deprecated false in
 /-- A zero spread leaves an in-range price unchanged, for both sides and both modes. -/
 theorem applySpread_zero {mark : Nat} (size : Int) (sat : Bool) (h1 : 1 ≤ mark)
     (h2 : mark ≤ U64_MAX) : applySpread mark 0 size sat = .ok mark := by
@@ -235,6 +242,7 @@ theorem quoteExecution_bounds {m : Market} {b : Runtime} {delta : Int} {sat : Bo
           exact ⟨rfl, mark, hmark, h1, h2, h3, h4, fun hs => applySpread_buyer h2 hs hex,
             fun hs => applySpread_seller h1 hs hex⟩
 
+set_option linter.deprecated false in
 /-- Flat case: base spread 0, no volatility, a trade that brings the skew back to 0 and an
     in-range point give total spread 0, premium 0 and execution price = point. -/
 theorem quoteExecution_flat {m : Market} {b : Runtime} {delta : Int} {sat : Bool} {q : Quote}
@@ -260,6 +268,7 @@ theorem quoteExecution_flat {m : Market} {b : Runtime} {delta : Int} {sat : Bool
     cases h
     exact ⟨rfl, rfl, rfl, rfl⟩
 
+set_option linter.deprecated false in
 /-- The transition is only ever refused with `Overflow` or `InvalidState`. -/
 theorem inventoryTransition_error {m : Market} {b : Runtime} {delta : Int} {e : Nat}
     (h : inventoryTransition m b delta = .error e) : e = OVERFLOW ∨ e = INVALID_STATE := by
@@ -351,6 +360,7 @@ theorem quoteExecution_sat_error {m : Market} {b : Runtime} {delta : Int} {e : N
       rw [hex] at h
       cases h
 
+set_option linter.deprecated false in
 /-- Checked-mode domain (sufficient): inside the creation bounds (`spread ≤ maxTotal ≤ 5000`), with
     the premium inside its cap (kept by every transition, `inventoryTransition_prem_cap`), a point
     in `[2, 2⁶²]`, a new skew that fits `i64` and a non-zero depth, the checked quote never
@@ -411,6 +421,7 @@ theorem quoteExecution_checked_ok (m : Market) (b : Runtime) (delta : Int)
   rw [hex]
   exact ⟨_, rfl⟩
 
+set_option linter.deprecated false in
 /-- The lower point bound of `quoteExecution_checked_ok` is needed: at point 1 with the most
     negative premium of a 5000 bps cap the checked mark is 0 and the step is refused. -/
 theorem applyPremium_point1_refused : applyPremium 1 (-(2 ^ 31)) false = .error OVERFLOW := by

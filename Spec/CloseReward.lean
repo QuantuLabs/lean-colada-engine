@@ -22,8 +22,6 @@ it.
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.CloseReward
 
 /-- The errors these functions raise: `StateVersionMismatch` (35), `Overflow` (12),
@@ -176,6 +174,7 @@ theorem forfeit_ok {r : Reward} {m : Margin} {same : Bool} {vault expRev expNonc
     obtain ⟨-, -, -, -, -, -, -, -, -, -, hp, hr, -⟩ := claim_ok h0
     exact ⟨rfl, rfl, hp, hr⟩
 
+set_option linter.deprecated false in
 /-- A claim or a forfeit is refused when the reward's revision or paid nonce is not the expected
     one. -/
 theorem claim_version {r : Reward} {m : Margin} {same : Bool} {vault expRev expNonce : Nat}
@@ -187,6 +186,7 @@ theorem claim_version {r : Reward} {m : Margin} {same : Bool} {vault expRev expN
   refine ⟨hc, ?_⟩
   unfold forfeit; rw [hc]
 
+set_option linter.deprecated false in
 /-- A successful accrual adds exactly `atoms` to the pending amount of its kind and grows the
     revision by one; a liquidation accrual keeps the settlement atoms and epoch; a settlement
     accrual keeps the liquidation atoms, and in a new epoch the settlement atoms are `atoms`. -/

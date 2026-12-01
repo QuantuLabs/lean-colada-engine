@@ -21,8 +21,6 @@ it.
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.SolvencyClose
 
 /-- The largest `u64`. -/
@@ -52,6 +50,7 @@ def spend (funded : Option (Nat × Nat)) (allocated entry loss gross : Nat) :
 theorem spend_none (allocated entry loss gross : Nat) :
     spend none allocated entry loss gross = some none := rfl
 
+set_option linter.deprecated false in
 /-- On a market with a funded loss, the call is refused exactly when the loss is above the
     allocated atoms, the gross credit above the entry notional or above the remaining allowance,
     or the spent total plus the gross credit passes `2^128 − 1`. -/
@@ -64,6 +63,7 @@ theorem spend_refused_iff (rem spent allocated entry loss gross : Nat) :
   · rw [if_pos h]; exact ⟨fun _ => h, fun _ => rfl⟩
   · rw [if_neg h]; exact ⟨fun hc => (nomatch hc), fun hc => absurd hc h⟩
 
+set_option linter.deprecated false in
 /-- An accepted call: the gross credit was at most the remaining allowance and the entry
     notional, and the loss at most the allocated atoms; the remaining allowance after it is the
     allowance before minus the gross credit plus the loss, capped at `2^64 − 1`; the spent total

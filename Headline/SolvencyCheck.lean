@@ -23,13 +23,12 @@ code and the proofs that it satisfies them are kept outside this repository.
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
-set_option linter.deprecated false
-
 namespace Headline.SolvencyCheck
 open Interface.SolvencyCheck RealSpec.SolvencyCheck
 
 variable {m : Model}
 
+set_option linter.deprecated false in
 /-- An observation passes `observation_is_identity_shape` only if it has the identity shape (no
     collateral input, observation or materialization slot, a zero ordered input hash, the
     collateral revision and valid-until slot equal to the ordinary snapshot's, and a collateral
@@ -119,6 +118,7 @@ theorem close_revision_refused (h : Refines m) {s : m.S} {o : m.O} {f : m.F} {p 
   | Ok u => exact absurd hrs.symm (closeAt_revision hr)
   | Err e => exact ⟨e, hx⟩
 
+set_option linter.deprecated false in
 /-- A solvency account that is not `Live` is refused by the live solvency check with
     `InvalidAccountData`. -/
 theorem close_not_live_refused (h : Refines m) {s : m.S} {o : m.O} {f : m.F} {p : m.P}
@@ -127,6 +127,7 @@ theorem close_not_live_refused (h : Refines m) {s : m.S} {o : m.O} {f : m.F} {p 
       m.code e = INVALID_DATA :=
   (h.close_live s o f p).spec_err (by unfold Model.closeSpec closeAt; rw [if_pos (Or.inl hl)])
 
+set_option linter.deprecated false in
 /-- The degraded check of a full close refuses with `StateVersionMismatch` an observation that
     does not agree with the account's last joint observation (equal on every field but the joint
     observation hash, the represented funding revision and the accepted feed OI revision). -/
@@ -137,6 +138,7 @@ theorem degraded_disagree_refused (h : Refines m) {s : m.S} {o : m.O} {f : m.F} 
   (h.close_degraded s o f p slot).spec_err (by
     unfold Model.degradedSpec; rw [ha, if_neg Bool.false_ne_true])
 
+set_option linter.deprecated false in
 /-- A full close passes the degraded check only with an observation that agrees with the
     account's last joint observation, and with every test of the live check passing at the issue
     slot in place of the observation's acceptance slot. -/

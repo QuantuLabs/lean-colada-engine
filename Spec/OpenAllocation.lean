@@ -21,8 +21,6 @@ extracted functions with it.
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.OpenAllocation
 
 /-- The largest `u64`. -/
@@ -108,6 +106,7 @@ def openAllocation (g : Margin) (t : Bucket) (same : Bool) (vault a : Nat) :
 
 /-! ## Properties -/
 
+set_option linter.deprecated false in
 /-- A successful allocation of `a` atoms: the margin and the bucket name the same market, which is
     `Active` without bad debt; the bucket had no allocated atoms and no open unsettled position;
     `a` is at least 1 and at most the bucket's free atoms and the market's free atoms; the bucket
@@ -161,6 +160,7 @@ theorem openAllocation_ok {g : Margin} {t : Bucket} {same : Bool} {vault a : Nat
     · omega
     · omega
 
+set_option linter.deprecated false in
 /-- The free atoms of the market after a successful allocation of `a` atoms, at the same vault
     balance below `2^64`, are its free atoms before, minus `a`. -/
 theorem marketFree_after {g : Margin} {t : Bucket} {same : Bool} {vault a : Nat}

@@ -25,8 +25,6 @@ it.
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.AccountingMod
 open ColadaEngineM
 
@@ -122,6 +120,7 @@ theorem collateralValue_spec {atoms pLo s : Nat} (hs : 0 < s) :
   rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm (n / dd) dd]
   omega
 
+set_option linter.deprecated false in
 /-- An admitted liquidation: the decimals have a scale `s`, the low price is not 0, the collateral
     value and the requirement fit in `u64`, the equity fits in `i128`, the equity is at most the
     requirement, and the answer is the equity and the requirement. -/
@@ -156,6 +155,7 @@ theorem maintenance_ok {atoms : Nat} {delta : Int} {notional bps pLo d : Nat} {e
     cases h
     exact ⟨s, rfl, h1, by omega, by omega, by omega, by omega, rfl, rfl⟩
 
+set_option linter.deprecated false in
 /-- The converse: under these conditions the liquidation is admitted with the equity and the
     requirement. -/
 theorem maintenance_of {atoms : Nat} {delta : Int} {notional bps pLo d s : Nat}
@@ -185,6 +185,7 @@ theorem maintenance_zero_price {atoms : Nat} {delta : Int} {notional bps d s : N
   rw [hs]
   rfl
 
+set_option linter.deprecated false in
 /-- A collateral value above `u64::MAX`: `Overflow`. -/
 theorem maintenance_value_overflow {atoms : Nat} {delta : Int} {notional bps pLo d s : Nat}
     (hs : collateralScale d = .ok s) (h1 : pLo ≠ 0) (h2 : U64_MAX < collateralValue atoms pLo s) :
@@ -194,6 +195,7 @@ theorem maintenance_value_overflow {atoms : Nat} {delta : Int} {notional bps pLo
   dsimp only
   rw [if_neg h1, if_pos h2]
 
+set_option linter.deprecated false in
 /-- An equity above `i128::MAX`: `Overflow`. -/
 theorem maintenance_equity_overflow {atoms : Nat} {delta : Int} {notional bps pLo d s : Nat}
     (hs : collateralScale d = .ok s) (h1 : pLo ≠ 0) (h2 : collateralValue atoms pLo s ≤ U64_MAX)
@@ -204,6 +206,7 @@ theorem maintenance_equity_overflow {atoms : Nat} {delta : Int} {notional bps pL
   dsimp only
   rw [if_neg h1, if_neg (by omega), if_pos h3]
 
+set_option linter.deprecated false in
 /-- A requirement above `u64::MAX`: `Overflow`. -/
 theorem maintenance_requirement_overflow {atoms : Nat} {delta : Int} {notional bps pLo d s : Nat}
     (hs : collateralScale d = .ok s) (h1 : pLo ≠ 0) (h2 : collateralValue atoms pLo s ≤ U64_MAX)
@@ -215,6 +218,7 @@ theorem maintenance_requirement_overflow {atoms : Nat} {delta : Int} {notional b
   dsimp only
   rw [if_neg h1, if_neg (by omega), if_neg (by omega), if_pos h4]
 
+set_option linter.deprecated false in
 /-- An equity above the requirement: `PositionAboveMaintenance`. -/
 theorem maintenance_above {atoms : Nat} {delta : Int} {notional bps pLo d s : Nat}
     (hs : collateralScale d = .ok s) (h1 : pLo ≠ 0) (h2 : collateralValue atoms pLo s ≤ U64_MAX)
@@ -265,6 +269,7 @@ theorem binding_ok_iff (same : Bool) : binding same = .ok () ↔ same = true := 
 section Ledger
 open RealSpec.OpenAllocation (Margin nonfree marketFree)
 
+set_option linter.deprecated false in
 /-- The ledger check accepts exactly when the vault holds at least the recognized raw atoms and the
     atoms that are not free (seed, allocated user, backing and payable claim atoms) sum to at most
     `u64::MAX` and to at most the recognized raw atoms; it then answers the market's free atoms,
@@ -299,6 +304,7 @@ theorem marketFree_ok_iff (g : Margin) (vault f : Nat) :
   · rintro ⟨-, -, -, rfl⟩
     rfl
 
+set_option linter.deprecated false in
 /-- A vault holding fewer raw atoms than the market recognizes: `CollateralLedgerMismatch`. -/
 theorem marketFree_vault {g : Margin} {vault : Nat} (h : vault < g.recognized) :
     marketFree g vault = .error LEDGER := by
@@ -306,6 +312,7 @@ theorem marketFree_vault {g : Margin} {vault : Nat} (h : vault < g.recognized) :
   rw [if_pos h]
   rfl
 
+set_option linter.deprecated false in
 /-- Atoms that are not free summing above `u64::MAX`: `Overflow`. -/
 theorem marketFree_overflow {g : Margin} {vault : Nat} (h1 : g.recognized ≤ vault)
     (h2 : RealSpec.OpenAllocation.U64_MAX < nonfree g) :
@@ -314,6 +321,7 @@ theorem marketFree_overflow {g : Margin} {vault : Nat} (h1 : g.recognized ≤ va
   rw [if_neg (by omega), if_pos h2]
   rfl
 
+set_option linter.deprecated false in
 /-- More atoms that are not free than recognized raw atoms: `CollateralLedgerMismatch`. -/
 theorem marketFree_mismatch {g : Margin} {vault : Nat} (h1 : g.recognized ≤ vault)
     (h2 : nonfree g ≤ RealSpec.OpenAllocation.U64_MAX) (h3 : g.recognized < nonfree g) :

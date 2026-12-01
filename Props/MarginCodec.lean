@@ -19,12 +19,14 @@ that handlers write in place (status at 9, recognized atoms at 176..184, revisio
 Rust source: `state/accounts.rs` under `programs/engine/src` at commit edba36ea, as
 `Spec.MarginCodecM` gives it.
 
+The tactic macros `lay_tac` (25 uses) and `write_tac` (3 uses) hold the `simp` sets that split the layout into its pieces,
+for reads and for writes in place; written out at every use, each set would hide the statement
+it serves.
+
 Proven on the specification only; `Headline.MarginCodec` states them on the extracted functions.
 -/
 
 @[expose] public section
-
-set_option linter.unusedSectionVars false
 
 namespace RealSpec.MarginCodecM
 open Spec.ByteLayoutM Props.ByteLayoutM
@@ -52,18 +54,27 @@ theorem layout_length : (layout s).length = 256 := by
   simp only [List.length_append, List.length_cons, List.length_nil, le_length, hm, hd, hh, hv,
     MAGIC_length]
 
+set_option linter.unusedSectionVars false in
 theorem lay_magic : bytes (layout s) 0 8 = MAGIC := by
   unfold layout; simp only [List.append_assoc]; exact bytes_prefix _ _ _ MAGIC_length
+set_option linter.unusedSectionVars false in
 theorem lay_8 : byte (layout s) 8 = 1 := by lay_tac; rfl
+set_option linter.unusedSectionVars false in
 theorem lay_9 : byte (layout s) 9 = s.status := by lay_tac; rfl
+set_option linter.unusedSectionVars false in
 theorem lay_10 : byte (layout s) 10 = s.bump := by lay_tac; rfl
+set_option linter.unusedSectionVars false in
 theorem lay_zero : bytes (layout s) 11 16 = [0, 0, 0, 0, 0] := by lay_tac; rfl
 theorem lay_flag : byte (layout s) 240 = if s.incidentActive then 1 else 0 := by lay_tac; rfl
 theorem lay_255 : byte (layout s) 255 = 0 := by lay_tac; rfl
 
+set_option linter.unusedSectionVars false in
 theorem lay_market : bytes (layout s) 16 48 = s.market := by lay_tac
+set_option linter.unusedSectionVars false in
 theorem lay_incarnation : bytes (layout s) 48 56 = le 8 s.incarnation := by lay_tac
+set_option linter.unusedSectionVars false in
 theorem lay_descriptor : bytes (layout s) 56 88 = s.descriptor := by lay_tac
+set_option linter.unusedSectionVars false in
 theorem lay_hash : bytes (layout s) 88 120 = s.descriptorHash := by lay_tac
 theorem lay_vault : bytes (layout s) 120 152 = s.vault := by lay_tac
 theorem lay_seed : bytes (layout s) 152 160 = le 8 s.seed := by lay_tac
@@ -329,6 +340,7 @@ variable (s : Margin) (hm : s.market.length = 32) (hd : s.descriptor.length = 32
   (hh : s.descriptorHash.length = 32) (hv : s.vault.length = 32)
 include hm hd hh hv
 
+/-- The pieces of the layout, written in place with `write`. -/
 macro "write_tac" : tactic => `(tactic| (
   unfold layout
   simp (disch := simp [MAGIC, *]) only [List.append_assoc, write_append_right, write_append_left,
@@ -347,6 +359,7 @@ theorem write_revision (v : Nat) :
     write (layout s) 184 (le 8 v) = layout { s with revision := v } := by
   write_tac; rfl
 
+set_option linter.unusedSectionVars false in
 /-- Byte 9 holds the status: writing `x` there gives the layout of the same margin with status
     `x`, every other field unchanged. -/
 theorem write_status (x : Nat) :

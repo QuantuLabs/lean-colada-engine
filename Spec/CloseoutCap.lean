@@ -23,8 +23,6 @@ it.
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.CloseoutCap
 
 /-- The largest `u64`. -/

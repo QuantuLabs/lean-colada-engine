@@ -19,7 +19,6 @@ code and the proofs that it satisfies them are kept outside this repository.
 -/
 
 @[expose] public section
-set_option linter.deprecated false
 open Aeneas Aeneas.Std Result
 
 namespace Headline.SessionArith
@@ -43,6 +42,7 @@ theorem net_return_bounds (h : Refines m) {basis : Std.U128} {p : Std.I128} {r :
       exact ⟨netReturnBps_ge _ _, netReturnBps_le _ _, fun hn => netReturnBps_nonpos_of_loss _ hn,
         fun hn => netReturnBps_nonneg_of_gain _ hn⟩
 
+set_option linter.deprecated false in
 /-- For a non-zero basis, the size of a net return `r` is the size of the result `p` over the
     basis, in basis points, rounded toward zero: `|r| · basis ≤ |p| · 10000`, and, below the cap
     (10,000 for a loss, 20,000 for a gain), `|p| · 10000 < (|r| + 1) · basis`. -/
@@ -80,6 +80,7 @@ theorem net_return_floor (h : Refines m) {basis : Std.U128} {p : Std.I128} {r : 
     rw [hqc, Nat.add_mul, Nat.one_mul]
     exact hq2
 
+set_option linter.deprecated false in
 /-- After a loss `p` above `i128::MIN`, the terminal value answers `max(basis + p, 0)`, at most the
     basis. -/
 theorem terminal_loss (h : Refines m) (basis : Std.U128) {p : Std.I128} (hp : p.val < 0)

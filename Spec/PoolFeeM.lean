@@ -20,8 +20,6 @@ A hand-written model: `Interface.Pool` states the equality of the extracted func
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.PoolFeeM
 open RealSpec.PoolM
 
@@ -43,6 +41,7 @@ def checkpointFees (shares pending checkpoint acc : Nat) : Except PoolError Nat 
   | .error e => (.error e, checkpoint, pending)
   | .ok v => (.ok v, acc, v)
 
+set_option linter.deprecated false in
 /-- A second checkpoint at the same accumulator credits nothing more. -/
 theorem checkpoint_twice {sh p c a v : Nat} (h : pendingClaim sh p c a = .ok v) :
     pendingClaim sh v a a = .ok v := by

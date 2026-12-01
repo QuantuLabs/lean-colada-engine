@@ -21,8 +21,6 @@ as `Spec.Policy` gives it.
 
 namespace RealSpec.Policy
 
-set_option maxHeartbeats 20000
-
 /-- A policy claiming a single-source proof is admitted only in the tier A shape or as a
     single-source tier C market (one source, one venue, one correlation group). -/
 theorem singleSource_admitted_shape {flags route risk src venue corr : Nat}

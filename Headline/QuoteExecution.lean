@@ -23,7 +23,6 @@ extracted code and the proofs that it satisfies them are kept outside this repos
 -/
 
 @[expose] public section
-set_option linter.deprecated false
 open Aeneas Aeneas.Std Result
 
 namespace Headline.QuoteExecution
@@ -49,6 +48,7 @@ theorem neg_of_natAbs {a b : Int} (hs : ¬(0 < a ↔ 0 < b)) (hn : b.natAbs = a.
   · subst h; exact absurd Iff.rfl hs
   · exact h
 
+set_option linter.deprecated false in
 /-- A refusal on a condition that does not hold leaves the rest of the chain. -/
 theorem strip {α : Type} {c : Prop} [Decidable c] {e : Nat} {x : Except Nat α} {v : α}
     (h : (if c then .error e else x) = .ok v) : ¬c ∧ x = .ok v := by
@@ -56,6 +56,7 @@ theorem strip {α : Type} {c : Prop} [Decidable c] {e : Nat} {x : Except Nat α}
   · rw [if_pos hc] at h; cases h
   · rw [if_neg hc] at h; exact ⟨hc, h⟩
 
+set_option linter.deprecated false in
 /-- In the specification, a resize that answers `CloseFull` is asked as a full close (not as an
     open) on a position of status 2 and of non-zero size, for the opposite delta. -/
 theorem positionResize_closeFull {o c : Bool} {p : Pos} {d : Int}
@@ -178,6 +179,7 @@ theorem smoothed_premium_between (h : Refines m) (prev target : Std.I64) :
       have : n.val = k := Except.ok.inj (hr.trans hk)
       omega
 
+set_option linter.deprecated false in
 /-- `q32_from_signed_bps` rounds toward zero: an answer `q` has
     `|q| · 10⁴ ≤ |bps| · 2³² < (|q| + 1) · 10⁴`. -/
 theorem q32_toward_zero (h : Refines m) {b q : Std.I64}

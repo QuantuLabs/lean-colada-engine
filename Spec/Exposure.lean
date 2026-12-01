@@ -12,8 +12,6 @@ Hand-written specification of the open-interest caps and counters,
 extracted.
 -/
 
-set_option linter.deprecated false
-
 namespace RealSpec.Exposure
 
 /-- Errors of `exposure.rs`. -/
@@ -52,6 +50,7 @@ def validateCap (bps free kappa policy post : Nat) : Except ExpError Unit :=
       .error .executionBoundsExceeded
     else .ok ()
 
+set_option linter.deprecated false in
 /-- An accepted post-trade notional is at most `2^44`, the policy cap, `κ` of the free equity,
     and the open-interest share `bps` of the free equity. -/
 theorem validateCap_ok {bps free kappa policy post : Nat}
@@ -126,6 +125,7 @@ def decrementFilled (f : FeedOi) (amount : Nat) (decOpen : Bool) (slot : Nat) (t
   else touch (withFilled f (f.filled - amount) (if decOpen then f.openCount - 1 else f.openCount))
     slot ts
 
+set_option linter.deprecated false in
 /-- After a successful touch, the total is reserved + filled, within the budget, and the
     revision is one higher. -/
 theorem touch_ok {f : FeedOi} {slot : Nat} {ts : Int} (h : (touch f slot ts).1 = .ok ()) :
@@ -143,6 +143,7 @@ theorem touch_ok {f : FeedOi} {slot : Nat} {ts : Int} (h : (touch f slot ts).1 =
   rw [if_neg h3]
   exact ⟨rfl, by dsimp only; omega, rfl⟩
 
+set_option linter.deprecated false in
 theorem touch_filled (f : FeedOi) (slot : Nat) (ts : Int) :
     (touch f slot ts).2.filled = f.filled := by
   unfold touch withTotal
@@ -156,6 +157,7 @@ theorem touch_filled (f : FeedOi) (slot : Nat) (ts : Int) :
   · rw [if_pos h3]
   rw [if_neg h3]
 
+set_option linter.deprecated false in
 /-- A successful increment adds the amount to the filled open interest, and the new total is
     within the budget. -/
 theorem incrementFilled_ok {f : FeedOi} {a : Nat} {inc : Bool} {slot : Nat} {ts : Int}

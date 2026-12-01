@@ -27,8 +27,6 @@ and the proofs that it satisfies them are kept outside this repository.
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
-set_option linter.deprecated false
-
 namespace Headline.OpenFee
 open Interface.OpenFee RealSpec.OpenAllocation Spec.OpenFee
 
@@ -97,6 +95,7 @@ theorem debited_zero (t : Bucket) : debited t 0 = t := rfl
 
 theorem credited_zero (g : Margin) : credited g 0 0 0 = g := rfl
 
+set_option linter.deprecated false in
 /-- A successful Open fee, on the specification: the price bounds are valid, the creator share is
     at most 2,500 bps and the decimals are 6 to 9; the charge is the trader fee plus the pool cost
     and fits `u64`; the debit, the protocol atoms and the creator atoms are their closed forms at
@@ -182,6 +181,7 @@ theorem poolFee_ok {g : Margin} {t : Bucket} {cs n c tf ps plo phi dec : Nat} {g
       exact ⟨by omega, by omega, by omega, s6, s9, rfl, Nat.not_lt.mp h3, hd.symm, rfl, rfl,
         Nat.not_lt.mp c4, Nat.not_lt.mp c5, rfl, rfl⟩
 
+set_option linter.deprecated false in
 /-- A successful Increase with fee, on the specification: the margin and the bucket name the same
     market, the position's shape is accepted, the market is `Active` without bad debt, the bucket
     has exactly one open unsettled position whose allocated atoms are the position's, `a` is at
@@ -372,6 +372,7 @@ theorem pool_fee_zero_charge (h : Refines m) {a : m.A} {n c : Std.U64} {tf ps : 
   · rw [ht, d0]; exact debited_zero _
   · rw [hg, d0, r0, c0]; exact credited_zero _
 
+set_option linter.deprecated false in
 /-- The first refusals of the Open fee, in the order of the Rust: `InvalidOraclePrice` (29)
     when a price bound is 0 or the bounds are inverted, whatever the other inputs. -/
 theorem pool_fee_price_refused (h : Refines m) (a : m.A) (n c : Std.U64) (tf ps : Std.U16)
@@ -379,6 +380,7 @@ theorem pool_fee_price_refused (h : Refines m) (a : m.A) (n c : Std.U64) (tf ps 
     ∃ e, m.candidate_open_pool_fee a n c tf ps plo phi dec = ok (.Err e) ∧ m.code e = PRICE :=
   (h.pool_fee a n c tf ps plo phi dec).spec_err (by unfold poolFee; rw [if_pos hp])
 
+set_option linter.deprecated false in
 /-- Then `PoolFeeInvariantViolation` (104) when the creator share is above 2,500 bps. -/
 theorem pool_fee_share_refused (h : Refines m) (a : m.A) (n c : Std.U64) (tf ps : Std.U16)
     (plo phi : Std.U128) (dec : Std.U8) (hp : 0 < plo.val ∧ plo.val ≤ phi.val)
@@ -388,6 +390,7 @@ theorem pool_fee_share_refused (h : Refines m) (a : m.A) (n c : Std.U64) (tf ps 
     unfold poolFee
     rw [if_neg (show ¬ (plo.val = 0 ∨ phi.val = 0 ∨ phi.val < plo.val) by omega), if_pos hs])
 
+set_option linter.deprecated false in
 /-- Then `Overflow` (12) when the charge, the trader fee plus the pool cost, does not fit `u64`. -/
 theorem pool_fee_charge_refused (h : Refines m) (a : m.A) (n c : Std.U64) (tf ps : Std.U16)
     (plo phi : Std.U128) (dec : Std.U8) (hp : 0 < plo.val ∧ plo.val ≤ phi.val)
@@ -399,6 +402,7 @@ theorem pool_fee_charge_refused (h : Refines m) (a : m.A) (n c : Std.U64) (tf ps
       if_neg (show ¬ 2500 < (m.share (m.margin a)).val by omega),
       if_pos (show U64_MAX < traderFee n.val tf.val + c.val by unfold U64_MAX traderFee; omega)])
 
+set_option linter.deprecated false in
 /-- Then `InvalidCollateralProfile` (72) outside 6 to 9 decimals, even for a zero charge. -/
 theorem pool_fee_decimals_refused (h : Refines m) (a : m.A) (n c : Std.U64) (tf ps : Std.U16)
     (plo phi : Std.U128) (dec : Std.U8) (hp : 0 < plo.val ∧ plo.val ≤ phi.val)
@@ -413,6 +417,7 @@ theorem pool_fee_decimals_refused (h : Refines m) (a : m.A) (n c : Std.U64) (tf 
       if_neg (show ¬ (traderFee n.val tf.val + c.val = 0 ∧ 6 ≤ dec.val ∧ dec.val ≤ 9) by omega),
       scale_err hd])
 
+set_option linter.deprecated false in
 /-- `InsufficientBalance` (22) when the debit is above the bucket's free atoms, the checks before
     it passing: valid bounds, a creator share of at most 2,500 bps, a charge that is not 0 and fits
     `u64`, 6 to 9 decimals, a debit and two shares that fit `u64`, shares of at most the debit. -/
@@ -521,6 +526,7 @@ theorem open_with_fee_moves (h : Refines m) {g : m.G} {t : m.T} {vault a n c : S
 
 /-! ### `candidate_increase_allocation_with_pool_fee` (accounting/position.rs:186) -/
 
+set_option linter.deprecated false in
 /-- The refusals of the Increase with fee before the fee, in the order of the Rust: first
     `CollateralProfileMismatch` (73) when the margin and the bucket do not name the same market,
     incarnation, collateral descriptor and descriptor hash. -/
@@ -532,6 +538,7 @@ theorem increase_profile_refused (h : Refines m) (g : m.G) (t : m.T) (p : m.P)
   (h.increase_with_fee g t p vault a n c tf ps plo phi dec).spec_err (by
     unfold increaseWithFee; rw [if_pos hs])
 
+set_option linter.deprecated false in
 /-- Then the refusal of the position's shape check, with its code. -/
 theorem increase_shape_refused (h : Refines m) (g : m.G) (t : m.T) (p : m.P)
     (vault a n c : Std.U64) (tf ps : Std.U16) (plo phi : Std.U128) (dec : Std.U8)
@@ -542,6 +549,7 @@ theorem increase_shape_refused (h : Refines m) (g : m.G) (t : m.T) (p : m.P)
     unfold increaseWithFee
     rw [hs, if_neg (by decide), hk])
 
+set_option linter.deprecated false in
 /-- Then the refusal of `validate_vault_ledger`, with its code. -/
 theorem increase_ledger_refused (h : Refines m) (g : m.G) (t : m.T) (p : m.P)
     (vault a n c : Std.U64) (tf ps : Std.U16) (plo phi : Std.U128) (dec : Std.U8)
@@ -554,6 +562,7 @@ theorem increase_ledger_refused (h : Refines m) (g : m.G) (t : m.T) (p : m.P)
     rw [hs, if_neg (by decide), hk]
     simp only [hf])
 
+set_option linter.deprecated false in
 /-- Then `CollateralAllocationMismatch` (76) unless the market is `Active`, the bucket has exactly
     one open unsettled position, the bucket's allocated atoms are the position's, and `a` is at
     least 1 and at most the bucket's free atoms and the market's free atoms `f`. -/
@@ -572,6 +581,7 @@ theorem increase_allocation_refused (h : Refines m) (g : m.G) (t : m.T) (p : m.P
     simp only [hf]
     rw [if_pos hA])
 
+set_option linter.deprecated false in
 /-- Then `MarketBadDebt` (118) when the market has bad debt. -/
 theorem increase_bad_debt_refused (h : Refines m) (g : m.G) (t : m.T) (p : m.P)
     (vault a n c : Std.U64) (tf ps : Std.U16) (plo phi : Std.U128) (dec : Std.U8)
@@ -666,6 +676,7 @@ theorem shares_le_debit {F c ps cs plo phi s : Nat} (hp : 0 < plo ∧ plo ≤ ph
     Nat.add_mul (part F ps * s) (part F cs * s) (2 ^ 64)] at h2
   exact h2
 
+set_option linter.deprecated false in
 /-- The free-atoms check of a margin never answers `Underflow`. -/
 theorem freeAtoms_ne_underflow (g : Margin) : freeAtoms g ≠ .error UNDERFLOW := by
   intro h
@@ -678,6 +689,7 @@ theorem freeAtoms_ne_underflow (g : Margin) : freeAtoms g ≠ .error UNDERFLOW :
   rw [if_neg h2] at h
   cases h
 
+set_option linter.deprecated false in
 /-- The vault ledger check never answers `Underflow`. -/
 theorem marketFree_ne_underflow (g : Margin) (vault : Nat) :
     marketFree g vault ≠ .error UNDERFLOW := by
@@ -694,6 +706,7 @@ theorem marketFree_ne_underflow (g : Margin) (vault : Nat) :
   rw [if_neg h3] at h
   cases h
 
+set_option linter.deprecated false in
 /-- On the specification, with a protocol share and a creator share of at most 10,000 bps
     together, the Open fee never answers `Underflow`. -/
 theorem poolFee_ne_underflow {g : Margin} {t : Bucket} {cs n c tf ps plo phi dec : Nat}
@@ -758,6 +771,7 @@ theorem poolFee_ne_underflow {g : Margin} {t : Bucket} {cs n c tf ps plo phi dec
       exact freeAtoms_ne_underflow _ hf
     | ok f => rw [hf] at h; cases h
 
+set_option linter.deprecated false in
 /-- The Open allocation never answers `Underflow`. -/
 theorem openAllocation_ne_underflow (g : Margin) (t : Bucket) (same : Bool) (vault a : Nat) :
     openAllocation g t same vault a ≠ .error UNDERFLOW := by
@@ -817,6 +831,7 @@ theorem openWithFee_ne_underflow {g : Margin} {t : Bucket} {same : Bool}
     simp only at h
     exact poolFee_ne_underflow hps h
 
+set_option linter.deprecated false in
 /-- On the specification, with a protocol share and a creator share of at most 10,000 bps
     together and a shape check that does not answer `Underflow`, the Increase with fee never
     answers `Underflow`. -/

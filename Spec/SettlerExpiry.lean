@@ -23,8 +23,6 @@ it.
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.SettlerExpiry
 
 /-- The largest `u64`. -/
@@ -70,6 +68,7 @@ def reclassify (m : Margin) (same ready : Bool) (encOld encNew : Option Nat) :
 
 /-! ## Properties -/
 
+set_option linter.deprecated false in
 /-- A successful reclassification was made on the margin's own market, once it was ready, with
     some pending settler reward atoms; the creator surplus is exactly those atoms, the candidate
     has none pending, and its epoch and revision grow by one. -/

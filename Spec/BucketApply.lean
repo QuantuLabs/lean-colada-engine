@@ -21,8 +21,6 @@ it.
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.BucketApply
 
 /-- The largest `u64`. -/

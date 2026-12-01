@@ -23,8 +23,6 @@ code and the proofs that it satisfies them are kept outside this repository.
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
-set_option linter.deprecated false
-
 namespace Headline.SettlerExpiry
 open Interface.SettlerExpiry RealSpec.SettlerExpiry
 
@@ -48,6 +46,7 @@ theorem reclassify_hands_pending (h : Refines m) (hE : ∀ x, ∃ r, m.encode x 
   rw [h.reclassify_next g s c hE hx]
   exact h.next_keeps g
 
+set_option linter.deprecated false in
 /-- When the encoder returns: a reclassification between a margin and a solvency account of
     another market, incarnation, collateral descriptor or descriptor hash is refused with
     `CollateralProfileMismatch` (73); on the same market, a reclassification with no settler

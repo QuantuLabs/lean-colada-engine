@@ -20,12 +20,14 @@ written in place.
 Rust source: `state/accounts.rs` under `programs/engine/src` at commit edba36ea, as
 `Spec.BucketCodecM` gives it.
 
+The tactic macros `bk_tac` (28 uses) and `bk_write_tac` (3 uses) hold the `simp` sets that split the layout into its pieces,
+for reads and for writes in place; written out at every use, each set would hide the statement
+it serves.
+
 Proven on the specification only; `Headline.BucketCodec` states them on the extracted functions.
 -/
 
 @[expose] public section
-
-set_option linter.unusedSectionVars false
 
 namespace RealSpec.BucketCodecM
 open Spec.ByteLayoutM Props.ByteLayoutM
@@ -369,6 +371,7 @@ theorem decode_shaped (role : Nat) (b : List Nat) (hb : Bytes b) (s : Bucket)
 
 /-! ## Fields written in place -/
 
+/-- The pieces of the layout, written in place with `write`. -/
 macro "bk_write_tac" : tactic => `(tactic| (
   obtain ⟨_, _, _, _, _, _, _, _, _⟩ := ‹Lens _ _›
   unfold layout

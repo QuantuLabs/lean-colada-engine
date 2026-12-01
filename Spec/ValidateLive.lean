@@ -22,8 +22,6 @@ it.
 
 @[expose] public section
 
-set_option linter.deprecated false
-
 namespace RealSpec.ValidateLive
 open RealSpec.SolvencyCheck
 
@@ -61,6 +59,7 @@ def validateLive {B : Type} (enc : Except Nat B) (s : Live) (o : Obs) : Except N
       | .ok _ => .ok v
     else .error INVALID_DATA
 
+set_option linter.deprecated false in
 /-- An account that passes was encoded to the bytes returned, is ready, and its observation has
     the identity shape. -/
 theorem validateLive_ok {B : Type} {enc : Except Nat B} {s : Live} {o : Obs} {v : B}
