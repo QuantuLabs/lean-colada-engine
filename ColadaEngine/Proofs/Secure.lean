@@ -603,8 +603,10 @@ def stepChain (r : Reference) : List (Nat × Nat × Int × StepMode) → Referen
   | [] => r
   | (p, slot, unix, mode) :: rest => stepChain (referenceStep r p slot unix mode) rest
 
-/-- Any sequence of steps with `u64` prices from a reference at most `P_MAX_Q32` (in particular
-    from any reference the program has ever written) stays at most `P_MAX_Q32` and never panics. -/
+/-- Any sequence of steps at 2 % per hour with `u64` prices from a reference at most
+    `P_MAX_Q32` ends at a reference at most `P_MAX_Q32`. A bound on the historical fixed-rate
+    model; `stepChain_take_safe` gives, for each reference the sequence reaches, the two
+    reference-dependent `u128` operations and the clamp of the next step. -/
 theorem stepChain_safe (r : Reference) (l : List (Nat × Nat × Int × StepMode))
     (hr : r.refQ32 ≤ P_MAX_Q32) (hp : ∀ i ∈ l, i.1 ≤ U64_MAX) :
     (stepChain r l).refQ32 ≤ P_MAX_Q32 := by
@@ -615,9 +617,30 @@ theorem stepChain_safe (r : Reference) (l : List (Nat × Nat × Int × StepMode)
     exact ih _ (referenceStepAt_le_pmax _ r p slot unix mode hr (hp _ (List.mem_cons_self ..)))
       (fun j hj => hp j (List.mem_cons_of_mem _ hj))
 
+/-- Along any sequence of steps at 2 % per hour with `u64` prices from a reference at most
+    `P_MAX_Q32`, the reference `s` reached after the first `k` steps, for every `k`, is at most
+    `P_MAX_Q32`, and a step from `s` on any input keeps `s.refQ32 * num` and `s.refQ32 + delta`
+    at most `U128_MAX` and does not reach the inverted `clamp` (`stepPanics`). Historical
+    fixed-rate model; the release function's outcome on every input, its rate product included,
+    is `RealSpec.SecureStepTotal.stepAtTotal`. -/
+theorem stepChain_take_safe (r : Reference) (l : List (Nat × Nat × Int × StepMode))
+    (hr : r.refQ32 ≤ P_MAX_Q32) (hp : ∀ i ∈ l, i.1 ≤ U64_MAX) (k : Nat) :
+    let s := stepChain r (l.take k)
+    s.refQ32 ≤ P_MAX_Q32 ∧ ∀ (p slot : Nat) (unix : Int) (mode : StepMode),
+      s.refQ32 * stepNum RATE_BPS_PER_HOUR s slot unix ≤ U128_MAX ∧
+        s.refQ32 + stepDelta RATE_BPS_PER_HOUR s slot unix ≤ U128_MAX ∧
+        ¬ stepPanics RATE_BPS_PER_HOUR s p slot unix mode := by
+  intro s
+  have h : s.refQ32 ≤ P_MAX_Q32 :=
+    stepChain_safe r (l.take k) hr (fun j hj => hp j (List.mem_of_mem_take hj))
+  exact ⟨h, fun p slot unix mode =>
+    ⟨(referenceStepAt_no_overflow _ s slot unix h).1,
+      (referenceStepAt_no_overflow _ s slot unix h).2, stepPanics_never _ s p slot unix mode h⟩⟩
 
-/-- A differential vector of the earlier repository (`diff/sample/math.secure_reference_step.jsonl`)
-    on which the Rust panics `min > max`: an `Open` step from a reference above `P_MAX_Q32` with a
+
+/-- A differential vector of the earlier repository (its file
+    `diff/sample/math.secure_reference_step.jsonl`, not part of this repository) on which the Rust
+    at commit 5a45cbd panics `min > max`: an `Open` step from a reference above `P_MAX_Q32` with a
     slot earlier than the stored one (zero allowed movement). -/
 theorem stepPanics_vector : stepPanics 200 ⟨true, 945228797002606842953818353979, 8628474613279768,
     -268435457⟩ 17069736459245831626 8628474613279690 (-268429973) .open := by

@@ -3171,3 +3171,4 @@ Shared.RustCore.IterMut RustCore.IteratorEnumerateMut.next_inner_div
 Shared.RustCore.IterMut RustCore.IteratorEnumerateMut.back_apply
 Shared.RustCore.IterMut RustCore.allScan_val
 Shared.RustCore.IterMut RustCore.core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all_val
+ColadaEngine.Proofs.Secure ColadaEngine.Secure.stepChain_take_safe
