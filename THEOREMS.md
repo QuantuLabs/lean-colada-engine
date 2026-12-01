@@ -227,7 +227,7 @@ Conversions to `ProgramError` (`Headline/ProgramError.lean`, `error`, feature `s
 - `value_lt`: every `U256` is below `2^256`.
 
 256-bit operations and `q64` products (`Headline/U256Ops.lean`, `num::u256` and `num::q64` at
-d8a4d29f, on the hand model of their limb loops, `TRUST.md` section 4, item 6):
+d8a4d29f, on the hand model of their limb loops, `NOTES.md`, section 4, item 6):
 - `checked_add_exact`, `checked_sub_exact`, `checked_mul_u64_exact`, `checked_mul_u128_exact`: a
   value they return is the exact sum, difference or product, and it is below `2^256` (for the
   difference, the first value is at least the second); an error they return is `U256Overflow`
@@ -762,7 +762,7 @@ statement but the last assumes that the position encoder, kept opaque, accepts t
 
 Terminal finalize of a position with the position encoder at d8a4d29f
 (`Headline/TerminalFinalizeEnc.lean`; the encoder accepts a position whose locked fee is 0 or 100
-to 5,000 bps and which `validate_intrinsic` accepts, read through the hand model of `TRUST.md`,
+to 5,000 bps and which `validate_intrinsic` accepts, read through the hand model of `NOTES.md`,
 section 4, item 8):
 - `answer`: on every position, the terminal finalize returns; it refuses with `InvalidAccountData`
   a position the encoder refuses, and otherwise answers as `Spec/TerminalFinalize.lean`.
@@ -949,7 +949,7 @@ Funding accrual at d8a4d29f (`Headline/FundingAccrual.lean`, `accounting::solven
 
 Funding accrual with the solvency encoder at d8a4d29f (`Headline/FundingAccrualEnc.lean`; the
 encoder accepts an account that `validate_intrinsic` accepts, read through the hand model of
-`TRUST.md`, section 4, item 8, and whose last joint observation `validate_common` accepts):
+`NOTES.md`, section 4, item 8, and whose last joint observation `validate_common` accepts):
 - `answer`, `returns`: on every account, premium and target slot, the accrual returns; it refuses
   with `InvalidAccountData` an account the encoder refuses, and otherwise answers as
   `Spec/FundingAccrualM.lean` with an encoder that returns.
@@ -1058,7 +1058,7 @@ of the collateral decimals, `pLo` the lower price):
 
 Account codecs (`Headline/SolvencyCodec.lean`, `Headline/PositionCodec.lean`,
 `Headline/AccountChecks.lean`, `state::accounts`; the solvency decoder and the two
-`validate_intrinsic` on the extraction of a copy of the source, `TRUST.md` section 4):
+`validate_intrinsic` on the extraction of a copy of the source, `NOTES.md`, section 4):
 - `encode_returns` (both files), `jo_encode_returns`, `decode_returns` (both files),
   `jo_decode_returns`, `jo_is_zero_iff`: each encoder, each decoder and `is_zero` return on every
   value and every input (no panic, no divergence).
@@ -1654,7 +1654,7 @@ Live close at f1d121a7 (`Headline/LiveClose.lean`, `accounting::close`):
   `OperationSequenceMismatch` (75).
 
 Live decrease at f1d121a7 (`Headline/LiveDecrease.lean`, `accounting::close`), on every input on
-which the position encoder returns (`TRUST.md`, section 5, item 96):
+which the position encoder returns (`NOTES.md`, section 5, item 96):
 - `decrease_returns`: `plan_live_decrease` returns: no panic, no failed arithmetic check.
 - `decrease_accepted`: the slice takes `⌊allocated · reduce / |size|⌋` of the allocation, at most
   the allocation, and the position keeps the rest; the plan is that of `close_accepted` on the
