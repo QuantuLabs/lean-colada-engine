@@ -16,16 +16,16 @@ its file in that tree, so that a reader with the extraction can find it.
 | Column | Functions |
 |---|---:|
 | Proven | 244 |
-| Proven, on shared models of Rust `core` | 289 |
+| Proven, on shared models of Rust `core` | 290 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 9 |
+| One direction | 8 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
 
-Rows on shared models of Rust `core` that rest only on compared models: 289 of 289.
+Rows on shared models of Rust `core` that rest only on compared models: 290 of 290.
 
 | Rust module | Functions | Proven | Proven, on shared models of Rust `core` | For a stated domain | Under a stated hypothesis | On a hand-written model | One direction | On a rewritten form | Not proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -50,7 +50,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 289 of 2
 | `oracle::admission` | 13 | 3 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::caps` | 17 | 4 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::composite` | 17 | 4 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::evidence` | 31 | 9 | 20 | 0 | 0 | 0 | 2 | 0 | 0 |
+| `oracle::evidence` | 31 | 9 | 21 | 0 | 0 | 0 | 1 | 0 | 0 |
 | `oracle::frontier` | 15 | 7 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::liveness` | 14 | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::route` | 20 | 7 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -332,7 +332,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 289 of 2
 | `oracle/evidence.rs` | 349 | `flag_above_one` | Proven | `H1.Flag.flag_spec` | `H1/Flag/Inst.lean` |  |
 | `oracle/evidence.rs` | 358 | `layout_module` | Proven, on shared models of Rust `core` | `FIX7.ModuleRow.module_total` | `FIX7/ModuleRow.lean` |  |
 | `oracle/evidence.rs` | 369 | `contributor_ring_slot` | Proven, on shared models of Rust `core` | `DOM2.Ev.contributor_ring_slot_total` | `DOM2/Ev/Ring.lean` |  |
-| `oracle/evidence.rs` | 383 | `contributor_ring_slot_row` | One direction | `H1.Ring.slot_spec` | `H1/Ring/Slot.lean` | on a refusal, the values returned through the mutable borrows are not stated |
+| `oracle/evidence.rs` | 383 | `contributor_ring_slot_row` | Proven, on shared models of Rust `core` | `FIX7.RingSlot.slot_total` | `FIX7/RingSlot.lean` |  |
 | `oracle/evidence.rs` | 396 | `classic_live_depth` | Proven, on shared models of Rust `core` | `DOM2.Ev.classic_live_depth_total` | `DOM2/Ev/Lay.lean` |  |
 | `oracle/evidence.rs` | 413 | `classic_live_depth_row` | One direction | `H1.RingD.depth_spec` | `H1/Ring/Depth.lean` | on a refusal, the bits seen and the depth returned through the mutable borrows are not stated |
 | `oracle/evidence.rs` | 428 | `classic_converter_at` | Proven, on shared models of Rust `core` | `RXC.E10.Small.classic_converter_at_eq` | `RXC/E10/Small.lean` |  |
