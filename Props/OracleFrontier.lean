@@ -707,19 +707,19 @@ theorem o1_valid_decodes (l : List Nat) (hv : validateFrontier l = .ok ()) (h1 :
     unfold decodeO1
     rw [if_pos ⟨hl, ht⟩]
 
-set_option maxRecDepth 8000 in
 /-- A witness accepted against a snapshot whose O1 block `validate_o1` accepts has an index
-    below 5: the mask `2^index` is below 32. -/
+    below 5: the mask `2^index` is below `32 = 2^5`, and `2^i` grows with `i`. -/
 theorem witness_index_lt_five (w l : List Nat) (hw : validateWitness w l = .ok ())
     (ho : validateO1 l = .ok ()) : w[14]! < 5 ∧ u64 l 294 = 2 ^ w[14]! := by
   rw [validateWitness_ok_iff] at hw
   rw [validateO1_ok_iff] at ho
   obtain ⟨_, _, _, _, _, _, _, _, hi, hm, _⟩ := hw
   obtain ⟨_, _, _, _, _, _, _, _, _, _, m2⟩ := ho
-  refine ⟨?_, hm⟩
+  refine ⟨Nat.lt_of_not_le fun h5 => ?_, hm⟩
   rw [hm] at m2
-  have key : ∀ i, i < 64 → 2 ^ i < 32 → i < 5 := by decide
-  exact key _ hi m2
+  have h32 : (2 : Nat) ^ 5 = 32 := rfl
+  have := Nat.pow_le_pow_right (by decide : 0 < 2) h5
+  omega
 
 /-! ## The reader dispatch and the deep slots -/
 
