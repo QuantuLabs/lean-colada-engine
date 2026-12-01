@@ -8,7 +8,9 @@
   a market solvency through its secure reference, its side block, whether it is an empty Live book,
   its gross base and its gross entry notional. The closure `own_after` is any value of any type with
   a `FnOnce` instance; `c` is its answer at the own side's base, any `Ok` value or any error,
-  required only when the call is reached.
+  required only when the call is reached. `premium_at_any` and `premium_any` state the premium for
+  every closure with no hypothesis on it: off the early and exempt answers, the call of `own_after`
+  at the own side's base followed by a continuation that returns on every answer of the call.
 -/
 module
 public import Interface.Basic
@@ -81,7 +83,10 @@ def Model.topIn (m : Model) (s : m.M) (buy : Bool) (notional point backing : Std
     The premium: on every input of the domain `shift < 128`, `divisor ≠ 0` (the shipped 0 and 2
     are in it), `crowd_premium_quote_e6_at` returns and its answer reads as `premiumAt`, the
     closure answering `c`; `crowd_premium_quote_e6` returns `Ok (0, 0)` on its exempt cases
-    whatever the closure, and otherwise reads as `premium`. -/
+    whatever the closure, and otherwise reads as `premium`. For every closure, with no hypothesis
+    on it, when no early or exempt answer applies: each is the call of `own_after` at a value `x`
+    equal to the own side's base, bound to a continuation `K` that returns on every answer `c` of
+    the call and reads as `premiumAt` with `c` (`premium_at_any`, `premium_any`). -/
 structure Refines (m : Model) : Prop where
   wide_product : ∀ a b, ∃ hi lo, m.wide_product a b = ok (hi, lo) ∧
     (hi.val, lo.val) = wideProduct a.val b.val
@@ -132,5 +137,36 @@ structure Refines (m : Model) : Prop where
       (m.crowd_premium_quote_e6 inst s buy notional point backing field_bps certified own_after) rd
       (premium (m.solv s) buy notional.val point.val backing.val field_bps.val certified
         (fun _ => m.readC c))
+
+  premium_at_any : ∀ {T0 : Type}
+    (inst : core.ops.function.FnOnce T0 Std.U128 (core.result.Result Std.U128 m.E)) (side : m.S)
+    (gross_base : Std.U128) (gross_entry : Std.U64) (buy : Bool) (notional point backing : Std.U64)
+    (field_bps : Std.U16) (certified : Bool) (own_after : T0) (shift : Std.U32) (divisor : Std.U64),
+    shift.val < 128 → divisor.val ≠ 0 →
+    (m.atIn side gross_base gross_entry buy notional point backing field_bps certified shift
+      divisor).early = none →
+    ∃ (x : Std.U128) (K : core.result.Result Std.U128 m.E →
+        Result (core.result.Result (Std.U64 × Std.U128) m.E)),
+      x.val = (m.atIn side gross_base gross_entry buy notional point backing field_bps certified
+        shift divisor).own ∧
+      (∀ c, Interface.Refines m.code (K c) rd
+        (premiumAt (m.atIn side gross_base gross_entry buy notional point backing field_bps
+          certified shift divisor) (fun _ => m.readC c))) ∧
+      m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
+        field_bps certified own_after shift divisor = Aeneas.Std.bind (inst.call_once own_after x) K
+  premium_any : ∀ {T0 : Type}
+    (inst : core.ops.function.FnOnce T0 Std.U128 (core.result.Result Std.U128 m.E)) (s : m.M)
+    (buy : Bool) (notional point backing : Std.U64) (field_bps : Std.U16) (certified : Bool)
+    (own_after : T0),
+    ¬ 10000 ≤ field_bps.val → m.secure s = false → ((m.side s).isSome || m.emptyLive s) = true →
+    (m.topIn s buy notional point backing field_bps certified).early = none →
+    ∃ (x : Std.U128) (K : core.result.Result Std.U128 m.E →
+        Result (core.result.Result (Std.U64 × Std.U128) m.E)),
+      x.val = (m.topIn s buy notional point backing field_bps certified).own ∧
+      (∀ c, Interface.Refines m.code (K c) rd
+        (premiumAt (m.topIn s buy notional point backing field_bps certified)
+          (fun _ => m.readC c))) ∧
+      m.crowd_premium_quote_e6 inst s buy notional point backing field_bps certified own_after =
+        Aeneas.Std.bind (inst.call_once own_after x) K
 
 end Interface.CrowdPremium

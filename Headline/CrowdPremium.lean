@@ -590,6 +590,51 @@ theorem extracted_premium (s : m.M) (buy : Bool) (notional point backing : Std.U
   rw [premium_eq _ _ _ _ _ _ _ _ hf hs hside'] at hr
   exact hr
 
+/-- On the extraction, at every shift below 128 and every nonzero divisor, for every closure, with
+    no hypothesis on it: when no early return applies, `crowd_premium_quote_e6_at` fails with the
+    error of its closure's call at the own side's base when that call fails, and does not return
+    when that call does not return. -/
+theorem extracted_at_closure_fails (side : m.S) (gross_base : Std.U128) (gross_entry : Std.U64)
+    (buy : Bool) (notional point backing : Std.U64) (field_bps : Std.U16) (certified : Bool)
+    (own_after : T0) (shift : Std.U32) (divisor : Std.U64) (hs : shift.val < 128)
+    (hd : divisor.val ≠ 0)
+    (he : (m.atIn side gross_base gross_entry buy notional point backing field_bps certified shift
+      divisor).early = none)
+    (x : Std.U128) (hx : x.val = (m.atIn side gross_base gross_entry buy notional point backing
+      field_bps certified shift divisor).own) :
+    (∀ e, inst.call_once own_after x = Result.fail e →
+      m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
+        field_bps certified own_after shift divisor = Result.fail e) ∧
+    (inst.call_once own_after x = Result.div →
+      m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
+        field_bps certified own_after shift divisor = Result.div) := by
+  obtain ⟨x', K, hx', -, heq⟩ := hm.premium_at_any inst side gross_base gross_entry buy notional
+    point backing field_bps certified own_after shift divisor hs hd he
+  have hxx : x' = x := UScalar.val_eq_imp _ _ (hx'.trans hx.symm)
+  subst hxx
+  exact ⟨fun e hf => by rw [heq, hf, bind_fail], fun hdv => by rw [heq, hdv, bind_div]⟩
+
+/-- On the extraction, for every closure, with no hypothesis on it: off its exempt paths and its
+    early returns, `crowd_premium_quote_e6` fails with the error of its closure's call at the own
+    side's base when that call fails, and does not return when that call does not return. -/
+theorem extracted_closure_fails (s : m.M) (buy : Bool) (notional point backing : Std.U64)
+    (field_bps : Std.U16) (certified : Bool) (own_after : T0)
+    (hf : ¬ 10000 ≤ field_bps.val) (hs : m.secure s = false)
+    (hside : ((m.side s).isSome || m.emptyLive s) = true)
+    (he : (m.topIn s buy notional point backing field_bps certified).early = none)
+    (x : Std.U128) (hx : x.val = (m.topIn s buy notional point backing field_bps certified).own) :
+    (∀ e, inst.call_once own_after x = Result.fail e →
+      m.crowd_premium_quote_e6 inst s buy notional point backing field_bps certified own_after =
+        Result.fail e) ∧
+    (inst.call_once own_after x = Result.div →
+      m.crowd_premium_quote_e6 inst s buy notional point backing field_bps certified own_after =
+        Result.div) := by
+  obtain ⟨x', K, hx', -, heq⟩ := hm.premium_any inst s buy notional point backing field_bps
+    certified own_after hf hs hside he
+  have hxx : x' = x := UScalar.val_eq_imp _ _ (hx'.trans hx.symm)
+  subst hxx
+  exact ⟨fun e hf => by rw [heq, hf, bind_fail], fun hdv => by rw [heq, hdv, bind_div]⟩
+
 end Carried
 
 end Headline.CrowdPremium
