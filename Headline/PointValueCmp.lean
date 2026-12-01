@@ -12,9 +12,10 @@ open Interface.PointValueCmp RealSpec.NetFloorM
 
 variable {m : Model}
 
-/-- `point_value_cmp` answers the exact comparison of `base · point · 10000` and
-    `quote · bps · 2^64` for every 128-bit base and 64-bit point, quote and bps: no limb step
-    loses a carry. -/
+/-- For every 128-bit base and 64-bit point, quote and bps, `point_value_cmp` returns (no panic,
+    no failed check) the exact comparison of `base · point · 10000` and `quote · bps · 2^64`, the
+    two products taken as natural numbers. The theorem states the returned value only: it does
+    not state the intermediate limbs or carries of the computation. -/
 theorem exact (h : Refines m) (base : Std.U128) (point quote bps : Std.U64) :
     m.point_value_cmp base point quote bps =
       ok (compare (base.val * point.val * 10000) (quote.val * bps.val * 2 ^ 64)) :=
