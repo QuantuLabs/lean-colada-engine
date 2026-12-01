@@ -536,7 +536,7 @@ state/orders.rs	412	put_i64	plain		FIX9.OrdersBytes.put_i64_total	FIX9/OrdersByt
 state/orders.rs	417	put32	plain		FIX9.OrdersBytes.put32_total	FIX9/OrdersBytes.lean	
 state/orders.rs	422	get16	plain		FIX9.OrdersBytes.get16_total	FIX9/OrdersBytes.lean	
 state/orders.rs	431	get64	plain		FIX9.OrdersBytes.get64_total	FIX9/OrdersBytes.lean	
-state/orders.rs	440	get_i64	plain		P3.OrdIW.get_i64_eq	P3/OrdIW.lean	
+state/orders.rs	440	get_i64	plain		FIX9.OrdersBytes.get_i64_total	FIX9/OrdersBytes.lean	
 state/orders.rs	449	get32	plain		P3.OrdIW.get32_eq	P3/OrdIW.lean	
 state/reward.rs	30	CloseRewardVNext::encode	plain		P3.RewardEnc.encode_spec	P3/RewardEnc.lean	
 state/reward.rs	56	CloseRewardVNext::decode	core models	yes	P3.RewardDec.decode_spec	P3/RewardDec.lean	
