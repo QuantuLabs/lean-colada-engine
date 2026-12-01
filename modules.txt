@@ -425,3 +425,4 @@ Spec.EvidenceHelpers
 Interface.EvidenceHelpers
 # The functions of oracle/evidence.rs on every input (program source 5b65de6c).
 Spec.OracleEvidenceTotal
+Interface.OracleEvidenceTotal
