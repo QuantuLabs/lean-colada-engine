@@ -74,7 +74,8 @@ theorem readsAt_readAt {T E V : Type} {code : E → Nat} {f : T → V} {read : L
   exact h
 
 /-- `Layout::row` on every input: the row start, or `integerOverflow` above `usize::MAX`. -/
-theorem row_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : Stops m) (l : m.L) (r : Std.Usize) :
+theorem row_total {m : Model} (h : Interface.OracleComposite.Refines m)
+    (t : Stops m) (l : m.L) (r : Std.Usize) :
     Outcome (·.val) (m.row l r)
       (RealSpec.OracleComposite.rowTotal Usize.max (m.view l) r.val) := by
   by_cases hr : RealSpec.OracleComposite.row (m.view l) r.val ≤ Usize.max
@@ -85,7 +86,8 @@ theorem row_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : Sto
 
 /-- `Layout::ring_at` on every input: the ring start, or `integerOverflow` above
     `usize::MAX`. -/
-theorem ring_at_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : Stops m) (l : m.L) (r : Std.Usize) :
+theorem ring_at_total {m : Model} (h : Interface.OracleComposite.Refines m)
+    (t : Stops m) (l : m.L) (r : Std.Usize) :
     Outcome (·.val) (m.ring_at l r)
       (RealSpec.OracleComposite.ringAtTotal Usize.max (m.view l) r.val) := by
   by_cases hr : RealSpec.OracleComposite.ringAt (m.view l) r.val ≤ Usize.max
@@ -96,7 +98,8 @@ theorem ring_at_total {m : Model} (h : Interface.OracleComposite.Refines m) (t :
 
 /-- `membership_len` on every input: `membershipLen` on at least 16 bytes, `arrayOutOfBounds`
     below. -/
-theorem membership_len_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : Stops m) (d : Slice Std.U8) :
+theorem membership_len_total {m : Model} (h : Interface.OracleComposite.Refines m)
+    (t : Stops m) (d : Slice Std.U8) :
     Outcome (·.val) (m.membership_len d)
       (RealSpec.OracleComposite.membershipLenTotal (vals d)) := by
   by_cases hd : 16 ≤ d.val.length
@@ -107,7 +110,8 @@ theorem membership_len_total {m : Model} (h : Interface.OracleComposite.Refines 
 
 /-- `a32` on every input: the 32 bytes at the offset, `InvalidAccountData` past the end of the
     data, `integerOverflow` when the end offset is above `usize::MAX`. -/
-theorem a32_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : Stops m) (x : Slice Std.U8)
+theorem a32_total {m : Model} (h : Interface.OracleComposite.Refines m)
+    (t : Stops m) (x : Slice Std.U8)
     (p : Std.Usize) :
     Outcome (readR m.code (fun a => a.val.map (·.val))) (m.a32 x p)
       (RealSpec.OracleComposite.readAtTotal Usize.max id (vals x) p.val 32) := by
@@ -120,7 +124,8 @@ theorem a32_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : Sto
 /-- `u16a` on every input: the little-endian value of the 2 bytes at the offset,
     `InvalidAccountData` past the end of the data, `integerOverflow` when the end offset is above
     `usize::MAX`. -/
-theorem u16a_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : Stops m) (x : Slice Std.U8)
+theorem u16a_total {m : Model} (h : Interface.OracleComposite.Refines m)
+    (t : Stops m) (x : Slice Std.U8)
     (p : Std.Usize) :
     Outcome (readR m.code (·.val)) (m.u16a x p)
       (RealSpec.OracleComposite.readAtTotal Usize.max RealSpec.OracleComposite.leValue (vals x)
@@ -134,7 +139,8 @@ theorem u16a_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : St
 /-- `u64a` on every input: the little-endian value of the 8 bytes at the offset,
     `InvalidAccountData` past the end of the data, `integerOverflow` when the end offset is above
     `usize::MAX`. -/
-theorem u64a_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : Stops m) (x : Slice Std.U8)
+theorem u64a_total {m : Model} (h : Interface.OracleComposite.Refines m)
+    (t : Stops m) (x : Slice Std.U8)
     (p : Std.Usize) :
     Outcome (readR m.code (·.val)) (m.u64a x p)
       (RealSpec.OracleComposite.readAtTotal Usize.max RealSpec.OracleComposite.leValue (vals x)
@@ -148,7 +154,8 @@ theorem u64a_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : St
 /-- `u128a` on every input: the little-endian value of the 16 bytes at the offset,
     `InvalidAccountData` past the end of the data, `integerOverflow` when the end offset is above
     `usize::MAX`. -/
-theorem u128a_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : Stops m) (x : Slice Std.U8)
+theorem u128a_total {m : Model} (h : Interface.OracleComposite.Refines m)
+    (t : Stops m) (x : Slice Std.U8)
     (p : Std.Usize) :
     Outcome (readR m.code (·.val)) (m.u128a x p)
       (RealSpec.OracleComposite.readAtTotal Usize.max RealSpec.OracleComposite.leValue (vals x)
@@ -161,7 +168,8 @@ theorem u128a_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : S
 
 /-- `facts` on every input: the eleven bytes of `facts` when the account holds the bytes read
     (168 for a composite, 258 otherwise), `arrayOutOfBounds` below. -/
-theorem facts_total {m : Model} (h : Interface.OracleComposite.Refines m) (t : Stops m) (s : Slice Std.U8) :
+theorem facts_total {m : Model} (h : Interface.OracleComposite.Refines m)
+    (t : Stops m) (s : Slice Std.U8) :
     Outcome (fun a => a.val.map (·.val)) (m.facts s)
       (RealSpec.OracleComposite.factsTotal (vals s)) := by
   by_cases hs : RealSpec.OracleComposite.factsLen (vals s) ≤ s.val.length
