@@ -460,6 +460,11 @@ modules.txt Headline.CrowdPremiumRounding
 modules.txt Headline.CrowdPremiumPosition
 modules.txt Headline.CrowdPremiumExamples
 modules.txt Headline.CrowdPremiumClosure
+modules.txt Spec.OracleEvidenceTotal
+modules.txt Interface.OracleEvidenceTotal
+modules.txt Spec.OracleEvidenceTotalWitness
+modules.txt Interface.LivenessTotal
+modules.txt Interface.LivenessTotalWitness
 modules/shared.txt Shared.Spec.Hashes
 modules/shared.txt Shared.Spec.TerminalProof
 modules/shared.txt Shared.Spec.RetirementProof
