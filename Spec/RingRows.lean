@@ -43,7 +43,10 @@ def ringStart (umax : Nat) (x : List Nat) (rows : List Nat) (r : Nat) : Except P
 
 /-- `contributor_ring_slot_row` (evidence.rs:383) on every input: the panics of `ringStart`,
     otherwise `ringSlotStep` at the row's start from the state `st` (bits seen, oldest newest slot
-    over all rows, oldest over the contributors). -/
+    over all rows, oldest over the contributors). A refusal is projected to its error code: the
+    state the Rust returns with it (`seen` and `oldest` unchanged, `all` lowered to
+    `min all newest`, evidence.rs:387) is not part of this value; the theorem the census row of
+    `contributor_ring_slot_row` cites states it on the refusal branch. -/
 def ringSlotRowAt (umax : Nat) (x : List Nat) (rows : List Nat) (r mask nowSlot : Nat)
     (st : Nat × Nat × Nat) : Except Panic (Except Nat (Nat × Nat × Nat)) :=
   (ringStart umax x rows r).map (ringSlotStep x mask nowSlot st)
