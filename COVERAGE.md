@@ -15,12 +15,12 @@ its file in that tree, so that a reader with the extraction can find it.
 
 | Column | Functions |
 |---|---:|
-| Proven | 244 |
+| Proven | 245 |
 | Proven, on shared models of Rust `core` | 294 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 4 |
+| One direction | 3 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
@@ -40,7 +40,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 294 of 2
 | `convert` | 13 | 3 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `cross` | 8 | 2 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `error` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `exposure` | 10 | 7 | 2 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `exposure` | 10 | 8 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `funding` | 5 | 1 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `margin` | 5 | 2 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `num::bytes` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -229,7 +229,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 294 of 2
 | `exposure.rs` | 72 | `touch_feed_oi` | Proven | `RealEquiv.ExposureC.touch_refines` | `RealEquiv/ExposureC.lean` |  |
 | `exposure.rs` | 94 | `feed_oi_increment_filled` | Proven | `RealEquiv.ExposureC.increment_refines` | `RealEquiv/ExposureC.lean` |  |
 | `exposure.rs` | 115 | `feed_oi_decrement_filled` | Proven | `RealEquiv.ExposureC.decrement_refines` | `RealEquiv/ExposureC.lean` |  |
-| `exposure.rs` | 136 | `feed_oi_adjust_funded` | One direction | `RealEquiv.ExposureFundedC.adjust_cases` | `RealEquiv/ExposureFundedC.lean` | the theorem gives each outcome, not the inputs on which the call is refused |
+| `exposure.rs` | 136 | `feed_oi_adjust_funded` | Proven | `FIX6.ExposureAdjust.adjust_total` | `FIX6/ExposureAdjust.lean` |  |
 | `exposure.rs` | 179 | `feed_oi_risk_total` | Proven | `RealEquiv.ExposureRiskC.risk_total_refines` | `RealEquiv/ExposureRiskC.lean` |  |
 | `funding.rs` | 21 | `clamp_funding_premium_q32` | Proven, on shared models of Rust `core` | `RealEquiv.FundingC.clamp_premium_eq` | `RealEquiv/FundingC.lean` |  |
 | `funding.rs` | 34 | `funding_rate_q64_64_from_premium_q32` | Proven, on shared models of Rust `core` | `RealEquiv.FundingC.funding_rate_refines` | `RealEquiv/FundingC.lean` |  |

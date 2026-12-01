@@ -11,12 +11,12 @@ the two proven columns, its domain or what its theorem leaves unstated.
 <!-- census:begin -->
 | Column | Functions |
 |---|---:|
-| Proven | 244 |
+| Proven | 245 |
 | Proven, on shared models of Rust `core` | 294 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 4 |
+| One direction | 3 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
@@ -68,10 +68,9 @@ still proven equal to it.
   test vectors, not proven equal to it.
 - The one row outside the two proven columns: `degraded_close_price` (accounting/close.rs:883),
   stated when a secure reference is given (`Some`); the branch without one is not stated.
-- The four rows in the column "One direction": `feed_oi_adjust_funded` (exposure.rs:136),
-  `advance_trader_ring` (accounting/ring.rs:34), `classic_live_depth_row`
-  (oracle/evidence.rs:413) and `write_array32` (state/cross.rs:255); `COVERAGE.md` names what each
-  theorem leaves unstated.
+- The three rows in the column "One direction": `advance_trader_ring` (accounting/ring.rs:34),
+  `classic_live_depth_row` (oracle/evidence.rs:413) and `write_array32` (state/cross.rs:255);
+  `COVERAGE.md` names what each theorem leaves unstated.
 - Whether a specification is the right rule.
 - Statements that take another function's answer as a hypothesis, opaque encoders, rewritten loops
   and specifications of functions no longer in the program: `NOTES.md`, section "What is not
