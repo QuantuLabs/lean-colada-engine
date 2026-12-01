@@ -12,8 +12,9 @@ public import Aeneas.Std.Core.Result
 # How an extracted function's answer is read at the level of a specification
 
 Each `Interface/<Module>.lean` lists extracted functions with the signatures Aeneas gives them and
-states, with `Refines`, what each one returns. The private overlay instantiates those structures
-with the extracted model and proves the statements; nothing here is extracted.
+states, with `Refines`, what each one returns. The extraction proofs, kept outside this
+repository, instantiate those structures with the extracted model and prove the statements;
+nothing here is extracted.
 -/
 
 @[expose] public section
