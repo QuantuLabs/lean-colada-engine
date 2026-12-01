@@ -414,3 +414,7 @@ Headline.TerminalCollect
 Spec.TerminalFinalizePlan
 Interface.TerminalFinalizePlan
 Headline.TerminalFinalizePlan
+# The helpers of state/ (program source 5b65de6c): solvency and position checks, solvency decoders, cross allocation, matcher and order checks.
+Spec.SolvencyHelpers
+Interface.SolvencyHelpers
+Headline.SolvencyHelpers
