@@ -12,11 +12,11 @@ the two proven columns, its domain or what its theorem leaves unstated.
 | Column | Functions |
 |---|---:|
 | Proven | 244 |
-| Proven, on shared models of Rust `core` | 287 |
+| Proven, on shared models of Rust `core` | 288 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 11 |
+| One direction | 10 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |

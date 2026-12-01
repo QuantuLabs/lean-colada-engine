@@ -280,7 +280,7 @@ oracle/evidence.rs	294	sm_floor_differs	core models	yes	H1.Ev.sm_floor_differs_a
 oracle/evidence.rs	299	sm_sampled_differs	plain		H1.Ev.sm_sampled_differs_at	H1/Ev/Inst.lean	
 oracle/evidence.rs	307	membership_len	plain		DOM2.Ev.membership_len_total	DOM2/Ev/Evid.lean	
 oracle/evidence.rs	310	layout	core models	yes	DOM2.Ev.layout_total	DOM2/Ev/LayT.lean	
-oracle/evidence.rs	332	layout_row	one direction		H1.Row.row_spec	H1/Row/Inst.lean	on a refusal, the values returned through the mutable borrows are not stated
+oracle/evidence.rs	332	layout_row	core models	yes	FIX7.LayoutRow.row_total	FIX7/LayoutRow.lean	
 oracle/evidence.rs	349	flag_above_one	plain		H1.Flag.flag_spec	H1/Flag/Inst.lean	
 oracle/evidence.rs	358	layout_module	one direction		H1.Module.module_spec	H1/Module/Inst.lean	on a refusal, the values returned through the mutable borrows are not stated
 oracle/evidence.rs	369	contributor_ring_slot	core models	yes	DOM2.Ev.contributor_ring_slot_total	DOM2/Ev/Ring.lean	
