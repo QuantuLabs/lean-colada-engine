@@ -23,7 +23,7 @@ BEGIN, END = '<!-- census:begin -->', '<!-- census:end -->'
 
 
 def load():
-    with open(os.path.join(ROOT, 'coverage', 'census.tsv')) as f:
+    with open(os.path.join(ROOT, 'coverage', 'census.tsv'), encoding='utf-8') as f:
         rows = list(csv.DictReader(f, delimiter='\t'))
     bad = [r['function'] for r in rows if r['column'] not in COLS]
     if bad:
@@ -43,7 +43,8 @@ def module(path):
 def readme_table(rows):
     tot = Counter(r['column'] for r in rows)
     exp = os.path.join(ROOT, 'scripts', 'expected')
-    count = lambda name: sum(1 for line in open(os.path.join(exp, name)) if line.strip())
+    count = lambda name: sum(1 for line in open(os.path.join(exp, name), encoding='utf-8')
+                             if line.strip())
     out = ['**%d of %d functions proven on every input.** %s theorems in %d modules, no `sorry`,'
            % (tot.get('plain', 0) + tot.get('core models', 0), len(rows),
               format(count('theorems.txt'), ','), count('modules.txt')),
@@ -115,14 +116,14 @@ def main():
     cov = coverage(rows)
     rp = os.path.join(ROOT, 'README.md')
     cp = os.path.join(ROOT, 'COVERAGE.md')
-    readme = open(rp).read()
+    readme = open(rp, encoding='utf-8').read()
     want = readme_with(readme, readme_table(rows))
     if '--write' in sys.argv:
-        open(cp, 'w').write(cov)
-        open(rp, 'w').write(want)
+        open(cp, 'w', encoding='utf-8').write(cov)
+        open(rp, 'w', encoding='utf-8').write(want)
     elif '--check' in sys.argv:
         bad = []
-        if not os.path.exists(cp) or open(cp).read() != cov:
+        if not os.path.exists(cp) or open(cp, encoding='utf-8').read() != cov:
             bad.append('COVERAGE.md')
         if readme != want:
             bad.append('README.md')

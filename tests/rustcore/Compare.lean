@@ -12,7 +12,8 @@ import Shared.RustCore.Convert
 Reads the vectors written by `tests/rustcore/gen.rs` (one call of a Rust integer function per
 line, with the result the standard library returned) and evaluates the shared model of
 `Shared/RustCore` on the same inputs. Prints every line where the two results differ, then one
-summary line; exits with code 1 when a line differs or names a function without a model here.
+summary line; exits with code 1 when a line differs or names a function without a model here, or
+when the file has no line.
 
 Run from the repository root:
 `lake env lean --run tests/rustcore/Compare.lean tests/rustcore/vectors.tsv`.
@@ -159,4 +160,4 @@ def main (args : List String) : IO UInt32 := do
       bad := bad + 1
       IO.println s!"NO MODEL {line}"
   IO.println s!"rustcore vectors: {n} lines, {fns.length} functions, {bad} differing"
-  return (if bad == 0 then 0 else 1)
+  return (if bad == 0 && n > 0 then 0 else 1)
