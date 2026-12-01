@@ -47,7 +47,7 @@ theorem entryAt_merged {p : Pos} {delta : Int} {price merged : Nat}
   rw [ite_eq_right (Nat.pos_iff_ne_zero.mp hpos), ite_eq_left rfl, hm]
 
 /-- Same-side sizes: the absolute value of the sum is the sum of the absolute values. -/
-theorem natAbs_add_side {a b : Int} (hb : b ≠ 0) (h : side a = side b) :
+theorem natAbs_add_side {a b : Int} (h : side a = side b) :
     (a + b).natAbs = a.natAbs + b.natAbs := by
   unfold side at h
   by_cases h0 : 0 < b
@@ -80,8 +80,7 @@ theorem increaseAt_merged {p : Pos} {delta : Int} {price : Nat} {index : Int}
     · rw [ite_eq_right hc, ite_eq_right hc]
       have hside : side p.size = side delta :=
         Decidable.byContradiction fun h => hc (Or.inr (Or.inr (Or.inr h)))
-      have hd : delta ≠ 0 := fun h => hc (Or.inl h)
-      rw [entryAt_merged (by rw [natAbs_add_side hd hside]; exact hm)]
+      rw [entryAt_merged (by rw [natAbs_add_side hside]; exact hm)]
 
 /-! ## Concrete inputs -/
 
