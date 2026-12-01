@@ -12,11 +12,11 @@ the two proven columns, its domain or what its theorem leaves unstated.
 | Column | Functions |
 |---|---:|
 | Proven | 244 |
-| Proven, on shared models of Rust `core` | 284 |
+| Proven, on shared models of Rust `core` | 288 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 14 |
+| One direction | 10 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
@@ -29,7 +29,7 @@ the two proven columns, its domain or what its theorem leaves unstated.
   `core` library, which the translator does not translate, through bodies written by hand that are
   each proven equal to the one shared model of that function, or through the shared model itself
   (`Shared/RustCore/`); the shared models are compared with the Rust standard library on test
-  vectors, not proven equal to it (284 of the 284 rows rest only on compared models).
+  vectors, not proven equal to it (288 of the 288 rows rest only on compared models).
 - For a stated domain: the cited theorem holds on a stated domain (a length, a bound), the domain is
   named with the row below, and no theorem gives the result outside it or proves that every caller
   respects it.
@@ -68,7 +68,7 @@ still proven equal to it.
   test vectors, not proven equal to it.
 - The one row outside the two proven columns: `degraded_close_price` (accounting/close.rs:883),
   stated when a secure reference is given (`Some`); the branch without one is not stated.
-- The 14 rows in the column "One direction": `COVERAGE.md` names, row by row, what the cited
+- The 10 rows in the column "One direction": `COVERAGE.md` names, row by row, what the cited
   theorem leaves unstated (the inputs a call refuses, or what a refused call returns through its
   mutable borrows).
 - Whether a specification is the right rule.

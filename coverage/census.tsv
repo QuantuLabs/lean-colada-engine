@@ -94,15 +94,15 @@ accounting/liquidation.rs	23	candidate_accrue_close_reward_vnext	plain		RealEqui
 accounting/liquidation.rs	51	candidate_claim_close_reward_vnext	plain		RealEquiv.Exit2C.claim_refines	RealEquiv/Exit2C.lean	
 accounting/liquidation.rs	118	candidate_forfeit_close_reward_vnext	plain		RealEquiv.Exit2C.forfeit_refines	RealEquiv/Exit2C.lean	
 accounting/liquidation.rs	138	validate_protective_settlement_timeout_vnext	core models	yes	Instances.ProtectiveTimeout.validate_eq	Instances/ProtectiveTimeout.lean	
-accounting/liquidation.rs	160	candidate_enter_non_oracle_incident_vnext	one direction		Headline.MarginEncoder.enter_answer	P1/InstEncM.lean	the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated
+accounting/liquidation.rs	160	candidate_enter_non_oracle_incident_vnext	core models	yes	FIX8.MarginRQ.enter_total	FIX8/MarginRQ.lean	
 accounting/liquidation.rs	220	candidate_refresh_closeout_capacity_vnext	core models	yes	DC1.RFP.InstCloQ.refresh_answer_enc	DC1/RFP/Enc.lean	
 accounting/liquidation.rs	280	close_only_valuation_live_vnext	plain		RealEquiv.ExitC.close_only_live_eq	RealEquiv/ExitC.lean	
 accounting/liquidation.rs	289	closeout_capacity_sufficient_vnext	core models	yes	E2.InstCC.cap_refines	E2/InstCC.lean	
 accounting/liquidation.rs	321	apply_forced_close_incentive_vnext	core models	yes	Instances.Incentive.refines	Instances/Incentive.lean	
 accounting/liquidation.rs	370	apply_terminal_liquidation_incentive_vnext	core models	yes	RealEquiv.ExitC.terminal_liquidation_refines	RealEquiv/ExitC.lean	
 accounting/liquidation.rs	399	apply_terminal_settlement_incentive_vnext	core models	yes	RealEquiv.ExitC.terminal_settlement_refines	RealEquiv/ExitC.lean	
-accounting/liquidation.rs	423	candidate_reclassify_frozen_settler_rewards	one direction		Headline.MarginEncoder.reclassify_answer	P1/InstEncM.lean	the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated
-accounting/liquidation.rs	444	candidate_expire_settler_rewards	one direction		Headline.ExpireExact.answer	P1/InstExpQ.lean	the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated
+accounting/liquidation.rs	423	candidate_reclassify_frozen_settler_rewards	core models	yes	FIX8.MarginRQ.reclassify_total	FIX8/MarginRQ.lean	
+accounting/liquidation.rs	444	candidate_expire_settler_rewards	core models	yes	FIX8.MarginRQ.expire_total	FIX8/MarginRQ.lean	
 accounting/liquidation.rs	481	liquidation_reward_cap_atoms	core models	yes	RXA.InstCC.cap_refines	RXA/InstCC.lean	
 accounting/mod.rs	57	LiveLiabilityCandidate::store	plain		P11.ModM.store_val	P11/ModM.lean	
 accounting/mod.rs	191	validate_maintenance_liquidation_vnext	core models	yes	P11.ModM.maintenance_refines	P11/ModM.lean	
@@ -174,7 +174,7 @@ accounting/solvency.rs	939	backing_share	plain		CP.Limb.backing_share_any	CP/Sha
 accounting/solvency.rs	953	crowd_premium_quote_e6	core models	yes	CL.Inst.premium_bind	CL/Inst.lean	
 accounting/solvency.rs	1002	crowd_premium_quote_e6_at	core models	yes	CP.Inst.refines	CP/Inst.lean	for a shift below 128 and a nonzero width divisor, the only way it is called
 accounting/terminal.rs	4	candidate_enter_terminal_observation_only_vnext	core models	yes	P1.InstTEE.answer	P1/InstTEE.lean	
-accounting/terminal.rs	39	candidate_enter_terminal_margin_vnext	one direction		Headline.BucketRing.enter_answer	P1/InstBkR.lean	the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated
+accounting/terminal.rs	39	candidate_enter_terminal_margin_vnext	core models	yes	FIX8.MarginRB.enter_total	FIX8/MarginRB.lean	
 accounting/terminal.rs	62	plan_terminal_collect_vnext	core models	yes	RXE.TCI.refines	RXE/TCI.lean	
 accounting/terminal.rs	210	apply_terminal_collect_margin_plan_vnext	plain		Instances.ExitApply.refines	Instances/ExitApply.lean	
 accounting/terminal.rs	223	apply_terminal_collect_bucket_plan_vnext	plain		Instances.ExitApply.refines	Instances/ExitApply.lean	
