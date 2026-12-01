@@ -10,15 +10,26 @@ Authors: Lean Colada Engine Contributors
 Hand specification of the arithmetic of `session` (programs/engine/src/session.rs, commit
 8f7606dd): loss magnitude, net return in basis points, terminal value, long-lived duration and
 confidence score. Integers only, nothing extracted.
+
+`negAbs`, `netReturnBps` and `effTerminal` give the value the Rust function returns on success;
+they do not carry its `Overflow` refusals. The complete `Result` of the three functions, refusals
+included, is stated at program commit d8a4d29f on the module copy `Spec/SessionArithM.lean`, in
+`Interface.SessionArith.Refines` (fields `negative_pnl_abs`, `net_return_bps`,
+`effective_terminal_value`).
 -/
 
 namespace RealSpec.Session
 
-/-- `negative_pnl_abs` (session.rs:44): the magnitude of a loss, `0` for a gain. -/
+/-- `negative_pnl_abs` (session.rs:44), its value on success: the magnitude of a loss, `0` for a
+    gain. The Rust refuses `p = i128::MIN` with `Overflow` (`checked_neg`), which this formula does
+    not state; the complete `Result` is `Interface.SessionArith.Refines.negative_pnl_abs`. -/
 def negAbs (p : Int) : Nat := if 0 ≤ p then 0 else p.natAbs
 
-/-- `net_return_bps` (session.rs:15): `0` for a zero basis; otherwise `|p| * 10000 / basis`, at
-    most `10000` and negated for a loss, at most `20000` for a gain. -/
+/-- `net_return_bps` (session.rs:15), its value on success: `0` for a zero basis; otherwise
+    `|p| * 10000 / basis`, at most `10000` and negated for a loss, at most `20000` for a gain. For
+    a nonzero basis the Rust refuses with `Overflow` when `|p| * 10000` is above `u128::MAX`
+    (`checked_mul`), which this formula does not state; the complete `Result` is
+    `Interface.SessionArith.Refines.net_return_bps`. -/
 def netReturnBps (basis : Nat) (p : Int) : Int :=
   if basis = 0 then 0
   else if p < 0 then -((min (p.natAbs * 10000 / basis) 10000 : Nat) : Int)
@@ -48,7 +59,10 @@ theorem netReturnBps_nonneg_of_gain (basis : Nat) {p : Int} (h : 0 ≤ p) :
   generalize p.natAbs * 10000 / basis = q
   split <;> (try split) <;> omega
 
-/-- `effective_terminal_value` (session.rs:33): `basis + p`, floored at `0`. -/
+/-- `effective_terminal_value` (session.rs:33), its value on success: `basis + p`, floored at
+    `0`. The Rust refuses with `Overflow` when `basis + p` is above `u128::MAX` for a gain
+    (`checked_add`) and at `p = i128::MIN` for a loss, which this formula does not state; the
+    complete `Result` is `Interface.SessionArith.Refines.effective_terminal_value`. -/
 def effTerminal (basis : Nat) (p : Int) : Nat := ((basis : Int) + p).toNat
 
 /-- After a loss the terminal value is at most the basis. -/
