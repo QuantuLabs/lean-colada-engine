@@ -311,7 +311,7 @@ Interface.OracleEvidenceLayout
 Props.OracleEvidenceLayout
 Headline.OracleEvidenceLayout
 
-# oracle::{caps, route, admission, liveness}: specifications, interfaces and headlines.
+# Oracle caps, route, admission, liveness: specifications, interfaces and headlines.
 Spec.OracleCaps
 Interface.OracleCaps
 Headline.OracleCaps
@@ -420,3 +420,13 @@ Interface.EmptyLiveBook
 Headline.EmptyLiveBook
 Interface.PointValueCmp
 Headline.PointValueCmp
+
+# The increase at a merged entry price, increase_entry_price and candidate_increase_position_at (program release tree 5b65de6c).
+Spec.IncreaseAt
+Interface.IncreaseAt
+Headline.IncreaseAt
+
+# The crowd premium and its limb arithmetic (program source 5b65de6c).
+Spec.CrowdPremium
+Interface.CrowdPremium
+Headline.CrowdPremium

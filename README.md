@@ -1,5 +1,17 @@
 # Lean Colada Engine
 
+**The per-row classification of the census is being read again.** At the release commit 5b65de6c
+(engine tree 35112c97) the engine has 543 functions. The earlier counting counts 470 of them as
+proven (section "At the release commit 5b65de6c (engine tree 35112c97): the engine census"). A
+stricter rule applies since 1/12: a row is plain only when one cited theorem is about the function's
+own extracted definition, holds for every input (or for a stated domain whose callers are proven to
+respect it), gives both the returned value and the failure, takes no premise on the answer of
+another function, has no body written by hand in its chain, and has hypotheses that hold for at
+least one input. Under that rule, 44 of the 470 are confirmed so far; the others are being read
+again, and each will move to the column its theorem supports: under a stated hypothesis, on a
+hand-written model, on bodies written by hand for functions of Rust's core library ("core models"),
+for a stated domain, or one way only.
+
 Lean 4 theorems about the Rust crate `colada-engine` (directory `programs/engine` of the Colada
 program repository) at the program candidate d8a4d29f (`d8a4d29f9e1f19c6e69d090b26b43cedf4dc05a2`).
 The theorems were written at earlier sources of the same crate: commit 8f7606dd
@@ -20,10 +32,12 @@ The directory `Shared/` holds the same layers for three functions of the Rust cr
 edba36ea".
 
 The engine's rounding is proven on a model extracted automatically from the Rust by an unverified
-translator (Charon and Aeneas, nightly 2026-11-25). For each proven function, a theorem says that
-the extracted function equals a hand-written specification for every input of a stated domain,
-including when it fails and with which error. The properties are proven on the specifications and
-carry over to the extracted functions through these equalities.
+translator (Charon and Aeneas, nightly 2026-11-25). For each counted function, a theorem relates the
+extracted function to a hand-written specification; the census says row by row whether that theorem
+holds for every input or for a stated domain, under a stated hypothesis, on a hand-written model of
+a body, or one way only. The properties are proven on the specifications and carry over to the
+extracted functions through these statements: the overlay checks the Lean translation against the
+stated contract.
 
 ## Layout
 
@@ -76,8 +90,10 @@ produce Lean for it. "Proven": a theorem says that the extracted function equals
 | `num::{u256, bytes, q64}`, `error` | 20 | 19 | 12 | 8 | 12 |
 | **Total** | **468** | **308** | **211** | **257** | **133** |
 
-(a) 9 of the 18 hold whatever the two opaque functions `caps::overlap` and `caps::sampled_floor_usdc`
-return. (b) 16, plus `free_user_atoms_total`, proven with `accounting::pool`.
+(a) 9 of the 18 hold whatever the two opaque functions `caps::overlap` and
+`caps::sampled_floor_usdc` return. (b) 16, plus `free_user_atoms_total`, proven with
+`accounting::pool`. (c) The cells of the column "Stated here" add up to 136; the total printed at
+8f7606dd is 133, and the three statements that make the difference are not identified.
 
 The column "Stated here" counts the statements made on the extraction of 8f7606dd. The sections
 below give the statements made at later sources; at 65ad1449 they add the 10 `exposure`
@@ -427,10 +443,9 @@ after it; `accounting/tests.rs` adds tests.
   notional `|size|` and the funding product `|size| · |funding checkpoint| + funding remainder`,
   without overflow, and it refuses every other position with `InvalidAccountData`.
 - Taken one at a time at d8a4d29f with `-sequential`, and with the account encoders, the wide
-  conversions, the `U256` operations and the `q64` products kept opaque (`Real/GENERATE.md` in
-  the overlay), the 12 functions of the five modules for which Aeneas passed the 2.5 GB cap in
-  the census translate, with no refused body (Aeneas at most 696 MB, for
-  `candidate_accept_joint_observation_secure_vnext`). All 12 are proven:
+  conversions, the `U256` operations and the `q64` products kept opaque, the 12 functions of the
+  five modules for which Aeneas passed the 2.5 GB cap in the census translate, with no refused body
+  (Aeneas at most 696 MB, for `candidate_accept_joint_observation_secure_vnext`). All 12 are proven:
   `terminal_finalize_economic_position`, `solvency_encodes_to`,
   `validate_live_inactive_unlatched_solvency` and the nine accounting functions below.
 - In the census of the five modules above, `accounting::solvency` now has 30 functions: 30
@@ -633,117 +648,313 @@ their specifications in `Spec/Quote.lean` and `Spec/Policy.lean` describe 8f7606
 
 ### At the release commit 5b65de6c (engine tree 35112c97): the engine census
 
-The census below is the text census of the crate at d8a4d29f (the engine of edba36ea): every `fn`
-with a body outside test code, 475 functions, methods and trait implementations included. "Proven":
-a theorem says that the extracted function equals its specification, including when it fails and
-with which error, on a model extracted automatically from the Rust by an unverified translator from
-the program's own text (neither the function nor a function it calls is rewritten, and none of them
-is replaced by a body written by hand in Lean), with no hypothesis on the answer of another
-function; the text is the program's release text at 5b65de6c: edba36ea (whose engine is d8a4d29f's)
-with the forms of TRUST.md, section 4, written into the program by three branches (wt/prog-forms-a
-f1d121a7, wt/prog-forms-b 14ee7551, wt/prog-forms-c 88c321dd) and the crowd premium (wt/prog-crowd2
-e272e536, its accounting/solvency.rs and accounting/position.rs), merged, every file a branch
-changed being in the merge as that branch wrote it; a function counts when its own file at 5b65de6c
-is, byte for byte, a file an extraction read or its file at a tree a re-extraction was made from
-(edba36ea, f1d121a7, 14ee7551, 88c321dd), and every declaration of an extraction its proof relies on
-(functions, their callees, types) has, in the source of 5b65de6c, the text it was translated from;
-"to prove again on the release tree": proven, but on a text that 5b65de6c changes: there, its file
-is the crowd premium's, or a declaration its proof relies on has another text there; not counted as
-proven at 5b65de6c; "on a hand model of a body": the extraction calls a body written by hand in Lean
-for a function of the engine (the function itself or one it calls) instead of its extraction
-(TRUST.md, section 4); "under a declared hypothesis": every statement about the function takes as a
-hypothesis the answer of a function kept `opaque` in its extraction (named below); "stated one way
-only": the statement says what a successful call returns, and not when the call fails; "stated, not
-proven": its `Refines` statement is in `Interface/` and no proof of it is merged. The count is
-computed from the census, the functions each merged contribution lists, and the axiom check of the
-overlay, which names for each function the overlay theorem that links its extraction to its
-`Refines` statement and reads the hypotheses of those statements (TRUST.md, section 1); it is not
-added by hand.
+The census below is the text census of the program's engine at the release commit 5b65de6c (engine
+tree 35112c97): every `fn` with a body outside test code, 543 functions, methods and trait
+implementations included, found by the same reading of the source as the census of 475 functions at
+d8a4d29f (the engine of edba36ea). Of those 475, 4 are no longer in the program at 5b65de6c and
+leave the census (named below); 72 functions are new there: 12 written for the crowd premium and the
+merged entry price of an Increase (accounting/solvency.rs, accounting/position.rs), and 60 helper
+functions that the forms of TRUST.md, section 4, put into the program (functions a body was split
+into so that the translators take it). "Proven", as the earlier counting counts it: the overlay
+links a theorem to the function that relates its extraction to its specification, on a model
+extracted automatically from the Rust by an unverified translator from the program's own text
+(neither the function nor a function it calls is rewritten, and no function of the engine is
+replaced by a body written by hand in Lean), and no statement about it takes as a hypothesis the
+answer of a function kept `opaque`; that theorem may be about a field of the result only, hold for a
+stated domain, take as a premise the answer of another function, or rest on bodies written by hand
+for functions of Rust's core library: the row rule applied since 1/12 (start of this README) is
+stricter, and the rows it confirms so far are counted there apart; the text is the program's release
+text at 5b65de6c: edba36ea with the forms of TRUST.md, section 4, written into the program by three
+commits (f1d121a7, 14ee7551, 88c321dd) and the crowd premium (e272e536, its accounting/solvency.rs
+and accounting/position.rs), merged, every file a branch changed being in the merge as that branch
+wrote it; a function counts when its own file at 5b65de6c is, byte for byte, a file an extraction
+read or its file at a tree a re-extraction was made from (edba36ea, f1d121a7, 14ee7551, 88c321dd),
+and every declaration of an extraction its proof relies on (functions, their callees, types) has, in
+the source of 5b65de6c, the text it was translated from; "to prove again on the release tree":
+proven, but on a text that 5b65de6c changes: there, its file is the crowd premium's, or a
+declaration its proof relies on has another text there; not counted as proven at 5b65de6c; "on a
+hand model of a body": the extraction calls a body written by hand in Lean for a function of the
+engine (the function itself or one it calls) instead of its extraction (TRUST.md, section 4); "under
+a declared hypothesis": every statement about the function takes as a hypothesis the answer of a
+function kept `opaque` in its extraction; "stated one way only": the statement says what a
+successful call returns, and not when the call fails; "stated, not proven": its `Refines` statement
+is in `Interface/` and no proof of it is merged; "inside the proof of a caller": no theorem of its
+own, but its extraction is part of the extraction of a function proven on the program's text at
+5b65de6c, whose proof covers it where it is called; not counted as proven. The count is computed
+from the census, the functions each merged contribution lists, and the axiom check of the overlay,
+which names for each function the overlay theorem that links its extraction to its `Refines`
+statement and reads the hypotheses of those statements (TRUST.md, section 1); it is not added by
+hand.
 
-| Rust module | Functions | Proven | To prove again on the release tree | On a hand model of a body | Under a declared hypothesis | Stated one way only | Stated, not proven | Not yet proven |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `accounting::close` | 10 | 7 | 3 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::liquidation` | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting` (`mod.rs`) | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::pool` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::position` | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::ring` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::solvency` | 31 | 0 | 31 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::terminal` | 17 | 16 | 1 | 0 | 0 | 0 | 0 | 0 |
-| `convert` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `cross` | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `error` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `exposure` | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `funding` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `margin` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `num::bytes` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `num::i128` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `num::q64` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `num::u256` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::admission` | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::caps` | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::composite` | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::evidence` | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::frontier` | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::liveness` | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::route` | 20 | 17 | 0 | 3 | 0 | 0 | 0 | 0 |
-| `oracle::stored` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `pnl` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `quote::execution` | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `quote::guard` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `quote::policy` | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `quote::premium` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `quote::spread` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `secure` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `session` | 18 | 18 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::accounts` | 58 | 58 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::cross` | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::episode` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::feed_oi` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::matcher` | 25 | 25 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::orders` | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::reward` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **475** | **431** | **41** | **3** | **0** | **0** | **0** | **0** |
+| Rust module | Functions | Proven | To prove again on the release tree | On a hand model of a body | Under a declared hypothesis | Stated one way only | Stated, not proven | Inside the proof of a caller | Not yet proven |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `accounting::close` | 15 | 7 | 3 | 0 | 0 | 0 | 0 | 0 | 5 |
+| `accounting::liquidation` | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting` (`mod.rs`) | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::pool` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::position` | 7 | 5 | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| `accounting::ring` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::solvency` | 38 | 36 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
+| `accounting::terminal` | 20 | 16 | 1 | 0 | 0 | 0 | 0 | 3 | 0 |
+| `convert` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `cross` | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `error` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `exposure` | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `funding` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `margin` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `num::bytes` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `num::i128` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `num::q64` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `num::u256` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::admission` | 13 | 9 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
+| `oracle::caps` | 17 | 16 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+| `oracle::composite` | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::evidence` | 31 | 12 | 0 | 0 | 0 | 0 | 0 | 19 | 0 |
+| `oracle::frontier` | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::liveness` | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::route` | 20 | 17 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::stored` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `pnl` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::execution` | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::guard` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::policy` | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::premium` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::spread` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `secure` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `session` | 18 | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::accounts` | 72 | 58 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
+| `state::cross` | 14 | 9 | 0 | 0 | 0 | 0 | 0 | 5 | 0 |
+| `state::episode` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::feed_oi` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::matcher` | 33 | 25 | 0 | 0 | 0 | 0 | 0 | 8 | 0 |
+| `state::orders` | 19 | 16 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
+| `state::reward` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Total** | **543** | **470** | **5** | **3** | **5** | **0** | **0** | **53** | **7** |
 
-In all, 431 of the 475 functions are proven on the program's own text at 5b65de6c; 41 more are
-proven on a text that 5b65de6c changes and are to prove again on the release tree, 3 on a hand model
-of a body. Of the counted functions, 170 were added on 30/11 (section "At the program candidate
-d8a4d29f: functions added on 30/11"). 11 of the 305, stated one way only before, now have their
-refusals stated too: `candidate_open_pool_fee`, `candidate_open_allocation_with_pool_fee`,
-`candidate_increase_allocation_with_pool_fee`, `candidate_cross_principal`, `candidate_cross_fund`,
-`candidate_cross_reserve_order`, `candidate_cross_cancel_order`, `candidate_cross_consume_order`,
-`candidate_cross_decrease`, `candidate_cross_pending_return`, `candidate_cross_sweep`. 5 of the 305,
-under a declared hypothesis before, are now proven with no hypothesis on another function's answer:
+In all, 470 of the 543 functions are proven on the program's own text at 5b65de6c; 5 more are proven
+on a text that 5b65de6c changes and are to prove again on the release tree, 3 on a hand model of a
+body, 5 under a declared hypothesis; 53 are proven only inside the proof of a function that calls
+them; 7 are not yet proven. Of the 471 functions of the census of d8a4d29f that are in the program
+at 5b65de6c, 460 are proven there; of the 72 new functions, 10 are proven (`empty_live_book`,
+`wide_product`, `div_wide_digit`, `div_wide`, `q64_ratio_floor`, `square_over`, `point_value`,
+`backing_share`, `crowd_premium_quote_e6`, `crowd_premium_quote_e6_at`). Of the counted functions,
+178 were added on 30/11 or later (sections "At the program candidate d8a4d29f: functions added on
+30/11" and "At the release commit 5b65de6c: the functions it changed or added"). 11 of the 305,
+stated one way only before, now have their refusals stated too: `candidate_open_pool_fee`,
+`candidate_open_allocation_with_pool_fee`, `candidate_increase_allocation_with_pool_fee`,
+`candidate_cross_principal`, `candidate_cross_fund`, `candidate_cross_reserve_order`,
+`candidate_cross_cancel_order`, `candidate_cross_consume_order`, `candidate_cross_decrease`,
+`candidate_cross_pending_return`, `candidate_cross_sweep`. 6 of the 305, under a declared hypothesis
+before, are now proven with no hypothesis on another function's answer:
 `candidate_enter_non_oracle_incident_vnext`, `candidate_reclassify_frozen_settler_rewards`,
-`candidate_expire_settler_rewards`, `candidate_enter_terminal_margin_vnext`,
-`terminal_finalize_economic_position`. The 305 of the published main 6bf0e76 counted as proven the
-functions stated one way only, those under a declared hypothesis and those on a rewritten form or a
-hand model; counted as here, they are 242 (30 more on a rewritten form, 14 on a hand model of a
-body, 8 under a declared hypothesis, 11 stated one way only).
+`candidate_expire_settler_rewards`, `candidate_accept_joint_observation_secure_vnext`,
+`candidate_enter_terminal_margin_vnext`, `terminal_finalize_economic_position`. The 305 of the
+published main 6bf0e76 counted as proven the functions stated one way only, those under a declared
+hypothesis and those on a rewritten form or a hand model; counted as at d8a4d29f, they are 242 (30
+more on a rewritten form, 14 on a hand model of a body, 8 under a declared hypothesis, 11 stated one
+way only).
+
+No longer in the program at 5b65de6c, out of the census (their theorems stay, about the text of
+edba36ea): `candidate_increase_position` (removed: its callers call
+`candidate_increase_position_at(…, 0)`), `net_exposure_within_limit` (now `#[cfg(test)]`, a
+frozen-rule reference of a test), `wide` (removed with `net_exposure_within_limit`, in which it was
+nested), `net_exposure_above_floor_allowed` (now `#[cfg(test)]`, a frozen-rule reference of a test).
+
+New at 5b65de6c, by status: proven: `empty_live_book`, `wide_product`, `div_wide_digit`, `div_wide`,
+`q64_ratio_floor`, `square_over`, `point_value`, `backing_share`, `crowd_premium_quote_e6`,
+`crowd_premium_quote_e6_at`; to prove (no proof merged yet): `owner_delta_loss_and_gross_credit`,
+`live_close_liability`, `remaining_positive_upper`, `live_positive_atoms_required`,
+`live_close_fee_quote_e6`, `increase_entry_price`, `candidate_increase_position_at`,
+`feed_depth_rows`, `feed_depth_row`; inside the proof of a caller, by the functions whose proof
+covers them: `CrossAllocationVNext::decode`, `CrossAllocationVNext::encode`:
+`CrossAllocationVNext::ready_invalid`, `CrossAllocationVNext::active_invalid`,
+`CrossAllocationVNext::reserved_invalid`, `CrossAllocationVNext::pending_return_invalid`,
+`CrossAllocationVNext::swept_invalid`; `MarketSolvencyVNext::decode`: `decode_secure_reference`,
+`decode_closeout_capacity`, `decode_loss_or_side`; `MarketSolvencyVNext::decode`,
+`MarketSolvencyVNext::validate_intrinsic`: `solvency_scalars_ok`, `solvency_uninitialized_ok`,
+`solvency_funded_ok`, `solvency_side_ok`, `solvency_secure_ok`, `solvency_capacity_ok`,
+`solvency_phase_ok`; `OrderIntentVNext::decode`, `OrderIntentVNext::encode`:
+`OrderIntentVNext::nonce_domain_invalid`, `OrderIntentVNext::limit_reservation_invalid`,
+`OrderIntentVNext::close_trigger_invalid`; `PositionAuthorizationLocatorVNext::decode`,
+`PositionVNext::decode`: `closed_without_pending`, `pending_invalid`, `status2_invalid`,
+`status3_invalid`, `status45_invalid`, `open_closed_invalid`, `ts_without_slot`,
+`slot_without_terminal`; `PositionVNext::validate_intrinsic`: `position_episode_flag_ok`,
+`position_episode_ok`, `position_forced_ok`, `position_open_ok`; `clamp_sampled_via`,
+`sampled_floor_usdc`: `div_limbs`; `classic_live_depth`: `classic_live_depth_row`;
+`classic_live_depth`, `dual_decision`, `dual_descriptor`, `layout`: `dual_shape`;
+`classic_live_depth`, `layout`: `layout_row`, `flag_above_one`, `layout_module`;
+`contributor_ring_slot`: `contributor_ring_slot_row`; `evidence`: `ev_native_quiet_bad`,
+`ev_point_bad`, `ev_sampled_bad`, `ev_quiet_bad`, `ev_floor_missing`, `ev_floor_unbacked`,
+`ev_band_unsupported`, `ev_support_bad`, `ev_span_unsupported`, `ev_band_above`;
+`plan_terminal_finalize_vnext`: `terminal_fee_quote_e6`, `terminal_claim_exceeds`,
+`terminal_next_bad_debt`; `snapshot_matches`: `sm_converter_point`, `sm_floor_differs`,
+`sm_sampled_differs`.
+
+The functions proven under a declared hypothesis, by the opaque function whose answer they take as a
+hypothesis: `kept opaque in that extraction: `MarketSolvencyVNext::encode` gives `ok y``:
+`solvency_encodes_to`; `state::accounts::PositionVNext::encode`: `candidate_increase_position_at`;
+`the solvency encoder`: `solvency_encodes_to`.
 
 To prove again on the release tree (proven on a text that 5b65de6c changes: there, their file is the
 crowd premium's, accounting/solvency.rs or accounting/position.rs, or a declaration their proof
 relies on has another text; not counted as proven at 5b65de6c): `plan_live_close_full`,
-`plan_live_close`, `plan_live_decrease`, `candidate_open_pool_fee`,
-`candidate_open_allocation_with_pool_fee`, `candidate_open_allocation`,
-`candidate_increase_allocation_with_pool_fee`, `candidate_increase_position`,
-`candidate_decrease_position`, `observation_is_identity_shape`,
-`validate_live_inactive_unlatched_solvency`, `validate_live_liability_candidate`,
-`candidate_funding_accrual_vnext`, `solvency_encodes_to`,
-`candidate_accept_joint_observation_secure_vnext`, `validate_live_close_full_solvency_plan`,
-`validate_degraded_close_full_solvency_plan`, `validate_close_full_solvency_plan_at`,
-`apply_live_close_full_solvency_plan`, `u192_checked_add`, `u192_checked_sub`, `u192_mul_u64_u128`,
-`u192_lt`, `validate_position_shape`, `position_contribution`, `validate_aggregate_shape`,
-`aggregate_from_solvency`, `step_side`, `compute_live_upper`, `live_upper`, `spend_funded_loss`,
-`select_live_upper`, `candidate_observe_live_liability`, `candidate_open_live_liability`,
-`candidate_remove_live_liability`, `candidate_resize_live_liability`, `net_exposure_within_limit`,
-`wide`, `point_value_cmp`, `net_exposure_above_floor_allowed`, `plan_terminal_collect_vnext`.
+`plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`, `increase_entry_price`.
 
 Proven on a hand model of a body, by model: hand model of the promoted constant `-18..=18` of
 `normalize_mimir_price_x64` (TRUST.md section 4, item 1): `normalize_mimir_price_x64`,
 `normalize_mimir_price_x64_ceil`, `pow10_u128`.
 
-Not yet proven: none of the 475 functions; the list is in "What is not covered". The five planners are proven at the program source f1d121a7, on the forms the program holds there ("At the program source f1d121a7: the five exit planners").
+Not yet proven: 7 functions, and 53 new helpers are proven only inside the proof of a function that
+calls them; the list is in "What is not covered". The five planners are proven at the program source
+f1d121a7, on the forms the program holds there ("At the program source f1d121a7: the five exit
+planners").
+
+
+### At the release commit 5b65de6c (engine tree 35112c97): the functions it changed or added
+
+Each block below was written with the proof it describes, on the program's release text; the census above
+counts them. Statements and hypotheses are in `TRUST.md` (sections 3 to 6).
+
+#### `accounting::solvency` at the release commit 5b65de6c
+
+- `accounting::solvency` on the program's release text 5b65de6c. Nine Aeneas extractions of the release tree, each
+  LLBC holding only engine files byte-identical to 5b65de6c:
+  - three give the same Lean text as the extractions the rows were proven on (empty `diff`,
+    `Source:` positions included): the theorems hold as they are for
+    `observation_is_identity_shape`, `u192_lt`, `validate_aggregate_shape`,
+    `validate_live_liability_candidate`, `validate_close_full_solvency_plan_at`,
+    `validate_live_close_full_solvency_plan`, `validate_degraded_close_full_solvency_plan`,
+    `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`, `u192_checked_sub`,
+    `position_contribution` and `solvency_encodes_to`;
+  - five differ from the proven text in `Source:` positions, and for the live liability in the new
+    `empty_live_book`, in `aggregate_from_solvency` that calls it and in the place of one equality
+    instance: for each, the functions of the program's extraction are proven equal (`rfl`, checked
+    by the kernel) to the functions the overlay proved (compared as text), and the overlay's
+    theorems are carried over in the private overlay: `aggregate_from_solvency`,
+    `compute_live_upper`, `live_upper`, `select_live_upper`, `candidate_observe_live_liability`,
+    `candidate_open_live_liability`, `candidate_remove_live_liability`,
+    `candidate_resize_live_liability`, `spend_funded_loss`, `apply_live_close_full_solvency_plan`,
+    `step_side`, `candidate_funding_accrual_vnext`, `validate_live_inactive_unlatched_solvency` and
+    `candidate_accept_joint_observation_secure_vnext`;
+  - one, of `point_value_cmp` alone, translates its new body (the comparison computed in 64-bit limbs with
+    `wide_product`): it equals the existing specification `pointValueCmp` on every input.
+- `aggregate_from_solvency` changed at 5b65de6c: without side aggregates it now asks `empty_live_book`. Its
+  specification is unchanged (`fromSolvency`): the replay proves the new text equal to the proven one.
+- `empty_live_book` (solvency.rs:433), new at 5b65de6c: it answers on every account, `true` exactly on a Live book
+  without funded loss allowance and without position obligation (`Spec/EmptyLiveBook.lean`,
+  `Interface/EmptyLiveBook.lean`, `Headline/EmptyLiveBook.lean`).
+- Axioms of every theorem above and of the overlay's theorems they rest on: `propext`,
+  `Classical.choice`, `Quot.sound` only (some use fewer), by the integration's kernel-level audit on
+  8 islands and `#print axioms` on 35 theorems.
+
+#### The rows of `accounting/position.rs`, `close.rs` and `terminal.rs` on the release tree 5b65de6c
+
+- Lean Colada Engine, the rows of `accounting/position.rs`, `close.rs` and `terminal.rs`
+  re-extracted from the program's source (`git archive 5b65de6c programs`), with the overlay's own
+  commands, each LLBC holding only engine files byte-identical to that commit:
+  - four rows rest on extractions whose text the release does not change: the two callers of the
+    Open pool fee and `candidate_open_allocation` (`Source:` positions included) and
+    `candidate_open_pool_fee`; the theorems hold as they are;
+  - `candidate_decrease_position` differs from the proven extraction only in the line numbers of its
+    comments (`increase_entry_price` now stands above it); its 17 definitions, compiled from the
+    program's text, are proven equal by `rfl` to the ones the overlay proved, and the private
+    overlay is restated with the program's function; the census's other extractions of the function
+    hold the same text, line numbers apart;
+  - the four planners differ from the extractions in one declaration: the empty-Live-book test of
+    `aggregate_from_solvency`, now a call of the new `empty_live_book`. The declarations that depend
+    on it are compiled from the program's text, each proven equal by `rfl` to the (for the closure:
+    the new body, `empty_live_book` unfolded, is the three conditions it replaces), and the theorems
+    are restated with the program's planners: the private overlay (`plan_live_close`,
+    `plan_live_close_full`), the private overlay (the encoder opaque or translated), the private
+    overlay (`plan_terminal_collect_vnext`);
+  - the Increase: 5b65de6c replaces `candidate_increase_position` by
+    `candidate_increase_position_at`, which takes a merged entry price, and the new
+    `increase_entry_price`, which computes it when it is 0. Both are proven equal, on every input,
+    to hand-written specifications (`Spec/IncreaseAt.lean`): `increase_entry_price` to `entryPrice`
+    (`next · entry · price` over `old · price + delta · entry`, rounded up for a buy and down
+    otherwise, with its refusals in order), `candidate_increase_position_at` to `increaseAt`. At a
+    merged entry price of 0, `increaseAt` is the former specification `RealSpec.IncreaseM.increase`
+    on every input (`increaseAt_zero`), so the former row's headline theorems hold of
+    `candidate_increase_position_at(…, 0)` (`Headline.IncreaseAt.refines_zero`, `exact_zero`); at a
+    merged entry price that is not 0, an increase the former specification accepts gives the same
+    candidate at that entry price (`increaseAt_given`, `Headline.IncreaseAt.given`). The three
+    `U256` operations are proven to answer as stated; `PositionVNext::encode` stays opaque, the
+    statements holding for every answer of the encoder, as before.
+- Axioms of every theorem above and of the overlay theorems they rest on, by the integration's
+  kernel-level audit: `propext`, `Classical.choice`, `Quot.sound` only.
+- New in the repository (files only added): `Spec/IncreaseAt.lean`, `Interface/IncreaseAt.lean`,
+  `Headline/IncreaseAt.lean`.
+
+#### `accounting::solvency`
+
+### At the release commit 5b65de6c (engine tree 35112c97): the crowd premium of `accounting::solvency`
+
+The crowd premium, which prices an Open or Increase that makes its side's net lead grow beyond a
+free lead, is proven on the release text: its nine functions of `accounting/solvency.rs` at
+5b65de6c are extracted from that file (Charon read `lib.rs`, `accounting/mod.rs`,
+`accounting/solvency.rs`, `error.rs`, `state/mod.rs`, `state/accounts.rs` and `secure.rs`, each
+byte for byte the blob of 5b65de6c; the extraction carries their text) and each is proven equal to
+a hand specification in plain Lean (`Spec/CrowdPremium.lean`), refusals included. Aeneas translates
+every body (Charon 299 MB, Aeneas 291 MB; no body refused, nothing kept opaque); run again on the
+saved extraction, it gives the same Lean text.
+
+- The limb arithmetic: `wide_product` (:857) is `a × b` as its two 64-bit limbs, on every input;
+  `div_wide` (:907) is the quotient of `high × 2^64 + low` by a nonzero divisor and panics with a
+  division by zero on a zero divisor; `div_wide_digit` (:869), the two 32-bit quotient digits of
+  Knuth's algorithm D, is that quotient whenever `high` is below the divisor, the only way
+  `div_wide` calls it (its two correction loops terminate and keep `q × d1 + rest = u` and
+  `T < (q + 1) × v`); `q64_ratio_floor` (:917) is `floor(n × 2^64 / d)`, none for `d = 0`, on
+  every input; `square_over` (:923) is `floor(z² / w)` of the low 64 bits of `z`, and panics with
+  a division by zero at `w = 0`; `point_value` (:930) is `floor(x × p / 2^64)` on every input;
+  `backing_share` (:939) is stated on every input, as the Rust computes it (its two
+  `wrapping_mul`, and the overflow panic of its sum), and is `floor(B × bps / 10,000)` whenever
+  that is below `2^64`, so for every `bps` up to 10,000 (`TRUST.md`, item CP-2).
+- `crowd_premium_quote_e6_at` (:1002), generic over its closure `own_after`, its credit shift and
+  its width divisor, on every input with a shift below 128 and a nonzero divisor: an early return
+  answers `Ok (0, 0)` without calling the closure; otherwise the function is the closure's call at
+  the own side's base followed by a continuation that returns on every answer of the call and
+  answers `premiumAt` of `Spec/CrowdPremium.lean` with it (the zero certificate, the gain key, the
+  free lead, the second certificate, the closure, the lead and excess tests, the refusal at `2^55`,
+  the premium and its conversion to u64). The closure is any value of any type with a `FnOnce`
+  instance, with no hypothesis on it: when its call fails, the function fails with the same error;
+  when the call does not return, neither does the function (`TRUST.md`, items CP-3 and CP-4).
+- `crowd_premium_quote_e6` (:953): `Ok (0, 0)` on its exempt paths (a field of 10,000 or more, a
+  secure reference, no side block outside an empty Live book) whatever the closure is; otherwise
+  `crowd_premium_quote_e6_at` at the shipped shift 0 and divisor 2, read from the extraction, so the
+  statement above holds on every input. Its callee `empty_live_book` (no funded loss, no position,
+  status Live) is read through the overlay's own model, proven equal to its extracted text
+  (`TRUST.md`, item CP-6).
+- The gain key reads `point_value_cmp` (:807), proven here from its extracted text as a lemma (`base
+  × point × 10,000` against `quote × bps × 2^64`, every input); its row is not the overlay's.
+
+The specification is `Spec/CrowdPremium.lean`, the statements `Refines` of
+`Interface/CrowdPremium.lean`, the theorems `Headline/CrowdPremium.lean`; in the overlay
+(`cp/CP/`): `Limb`, `Limb2`, `Share`, `DivWide`, `Cmp` (limb arithmetic), `AtTail`, `AtMid`, `At`,
+`AtTop`, `AtAny` (`crowd_premium_quote_e6_at`), `Top` (`crowd_premium_quote_e6`), the instance
+`Inst` and the headline theorems on the extraction `Head`. Axioms: `propext`, `Classical.choice`,
+`Quot.sound` only, on the 174 theorems of the chain. Three library functions are modelled by hand
+(`TRUST.md` section 3).
+
+Nine new rows, column "plain" (proven on the release text, no hand model of an engine body, no
+hypothesis on another function's answer), extraction the private overlay (the overlay's
+`cp/llbc/prem_rel.llbc`):
+
+| File | Line | Function | Theorem (overlay) |
+|---|---:|---|---|
+| `accounting/solvency.rs` | 857 | `wide_product` | |
+| `accounting/solvency.rs` | 869 | `div_wide_digit` | |
+| `accounting/solvency.rs` | 907 | `div_wide` |, `div_wide_zero` |
+| `accounting/solvency.rs` | 917 | `q64_ratio_floor` | |
+| `accounting/solvency.rs` | 923 | `square_over` |, `square_over_zero` |
+| `accounting/solvency.rs` | 930 | `point_value` | |
+| `accounting/solvency.rs` | 939 | `backing_share` |, `backing_share_spec` |
+| `accounting/solvency.rs` | 953 | `crowd_premium_quote_e6` |, `crowd_premium_quote_e6_exempt`, `crowd_premium_quote_e6_spec` |
+| `accounting/solvency.rs` | 1002 | `crowd_premium_quote_e6_at` |, `crowd_premium_quote_e6_at_spec` |
+
+Instance `CP.Inst.refines : Interface.CrowdPremium.Refines CP.Inst.model`. Sentence for the census
+paragraph: "The crowd premium adds nine functions at 5b65de6c (`wide_product`, `div_wide_digit`,
+`div_wide`, `q64_ratio_floor`, `square_over`, `point_value`, `backing_share`,
+`crowd_premium_quote_e6`, `crowd_premium_quote_e6_at`), proven on the release text."
 
 
 ### At the program candidate d8a4d29f: functions added on 30/11
@@ -1073,25 +1284,25 @@ group; the census above counts them. Statements and hypotheses are in `TRUST.md`
   the account, or whose value (u128 at 112) is 0; then refuses a mask of 0 or bits seen other than
   the mask. Otherwise it returns the least value of the rings read, from 1 to `2^128 − 1`. `#print
   axioms` on the 44 theorems of `p5/P5/AxComp.lean` (for `oracle::composite`: the 21 equalities of
-  the overlay, its instance `P5.CompInst.refines` and the 22 headline theorems) and on the 23 of
-  `p5/P5/AxEv.lean` (for `layout` and `classic_live_depth` of `oracle::evidence`: the two equalities
-  of the overlay with their row and loop lemmas, the three theorems of its instance, the 6 headline
-  theorems and the 4 properties they use) lists `propext`, `Classical.choice` and `Quot.sound` only.
-  Builds, one module per `lake build`: 695 MB (`Headline.OracleEvidenceLayout`) to 2,007 MB
-  (`P5.EvRow`). #### `oracle::{caps, route, admission, liveness}` Proven on a model extracted
-  automatically from the Rust by an unverified translator (Charon and Aeneas), against hand
-  specifications (`Spec/`), stated in `Interface/`, with headline theorems (`Headline/`). No
-  hypothesis is declared and no function of these models is kept opaque. Six of the 21 are proven on
-  a rewritten form of the source that the program does not carry yet, with the same outcome on every
-  input (argued from the text, not proven; `TRUST.md`, section 4): `caps::sampled_floor_usdc`,
-  `caps::overlap`, `route::generation`, `admission::feed_depth_usd` and `admission::live_cap`
-  (extracted with `evidence::classic_live_depth` and `evidence::layout`, which `feed_depth_usd`
-  calls, from the form of `oracle/evidence.rs` on which `Interface/OracleEvidence.lean` is proven),
-  and `route::activation_depth_quote_e6` (the `num::u256` loops written over `0..4`). The 15 others
-  are proven on the unchanged source. The program candidate 88c321dd carries the forms of the first
-  five: their extractions taken again from its source have the same definitions (apart from
-  `oracle::evidence::layout_row`, which tests the member flags with the loop `flag_above_one`), the
-  proofs run again on them, and these five are proven on the program's own text there.
+  the overlay) and on the 23 of `p5/P5/AxEv.lean` (for `layout` and `classic_live_depth` of
+  `oracle::evidence`: the two equalities of the overlay with their row and loop lemmas, the three
+  theorems of its instance, the 6 headline theorems and the 4 properties they use) lists `propext`,
+  `Classical.choice` and `Quot.sound` only. Builds, one module per `lake build`: 695 MB
+  (`Headline.OracleEvidenceLayout`) to 2,007 MB. #### `oracle::{caps, route, admission, liveness}`
+  Proven on a model extracted automatically from the Rust by an unverified translator (Charon and
+  Aeneas), against hand specifications (`Spec/`), stated in `Interface/`, with headline theorems
+  (`Headline/`). No hypothesis is declared and no function of these models is kept opaque. Six of
+  the 21 are proven on a rewritten form of the source that the program does not carry yet, with the
+  same outcome on every input (argued from the text, not proven; `TRUST.md`, section 4):
+  `caps::sampled_floor_usdc`, `caps::overlap`, `route::generation`, `admission::feed_depth_usd` and
+  `admission::live_cap` (extracted with `evidence::classic_live_depth` and `evidence::layout`, which
+  `feed_depth_usd` calls, from the form of `oracle/evidence.rs` on which
+  `Interface/OracleEvidence.lean` is proven), and `route::activation_depth_quote_e6` (the
+  `num::u256` loops written over `0..4`). The 15 others are proven on the unchanged source. The
+  program candidate 88c321dd carries the forms of the first five: their extractions taken again from
+  its source have the same definitions (apart from `oracle::evidence::layout_row`, which tests the
+  member flags with the loop `flag_above_one`), the proofs run again on them, and these five are
+  proven on the program's own text there.
 
 - `oracle::caps` (`Headline/OracleCaps.lean`, `Headline/OracleCapsSampled.lean`). The readers
   `u16a`, `u64a`, `i64a`, `u128a` return the little-endian value of their 2, 8, 8 (bit pattern) or
@@ -1327,14 +1538,14 @@ Builds, one module per `lake build`: 705 MB to 1,978 MB; Aeneas: 2,142 MB.
 - The 11 other functions of `accounting/mod.rs` (`validate_maintenance_liquidation_vnext`,
   `require_same_binding`, `LiveLiabilityCandidate::store` and the eight error constructors
   `profile_error`, `ledger_error`, `sequence_error`, `allocation_error`, `conservation_error`,
-  `overflow_error`, `underflow_error`, `coverage_refused`) are translated from their own
-  extraction (`--start-from` on the 11, with `-sequential` and the `--opaque` list of the
-  conversions' extraction, from the copy of `TRUST.md`, section 4, item 6; Charon 303 MB, Aeneas
-  217 MB, no refused body). Its declarations that the conversions' extraction also holds (68,
-  among them `quote_e6_floor_wide`, `U256::try_u64` and `From<MathError> for EngineError`) are the
-  same text, so the proofs of `quote_e6_floor_wide` are reused; `margin_requirement_ceil`, which
-  the check calls, is the text of `Real/Margin`, whose proof is reused. Two library functions have
-  hand models (`TRUST.md`, section 3). The 11 are proven for every input against
+  `overflow_error`, `underflow_error`, `coverage_refused`) are translated from their own extraction
+  (`--start-from` on the 11, with `-sequential` and the `--opaque` list of the conversions'
+  extraction, from the copy of `TRUST.md`, section 4, item 6; Charon 303 MB, Aeneas 217 MB, no
+  refused body). Its declarations that the conversions' extraction also holds (68, among them
+  `quote_e6_floor_wide`, `U256::try_u64` and `From<MathError> for EngineError`) are the same text,
+  so the proofs of `quote_e6_floor_wide` are reused; `margin_requirement_ceil`, which the check
+  calls, is the text of the private overlay, whose proof is reused. Two library functions have hand
+  models (`TRUST.md`, section 3). The 11 are proven for every input against
   `Spec/AccountingMod.lean`, and stated here (`Interface/AccountingMod.lean`), with headline
   theorems (`Headline/AccountingMod.lean`). No hypothesis; no function they call is opaque.
 - A liquidation is admitted by `validate_maintenance_liquidation_vnext` exactly under the
@@ -1370,7 +1581,7 @@ Builds, one module per `lake build`: 705 MB to 1,978 MB; Aeneas: 2,142 MB.
   above `u64::MAX` with `Overflow` (12), then a sum above the recognized atoms with
   `CollateralLedgerMismatch` (74).
 
-#### state::{feed_oi, episode, matcher} at the program candidate d8a4d29f
+#### State::{feed_oi, episode, matcher} at the program candidate d8a4d29f
 
 - `reserved_tail_is_zero` (feed_oi.rs:43) of `state::feed_oi`, from its own extraction at
   d8a4d29f (`--start-from` on it). It is proven against `Spec/FeedOiTail.lean` on every input,
@@ -1469,7 +1680,8 @@ the census.
 - `wide` (`accounting/solvency.rs:791`), the function nested in `net_exposure_within_limit`, was
   proven before only inside that function's proof. It is now stated alone: on every input it returns
   the high and low 64-bit limbs of the product of its two arguments (`Spec/NetWideM.lean`,
-  `Interface/NetWide.lean`), on a copy of the extraction `Real/NetH2` with its namespace renamed.
+  `Interface/NetWide.lean`), on a copy of the extraction the private overlay with its namespace
+  renamed.
 - The statements of `Interface/RouteRest.lean` on the sampled collateral path of `oracle::route`
   (`sampled_floor_usdc`, `sampled_shared_cap`, `clamp_sampled_via`, `finish_route_collateral`,
   `finish_sampled_collateral`) hold whatever its two `caps` callees return, and some of its headline
@@ -1526,60 +1738,60 @@ unsettled position, its allocated atoms are the position's, and the amount is at
 both the bucket's and the market's free atoms; with `MarketBadDebt` (118); and with `Overflow` on
 any of its four counters. It then charges the fee on its candidate.
 
-#### lane a's forms, now on the program's text f1d121a7
+#### The forms, now on the program's text f1d121a7
 
-- Lean Colada Engine, lane a's forms re-extracted from the program's source (`git archive f1d121a7`), with the
-  lanes' own commands, each LLBC holding only files byte-identical to that commit:
-  - ten extractions give the same Lean text, byte for byte, as the extractions the lanes proved (after the
-    post-processing each lane applied): the activation depth of `oracle::route` (`P6.Act`), the `U256` helpers and
-    the Q64 products of `num` (`RealEngine.U256H`), the live liabilities of `accounting::solvency`
-    (`RealEngine.Live`), `accounting/mod.rs` (lane p11's `Mod`, island `P11.MT`), `accounting::ring` (lane p1's
-    `VRP`, `VRING`, island `P1.RG`), the settler reward expiry (`VEXP`, `VEXQ`, islands `P1.RX`, `P1.RQ`), the
-    position increase (`VINC`, island `P1.RI`) and the two callers of the Open pool fee (`VFEE`, island `P14.RF`):
-    the lanes' theorems hold as they are;
-  - the wide conversions (`E2.ConvW`: `convert`, `secure`, the `U256` operations, the degraded close price, the
-    settler reward cap and the closeout capacity check, the Open pool fee) differ from the proven text only in the
-    line numbers of four comments; every one of its 109 declarations, compiled from the program's text
-    (`RXA.ConvWP`), is proven equal by `rfl` to the one the lanes proved (`RXA.ConvWEq`), and the seven theorems the
-    rows rest on are restated with the program's functions: `RXA.InstCW.refines` (the eleven wide conversions),
-    `RXA.InstCC.deg_refines`, `cap_refines`, `fee_refines`, `RXA.InstInc.refines` (`checked_mul_u64`,
-    `div_rem_bounded`, `div_ceil_bounded`), `RXA.QC.sufficient_refines` (`checked_mul_u128`) and
-    `RXA.InstFee.refines` (`candidate_open_pool_fee`).
-- Axioms of every theorem above and of the lane theorems they rest on, by lane-int1's kernel-level audit: `propext`,
-  `Classical.choice`, `Quot.sound` only.
+- Lean Colada Engine, the forms re-extracted from the program's source (`git archive f1d121a7`),
+  with the overlay's own commands, each LLBC holding only files byte-identical to that commit:
+  - ten extractions give the same Lean text, byte for byte, as the extractions the overlay proved:
+    the activation depth of `oracle::route`, the `U256` helpers and the Q64 products of `num`, the
+    live liabilities of `accounting::solvency`, `accounting/mod.rs`, `accounting::ring`, the settler
+    reward expiry, the position increase and the two callers of the Open pool fee: the overlay's
+    theorems hold as they are;
+  - the wide conversions (the `U256` operations, the degraded close price, the settler reward cap
+    and the closeout capacity check, the Open pool fee) differ from the proven text only in the line
+    numbers of four comments; every one of its 109 declarations, compiled from the program's text,
+    is proven equal by `rfl` to the one the overlay proved, and the seven theorems the rows rest on
+    are restated with the program's functions: the private overlay (the eleven wide conversions),
+    the private overlay, `cap_refines`, `fee_refines`, the private overlay (`checked_mul_u64`,
+    `div_rem_bounded`, `div_ceil_bounded`), the private overlay (`checked_mul_u128`) and the private
+    overlay (`candidate_open_pool_fee`).
+- Axioms of every theorem above and of the overlay theorems they rest on, by the integration's
+  kernel-level audit: `propext`, `Classical.choice`, `Quot.sound` only.
 
-#### lane b's forms, now on the program's text 14ee7551
+#### The forms, now on the program's text 14ee7551
 
-- Lean Colada Engine, lane b's forms re-extracted from the program's source (`git archive 14ee7551`), each LLBC holding
-  only files byte-identical to that commit:
-  - three extractions give the same Lean text, byte for byte, as lane p3's islands (`P3/CrossA`, `P3/OrdI`,
-    `P3/PosF`): lane p3's theorems hold as they are for the cross allocation decoder, the order intent encoder and
-    decoder, and the two position readers of `state::matcher`;
-  - six extractions (four forms, and the two base extractions of the account codecs of `state::accounts`) differ
-    from the proven text only in the line numbers of their comments or in line wrapping; for each, every function of
-    the program's extraction is proven equal (`rfl`, 197 bridges) to the function the lane proved, and the lanes'
-    theorems are carried over in the namespace `RXB`.
+- Lean Colada Engine, the forms re-extracted from the program's source (`git archive 14ee7551`),
+  each LLBC holding only files byte-identical to that commit:
+  - three extractions give the same Lean text, byte for byte, as the islands: the theorems hold as
+    they are for the cross allocation decoder, the order intent encoder and decoder, and the two
+    position readers of `state::matcher`;
+  - six extractions (four forms, and the two base extractions of the account codecs of
+    `state::accounts`) differ from the proven text only in the line numbers of their comments or in
+    line wrapping; for each, every function of the program's extraction is proven equal (`rfl`, 197
+    bridges) to the function the overlay proved, and the overlay's theorems are carried over in the
+    private overlay.
 - The account codecs of `state::accounts` with every function taken from the program's extraction:
-  `RXB.InstSolvProg` (`MarketSolvencyVNext::encode`, `::decode`, `JointObservationVNext::encode`, `::decode`,
-  `::validate_common`, `::is_zero`, `MarketSolvencyVNext::validate_intrinsic`) and `RXB.InstPosProg`
-  (`PositionVNext::encode`, `::decode`, `::validate_intrinsic`, `validate_locked_fee_bps`) are proven equal to lane
-  p2's models, so lane p2's refinement theorems and headline statements hold for them (`encode_ok_iff`,
-  `decode_ok_checks`, `decode_refused_iff`, `jo_decode_refused_iff`, …).
-- The hand model `solvDecode` of the solvency decoder of `state::accounts` is no longer a hypothesis: the program's
-  extraction of that decoder, with its three helpers, returns what `solvDecode` returns on every input
-  (`RXB.Solv.Forms.decode_eq`), and `Interface.SolvencyCodec.DecodeRefines` holds for the model built on it
-  (`RXB.InstSolvProg.decode_refines`).
-- The hand models of the two `validate_intrinsic` checks of `state::accounts`, used by the encoders and decoders of
-  positions, solvency accounts and joint observations, are each proven equal, on every input, to the program's
-  extraction of the check (`RXB.Solv.Forms.validate_intrinsic_eq`, `RXB.Pos.Forms.validate_intrinsic_eq`, and on
-  lane p1's copies `RXB.SZ.Forms.validate_intrinsic_eq`, `RXB.PZ.Forms.validate_intrinsic_eq`).
-- Axioms of every theorem above and of the lane theorems they rest on: `propext`, `Classical.choice`, `Quot.sound`
-  only (some bridges use fewer).
-- Two more functions of lane b's forms, in the matcher and the wrapper crates (the envelope decoder of
-  `collateral_vnext` and the field check of the collateral descriptor), now translate from the program's source under
-  the 2.5 GB cap and their Lean elaborates; nothing is stated or proven about them yet.
+  the private overlay (`MarketSolvencyVNext::encode`, `::decode`, `JointObservationVNext::encode`,
+  `::decode`, `::validate_common`, `::is_zero`, `MarketSolvencyVNext::validate_intrinsic`) and the
+  private overlay (`PositionVNext::encode`, `::decode`, `::validate_intrinsic`,
+  `validate_locked_fee_bps`) are proven equal to the models, so the refinement theorems and headline
+  statements hold for them (`encode_ok_iff`, `decode_ok_checks`, `decode_refused_iff`,
+  `jo_decode_refused_iff`, …).
+- The hand model `solvDecode` of the solvency decoder of `state::accounts` is no longer a
+  hypothesis: the program's extraction of that decoder, with its three helpers, returns what
+  `solvDecode` returns on every input, and `Interface.SolvencyCodec.DecodeRefines` holds for the
+  model built on it.
+- The hand models of the two `validate_intrinsic` checks of `state::accounts`, used by the encoders
+  and decoders of positions, solvency accounts and joint observations, are each proven equal, on
+  every input, to the program's extraction of the check.
+- Axioms of every theorem above and of the overlay theorems they rest on: `propext`,
+  `Classical.choice`, `Quot.sound` only (some bridges use fewer).
+- Two more functions of the forms, in the matcher and the wrapper crates (the envelope decoder of
+  `collateral_vnext` and the field check of the collateral descriptor), now translate from the
+  program's source under the 2.5 GB cap and their Lean elaborates; nothing is stated or proven about
+  them yet.
 
-#### the oracle functions taken again from the program's own source at 88c321dd
+#### The oracle functions taken again from the program's own source at 88c321dd
 
 - The program candidate 88c321dd (`88c321dd`, engine tree ffea2dba) is edba36ea with the forms of
   `TRUST.md`, section 4, for `oracle::{stored, frontier, composite, evidence, caps, route, admission}`
@@ -1605,15 +1817,15 @@ any of its four counters. It then charges the fee on its candidate.
 ### At the program source f1d121a7: the five exit planners of `accounting::{close, terminal}`
 
 The five planners that decide what a trader gets on each exit are proven both ways at the program
-source f1d121a7 (branch `wt/prog-forms-a`, engine tree 7da52968): `plan_live_close`,
-`plan_live_close_full`, `plan_live_decrease` (`accounting/close.rs`), `plan_terminal_collect_vnext`
-and `plan_terminal_finalize_vnext` (`accounting/terminal.rs`). At d8a4d29f Aeneas does not
-translate their bodies ("What is not covered"). At f1d121a7 the program holds them in forms with
-one continuing path per branching: `plan_live_close` with five helpers called once,
+source f1d121a7 (engine tree 7da52968): `plan_live_close`, `plan_live_close_full`,
+`plan_live_decrease` (`accounting/close.rs`), `plan_terminal_collect_vnext` and
+`plan_terminal_finalize_vnext` (`accounting/terminal.rs`). At d8a4d29f Aeneas does not translate
+their bodies ("What is not covered"). At f1d121a7 the program holds them in forms with one
+continuing path per branching: `plan_live_close` with five helpers called once,
 `plan_terminal_collect_vnext` written anew, `plan_terminal_finalize_vnext` with its three helpers;
 `plan_live_close_full` and `plan_live_decrease` are unchanged. That these forms answer as the
-previous bodies did is the program lane's test (boundary sets and random inputs, 0 mismatch), not
-a proof. Aeneas peaks: 723 MB (finalize), 826 MB (collect), 853 MB (live close), 864 MB (full
+previous bodies did is the program repository's test (boundary sets and random inputs, 0 mismatch),
+not a proof. Aeneas peaks: 723 MB (finalize), 826 MB (collect), 853 MB (live close), 864 MB (full
 close), 957 MB (decrease, with `PositionVNext::encode` kept opaque). At f1d121a7 the program also
 holds the index loops of `num::u256` and `accounting::ring` that the earlier proofs are about.
 
@@ -1635,15 +1847,14 @@ the encoder: bytes on a resized position whose locked fee and `validate_intrinsi
 `InvalidAccountData` otherwise; there the decrease returns on every input and conserves the books
 (overlay `pl/PL/LDE/T.lean`; `TRUST.md`, item PL-9).
 
-The five helpers of `plan_live_close` are stated and proven with it (`Interface/LiveClose.lean`:
-the owner's loss and gross credit, the live liability, the remaining positive upper bound, the
-atoms a positive close needs, the fee), and the three of the finalize inside its proof (the
-terminal fee, the claim test, the next bad debt). The other functions the planners call are proven
-on the same extraction, inside the planners' proofs: the position's shape and decrease, the live
-liability's removal and resizing, the vault ledger, the bucket's claim total, the funded loss, the
-price band, the final debit, the payout conversions, `quote_e6_floor_wide` and `plan_trader_ring`.
-The conversions and the ring are those of the extractions these extend (`E2.ConvW`, `P1.RG`), with
-their proofs.
+The five helpers of `plan_live_close` are stated and proven with it (`Interface/LiveClose.lean`: the
+owner's loss and gross credit, the live liability, the remaining positive upper bound, the atoms a
+positive close needs, the fee), and the three of the finalize inside its proof (the terminal fee,
+the claim test, the next bad debt). The other functions the planners call are proven on the same
+extraction, inside the planners' proofs: the position's shape and decrease, the live liability's
+removal and resizing, the vault ledger, the bucket's claim total, the funded loss, the price band,
+the final debit, the payout conversions, `quote_e6_floor_wide` and `plan_trader_ring`. The
+conversions and the ring are those of the extractions these extend, with their proofs.
 
 The live close (`Spec/LiveClose.lean`) refuses, in the order of the Rust: with
 `CollateralProfileMismatch` (73) when the solvency account, the bucket or the position does not
@@ -1711,13 +1922,13 @@ to the bad debt, except in a closed pool without haircut.
 
 The live close with the override `match` inline. At f1d121a7 `plan_live_close` takes the live
 liability through the helper `live_close_liability`, a `match` on the wrapper's candidate; the
-program lane measured the form with that `match` written inline, the helper removed, 28 CU cheaper
-per live exit and 61 per Decrease. A copy of the source with that one edit of `accounting/close.rs`
-translates (Aeneas 1,315 MB for `plan_live_close`, 1,271 MB for `plan_live_close_full`, 1,392 MB
-for `plan_live_decrease`), and on every input its three live planners are those of f1d121a7
-(overlay `pl/PL/LIE.lean`, `LIG.lean`). The refinements and the headline theorems of the three
-therefore hold of that form (`LIH.lean` states the headline theorems on it; `TRUST.md`, item PL-8).
-The program does not hold that form at f1d121a7.
+program repository measured the form with that `match` written inline, the helper removed, 28 CU
+cheaper per live exit and 61 per Decrease. A copy of the source with that one edit of
+`accounting/close.rs` translates (Aeneas 1,315 MB for `plan_live_close`, 1,271 MB for
+`plan_live_close_full`, 1,392 MB for `plan_live_decrease`), and on every input its three live
+planners are those of f1d121a7 (overlay `pl/PL/LIE.lean`, `LIG.lean`). The refinements and the
+headline theorems of the three therefore hold of that form (`LIH.lean` states the headline theorems
+on it; `TRUST.md`, item PL-8). The program does not hold that form at f1d121a7.
 
 ## Headline theorems
 
@@ -3302,6 +3513,67 @@ Terminal finalize at f1d121a7 (`Headline/TerminalFinalizePlan.lean`, `accounting
 - `finalize_sequence`: with the binding in order, each of the 24 sequence conditions above refuses
   with `OperationSequenceMismatch` (75).
 
+Live book test at 5b65de6c (`Headline/EmptyLiveBook.lean`, `accounting::solvency`, `empty_live_book`):
+- `returns`: `empty_live_book` answers on every account.
+- `true_iff`: it answers `true` exactly when the account has no funded loss allowance, no position obligation and the
+  status Live.
+
+Comparison in limbs at 5b65de6c (`Headline/PointValueCmp.lean`, `accounting::solvency`, `point_value_cmp`):
+- `exact`: `point_value_cmp` answers, on every 128-bit base and 64-bit point, quote and bps, the
+  comparison of `base · point · 10000` with `quote · bps · 2^64`: the limb computation returns the
+  exact comparison.
+- `gt_iff`, `lt_iff`: it answers `Greater` exactly when `quote · bps · 2^64 < base · point · 10000`, `Less` exactly
+  when `base · point · 10000 < quote · bps · 2^64`.
+
+The headline entries "The product in two limbs" (`Headline/NetWide.lean`, `wide`) and "Net exposure above the floor
+at d8a4d29f" (`Headline/NetFloor.lean`, `net_exposure_above_floor_allowed`) are about functions that are test code
+or gone at 5b65de6c: they hold for edba36ea's engine (d8a4d29f), not for the program at 5b65de6c.
+
+### The crowd premium (`accounting::solvency`, release commit 5b65de6c)
+
+With `A` a lead (the own side's base less what the other side counts), `value(A) = floor(A × point /
+2^64)`, `H` the free lead, `z = max(0, value(A) − H)`, `F = floor(B × field / 10,000)` and `D =
+divisor × max(F, 1)`. Every theorem on `AtIn`, `after` and `premiumAt`, and every `extracted_at_*`
+theorem, holds for every shift below 128 and every nonzero divisor; the entry point's use the
+shipped shift 0 (the other side counts in full: `credit_shift_zero`) and divisor 2 (`D = 2 × max(F,
+1)`: `width_divisor_two`, `topAt_shipped`). Each property is stated on the specification and carried
+to the extraction (`extracted_*` on any model that refines the specification, `CP.Head.*` on the
+extraction).
+
+- **No premium.** On the exempt paths (`premium_exempt`; `extracted_exempt`, whatever the
+  closure); on an early return, without calling the closure (`premiumAt_early`, `early_zero`;
+  `extracted_at_early`); when the lead does not grow (`after_no_growth`;
+  `extracted_at_no_growth`); when the lead after is worth at most `H` (`after_within_free`;
+  `extracted_at_within_free`); on a plateau of `floor(z² / D)` (`after_plateau`).
+- **The formula.** Every premium charged is `floor(z1² / D) − floor(z0² / D)` and the base returned
+  is the closure's (`after_ok`, `cost_eq`, `premiumAt_ok`; `extracted_at_formula`); the extraction's
+  answer reads as `after` of the closure's answer.
+- **The closure, with no hypothesis.** A closure call that fails makes the premium fail with the
+  same error; one that does not return makes it not return (`extracted_at_closure_fails`,
+  `extracted_closure_fails`).
+- **The early returns are sound.** When the trade adds at most `notional` of value to its side
+  (`value(own after − own) ≤ notional`, the certificate `certified` stands for), each early return
+  (the zero certificate and the second certificate) answers what the full computation would:
+  premium 0 (`early_sound`, from `early_bound`: `V0 + notional < H`, one atom of rounding
+  included).
+- **Monotone.** The premium grows with the base after on the leading side (`cost_mono`,
+  `after_mono`, `premiumAt_mono`); a larger base after is refused whenever a smaller one is
+  (`after_error_mono`); on the extraction, both (`extracted_at_mono`).
+- **Refusal, exactly.** `after` refuses with 36 (`ExecutionBoundsExceeded`) exactly when the lead
+  and its excess grow and `z1 ≥ 2^55` or the premium is `2^64` or more, and never otherwise
+  (`after_error`; `extracted_at_refused`); `premiumAt` refuses exactly with the closure's error or
+  a refusal of `after` (`premiumAt_error`).
+- **Telescoping.** A chained sequence of fills at a fixed `D` (each starts at the excess the
+  previous one ended at) pays the sum of `floor(z_k² / D) − floor(z_(k−1)² / D)` (`payAll_chain`);
+  when the excess only grows it is `floor(z_end² / D) − floor(z_start² / D)`, the premium of one
+  fill from `z_start` to `z_end`, and in any order it is at least that (`chainCost_rising`,
+  `chainCost_ge`, `fills_telescope`); one fill's premium differs from the exact area `(z_end² −
+  z_start²) / D` by less than one atom, in either direction: `D × C < z_end² − z_start² + D` and
+  `z_end² − z_start² < D × (C + 1)` (`stepCost_area`). So a split never pays less than the single
+  fill, and pays exactly the same when the lead only grows. On the extraction: landed calls of
+  `crowd_premium_quote_e6_at` (`Landed`: arguments, closure, its answer, the function's `Ok (p, b)`)
+  chained at `D`; a landed call of the entry point is one at 0 and 2.
+
 ## Rounding properties of the specifications
 
 These are proven on the specifications, in `Props/`, `ColadaEngine/Proofs/` and, for the secure
@@ -3342,7 +3614,7 @@ automatically from the Rust by an unverified translator (`TRUST.md`, section 7):
 
 | Function | Statement (`Shared/Interface/`) | Headline theorems (`Shared/Headline/`) |
 |---|---|---|
-| `hashes::feed_policy_hash` (hashes.rs:4) | on every input, the result is `to_bytes` of `hashv` on six parts: the 27 bytes `COLADA_MIMIR_V1_FEED_POLICY`, the Mimir program, the registry, the feed, the generation and the configuration, in this order (`Hashes.Refines`) | `binds`: if two digests with the same bytes come from parts with the same concatenated bytes, two equal results computed with generations of the same length come from the same five inputs |
+| `hashes::feed_policy_hash` (hashes.rs:4) | on every input, the result is `to_bytes` of `hashv` on six parts: the 27 bytes `COLADA_MIMIR_V1_FEED_POLICY`, the Mimir program, the registry, the feed, the generation and the configuration, in this order (`Hashes.Refines`) | `binds` (its premise, that equal digests come from equal parts, cannot hold for the real 32-byte digest: inputs of 33 bytes already outnumber its 2^256 values; it is a statement about equal preimages): if two digests with the same bytes come from parts with the same concatenated bytes, two equal results computed with generations of the same length come from the same five inputs |
 | `terminal_proof::validate_lifecycle` (terminal_proof.rs:130) | with at least 10 market bytes, 364 runtime bytes and 227 view bytes, the function returns its specification `validateLifecycle`; on any data, an `Ok` means the test passed (`TerminalProof.Refines`) | `ok_bytes` (any data: the market's byte 9 is 4; the runtime's bytes 9, 360, 361, 362 and 363 are 2, 6, 3, 0 or 2, and 3; the view's bytes 9 and 226 are 4 and 3; the obligations are zero), `ok_iff`, `err_code` (75 for the wrapper, 60 for the matcher) |
 | `retirement_proof::flat` (retirement_proof.rs:10), with its helper `zero` (retirement_proof.rs:4) | on any data, `flat` returns its specification `flat` and `zero` returns `zeroRange` (`RetirementProof.Refines`); `flat_true_iff` (`Shared/Props/`) lists the 30 tests of `flat` in the order of the Rust: the seven account sizes, the bytes at index 9 and the solvency byte 228, 14 zero ranges, the `u16` at margin bytes 241 and 242 at most 2500, the `D2Q6S001` marker and the eight pool ranges of `(392..584).step_by(24)` | `flat_total` (on any data, a value: no panic), `flat_iff`, `flat_lengths`, `flat_pool_slots` (the pool bytes 392 + 24 k to 399 + 24 k, k < 8, are zero), `flat_marker` (with the marker at solvency bytes 600 to 607, the solvency bytes 608 to 631 are zero), `zero_iff` |
 
@@ -3353,7 +3625,32 @@ statement says so.
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- No function of the census is left unproven at 5b65de6c.
+- The 60 functions of the census not proven at 5b65de6c, by Rust module (‡: proven inside the proof
+  of its caller, not stated alone):
+  `accounting::close`: `owner_delta_loss_and_gross_credit`, `live_close_liability`,
+  `remaining_positive_upper`, `live_positive_atoms_required`, `live_close_fee_quote_e6`;
+  `accounting::terminal`: `terminal_fee_quote_e6`‡, `terminal_claim_exceeds`‡,
+  `terminal_next_bad_debt`‡;
+  `oracle::admission`: `feed_depth_rows`, `feed_depth_row`;
+  `oracle::caps`: `div_limbs`‡;
+  `oracle::evidence`: `dual_shape`‡, `ev_native_quiet_bad`‡, `ev_point_bad`‡, `ev_sampled_bad`‡,
+  `ev_quiet_bad`‡, `ev_floor_missing`‡, `ev_floor_unbacked`‡, `ev_band_unsupported`‡,
+  `ev_support_bad`‡, `ev_span_unsupported`‡, `ev_band_above`‡, `sm_converter_point`‡,
+  `sm_floor_differs`‡, `sm_sampled_differs`‡, `layout_row`‡, `flag_above_one`‡, `layout_module`‡,
+  `contributor_ring_slot_row`‡, `classic_live_depth_row`‡;
+  `state::accounts`: `decode_secure_reference`‡, `decode_closeout_capacity`‡,
+  `decode_loss_or_side`‡, `solvency_scalars_ok`‡, `solvency_uninitialized_ok`‡,
+  `solvency_funded_ok`‡, `solvency_side_ok`‡, `solvency_secure_ok`‡, `solvency_capacity_ok`‡,
+  `solvency_phase_ok`‡, `position_episode_flag_ok`‡, `position_episode_ok`‡, `position_forced_ok`‡,
+  `position_open_ok`‡;
+  `state::cross`: `CrossAllocationVNext::ready_invalid`‡, `CrossAllocationVNext::active_invalid`‡,
+  `CrossAllocationVNext::reserved_invalid`‡, `CrossAllocationVNext::pending_return_invalid`‡,
+  `CrossAllocationVNext::swept_invalid`‡;
+  `state::matcher`: `closed_without_pending`‡, `pending_invalid`‡, `status2_invalid`‡,
+  `status3_invalid`‡, `status45_invalid`‡, `open_closed_invalid`‡, `ts_without_slot`‡,
+  `slot_without_terminal`‡;
+  `state::orders`: `OrderIntentVNext::nonce_domain_invalid`‡,
+  `OrderIntentVNext::limit_reservation_invalid`‡, `OrderIntentVNext::close_trigger_invalid`‡.
 - The statements of `Interface/CloseExit.lean`, `Interface/CloseoutCap.lean` and
   `Interface/PoolFee.lean` as written there still take the answers of the fill and of the
   conversions as hypotheses; `Interface/ConvertCallers.lean` restates them without.
@@ -3464,7 +3761,7 @@ statement says so.
   in Lean. A second extraction with the encoder translated states the decrease with no hypothesis
   on it, `validate_intrinsic` being the model of `TRUST.md` section 4, item 8."
 - New bullet: "The forms of the five planners at f1d121a7 against their bodies at d8a4d29f: the
-  program lane's test (boundary sets and random inputs), not a proof."
+  program repository's test (boundary sets and random inputs), not a proof."
 - New bullet: "In `plan_terminal_finalize_vnext`, the bindings of the bucket and of the position:
   the planner checks the solvency account's only; the wrapper checks the others before calling it
   (`terminal_finalize_plan_from_accounts`, `validate_bucket_account`,
@@ -3472,6 +3769,19 @@ statement says so.
 - New bullet: "The form of `plan_live_close` with the override `match` inline: proven equal to the
   program's form at f1d121a7 on a copy of the source with that one edit; the program does not hold
   it there, and another writing of it needs the translations again."
+- The closure `own_after` of `crowd_premium_quote_e6_at` and `crowd_premium_quote_e6` is a
+  parameter: the statements hold for every closure, its failure and its non-return included
+  (`TRUST.md` item CP-4). What the program's closures answer (the base an Open or an Increase
+  books) is not stated here.
+- `div_wide_digit` is stated when `high` is below the divisor (the only way `div_wide` calls it,
+  with `high % divisor`); `crowd_premium_quote_e6_at` for a shift below 128 and a nonzero divisor
+  (the entry point passes 0 and 2, so it is stated on every input).
+- Telescoping is a theorem about a chained sequence of fills at a fixed `D` (same backing, field,
+  free lead, credit and point between the fills: the chaining is its hypothesis), on the
+  specification and over landed calls of the extraction; that the program's successive Opens meet it
+  is not stated. The statements of SPEC §4.3 items 1 to 5 (one debit, conservation, the position and
+  solvency candidate unchanged by `C`, no path paying `C` out) are not in this contribution;
+  "accepted today = free" (SPEC §1.3, against the frozen rule) is not stated.
 
 ## How to check
 
@@ -3484,20 +3794,31 @@ lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh shared` builds the 11 modules of `modules/shared.txt` (`Shared/`) alone, scans
-them and prints their axioms: measured on 2026-11-30, 45 seconds, peak 1,838 MB, 15 theorems with
-the three standard axioms. With no argument the script builds `modules.txt`, then
-`modules/shared.txt`.
+The check needs these pinned public dependencies (the Lean toolchain, Mathlib at the revision of
+`lake-manifest.json`, the Aeneas Lean library). It checks the hand-written Lean of this repository
+(the specifications, their properties, the `Interface/` statements and the headline theorems, which
+take the `Refines` statements as hypotheses) and the axioms of its theorems. That the Lean extracted
+from the Rust satisfies the `Refines` statements, and the census of the functions proven at the
+release commit, are checked on the private overlay (the extracted code and the proofs of the
+`Refines` statements), which this repository does not contain: TRUST.md, section 1.
 
-`scripts/check.sh` is the check. It builds the 238 modules of `modules.txt`, then the 11 of
-`modules/shared.txt`, one at a time (249 in all). It refuses `sorry`, an `axiom` declaration,
-`native_decide`, an import of the extracted code and a Lean file missing from the module lists. Then
-it runs `scripts/axioms.sh`, which prints the axioms of every theorem (1,077) and refuses any axiom
-other than `propext`, `Classical.choice` and `Quot.sound`. Measured on 2026-11-30 on a fresh clone
-of commit 74690c3, with Mathlib and the Aeneas library already built: 1,187 seconds in all (1,172
-for the build, 13 for the axioms), peak resident memory 1.9 GB (1,900 MB, one Lean process
-at a time). The last lines read `build exit=0 forbidden=0 private_imports=0 ... missing=0` and
-`lean exit=0 ... nonstandard=0 errors=0`.
+`scripts/check.sh` builds the 400 modules of `modules.txt`, then the 11 of `modules/shared.txt`, one
+at a time (411 in all). `scripts/scan.py` then reads every Lean file of the module lists with
+comments and strings left out, and refuses `sorry`, `admit`, an `axiom` declaration,
+`native_decide`, `unsafe`, `implemented_by`, `extern` and an option that skips the kernel; an import
+from outside the roots of this repository, Aeneas, Mathlib and Lean's own libraries; a theorem the
+axiom listing does not reach; a Lean file missing from the module lists; and module lists that
+differ from `scripts/expected/modules.txt`. Then `scripts/axioms.sh` prints the axioms of every
+theorem (2486), splits each list into names, refuses any axiom other than `propext`,
+`Classical.choice` and `Quot.sound`, and compares the names it reports with
+`scripts/expected/theorems.txt`: a theorem removed or renamed is refused. Measured on a fresh clone
+of commit 75b2646, with Mathlib and the Aeneas library already built: 2831 seconds in all (2813 for
+the build and the scan, 17 for the axioms), peak resident memory 2005 MB, one Lean process at a
+time. The last lines read `build exit=0 ... inventory=0` and `lean exit=0 ... missing=0 unexpected=0
+unreported=0`.
+
+`scripts/check.sh shared` builds and checks the 11 modules of `modules/shared.txt` (`Shared/`) alone
+(15 theorems).
 
 ## Trust
 
