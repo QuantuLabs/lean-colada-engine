@@ -3,14 +3,22 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the sampled collateral path of `oracle::route` (programs/engine at commit
-  8f7606dd), from `Interface.RouteRest`, for any answers of the two opaque `caps` functions that
-  return: `clamp_sampled_via`, `finish_route_collateral` and `finish_sampled_collateral` never
-  raise the cap of the collateral observation they are given.
--/
+
 module
 public import Interface.RouteRest
+
+/-!
+# Headline theorems on the sampled collateral path of `oracle::route`
+
+Headline theorems on the sampled collateral path of `oracle::route` (programs/engine at commit
+8f7606dd), from `Interface.RouteRest`, for any answers of the two opaque `caps` functions that
+return: `clamp_sampled_via`, `finish_route_collateral` and `finish_sampled_collateral` never
+raise the cap of the collateral observation they are given.
+
+The theorems take the `Refines` statements of `Interface.RouteRest` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

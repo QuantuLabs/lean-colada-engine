@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted `solvency_encodes_to` (`accounting/solvency.rs:122`, programs/engine
-  at commit d8a4d29f). The solvency account and the encoder's bytes are abstract. The encoder
-  `MarketSolvencyVNext::encode` is kept opaque at extraction: the statement assumes that it
-  returns on the account, and reads its answer.
--/
+
 module
 public import Interface.Basic
 public import Spec.SolvencyEncodes
+
+/-!
+# Interface of the extracted `solvency_encodes_to`
+
+Interface of the extracted `solvency_encodes_to` (`accounting/solvency.rs:122`, programs/engine
+at commit d8a4d29f). The solvency account and the encoder's bytes are abstract. The encoder
+`MarketSolvencyVNext::encode` is kept opaque at extraction: the statement assumes that it
+returns on the account, and reads its answer.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,13 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorem on the extracted `feed_policy_hash` (hashes.rs:4), from
-  `Shared.Interface.Hashes`. `hashv` is opaque: the hypothesis on the digest is part of the
-  statement.
--/
+
 module
 public import Shared.Interface.Hashes
+
+/-!
+# Headline theorem on the extracted `feed_policy_hash`
+
+Headline theorem on the extracted `feed_policy_hash` (hashes.rs:4), from
+`Shared.Interface.Hashes`. `hashv` is opaque: the hypothesis on the digest is part of the
+statement.
+
+The theorems take the `Refines` statements of `Shared.Interface.Hashes` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

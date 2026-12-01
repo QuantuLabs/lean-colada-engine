@@ -3,19 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the codecs of `MarketSolvencyVNext` and `JointObservationVNext`
-  (`state/accounts.rs`, programs/engine at commit d8a4d29f), from `Interface.SolvencyCodec`: they
-  always return, the encoders return `Ok` exactly when the validations accept, the bytes of an `Ok`
-  are laid out field by field (`Layout`, `JoLayout`), every refusal is `InvalidAccountData`, the
-  decoders refuse exactly the inputs that are not the bytes of an accepted value, and decoding the
-  bytes an encoder writes gives back the value and encoding what a decoder returns gives back its
-  input; `is_zero` of a joint observation tests that every field is zero, and `validate_common`
-  accepts exactly the observations that are all zero or pass its checks (`JoFail`).
--/
+
 module
 public import Interface.SolvencyCodec
 public import Props.ByteLayout
+
+/-!
+# Headline theorems on the codecs of `MarketSolvencyVNext` and `JointObservationVNext`
+
+Headline theorems on the codecs of `MarketSolvencyVNext` and `JointObservationVNext`
+(`state/accounts.rs`, programs/engine at commit d8a4d29f), from `Interface.SolvencyCodec`: they
+always return, the encoders return `Ok` exactly when the validations accept, the bytes of an `Ok`
+are laid out field by field (`Layout`, `JoLayout`), every refusal is `InvalidAccountData`, the
+decoders refuse exactly the inputs that are not the bytes of an accepted value, and decoding the
+bytes an encoder writes gives back the value and encoding what a decoder returns gives back its
+input; `is_zero` of a joint observation tests that every field is zero, and `validate_common`
+accepts exactly the observations that are all zero or pass its checks (`JoFail`).
+
+The theorems take the `Refines` statements of `Interface.SolvencyCodec` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

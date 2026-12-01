@@ -3,11 +3,15 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand-written specification of `cap_v2_robust_notional`, `programs/engine/src/oracle/route.rs`
-  (commit 8f7606dd): a pure function on natural numbers. Errors are the matcher error codes.
--/
+
 import Spec.Route
+
+/-!
+# Specification of `cap_v2_robust_notional`
+
+Hand-written specification of `cap_v2_robust_notional`, `programs/engine/src/oracle/route.rs`
+(commit 8f7606dd): a pure function on natural numbers. Errors are the matcher error codes.
+-/
 
 namespace RealSpec.RouteCap
 set_option linter.deprecated false

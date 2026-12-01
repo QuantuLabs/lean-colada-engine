@@ -3,15 +3,17 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
+
 import ColadaEngine.Spec.Basic
 
 /-!
-  Funding accrual, funding settlement and directional profit/loss.
-  Rust source: colada-engine/src/funding.rs and src/math.rs:480-516 (commit 5a45cbd).
+# Funding accrual, funding settlement and directional profit and loss
 
-  Every function takes its Rust arguments as unbounded `Int`/`Nat` (the caller passes values
-  that already fit the Rust parameter types) and checks every intermediate result against the
-  width the Rust uses, returning the Rust error exactly where a `checked_*` call fails.
+Rust source: colada-engine/src/funding.rs and src/math.rs:480-516 (commit 5a45cbd).
+
+Every function takes its Rust arguments as unbounded `Int`/`Nat` (the caller passes values
+that already fit the Rust parameter types) and checks every intermediate result against the
+width the Rust uses, returning the Rust error exactly where a `checked_*` call fails.
 -/
 
 namespace ColadaEngine.Funding

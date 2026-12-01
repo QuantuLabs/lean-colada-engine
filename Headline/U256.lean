@@ -3,11 +3,19 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `num::u256` functions, from `Interface.U256`.
--/
+
 module
 public import Interface.U256
+
+/-!
+# Headline theorems on the extracted `num::u256` functions
+
+Headline theorems on the extracted `num::u256` functions, from `Interface.U256`.
+
+The theorems take the `Refines` statements of `Interface.U256` as hypotheses; the extracted code and
+the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

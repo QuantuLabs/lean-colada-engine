@@ -3,16 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the status rule of `Spec/CrossMEnc.lean` against the eight cross moves
-  (`Spec.CrossM`): an allocation that a funding, a reservation, a cancellation or a sweep
-  writes passes the rule, whatever the allocation before; a consumption, a decrease and a pending
-  return write an allocation that passes it when the allocation before passed it. Pure
-  natural-number facts.
--/
+
 module
 public import Props.CrossM
 public import Spec.CrossMEnc
+
+/-!
+# Properties of the status rule of `Spec/CrossMEnc.lean` against the eight cross moves
+
+Properties of the status rule of `Spec/CrossMEnc.lean` against the eight cross moves
+(`Spec.CrossM`): an allocation that a funding, a reservation, a cancellation or a sweep
+writes passes the rule, whatever the allocation before; a consumption, a decrease and a pending
+return write an allocation that passes it when the allocation before passed it. Pure
+natural-number facts.
+
+Rust source: `cross.rs` and `state/cross.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.CrossMEnc` gives it.
+
+Proven on the specification only; `Headline.CrossMEnc` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace Spec.CrossMEnc

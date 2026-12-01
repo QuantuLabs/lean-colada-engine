@@ -3,18 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The eight extracted cross collateral moves of `cross.rs` (programs/engine at commit d8a4d29f)
-  with their two account encoders `CrossBucketVNext::encode` (state/cross.rs:69) and
-  `CrossAllocationVNext::encode` (state/cross.rs:129) stated: the moves as in
-  `Interface/CrossM.lean`, and each encoder answering `Ok` exactly when its check passes,
-  `InvalidAccountData` otherwise, never panicking. The checks on the fields the moves never write
-  are read on the rest of the account (`bucketOk`, `allocKeysOk`); the allocation's status rule is
-  `Spec.CrossMEnc.statusOk` on the fields read.
--/
+
 module
 public import Interface.CrossM
 public import Spec.CrossMEnc
+
+/-!
+# Interface of the eight cross collateral moves with their account encoders
+
+The eight extracted cross collateral moves of `cross.rs` (programs/engine at commit d8a4d29f)
+with their two account encoders `CrossBucketVNext::encode` (state/cross.rs:69) and
+`CrossAllocationVNext::encode` (state/cross.rs:129) stated: the moves as in
+`Interface/CrossM.lean`, and each encoder answering `Ok` exactly when its check passes,
+`InvalidAccountData` otherwise, never panicking. The checks on the fields the moves never write
+are read on the rest of the account (`bucketOk`, `allocKeysOk`); the allocation's status rule is
+`Spec.CrossMEnc.statusOk` on the fields read.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

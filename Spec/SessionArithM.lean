@@ -3,13 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Module copy of the hand specification `Spec/Session.lean`
-  (the arithmetic of `session.rs`: loss, net return, terminal value, duration, confidence),
-  for the Lean `module` proofs: the same declarations word for word, in the namespace
-  `RealSpec.SessionArithM`.
--/
+
 module
+
+/-!
+# Hand specification of the arithmetic of `session` (module copy)
+
+Module copy of the hand specification `Spec/Session.lean`
+(the arithmetic of `session.rs`: loss, net return, terminal value, duration, confidence),
+for the Lean `module` proofs: the same declarations word for word, in the namespace
+`RealSpec.SessionArithM`.
+
+A hand-written model: `Interface.SessionArith` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.SessionArithM

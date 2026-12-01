@@ -3,14 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the hand specification of the admission rules and of the execution guard
-  (`RealSpec.Policy`): the shapes that admit a single-source market, the margin pairs that pass,
-  when the guard lets a trade through as fresh, and how the strictest guard is chosen. Pure
-  natural-number facts.
--/
+
 import Spec.Policy
 import Mathlib.Tactic.SplitIfs
+
+/-!
+# Properties of the hand specification of the admission rules and of the execution guard
+
+Properties of the hand specification of the admission rules and of the execution guard
+(`RealSpec.Policy`): the shapes that admit a single-source market, the margin pairs that pass,
+when the guard lets a trade through as fresh, and how the strictest guard is chosen. Pure
+natural-number facts.
+
+Rust source: `quote/policy.rs` and `quote/guard.rs` under `programs/engine/src` at commit 8f7606dd,
+as `Spec.Policy` gives it.
+-/
 
 namespace RealSpec.Policy
 

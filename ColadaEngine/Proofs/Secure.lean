@@ -3,9 +3,16 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
+
 import ColadaEngine.Spec.Secure
+
 /-!
-  Proofs about the secure reference specification (`ColadaEngine/Spec/Secure.lean`).
+# Properties of the secure reference specification
+
+Proofs about the secure reference specification (`ColadaEngine/Spec/Secure.lean`).
+
+Rust source: `math.rs` under `colada-engine/src` at commit 5a45cbd, as `ColadaEngine.Spec.Secure`
+gives it.
 -/
 
 namespace ColadaEngine.Secure

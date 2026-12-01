@@ -3,11 +3,15 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand-written specification of `normalize_mimir_price_x64` and `pow10_u128`,
-  `programs/engine/src/oracle/route.rs` (commit 8f7606dd): pure functions on integers. Errors are
-  the matcher error codes.
+
+/-!
+# Specification of `normalize_mimir_price_x64` and `pow10_u128`
+
+Hand-written specification of `normalize_mimir_price_x64` and `pow10_u128`,
+`programs/engine/src/oracle/route.rs` (commit 8f7606dd): pure functions on integers. Errors are
+the matcher error codes.
 -/
+
 namespace RealSpec.RouteMimir
 set_option linter.deprecated false
 

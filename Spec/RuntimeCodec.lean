@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the runtime record of `state/matcher.rs` (`MatcherRuntimeVNext`, 512 bytes),
-  programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` and the `[u8; 7]` as their
-  bytes, each unsigned integer as its value, each `i64` as the value of its 64 bits (two's
-  complement); the 512 bytes `encode` writes (matcher.rs:458), and what `decode` (matcher.rs:376)
-  returns. Plain Lean; nothing here is extracted.
--/
+
 module
 public import Spec.CodecBytes
+
+/-!
+# Hand specification of the runtime record of `state/matcher.rs`
+
+Hand specification of the runtime record of `state/matcher.rs` (`MatcherRuntimeVNext`, 512 bytes),
+programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` and the `[u8; 7]` as their
+bytes, each unsigned integer as its value, each `i64` as the value of its 64 bits (two's
+complement); the 512 bytes `encode` writes (matcher.rs:458), and what `decode` (matcher.rs:376)
+returns. Plain Lean; nothing here is extracted.
+
+A hand-written model: `Interface.RuntimeCodec` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace Spec.RuntimeCodec

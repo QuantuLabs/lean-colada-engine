@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of two exit-path functions of `accounting/close.rs` (programs/engine at the
-  program candidate d8a4d29f), on integers below 2^64: `decrease_remaining_allocated_atoms`
-  (close.rs:455), the allocation a partial close keeps, and `degraded_close_price` (close.rs:806),
-  the execution price of a close at the carried band. The secure fill
-  (`secure::checked_secure_fill`, secure.rs:98) is an argument: what it returns is not specified
-  here. Nothing here is extracted.
--/
+
 module
+
+/-!
+# Hand specification of two exit-path functions of `accounting/close.rs`
+
+Hand specification of two exit-path functions of `accounting/close.rs` (programs/engine at the
+program candidate d8a4d29f), on integers below 2^64: `decrease_remaining_allocated_atoms`
+(close.rs:455), the allocation a partial close keeps, and `degraded_close_price` (close.rs:806),
+the execution price of a close at the carried band. The secure fill
+(`secure::checked_secure_fill`, secure.rs:98) is an argument: what it returns is not specified
+here. Nothing here is extracted.
+
+A hand-written model: `Interface.BucketApply` and `Interface.CloseExit` state the equality of the
+extracted functions with it.
+-/
+
 @[expose] public section
 
 set_option linter.deprecated false

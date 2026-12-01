@@ -3,18 +3,29 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted closeout refresh and the two terminal freezes with the
-  conversion they call (programs/engine at commit d8a4d29f), from `Interface.QuoteCallers`, the
-  headline theorems of `Headline/CloseoutRefresh.lean`, `Headline/FreezeCore.lean` and
-  `Headline/Freeze.lean`, and the closed form of the conversion in `Props/ConvertWide.lean`: no
-  hypothesis on what the conversion answers.
--/
+
 module
 public import Interface.QuoteCallers
 public import Headline.CloseoutRefresh
 public import Headline.Freeze
 public import Headline.ConvertWide
+
+/-!
+# Headline theorems on the closeout refresh and the two terminal freezes with their conversion
+
+Headline theorems on the extracted closeout refresh and the two terminal freezes with the
+conversion they call (programs/engine at commit d8a4d29f), from `Interface.QuoteCallers`, the
+headline theorems of `Headline/CloseoutRefresh.lean`, `Headline/FreezeCore.lean` and
+`Headline/Freeze.lean`, and the closed form of the conversion in `Props/ConvertWide.lean`: no
+hypothesis on what the conversion answers.
+
+Rust source: `accounting/liquidation.rs`, `accounting/terminal.rs` and `convert.rs` under
+`programs/engine/src` at commit d8a4d29f, as `Interface.QuoteCallers` gives it.
+
+The theorems take the `Refines` statements of `Interface.QuoteCallers` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

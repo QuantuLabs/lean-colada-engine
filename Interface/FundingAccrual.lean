@@ -3,18 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted `candidate_funding_accrual_vnext` (`accounting/solvency.rs:59`,
-  programs/engine at commit d8a4d29f). The solvency account, the candidate and the encoder's bytes
-  are abstract. An account is read through the fields the accrual reads (`sol`), a candidate
-  through its five fields (`cand`). The encoder `MarketSolvencyVNext::encode`, which the live check
-  calls before anything else, is kept opaque at extraction: the equality assumes that it returns on
-  the account and reads its answer; `encodes` states that when the accrual returns, so has the
-  encoder.
--/
+
 module
 public import Interface.Basic
 public import Spec.FundingAccrualM
+
+/-!
+# Interface of the extracted `candidate_funding_accrual_vnext`
+
+Interface of the extracted `candidate_funding_accrual_vnext` (`accounting/solvency.rs:59`,
+programs/engine at commit d8a4d29f). The solvency account, the candidate and the encoder's bytes
+are abstract. An account is read through the fields the accrual reads (`sol`), a candidate
+through its five fields (`cand`). The encoder `MarketSolvencyVNext::encode`, which the live check
+calls before anything else, is kept opaque at extraction: the equality assumes that it returns on
+the account and reads its answer; `encodes` states that when the accrual returns, so has the
+encoder.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,13 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the hand specification of `retirement_proof::flat`
-  (`Shared/Spec/RetirementProof.lean`): what `zeroRange`, `poolSlotsZero` and `flat` say about the
-  bytes. Byte lists, nothing extracted.
--/
+
 module
 public import Shared.Spec.RetirementProof
+
+/-!
+# Properties of the hand specification of `retirement_proof::flat`
+
+Properties of the hand specification of `retirement_proof::flat`
+(`Shared/Spec/RetirementProof.lean`): what `zeroRange`, `poolSlotsZero` and `flat` say about the
+bytes. Byte lists, nothing extracted.
+
+Proven on the specification only; `Shared.Headline.RetirementProof` states them on the extracted
+functions.
+-/
+
 @[expose] public section
 namespace Shared.Props.RetirementProof
 open Shared.Spec.RetirementProof

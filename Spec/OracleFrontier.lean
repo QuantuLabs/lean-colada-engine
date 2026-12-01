@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `oracle/frontier.rs` (programs/engine, program candidate edba36ea, engine
-  tree d8a4d29f): the frontier block of a Mimir snapshot (bytes 156..188, the tag at 184, the count
-  at 185 repeated at 252), its decoding (`decode_f1`, `decode_o1`), its validation rule by rule in
-  the order of the code (`validate_f1`, `validate_o1`, `validate_frontier`), the deep-slot check,
-  the reader dispatch, `has_f1` and the observation witness. Plain Lean on natural numbers: a byte
-  string is a list of byte values, and a byte read past the end reads as 0 (`l[i]!`); the
-  statements use the readers only inside the data.
--/
+
 module
+
+/-!
+# Hand specification of `oracle/frontier.rs`
+
+Hand specification of `oracle/frontier.rs` (programs/engine, program candidate edba36ea, engine
+tree d8a4d29f): the frontier block of a Mimir snapshot (bytes 156..188, the tag at 184, the count
+at 185 repeated at 252), its decoding (`decode_f1`, `decode_o1`), its validation rule by rule in
+the order of the code (`validate_f1`, `validate_o1`, `validate_frontier`), the deep-slot check,
+the reader dispatch, `has_f1` and the observation witness. Plain Lean on natural numbers: a byte
+string is a list of byte values, and a byte read past the end reads as 0 (`l[i]!`); the
+statements use the readers only inside the data.
+
+A hand-written model: `Interface.OracleFrontier` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.OracleFrontier

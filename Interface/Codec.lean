@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted account codecs of `state/orders.rs` and the byte writers and readers
-  of `state/matcher.rs`, programs/engine at commit 8f7606dd: `OrderFrontierVNext::encode`/`decode`,
-  `PositionOrdersVNext::encode`/`decode`, and `put_*`/`*_at` for u16, u32, u64, u128, i32, i64.
-  The two account types are abstract: only the round trips are stated.
--/
+
 module
 public import Interface.Basic
 public import Aeneas.Std.Array
 public import Aeneas.Std.Slice
+
+/-!
+# Interface of the account codecs of `state/orders.rs` and the byte helpers of `state/matcher.rs`
+
+Interface of the extracted account codecs of `state/orders.rs` and the byte writers and readers
+of `state/matcher.rs`, programs/engine at commit 8f7606dd: `OrderFrontierVNext::encode`/`decode`,
+`PositionOrdersVNext::encode`/`decode`, and `put_*`/`*_at` for u16, u32, u64, u128, i32, i64.
+The two account types are abstract: only the round trips are stated.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

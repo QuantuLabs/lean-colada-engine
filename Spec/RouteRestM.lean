@@ -3,11 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Module copy of `Spec/RouteRest.lean`, for the Lean `module` proofs: the same declarations word
-  for word, in the namespace `RealSpec.RouteRestM`.
--/
+
 module
+
+/-!
+# Hand specification of the cap arithmetic of the sampled collateral path (module copy)
+
+Module copy of `Spec/RouteRest.lean`, for the Lean `module` proofs: the same declarations word
+for word, in the namespace `RealSpec.RouteRestM`.
+
+Rust source: `oracle/route.rs` and `oracle/caps.rs` under `programs/engine/src` at commit 8f7606dd,
+as `Spec.RouteRest` gives it.
+
+A hand-written model: `Interface.RouteRest` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.RouteRestM

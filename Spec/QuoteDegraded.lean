@@ -3,12 +3,16 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand-written specification of `degraded_quote`, `programs/engine/src/quote/execution.rs`
-  (commit 8f7606dd), built from the quote and closeout-bound specifications of `RealSpec.Quote`.
-  Nothing here is extracted.
--/
+
 import Spec.Quote
+
+/-!
+# Specification of `degraded_quote`
+
+Hand-written specification of `degraded_quote`, `programs/engine/src/quote/execution.rs`
+(commit 8f7606dd), built from the quote and closeout-bound specifications of `RealSpec.Quote`.
+Nothing here is extracted.
+-/
 
 namespace RealSpec.QuoteDegraded
 open RealSpec.Quote

@@ -3,12 +3,22 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Module copy of `Spec/RouteCap.lean`, for the Lean `module` proofs: the same declarations word
-  for word, in the namespace `RealSpec.RouteCapM`.
--/
+
 module
 public import Spec.RouteM
+
+/-!
+# Specification of `cap_v2_robust_notional` (module copy)
+
+Module copy of `Spec/RouteCap.lean`, for the Lean `module` proofs: the same declarations word
+for word, in the namespace `RealSpec.RouteCapM`.
+
+Rust source: `oracle/route.rs` under `programs/engine/src` at commit 8f7606dd, as `Spec.RouteCap`
+gives it.
+
+A hand-written model: `Interface.RouteCap` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.RouteCapM

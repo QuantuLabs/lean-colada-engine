@@ -3,17 +3,20 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Margin requirements and the admission table of margin pairs.
-  Rust source: colada-engine/src/margin.rs (whole file).
 
-  Integer widths. Every parameter is a `Nat` (or an `Int` for the Rust `i64`) holding the value
-  of the Rust parameter, so it lies in the range of its Rust type (`u64`, `u16`, `i64`); the
-  theorems state that range as a hypothesis wherever it matters. Intermediate Rust values are
-  computed exactly in `Nat` and every Rust check (`checked_mul`, `checked_add`, `try_from`) is
-  reproduced against the bound of the width the Rust uses at that point.
--/
 import ColadaEngine.Spec.Basic
+
+/-!
+# Margin requirements and the admission table of margin pairs
+
+Rust source: colada-engine/src/margin.rs (whole file).
+
+Integer widths. Every parameter is a `Nat` (or an `Int` for the Rust `i64`) holding the value
+of the Rust parameter, so it lies in the range of its Rust type (`u64`, `u16`, `i64`); the
+theorems state that range as a hypothesis wherever it matters. Intermediate Rust values are
+computed exactly in `Nat` and every Rust check (`checked_mul`, `checked_add`, `try_from`) is
+reproduced against the bound of the width the Rust uses at that point.
+-/
 
 namespace ColadaEngine
 

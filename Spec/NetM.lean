@@ -3,13 +3,20 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `accounting::solvency::net_exposure_within_limit` (solvency.rs:782 at the
-  program candidate d8a4d29f), after SPEC-NET §2.1-2.3: the lead of the trade's side after the
-  trade, valued at the point, against the market's net limit of the backing, on integers; nothing
-  here is extracted.
--/
+
 module
+
+/-!
+# Hand specification of `accounting::solvency::net_exposure_within_limit`
+
+Hand specification of `accounting::solvency::net_exposure_within_limit` (solvency.rs:782 at the
+program candidate d8a4d29f), after SPEC-NET §2.1-2.3: the lead of the trade's side after the
+trade, valued at the point, against the market's net limit of the backing, on integers; nothing
+here is extracted.
+
+A hand-written model: `Interface.Net` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.NetM

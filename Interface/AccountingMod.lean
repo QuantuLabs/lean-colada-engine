@@ -3,23 +3,31 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted functions of `accounting/mod.rs` (programs/engine at commit d8a4d29f):
-  the maintenance check of a liquidation `validate_maintenance_liquidation_vnext` (mod.rs:191), the
-  binding check `require_same_binding` (:334), the store of a live liability candidate
-  `LiveLiabilityCandidate::store` (:57) and the eight error constructors `profile_error`,
-  `ledger_error`, `sequence_error`, `allocation_error`, `conservation_error`, `overflow_error`,
-  `underflow_error` and `coverage_refused` (:294–:331). The market margin account, the market
-  solvency account and the live liability candidate are abstract: a margin is read through the
-  four fields the binding check reads; a solvency account through its six live liability fields
-  (`liab`, of the same type as a candidate, `liabOf`) and the rest of its fields (`idS`). What the
-  functions return is stated against `Spec/AccountingMod.lean`, an `EngineError` read as its code.
-  The vault ledger check `validate_vault_ledger` (:352) has its own model (`LedgerModel`), a margin
-  read as the `Margin` of `Spec/OpenAllocation.lean`, and is stated against its `marketFree`.
--/
+
 module
 public import Interface.Basic
 public import Spec.AccountingMod
+
+/-!
+# Interface of the extracted functions of `accounting/mod.rs`
+
+Interface of the extracted functions of `accounting/mod.rs` (programs/engine at commit d8a4d29f):
+the maintenance check of a liquidation `validate_maintenance_liquidation_vnext` (mod.rs:191), the
+binding check `require_same_binding` (:334), the store of a live liability candidate
+`LiveLiabilityCandidate::store` (:57) and the eight error constructors `profile_error`,
+`ledger_error`, `sequence_error`, `allocation_error`, `conservation_error`, `overflow_error`,
+`underflow_error` and `coverage_refused` (:294–:331). The market margin account, the market
+solvency account and the live liability candidate are abstract: a margin is read through the
+four fields the binding check reads; a solvency account through its six live liability fields
+(`liab`, of the same type as a candidate, `liabOf`) and the rest of its fields (`idS`). What the
+functions return is stated against `Spec/AccountingMod.lean`, an `EngineError` read as its code.
+The vault ledger check `validate_vault_ledger` (:352) has its own model (`LedgerModel`), a margin
+read as the `Margin` of `Spec/OpenAllocation.lean`, and is stated against its `marketFree`.
+
+No extracted body: `Refines` and `LedgerRefines` state what the extracted functions return; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

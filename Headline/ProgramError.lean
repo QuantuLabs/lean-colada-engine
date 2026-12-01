@@ -3,15 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the four extracted conversions to `solana_program_error::ProgramError`
-  (programs/engine at commit d8a4d29f, feature `solana`), from `Interface.ProgramError`: none
-  fails; what each returns; a `ColadaError`, a `MatcherError` or a `MathError` converted to
-  `ProgramError` directly or through `EngineError` gives the same `ProgramError`; and two distinct
-  `EngineError`s never give the same `ProgramError`.
--/
+
 module
 public import Interface.ProgramError
+
+/-!
+# Headline theorems on the four extracted conversions to `solana_program_error::ProgramError`
+
+Headline theorems on the four extracted conversions to `solana_program_error::ProgramError`
+(programs/engine at commit d8a4d29f, feature `solana`), from `Interface.ProgramError`: none
+fails; what each returns; a `ColadaError`, a `MatcherError` or a `MathError` converted to
+`ProgramError` directly or through `EngineError` gives the same `ProgramError`; and two distinct
+`EngineError`s never give the same `ProgramError`.
+
+Rust source: `error.rs` under `programs/engine/src` at commit d8a4d29f, as `Interface.ProgramError`
+gives it.
+
+The theorems take the `Refines` statements of `Interface.ProgramError` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the cross allocation record of `state/cross.rs` (`CrossAllocationVNext`,
-  320 bytes), programs/engine at the program candidate d8a4d29f: the record, with its status as
-  the `u8` discriminant of `CrossAllocationStatusVNext` (Ready 0, Active 1, PendingReturn 2,
-  Swept 3, Reserved 4), each `[u8; 32]` as its 32 bytes and each integer as its value, the 320
-  bytes `encode` writes (cross.rs:129), and what `encode` and `decode` (cross.rs:178) return.
-  Plain Lean; nothing here is extracted.
--/
+
 module
 public import Spec.CodecBytes
+
+/-!
+# Hand specification of the cross allocation record of `state/cross.rs`
+
+Hand specification of the cross allocation record of `state/cross.rs` (`CrossAllocationVNext`,
+320 bytes), programs/engine at the program candidate d8a4d29f: the record, with its status as
+the `u8` discriminant of `CrossAllocationStatusVNext` (Ready 0, Active 1, PendingReturn 2,
+Swept 3, Reserved 4), each `[u8; 32]` as its 32 bytes and each integer as its value, the 320
+bytes `encode` writes (cross.rs:129), and what `encode` and `decode` (cross.rs:178) return.
+Plain Lean; nothing here is extracted.
+
+A hand-written model: `Interface.CrossAllocationCodec` states the equality of the extracted
+functions with it.
+-/
+
 @[expose] public section
 
 namespace Spec.CrossAllocationCodec

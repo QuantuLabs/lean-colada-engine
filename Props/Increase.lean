@@ -3,17 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of `RealSpec.IncreaseM.increase` (`candidate_increase_position`, program candidate
-  d8a4d29f), on the specification, without extracted code: an answer moves the size by `delta`
-  away from 0 on its side, sets the entry notional to the sum of the two absolute sizes, moves the
-  funding basis by `delta · index`, allocates exactly the added atoms, adds 1 to the revision, and
-  sets an entry price between the old entry price and the execution price, rounded up for a long
-  and down for a short; the refusals.
--/
+
 module
 public import Spec.IncreaseM
 public import Props.Decrease
+
+/-!
+# Properties of `RealSpec.IncreaseM.increase`
+
+Properties of `RealSpec.IncreaseM.increase` (`candidate_increase_position`, program candidate
+d8a4d29f), on the specification, without extracted code: an answer moves the size by `delta`
+away from 0 on its side, sets the entry notional to the sum of the two absolute sizes, moves the
+funding basis by `delta · index`, allocates exactly the added atoms, adds 1 to the revision, and
+sets an entry price between the old entry price and the execution price, rounded up for a long
+and down for a short; the refusals.
+
+Rust source: `accounting/position.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.IncreaseM` gives it.
+
+Proven on the specification only; `Headline.Increase` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.IncreaseM

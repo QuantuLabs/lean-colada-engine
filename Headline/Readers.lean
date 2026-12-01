@@ -3,17 +3,29 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted byte readers, from `Interface.AccountsRead`,
-  `Interface.EpisodeRead`, `Interface.OracleAdmit`, `Interface.Liveness` and the exit timeout of
-  `Props/ExitTimeout.lean`.
--/
+
 module
 public import Interface.AccountsRead
 public import Interface.EpisodeRead
 public import Interface.OracleAdmit
 public import Interface.Liveness
 public import Props.ExitTimeout
+
+/-!
+# Headline theorems on the extracted byte readers
+
+Headline theorems on the extracted byte readers, from `Interface.AccountsRead`,
+`Interface.EpisodeRead`, `Interface.OracleAdmit`, `Interface.Liveness` and the exit timeout of
+`Props/ExitTimeout.lean`.
+
+Rust source: `state/accounts.rs`, `state/episode.rs` and `oracle/caps.rs` under
+`programs/engine/src` at commit 8f7606dd, as `Interface.AccountsRead` gives it.
+
+The theorems take the `Refines` statements of `Interface.AccountsRead`, `Interface.EpisodeRead`,
+`Interface.OracleAdmit` and `Interface.Liveness` as hypotheses; the extracted code and the proofs
+that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

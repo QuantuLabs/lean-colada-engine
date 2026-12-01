@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `wide` (solvency.rs:791, nested in
-  `net_exposure_within_limit`), from `Interface.NetWide` and `Spec/NetWideM.lean`: it never fails,
-  its two limbs are the product, the high limb is 0 exactly when the product fits 64 bits, it does
-  not depend on the order of its arguments, and comparing two results limb by limb compares the
-  products.
--/
+
 module
 public import Interface.NetWide
+
+/-!
+# Headline theorems on the extracted `wide`
+
+Headline theorems on the extracted `wide` (solvency.rs:791, nested in
+`net_exposure_within_limit`), from `Interface.NetWide` and `Spec/NetWideM.lean`: it never fails,
+its two limbs are the product, the high limb is 0 exactly when the product fits 64 bits, it does
+not depend on the order of its arguments, and comparing two results limb by limb compares the
+products.
+
+The theorems take the `Refines` statements of `Interface.NetWide` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

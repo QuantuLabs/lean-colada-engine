@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted `candidate_open_allocation` (`accounting/position.rs:129`,
-  programs/engine at commit d8a4d29f). The market margin account, the trader bucket and the
-  candidate are abstract. A margin is read through the fields the allocation reads or writes
-  (`rdG`) and through the rest of its fields (`idG`); a bucket likewise (`rdT`, `idT`).
--/
+
 module
 public import Interface.Basic
 public import Spec.OpenAllocation
+
+/-!
+# Interface of the extracted `candidate_open_allocation`
+
+Interface of the extracted `candidate_open_allocation` (`accounting/position.rs:129`,
+programs/engine at commit d8a4d29f). The market margin account, the trader bucket and the
+candidate are abstract. A margin is read through the fields the allocation reads or writes
+(`rdG`) and through the rest of its fields (`idG`); a bucket likewise (`rdT`, `idT`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

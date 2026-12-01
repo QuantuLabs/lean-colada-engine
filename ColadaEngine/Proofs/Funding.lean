@@ -3,11 +3,17 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
+
 import ColadaEngine.Spec.Funding
 
 /-!
-  Proofs about the funding specification (`ColadaEngine/Spec/Funding.lean`).
-  Every theorem is about the executable definitions the differential test runs.
+# Properties of the funding specification
+
+Proofs about the funding specification (`ColadaEngine/Spec/Funding.lean`).
+Every theorem is about the executable definitions the differential test runs.
+
+Rust source: `funding.rs` and `math.rs` under `colada-engine/src` at commit 5a45cbd, as
+`ColadaEngine.Spec.Funding` gives it.
 -/
 
 namespace ColadaEngine.Funding

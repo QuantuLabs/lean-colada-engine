@@ -3,12 +3,20 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the FeedOI admission budget and of the quality policy marker
-  (programs/engine/src/oracle/admission.rs, commit 8f7606dd), as a Lean `module`. Integers and
-  byte lists only, nothing extracted.
--/
+
 module
+
+/-!
+# Hand specification of the FeedOI admission budget and of the quality policy marker
+
+Hand specification of the FeedOI admission budget and of the quality policy marker
+(programs/engine/src/oracle/admission.rs, commit 8f7606dd), as a Lean `module`. Integers and
+byte lists only, nothing extracted.
+
+A hand-written model: `Interface.OracleBudget` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 namespace RealSpec.OracleBudget
 

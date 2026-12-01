@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the two position readers of `state/matcher.rs` (programs/engine at the program
-  candidate d8a4d29f): `PositionAuthorizationLocatorVNext::decode(data, status)` (matcher.rs:547)
-  and `PositionVNext::decode(data)` (matcher.rs:588). The locator type and the position type are
-  abstract and read through `viewL` and `view` as `Spec.MatcherPositionCodec.Locator` and
-  `Spec.MatcherPositionCodec.Position`.
--/
+
 module
 public import Interface.Basic
 public import Spec.MatcherPositionCodec
+
+/-!
+# Interface of the two position readers of `state/matcher.rs`
+
+Interface of the two position readers of `state/matcher.rs` (programs/engine at the program
+candidate d8a4d29f): `PositionAuthorizationLocatorVNext::decode(data, status)` (matcher.rs:547)
+and `PositionVNext::decode(data)` (matcher.rs:588). The locator type and the position type are
+abstract and read through `viewL` and `view` as `Spec.MatcherPositionCodec.Locator` and
+`Spec.MatcherPositionCodec.Position`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

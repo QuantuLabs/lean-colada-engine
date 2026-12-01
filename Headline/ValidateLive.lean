@@ -3,12 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorem on the extracted `validate_live_inactive_unlatched_solvency`, from
-  `Interface.ValidateLive` and the specification of `Spec/ValidateLive.lean`.
--/
+
 module
 public import Interface.ValidateLive
+
+/-!
+# Headline theorem on the extracted `validate_live_inactive_unlatched_solvency`
+
+Headline theorem on the extracted `validate_live_inactive_unlatched_solvency`, from
+`Interface.ValidateLive` and the specification of `Spec/ValidateLive.lean`.
+
+Rust source: `accounting/solvency.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.ValidateLive` gives it.
+
+The theorems take the `Refines` statements of `Interface.ValidateLive` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

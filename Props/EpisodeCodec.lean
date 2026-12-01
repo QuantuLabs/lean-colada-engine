@@ -3,14 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The round trips of the episode record on its specification (`Spec/EpisodeCodec.lean`): `decode`
-  of the bytes of a record that fits its Rust types and passes the checks of `encode` returns the
-  record; bytes that `decode` accepts are the bytes of the record it returns, and that record
-  passes the checks; what each refusal means. Plain Lean.
--/
+
 module
 public import Spec.EpisodeCodec
+
+/-!
+# The round trips of the episode record on its specification
+
+The round trips of the episode record on its specification (`Spec/EpisodeCodec.lean`): `decode`
+of the bytes of a record that fits its Rust types and passes the checks of `encode` returns the
+record; bytes that `decode` accepts are the bytes of the record it returns, and that record
+passes the checks; what each refusal means. Plain Lean.
+
+Rust source: `state/episode.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.EpisodeCodec` gives it.
+
+Proven on the specification only; `Headline.EpisodeCodec` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace Props.EpisodeCodec

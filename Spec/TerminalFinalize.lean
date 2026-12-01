@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Specification of `terminal_finalize_economic_position` (`accounting/terminal.rs:637`) at commit
-  d8a4d29f: what a terminal finalize checks on a position whose encoding passes. In a pending
-  episode, a collected position passes with its entry notional cleared, a finalized position
-  passes unchanged only if it carries nothing, and every other status is refused; outside a
-  pending episode, a position passes unchanged only with an entry notional of 0. A refusal is
-  the code of its error.
--/
+
 module
+
+/-!
+# Specification of `terminal_finalize_economic_position`
+
+Specification of `terminal_finalize_economic_position` (`accounting/terminal.rs:637`) at commit
+d8a4d29f: what a terminal finalize checks on a position whose encoding passes. In a pending
+episode, a collected position passes with its entry notional cleared, a finalized position
+passes unchanged only if it carries nothing, and every other status is refused; outside a
+pending episode, a position passes unchanged only with an entry notional of 0. A refusal is
+the code of its error.
+
+A hand-written model: `Interface.TerminalFinalize` states the equality of the extracted functions
+with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.TerminalFinalize

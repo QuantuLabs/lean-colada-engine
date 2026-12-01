@@ -3,24 +3,32 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted open-interest functions of `exposure.rs` and of the funded readers
-  of `state/feed_oi.rs`, programs/engine at commit d8a4d29f: `effective_beta_limit`,
-  `read_beta_limit_raw`, `beta_limit_quote_e6`, `bounded_worst_case_closeout_notional_for_liquidity`,
-  `validate_cap_v2_live_post_notional`, `touch_feed_oi`, `feed_oi_increment_filled`,
-  `feed_oi_decrement_filled`, `funded_filled_quote_e6`, `funded_open_count`,
-  `feed_oi_adjust_funded` and `feed_oi_risk_total`. The feed account is abstract, read through its
-  open-interest fields (`oi`), its funded filled notional and funded open count (`filled`,
-  `count`), and two erasures: `frame`, the account with its open-interest fields erased, and
-  `rest`, the account with its funded bytes erased. What each function returns is stated against
-  `Spec/ExposureM.lean` and `Spec/ExposureRiskM.lean`, an `EngineError` read as its code
-  (`Custom(n)` as `n`, `InvalidAccountData` as `2^32 + 2`).
--/
+
 module
 public import Interface.Basic
 public import Spec.ExposureM
 public import Spec.ExposureRiskM
 public import Aeneas.Std.Slice
+
+/-!
+# Interface of the open-interest functions of `exposure.rs` and the readers of `state/feed_oi.rs`
+
+Interface of the extracted open-interest functions of `exposure.rs` and of the funded readers
+of `state/feed_oi.rs`, programs/engine at commit d8a4d29f: `effective_beta_limit`,
+`read_beta_limit_raw`, `beta_limit_quote_e6`, `bounded_worst_case_closeout_notional_for_liquidity`,
+`validate_cap_v2_live_post_notional`, `touch_feed_oi`, `feed_oi_increment_filled`,
+`feed_oi_decrement_filled`, `funded_filled_quote_e6`, `funded_open_count`,
+`feed_oi_adjust_funded` and `feed_oi_risk_total`. The feed account is abstract, read through its
+open-interest fields (`oi`), its funded filled notional and funded open count (`filled`,
+`count`), and two erasures: `frame`, the account with its open-interest fields erased, and
+`rest`, the account with its funded bytes erased. What each function returns is stated against
+`Spec/ExposureM.lean` and `Spec/ExposureRiskM.lean`, an `EngineError` read as its code
+(`Custom(n)` as `n`, `InvalidAccountData` as `2^32 + 2`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,11 +3,19 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand-written specification of the wire codes of the eleven execution modes,
-  `programs/engine/src/quote/execution.rs` (commit 006d4f53), lines 229-255.
--/
+
 module
+
+/-!
+# Specification of the wire codes of the eleven execution modes (module copy)
+
+Hand-written specification of the wire codes of the eleven execution modes,
+`programs/engine/src/quote/execution.rs` (commit 006d4f53), lines 229-255.
+
+A hand-written model: `Interface.QuoteExecution` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.QuoteModesM

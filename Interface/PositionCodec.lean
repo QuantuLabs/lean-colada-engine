@@ -3,19 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted codec of `PositionVNext` (`encode`, `state/accounts.rs:849`;
-  `decode`, :893), programs/engine at commit d8a4d29f. The position type is abstract, read through
-  `fields`, the record of its fields with their Rust types; `Layout` states the bytes of an
-  encoding field by field (a number as its Rust `to_le_bytes`, the status as its `repr(u8)` value,
-  a `bool` as 0 or 1, byte 413 the two flags). `pnl_remainder` is not stored. `validate_intrinsic`
-  is a hand model, not an extraction (TRUST).
--/
+
 module
 public import Interface.Basic
 public import Aeneas.Std.Array
 public import Aeneas.Std.Slice
 public import Aeneas.Std.Scalar.CoreConvertNum
+
+/-!
+# Interface of the extracted codec of `PositionVNext`
+
+Interface of the extracted codec of `PositionVNext` (`encode`, `state/accounts.rs:849`;
+`decode`, :893), programs/engine at commit d8a4d29f. The position type is abstract, read through
+`fields`, the record of its fields with their Rust types; `Layout` states the bytes of an
+encoding field by field (a number as its Rust `to_le_bytes`, the status as its `repr(u8)` value,
+a `bool` as 0 or 1, byte 413 the two flags). `pnl_remainder` is not stored. `validate_intrinsic`
+is a hand model, not an extraction (TRUST).
+
+No extracted body: `EncodeRefines` and `DecodeRefines` state what the extracted functions return;
+the extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

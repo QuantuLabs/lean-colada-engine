@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the order intent record of `state/orders.rs` (`OrderIntentVNext`, 640
-  bytes), programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` as its
-  32 bytes, each unsigned integer as its value and each `i64` as its signed value, the 640 bytes
-  `encode` writes (orders.rs:209), and what `encode` and `decode` (orders.rs:314) return. Also the
-  64-bit two's complement reading of an `i64`, used by the writers `put_i64` (orders.rs:398) and
-  the readers `get_i64` (orders.rs:426). Plain Lean; nothing here is extracted.
--/
+
 module
 public import Spec.CodecBytes
+
+/-!
+# Hand specification of the order intent record of `state/orders.rs`
+
+Hand specification of the order intent record of `state/orders.rs` (`OrderIntentVNext`, 640
+bytes), programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` as its
+32 bytes, each unsigned integer as its value and each `i64` as its signed value, the 640 bytes
+`encode` writes (orders.rs:209), and what `encode` and `decode` (orders.rs:314) return. Also the
+64-bit two's complement reading of an `i64`, used by the writers `put_i64` (orders.rs:398) and
+the readers `get_i64` (orders.rs:426). Plain Lean; nothing here is extracted.
+
+A hand-written model: `Interface.OrderIntentCodec` states the equality of the extracted functions
+with it.
+-/
+
 @[expose] public section
 
 namespace Spec.OrderIntentCodec

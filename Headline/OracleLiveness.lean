@@ -3,18 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `carried_shape`, `validate_degraded`, `classify` and `t2` of
-  `oracle::liveness`, from `Interface.OracleLiveness`: none of them panics or fails; `classify`
-  answers `Malformed(Header)` without a valid header, `Fresh` exactly on a valid header with status
-  byte 104 zero and zero liveness bytes 156..188, `Malformed(LivenessVersion)` when those bytes are
-  not zero, and otherwise the answer of `validate_degraded`, a refusal of which is
-  `Malformed(rule)`; a `Degraded` or `Cold` answer carries the fields it reads and the checks it
-  passed; `t2` holds exactly on a degraded snapshot without a price published at the current slot
-  and not after the current unix time.
--/
+
 module
 public import Interface.OracleLiveness
+
+/-!
+# Headline theorems on the extracted `carried_shape`
+
+Headline theorems on the extracted `carried_shape`, `validate_degraded`, `classify` and `t2` of
+`oracle::liveness`, from `Interface.OracleLiveness`: none of them panics or fails; `classify`
+answers `Malformed(Header)` without a valid header, `Fresh` exactly on a valid header with status
+byte 104 zero and zero liveness bytes 156..188, `Malformed(LivenessVersion)` when those bytes are
+not zero, and otherwise the answer of `validate_degraded`, a refusal of which is
+`Malformed(rule)`; a `Degraded` or `Cold` answer carries the fields it reads and the checks it
+passed; `t2` holds exactly on a degraded snapshot without a price published at the current slot
+and not after the current unix time.
+
+The theorems take the `Refines` statements of `Interface.OracleLiveness` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,15 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the funding accrual specification `Spec/FundingAccrualM.lean`: what a returned
-  candidate is, that the accrual conserves funding (`index · 9000 + remainder` moves by exactly
-  the rate times the elapsed slots), the direction and size of that move, when the revision moves,
-  and the refusals. Integers, no extracted code, from the funding properties of `Props/FundingM.lean`.
--/
+
 module
 public import Spec.FundingAccrualM
 public import Props.FundingM
+
+/-!
+# Properties of the funding accrual specification `Spec/FundingAccrualM.lean`
+
+Properties of the funding accrual specification `Spec/FundingAccrualM.lean`: what a returned
+candidate is, that the accrual conserves funding (`index · 9000 + remainder` moves by exactly
+the rate times the elapsed slots), the direction and size of that move, when the revision moves,
+and the refusals. Integers, no extracted code, from the funding properties of `Props/FundingM.lean`.
+
+Rust source: `accounting/solvency.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.FundingAccrualM` gives it.
+
+Proven on the specification only; `Headline.FundingAccrual` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.FundingAccrualM

@@ -3,13 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The extracted `num::bytes` functions `read_u128_le` (bytes.rs:2) and `write_u128_le`
-  (bytes.rs:7) at commit 8f7606dd: their signatures and what each one returns.
--/
+
 module
 public import Interface.Bytes
 public import Aeneas.Std.Array
+
+/-!
+# Interface of the extracted `num::bytes` functions
+
+The extracted `num::bytes` functions `read_u128_le` (bytes.rs:2) and `write_u128_le`
+(bytes.rs:7) at commit 8f7606dd: their signatures and what each one returns.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

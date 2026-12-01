@@ -3,19 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The extracted `num::u256` operations of `U256` at commit d8a4d29f that `Interface.U256` does not
-  state, and the two `num::q64` products: `checked_add` (u256.rs:35), `checked_sub` (u256.rs:49),
-  `checked_mul_u64` (u256.rs:69), `checked_mul_u128` (u256.rs:83), `div_rem_bounded`
-  (u256.rs:100), `div_ceil_bounded` (u256.rs:146), `mul_q64_floor` (q64.rs:4) and `mul_q64_ceil`
-  (q64.rs:16). Their limb loops over `iter_mut` are read through the hand model of `TRUST.md`
-  (section 4). For each one, its signature and what it returns on every input: the exact result,
-  or a refusal with a named error, never a wrapped value. A `U256` is its four 64-bit limbs,
-  least significant first, worth `Interface.U256.value`; `MathError` is read as
-  `Interface.Error.MathErr`.
--/
+
 module
 public import Interface.U256
+
+/-!
+# Interface of the `num::u256` operations not stated in `Interface.U256`
+
+The extracted `num::u256` operations of `U256` at commit d8a4d29f that `Interface.U256` does not
+state, and the two `num::q64` products: `checked_add` (u256.rs:35), `checked_sub` (u256.rs:49),
+`checked_mul_u64` (u256.rs:69), `checked_mul_u128` (u256.rs:83), `div_rem_bounded`
+(u256.rs:100), `div_ceil_bounded` (u256.rs:146), `mul_q64_floor` (q64.rs:4) and `mul_q64_ceil`
+(q64.rs:16). Their limb loops over `iter_mut` are read through the hand model of `TRUST.md`
+(section 4). For each one, its signature and what it returns on every input: the exact result,
+or a refusal with a named error, never a wrapped value. A `U256` is its four 64-bit limbs,
+least significant first, worth `Interface.U256.value`; `MathError` is read as
+`Interface.Error.MathErr`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

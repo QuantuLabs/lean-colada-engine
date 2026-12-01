@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted functions of `oracle/composite.rs`, from
-  `Interface.OracleComposite` and `Props/OracleComposite.lean`: what `layout` accepts and refuses
-  and where the rows of an accepted layout lie, the degraded class, the component span as a test
-  on every component slot, the snapshot age in its three branches, the converter feed id, the
-  notice kind and the joint-observation facts copied byte for byte.
--/
+
 module
 public import Interface.OracleComposite
 public import Props.OracleComposite
+
+/-!
+# Headline theorems on the extracted functions of `oracle/composite.rs`
+
+Headline theorems on the extracted functions of `oracle/composite.rs`, from
+`Interface.OracleComposite` and `Props/OracleComposite.lean`: what `layout` accepts and refuses
+and where the rows of an accepted layout lie, the degraded class, the component span as a test
+on every component slot, the snapshot age in its three branches, the converter feed id, the
+notice kind and the joint-observation facts copied byte for byte.
+
+The theorems take the `Refines` statements of `Interface.OracleComposite` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

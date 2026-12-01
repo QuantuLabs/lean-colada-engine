@@ -3,18 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The pnl functions at the program candidate 006d4f53 (`006d4f53` of the Colada program
-  repository; the same source at 3131d3ec): `num::i128::div_i128_floor` (num/i128.rs:14),
-  `funding::funding_pnl_for_signed_size_values` (funding.rs:92), `pnl::funded_signed_floor`
-  (pnl.rs:8), `pnl::funded_net_and_capped` (pnl.rs:16), `pnl::price_pnl_for_quote_notional` (pnl.rs:48) and `pnl::close_owner_delta`
-  (pnl.rs:73). Their signatures as Aeneas gives them, and what they return, stated against
-  `Spec/FundingM.lean` and `Spec/PnlCloseM.lean`, the errors of the specifications read as the
-  codes of `EngineError` (`Custom(n)` as `n`, the other variants as `2^32 + k`).
--/
+
 module
 public import Interface.Basic
 public import Spec.PnlCloseM
+
+/-!
+# Interface of the pnl functions
+
+The pnl functions at the program candidate 006d4f53 (`006d4f53` of the Colada program
+repository; the same source at 3131d3ec): `num::i128::div_i128_floor` (num/i128.rs:14),
+`funding::funding_pnl_for_signed_size_values` (funding.rs:92), `pnl::funded_signed_floor`
+(pnl.rs:8), `pnl::funded_net_and_capped` (pnl.rs:16), `pnl::price_pnl_for_quote_notional` (pnl.rs:48) and `pnl::close_owner_delta`
+(pnl.rs:73). Their signatures as Aeneas gives them, and what they return, stated against
+`Spec/FundingM.lean` and `Spec/PnlCloseM.lean`, the errors of the specifications read as the
+codes of `EngineError` (`Custom(n)` as `n`, the other variants as `2^32 + k`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

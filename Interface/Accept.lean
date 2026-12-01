@@ -3,21 +3,29 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted `candidate_accept_joint_observation_secure_vnext`
-  (`accounting/solvency.rs:130`, programs/engine at commit d8a4d29f). The solvency account, the
-  observation, the funding candidate, the live liability candidate, the commit kind and the next
-  secure reference are abstract, read through the fields the function reads (`rd`). The candidate
-  (`cand`) is the account with the observation, the funding candidate's four fields, the live
-  liability candidate and the next secure reference written; an account is read through its
-  solvency revision (`revision`) and all its other fields (`rest`). The encoder
-  `MarketSolvencyVNext::encode` is a function of the program kept opaque at this extraction: the
-  statement holds on every input on which the encoder returns for the account and for the
-  candidate, whatever it returns, and the last encoding of a commit is kept as it is (`encThen`).
--/
+
 module
 public import Interface.Basic
 public import Props.Accept
+
+/-!
+# Interface of the extracted `candidate_accept_joint_observation_secure_vnext`
+
+Interface of the extracted `candidate_accept_joint_observation_secure_vnext`
+(`accounting/solvency.rs:130`, programs/engine at commit d8a4d29f). The solvency account, the
+observation, the funding candidate, the live liability candidate, the commit kind and the next
+secure reference are abstract, read through the fields the function reads (`rd`). The candidate
+(`cand`) is the account with the observation, the funding candidate's four fields, the live
+liability candidate and the next secure reference written; an account is read through its
+solvency revision (`revision`) and all its other fields (`rest`). The encoder
+`MarketSolvencyVNext::encode` is a function of the program kept opaque at this extraction: the
+statement holds on every input on which the encoder returns for the account and for the
+candidate, whatever it returns, and the last encoding of a commit is kept as it is (`encThen`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

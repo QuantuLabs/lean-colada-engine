@@ -3,19 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted close rewards of `accounting/liquidation.rs`, programs/engine at
-  commit d8a4d29f: `candidate_accrue_close_reward_vnext` (liquidation.rs:23),
-  `candidate_claim_close_reward_vnext` (:51) and `candidate_forfeit_close_reward_vnext` (:118).
-  The reward, the market margin account and the claim candidate are abstract: a reward is read
-  through the five fields these functions read or write (`rdR`) and through the rest of its
-  fields (`idR`), a margin likewise (`rdM`, `idM`). What each function returns is stated against
-  `Spec/CloseReward.lean`, an `EngineError` read as its code; what a successful call leaves as it
-  was is stated through `idR` and `idM`.
--/
+
 module
 public import Interface.Basic
 public import Spec.CloseReward
+
+/-!
+# Interface of the extracted close rewards of `accounting/liquidation.rs`
+
+Interface of the extracted close rewards of `accounting/liquidation.rs`, programs/engine at
+commit d8a4d29f: `candidate_accrue_close_reward_vnext` (liquidation.rs:23),
+`candidate_claim_close_reward_vnext` (:51) and `candidate_forfeit_close_reward_vnext` (:118).
+The reward, the market margin account and the claim candidate are abstract: a reward is read
+through the five fields these functions read or write (`rdR`) and through the rest of its
+fields (`idR`), a margin likewise (`rdM`, `idM`). What each function returns is stated against
+`Spec/CloseReward.lean`, an `EngineError` read as its code; what a successful call leaves as it
+was is stated through `idR` and `idM`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

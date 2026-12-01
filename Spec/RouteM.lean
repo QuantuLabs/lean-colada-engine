@@ -3,11 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Module copy of `Spec/Route.lean`, for the Lean `module` proofs: the same declarations word for
-  word, in the namespace `RealSpec.RouteM`.
--/
+
 module
+
+/-!
+# Specification of functions of `oracle::route` (module copy)
+
+Module copy of `Spec/Route.lean`, for the Lean `module` proofs: the same declarations word for
+word, in the namespace `RealSpec.RouteM`.
+
+Rust source: `oracle/route.rs` under `programs/engine/src` at commit 8f7606dd, as `Spec.Route` gives
+it.
+
+A hand-written model: `Interface.Route` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.RouteM

@@ -3,14 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The round trips of the close reward record on its specification (`Spec/RewardCodec.lean`):
-  `decode` of the bytes of a record that fits its Rust types and passes the check of `encode`
-  returns the record; bytes that `decode` accepts are the bytes of the record it returns, and that
-  record passes the check. Plain Lean.
--/
+
 module
 public import Spec.RewardCodec
+
+/-!
+# The round trips of the close reward record on its specification
+
+The round trips of the close reward record on its specification (`Spec/RewardCodec.lean`):
+`decode` of the bytes of a record that fits its Rust types and passes the check of `encode`
+returns the record; bytes that `decode` accepts are the bytes of the record it returns, and that
+record passes the check. Plain Lean.
+
+Rust source: `state/reward.rs` under `programs/engine/src` at commit d8a4d29f, as `Spec.RewardCodec`
+gives it.
+
+Proven on the specification only; `Headline.RewardCodec` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace Props.RewardCodec

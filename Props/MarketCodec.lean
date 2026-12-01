@@ -3,13 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The round trips of the market record on its specification (`Spec/MarketCodec.lean`): `decode` of
-  the bytes of a record that fits its Rust types and that `decode` accepts returns the record; bytes
-  that `decode` accepts are the bytes of the record it returns; what each refusal means. Plain Lean.
--/
+
 module
 public import Spec.MarketCodec
+
+/-!
+# The round trips of the market record on its specification
+
+The round trips of the market record on its specification (`Spec/MarketCodec.lean`): `decode` of
+the bytes of a record that fits its Rust types and that `decode` accepts returns the record; bytes
+that `decode` accepts are the bytes of the record it returns; what each refusal means. Plain Lean.
+
+Rust source: `state/matcher.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.MarketCodec` gives it.
+
+Proven on the specification only; `Headline.MarketCodec` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace Props.MarketCodec

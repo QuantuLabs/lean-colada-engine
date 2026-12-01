@@ -3,13 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted funding functions, from `Interface.Funding` and the
-  properties in `Props/FundingM.lean`.
--/
+
 module
 public import Interface.Funding
 public import Props.FundingM
+
+/-!
+# Headline theorems on the extracted funding functions
+
+Headline theorems on the extracted funding functions, from `Interface.Funding` and the
+properties in `Props/FundingM.lean`.
+
+Rust source: `funding.rs` and `num/i128.rs` under `programs/engine/src` at commit 8f7606dd, as
+`Interface.Funding` gives it.
+
+The theorems take the `Refines` statements of `Interface.Funding` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

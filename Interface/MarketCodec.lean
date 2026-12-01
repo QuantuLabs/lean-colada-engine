@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted codec of the market record, `state/matcher.rs`
-  (programs/engine at the program candidate d8a4d29f): `MatcherMarketVNext::encode` (matcher.rs:269), which writes
-  into a `[u8; 576]` given by `&mut` (extracted as a function from the old array to the new one),
-  and `MatcherMarketVNext::decode` (matcher.rs:196). The record type is abstract and read through
-  `view` as a `Spec.MarketCodec.Record`.
--/
+
 module
 public import Interface.Basic
 public import Spec.MarketCodec
 public import Aeneas.Std.Array
+
+/-!
+# Interface of the extracted codec of the market record, `state/matcher.rs`
+
+Interface of the extracted codec of the market record, `state/matcher.rs`
+(programs/engine at the program candidate d8a4d29f): `MatcherMarketVNext::encode` (matcher.rs:269), which writes
+into a `[u8; 576]` given by `&mut` (extracted as a function from the old array to the new one),
+and `MatcherMarketVNext::decode` (matcher.rs:196). The record type is abstract and read through
+`view` as a `Spec.MarketCodec.Record`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

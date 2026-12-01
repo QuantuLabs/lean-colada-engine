@@ -3,10 +3,13 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand-written specification of `decode_pool_v2_unresolved_lp_position_count`,
-  `programs/engine/src/accounting/pool.rs` (commit 8f7606dd): the little-endian value of the
-  six count bytes of a pool account.
+
+/-!
+# Specification of `decode_pool_v2_unresolved_lp_position_count`
+
+Hand-written specification of `decode_pool_v2_unresolved_lp_position_count`,
+`programs/engine/src/accounting/pool.rs` (commit 8f7606dd): the little-endian value of the
+six count bytes of a pool account.
 -/
 
 namespace RealSpec.PoolCount

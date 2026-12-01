@@ -3,14 +3,22 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The extracted `error` conversions at commit 8f7606dd: `From<ColadaError>` (error.rs:189),
-  `From<MatcherError>` (error.rs:163) and `From<MathError>` (error.rs:216) for `EngineError`.
-  `ColadaError` and `MatcherError` are abstract, read through the number each variant is declared
-  with; `MathError` is read as `MathErr`, its nine variants in declaration order.
--/
+
 module
 public import Interface.Basic
+
+/-!
+# Interface of the extracted `error` conversions
+
+The extracted `error` conversions at commit 8f7606dd: `From<ColadaError>` (error.rs:189),
+`From<MatcherError>` (error.rs:163) and `From<MathError>` (error.rs:216) for `EngineError`.
+`ColadaError` and `MatcherError` are abstract, read through the number each variant is declared
+with; `MathError` is read as `MathErr`, its nine variants in declaration order.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

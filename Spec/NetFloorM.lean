@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `accounting::solvency::net_exposure_above_floor_allowed` (solvency.rs:839
-  at the program candidate d8a4d29f), of its helper `point_value_cmp` (:822) and of the constants
-  `NET_FLOOR_DEFAULT_BPS`, `NET_CAP_BPS` and `NET_SIDE_GAIN_BPS` (:769-773): above the market's
-  floor, a trade may land when its side's lead after the trade stays
-  within the cap of the backing and the trade's own side, before the trade, is not in profit at the
-  point beyond the gain. On integers; nothing here is extracted.
--/
+
 module
 public import Spec.NetM
+
+/-!
+# Hand specification of `accounting::solvency::net_exposure_above_floor_allowed`
+
+Hand specification of `accounting::solvency::net_exposure_above_floor_allowed` (solvency.rs:839
+at the program candidate d8a4d29f), of its helper `point_value_cmp` (:822) and of the constants
+`NET_FLOOR_DEFAULT_BPS`, `NET_CAP_BPS` and `NET_SIDE_GAIN_BPS` (:769-773): above the market's
+floor, a trade may land when its side's lead after the trade stays
+within the cap of the backing and the trade's own side, before the trade, is not in profit at the
+point beyond the gain. On integers; nothing here is extracted.
+
+A hand-written model: `Interface.NetFloor` and `Interface.PointValueCmp` state the equality of the
+extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.NetFloorM

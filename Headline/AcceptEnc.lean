@@ -3,17 +3,28 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on `candidate_accept_joint_observation_secure_vnext` with the solvency encoder
-  it calls (`Interface.AcceptEnc`): the acceptance returns on every input, refuses with
-  `InvalidAccountData` an account the encoder refuses, writes nothing exactly for an observation
-  whose candidate the encoder writes to the account's bytes, and commits only an account the
-  encoder accepts; the statements of `Headline/Accept.lean` that assumed that the encoder returns
-  hold with no hypothesis on the encoder's answer.
--/
+
 module
 public import Interface.AcceptEnc
 public import Headline.Accept
+
+/-!
+# Headline theorems on `candidate_accept_joint_observation_secure_vnext` and its encoder
+
+Headline theorems on `candidate_accept_joint_observation_secure_vnext` with the solvency encoder
+it calls (`Interface.AcceptEnc`): the acceptance returns on every input, refuses with
+`InvalidAccountData` an account the encoder refuses, writes nothing exactly for an observation
+whose candidate the encoder writes to the account's bytes, and commits only an account the
+encoder accepts; the statements of `Headline/Accept.lean` that assumed that the encoder returns
+hold with no hypothesis on the encoder's answer.
+
+Rust source: `accounting/solvency.rs` and `state/accounts.rs` under `programs/engine/src` at commit
+d8a4d29f, as `Interface.AcceptEnc` gives it.
+
+The theorems take the `Refines` statements of `Interface.AcceptEnc` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,12 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted admission rules and guard order, from `Interface.Policy` and
-  the specification of `Spec/PolicyM.lean`.
--/
+
 module
 public import Interface.Policy
+
+/-!
+# Headline theorems on the extracted admission rules and guard order
+
+Headline theorems on the extracted admission rules and guard order, from `Interface.Policy` and
+the specification of `Spec/PolicyM.lean`.
+
+Rust source: `quote/policy.rs` and `quote/guard.rs` under `programs/engine/src` at commit 006d4f53,
+as `Interface.Policy` gives it.
+
+The theorems take the `Refines` statements of `Interface.Policy` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

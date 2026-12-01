@@ -3,17 +3,28 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `candidate_reclassify_frozen_settler_rewards` and
-  `candidate_enter_non_oracle_incident_vnext` (programs/engine at commit d8a4d29f), from
-  `Interface.MarginEncoder`: their answers, and the headline theorems of
-  `Headline/SettlerExpiry.lean` and `Headline/Incident.lean`, with no hypothesis on the margin
-  encoder.
--/
+
 module
 public import Interface.MarginEncoder
 public import Headline.SettlerExpiry
 public import Headline.Incident
+
+/-!
+# Headline theorems on the settler reward reclassification and the incident with their encoder
+
+Headline theorems on the extracted `candidate_reclassify_frozen_settler_rewards` and
+`candidate_enter_non_oracle_incident_vnext` (programs/engine at commit d8a4d29f), from
+`Interface.MarginEncoder`: their answers, and the headline theorems of
+`Headline/SettlerExpiry.lean` and `Headline/Incident.lean`, with no hypothesis on the margin
+encoder.
+
+Rust source: `state/accounts.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.MarginEncoder` gives it.
+
+The theorems take the `Refines` statements of `Interface.MarginEncoder` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

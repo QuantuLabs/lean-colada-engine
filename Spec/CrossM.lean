@@ -3,18 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the eight cross collateral moves of `cross.rs` at the program candidate
-  d8a4d29f: `candidate_cross_principal` (cross.rs:5), `candidate_cross_fund` (cross.rs:35),
-  `candidate_cross_reserve_order` (cross.rs:93), `candidate_cross_cancel_order` (cross.rs:146),
-  `candidate_cross_consume_order` (cross.rs:188), `candidate_cross_decrease` (cross.rs:243),
-  `candidate_cross_pending_return` (cross.rs:265) and `candidate_cross_sweep` (cross.rs:293).
-  Integers, no extracted code. A bucket and an allocation are read through the fields the moves
-  read and write. A move answers the code of its refusal, or the fields it writes (the candidate
-  is then encoded, and an error of the encoder is returned as it is, stated in
-  `Interface/CrossM.lean`), or that it returns its input as it is.
--/
+
 module
+
+/-!
+# Hand specification of the eight cross collateral moves of `cross.rs`
+
+Hand specification of the eight cross collateral moves of `cross.rs` at the program candidate
+d8a4d29f: `candidate_cross_principal` (cross.rs:5), `candidate_cross_fund` (cross.rs:35),
+`candidate_cross_reserve_order` (cross.rs:93), `candidate_cross_cancel_order` (cross.rs:146),
+`candidate_cross_consume_order` (cross.rs:188), `candidate_cross_decrease` (cross.rs:243),
+`candidate_cross_pending_return` (cross.rs:265) and `candidate_cross_sweep` (cross.rs:293).
+Integers, no extracted code. A bucket and an allocation are read through the fields the moves
+read and write. A move answers the code of its refusal, or the fields it writes (the candidate
+is then encoded, and an error of the encoder is returned as it is, stated in
+`Interface/CrossM.lean`), or that it returns its input as it is.
+
+A hand-written model: `Interface.CrossM` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 namespace Spec.CrossM
 

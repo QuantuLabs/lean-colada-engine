@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted functions of `oracle/evidence.rs` (programs/engine, program candidate
-  edba36ea, engine tree d8a4d29f, from the source copy with the forms of lane-p10/RUST-FORMS.md): the
-  membership record length, the dual and compact descriptors, the dual decision, the evidence
-  record, the snapshot's agreement with it, the converter block, its degraded publication and its
-  leg, the oldest contributor ring slot, the layout and the live depth. `Spec/OracleEvidence.lean`
-  holds the hand specification.
--/
+
 module
 public import Interface.Bytes
 public import Spec.OracleEvidence
+
+/-!
+# Interface of the extracted functions of `oracle/evidence.rs`
+
+Interface of the extracted functions of `oracle/evidence.rs` (programs/engine, program candidate
+edba36ea, engine tree d8a4d29f, from the source copy with the forms of lane-p10/RUST-FORMS.md): the
+membership record length, the dual and compact descriptors, the dual decision, the evidence
+record, the snapshot's agreement with it, the converter block, its degraded publication and its
+leg, the oldest contributor ring slot, the layout and the live depth. `Spec/OracleEvidence.lean`
+holds the hand specification.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

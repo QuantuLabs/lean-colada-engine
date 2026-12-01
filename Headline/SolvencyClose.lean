@@ -3,12 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `spend_funded_loss` and `apply_live_close_full_solvency_plan`,
-  from `Interface.SolvencyClose` and the specification of `Spec/SolvencyClose.lean`.
--/
+
 module
 public import Interface.SolvencyClose
+
+/-!
+# Headline theorems on `spend_funded_loss` and `apply_live_close_full_solvency_plan`
+
+Headline theorems on the extracted `spend_funded_loss` and `apply_live_close_full_solvency_plan`,
+from `Interface.SolvencyClose` and the specification of `Spec/SolvencyClose.lean`.
+
+Rust source: `accounting/solvency.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.SolvencyClose` gives it.
+
+The theorems take the `Refines` statements of `Interface.SolvencyClose` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

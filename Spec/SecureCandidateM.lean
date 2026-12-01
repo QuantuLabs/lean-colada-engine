@@ -3,15 +3,22 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the secure reference step and the open breaker of the program candidate
-  006d4f53 (`006d4f53` of the Colada program repository, programs/engine/src/secure.rs:31-71 and
-  :114-122), as a Lean `module`. The constants, `StepMode`, `Reference`, `clampNat` and the breaker
-  are those of `ColadaEngine/Spec/Secure.lean`; the step is `referenceStepAt` except that a
-  step whose allowed movement `delta` is zero keeps the reference, its slot and its unix time,
-  whatever the price and the mode. Integers, no extracted code.
--/
+
 module
+
+/-!
+# Hand specification of the secure reference step and the open breaker at 006d4f53
+
+Hand specification of the secure reference step and the open breaker of the program candidate
+006d4f53 (`006d4f53` of the Colada program repository, programs/engine/src/secure.rs:31-71 and
+:114-122), as a Lean `module`. The constants, `StepMode`, `Reference`, `clampNat` and the breaker
+are those of `ColadaEngine/Spec/Secure.lean`; the step is `referenceStepAt` except that a
+step whose allowed movement `delta` is zero keeps the reference, its slot and its unix time,
+whatever the price and the mode. Integers, no extracted code.
+
+A hand-written model: `Interface.SecureStep` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 namespace RealSpec.SecureCandidateM
 

@@ -3,13 +3,17 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of `RealSpec.PnlClose.closeOwnerDelta` (pnl.rs:73), proven on the specification only.
-  They carry over to the extracted `close_owner_delta` through `close_owner_delta_refines`.
-  Uses the closed forms of the engine's funding specification (`ColadaEngine.Proofs.Funding`).
--/
+
 import Spec.PnlClose
 import ColadaEngine.Proofs.Funding
+
+/-!
+# Properties of `RealSpec.PnlClose.closeOwnerDelta`
+
+Properties of `RealSpec.PnlClose.closeOwnerDelta` (pnl.rs:73), proven on the specification only.
+They carry over to the extracted `close_owner_delta` through `close_owner_delta_refines`.
+Uses the closed forms of the engine's funding specification (`ColadaEngine.Proofs.Funding`).
+-/
 
 namespace RealSpec.PnlClose
 open ColadaEngine ColadaEngine.Funding

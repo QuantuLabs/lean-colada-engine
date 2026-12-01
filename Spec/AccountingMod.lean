@@ -3,18 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the functions of `accounting/mod.rs` (programs/engine at the program
-  candidate d8a4d29f), on integers; nothing here is extracted: the maintenance check of a
-  liquidation `validate_maintenance_liquidation_vnext` (mod.rs:191), the binding check
-  `require_same_binding` (:334), the store of a live liability candidate
-  `LiveLiabilityCandidate::store` (:57), and the eight error constructors (:294–:331). A refusal is
-  the code of its error. `validate_vault_ledger` (:352) is specified in `Spec/OpenAllocation.lean`
-  (`marketFree`); its properties are stated at the end of this file.
--/
+
 module
 public import Spec.ConvertM
 public import Spec.OpenAllocation
+
+/-!
+# Hand specification of the functions of `accounting/mod.rs`
+
+Hand specification of the functions of `accounting/mod.rs` (programs/engine at the program
+candidate d8a4d29f), on integers; nothing here is extracted: the maintenance check of a
+liquidation `validate_maintenance_liquidation_vnext` (mod.rs:191), the binding check
+`require_same_binding` (:334), the store of a live liability candidate
+`LiveLiabilityCandidate::store` (:57), and the eight error constructors (:294–:331). A refusal is
+the code of its error. `validate_vault_ledger` (:352) is specified in `Spec/OpenAllocation.lean`
+(`marketFree`); its properties are stated at the end of this file.
+
+A hand-written model: `Interface.AccountingMod` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 set_option linter.deprecated false

@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted functions of `oracle/stored.rs` (programs/engine, program candidate
-  edba36ea, engine tree d8a4d29f): the freshness mode and its flag byte, the age bounds and the age
-  test of an observation, the cells a route persists, the raw observation slot of a snapshot and
-  the five checked little-endian readers. `Spec/OracleStored.lean` holds the hand specification.
--/
+
 module
 public import Interface.Bytes
 public import Spec.OracleStored
+
+/-!
+# Interface of the extracted functions of `oracle/stored.rs`
+
+Interface of the extracted functions of `oracle/stored.rs` (programs/engine, program candidate
+edba36ea, engine tree d8a4d29f): the freshness mode and its flag byte, the age bounds and the age
+test of an observation, the cells a route persists, the raw observation slot of a snapshot and
+the five checked little-endian readers. `Spec/OracleStored.lean` holds the hand specification.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

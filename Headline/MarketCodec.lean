@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted codec of the market record (`state/matcher.rs`), from
-  `Interface.MarketCodec` and `Props/MarketCodec.lean`: `encode` never fails and writes each field
-  at its offset; the two round trips; what `decode` accepts and each refusal with its condition.
--/
+
 module
 public import Interface.MarketCodec
 public import Interface.CodecVals
 public import Props.MarketCodec
+
+/-!
+# Headline theorems on the extracted codec of the market record
+
+Headline theorems on the extracted codec of the market record (`state/matcher.rs`), from
+`Interface.MarketCodec` and `Props/MarketCodec.lean`: `encode` never fails and writes each field
+at its offset; the two round trips; what `decode` accepts and each refusal with its condition.
+
+The theorems take the `Refines` statements of `Interface.MarketCodec` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

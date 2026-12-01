@@ -3,13 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `oracle/composite.rs` (program candidate edba36ea, engine tree d8a4d29f):
-  the composite account layout and its two row offsets, the checked readers, the degraded class,
-  the component span, the snapshot age, the converter feed id, the identity bytes, the notice
-  kind and the joint-observation facts. Byte values and integers only, nothing extracted.
--/
+
 module
+
+/-!
+# Hand specification of `oracle/composite.rs`
+
+Hand specification of `oracle/composite.rs` (program candidate edba36ea, engine tree d8a4d29f):
+the composite account layout and its two row offsets, the checked readers, the degraded class,
+the component span, the snapshot age, the converter feed id, the identity bytes, the notice
+kind and the joint-observation facts. Byte values and integers only, nothing extracted.
+
+A hand-written model: `Interface.OracleComposite` states the equality of the extracted functions
+with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.OracleComposite

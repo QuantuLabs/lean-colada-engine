@@ -3,24 +3,28 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Conversions between quote amounts (six decimals) and collateral atoms, at a Q64.64 price.
-  Rust source: colada-engine/src/math.rs:258-410 (commit 5a45cbd).
 
-  Every input is a natural number standing for a value of the Rust parameter's type
-  (`u8`, `u64`, `u128`, or a `U256` read as a number below `2 ^ 256`). The checks below
-  return the same `MathError` variant as the Rust, in the same order, wherever the
-  Rust's `U256` arithmetic would fail on such inputs.
-
-  `U256::div_rem_bounded` (math.rs:126) has a `U256Overflow` branch, taken when the
-  remainder has its top bit set at the start of a step. At the step for bit `b` the remainder
-  is `(n >> (b + 1)) mod d ≤ n >> 1 < 2 ^ 255` for every 256-bit `n`, so that branch is never
-  taken and the division is exact for every nonzero denominator. `div_ceil_bounded`'s final
-  `checked_add(ONE)` can only overflow when the quotient is `U256::MAX` with a nonzero
-  remainder, which needs a denominator of at least 2: it never happens either. Both facts are
-  about the limb code and are not proved here.
--/
 import ColadaEngine.Spec.Basic
+
+/-!
+# Conversions between quote amounts and collateral atoms
+
+Conversions between quote amounts (six decimals) and collateral atoms, at a Q64.64 price.
+Rust source: colada-engine/src/math.rs:258-410 (commit 5a45cbd).
+
+Every input is a natural number standing for a value of the Rust parameter's type
+(`u8`, `u64`, `u128`, or a `U256` read as a number below `2 ^ 256`). The checks below
+return the same `MathError` variant as the Rust, in the same order, wherever the
+Rust's `U256` arithmetic would fail on such inputs.
+
+`U256::div_rem_bounded` (math.rs:126) has a `U256Overflow` branch, taken when the
+remainder has its top bit set at the start of a step. At the step for bit `b` the remainder
+is `(n >> (b + 1)) mod d ≤ n >> 1 < 2 ^ 255` for every 256-bit `n`, so that branch is never
+taken and the division is exact for every nonzero denominator. `div_ceil_bounded`'s final
+`checked_add(ONE)` can only overflow when the quotient is `U256::MAX` with a nonzero
+remainder, which needs a denominator of at least 2: it never happens either. Both facts are
+about the limb code and are not proved here.
+-/
 
 namespace ColadaEngine
 

@@ -3,14 +3,22 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted codec of the close reward record (`state/reward.rs`,
-  `CloseRewardVNext`, 192 bytes), from `Interface.RewardCodec` and `Props.RewardCodec`.
--/
+
 module
 public import Interface.RewardCodec
 public import Interface.CodecVals
 public import Props.RewardCodec
+
+/-!
+# Headline theorems on the extracted codec of the close reward record
+
+Headline theorems on the extracted codec of the close reward record (`state/reward.rs`,
+`CloseRewardVNext`, 192 bytes), from `Interface.RewardCodec` and `Props.RewardCodec`.
+
+The theorems take the `Refines` statements of `Interface.RewardCodec` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

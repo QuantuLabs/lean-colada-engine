@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `oracle/evidence.rs` (programs/engine, program candidate edba36ea, engine
-  tree d8a4d29f): the classic feed's account layout (rows, membership records, module blocks), the
-  evidence record of a classic publication (accepted, refused, or a stale band), the snapshot's
-  agreement with the record, the dual and compact descriptors, the oldest contributor ring slot, the
-  live depth, and the embedded converter (its block, its degraded publication and its leg). Plain
-  Lean on natural numbers; a byte string is a list of byte values, `l[i]!` its byte `i`.
--/
+
 module
+
+/-!
+# Hand specification of `oracle/evidence.rs`
+
+Hand specification of `oracle/evidence.rs` (programs/engine, program candidate edba36ea, engine
+tree d8a4d29f): the classic feed's account layout (rows, membership records, module blocks), the
+evidence record of a classic publication (accepted, refused, or a stale band), the snapshot's
+agreement with the record, the dual and compact descriptors, the oldest contributor ring slot, the
+live depth, and the embedded converter (its block, its degraded publication and its leg). Plain
+Lean on natural numbers; a byte string is a list of byte values, `l[i]!` its byte `i`.
+
+A hand-written model: `Interface.OracleEvidence` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.OracleEvidence

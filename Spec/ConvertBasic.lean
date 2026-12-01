@@ -3,11 +3,15 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `compose_dispersion_bps` (programs/engine/src/convert.rs:36-51, commit
-  8f7606dd), which has no counterpart in the old specification. Integers only, nothing extracted.
--/
+
 import ColadaEngine.Spec.Basic
+
+/-!
+# Hand specification of `compose_dispersion_bps`
+
+Hand specification of `compose_dispersion_bps` (programs/engine/src/convert.rs:36-51, commit
+8f7606dd), which has no counterpart in the old specification. Integers only, nothing extracted.
+-/
 
 namespace RealSpec.ConvertBasic
 

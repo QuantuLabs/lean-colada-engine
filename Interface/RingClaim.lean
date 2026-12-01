@@ -3,19 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  `accounting::ring::checked_bucket_claim_total` (ring.rs:4), `apply_trader_ring_plan`
-  (ring.rs:179) and `candidate_trader_claim_payout` (ring.rs:201) at the program candidate
-  edba36ea (engine tree d8a4d29f): the sum of the two mature amounts and the 100 cells of an owner
-  bucket, the writer of a ring plan, and the candidate of a claim. What they return on integers,
-  their signatures as Aeneas gives them, and the statements that the extracted functions return
-  it. A margin is read through the fields the claim reads or writes (`rdG`) and through the rest
-  of its fields (`idG`); a bucket through its two sides, its two paid nonces and its revision
-  (`rdT`) and, for each kind, through the fields a claim of that kind does not write (`idT`).
--/
+
 module
 public import Interface.Ring
 public import Spec.OpenAllocation
+
+/-!
+# Interface of the claim total, the ring plan writer and the claim payout of `accounting::ring`
+
+`accounting::ring::checked_bucket_claim_total` (ring.rs:4), `apply_trader_ring_plan`
+(ring.rs:179) and `candidate_trader_claim_payout` (ring.rs:201) at the program candidate
+edba36ea (engine tree d8a4d29f): the sum of the two mature amounts and the 100 cells of an owner
+bucket, the writer of a ring plan, and the candidate of a claim. What they return on integers,
+their signatures as Aeneas gives them, and the statements that the extracted functions return
+it. A margin is read through the fields the claim reads or writes (`rdG`) and through the rest
+of its fields (`idG`); a bucket through its two sides, its two paid nonces and its revision
+(`rdT`) and, for each kind, through the fields a claim of that kind does not write (`idT`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

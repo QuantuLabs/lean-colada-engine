@@ -3,14 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on `terminal_finalize_economic_position` with the position encoder it calls
-  (`Interface.TerminalFinalizeEnc`): the statements of `Headline/TerminalFinalize.lean` on every
-  position, with no hypothesis on the encoder's answer.
--/
+
 module
 public import Interface.TerminalFinalizeEnc
 public import Headline.TerminalFinalize
+
+/-!
+# Headline theorems on `terminal_finalize_economic_position` and its position encoder
+
+Headline theorems on `terminal_finalize_economic_position` with the position encoder it calls
+(`Interface.TerminalFinalizeEnc`): the statements of `Headline/TerminalFinalize.lean` on every
+position, with no hypothesis on the encoder's answer.
+
+Rust source: `accounting/terminal.rs` and `state/accounts.rs` under `programs/engine/src` at commit
+d8a4d29f, as `Interface.TerminalFinalizeEnc` gives it.
+
+The theorems take the `Refines` statements of `Interface.TerminalFinalizeEnc` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,14 +3,22 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted `oracle::route::activation_depth_quote_e6`
-  (programs/engine/src/oracle/route.rs:355, engine tree d8a4d29f), stated against
-  `Spec/RouteActivation.lean`. `MathError` is read as `Interface.Error.MathErr`.
--/
+
 module
 public import Interface.Error
 public import Spec.RouteActivation
+
+/-!
+# Interface of the extracted `oracle::route::activation_depth_quote_e6`
+
+Interface of the extracted `oracle::route::activation_depth_quote_e6`
+(programs/engine/src/oracle/route.rs:355, engine tree d8a4d29f), stated against
+`Spec/RouteActivation.lean`. `MathError` is read as `Interface.Error.MathErr`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

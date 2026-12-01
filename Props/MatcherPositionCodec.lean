@@ -3,13 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the two position readers on their specification (`Spec/MatcherPositionCodec.lean`): what
-  each decoder accepts and returns, each refusal with its condition, and what the lifecycle,
-  locator-shape and forced-close checks say in words. Plain Lean.
--/
+
 module
 public import Spec.MatcherPositionCodec
+
+/-!
+# Properties of the two position readers on their specification
+
+Properties of the two position readers on their specification (`Spec/MatcherPositionCodec.lean`): what
+each decoder accepts and returns, each refusal with its condition, and what the lifecycle,
+locator-shape and forced-close checks say in words. Plain Lean.
+
+Rust source: `state/matcher.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.MatcherPositionCodec` gives it.
+
+Proven on the specification only; `Headline.MatcherPositionCodec` states them on the extracted
+functions.
+-/
+
 @[expose] public section
 
 namespace Props.MatcherPositionCodec

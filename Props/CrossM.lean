@@ -3,14 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the hand specification of the eight cross collateral moves (`Spec.CrossM`):
-  for each move, what an answer that is not a refusal requires and what it answers; for the
-  principal move and the sweep, the converse. Pure natural-number facts; they carry over to the
-  extracted Rust through `Interface.CrossM.Refines`.
--/
+
 module
 public import Spec.CrossM
+
+/-!
+# Properties of the hand specification of the eight cross collateral moves
+
+Properties of the hand specification of the eight cross collateral moves (`Spec.CrossM`):
+for each move, what an answer that is not a refusal requires and what it answers; for the
+principal move and the sweep, the converse. Pure natural-number facts; they carry over to the
+extracted Rust through `Interface.CrossM.Refines`.
+
+Rust source: `cross.rs` under `programs/engine/src` at commit d8a4d29f, as `Spec.CrossM` gives it.
+
+Proven on the specification only; `Headline.CrossM` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace Spec.CrossM

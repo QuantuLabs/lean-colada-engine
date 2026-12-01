@@ -3,14 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the other extracted quote functions, from `Interface.QuoteExecution` and the
-  specifications of `Spec/QuoteAdmitM.lean`, `Spec/QuoteModesM.lean`, `Spec/QuoteCloseM.lean`,
-  `Spec/QuoteResizeM.lean` and `Spec/QuoteM.lean`.
--/
+
 module
 public import Interface.QuoteExecution
 public import Props.QuotePropsM
+
+/-!
+# Headline theorems on the other extracted quote functions
+
+Headline theorems on the other extracted quote functions, from `Interface.QuoteExecution` and the
+specifications of `Spec/QuoteAdmitM.lean`, `Spec/QuoteModesM.lean`, `Spec/QuoteCloseM.lean`,
+`Spec/QuoteResizeM.lean` and `Spec/QuoteM.lean`.
+
+Rust source: `quote/execution.rs`, `quote/premium.rs` and `quote/spread.rs` under
+`programs/engine/src` at commit 006d4f53, as `Interface.QuoteExecution` gives it.
+
+The theorems take the `Refines` statements of `Interface.QuoteExecution` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 set_option linter.deprecated false
 open Aeneas Aeneas.Std Result

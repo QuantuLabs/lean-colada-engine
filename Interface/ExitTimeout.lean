@@ -3,14 +3,22 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted oracle-free exit timeouts: `oracle::liveness::timeout_reached`
-  (liveness.rs:178), `oracle::liveness::past_retained_exit` (:186) and
-  `accounting::terminal::oracle_free_exit_timeout_reached` (terminal.rs:661), commit 8f7606dd.
--/
+
 module
 public import Interface.Basic
 public import Spec.ExitTimeout
+
+/-!
+# Interface of the extracted oracle-free exit timeouts
+
+Interface of the extracted oracle-free exit timeouts: `oracle::liveness::timeout_reached`
+(liveness.rs:178), `oracle::liveness::past_retained_exit` (:186) and
+`accounting::terminal::oracle_free_exit_timeout_reached` (terminal.rs:661), commit 8f7606dd.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

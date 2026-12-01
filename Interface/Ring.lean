@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  `accounting::ring::plan_trader_ring` (ring.rs:108) and `accounting::ring::advance_trader_ring`
-  (ring.rs:19) at the program candidate 3131d3ec (`3131d3ec` of the Colada program repository):
-  the plan that matures the cells of a 50-cell claim ring up to an issue slot and adds `atoms` to
-  the issue cell, and the step that matures the cells of one side of an owner bucket up to a slot.
-  Their signatures as Aeneas gives them, and what they return, read through the seven fields of
-  `TraderRingApplyPlanVNext` and the four fields of each side of `OwnerBucketTraderVNext`.
--/
+
 module
 public import Interface.Basic
 public import Aeneas.Std.Array
+
+/-!
+# Interface of `accounting::ring::plan_trader_ring`
+
+`accounting::ring::plan_trader_ring` (ring.rs:108) and `accounting::ring::advance_trader_ring`
+(ring.rs:19) at the program candidate 3131d3ec (`3131d3ec` of the Colada program repository):
+the plan that matures the cells of a 50-cell claim ring up to an issue slot and adds `atoms` to
+the issue cell, and the step that matures the cells of one side of an owner bucket up to a slot.
+Their signatures as Aeneas gives them, and what they return, read through the seven fields of
+`TraderRingApplyPlanVNext` and the four fields of each side of `OwnerBucketTraderVNext`.
+
+No extracted body: `Refines` and `AdvanceRefines` state what the extracted functions return; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,18 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the sampled collateral path of `oracle::route` with its two `caps` callees
-  (programs/engine, engine tree d8a4d29f), from `Interface.RouteRestCaps`: what
-  `sampled_floor_usdc`, `sampled_shared_cap`, `clamp_sampled_via`, `finish_route_collateral` and
-  `finish_sampled_collateral` return, read through `Spec/RouteRestCapsM.lean` and
-  `Spec/RouteRestM.lean`. A conversion of a floor, and a common support of the legs, that the
-  specification refuses give `InvalidAccountData`; the statements of `Headline/RouteRest.lean`
-  that assumed the callees return hold with no such hypothesis.
--/
+
 module
 public import Interface.RouteRestCaps
 public import Headline.RouteRest
+
+/-!
+# Headline theorems on the sampled collateral path of `oracle::route` with its two `caps` callees
+
+Headline theorems on the sampled collateral path of `oracle::route` with its two `caps` callees
+(programs/engine, engine tree d8a4d29f), from `Interface.RouteRestCaps`: what
+`sampled_floor_usdc`, `sampled_shared_cap`, `clamp_sampled_via`, `finish_route_collateral` and
+`finish_sampled_collateral` return, read through `Spec/RouteRestCapsM.lean` and
+`Spec/RouteRestM.lean`. A conversion of a floor, and a common support of the legs, that the
+specification refuses give `InvalidAccountData`; the statements of `Headline/RouteRest.lean`
+that assumed the callees return hold with no such hypothesis.
+
+The theorems take the `Refines` statements of `Interface.RouteRestCaps` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted codec of `PositionVNext` (`state/accounts.rs`,
-  programs/engine at commit d8a4d29f), from `Interface.PositionCodec`: the encoder and the decoder
-  always return; the encoder returns `Ok` exactly when the fee check and the validation accept, the
-  bytes of an `Ok` laid out field by field (`Layout`); the decoder refuses exactly the inputs that
-  are not the bytes of an accepted position; `decode ∘ encode` and `encode ∘ decode` are the
-  identity; every refusal is `InvalidAccountData`.
--/
+
 module
 public import Interface.PositionCodec
 public import Props.ByteLayout
+
+/-!
+# Headline theorems on the extracted codec of `PositionVNext`
+
+Headline theorems on the extracted codec of `PositionVNext` (`state/accounts.rs`,
+programs/engine at commit d8a4d29f), from `Interface.PositionCodec`: the encoder and the decoder
+always return; the encoder returns `Ok` exactly when the fee check and the validation accept, the
+bytes of an `Ok` laid out field by field (`Layout`); the decoder refuses exactly the inputs that
+are not the bytes of an accepted position; `decode ∘ encode` and `encode ∘ decode` are the
+identity; every refusal is `InvalidAccountData`.
+
+The theorems take the `Refines` statements of `Interface.PositionCodec` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

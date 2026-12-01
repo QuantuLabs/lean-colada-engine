@@ -3,13 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted live close planners `plan_live_close` and
-  `plan_live_close_full`, from `Interface.LiveClose` and the specification of
-  `Spec/LiveClose.lean`.
--/
+
 module
 public import Interface.LiveClose
+
+/-!
+# Headline theorems on the live close planners `plan_live_close` and `plan_live_close_full`
+
+Headline theorems on the extracted live close planners `plan_live_close` and
+`plan_live_close_full`, from `Interface.LiveClose` and the specification of
+`Spec/LiveClose.lean`.
+
+Rust source: `accounting/close.rs` under `programs/engine/src` at commit f1d121a7, as
+`Interface.LiveClose` gives it.
+
+The theorems take the `Refines` statements of `Interface.LiveClose` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

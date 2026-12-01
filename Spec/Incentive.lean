@@ -3,15 +3,22 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the forced-close and terminal incentives of `accounting/liquidation.rs`
-  (programs/engine at the program candidate d8a4d29f): `apply_forced_close_incentive_vnext`
-  (liquidation.rs:321), `apply_terminal_liquidation_incentive_vnext` (:370) and
-  `apply_terminal_settlement_incentive_vnext` (:399), and the surplus route of a terminal finalize,
-  `route_closed_terminal_surplus_vnext` (terminal.rs:558), on integers below 2^64; nothing here is
-  extracted.
--/
+
 module
+
+/-!
+# Hand specification of the forced-close and terminal incentives of `accounting/liquidation.rs`
+
+Hand specification of the forced-close and terminal incentives of `accounting/liquidation.rs`
+(programs/engine at the program candidate d8a4d29f): `apply_forced_close_incentive_vnext`
+(liquidation.rs:321), `apply_terminal_liquidation_incentive_vnext` (:370) and
+`apply_terminal_settlement_incentive_vnext` (:399), and the surplus route of a terminal finalize,
+`route_closed_terminal_surplus_vnext` (terminal.rs:558), on integers below 2^64; nothing here is
+extracted.
+
+A hand-written model: `Interface.Incentive` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 set_option linter.deprecated false

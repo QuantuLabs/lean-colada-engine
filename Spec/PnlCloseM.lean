@@ -3,19 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand-written specification of `pnl::close_owner_delta` (programs/engine/src/pnl.rs:73, commit
-  8f7606dd): the owner's quote delta when a position closes. Two paths:
-  - funded (`funded_loss` present): the funded net of `funded_net_and_capped`, then the change the
-    carried funding remainder makes to the funding leg, clamped to `[-allocated, entry notional]`;
-  - plain: the price profit of `price_pnl_for_quote_notional` plus the funding of
-    `funding_pnl_for_signed_size_values` with the carried remainder.
-  Built on the engine's funding specification (`ColadaEngine.Funding`: `fundedNet`, `fundingPnl`,
-  `pricePnl`, `rustClamp`). Integers only, nothing extracted.
-  Module copy of `Spec/PnlClose.lean` (namespace `RealSpec.PnlCloseM`, on `Spec/FundingM.lean`).
--/
+
 module
 public import Spec.FundingM
+
+/-!
+# Specification of `pnl::close_owner_delta` (module copy)
+
+Hand-written specification of `pnl::close_owner_delta` (programs/engine/src/pnl.rs:73, commit
+8f7606dd): the owner's quote delta when a position closes. Two paths:
+- funded (`funded_loss` present): the funded net of `funded_net_and_capped`, then the change the
+carried funding remainder makes to the funding leg, clamped to `[-allocated, entry notional]`;
+- plain: the price profit of `price_pnl_for_quote_notional` plus the funding of
+`funding_pnl_for_signed_size_values` with the carried remainder.
+Built on the engine's funding specification (`ColadaEngine.Funding`: `fundedNet`, `fundingPnl`,
+`pricePnl`, `rustClamp`). Integers only, nothing extracted.
+Module copy of `Spec/PnlClose.lean` (namespace `RealSpec.PnlCloseM`, on `Spec/FundingM.lean`).
+
+A hand-written model: `Interface.Pnl` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.PnlCloseM

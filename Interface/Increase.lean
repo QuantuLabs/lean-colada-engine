@@ -3,20 +3,28 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted `candidate_increase_position` (`accounting/position.rs:263`,
-  programs/engine at commit d8a4d29f). The position is abstract: it is read through the fields the
-  increase reads (`pos`), the fields it writes (`written`) and the rest of its fields (`rest`).
-  The position encoder `PositionVNext::encode` is a function of the program outside the
-  extraction: it is abstract here, and the statement holds whatever it returns. The three `U256`
-  operations the increase calls (`checked_mul_u64`, `div_rem_bounded`, `div_ceil_bounded`) have
-  limb loops over `iter_mut` that this extraction leaves opaque: the statement holds when they
-  return what `U256Exact` states, which is word for word what `Interface.U256Ops.Refines` states
-  for them, proven there on the hand model of the limb loops.
--/
+
 module
 public import Interface.U256
 public import Spec.IncreaseM
+
+/-!
+# Interface of the extracted `candidate_increase_position`
+
+Interface of the extracted `candidate_increase_position` (`accounting/position.rs:263`,
+programs/engine at commit d8a4d29f). The position is abstract: it is read through the fields the
+increase reads (`pos`), the fields it writes (`written`) and the rest of its fields (`rest`).
+The position encoder `PositionVNext::encode` is a function of the program outside the
+extraction: it is abstract here, and the statement holds whatever it returns. The three `U256`
+operations the increase calls (`checked_mul_u64`, `div_rem_bounded`, `div_ceil_bounded`) have
+limb loops over `iter_mut` that this extraction leaves opaque: the statement holds when they
+return what `U256Exact` states, which is word for word what `Interface.U256Ops.Refines` states
+for them, proven there on the hand model of the limb loops.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

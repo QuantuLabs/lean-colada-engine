@@ -3,16 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Closed forms of the wide conversions of `Spec/ConvertM.lean` (`quote_e6_floor_wide`,
-  `atom_ratio_wide`, `atoms_debit_ceil_wide`, `atoms_payout_floor_wide`, `credited_quote_e6_wide`,
-  `cap_quote_wide`) on the argument ranges of the Rust (`u64` atoms and quotes, `u128` prices, wide
-  quotes below `2^256`), at the program candidate d8a4d29f: each value is the exact quotient,
-  rounded down for a quote value and a payout, rounded up for a debit; each refusal is named with
-  its condition. Proven on the specifications, without extracted code.
--/
+
 module
 public import Spec.ConvertWideM
+
+/-!
+# Closed forms of the wide conversions of `Spec/ConvertM.lean`
+
+Closed forms of the wide conversions of `Spec/ConvertM.lean` (`quote_e6_floor_wide`,
+`atom_ratio_wide`, `atoms_debit_ceil_wide`, `atoms_payout_floor_wide`, `credited_quote_e6_wide`,
+`cap_quote_wide`) on the argument ranges of the Rust (`u64` atoms and quotes, `u128` prices, wide
+quotes below `2^256`), at the program candidate d8a4d29f: each value is the exact quotient,
+rounded down for a quote value and a payout, rounded up for a debit; each refusal is named with
+its condition. Proven on the specifications, without extracted code.
+
+Rust source: `convert.rs` under `programs/engine/src` at commit d8a4d29f, as `Spec.ConvertWideM`
+gives it.
+
+Proven on the specification only; `Headline.AccountingMod` and `Headline.ConvertWide` state them on
+the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.ConvertWide

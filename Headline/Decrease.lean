@@ -3,14 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `candidate_decrease_position` (programs/engine at commit
-  d8a4d29f), from `Interface.Decrease` and the properties in `Props/Decrease.lean`. A returned
-  candidate is read through the fields the decrease reads (`pos`).
--/
+
 module
 public import Interface.Decrease
 public import Props.Decrease
+
+/-!
+# Headline theorems on the extracted `candidate_decrease_position`
+
+Headline theorems on the extracted `candidate_decrease_position` (programs/engine at commit
+d8a4d29f), from `Interface.Decrease` and the properties in `Props/Decrease.lean`. A returned
+candidate is read through the fields the decrease reads (`pos`).
+
+Rust source: `accounting/position.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.Decrease` gives it.
+
+The theorems take the `Refines` statements of `Interface.Decrease` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,23 +3,32 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted byte writers, readers and checks of `state/accounts.rs`
-  (`Interface/AccountsWrite.lean`), programs/engine at the program candidate d8a4d29f. Each
-  writer returns `Ok` exactly when its bytes fit inside the output: it then puts them at its
-  offset and keeps every other byte; otherwise it returns `InvalidAccountData` and leaves the
-  bytes of the output as they were. A number written by `write_u16`, `write_u32`, `write_u64` or
-  `write_u128` is the little-endian value of the bytes written; `read_i16`, `read_i64`,
-  `read_i128` and `read_u192` read back what `write_i16`, `write_i64`, `write_i128` and
-  `write_u192` wrote; `decode_header` accepts the output of `encode_header`; `encode_prefix` puts
-  the market, the incarnation, the descriptor and its hash at 16, 48, 56 and 88; `decode_header`,
-  `require_zero` and `U192VNext::is_zero` answer exactly their plain condition. The readers of
-  `Interface/AccountsRead.lean` read back what `write_u16`, `write_u32`, `write_u64`,
-  `write_u128`, `write_array32` and `write_bytes` wrote.
--/
+
 module
 public import Interface.AccountsWrite
 public import Interface.AccountsRead
+
+/-!
+# Headline theorems on the extracted byte writers
+
+Headline theorems on the extracted byte writers, readers and checks of `state/accounts.rs`
+(`Interface/AccountsWrite.lean`), programs/engine at the program candidate d8a4d29f. Each
+writer returns `Ok` exactly when its bytes fit inside the output: it then puts them at its
+offset and keeps every other byte; otherwise it returns `InvalidAccountData` and leaves the
+bytes of the output as they were. A number written by `write_u16`, `write_u32`, `write_u64` or
+`write_u128` is the little-endian value of the bytes written; `read_i16`, `read_i64`,
+`read_i128` and `read_u192` read back what `write_i16`, `write_i64`, `write_i128` and
+`write_u192` wrote; `decode_header` accepts the output of `encode_header`; `encode_prefix` puts
+the market, the incarnation, the descriptor and its hash at 16, 48, 56 and 88; `decode_header`,
+`require_zero` and `U192VNext::is_zero` answer exactly their plain condition. The readers of
+`Interface/AccountsRead.lean` read back what `write_u16`, `write_u32`, `write_u64`,
+`write_u128`, `write_array32` and `write_bytes` wrote.
+
+The theorems take the `Refines` statements of `Interface.AccountsWrite` and `Interface.AccountsRead`
+as hypotheses; the extracted code and the proofs that it satisfies them are kept outside this
+repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

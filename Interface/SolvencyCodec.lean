@@ -3,20 +3,29 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted codecs of `MarketSolvencyVNext` (`encode`, `state/accounts.rs:541`;
-  `decode`, :615) and of its joint observation `JointObservationVNext` (`encode` :437, `decode`
-  :467, `validate_common` :507, `is_zero` :502), programs/engine at commit d8a4d29f. The two account types are
-  abstract, read through `fields` / `jfields`, records of their fields with their Rust types;
-  `Layout` and `JoLayout` state the bytes of an encoding field by field (a number as its Rust
-  `to_le_bytes`, an enum as its `repr(u8)` value, a `bool` as 0 or 1). `validate_intrinsic` and
-  `decode` of the solvency account are hand models, not extractions (TRUST).
--/
+
 module
 public import Interface.Basic
 public import Aeneas.Std.Array
 public import Aeneas.Std.Slice
 public import Aeneas.Std.Scalar.CoreConvertNum
+
+/-!
+# Interface of the extracted codecs of `MarketSolvencyVNext`
+
+Interface of the extracted codecs of `MarketSolvencyVNext` (`encode`, `state/accounts.rs:541`;
+`decode`, :615) and of its joint observation `JointObservationVNext` (`encode` :437, `decode`
+:467, `validate_common` :507, `is_zero` :502), programs/engine at commit d8a4d29f. The two account types are
+abstract, read through `fields` / `jfields`, records of their fields with their Rust types;
+`Layout` and `JoLayout` state the bytes of an encoding field by field (a number as its Rust
+`to_le_bytes`, an enum as its `repr(u8)` value, a `bool` as 0 or 1). `validate_intrinsic` and
+`decode` of the solvency account are hand models, not extractions (TRUST).
+
+No extracted body: `EncodeRefines`, `JoDecodeRefines`, `JoChecksRefines` and `DecodeRefines` state
+what the extracted functions return; the extracted code and the proofs that it satisfies them are
+kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

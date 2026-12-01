@@ -3,13 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the session byte orders of `Spec/SessionOrder.lean`: on lists of the same length,
-  `lexLt tie` is the strict order `lexLt false` with `tie` deciding equal lists, so the
-  (market, incarnation) order of `market_tuple_lt` is a strict order.
--/
+
 module
 public import Spec.SessionOrder
+
+/-!
+# Properties of the session byte orders of `Spec/SessionOrder.lean`
+
+Properties of the session byte orders of `Spec/SessionOrder.lean`: on lists of the same length,
+`lexLt tie` is the strict order `lexLt false` with `tie` deciding equal lists, so the
+(market, incarnation) order of `market_tuple_lt` is a strict order.
+
+Rust source: `session.rs` under `programs/engine/src` at commit 8f7606dd, as `Spec.SessionOrder`
+gives it.
+
+Proven on the specification only; `Headline.Session` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.SessionOrder

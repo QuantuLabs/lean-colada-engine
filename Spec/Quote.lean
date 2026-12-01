@@ -3,13 +3,17 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand-written specification of Colada's PropAMM pricing, `programs/engine/src/quote/`
-  (`spread.rs`, `premium.rs`, `execution.rs`, commit 8f7606dd), in plain integer arithmetic:
-  `Nat` for the Rust unsigned values, `Int` for the signed ones. Nothing here is extracted.
-  Errors are the `u32` codes the Rust returns: `EngineError::Custom(code)` for the `EngineError`
-  functions, the `MatcherError` discriminant for `max_abs_execution_closeout_price_parent_v1`.
+
+/-!
+# Specification of the PropAMM pricing of `quote/`
+
+Hand-written specification of Colada's PropAMM pricing, `programs/engine/src/quote/`
+(`spread.rs`, `premium.rs`, `execution.rs`, commit 8f7606dd), in plain integer arithmetic:
+`Nat` for the Rust unsigned values, `Int` for the signed ones. Nothing here is extracted.
+Errors are the `u32` codes the Rust returns: `EngineError::Custom(code)` for the `EngineError`
+functions, the `MatcherError` discriminant for `max_abs_execution_closeout_price_parent_v1`.
 -/
+
 namespace RealSpec.Quote
 
 /-- `MatcherError::Overflow`. -/

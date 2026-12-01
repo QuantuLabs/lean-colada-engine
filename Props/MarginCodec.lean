@@ -3,15 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the hand specification of the margin codec (`Spec/MarginCodecM.lean`, program
-  candidate edba36ea), without extracted code: the fields read back from the layout, both round
-  trips, what `decode` accepts and refuses, what `validate` requires, and the bytes of the fields
-  that handlers write in place (status at 9, recognized atoms at 176..184, revision at 184..192).
--/
+
 module
 public import Spec.MarginCodecM
 public import Props.ByteLayoutM
+
+/-!
+# Properties of the hand specification of the margin codec
+
+Properties of the hand specification of the margin codec (`Spec/MarginCodecM.lean`, program
+candidate edba36ea), without extracted code: the fields read back from the layout, both round
+trips, what `decode` accepts and refuses, what `validate` requires, and the bytes of the fields
+that handlers write in place (status at 9, recognized atoms at 176..184, revision at 184..192).
+
+Rust source: `state/accounts.rs` under `programs/engine/src` at commit edba36ea, as
+`Spec.MarginCodecM` gives it.
+
+Proven on the specification only; `Headline.MarginCodec` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 set_option linter.unusedSectionVars false

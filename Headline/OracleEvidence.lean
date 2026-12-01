@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted functions of `oracle/evidence.rs`, from
-  `Interface.OracleEvidence` and `Props/OracleEvidence.lean`: the evidence decision (each refusal
-  with its condition, the stale band, what an accepted record satisfies and when a record is
-  accepted), the snapshot's agreement with the record, the dual decision, the membership length,
-  the converter block's offset, the converter's leg, the degraded publication's converter and the
-  oldest contributor ring slot.
--/
+
 module
 public import Interface.OracleEvidence
 public import Props.OracleEvidence
+
+/-!
+# Headline theorems on the extracted functions of `oracle/evidence.rs`
+
+Headline theorems on the extracted functions of `oracle/evidence.rs`, from
+`Interface.OracleEvidence` and `Props/OracleEvidence.lean`: the evidence decision (each refusal
+with its condition, the stale band, what an accepted record satisfies and when a record is
+accepted), the snapshot's agreement with the record, the dual decision, the membership length,
+the converter block's offset, the converter's leg, the degraded publication's converter and the
+oldest contributor ring slot.
+
+The theorems take the `Refines` statements of `Interface.OracleEvidence` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

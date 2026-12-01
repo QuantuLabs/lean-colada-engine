@@ -3,11 +3,16 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Bytes read as numbers, for the Interface files of colada-shared.
--/
+
 module
 public import Aeneas.Std.Scalar
+
+/-!
+# Bytes read as numbers, for the interfaces of colada-shared
+
+Bytes read as numbers, for the Interface files of colada-shared.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std
 

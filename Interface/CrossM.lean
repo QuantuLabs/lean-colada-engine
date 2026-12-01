@@ -3,18 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the eight extracted cross collateral moves of `cross.rs` (programs/engine at
-  commit d8a4d29f), stated on every input: each move is its specification in `Spec/CrossM.lean`,
-  refusals included. A bucket and an allocation are abstract, read through the fields the moves
-  read and write (`bucket`, `alloc`) and through the rest of their fields (`keepB`, `keepA`); the
-  two readers of an account determine it. The account encoders `CrossBucketVNext::encode` and
-  `CrossAllocationVNext::encode` are functions of the program outside the extraction: they are
-  abstract here, and the statements hold whatever they return.
--/
+
 module
 public import Interface.Basic
 public import Spec.CrossM
+
+/-!
+# Interface of the eight extracted cross collateral moves of `cross.rs`
+
+Interface of the eight extracted cross collateral moves of `cross.rs` (programs/engine at
+commit d8a4d29f), stated on every input: each move is its specification in `Spec/CrossM.lean`,
+refusals included. A bucket and an allocation are abstract, read through the fields the moves
+read and write (`bucket`, `alloc`) and through the rest of their fields (`keepB`, `keepA`); the
+two readers of an account determine it. The account encoders `CrossBucketVNext::encode` and
+`CrossAllocationVNext::encode` are functions of the program outside the extraction: they are
+abstract here, and the statements hold whatever they return.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

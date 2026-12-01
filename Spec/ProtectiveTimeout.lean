@@ -3,12 +3,20 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The protective settlement timeout rule of `accounting::liquidation`
-  (`validate_protective_settlement_timeout_vnext`, liquidation.rs:138) at the program candidate
-  d8a4d29f, on integer values.
--/
+
 module
+
+/-!
+# Specification of the protective settlement timeout rule of `accounting::liquidation`
+
+The protective settlement timeout rule of `accounting::liquidation`
+(`validate_protective_settlement_timeout_vnext`, liquidation.rs:138) at the program candidate
+d8a4d29f, on integer values.
+
+A hand-written model: `Interface.ProtectiveTimeout` states the equality of the extracted functions
+with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.ProtectiveTimeout

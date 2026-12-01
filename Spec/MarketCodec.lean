@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the market record of `state/matcher.rs` (`MatcherMarketVNext`, 576 bytes),
-  programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` as its 32 bytes, each
-  unsigned integer as its value, `max_staleness_secs` (`i64`) and `price_exponent` (`i32`) as the
-  value of their bits (two's complement); the 576 bytes `encode` writes (matcher.rs:269), and what
-  `decode` (matcher.rs:196) returns. Plain Lean; nothing here is extracted.
--/
+
 module
 public import Spec.CodecBytes
+
+/-!
+# Hand specification of the market record of `state/matcher.rs`
+
+Hand specification of the market record of `state/matcher.rs` (`MatcherMarketVNext`, 576 bytes),
+programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` as its 32 bytes, each
+unsigned integer as its value, `max_staleness_secs` (`i64`) and `price_exponent` (`i32`) as the
+value of their bits (two's complement); the 576 bytes `encode` writes (matcher.rs:269), and what
+`decode` (matcher.rs:196) returns. Plain Lean; nothing here is extracted.
+
+A hand-written model: `Interface.MarketCodec` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace Spec.MarketCodec

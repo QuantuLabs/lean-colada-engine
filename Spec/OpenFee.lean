@@ -3,18 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the Open fee of `accounting/position.rs` (programs/engine at the program
-  candidate d8a4d29f), on integers; nothing here is extracted. `candidate_open_pool_fee` (:4) charges
-  an allocation candidate the trader fee and the pool cost in collateral atoms;
-  `candidate_open_allocation_with_pool_fee` (:103) charges it on the candidate of an Open and
-  `candidate_increase_allocation_with_pool_fee` (:186) on the candidate of an Increase. A margin and
-  a bucket are read as in `Spec/OpenAllocation.lean`; a refusal is the code of its error.
--/
+
 module
 public import Spec.OpenAllocation
 public import Spec.ConvertM
 public import Spec.PositionShape
+
+/-!
+# Hand specification of the Open fee of `accounting/position.rs`
+
+Hand specification of the Open fee of `accounting/position.rs` (programs/engine at the program
+candidate d8a4d29f), on integers; nothing here is extracted. `candidate_open_pool_fee` (:4) charges
+an allocation candidate the trader fee and the pool cost in collateral atoms;
+`candidate_open_allocation_with_pool_fee` (:103) charges it on the candidate of an Open and
+`candidate_increase_allocation_with_pool_fee` (:186) on the candidate of an Increase. A margin and
+a bucket are read as in `Spec/OpenAllocation.lean`; a refusal is the code of its error.
+
+A hand-written model: `Interface.OpenFee` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 set_option linter.deprecated false

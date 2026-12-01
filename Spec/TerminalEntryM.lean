@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `candidate_enter_terminal_observation_only_vnext` (accounting/terminal.rs:4)
-  at the program candidate d8a4d29f: the live check of `Spec/ValidateLive.lean` on the market
-  solvency account, the identity shape of the terminal observation and of the account's last
-  observation, the tests of the terminal fields and of the funding revision, then the next
-  transition nonce and solvency revision. Integers, no extracted code; the account is read through
-  the fields the function reads. The fields the function writes are stated in
-  `Interface/TerminalEntry.lean`. A refusal is the code of its error.
--/
+
 module
 public import Spec.ValidateLive
+
+/-!
+# Hand specification of `candidate_enter_terminal_observation_only_vnext`
+
+Hand specification of `candidate_enter_terminal_observation_only_vnext` (accounting/terminal.rs:4)
+at the program candidate d8a4d29f: the live check of `Spec/ValidateLive.lean` on the market
+solvency account, the identity shape of the terminal observation and of the account's last
+observation, the tests of the terminal fields and of the funding revision, then the next
+transition nonce and solvency revision. Integers, no extracted code; the account is read through
+the fields the function reads. The fields the function writes are stated in
+`Interface/TerminalEntry.lean`. A refusal is the code of its error.
+
+A hand-written model: `Interface.TerminalEntry` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.TerminalEntryM

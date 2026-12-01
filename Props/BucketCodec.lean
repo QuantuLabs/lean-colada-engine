@@ -3,16 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the hand specification of the owner bucket codec (`Spec/BucketCodecM.lean`,
-  program candidate edba36ea), without extracted code: the bytes of a ring and the values read
-  back from them, the fields read back from the layout, both round trips, what `decode` accepts and
-  refuses, what `encode` returns, and the bytes of the revision and of the free and allocated atoms
-  written in place.
--/
+
 module
 public import Spec.BucketCodecM
 public import Props.ByteLayoutM
+
+/-!
+# Properties of the hand specification of the owner bucket codec
+
+Properties of the hand specification of the owner bucket codec (`Spec/BucketCodecM.lean`,
+program candidate edba36ea), without extracted code: the bytes of a ring and the values read
+back from them, the fields read back from the layout, both round trips, what `decode` accepts and
+refuses, what `encode` returns, and the bytes of the revision and of the free and allocated atoms
+written in place.
+
+Rust source: `state/accounts.rs` under `programs/engine/src` at commit edba36ea, as
+`Spec.BucketCodecM` gives it.
+
+Proven on the specification only; `Headline.BucketCodec` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 set_option linter.unusedSectionVars false

@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the close rewards of `accounting/liquidation.rs` (programs/engine at the
-  program candidate d8a4d29f): `candidate_accrue_close_reward_vnext` (liquidation.rs:23),
-  `candidate_claim_close_reward_vnext` (:51) and `candidate_forfeit_close_reward_vnext` (:118), on
-  integers below 2^64; nothing here is extracted. A close reward holds the liquidation and
-  settlement atoms owed to a settler; a claim pays them out of the market's recognized collateral.
--/
+
 module
 import Mathlib.Tactic.SplitIfs
+
+/-!
+# Hand specification of the close rewards of `accounting/liquidation.rs`
+
+Hand specification of the close rewards of `accounting/liquidation.rs` (programs/engine at the
+program candidate d8a4d29f): `candidate_accrue_close_reward_vnext` (liquidation.rs:23),
+`candidate_claim_close_reward_vnext` (:51) and `candidate_forfeit_close_reward_vnext` (:118), on
+integers below 2^64; nothing here is extracted. A close reward holds the liquidation and
+settlement atoms owed to a settler; a claim pays them out of the market's recognized collateral.
+
+A hand-written model: `Interface.CloseReward` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 set_option linter.deprecated false

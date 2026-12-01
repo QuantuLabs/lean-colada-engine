@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted `terminal_proof::validate_lifecycle` (terminal_proof.rs:130),
-  colada-shared at the program candidate edba36ea.
--/
+
 module
 public import Interface.Basic
 public import Shared.Interface.Basic
 public import Shared.Spec.TerminalProof
 public import Aeneas.Std.Slice
+
+/-!
+# Interface of the extracted `terminal_proof::validate_lifecycle`
+
+Interface of the extracted `terminal_proof::validate_lifecycle` (terminal_proof.rs:130),
+colada-shared at the program candidate edba36ea.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

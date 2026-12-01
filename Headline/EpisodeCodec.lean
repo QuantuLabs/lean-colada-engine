@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted codec of the episode record (`state/episode.rs`), from
-  `Interface.EpisodeCodec` and `Props/EpisodeCodec.lean`: the two round trips, the refusals, and the
-  net result.
--/
+
 module
 public import Interface.EpisodeCodec
 public import Interface.CodecVals
 public import Props.EpisodeCodec
+
+/-!
+# Headline theorems on the extracted codec of the episode record
+
+Headline theorems on the extracted codec of the episode record (`state/episode.rs`), from
+`Interface.EpisodeCodec` and `Props/EpisodeCodec.lean`: the two round trips, the refusals, and the
+net result.
+
+The theorems take the `Refines` statements of `Interface.EpisodeCodec` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

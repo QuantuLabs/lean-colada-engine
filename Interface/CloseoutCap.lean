@@ -3,20 +3,28 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The extracted `liquidation_reward_cap_atoms` (accounting/liquidation.rs:481) and
-  `closeout_capacity_sufficient_vnext` (liquidation.rs:289), programs/engine at d8a4d29f, with the
-  signatures Aeneas gives them, and what each returns: `RealSpec.CloseoutCap.rewardCap` and
-  `RealSpec.CloseoutCap.sufficient`. The wide conversions they call (`atoms_payout_floor_wide`,
-  `quote_e6_floor_wide`) are kept opaque at extraction; the statements hold on every input on
-  which the conversion returns, and take its answer: a `U256` read as its value, a `MathError`
-  read as `Interface.Error.MathErr`.
--/
+
 module
 public import Interface.Basic
 public import Interface.Error
 public import Interface.U256
 public import Spec.CloseoutCap
+
+/-!
+# Interface of `liquidation_reward_cap_atoms` and `closeout_capacity_sufficient_vnext`
+
+The extracted `liquidation_reward_cap_atoms` (accounting/liquidation.rs:481) and
+`closeout_capacity_sufficient_vnext` (liquidation.rs:289), programs/engine at d8a4d29f, with the
+signatures Aeneas gives them, and what each returns: `RealSpec.CloseoutCap.rewardCap` and
+`RealSpec.CloseoutCap.sufficient`. The wide conversions they call (`atoms_payout_floor_wide`,
+`quote_e6_floor_wide`) are kept opaque at extraction; the statements hold on every input on
+which the conversion returns, and take its answer: a `U256` read as its value, a `MathError`
+read as `Interface.Error.MathErr`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

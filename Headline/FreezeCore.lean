@@ -3,16 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `candidate_freeze_terminal_coverage_core_vnext`
-  (programs/engine at commit d8a4d29f), from `Interface.FreezeCore` and the properties in
-  `Props/FreezeCore.lean`: what the freeze writes and no other field, what its coverage says, what
-  it requires, and its refusals. The accounts are read through the fields the freeze reads (`rd`)
-  and writes (`frozen`).
--/
+
 module
 public import Interface.FreezeCore
 public import Props.FreezeCore
+
+/-!
+# Headline theorems on the extracted `candidate_freeze_terminal_coverage_core_vnext`
+
+Headline theorems on the extracted `candidate_freeze_terminal_coverage_core_vnext`
+(programs/engine at commit d8a4d29f), from `Interface.FreezeCore` and the properties in
+`Props/FreezeCore.lean`: what the freeze writes and no other field, what its coverage says, what
+it requires, and its refusals. The accounts are read through the fields the freeze reads (`rd`)
+and writes (`frozen`).
+
+Rust source: `accounting/terminal.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.FreezeCore` gives it.
+
+The theorems take the `Refines` statements of `Interface.FreezeCore` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

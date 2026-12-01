@@ -3,23 +3,31 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extraction of `oracle::route` (route.rs:94-332), programs/engine at commit
-  8f7606dd: `invalid` (`oracle/route.rs:94`), `typed_observation` (`oracle/route.rs:179`),
-  `OrdinaryLegObservation::has_temporal_floor` (`oracle/route.rs:237`), `leg_support`
-  (`oracle/route.rs:249`), `finish_route_collateral` (`oracle/route.rs:259`), `sampled_floor_usdc`
-  (`oracle/route.rs:274`), `finish_sampled_collateral` (`oracle/route.rs:285`),
-  `sampled_shared_cap` (`oracle/route.rs:311`), `clamp_sampled_via` (`oracle/route.rs:316`),
-  `OracleSample::has_temporal_floor` (`state/matcher.rs:54`), `live_point_cap`
-  (`oracle/caps.rs:33`) and `sampled_caps` (`oracle/caps.rs:39`), stated against
-  `Spec/RouteRestM.lean`. The observations, the leg, the samples and the joint observation are
-  abstract, read through the fields the statements name. `caps::overlap` and
-  `caps::sampled_floor_usdc` were kept opaque at extraction: the model carries them as functions,
-  and the statements hold whatever they return.
--/
+
 module
 public import Interface.Basic
 public import Spec.RouteRestM
+
+/-!
+# Interface of the extraction of `oracle::route`
+
+Interface of the extraction of `oracle::route` (route.rs:94-332), programs/engine at commit
+8f7606dd: `invalid` (`oracle/route.rs:94`), `typed_observation` (`oracle/route.rs:179`),
+`OrdinaryLegObservation::has_temporal_floor` (`oracle/route.rs:237`), `leg_support`
+(`oracle/route.rs:249`), `finish_route_collateral` (`oracle/route.rs:259`), `sampled_floor_usdc`
+(`oracle/route.rs:274`), `finish_sampled_collateral` (`oracle/route.rs:285`),
+`sampled_shared_cap` (`oracle/route.rs:311`), `clamp_sampled_via` (`oracle/route.rs:316`),
+`OracleSample::has_temporal_floor` (`state/matcher.rs:54`), `live_point_cap`
+(`oracle/caps.rs:33`) and `sampled_caps` (`oracle/caps.rs:39`), stated against
+`Spec/RouteRestM.lean`. The observations, the leg, the samples and the joint observation are
+abstract, read through the fields the statements name. `caps::overlap` and
+`caps::sampled_floor_usdc` were kept opaque at extraction: the model carries them as functions,
+and the statements hold whatever they return.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

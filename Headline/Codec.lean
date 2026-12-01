@@ -3,11 +3,22 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted account codecs, from `Interface.Codec`.
--/
+
 module
 public import Interface.Codec
+
+/-!
+# Headline theorems on the extracted account codecs
+
+Headline theorems on the extracted account codecs, from `Interface.Codec`.
+
+Rust source: `state/orders.rs` and `state/matcher.rs` under `programs/engine/src` at commit
+8f7606dd, as `Interface.Codec` gives it.
+
+The theorems take the `Refines` statements of `Interface.Codec` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

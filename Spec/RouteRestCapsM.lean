@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the two `oracle::caps` functions that the sampled collateral path of
-  `oracle::route` calls (programs/engine, engine tree d8a4d29f): `sampled_floor_usdc` (caps.rs:55),
-  the conversion of a sampled floor to USDC, and `overlap` (caps.rs:89), the common support of the
-  priced legs. The definitions are those of `Spec/OracleCaps.lean`, word for word, in the
-  namespace `Spec.RouteRestCapsM`. A refusal of these functions is always
-  `InvalidAccountData`: the specifications answer `none` for it. `routeFloor` is the sampled floor
-  of `oracle::route::sampled_floor_usdc` (route.rs:274) with them. Integers, options and lists
-  only, nothing extracted.
--/
+
 module
+
+/-!
+# Hand specification of the two `oracle::caps` functions of the sampled collateral path
+
+Hand specification of the two `oracle::caps` functions that the sampled collateral path of
+`oracle::route` calls (programs/engine, engine tree d8a4d29f): `sampled_floor_usdc` (caps.rs:55),
+the conversion of a sampled floor to USDC, and `overlap` (caps.rs:89), the common support of the
+priced legs. The definitions are those of `Spec/OracleCaps.lean`, word for word, in the
+namespace `Spec.RouteRestCapsM`. A refusal of these functions is always
+`InvalidAccountData`: the specifications answer `none` for it. `routeFloor` is the sampled floor
+of `oracle::route::sampled_floor_usdc` (route.rs:274) with them. Integers, options and lists
+only, nothing extracted.
+
+A hand-written model: `Interface.RouteRestCaps` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 namespace Spec.RouteRestCapsM
 

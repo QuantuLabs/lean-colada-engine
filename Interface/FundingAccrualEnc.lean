@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  `candidate_funding_accrual_vnext` (`accounting/solvency.rs:59`, programs/engine at d8a4d29f)
-  with the solvency encoder `MarketSolvencyVNext::encode` (`state/accounts.rs:541`) it calls
-  translated with it. The encoder checks the account with `validate_intrinsic`, read through its
-  answer (`intrinsic`), then its last joint observation with `JointObservationVNext::validate_common`,
-  read through its answer (`observation`); it accepts an account exactly when both pass, and refuses
-  the others with `InvalidAccountData` (`2^32 + 2`).
--/
+
 module
 public import Interface.FundingAccrual
+
+/-!
+# Interface of `candidate_funding_accrual_vnext` with its solvency encoder
+
+`candidate_funding_accrual_vnext` (`accounting/solvency.rs:59`, programs/engine at d8a4d29f)
+with the solvency encoder `MarketSolvencyVNext::encode` (`state/accounts.rs:541`) it calls
+translated with it. The encoder checks the account with `validate_intrinsic`, read through its
+answer (`intrinsic`), then its last joint observation with `JointObservationVNext::validate_common`,
+read through its answer (`observation`); it accepts an account exactly when both pass, and refuses
+the others with `InvalidAccountData` (`2^32 + 2`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

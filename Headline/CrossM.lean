@@ -3,16 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the eight extracted cross collateral moves (programs/engine at commit
-  d8a4d29f), from `Interface.CrossM` and the properties in `Props/CrossM.lean`, on every input:
-  what a call that returns accounts requires and writes; the collateral each move keeps or
-  moves; the principal move and the sweep under their conditions; and each refusal with its
-  condition and its code.
--/
+
 module
 public import Interface.CrossM
 public import Props.CrossM
+
+/-!
+# Headline theorems on the eight extracted cross collateral moves
+
+Headline theorems on the eight extracted cross collateral moves (programs/engine at commit
+d8a4d29f), from `Interface.CrossM` and the properties in `Props/CrossM.lean`, on every input:
+what a call that returns accounts requires and writes; the collateral each move keeps or
+moves; the principal move and the sweep under their conditions; and each refusal with its
+condition and its code.
+
+Rust source: `cross.rs` under `programs/engine/src` at commit d8a4d29f, as `Interface.CrossM` gives
+it.
+
+The theorems take the `Refines` statements of `Interface.CrossM` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

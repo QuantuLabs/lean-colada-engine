@@ -3,22 +3,30 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The plan appliers of the exit paths at the program candidate d8a4d29f, on the extraction of
-  `Interface/Incentive.lean`: `apply_live_close_full_margin_plan` (close.rs:389),
-  `apply_live_close_full_position_plan` (close.rs:428), `apply_terminal_collect_margin_plan_vnext`
-  (terminal.rs:221), `apply_terminal_collect_bucket_plan_vnext` (terminal.rs:234),
-  `apply_terminal_collect_position_plan_vnext` (terminal.rs:246),
-  `apply_terminal_collect_solvency_plan_vnext` (terminal.rs:273),
-  `apply_terminal_finalize_margin_plan_vnext` (terminal.rs:574),
-  `apply_terminal_finalize_position_plan_vnext` (terminal.rs:609) and
-  `apply_terminal_finalize_solvency_plan_vnext` (terminal.rs:627). Each one returns an account with
-  fields written from a plan. The accounts are abstract and written through setters, which the
-  Instance sets to the Rust struct update of the fields named in each setter; the plans are read
-  through the fields the appliers read.
--/
+
 module
 public import Interface.Basic
+
+/-!
+# Interface of the plan appliers of the exit paths
+
+The plan appliers of the exit paths at the program candidate d8a4d29f, on the extraction of
+`Interface/Incentive.lean`: `apply_live_close_full_margin_plan` (close.rs:389),
+`apply_live_close_full_position_plan` (close.rs:428), `apply_terminal_collect_margin_plan_vnext`
+(terminal.rs:221), `apply_terminal_collect_bucket_plan_vnext` (terminal.rs:234),
+`apply_terminal_collect_position_plan_vnext` (terminal.rs:246),
+`apply_terminal_collect_solvency_plan_vnext` (terminal.rs:273),
+`apply_terminal_finalize_margin_plan_vnext` (terminal.rs:574),
+`apply_terminal_finalize_position_plan_vnext` (terminal.rs:609) and
+`apply_terminal_finalize_solvency_plan_vnext` (terminal.rs:627). Each one returns an account with
+fields written from a plan. The accounts are abstract and written through setters, which the
+Instance sets to the Rust struct update of the fields named in each setter; the plans are read
+through the fields the appliers read.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

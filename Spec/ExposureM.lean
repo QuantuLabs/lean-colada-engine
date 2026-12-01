@@ -3,13 +3,20 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Module copy of the hand specification `Spec/Exposure.lean`
-  (the open-interest caps and counters, `exposure.rs`),
-  for the Lean `module` proofs: the same declarations word for word, in the namespace
-  `RealSpec.ExposureM`.
--/
+
 module
+
+/-!
+# Specification of the open-interest caps and counters (module copy)
+
+Module copy of the hand specification `Spec/Exposure.lean`
+(the open-interest caps and counters, `exposure.rs`),
+for the Lean `module` proofs: the same declarations word for word, in the namespace
+`RealSpec.ExposureM`.
+
+A hand-written model: `Interface.Exposure` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 set_option linter.deprecated false

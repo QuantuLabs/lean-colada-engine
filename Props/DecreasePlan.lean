@@ -3,14 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the decrease plan specification `Spec/DecreasePlanM.lean`: the split of the
-  allocation between the remaining allocation and the released share, what a returned answer is,
-  and the refusal of the reduction. Integers, no extracted code.
--/
+
 module
 public import Spec.DecreasePlanM
 public import Props.Decrease
+
+/-!
+# Properties of the decrease plan specification `Spec/DecreasePlanM.lean`
+
+Properties of the decrease plan specification `Spec/DecreasePlanM.lean`: the split of the
+allocation between the remaining allocation and the released share, what a returned answer is,
+and the refusal of the reduction. Integers, no extracted code.
+
+Rust source: `accounting/close.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.DecreasePlanM` gives it.
+
+Proven on the specification only; `Headline.DecreasePlan` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.DecreasePlanM

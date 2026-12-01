@@ -3,21 +3,29 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `feed_depth_usd` and `live_cap` of `oracle::admission`, from
-  `Interface.OracleFeedDepth`, for every answer of `classic_live_depth`: its error is passed on;
-  short data is refused; an accepted 6-decimal depth is at most the live depth and at most the
-  completed depth of every counted row; a counted row whose window is not ready refuses; a
-  9-decimal depth is the conversion of the rows' depth through the snapshot's lower bound; every
-  refusal of `feed_depth_usd` is one of its refusals with their codes (short data, the first
-  refusing row, then a missing configuration, a quotation in neither 6 nor 9 decimals, a missing
-  lower bound, a conversion that refuses), each of which refuses; an
-  accepted live cap is the budget of that depth and never passes the FeedOI cap; `live_cap` refuses
-  exactly on a refusal of that feed depth (same code) or on a budget product that leaves 128 bits
-  (`InvalidAccountData`).
--/
+
 module
 public import Interface.OracleFeedDepth
+
+/-!
+# Headline theorems on the extracted `feed_depth_usd` and `live_cap` of `oracle::admission`
+
+Headline theorems on the extracted `feed_depth_usd` and `live_cap` of `oracle::admission`, from
+`Interface.OracleFeedDepth`, for every answer of `classic_live_depth`: its error is passed on;
+short data is refused; an accepted 6-decimal depth is at most the live depth and at most the
+completed depth of every counted row; a counted row whose window is not ready refuses; a
+9-decimal depth is the conversion of the rows' depth through the snapshot's lower bound; every
+refusal of `feed_depth_usd` is one of its refusals with their codes (short data, the first
+refusing row, then a missing configuration, a quotation in neither 6 nor 9 decimals, a missing
+lower bound, a conversion that refuses), each of which refuses; an
+accepted live cap is the budget of that depth and never passes the FeedOI cap; `live_cap` refuses
+exactly on a refusal of that feed depth (same code) or on a budget product that leaves 128 bits
+(`InvalidAccountData`).
+
+The theorems take the `Refines` statements of `Interface.OracleFeedDepth` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

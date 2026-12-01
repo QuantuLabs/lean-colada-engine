@@ -3,19 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted Open fee of `accounting/position.rs`, from
-  `Interface.OpenFee` and the specification of `Spec/OpenFee.lean`. For `candidate_open_pool_fee`:
-  the charge, the debit and the protocol and creator atoms in integers, with their rounding (the
-  debit rounded up at the low price bound, the two shares rounded down at the high bound); where
-  the debited atoms go, none created or lost; the charge of a zero rate and of a zero charge; its
-  first refusals in the order of the Rust. For its two callers: the atoms of the trader moved by
-  the allocation and by the fee, none created or lost; their refusals before the fee, in the order
-  of the Rust; after the Open allocation, the answer is the fee's. For the three: with a protocol
-  share and a creator share of at most 10,000 bps together, no refusal with `Underflow`.
--/
+
 module
 public import Interface.OpenFee
+
+/-!
+# Headline theorems on the extracted Open fee of `accounting/position.rs`
+
+Headline theorems on the extracted Open fee of `accounting/position.rs`, from
+`Interface.OpenFee` and the specification of `Spec/OpenFee.lean`. For `candidate_open_pool_fee`:
+the charge, the debit and the protocol and creator atoms in integers, with their rounding (the
+debit rounded up at the low price bound, the two shares rounded down at the high bound); where
+the debited atoms go, none created or lost; the charge of a zero rate and of a zero charge; its
+first refusals in the order of the Rust. For its two callers: the atoms of the trader moved by
+the allocation and by the fee, none created or lost; their refusals before the fee, in the order
+of the Rust; after the Open allocation, the answer is the fee's. For the three: with a protocol
+share and a creator share of at most 10,000 bps together, no refusal with `Underflow`.
+
+The theorems take the `Refines` statements of `Interface.OpenFee` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

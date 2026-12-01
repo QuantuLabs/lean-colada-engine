@@ -3,14 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `candidate_enter_terminal_observation_only_vnext`
-  (programs/engine at commit d8a4d29f), from `Interface.TerminalEntry` and the properties in
-  `Props/TerminalEntry.lean`. An account is read through the fields the entry reads (`sol`).
--/
+
 module
 public import Interface.TerminalEntry
 public import Props.TerminalEntry
+
+/-!
+# Headline theorems on the extracted `candidate_enter_terminal_observation_only_vnext`
+
+Headline theorems on the extracted `candidate_enter_terminal_observation_only_vnext`
+(programs/engine at commit d8a4d29f), from `Interface.TerminalEntry` and the properties in
+`Props/TerminalEntry.lean`. An account is read through the fields the entry reads (`sol`).
+
+Rust source: `accounting/terminal.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.TerminalEntry` gives it.
+
+The theorems take the `Refines` statements of `Interface.TerminalEntry` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

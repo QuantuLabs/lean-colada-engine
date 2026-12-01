@@ -3,16 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Specification of the byte writers, readers and checks of `state/accounts.rs` that the account
-  encoders and decoders call, at the program candidate d8a4d29f: the bytes a writer puts at an
-  offset (`leBytes`, a number as little-endian bytes; `twos`, a signed number as its two's
-  complement), what a sequence of writes leaves in the output when one of them does not fit
-  (`putAll`), the signed value of little-endian bytes (`signed`), and the two checks
-  `require_zero` (`requireZero`) and `decode_header` (`decodeHeader`). Bytes are their values. A
-  refusal is the code of its error.
--/
+
 module
+
+/-!
+# Specification of the byte writers of `state/accounts.rs`
+
+Specification of the byte writers, readers and checks of `state/accounts.rs` that the account
+encoders and decoders call, at the program candidate d8a4d29f: the bytes a writer puts at an
+offset (`leBytes`, a number as little-endian bytes; `twos`, a signed number as its two's
+complement), what a sequence of writes leaves in the output when one of them does not fit
+(`putAll`), the signed value of little-endian bytes (`signed`), and the two checks
+`require_zero` (`requireZero`) and `decode_header` (`decodeHeader`). Bytes are their values. A
+refusal is the code of its error.
+-/
+
 @[expose] public section
 
 namespace RealSpec.AccountsWrite

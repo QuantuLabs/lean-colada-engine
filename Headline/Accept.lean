@@ -3,15 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `candidate_accept_joint_observation_secure_vnext`
-  (programs/engine at commit d8a4d29f), from `Interface.Accept` and the properties in
-  `Props/Accept.lean`, on every input on which the encoder returns for the account and for the
-  candidate: what an answer that is not a refusal requires; when the function writes nothing;
-  what a commit writes; and the refusal of mismatched secure references.
--/
+
 module
 public import Interface.Accept
+
+/-!
+# Headline theorems on the extracted `candidate_accept_joint_observation_secure_vnext`
+
+Headline theorems on the extracted `candidate_accept_joint_observation_secure_vnext`
+(programs/engine at commit d8a4d29f), from `Interface.Accept` and the properties in
+`Props/Accept.lean`, on every input on which the encoder returns for the account and for the
+candidate: what an answer that is not a refusal requires; when the function writes nothing;
+what a commit writes; and the refusal of mismatched secure references.
+
+Rust source: `accounting/solvency.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.Accept` gives it.
+
+The theorems take the `Refines` statements of `Interface.Accept` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

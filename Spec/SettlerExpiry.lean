@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the settler reward exits of `accounting/liquidation.rs` (programs/engine at
-  the program candidate d8a4d29f): `candidate_reclassify_frozen_settler_rewards`
-  (liquidation.rs:423), on integers; nothing here is extracted. A market margin account holds the
-  settler rewards still pending; once the market is settled and its terminal claims are ready, the
-  pending rewards go to the market creator as surplus. The answers of the encoder of the margin
-  account, on the margin and on the candidate, are parameters: `none` when it encodes, `some c`
-  when it refuses with the error code `c`.
--/
+
 module
+
+/-!
+# Hand specification of the settler reward exits of `accounting/liquidation.rs`
+
+Hand specification of the settler reward exits of `accounting/liquidation.rs` (programs/engine at
+the program candidate d8a4d29f): `candidate_reclassify_frozen_settler_rewards`
+(liquidation.rs:423), on integers; nothing here is extracted. A market margin account holds the
+settler rewards still pending; once the market is settled and its terminal claims are ready, the
+pending rewards go to the market creator as surplus. The answers of the encoder of the margin
+account, on the margin and on the candidate, are parameters: `none` when it encodes, `some c`
+when it refuses with the error code `c`.
+
+A hand-written model: `Interface.SettlerExpiry` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 set_option linter.deprecated false

@@ -3,13 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted session arithmetic of `session.rs`, from
-  `Interface.SessionArith` and the specifications of `Spec/SessionArithM.lean` and
-  `Spec/SessionM.lean`.
--/
+
 module
 public import Interface.SessionArith
+
+/-!
+# Headline theorems on the extracted session arithmetic of `session.rs`
+
+Headline theorems on the extracted session arithmetic of `session.rs`, from
+`Interface.SessionArith` and the specifications of `Spec/SessionArithM.lean` and
+`Spec/SessionM.lean`.
+
+The theorems take the `Refines` statements of `Interface.SessionArith` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 set_option linter.deprecated false
 open Aeneas Aeneas.Std Result

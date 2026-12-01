@@ -3,12 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted checks of `Interface.SolvencyCheck`, from the specification
-  of `Spec/SolvencyCheck.lean`.
--/
+
 module
 public import Interface.SolvencyCheck
+
+/-!
+# Headline theorems on the extracted checks of `Interface.SolvencyCheck`
+
+Headline theorems on the extracted checks of `Interface.SolvencyCheck`, from the specification
+of `Spec/SolvencyCheck.lean`.
+
+Rust source: `accounting/solvency.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.SolvencyCheck` gives it.
+
+The theorems take the `Refines` statements of `Interface.SolvencyCheck` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

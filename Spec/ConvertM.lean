@@ -3,14 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Module copy of the hand specifications `ColadaEngine/Spec/Convert.lean` (the conversions between
-  quote amounts and collateral atoms) and `Spec/ConvertBasic.lean` (`compose_dispersion_bps`), for
-  the Lean `module` proofs: the same declarations word for word, in the namespaces `ColadaEngineM`
-  and `RealSpec.ConvertM`.
--/
+
 module
 public import Spec.FundingM
+
+/-!
+# Conversions between quote amounts and collateral atoms (module copy)
+
+Module copy of the hand specifications `ColadaEngine/Spec/Convert.lean` (the conversions between
+quote amounts and collateral atoms) and `Spec/ConvertBasic.lean` (`compose_dispersion_bps`), for
+the Lean `module` proofs: the same declarations word for word, in the namespaces `ColadaEngineM`
+and `RealSpec.ConvertM`.
+
+Rust source: `colada-engine/src/math.rs` at commit 5a45cbd for the conversions, as
+`ColadaEngine.Spec.Convert` gives it; `programs/engine/src/convert.rs` at commit 8f7606dd for
+`compose_dispersion_bps`, as `Spec.ConvertBasic` gives it.
+
+A hand-written model: `Interface.Convert` and `Interface.ExpireExact` state the equality of the
+extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace ColadaEngineM

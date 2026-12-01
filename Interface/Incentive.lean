@@ -3,21 +3,29 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted forced-close and terminal incentives of `accounting/liquidation.rs`,
-  programs/engine at commit d8a4d29f: `apply_forced_close_incentive_vnext` (liquidation.rs:321),
-  `apply_terminal_liquidation_incentive_vnext` (:370) and
-  `apply_terminal_settlement_incentive_vnext` (:399), with the surplus route of a terminal finalize
-  `route_closed_terminal_surplus_vnext` (terminal.rs:558) and the close-only valuation test
-  `close_only_valuation_live_vnext` (liquidation.rs:280). The three plans and the joint
-  observation are abstract, read through the fields the functions read and write; `setL`, `setP`,
-  `setT`, `setF` and `setS` write those fields and nothing else (`setL` also writes the status
-  `Liquidated`). What each function returns is stated against `Spec/Incentive.lean`, an
-  `EngineError` read as its code (`Custom(n)` as `n`).
--/
+
 module
 public import Interface.Basic
 public import Spec.Incentive
+
+/-!
+# Interface of the extracted forced-close and terminal incentives of `accounting/liquidation.rs`
+
+Interface of the extracted forced-close and terminal incentives of `accounting/liquidation.rs`,
+programs/engine at commit d8a4d29f: `apply_forced_close_incentive_vnext` (liquidation.rs:321),
+`apply_terminal_liquidation_incentive_vnext` (:370) and
+`apply_terminal_settlement_incentive_vnext` (:399), with the surplus route of a terminal finalize
+`route_closed_terminal_surplus_vnext` (terminal.rs:558) and the close-only valuation test
+`close_only_valuation_live_vnext` (liquidation.rs:280). The three plans and the joint
+observation are abstract, read through the fields the functions read and write; `setL`, `setP`,
+`setT`, `setF` and `setS` write those fields and nothing else (`setL` also writes the status
+`Liquidated`). What each function returns is stated against `Spec/Incentive.lean`, an
+`EngineError` read as its code (`Custom(n)` as `n`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,21 +3,29 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted functions of `oracle/frontier.rs` (programs/engine, program candidate
-  edba36ea, engine tree d8a4d29f): the byte readers `u16a`, `u32a`, `u64a`, `zero`, the rule check
-  `need`, `kind_of`, the decoders `decode_f1` and `decode_o1`, the checks `validate_f1`,
-  `validate_o1`, `validate_frontier`, `deep_slots_ok`, `reader_block_ok`, `has_f1` and
-  `validate_witness`. A byte string is read as the list of its byte values; a rule (`&'static str`)
-  is read as the `Rule` of `Spec/OracleFrontier.lean` whose name it is; the `F1Facts` and
-  `O1Facts` records are read field by field.
--/
+
 module
 public import Spec.OracleFrontier
 public import Aeneas.Std.Slice
 public import Aeneas.Std.Array
 public import Aeneas.Std.String
 public import Aeneas.Std.Core.Result
+
+/-!
+# Interface of the extracted functions of `oracle/frontier.rs`
+
+Interface of the extracted functions of `oracle/frontier.rs` (programs/engine, program candidate
+edba36ea, engine tree d8a4d29f): the byte readers `u16a`, `u32a`, `u64a`, `zero`, the rule check
+`need`, `kind_of`, the decoders `decode_f1` and `decode_o1`, the checks `validate_f1`,
+`validate_o1`, `validate_frontier`, `deep_slots_ok`, `reader_block_ok`, `has_f1` and
+`validate_witness`. A byte string is read as the list of its byte values; a rule (`&'static str`)
+is read as the `Rule` of `Spec/OracleFrontier.lean` whose name it is; the `F1Facts` and
+`O1Facts` records are read field by field.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

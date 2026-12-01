@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the USD depth of a classic feed and of the live trade-time cap of a
-  quality-admitted FeedOI (programs/engine/src/oracle/admission.rs:59-93, engine tree d8a4d29f):
-  `feed_depth_usd` and `live_cap`, as a Lean `module`. Integers and byte lists only, nothing
-  extracted. The answer of `oracle::evidence::classic_live_depth` (the live depth, or its error
-  code) is an input.
--/
+
 module
 public import Spec.OracleCaps
 public import Spec.OracleBudget
+
+/-!
+# Hand specification of `feed_depth_usd` and `live_cap` of `oracle::admission`
+
+Hand specification of the USD depth of a classic feed and of the live trade-time cap of a
+quality-admitted FeedOI (programs/engine/src/oracle/admission.rs:59-93, engine tree d8a4d29f):
+`feed_depth_usd` and `live_cap`, as a Lean `module`. Integers and byte lists only, nothing
+extracted. The answer of `oracle::evidence::classic_live_depth` (the live depth, or its error
+code) is an input.
+
+A hand-written model: `Interface.OracleFeedDepth` states the equality of the extracted functions
+with it.
+-/
+
 @[expose] public section
 
 namespace Spec.OracleFeedDepth

@@ -3,23 +3,30 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `candidate_freeze_terminal_coverage_core_vnext`
-  (accounting/terminal.rs:332) at the program candidate d8a4d29f: the link between the market
-  margin account and the market solvency account, then seventeen tests (a settled market with no
-  allocated user atoms and no pending settler reward; a terminal solvency account in its collecting
-  phase, with no funding freeze slot, terminal asset, coverage or terminal prices written yet; no
-  matcher inventory or obligation; no position obligation, open liability bound or gross
-  aggregate). Then the quote value of the backing at the collateral's lower price, as
-  `quote_e6_floor_wide` answers (a parameter: its value or the code of its error), narrowed to 64
-  bits as `try_u64().unwrap_or(u64::MAX)` reads it and capped at the terminal positive quote total:
-  the terminal asset. Its coverage is the asset over the total in Q64, rounded down, and `2^64` for
-  a total of 0; with a funded loss, a coverage other than `2^64` is refused. Integers, no extracted
-  code; the accounts are read through the fields the function reads. The fields the function
-  writes are stated in `Interface/FreezeCore.lean`. A refusal is the code of its error.
--/
+
 module
 public import Spec.CloseoutCap
+
+/-!
+# Hand specification of `candidate_freeze_terminal_coverage_core_vnext`
+
+Hand specification of `candidate_freeze_terminal_coverage_core_vnext`
+(accounting/terminal.rs:332) at the program candidate d8a4d29f: the link between the market
+margin account and the market solvency account, then seventeen tests (a settled market with no
+allocated user atoms and no pending settler reward; a terminal solvency account in its collecting
+phase, with no funding freeze slot, terminal asset, coverage or terminal prices written yet; no
+matcher inventory or obligation; no position obligation, open liability bound or gross
+aggregate). Then the quote value of the backing at the collateral's lower price, as
+`quote_e6_floor_wide` answers (a parameter: its value or the code of its error), narrowed to 64
+bits as `try_u64().unwrap_or(u64::MAX)` reads it and capped at the terminal positive quote total:
+the terminal asset. Its coverage is the asset over the total in Q64, rounded down, and `2^64` for
+a total of 0; with a funded loss, a coverage other than `2^64` is refused. Integers, no extracted
+code; the accounts are read through the fields the function reads. The fields the function
+writes are stated in `Interface/FreezeCore.lean`. A refusal is the code of its error.
+
+A hand-written model: `Interface.FreezeCore` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.FreezeCoreM

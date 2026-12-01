@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The extraction of `oracle::route` of `Interface/RouteRest.lean` with its two `caps` callees,
-  `caps::sampled_floor_usdc` (caps.rs:55) and `caps::overlap` (caps.rs:89), no longer taken as any
-  function: `Refines` asks the statements of `Interface/RouteRest.lean`, and that the two callees
-  return on every input (never panicking, never failing an arithmetic check) their specification
-  in `Spec/RouteRestCapsM.lean`, `InvalidAccountData` where it answers `none`; `overlap` on the
-  pair of legs the route passes it (route.rs:266, :296).
--/
+
 module
 public import Interface.RouteRest
 public import Spec.RouteRestCapsM
+
+/-!
+# Interface of the `oracle::route` extraction with its two `caps` callees
+
+The extraction of `oracle::route` of `Interface/RouteRest.lean` with its two `caps` callees,
+`caps::sampled_floor_usdc` (caps.rs:55) and `caps::overlap` (caps.rs:89), no longer taken as any
+function: `Refines` asks the statements of `Interface/RouteRest.lean`, and that the two callees
+return on every input (never panicking, never failing an arithmetic check) their specification
+in `Spec/RouteRestCapsM.lean`, `InvalidAccountData` where it answers `none`; `overlap` on the
+pair of legs the route passes it (route.rs:266, :296).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

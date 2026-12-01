@@ -3,12 +3,20 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Module copy of the reused hand specifications `ColadaEngine/Spec/Basic.lean` and
-  `ColadaEngine/Spec/Funding.lean`, for the Lean `module` proofs: the same declarations word for
-  word, in the namespaces `ColadaEngineM` and `ColadaEngineM.Funding`.
--/
+
 module
+
+/-!
+# Specifications of the constants and the funding functions (module copy)
+
+Module copy of the reused hand specifications `ColadaEngine/Spec/Basic.lean` and
+`ColadaEngine/Spec/Funding.lean`, for the Lean `module` proofs: the same declarations word for
+word, in the namespaces `ColadaEngineM` and `ColadaEngineM.Funding`.
+
+Rust source: `math.rs` and `funding.rs` under `colada-engine/src` at commit 5a45cbd, as
+`ColadaEngine.Spec.Basic` gives it.
+-/
+
 @[expose] public section
 
 /-

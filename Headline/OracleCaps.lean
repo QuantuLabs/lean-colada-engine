@@ -3,13 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted readers, caps and leg supports of `oracle::caps`, from
-  `Interface.OracleCaps`: each cap is its stated bound and is applied exactly when its condition
-  holds; each refusal comes with its condition.
--/
+
 module
 public import Interface.OracleCaps
+
+/-!
+# Headline theorems on the extracted readers, caps and leg supports of `oracle::caps`
+
+Headline theorems on the extracted readers, caps and leg supports of `oracle::caps`, from
+`Interface.OracleCaps`: each cap is its stated bound and is applied exactly when its condition
+holds; each refusal comes with its condition.
+
+The theorems take the `Refines` statements of `Interface.OracleCaps` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

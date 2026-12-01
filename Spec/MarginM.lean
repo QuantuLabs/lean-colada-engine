@@ -3,14 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Module copy of the hand specifications `ColadaEngine/Spec/Margin.lean` (the margin requirements
-  and the admission table of margin pairs, `margin.rs`) and `Spec/MarginFunded.lean` (the funded
-  margin pair rule), for the Lean `module` proofs: the same declarations word for word, in the
-  namespaces `ColadaEngineM` and `RealSpec.MarginM`.
--/
+
 module
 public import Spec.FundingM
+
+/-!
+# Margin requirements and the funded margin pair rule (module copy)
+
+Module copy of the hand specifications `ColadaEngine/Spec/Margin.lean` (the margin requirements
+and the admission table of margin pairs, `margin.rs`) and `Spec/MarginFunded.lean` (the funded
+margin pair rule), for the Lean `module` proofs: the same declarations word for word, in the
+namespaces `ColadaEngineM` and `RealSpec.MarginM`.
+
+A hand-written model: `Interface.Margin` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace ColadaEngineM

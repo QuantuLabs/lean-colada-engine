@@ -3,18 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the Open fee of `accounting/position.rs` at the program candidate d8a4d29f:
-  `candidate_open_pool_fee` (:4), `candidate_open_allocation_with_pool_fee` (:103) and
-  `candidate_increase_allocation_with_pool_fee` (:186). The accounts and the candidates are
-  abstract. A market margin is read through the fields the three functions read or write (`rdG`,
-  as in `Interface/OpenAllocation.lean`), its creator fee share (`share`) and the rest of its fields
-  (`idG`); a trader bucket through four fields (`rdT`) and the rest (`idT`); a position through the
-  fields its shape check reads (`pos`) and its allocated atoms (`posAlloc`).
--/
+
 module
 public import Interface.Basic
 public import Spec.OpenFee
+
+/-!
+# Interface of the Open fee of `accounting/position.rs` at the program candidate d8a4d29f
+
+Interface of the Open fee of `accounting/position.rs` at the program candidate d8a4d29f:
+`candidate_open_pool_fee` (:4), `candidate_open_allocation_with_pool_fee` (:103) and
+`candidate_increase_allocation_with_pool_fee` (:186). The accounts and the candidates are
+abstract. A market margin is read through the fields the three functions read or write (`rdG`,
+as in `Interface/OpenAllocation.lean`), its creator fee share (`share`) and the rest of its fields
+(`idG`); a trader bucket through four fields (`rdT`) and the rest (`idT`); a position through the
+fields its shape check reads (`pos`) and its allocated atoms (`posAlloc`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

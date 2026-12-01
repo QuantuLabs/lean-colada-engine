@@ -3,13 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the wrapper `freezeW` (`Spec/FreezeM.lean`): a bucket or a position that fails a
-  test is refused with `OperationSequenceMismatch`, and otherwise the answer is the freeze's; the
-  tests read as conjunctions.
--/
+
 module
 public import Spec.FreezeM
+
+/-!
+# Properties of the wrapper `freezeW`
+
+Properties of the wrapper `freezeW` (`Spec/FreezeM.lean`): a bucket or a position that fails a
+test is refused with `OperationSequenceMismatch`, and otherwise the answer is the freeze's; the
+tests read as conjunctions.
+
+Rust source: `accounting/terminal.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.FreezeM` gives it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.FreezeM

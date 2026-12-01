@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted market admission rules of `quote/policy.rs` and the guard order of
-  `quote/guard.rs`, programs/engine at the program candidate 006d4f53 (the same extraction at
-  d8a4d29f): the oracle flag tests, the routeability, risk tier, cap safety, policy tier,
-  temporal depth and margin pair rules, the guard precedence and the numeric envelope.
--/
+
 module
 public import Interface.Basic
 public import Spec.PolicyM
+
+/-!
+# Interface of the admission rules of `quote/policy.rs` and the guard order of `quote/guard.rs`
+
+Interface of the extracted market admission rules of `quote/policy.rs` and the guard order of
+`quote/guard.rs`, programs/engine at the program candidate 006d4f53 (the same extraction at
+d8a4d29f): the oracle flag tests, the routeability, risk tier, cap safety, policy tier,
+temporal depth and margin pair rules, the guard precedence and the numeric envelope.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

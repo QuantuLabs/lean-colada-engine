@@ -3,12 +3,16 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the hand specification of a full quote (`RealSpec.Quote.quoteExecution`): the
-  premium-cap invariant, the saturating-mode domain, the execution price bounds and the flat case.
-  Pure integer arithmetic.
--/
+
 import Props.QuoteProps
+
+/-!
+# Properties of the hand specification of a full quote
+
+Properties of the hand specification of a full quote (`RealSpec.Quote.quoteExecution`): the
+premium-cap invariant, the saturating-mode domain, the execution price bounds and the flat case.
+Pure integer arithmetic.
+-/
 
 namespace RealSpec.Quote
 set_option linter.deprecated false

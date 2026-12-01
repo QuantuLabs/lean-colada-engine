@@ -3,12 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted FeedOI budget and quality marker, from
-  `Interface.OracleBudget` and the properties in `Spec/OracleBudget.lean`.
--/
+
 module
 public import Interface.OracleBudget
+
+/-!
+# Headline theorems on the extracted FeedOI budget and quality marker
+
+Headline theorems on the extracted FeedOI budget and quality marker, from
+`Interface.OracleBudget` and the properties in `Spec/OracleBudget.lean`.
+
+Rust source: `oracle/admission.rs` under `programs/engine/src` at commit 8f7606dd, as
+`Interface.OracleBudget` gives it.
+
+The theorems take the `Refines` statements of `Interface.OracleBudget` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

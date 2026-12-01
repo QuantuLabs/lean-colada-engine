@@ -3,13 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the composite specification (`Spec/OracleComposite.lean`): what `layout` accepts
-  and where its rows lie, the degraded classes, the component span as a test on every component
-  slot, the snapshot age in its three branches, and the refusals with their conditions.
--/
+
 module
 public import Spec.OracleComposite
+
+/-!
+# Properties of the composite specification
+
+Properties of the composite specification (`Spec/OracleComposite.lean`): what `layout` accepts
+and where its rows lie, the degraded classes, the component span as a test on every component
+slot, the snapshot age in its three branches, and the refusals with their conditions.
+
+Rust source: `oracle/composite.rs` under `programs/engine/src` at commit edba36ea, as
+`Spec.OracleComposite` gives it.
+
+Proven on the specification only; `Headline.OracleComposite` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.OracleComposite

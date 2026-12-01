@@ -3,11 +3,15 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of the arithmetic of `session` (programs/engine/src/session.rs, commit
-  8f7606dd): loss magnitude, net return in basis points, terminal value, long-lived duration and
-  confidence score. Integers only, nothing extracted.
+
+/-!
+# Hand specification of the arithmetic of `session`
+
+Hand specification of the arithmetic of `session` (programs/engine/src/session.rs, commit
+8f7606dd): loss magnitude, net return in basis points, terminal value, long-lived duration and
+confidence score. Integers only, nothing extracted.
 -/
+
 namespace RealSpec.Session
 
 /-- `negative_pnl_abs` (session.rs:44): the magnitude of a loss, `0` for a gain. -/

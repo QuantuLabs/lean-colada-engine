@@ -3,12 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the secure reference step and the open breaker at the program candidate
-  006d4f53, from `Interface.SecureStep` and the properties of `Spec/SecureCandidateM.lean`.
--/
+
 module
 public import Interface.SecureStep
+
+/-!
+# Headline theorems on the secure reference step and the open breaker at 006d4f53
+
+Headline theorems on the secure reference step and the open breaker at the program candidate
+006d4f53, from `Interface.SecureStep` and the properties of `Spec/SecureCandidateM.lean`.
+
+Rust source: `secure.rs` under `programs/engine/src` at commit 006d4f53, as `Interface.SecureStep`
+gives it.
+
+The theorems take the `Refines` statements of `Interface.SecureStep` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

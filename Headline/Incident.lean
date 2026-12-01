@@ -3,12 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `candidate_enter_non_oracle_incident_vnext`, from
-  `Interface.Incident` and the specification of `Spec/Incident.lean`.
--/
+
 module
 public import Interface.Incident
+
+/-!
+# Headline theorems on the extracted `candidate_enter_non_oracle_incident_vnext`
+
+Headline theorems on the extracted `candidate_enter_non_oracle_incident_vnext`, from
+`Interface.Incident` and the specification of `Spec/Incident.lean`.
+
+Rust source: `accounting/liquidation.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.Incident` gives it.
+
+The theorems take the `Refines` statements of `Interface.Incident` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,14 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Module copy of the hand specification `Spec/PoolFee.lean`
-  (the LP fee checkpoint, `accounting/pool.rs`),
-  for the Lean `module` proofs: the same declarations word for word, in the namespace
-  `RealSpec.PoolFeeM`.
--/
+
 module
 public import Spec.PoolM
+
+/-!
+# Specification of the LP fee checkpoint of `accounting/pool.rs` (module copy)
+
+Module copy of the hand specification `Spec/PoolFee.lean`
+(the LP fee checkpoint, `accounting/pool.rs`),
+for the Lean `module` proofs: the same declarations word for word, in the namespace
+`RealSpec.PoolFeeM`.
+
+A hand-written model: `Interface.Pool` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 set_option linter.deprecated false

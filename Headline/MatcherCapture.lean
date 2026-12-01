@@ -3,13 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `TerminalEconomicPrestate::capture` (state/matcher.rs:681),
-  from `Interface.MatcherCapture`: it never fails, it copies the five fields, and it depends on
-  nothing else.
--/
+
 module
 public import Interface.MatcherCapture
+
+/-!
+# Headline theorems on the extracted `TerminalEconomicPrestate::capture`
+
+Headline theorems on the extracted `TerminalEconomicPrestate::capture` (state/matcher.rs:681),
+from `Interface.MatcherCapture`: it never fails, it copies the five fields, and it depends on
+nothing else.
+
+The theorems take the `Refines` statements of `Interface.MatcherCapture` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The extracted `num::u256` functions of `U256` that have no limb loop over `iter_mut`, at commit
-  8f7606dd: `from_u64` (u256.rs:13), `from_u128` (u256.rs:17), `from_limbs_le` (u256.rs:21),
-  `compare` (u256.rs:25), `checked_shl_64` (u256.rs:89), `bit` (u256.rs:96) and `try_u64`
-  (u256.rs:158): their signatures and what each one returns. A `U256` is its four 64-bit limbs,
-  least significant first; `MathError` is read as `Interface.Error.MathErr`.
--/
+
 module
 public import Interface.Error
 public import Aeneas.Std.Array
+
+/-!
+# Interface of the `num::u256` functions with no limb loop over `iter_mut`
+
+The extracted `num::u256` functions of `U256` that have no limb loop over `iter_mut`, at commit
+8f7606dd: `from_u64` (u256.rs:13), `from_u128` (u256.rs:17), `from_limbs_le` (u256.rs:21),
+`compare` (u256.rs:25), `checked_shl_64` (u256.rs:89), `bit` (u256.rs:96) and `try_u64`
+(u256.rs:158): their signatures and what each one returns. A `U256` is its four 64-bit limbs,
+least significant first; `MathError` is read as `Interface.Error.MathErr`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

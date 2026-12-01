@@ -3,14 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the stored-evidence specification (`Spec/OracleStored.lean`): an observation is
-  accepted exactly inside its age and slot bounds, a Live acceptance is also a voluntary stored
-  one, the freshness flag is bit 7 and reads back, and the persisted cells mean what the topology
-  bit and the mask say, with one encoding for each answer.
--/
+
 module
 public import Spec.OracleStored
+
+/-!
+# Properties of the stored-evidence specification
+
+Properties of the stored-evidence specification (`Spec/OracleStored.lean`): an observation is
+accepted exactly inside its age and slot bounds, a Live acceptance is also a voluntary stored
+one, the freshness flag is bit 7 and reads back, and the persisted cells mean what the topology
+bit and the mask say, with one encoding for each answer.
+
+Rust source: `oracle/stored.rs` under `programs/engine/src` at commit edba36ea, as
+`Spec.OracleStored` gives it.
+
+Proven on the specification only; `Headline.OracleStored` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.OracleStored

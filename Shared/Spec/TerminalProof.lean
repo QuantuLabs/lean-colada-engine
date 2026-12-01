@@ -3,12 +3,20 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `terminal_proof::validate_lifecycle`
-  (programs/shared/src/terminal_proof.rs:130), colada-shared at the program candidate edba36ea, as a
-  Lean `module`. Byte lists, nothing extracted.
--/
+
 module
+
+/-!
+# Hand specification of `terminal_proof::validate_lifecycle`
+
+Hand specification of `terminal_proof::validate_lifecycle`
+(programs/shared/src/terminal_proof.rs:130), colada-shared at the program candidate edba36ea, as a
+Lean `module`. Byte lists, nothing extracted.
+
+A hand-written model: `Shared.Interface.TerminalProof` states the equality of the extracted
+functions with it.
+-/
+
 @[expose] public section
 namespace Shared.Spec.TerminalProof
 

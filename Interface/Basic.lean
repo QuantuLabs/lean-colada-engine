@@ -3,15 +3,19 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  How an extracted function's answer is read at the level of a specification. Each
-  `Interface/<Module>.lean` lists extracted functions with the signatures Aeneas gives them and
-  states, with `Refines`, what each one returns. The private overlay instantiates those
-  structures with the extracted model and proves the statements; nothing here is extracted.
--/
+
 module
 public import Aeneas.Std.Scalar
 public import Aeneas.Std.Core.Result
+
+/-!
+# How an extracted function's answer is read at the level of a specification
+
+Each `Interface/<Module>.lean` lists extracted functions with the signatures Aeneas gives them and
+states, with `Refines`, what each one returns. The private overlay instantiates those structures
+with the extracted model and proves the statements; nothing here is extracted.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,19 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of two extracted functions of `accounting/solvency.rs` on a full close, programs/engine
-  at commit d8a4d29f: `spend_funded_loss` (solvency.rs:530) and
-  `apply_live_close_full_solvency_plan` (:277). The market solvency account, the position, the
-  funded loss, the observation, the funding accrual candidate, the live liability candidate and
-  the close plan are abstract, read through the fields these functions read or write; a solvency
-  account is also read through the rest of its fields (`idS`). What `spend_funded_loss` returns is
-  stated against `Spec/SolvencyClose.lean`, an `EngineError` read as its code; what
-  `apply_live_close_full_solvency_plan` writes is stated field by field.
--/
+
 module
 public import Interface.Basic
 public import Spec.SolvencyClose
+
+/-!
+# Interface of two extracted functions of `accounting/solvency.rs` on a full close
+
+Interface of two extracted functions of `accounting/solvency.rs` on a full close, programs/engine
+at commit d8a4d29f: `spend_funded_loss` (solvency.rs:530) and
+`apply_live_close_full_solvency_plan` (:277). The market solvency account, the position, the
+funded loss, the observation, the funding accrual candidate, the live liability candidate and
+the close plan are abstract, read through the fields these functions read or write; a solvency
+account is also read through the rest of its fields (`idS`). What `spend_funded_loss` returns is
+stated against `Spec/SolvencyClose.lean`, an `EngineError` read as its code; what
+`apply_live_close_full_solvency_plan` writes is stated field by field.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

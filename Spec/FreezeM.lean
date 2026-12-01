@@ -3,20 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `candidate_freeze_terminal_coverage_vnext` (accounting/terminal.rs:285) at
-  the program candidate d8a4d29f: tests on the trader's owner bucket and position, then the freeze
-  of `Spec/FreezeCoreM.lean`. The bucket holds no allocated atoms and no open unsettled position;
-  the position holds no size, entry price, entry notional, funding checkpoint, funding remainder or
-  allocated atoms, and it is collected or finalized, or initialized with nothing written (no PnL
-  remainder, locked fee, locked minimum PnL for the fee, terminal gross credit, open, final or
-  terminal transition nonce, trading session, authorization lane, lane sequence or lane id). A
-  failed test is refused with `OperationSequenceMismatch`, before the link and the seventeen tests
-  of the freeze; otherwise the answer is the freeze's. Integers, no extracted code; the bucket and
-  the position are read through the fields the function reads.
--/
+
 module
 public import Spec.FreezeCoreM
+
+/-!
+# Hand specification of `candidate_freeze_terminal_coverage_vnext`
+
+Hand specification of `candidate_freeze_terminal_coverage_vnext` (accounting/terminal.rs:285) at
+the program candidate d8a4d29f: tests on the trader's owner bucket and position, then the freeze
+of `Spec/FreezeCoreM.lean`. The bucket holds no allocated atoms and no open unsettled position;
+the position holds no size, entry price, entry notional, funding checkpoint, funding remainder or
+allocated atoms, and it is collected or finalized, or initialized with nothing written (no PnL
+remainder, locked fee, locked minimum PnL for the fee, terminal gross credit, open, final or
+terminal transition nonce, trading session, authorization lane, lane sequence or lane id). A
+failed test is refused with `OperationSequenceMismatch`, before the link and the seventeen tests
+of the freeze; otherwise the answer is the freeze's. Integers, no extracted code; the bucket and
+the position are read through the fields the function reads.
+-/
+
 @[expose] public section
 
 namespace RealSpec.FreezeM

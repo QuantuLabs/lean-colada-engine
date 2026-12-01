@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the specification of the account byte writers and checks
-  (`Spec/AccountsWrite.lean`): the length and value of `leBytes`, and a list of bytes as the
-  `leBytes` of its value; a written piece is read back at
-  its offset and leaves every other byte as it was; a sequence of writes keeps the length of the
-  output and writes every piece exactly when every piece fits; adjacent pieces are one piece, so
-  the pieces of `write_u192`, `encode_header` and `encode_prefix` are one piece each when they
-  fit; `signed` undoes `twos` on the numbers of each width.
--/
+
 module
 public import Spec.AccountsWrite
+
+/-!
+# Properties of the specification of the account byte writers and checks
+
+Properties of the specification of the account byte writers and checks
+(`Spec/AccountsWrite.lean`): the length and value of `leBytes`, and a list of bytes as the
+`leBytes` of its value; a written piece is read back at
+its offset and leaves every other byte as it was; a sequence of writes keeps the length of the
+output and writes every piece exactly when every piece fits; adjacent pieces are one piece, so
+the pieces of `write_u192`, `encode_header` and `encode_prefix` are one piece each when they
+fit; `signed` undoes `twos` on the numbers of each width.
+
+Rust source: `state/accounts.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.AccountsWrite` gives it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.AccountsWrite

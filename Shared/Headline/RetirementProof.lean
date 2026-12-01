@@ -3,14 +3,22 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `retirement_proof::flat` (retirement_proof.rs:10) and `zero`
-  (retirement_proof.rs:4), from `Shared.Interface.RetirementProof`, the specification of
-  `Shared/Spec/RetirementProof.lean` and its properties (`Shared/Props/RetirementProof.lean`).
--/
+
 module
 public import Shared.Interface.RetirementProof
 public import Shared.Props.RetirementProof
+
+/-!
+# Headline theorems on the extracted `retirement_proof::flat`
+
+Headline theorems on the extracted `retirement_proof::flat` (retirement_proof.rs:10) and `zero`
+(retirement_proof.rs:4), from `Shared.Interface.RetirementProof`, the specification of
+`Shared/Spec/RetirementProof.lean` and its properties (`Shared/Props/RetirementProof.lean`).
+
+The theorems take the `Refines` statements of `Shared.Interface.RetirementProof` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

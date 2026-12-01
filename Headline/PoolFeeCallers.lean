@@ -3,13 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the two extracted callers of the candidate Open fee, from
-  `Interface.PoolFeeCallers` and `Headline.PoolFee`.
--/
+
 module
 public import Interface.PoolFeeCallers
 public import Headline.PoolFee
+
+/-!
+# Headline theorems on the two extracted callers of the candidate Open fee
+
+Headline theorems on the two extracted callers of the candidate Open fee, from
+`Interface.PoolFeeCallers` and `Headline.PoolFee`.
+
+Rust source: `accounting/position.rs` under `programs/engine/src` at commit c28dc4d3, as
+`Interface.PoolFeeCallers` gives it.
+
+The theorems take the `Refines` statements of `Interface.PoolFeeCallers` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

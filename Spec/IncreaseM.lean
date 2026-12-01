@@ -3,18 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `candidate_increase_position` (accounting/position.rs:263) at the program
-  candidate d8a4d29f, on the shape check of `Spec/PositionShape.lean`, which it runs before its own
-  tests.
-  Integers, no extracted code; the position is read through the fields the function reads, and
-  the increase returns the fields it writes. The two `U256` operations the function calls are read
-  through their exact results: the product, and the quotient rounded up for a long and down for a
-  short (stated for the extracted operations in `Interface/U256Ops.lean`). A refusal is the code of
-  its error.
--/
+
 module
 public import Spec.DecreaseM
+
+/-!
+# Hand specification of `candidate_increase_position`
+
+Hand specification of `candidate_increase_position` (accounting/position.rs:263) at the program
+candidate d8a4d29f, on the shape check of `Spec/PositionShape.lean`, which it runs before its own
+tests.
+Integers, no extracted code; the position is read through the fields the function reads, and
+the increase returns the fields it writes. The two `U256` operations the function calls are read
+through their exact results: the product, and the quotient rounded up for a long and down for a
+short (stated for the extracted operations in `Interface/U256Ops.lean`). A refusal is the code of
+its error.
+
+A hand-written model: `Interface.Increase` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.IncreaseM

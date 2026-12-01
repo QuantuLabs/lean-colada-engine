@@ -3,11 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Module copy of `Spec/RouteMimir.lean`, for the Lean `module` proofs: the same declarations word
-  for word, in the namespace `RealSpec.RouteMimirM`.
--/
+
 module
+
+/-!
+# Specification of `normalize_mimir_price_x64` and `pow10_u128` (module copy)
+
+Module copy of `Spec/RouteMimir.lean`, for the Lean `module` proofs: the same declarations word
+for word, in the namespace `RealSpec.RouteMimirM`.
+
+Rust source: `oracle/route.rs` under `programs/engine/src` at commit 8f7606dd, as `Spec.RouteMimir`
+gives it.
+
+A hand-written model: `Interface.RouteMimir` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.RouteMimirM

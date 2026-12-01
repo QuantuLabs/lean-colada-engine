@@ -3,18 +3,26 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted functions of `oracle/frontier.rs`, from
-  `Interface.OracleFrontier` and `Props/OracleFrontier.lean`: each check answers the first rule
-  that fails in the order of the code, refuses with a rule exactly when it is that first failing
-  rule (the 25 rule names are distinct) and accepts exactly when its rules hold; what a block that
-  `validate_frontier` or `reader_block_ok` accepts guarantees to its readers (an F1 block decodes
-  and its facts carry the rules, an O1 block decodes and names one of five bits, the witness
-  index); the reader dispatch, the deep slots, `has_f1` and the kinds of a code.
--/
+
 module
 public import Interface.OracleFrontier
 public import Props.OracleFrontier
+
+/-!
+# Headline theorems on the extracted functions of `oracle/frontier.rs`
+
+Headline theorems on the extracted functions of `oracle/frontier.rs`, from
+`Interface.OracleFrontier` and `Props/OracleFrontier.lean`: each check answers the first rule
+that fails in the order of the code, refuses with a rule exactly when it is that first failing
+rule (the 25 rule names are distinct) and accepts exactly when its rules hold; what a block that
+`validate_frontier` or `reader_block_ok` accepts guarantees to its readers (an F1 block decodes
+and its facts carry the rules, an O1 block decodes and names one of five bits, the witness
+index); the reader dispatch, the deep slots, `has_f1` and the kinds of a code.
+
+The theorems take the `Refines` statements of `Interface.OracleFrontier` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

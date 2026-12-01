@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted codec of the order intent record, `state/orders.rs`
-  (programs/engine at the program candidate d8a4d29f): `OrderIntentVNext::encode` (orders.rs:209)
-  and `OrderIntentVNext::decode` (orders.rs:314). The record type is abstract and read through
-  `view` as a `Spec.OrderIntentCodec.Record`.
--/
+
 module
 public import Interface.Basic
 public import Spec.OrderIntentCodec
 public import Aeneas.Std.Array
 public import Aeneas.Std.Slice
+
+/-!
+# Interface of the extracted codec of the order intent record, `state/orders.rs`
+
+Interface of the extracted codec of the order intent record, `state/orders.rs`
+(programs/engine at the program candidate d8a4d29f): `OrderIntentVNext::encode` (orders.rs:209)
+and `OrderIntentVNext::decode` (orders.rs:314). The record type is abstract and read through
+`view` as a `Spec.OrderIntentCodec.Record`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,16 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the exit steps of `Interface.BucketRing`: the statements of
-  `Headline/BucketApply.lean` with the ring applier and the margin encoder they call, with no
-  hypothesis on either. The rings a step writes are those `Interface.RingClaim.applyPlan` gives
-  on the bucket's rings and the step's ring plans, whose holdings `Headline/RingClaim.lean`
-  states.
--/
+
 module
 public import Interface.BucketRing
 public import Headline.BucketApply
+
+/-!
+# Headline theorems on the exit steps of `Interface.BucketRing`
+
+Headline theorems on the exit steps of `Interface.BucketRing`: the statements of
+`Headline/BucketApply.lean` with the ring applier and the margin encoder they call, with no
+hypothesis on either. The rings a step writes are those `Interface.RingClaim.applyPlan` gives
+on the bucket's rings and the step's ring plans, whose holdings `Headline/RingClaim.lean`
+states.
+
+Rust source: `accounting/close.rs`, `accounting/terminal.rs` and `state/accounts.rs` under
+`programs/engine/src` at commit d8a4d29f, as `Interface.BucketRing` gives it.
+
+The theorems take the `Refines` statements of `Interface.BucketRing` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

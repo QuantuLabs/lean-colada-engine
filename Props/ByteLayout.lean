@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Bytes laid out piece by piece, for the layout statements of the account codecs: two byte strings
-  that agree on a piece agree at each index of it; two pieces of zero bytes over the same range are
-  equal. Pure Lean on the lists of the Aeneas library.
--/
+
 module
 public import Interface.Basic
 public import Aeneas.Std.Array
 public import Aeneas.Std.Slice
+
+/-!
+# Bytes laid out piece by piece, for the layout statements of the account codecs
+
+Bytes laid out piece by piece, for the layout statements of the account codecs: two byte strings
+that agree on a piece agree at each index of it; two pieces of zero bytes over the same range are
+equal. Pure Lean on the lists of the Aeneas library.
+
+Proven on the specification only; `Headline.PositionCodec` and `Headline.SolvencyCodec` state them
+on the extracted functions.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std
 

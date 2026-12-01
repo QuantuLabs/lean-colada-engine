@@ -3,16 +3,27 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the eight extracted cross collateral moves with their two account
-  encoders (programs/engine at commit d8a4d29f), from `Interface.CrossMEnc` and
-  `Props/CrossMEnc.lean`: on accounts that pass their encoders' checks, no move is refused by an
-  encoder, and each returns exactly what `Spec/CrossM.lean` says; on a bucket, or an allocation's
-  keys, that fail them, every move that would write is refused with `InvalidAccountData`.
--/
+
 module
 public import Interface.CrossMEnc
 public import Props.CrossMEnc
+
+/-!
+# Headline theorems on the eight extracted cross collateral moves with their two account encoders
+
+Headline theorems on the eight extracted cross collateral moves with their two account
+encoders (programs/engine at commit d8a4d29f), from `Interface.CrossMEnc` and
+`Props/CrossMEnc.lean`: on accounts that pass their encoders' checks, no move is refused by an
+encoder, and each returns exactly what `Spec/CrossM.lean` says; on a bucket, or an allocation's
+keys, that fail them, every move that would write is refused with `InvalidAccountData`.
+
+Rust source: `cross.rs` and `state/cross.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.CrossMEnc` gives it.
+
+The theorems take the `Refines` statements of `Interface.CrossMEnc` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

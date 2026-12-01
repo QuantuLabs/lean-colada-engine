@@ -3,12 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `candidate_cross_principal`, `candidate_cross_decrease` and
-  `candidate_cross_pending_return`, from `Interface.CrossCalls`.
--/
+
 module
 public import Interface.CrossCalls
+
+/-!
+# Headline theorems on the extracted `candidate_cross_principal`
+
+Headline theorems on the extracted `candidate_cross_principal`, `candidate_cross_decrease` and
+`candidate_cross_pending_return`, from `Interface.CrossCalls`.
+
+Rust source: `cross.rs` under `programs/engine/src` at commit d8a4d29f, as `Interface.CrossCalls`
+gives it.
+
+The theorems take the `Refines` statements of `Interface.CrossCalls` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

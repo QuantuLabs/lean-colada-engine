@@ -3,13 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on `accounting::solvency::step_side` at 006d4f53, from
-  `Interface.SolvStep`: the bound that `long_entry_max` keeps on the entry prices of the open longs,
-  which the close path reads (close.rs:168).
--/
+
 module
 public import Interface.SolvStep
+
+/-!
+# Headline theorems on `accounting::solvency::step_side` at 006d4f53
+
+Headline theorems on `accounting::solvency::step_side` at 006d4f53, from
+`Interface.SolvStep`: the bound that `long_entry_max` keeps on the entry prices of the open longs,
+which the close path reads (close.rs:168).
+
+The theorems take the `Refines` statements of `Interface.SolvStep` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

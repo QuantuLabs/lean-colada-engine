@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of five extracted functions of `accounting/solvency.rs` at commit d8a4d29f:
-  `validate_position_shape` (solvency.rs:355), `u192_mul_u64_u128` (:335), `u192_checked_add`
-  (:295), `u192_checked_sub` (:312) and `position_contribution` (:376). The position is abstract,
-  read through the fields the check reads; a 192-bit number is abstract, read through `value`,
-  the number its three limbs make, least significant first; an `EngineError` is read as its code.
-  The five functions return on every input.
--/
+
 module
 public import Interface.Basic
 public import Spec.PositionShape
+
+/-!
+# Interface of five extracted functions of `accounting/solvency.rs` at commit d8a4d29f
+
+Interface of five extracted functions of `accounting/solvency.rs` at commit d8a4d29f:
+`validate_position_shape` (solvency.rs:355), `u192_mul_u64_u128` (:335), `u192_checked_add`
+(:295), `u192_checked_sub` (:312) and `position_contribution` (:376). The position is abstract,
+read through the fields the check reads; a 192-bit number is abstract, read through `value`,
+the number its three limbs make, least significant first; an `EngineError` is read as its code.
+The five functions return on every input.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

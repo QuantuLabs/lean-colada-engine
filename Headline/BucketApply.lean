@@ -3,13 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted exit steps of `Interface.BucketApply`, from the specification
-  of `Spec/BucketApply.lean`.
--/
+
 module
 public import Interface.BucketApply
 public import Spec.CloseExit
+
+/-!
+# Headline theorems on the extracted exit steps of `Interface.BucketApply`
+
+Headline theorems on the extracted exit steps of `Interface.BucketApply`, from the specification
+of `Spec/BucketApply.lean`.
+
+Rust source: `accounting/close.rs`, `accounting/terminal.rs` and `secure.rs` under
+`programs/engine/src` at commit d8a4d29f, as `Interface.BucketApply` gives it.
+
+The theorems take the `Refines` statements of `Interface.BucketApply` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

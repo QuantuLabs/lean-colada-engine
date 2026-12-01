@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted `oracle::route::activation_depth_quote_e6`, from
-  `Interface.RouteActivation`: refused with `OutOfEnvelope` exactly when the seed, the low price
-  or the normalized cap is zero or the collateral decimals are outside 6..9, and with no other
-  error; otherwise the seed's quote value at the low price credited at 50 % and capped at the
-  normalized cap; never above the cap nor above half the seed's value; a larger seed or a larger
-  low price never gives a smaller depth.
--/
+
 module
 public import Interface.RouteActivation
+
+/-!
+# Headline theorems on the extracted `oracle::route::activation_depth_quote_e6`
+
+Headline theorems on the extracted `oracle::route::activation_depth_quote_e6`, from
+`Interface.RouteActivation`: refused with `OutOfEnvelope` exactly when the seed, the low price
+or the normalized cap is zero or the collateral decimals are outside 6..9, and with no other
+error; otherwise the seed's quote value at the low price credited at 50 % and capped at the
+normalized cap; never above the cap nor above half the seed's value; a larger seed or a larger
+low price never gives a smaller depth.
+
+The theorems take the `Refines` statements of `Interface.RouteActivation` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  The four functions of `convert` that do not use `U256`, at 8f7606dd (`8f7606dd` of the Colada
-  program repository; the same bodies, one line lower, at 006d4f53 and 3131d3ec):
-  `compose_dispersion_bps` (convert.rs:36), `AuthenticatedQuoteCap::from_authenticated_parent`
-  (convert.rs:63), `collateral_scale` (convert.rs:82) and `checked_price_bounds` (convert.rs:92).
-  Their signatures as Aeneas gives them, and what they return, stated against
-  `Spec/ConvertM.lean`, a `MathError` read as `ColadaEngineM.MathError`.
--/
+
 module
 public import Interface.Basic
 public import Spec.ConvertM
+
+/-!
+# Interface of the four `convert` functions that do not use `U256`
+
+The four functions of `convert` that do not use `U256`, at 8f7606dd (`8f7606dd` of the Colada
+program repository; the same bodies, one line lower, at 006d4f53 and 3131d3ec):
+`compose_dispersion_bps` (convert.rs:36), `AuthenticatedQuoteCap::from_authenticated_parent`
+(convert.rs:63), `collateral_scale` (convert.rs:82) and `checked_price_bounds` (convert.rs:92).
+Their signatures as Aeneas gives them, and what they return, stated against
+`Spec/ConvertM.lean`, a `MathError` read as `ColadaEngineM.MathError`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

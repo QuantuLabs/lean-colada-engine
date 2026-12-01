@@ -3,11 +3,15 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand-written specification of the funded margin pair rule, `programs/engine/src/margin.rs`
-  (commit 8f7606dd). The other margin functions keep the specification of the public engine,
-  `ColadaEngine.Spec.Margin`, whose Rust bodies are the same.
+
+/-!
+# Specification of the funded margin pair rule
+
+Hand-written specification of the funded margin pair rule, `programs/engine/src/margin.rs`
+(commit 8f7606dd). The other margin functions keep the specification of the public engine,
+`ColadaEngine.Spec.Margin`, whose Rust bodies are the same.
 -/
+
 namespace RealSpec.Margin
 
 /-- `SECURE_IM_FLOOR_BPS` (secure.rs:11). -/

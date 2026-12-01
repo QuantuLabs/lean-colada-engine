@@ -3,15 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Properties of the frontier specification (`Spec/OracleFrontier.lean`): each check accepts
-  exactly when its rules hold, and refuses with the first rule that fails in the order of the code;
-  what a block that `validate_frontier` accepts guarantees to its readers (an F1 block decodes, its
-  kinds and fields carry the rules; an O1 block decodes and names one of five bits; the witness
-  index); the reader dispatch and the deep slots.
--/
+
 module
 public import Spec.OracleFrontier
+
+/-!
+# Properties of the frontier specification
+
+Properties of the frontier specification (`Spec/OracleFrontier.lean`): each check accepts
+exactly when its rules hold, and refuses with the first rule that fails in the order of the code;
+what a block that `validate_frontier` accepts guarantees to its readers (an F1 block decodes, its
+kinds and fields carry the rules; an O1 block decodes and names one of five bits; the witness
+index); the reader dispatch and the deep slots.
+
+Rust source: `oracle/frontier.rs` under `programs/engine/src` at commit edba36ea, as
+`Spec.OracleFrontier` gives it.
+
+Proven on the specification only; `Headline.OracleFrontier` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.OracleFrontier

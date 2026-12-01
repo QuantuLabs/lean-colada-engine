@@ -3,12 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted margin functions, from `Interface.Margin` and the
-  specification `Spec/MarginM.lean`.
--/
+
 module
 public import Interface.Margin
+
+/-!
+# Headline theorems on the extracted margin functions
+
+Headline theorems on the extracted margin functions, from `Interface.Margin` and the
+specification `Spec/MarginM.lean`.
+
+Rust source: `margin.rs` under `programs/engine/src` at commit 8f7606dd, as `Interface.Margin` gives
+it.
+
+The theorems take the `Refines` statements of `Interface.Margin` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

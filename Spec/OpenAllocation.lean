@@ -3,14 +3,22 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `candidate_open_allocation` (accounting/position.rs:129, programs/engine at
-  the program candidate d8a4d29f) and of the vault ledger check it makes, `validate_vault_ledger`
-  (accounting/mod.rs:352), on integers; nothing here is extracted. An Open moves atoms of a trader
-  bucket from its free atoms to its allocation, and adds them to the market's allocated user atoms.
-  A refusal is the code of its error.
--/
+
 module
+
+/-!
+# Hand specification of `candidate_open_allocation`
+
+Hand specification of `candidate_open_allocation` (accounting/position.rs:129, programs/engine at
+the program candidate d8a4d29f) and of the vault ledger check it makes, `validate_vault_ledger`
+(accounting/mod.rs:352), on integers; nothing here is extracted. An Open moves atoms of a trader
+bucket from its free atoms to its allocation, and adds them to the market's allocated user atoms.
+A refusal is the code of its error.
+
+A hand-written model: `Interface.OpenAllocation` and `Interface.RingClaim` state the equality of the
+extracted functions with it.
+-/
+
 @[expose] public section
 
 set_option linter.deprecated false

@@ -3,13 +3,21 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted Open fee of `accounting/position.rs`, CANDIDATE programs/engine at
-  commit c28dc4d3: `candidate_open_pool_fee`. The allocation and result types are abstract, read
-  through their atom fields; what a successful call does to those fields is stated.
--/
+
 module
 public import Interface.Basic
+
+/-!
+# Interface of the extracted Open fee of `accounting/position.rs`
+
+Interface of the extracted Open fee of `accounting/position.rs`, CANDIDATE programs/engine at
+commit c28dc4d3: `candidate_open_pool_fee`. The allocation and result types are abstract, read
+through their atom fields; what a successful call does to those fields is stated.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

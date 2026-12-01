@@ -3,11 +3,15 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand-written specification of four position admission predicates of
-  `programs/engine/src/quote/execution.rs` (commit 8f7606dd), on natural numbers and integers.
-  Nothing here is extracted.
+
+/-!
+# Specification of four position admission predicates of `quote/execution.rs`
+
+Hand-written specification of four position admission predicates of
+`programs/engine/src/quote/execution.rs` (commit 8f7606dd), on natural numbers and integers.
+Nothing here is extracted.
 -/
+
 namespace RealSpec.QuoteAdmit
 
 /-- `position_lifecycle_admissible` (execution.rs:242): market and runtime status 1, and either an

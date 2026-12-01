@@ -3,27 +3,35 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `plan_terminal_finalize_vnext` (accounting/terminal.rs:434) at the program
-  source f1d121a7 (engine tree 7da52968): the payout of a collected position once the market's
-  terminal claims are ready. The binding of the solvency account to the margin; the sequence (the
-  margin `Settled`; the solvency account `Terminal` and `ClaimsReady`, its funding frozen, a
-  terminal price band, `h` at most `2^64`, no position obligation and no open positive liability
-  left; a bucket with nothing allocated and no open position; the position `Collected` and
-  emptied, without trading session or authorization lane, its gross credit at most the terminal
-  positive total); the vault ledger read at the recognized atoms; the bucket's claims; the payable
-  credit `gross * h / 2^64`; its fee (`terminal_fee_quote_e6`, :390); the claim and the fee claim
-  in atoms at the terminal high price, the owner's claim; the claim's coverage
-  (`terminal_claim_exceeds`, :408); the impairment, the gross credit less the claim's quote value
-  (at most the payable credit), and the bad debt (`terminal_next_bad_debt`, :418); the owner's and
-  the fee rings. Integers, no extracted code. A refusal is the code of its error. The functions a
-  finalize calls are taken with the specifications already written for them:
-  `validate_vault_ledger` (`Spec/OpenAllocation.lean`), `checked_bucket_claim_total`, the fee and
-  the payout (`Spec/LiveClose.lean`), `quote_e6_floor_wide` (`Spec/ConvertM.lean`) and
-  `plan_trader_ring` (`Interface/Ring.lean`).
--/
+
 module
 public import Spec.LiveClose
+
+/-!
+# Hand specification of `plan_terminal_finalize_vnext`
+
+Hand specification of `plan_terminal_finalize_vnext` (accounting/terminal.rs:434) at the program
+source f1d121a7 (engine tree 7da52968): the payout of a collected position once the market's
+terminal claims are ready. The binding of the solvency account to the margin; the sequence (the
+margin `Settled`; the solvency account `Terminal` and `ClaimsReady`, its funding frozen, a
+terminal price band, `h` at most `2^64`, no position obligation and no open positive liability
+left; a bucket with nothing allocated and no open position; the position `Collected` and
+emptied, without trading session or authorization lane, its gross credit at most the terminal
+positive total); the vault ledger read at the recognized atoms; the bucket's claims; the payable
+credit `gross * h / 2^64`; its fee (`terminal_fee_quote_e6`, :390); the claim and the fee claim
+in atoms at the terminal high price, the owner's claim; the claim's coverage
+(`terminal_claim_exceeds`, :408); the impairment, the gross credit less the claim's quote value
+(at most the payable credit), and the bad debt (`terminal_next_bad_debt`, :418); the owner's and
+the fee rings. Integers, no extracted code. A refusal is the code of its error. The functions a
+finalize calls are taken with the specifications already written for them:
+`validate_vault_ledger` (`Spec/OpenAllocation.lean`), `checked_bucket_claim_total`, the fee and
+the payout (`Spec/LiveClose.lean`), `quote_e6_floor_wide` (`Spec/ConvertM.lean`) and
+`plan_trader_ring` (`Interface/Ring.lean`).
+
+A hand-written model: `Interface.TerminalFinalizePlan` states the equality of the extracted
+functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.TerminalFinalizePlan

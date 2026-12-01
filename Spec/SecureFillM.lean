@@ -3,17 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Module copy of the hand specification of the secure fill (`ColadaEngine/Spec/Secure.lean`,
-  `checkedFill` and `fill`) and of its properties (`ColadaEngine/Proofs/Secure.lean`, from
-  `fill_eq_checked` to `checkedFill_sell_in_range`), the same declarations word for word, in the
-  namespace `RealSpec.SecureFillM`, for the Lean `module` proofs. At d8a4d29f the two functions are
-  `secure::secure_fill` (secure.rs:74) and `secure::checked_secure_fill` (secure.rs:98); their
-  bodies are those the specification was written from (math.rs:582 and :612 at 5a45cbd).
-  Integers, no extracted code.
--/
+
 module
 public import Spec.FundingM
+
+/-!
+# Specification of the secure fill and its properties (module copy)
+
+Module copy of the hand specification of the secure fill (`ColadaEngine/Spec/Secure.lean`,
+`checkedFill` and `fill`) and of its properties (`ColadaEngine/Proofs/Secure.lean`, from
+`fill_eq_checked` to `checkedFill_sell_in_range`), the same declarations word for word, in the
+namespace `RealSpec.SecureFillM`, for the Lean `module` proofs. At d8a4d29f the two functions are
+`secure::secure_fill` (secure.rs:74) and `secure::checked_secure_fill` (secure.rs:98); their
+bodies are those the specification was written from (math.rs:582 and :612 at 5a45cbd).
+Integers, no extracted code.
+
+A hand-written model: `Interface.ConvertCallers` and `Interface.ConvertWide` state the equality of
+the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.SecureFillM

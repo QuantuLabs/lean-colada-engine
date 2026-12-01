@@ -3,24 +3,32 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Interface of the extracted `candidate_refresh_closeout_capacity_vnext`
-  (`accounting/liquidation.rs:220`, programs/engine at commit d8a4d29f). The market margin account,
-  the market solvency account and the answer of the conversion are abstract: the accounts are read
-  through the fields the refresh reads (`rd`; `inp` adds the two expected revisions), the answer of
-  `quote_e6_floor_wide` through its value or the code of its error (`quoteR`), and `set mg s a b`
-  is the solvency account `s` with the fields the refresh writes: the solvency revision `a` and a
-  certificate, ready when the margin has no bad debt, absorbing `b`, accepted at the margin's
-  revision and at the solvency revision of `s`, with the hash and the acceptance slot of the last
-  observation of `s`. The encoder `MarketSolvencyVNext::encode` and the conversion
-  `quote_e6_floor_wide` are functions of the program kept opaque at this extraction: the statement
-  holds whatever the encoder returns, and reads the answer of the conversion when it returns
-  (`quotes` states that it has returned when a candidate is returned). The conversion has its own
-  statement in `Interface/ConvertWide.lean`.
--/
+
 module
 public import Interface.Basic
 public import Spec.CloseoutRefreshM
+
+/-!
+# Interface of the extracted `candidate_refresh_closeout_capacity_vnext`
+
+Interface of the extracted `candidate_refresh_closeout_capacity_vnext`
+(`accounting/liquidation.rs:220`, programs/engine at commit d8a4d29f). The market margin account,
+the market solvency account and the answer of the conversion are abstract: the accounts are read
+through the fields the refresh reads (`rd`; `inp` adds the two expected revisions), the answer of
+`quote_e6_floor_wide` through its value or the code of its error (`quoteR`), and `set mg s a b`
+is the solvency account `s` with the fields the refresh writes: the solvency revision `a` and a
+certificate, ready when the margin has no bad debt, absorbing `b`, accepted at the margin's
+revision and at the solvency revision of `s`, with the hash and the acceptance slot of the last
+observation of `s`. The encoder `MarketSolvencyVNext::encode` and the conversion
+`quote_e6_floor_wide` are functions of the program kept opaque at this extraction: the statement
+holds whatever the encoder returns, and reads the answer of the conversion when it returns
+(`quotes` states that it has returned when a candidate is returned). The conversion has its own
+statement in `Interface/ConvertWide.lean`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

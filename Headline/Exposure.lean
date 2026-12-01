@@ -3,13 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted open-interest functions and funded readers, from
-  `Interface.Exposure` and the specifications of `Spec/ExposureM.lean` and
-  `Spec/ExposureRiskM.lean`.
--/
+
 module
 public import Interface.Exposure
+
+/-!
+# Headline theorems on the extracted open-interest functions and funded readers
+
+Headline theorems on the extracted open-interest functions and funded readers, from
+`Interface.Exposure` and the specifications of `Spec/ExposureM.lean` and
+`Spec/ExposureRiskM.lean`.
+
+Rust source: `exposure.rs` and `state/feed_oi.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.Exposure` gives it.
+
+The theorems take the `Refines` statements of `Interface.Exposure` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

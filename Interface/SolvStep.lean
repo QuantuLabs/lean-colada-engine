@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  `accounting::solvency::step_side` (solvency.rs:437) at the program candidate 006d4f53
-  (`006d4f53` of the Colada program repository): what one position does to the side aggregates of
-  a market. Its signature as Aeneas gives it, and what it returns, read through the three fields of
-  `SideAggregatesVNext` (`long_floor_normalized_base_q64`, `short_abs_entry_quote_notional`,
-  `long_entry_max`).
--/
+
 module
 public import Interface.Basic
+
+/-!
+# Interface of `accounting::solvency::step_side`
+
+`accounting::solvency::step_side` (solvency.rs:437) at the program candidate 006d4f53
+(`006d4f53` of the Colada program repository): what one position does to the side aggregates of
+a market. Its signature as Aeneas gives it, and what it returns, read through the three fields of
+`SideAggregatesVNext` (`long_floor_normalized_base_q64`, `short_abs_entry_quote_notional`,
+`long_entry_max`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

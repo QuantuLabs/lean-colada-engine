@@ -3,16 +3,24 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the live liability of `accounting::solvency`, from
-  `Interface.LiveLiability`: the upper bound `live_upper` returns bounds the live liability (its
-  numerator is at most the bound times `2^64`, unless the bound saturates at `u64::MAX`); the
-  upper bound of an observed account without a funded loss allowance is that bound; an opened
-  candidate without one stays under the parent cap and bounds its own live liability without
-  saturating; and a removal never raises the upper bound or an aggregate of the account.
--/
+
 module
 public import Interface.LiveLiability
+
+/-!
+# Headline theorems on the live liability of `accounting::solvency`
+
+Headline theorems on the live liability of `accounting::solvency`, from
+`Interface.LiveLiability`: the upper bound `live_upper` returns bounds the live liability (its
+numerator is at most the bound times `2^64`, unless the bound saturates at `u64::MAX`); the
+upper bound of an observed account without a funded loss allowance is that bound; an opened
+candidate without one stays under the parent cap and bounds its own live liability without
+saturating; and a removal never raises the upper bound or an aggregate of the account.
+
+The theorems take the `Refines` statements of `Interface.LiveLiability` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

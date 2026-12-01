@@ -3,15 +3,22 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `candidate_decrease_position` (accounting/position.rs:346) at the program
-  candidate d8a4d29f, on the shape check of `Spec/PositionShape.lean`, which it runs before its own
-  tests.
-  Integers, no extracted code; the position is read through the fields the function reads, and
-  the decrease returns the fields it writes. A refusal is the code of its error.
--/
+
 module
 public import Spec.PositionShape
+
+/-!
+# Hand specification of `candidate_decrease_position`
+
+Hand specification of `candidate_decrease_position` (accounting/position.rs:346) at the program
+candidate d8a4d29f, on the shape check of `Spec/PositionShape.lean`, which it runs before its own
+tests.
+Integers, no extracted code; the position is read through the fields the function reads, and
+the decrease returns the fields it writes. A refusal is the code of its error.
+
+A hand-written model: `Interface.Decrease` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.DecreaseM

@@ -3,14 +3,25 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Headline theorems on the extracted codec of the margin account `MarketMarginVNext` (program
-  candidate edba36ea), from `Interface.MarginCodec`, the specification `Spec/MarginCodecM.lean`
-  and its properties `Props/MarginCodec.lean`.
--/
+
 module
 public import Interface.MarginCodec
 public import Props.MarginCodec
+
+/-!
+# Headline theorems on the extracted codec of the margin account `MarketMarginVNext`
+
+Headline theorems on the extracted codec of the margin account `MarketMarginVNext` (program
+candidate edba36ea), from `Interface.MarginCodec`, the specification `Spec/MarginCodecM.lean`
+and its properties `Props/MarginCodec.lean`.
+
+Rust source: `state/accounts.rs` under `programs/engine/src` at commit edba36ea, as
+`Interface.MarginCodec` gives it.
+
+The theorems take the `Refines` statements of `Interface.MarginCodec` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

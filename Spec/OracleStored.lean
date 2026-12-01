@@ -3,15 +3,23 @@ Copyright (c) 2026 QuantuLabs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
-/-
-  Hand specification of `oracle/stored.rs` (programs/engine, program candidate edba36ea, engine
-  tree d8a4d29f): the two freshness modes and their flag bit, the age bounds and the age test of an
-  observation, the cells a route persists, the raw observation slot of a snapshot, the checked
-  little-endian readers, and the other constants of the file (the six evidence flags, the retained
-  exit topology bit, the layout constants of stored evidence). Plain Lean on natural numbers; a byte
-  string is a list of byte values.
--/
+
 module
+
+/-!
+# Hand specification of `oracle/stored.rs`
+
+Hand specification of `oracle/stored.rs` (programs/engine, program candidate edba36ea, engine
+tree d8a4d29f): the two freshness modes and their flag bit, the age bounds and the age test of an
+observation, the cells a route persists, the raw observation slot of a snapshot, the checked
+little-endian readers, and the other constants of the file (the six evidence flags, the retained
+exit topology bit, the layout constants of stored evidence). Plain Lean on natural numbers; a byte
+string is a list of byte values.
+
+A hand-written model: `Interface.OracleStored` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.OracleStored
