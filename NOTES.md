@@ -92,8 +92,12 @@ list below gives every other limit, once.
   state nothing about it; the census row of `feed_depth_usd` cites its statement on every account.
 - That the callers of `t1` pass at least 140 bytes; on shorter data `t1` panics, as its census
   row states.
-- What the callers pass: `div_limbs` is stated for every divisor, and which divisors
-  `sampled_floor_usdc` passes is outside its statement. The callers of the 30 helpers of `state/`
+- What the callers pass: `div_limbs` is stated for every divisor; for a divisor up to `2^64` and
+  a starting remainder below it, its limbs are the quotient and its last remainder the remainder
+  (`Headline.OracleCapsSampled.divLimbs_fold_div`), in particular at the divisors `10^d`, `d ≤ 18`,
+  and the remainder 0 that `sampled_floor_usdc` passes (`divLimbsAt_pow_ten`); the caller's own
+  result is the statement its census row cites, not derived from these. The callers of the 30
+  helpers of `state/`
   at 5b65de6c are not proven again from the helpers' statements; their own statements are those
   the census lists for them.
 
@@ -243,6 +247,14 @@ is stated in `Interface/` for the secure step, the 38 `quote` functions and six 
   time, mode and `u64` oracle price, and a reference at most `P_MAX_Q32`, one secure reference step
   moves the reference toward the oracle price, by at most 1 % of itself and never past it, keeps
   it at most `P_MAX_Q32`, and never moves its slot or unix time backwards.
+- `checkpoint_path_vs_one` (`Headline/Pool.lean`): over `k ≥ 1` LP fee checkpoints of fixed
+  shares, one checkpoint over the whole advance credits the sum of the successive credits plus
+  `⌊Σ ((s · dᵢ) mod 2^64) / 2^64⌋`, between 0 and `k − 1` atoms, with the condition of success of
+  each (the one checkpoint can refuse where the successive ones succeed, never the reverse).
+- `divLimbs_fold_div` (`Headline/OracleCapsSampled.lean`): `div_limbs` returns the base-`2^64`
+  digits of the quotient of `rem · 2^320` plus its five limbs by a divisor in `(0, 2^64]`, with
+  `rem` below the divisor, and carries out the remainder; above `2^64` its limbs are not the
+  quotient (`divLimbsAt_above_two_pow_64`).
 
 # Details of the trust statement
 
