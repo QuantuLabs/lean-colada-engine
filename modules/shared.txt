@@ -26,3 +26,5 @@ Shared.RustCore.Iter
 # validate_lifecycle of terminal_proof.rs on every input, at the release tree 5b65de6c.
 Shared.Spec.TerminalProofTotal
 Shared.Interface.TerminalProofTotal
+
+Shared.RustCore.IterMut
