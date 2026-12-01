@@ -3,8 +3,8 @@
   (engine tree 35112c97): the limb arithmetic (`wide_product` :857, `div_wide_digit` :869, `div_wide`
   :907, `q64_ratio_floor` :917, `square_over` :923, `point_value` :930, `backing_share` :939), the
   comparison its gain key reads (`point_value_cmp` :807, stated here as a model of a callee), and the
-  premium (`crowd_premium_quote_e6_at` :1002, `crowd_premium_quote_e6` :953), from SPEC-FINAL §1.2
-  and the Rust text. Plain Lean, no extracted code.
+  premium (`crowd_premium_quote_e6_at` :1002, `crowd_premium_quote_e6` :953), from the Rust text.
+  Plain Lean, no extracted code.
 -/
 module
 @[expose] public section
