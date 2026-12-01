@@ -226,50 +226,21 @@ The wrapper's `open_crowd_premium` (`programs/colada-wrapper/src/instructions/co
 :3385) prices an Open or an Increase with `crowd_premium_quote_e6` and passes it a closure
 `own_after` (:3408-3426) that books the trade into the own side's base and assigns the merged entry
 price of an Increase to `merged_entry`. The wrapper is not proven here: the closure is a
-hand-written model, written from that text in the types of the premium's extraction (section 5,
-item 146; its limits are in "What is not covered"). The model calls the extracted
-`q64_ratio_floor`, and `increase_entry_price` through its specification
+hand-written model, written from that text in the types of the premium's extraction (section 4,
+item 28, and section 5, item 146; its limits are in "What is not covered"). The model calls the
+extracted `q64_ratio_floor`, and `increase_entry_price` through its specification
 `RealSpec.IncreaseAt.entryPrice`: the extraction of `increase_entry_price` answers that
 specification on every input, in another Lean environment, since the two extractions declare the
-same root instance and cannot be loaded together. Each point below says whether it is stated on the
-specifications, on the extraction or on the hand model; `THEOREMS.md` lists the theorems.
+same root instance and cannot be loaded together. `THEOREMS.md` lists the theorems. Section 5 says
+what each group is stated on (specifications, any model, the extraction or the hand model): the
+closure's specification and its translation (item 146), the premium with the closure (item 147),
+the early returns (item 148), where the premium goes (item 149), where the base goes (item 150) and
+the position (item 151).
 
-- The closure's specification (`Spec/CrowdPremiumClosure.lean`: `ownAfter`, `mergedAfter`) keeps
-  the Rust's refusals in the Rust's order. The hand model returns on every capture and every base
-  and reads as `ownAfter`. So does the translated closure: a fresh Open returns; for an Increase
-  whose position account is present, the two translated account reads return, and give `none`
-  exactly when the account holds fewer than 176 bytes. Loaded together, the hand model and the
-  translation return on every capture and every base with answers that read the same and leave
-  equal values in `merged_entry`.
-- On every input, the extracted `crowd_premium_quote_e6` called with the hand model returns, and
-  its answer is the specification's premium with `ownAfter`. For every closure, with no hypothesis
-  on it, `crowd_premium_quote_e6` and `crowd_premium_quote_e6_at` answer `Ok (0, 0)` on their
-  exempt paths and early returns and otherwise bind the closure's call, so a refusal, a panic or a
-  non-return of the call passes through unchanged.
-- The early returns (`early_certified`, `ownAfter_certified_bound`, `early_sound_certified`) are
-  stated on the specifications, with the flag that the wrapper passes, and with no bound assumed.
-- Where the base goes (`premium_open_chain`, `premium_increase_chain`): stated on the
-  specifications and on any model of `Interface.LiveLiability`, hence for the candidates that the
-  extracted `candidate_open_live_liability` and `candidate_resize_live_liability`
-  (`accounting/solvency.rs` :599, :696) return at 5b65de6c, the premium there being its
-  specification. Both take as hypotheses that the premium and the candidate read the account alike
-  (`Agrees`) and that its long floor base is at most its gross floor base. The wrapper compares the
-  two (:3298-3307).
-- Where the premium goes (`Moves`; `poolFee_premium`, `openWithFee_premium`,
-  `increaseWithFee_premium`, `poolFee_conserves`): against the same call with `S`, the debit grows
-  by `d(T + S + C) − d(T + S)` atoms, between 0 and the premium's own debit `d(C)`; the backing
-  receives exactly those atoms, the bucket's free atoms pay them, and every other field of the
-  margin, the bucket and the charge is the same. Stated on the specifications, and on the
-  extracted fee functions through the instance of `Interface.OpenFee` on their extraction from the
-  program source f1d121a7, whose text of the three functions, of their engine callees and of the
-  structures they read is that of 5b65de6c byte for byte (section 5, item 149).
-- The position: `increaseAt_merged` is on the specification; on the extraction at 5b65de6c, the
-  call at the merged entry price that the extracted `increase_entry_price` returns answers the
-  specification at 0 (`increase_at_merged_answer` and the instance of `Interface.IncreaseAt`).
-- Rounding (`cost_area`, `first_atoms_free`) is stated on the specifications. An Open within the
-  previous rule's free part pays 0 on every path of the premium, with the extraction and the hand
-  model of the closure; an Open of 10 USDC on the witness's market fails that rule and pays a
-  premium that is not 0 (`premium_refused_today_pays`).
+Rounding (`cost_area`, `first_atoms_free`) is stated on the specifications. An Open within the
+previous rule's free part pays 0 on every path of the premium, with the extraction and the hand
+model of the closure; an Open of 10 USDC on the witness's market fails that rule and pays a premium
+that is not 0 (`premium_refused_today_pays`).
 
 ## Functions on a length or no-overflow premise, stated on every input, at 5b65de6c
 
@@ -2077,9 +2048,15 @@ return happens only with `certified` (`early_certified`); on a fresh Open and on
 buy, the base the closure adds is worth at most `notional` at the point, one atom of rounding
 included (`ownAfter_certified_bound`); with `certified = !increase || buy`, the flag the wrapper
 passes (:3408, read from the source), an early return answers what the full computation would
-(`early_sound_certified`).
+(`early_sound_certified`); no bound is assumed.
 
-**149.** Where the premium goes (`Headline/CrowdPremiumConservation.lean`): stated for `poolFee`,
+**149.** Where the premium goes (`Headline/CrowdPremiumConservation.lean`: `Moves`,
+`poolFee_premium`, `openWithFee_premium`, `increaseWithFee_premium`, `poolFee_conserves`).
+`Moves C`: between two accepted fee calls whose pool costs differ by `C` (`S + C` against `S`),
+the protocol and creator atoms are the same, the quote charged grows by `C`, the debit by
+`d(T + S + C) − d(T + S)` atoms, between 0 and the premium's own debit `d(C)`; the backing
+receives exactly those atoms, the bucket's free atoms pay them, and every other field of the
+margin, the bucket and the charge is the same. Stated on the specifications for `poolFee`,
 `openWithFee` and `increaseWithFee` and on any model with `Interface.OpenFee.Refines`; on the
 extraction through the fee instance of item 92, extracted from the program source f1d121a7. The
 text at 5b65de6c of `candidate_open_pool_fee`, its two callers, their engine callees and the
@@ -2095,9 +2072,10 @@ every side aggregate's long floor base is at most the gross floor base, is an in
 account not proven here; the wrapper's own comparison (:3298-3307) is read from the source. On any
 model with `Interface.LiveLiability.Refines` the statements hold for the candidate the model's
 function returns (a candidate is returned only for an account and positions of the same market:
-`openLive_same`, `resize_same`); on the extraction of the two candidates at 5b65de6c through the
-live liability's instance, the premium being its specification there (the two extractions declare
-the same root instance and are not loaded together).
+`openLive_same`, `resize_same`); on the extraction of the two candidates at 5b65de6c
+(`candidate_open_live_liability`, `candidate_resize_live_liability`, `accounting/solvency.rs` :599,
+:696) through the live liability's instance, the premium being its specification there (the two
+extractions declare the same root instance and are not loaded together).
 
 **151.** The position (`Headline/CrowdPremiumPosition.lean`): `increaseAt_merged` on the
 specification; `increase_at_merged_answer` on any model with `Interface.IncreaseAt.RefinesExact`,
