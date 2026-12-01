@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
 module
-public import Headline.CrowdPremium
+public import Headline.CrowdPremiumBooked
 @[expose] public section
 
 /-!
@@ -17,8 +17,10 @@ solvency.rs`, program commit 5b65de6c), `Spec.CrowdPremium`:
   less than one atom in either direction, and from an excess of 0 it stays 0 exactly while
   `z1² < D`; a split of a fill on a fixed curve pays the same total
   (`Headline.CrowdPremium.fills_telescope`);
-* `accepted_free`: a lead after the trade whose value is within the free part by the frozen
-  rule's inequality `A1 × p × 10,000 ≤ B × h × 2^64` pays 0.
+* `accepted_free`, `premiumAt_accepted_free`, `premium_accepted_free`: a lead after the trade
+  whose value is within the free part by the frozen rule's inequality
+  `A1 × p × 10,000 ≤ B × h × 2^64` pays 0, on every path of `crowd_premium_quote_e6`'s
+  specification (an exempt path, an early return, or after the closure's answer).
 
 That the frozen rule's acceptance of an Open is that inequality is read from the previous rule's
 text, not proven here; the lead after the trade is the one the closure books
@@ -81,6 +83,36 @@ theorem accepted_free (i : AtIn) {oa h : Nat} (hfree : i.free = backingShare i.b
   unfold pointValue backingShare
   exact cross_div (Nat.two_pow_pos 64) (by decide) hacc
 
+/-- Accepted today, free, for `premiumAt`: when the closure answers `oa` on the own side's base and
+    the lead after satisfies the frozen rule's inequality for the rate `h` of the free lead, the
+    premium is 0, on an early return or after the closure's answer. -/
+theorem premiumAt_accepted_free (i : AtIn) (g : Nat → Except Nat Nat) {oa h : Nat}
+    (hg : g i.own = .ok oa) (hfree : i.free = backingShare i.backing h)
+    (hacc : i.leadAfter oa * i.point * 10000 ≤ i.backing * h * 2 ^ 64) :
+    ∃ r, premiumAt i g = .ok (0, r) := by
+  cases he : i.early with
+  | some r =>
+    rw [premiumAt_early i g he, early_zero i he]
+    exact ⟨0, rfl⟩
+  | none =>
+    rw [premiumAt_late i g he, hg]
+    exact ⟨oa, accepted_free i hfree hacc⟩
+
+/-- Accepted today, free, for `crowd_premium_quote_e6`'s specification: on the exempt paths the
+    premium is 0; off them, when the closure answers `oa` on the own side's base and the lead
+    after satisfies the frozen rule's inequality for the rate `h` of the free lead, the premium
+    is 0. -/
+theorem premium_accepted_free (s : Solv) (buy : Bool) (n p b f : Nat) (cert : Bool)
+    (g : Nat → Except Nat Nat) {oa h : Nat} (hg : g (topAt s buy n p b f cert).own = .ok oa)
+    (hfree : (topAt s buy n p b f cert).free = backingShare b h)
+    (hacc : (topAt s buy n p b f cert).leadAfter oa * p * 10000 ≤ b * h * 2 ^ 64) :
+    ∃ r, premium s buy n p b f cert g = .ok (0, r) := by
+  by_cases hx : Headline.CrowdPremiumBooked.Exempt s f
+  · exact ⟨0, premium_exempt s buy n p b f cert g hx⟩
+  · obtain ⟨hf, hs, hside⟩ := Headline.CrowdPremiumBooked.not_exempt hx
+    rw [premium_eq s buy n p b f cert g hf hs hside]
+    exact premiumAt_accepted_free _ g hg hfree hacc
+
 /-! ## Concrete inputs -/
 
 /-- The hypotheses of `accepted_free` hold on the Open of 100 at `2^32` on an empty market with a
@@ -96,5 +128,31 @@ theorem accepted_free_witness :
     premium is 4, the area 4.5. -/
 theorem cost_area_witness : 3 * 3 / 2 - 0 * 0 / 2 = 4 := by
   decide
+
+/-- The hypotheses of `premium_accepted_free` hold together on the Open of 100 at `2^32` on an
+    empty market with a backing of 1,000,000 and a field of 500 bps, without the certificate (no
+    early return), with the closure of a fresh Open: the premium is 0 and the booked base
+    `100 × 2^32`. -/
+theorem premium_accepted_free_witness :
+    (fun x => (.ok (x + 100 * 2 ^ 32) : Except Nat Nat))
+        (topAt ⟨false, some ⟨0, 0⟩, false, 0, 0⟩ true 100 (2 ^ 32) 1000000 500 false).own =
+        .ok (100 * 2 ^ 32) ∧
+      (topAt ⟨false, some ⟨0, 0⟩, false, 0, 0⟩ true 100 (2 ^ 32) 1000000 500 false).free =
+        backingShare 1000000 (max 500 netCapBps) ∧
+      (topAt ⟨false, some ⟨0, 0⟩, false, 0, 0⟩ true 100 (2 ^ 32) 1000000 500 false).leadAfter
+          (100 * 2 ^ 32) * 2 ^ 32 * 10000 ≤ 1000000 * max 500 netCapBps * 2 ^ 64 ∧
+      (premium ⟨false, some ⟨0, 0⟩, false, 0, 0⟩ true 100 (2 ^ 32) 1000000 500 false
+        (fun x => .ok (x + 100 * 2 ^ 32))).toOption = some (0, 100 * 2 ^ 32) := by
+  refine ⟨rfl, ?_⟩
+  decide +kernel
+
+/-- A negative control: an Open of 10 USDC on the same market breaks the frozen rule's inequality
+    at the rate of its free lead and pays a premium that is not 0. -/
+theorem premium_refused_today_pays :
+    ¬ (topAt ⟨false, some ⟨0, 0⟩, false, 0, 0⟩ true 10000000 (2 ^ 32) 1000000 500 true).leadAfter
+        (10000000 * 2 ^ 32) * 2 ^ 32 * 10000 ≤ 1000000 * max 500 netCapBps * 2 ^ 64 ∧
+      (premium ⟨false, some ⟨0, 0⟩, false, 0, 0⟩ true 10000000 (2 ^ 32) 1000000 500 true
+        (fun x => .ok (x + 10000000 * 2 ^ 32))).toOption.map (fun r => r.1) ≠ some 0 := by
+  decide +kernel
 
 end Headline.CrowdPremiumRounding
