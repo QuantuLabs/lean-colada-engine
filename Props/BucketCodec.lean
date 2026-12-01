@@ -21,10 +21,9 @@ Rust source: `state/accounts.rs` under `programs/engine/src` at commit edba36ea,
 `Spec.BucketCodecM` gives it.
 
 The tactic macros `bk_tac` (28 uses) and `bk_write_tac` (3 uses) hold the `simp` sets that split the
-layout into its pieces, for reads and for writes in place; written out at every use, each set would
-hide the statement it serves. One line of `bk_write_tac` is 103 characters long: the definition
-that Lean generates for a macro records the layout of its body, and a line break there would
-change that definition.
+layout into its pieces, for reads and for writes in place, each with the explicit list of lemmas
+that discharges its side conditions on lengths and offsets; written out at every use, each set
+would hide the statement it serves.
 
 Proven on the specification only; `Headline.BucketCodec` states them on the extracted functions.
 -/
@@ -113,7 +112,11 @@ theorem shaped_lens {s : Bucket} {mg : List Nat} (hs : Shaped s) (hg : mg.length
 macro "bk_tac" : tactic => `(tactic| (
   obtain ⟨_, _, _, _, _, _, _, _, _⟩ := ‹Lens _ _›
   unfold layout
-  simp (disch := simp [ring_length, *]) only [List.append_assoc, bytes_append_left,
+  simp (disch := simp only [List.cons_append, List.length_append, List.length_cons,
+      List.length_nil, List.nil_append, List.reduceReplicate, Nat.lt_irrefl, Nat.reduceAdd,
+      Nat.reduceEqDiff, Nat.reduceLT, Nat.reduceLeDiff, Nat.reduceMul, Nat.zero_add,
+      Nat.zero_lt_succ, Std.le_refl, le_length, ring_length, *])
+    only [List.append_assoc, bytes_append_left,
     bytes_append_right, byte_append_left, byte_append_right, List.length_append, List.length_cons,
     List.length_nil, le_length, ring_length, List.length_replicate, bytes_self, Nat.reduceAdd,
     Nat.reduceSub, Nat.reduceMul, Nat.zero_add, *]))
@@ -409,7 +412,10 @@ theorem decode_shaped (role : Nat) (b : List Nat) (hb : Bytes b) (s : Bucket)
 macro "bk_write_tac" : tactic => `(tactic| (
   obtain ⟨_, _, _, _, _, _, _, _, _⟩ := ‹Lens _ _›
   unfold layout
-  simp (disch := simp [ring_length, *]) only [List.append_assoc, write_append_right,
+  simp (disch := simp only [List.length_cons, List.length_nil, Nat.le_zero_eq, Nat.reduceAdd,
+      Nat.reduceLeDiff, Nat.reduceMul, Nat.zero_add, Std.le_refl, le_length, reduceCtorEq,
+      ring_length, *])
+    only [List.append_assoc, write_append_right,
     write_append_left, write_head, List.length_append, List.length_cons, List.length_nil,
     le_length, ring_length, List.length_replicate, Nat.reduceAdd, Nat.reduceSub, Nat.reduceMul,
     Nat.zero_add, *]))
