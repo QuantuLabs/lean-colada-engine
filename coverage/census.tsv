@@ -313,7 +313,7 @@ oracle/liveness.rs	72	zero	core models	yes	DOM2.Live.zero_total	DOM2/Live/Total.
 oracle/liveness.rs	77	need	plain		RealEquiv.LivenessHelpers.need_eq	RealEquiv/LivenessHelpers.lean	
 oracle/liveness.rs	82	header_valid	core models	yes	RealEquiv.LivenessT1.header_valid_eq	RealEquiv/LivenessT1.lean	
 oracle/liveness.rs	87	carried_shape	core models	yes	FIX13.LiveShape.carried_shape_total	FIX13/LiveShape.lean	
-oracle/liveness.rs	128	validate_degraded	core models	yes	P6.LiveM.validate_degraded_eq	P6/LiveM.lean	for slices of 512 bytes or more, the only way it is called: every caller respects it by DOM2.Live.classify_uses_validate_degraded_at_512 (DOM2/Live/Callers.lean; classify, the only caller, runs it after header_valid, on 512 bytes)
+oracle/liveness.rs	128	validate_degraded	core models	yes	FIX13.LiveDegraded.validate_degraded_total	FIX13/LiveDegraded.lean	
 oracle/liveness.rs	167	classify	core models	yes	P6.LiveM.classify_eq	P6/LiveM.lean	
 oracle/liveness.rs	178	timeout_reached	plain		RealEquiv.ExitTimeout.timeout_reached_eq	RealEquiv/ExitTimeout.lean	
 oracle/liveness.rs	186	past_retained_exit	plain		RealEquiv.ExitTimeout.past_retained_exit_eq	RealEquiv/ExitTimeout.lean	
