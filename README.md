@@ -116,8 +116,9 @@ does, in order:
 5. Builds the modules of `modules.txt`, then of `modules/shared.txt`, one Lake target invocation at
    a time; a build message "declaration uses 'sorry'" fails the check.
 6. Runs the comparisons of `tests/rustcore`: each shared model of Rust `core` is evaluated on the
-   committed vectors produced by the Rust standard library (the `rustc` command is in the header
-   of each generator `tests/rustcore/gen*.rs`). Each runner prints every line that differs and
+   committed vectors produced by the Rust standard library (`rustc` 1.98.0; the commands that
+   reproduce them byte for byte are in the header of each generator `tests/rustcore/gen*.rs`).
+   Each runner prints every line that differs and
    fails at the end when a line differs, names a function it has no model for, or when the file
    has no line.
 7. `scripts/axioms.sh`, the axiom check: prints `#print axioms` for every theorem of the lists,
