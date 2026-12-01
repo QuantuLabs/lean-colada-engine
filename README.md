@@ -1,16 +1,51 @@
 # Lean Colada Engine
 
-**The per-row classification of the census is being read again.** At the release commit 5b65de6c
-(engine tree 35112c97) the engine has 543 functions. The earlier counting counts 470 of them as
-proven (section "At the release commit 5b65de6c (engine tree 35112c97): the engine census"). A
-stricter rule applies since 1/12: a row is plain only when one cited theorem is about the function's
-own extracted definition, holds for every input (or for a stated domain whose callers are proven to
-respect it), gives both the returned value and the failure, takes no premise on the answer of
-another function, has no body written by hand in its chain, and has hypotheses that hold for at
-least one input. Under that rule, 44 of the 470 are confirmed so far; the others are being read
-again, and each will move to the column its theorem supports: under a stated hypothesis, on a
-hand-written model, on bodies written by hand for functions of Rust's core library ("core models"),
-for a stated domain, or one way only.
+At the release commit 5b65de6c (engine tree 35112c97), the Rust crate `colada-engine` has 543
+functions (every `fn` with a body outside test code). Each is proven on a model extracted
+automatically from the Rust by an unverified translator (Charon and Aeneas), in the column of the
+table below that its cited theorem supports. The cited theorem of a row is the direct theorem about
+the function; its statement, as the build prints it, decides the column. Section "At the release
+commit 5b65de6c (engine tree 35112c97): the engine census" gives the table by Rust module and names,
+for every row outside the two proven columns, its domain, hypothesis or model.
+
+| Column | Functions |
+|---|---:|
+| Proven | 248 |
+| Proven, on shared models of Rust `core` | 294 |
+| For a stated domain | 1 |
+| Under a stated hypothesis | 0 |
+| On a hand-written model | 0 |
+| One direction | 0 |
+| On a rewritten form | 0 |
+| Not proven | 0 |
+| **Total** | **543** |
+
+- Proven: one cited theorem, about the function's own extracted definition, gives for every input
+  the returned value and the exact failure; it takes no premise on the answer of another function,
+  no body written by hand is in its chain, and its hypotheses hold for at least one input.
+- Proven, on shared models of Rust `core`: the same, where the extraction calls functions of Rust's
+  `core` library, which the translator does not translate, through bodies written by hand that are
+  each proven equal to the one shared model of that function (`Shared/RustCore/`); the shared models
+  are compared with the Rust standard library on test vectors, not proven equal to it (294 of the
+  294 rows rest only on compared models).
+- For a stated domain: the cited theorem holds on a stated domain (a length, a bound), the domain is
+  named with the row below, and no theorem gives the result outside it or proves that every caller
+  respects it.
+- Under a stated hypothesis: the cited theorem takes as a premise the answer of another function (an
+  encoder kept opaque in its extraction), named with the row below.
+- On a hand-written model: a body written by hand for an engine function is in the chain from the
+  extraction to the statement, with no proven equality to the extracted body; the model is named
+  with the row below.
+- One direction: the cited theorem gives what a successful call returns, and not when the call
+  fails.
+- On a rewritten form: the cited theorem is about a form of the source that the program does not
+  hold.
+- Not proven: no theorem meets the points above.
+
+Not covered: the translator is not verified, and nothing here is about the deployed program as a
+whole; the shared models of Rust `core` are tested against the Rust standard library, not proven
+equal to it; the wrapper and matcher programs, the SBF compilation and the Solana runtime are
+outside the census; section "What is not covered" and `TRUST.md` list the rest.
 
 Lean 4 theorems about the Rust crate `colada-engine` (directory `programs/engine` of the Colada
 program repository) at the program candidate d8a4d29f (`d8a4d29f9e1f19c6e69d090b26b43cedf4dc05a2`).
@@ -624,7 +659,10 @@ after it; `accounting/tests.rs` adds tests.
   nor collected or finalized. With the conversion they call (`Headline/QuoteCallers.lean`), the
   terminal asset is `min(narrow(⌊backing · pLo · 10^6 / (scale · 2^64)⌋), total)`.
 
-In all, 305 functions are proven at d8a4d29f in the published main (6bf0e76): the 237 of 65ad1449,
+In all, the published main (6bf0e76) counts 305 functions as proven at d8a4d29f, by its own
+counting, which also counts the functions stated one way only, under a declared hypothesis, on a
+rewritten form or on a hand model (the census of 5b65de6c below reads each row by the rule of the
+start of this README): the 237 of 65ad1449,
 the two new functions of `accounting::solvency`, the three close rewards of
 `accounting::liquidation`, `spend_funded_loss`, `apply_live_close_full_solvency_plan`, the seven
 functions of `Spec/SolvencyCheck.lean`, `validate_position_shape`, `u192_mul_u64_u128`,
@@ -660,104 +698,69 @@ d8a4d29f (the engine of edba36ea). Of those 475, 4 are no longer in the program 
 leave the census (named below); 72 functions are new there: 12 written for the crowd premium and the
 merged entry price of an Increase (accounting/solvency.rs, accounting/position.rs), and 60 helper
 functions that the forms of TRUST.md, section 4, put into the program (functions a body was split
-into so that the translators take it). "Proven", as the earlier counting counts it: the overlay
-links a theorem to the function that relates its extraction to its specification, on a model
-extracted automatically from the Rust by an unverified translator from the program's own text
-(neither the function nor a function it calls is rewritten, and no function of the engine is
-replaced by a body written by hand in Lean), and no statement about it takes as a hypothesis the
-answer of a function kept `opaque`; that theorem may be about a field of the result only, hold for a
-stated domain, take as a premise the answer of another function, or rest on bodies written by hand
-for functions of Rust's core library: the row rule applied since 1/12 (start of this README) is
-stricter, and the rows it confirms so far are counted there apart; the text is the program's release
-text at 5b65de6c: edba36ea with the forms of TRUST.md, section 4, written into the program by three
-commits (f1d121a7, 14ee7551, 88c321dd) and the crowd premium (e272e536, its accounting/solvency.rs
-and accounting/position.rs), merged, every file a branch changed being in the merge as that branch
-wrote it; a function counts when its own file at 5b65de6c is, byte for byte, a file an extraction
-read or its file at a tree a re-extraction was made from (edba36ea, f1d121a7, 14ee7551, 88c321dd),
-and every declaration of an extraction its proof relies on (functions, their callees, types) has, in
-the source of 5b65de6c, the text it was translated from; "to prove again on the release tree":
-proven, but on a text that 5b65de6c changes: there, its file is the crowd premium's, or a
-declaration its proof relies on has another text there; not counted as proven at 5b65de6c; "on a
-hand model of a body": the extraction calls a body written by hand in Lean for a function of the
-engine (the function itself or one it calls) instead of its extraction (TRUST.md, section 4); "under
-a declared hypothesis": every statement about the function takes as a hypothesis the answer of a
-function kept `opaque` in its extraction; "stated one way only": the statement says what a
-successful call returns, and not when the call fails; "stated, not proven": its `Refines` statement
-is in `Interface/` and no proof of it is merged; "inside the proof of a caller": no theorem of its
-own, but its extraction is part of the extraction of a function proven on the program's text at
-5b65de6c, whose proof covers it where it is called; not counted as proven. The count is computed
-from the census, the functions each merged contribution lists, and the axiom check of the overlay,
-which names for each function the overlay theorem that links its extraction to its `Refines`
-statement and reads the hypotheses of those statements (TRUST.md, section 1); it is not added by
-hand.
+into so that the translators take it).
 
-| Rust module | Functions | Proven | To prove again on the release tree | On a hand model of a body | Under a declared hypothesis | Stated one way only | Stated, not proven | Inside the proof of a caller | Not yet proven |
+Each row is in the column its cited theorem supports, by the rule of the start of this README: the
+cited theorem is the direct theorem about the function's own extracted definition (an instance of a
+`Refines` statement is read field by field: every field the row rests on must pass, and fields with
+complementary premises that together cover every input count as one statement for every input); a
+row that fails a point of the rule is in the column that says what it is. The columns are computed
+from the statements of the cited theorems as the build prints them: for each, a program run on the
+build lists the premises, the declarations without a body and the bodies written by hand in the
+closure of the statement, and the axioms of the theorem with its proof (as `#print axioms` does);
+the rows where that reading and an earlier reading of the statements disagree were decided by
+reading the printed statement. Each row's file at 5b65de6c is, byte for byte, the file its
+extraction read, or the extraction was taken again from the program's source at 5b65de6c.
+
+| Rust module | Functions | Proven | Proven, on shared models of Rust `core` | For a stated domain | Under a stated hypothesis | On a hand-written model | One direction | On a rewritten form | Not proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `accounting::close` | 15 | 7 | 3 | 0 | 0 | 0 | 0 | 0 | 5 |
-| `accounting::liquidation` | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting` (`mod.rs`) | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::pool` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::position` | 7 | 5 | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
-| `accounting::ring` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::solvency` | 38 | 36 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
-| `accounting::terminal` | 20 | 16 | 1 | 0 | 0 | 0 | 0 | 3 | 0 |
-| `convert` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `cross` | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::close` | 15 | 3 | 11 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::liquidation` | 14 | 4 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting` (`mod.rs`) | 12 | 10 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::pool` | 7 | 1 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::position` | 7 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::ring` | 5 | 2 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::solvency` | 38 | 17 | 21 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::terminal` | 20 | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `convert` | 13 | 3 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `cross` | 8 | 2 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `error` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `exposure` | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `funding` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `margin` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `exposure` | 10 | 8 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `funding` | 5 | 1 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `margin` | 5 | 2 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `num::bytes` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `num::i128` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `num::q64` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `num::u256` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::admission` | 13 | 9 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
-| `oracle::caps` | 17 | 16 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| `oracle::composite` | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::evidence` | 31 | 12 | 0 | 0 | 0 | 0 | 0 | 19 | 0 |
-| `oracle::frontier` | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::liveness` | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::route` | 20 | 17 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::stored` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `pnl` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `quote::execution` | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `num::u256` | 13 | 11 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::admission` | 13 | 3 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::caps` | 17 | 4 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::composite` | 17 | 4 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::evidence` | 31 | 9 | 22 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::frontier` | 15 | 7 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::liveness` | 14 | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::route` | 20 | 7 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `oracle::stored` | 13 | 7 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `pnl` | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::execution` | 16 | 7 | 9 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `quote::guard` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `quote::policy` | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `quote::premium` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `quote::spread` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `secure` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `session` | 18 | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::accounts` | 72 | 58 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
-| `state::cross` | 14 | 9 | 0 | 0 | 0 | 0 | 0 | 5 | 0 |
-| `state::episode` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::feed_oi` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::matcher` | 33 | 25 | 0 | 0 | 0 | 0 | 0 | 8 | 0 |
-| `state::orders` | 19 | 16 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
-| `state::reward` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **543** | **470** | **5** | **3** | **5** | **0** | **0** | **53** | **7** |
+| `quote::policy` | 11 | 10 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::premium` | 5 | 1 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `quote::spread` | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `secure` | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `session` | 18 | 10 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::accounts` | 72 | 28 | 44 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::cross` | 14 | 11 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::episode` | 6 | 4 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::feed_oi` | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::matcher` | 33 | 19 | 14 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::orders` | 19 | 14 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `state::reward` | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Total** | **543** | **248** | **294** | **1** | **0** | **0** | **0** | **0** | **0** |
 
-In all, 470 of the 543 functions are proven on the program's own text at 5b65de6c; 5 more are proven
-on a text that 5b65de6c changes and are to prove again on the release tree, 3 on a hand model of a
-body, 5 under a declared hypothesis; 53 are proven only inside the proof of a function that calls
-them; 7 are not yet proven. Of the 471 functions of the census of d8a4d29f that are in the program
-at 5b65de6c, 460 are proven there; of the 72 new functions, 10 are proven (`empty_live_book`,
-`wide_product`, `div_wide_digit`, `div_wide`, `q64_ratio_floor`, `square_over`, `point_value`,
-`backing_share`, `crowd_premium_quote_e6`, `crowd_premium_quote_e6_at`). Of the counted functions,
-178 were added on 30/11 or later (sections "At the program candidate d8a4d29f: functions added on
-30/11" and "At the release commit 5b65de6c: the functions it changed or added"). 11 of the 305,
-stated one way only before, now have their refusals stated too: `candidate_open_pool_fee`,
-`candidate_open_allocation_with_pool_fee`, `candidate_increase_allocation_with_pool_fee`,
-`candidate_cross_principal`, `candidate_cross_fund`, `candidate_cross_reserve_order`,
-`candidate_cross_cancel_order`, `candidate_cross_consume_order`, `candidate_cross_decrease`,
-`candidate_cross_pending_return`, `candidate_cross_sweep`. 6 of the 305, under a declared hypothesis
-before, are now proven with no hypothesis on another function's answer:
-`candidate_enter_non_oracle_incident_vnext`, `candidate_reclassify_frozen_settler_rewards`,
-`candidate_expire_settler_rewards`, `candidate_accept_joint_observation_secure_vnext`,
-`candidate_enter_terminal_margin_vnext`, `terminal_finalize_economic_position`. The 305 of the
-published main 6bf0e76 counted as proven the functions stated one way only, those under a declared
-hypothesis and those on a rewritten form or a hand model; counted as at d8a4d29f, they are 242 (30
-more on a rewritten form, 14 on a hand model of a body, 8 under a declared hypothesis, 11 stated one
-way only).
+In all, of the 543 functions: 248 proven, 294 proven on shared models of Rust `core`, 1 for a stated
+domain, 0 under a stated hypothesis, 0 on a hand-written model, 0 one direction, 0 on a rewritten
+form and 0 not proven. Of the 471 functions of the census of d8a4d29f that are in the program at
+5b65de6c, 470 are in the two proven columns; of the 72 new functions, all 72.
 
 No longer in the program at 5b65de6c, out of the census (their theorems stay, about the text of
 edba36ea): `candidate_increase_position` (removed: its callers call
@@ -765,55 +768,18 @@ edba36ea): `candidate_increase_position` (removed: its callers call
 frozen-rule reference of a test), `wide` (removed with `net_exposure_within_limit`, in which it was
 nested), `net_exposure_above_floor_allowed` (now `#[cfg(test)]`, a frozen-rule reference of a test).
 
-New at 5b65de6c, by status: proven: `empty_live_book`, `wide_product`, `div_wide_digit`, `div_wide`,
-`q64_ratio_floor`, `square_over`, `point_value`, `backing_share`, `crowd_premium_quote_e6`,
-`crowd_premium_quote_e6_at`; to prove (no proof merged yet): `owner_delta_loss_and_gross_credit`,
-`live_close_liability`, `remaining_positive_upper`, `live_positive_atoms_required`,
-`live_close_fee_quote_e6`, `increase_entry_price`, `candidate_increase_position_at`,
-`feed_depth_rows`, `feed_depth_row`; inside the proof of a caller, by the functions whose proof
-covers them: `CrossAllocationVNext::decode`, `CrossAllocationVNext::encode`:
-`CrossAllocationVNext::ready_invalid`, `CrossAllocationVNext::active_invalid`,
-`CrossAllocationVNext::reserved_invalid`, `CrossAllocationVNext::pending_return_invalid`,
-`CrossAllocationVNext::swept_invalid`; `MarketSolvencyVNext::decode`: `decode_secure_reference`,
-`decode_closeout_capacity`, `decode_loss_or_side`; `MarketSolvencyVNext::decode`,
-`MarketSolvencyVNext::validate_intrinsic`: `solvency_scalars_ok`, `solvency_uninitialized_ok`,
-`solvency_funded_ok`, `solvency_side_ok`, `solvency_secure_ok`, `solvency_capacity_ok`,
-`solvency_phase_ok`; `OrderIntentVNext::decode`, `OrderIntentVNext::encode`:
-`OrderIntentVNext::nonce_domain_invalid`, `OrderIntentVNext::limit_reservation_invalid`,
-`OrderIntentVNext::close_trigger_invalid`; `PositionAuthorizationLocatorVNext::decode`,
-`PositionVNext::decode`: `closed_without_pending`, `pending_invalid`, `status2_invalid`,
-`status3_invalid`, `status45_invalid`, `open_closed_invalid`, `ts_without_slot`,
-`slot_without_terminal`; `PositionVNext::validate_intrinsic`: `position_episode_flag_ok`,
-`position_episode_ok`, `position_forced_ok`, `position_open_ok`; `clamp_sampled_via`,
-`sampled_floor_usdc`: `div_limbs`; `classic_live_depth`: `classic_live_depth_row`;
-`classic_live_depth`, `dual_decision`, `dual_descriptor`, `layout`: `dual_shape`;
-`classic_live_depth`, `layout`: `layout_row`, `flag_above_one`, `layout_module`;
-`contributor_ring_slot`: `contributor_ring_slot_row`; `evidence`: `ev_native_quiet_bad`,
-`ev_point_bad`, `ev_sampled_bad`, `ev_quiet_bad`, `ev_floor_missing`, `ev_floor_unbacked`,
-`ev_band_unsupported`, `ev_support_bad`, `ev_span_unsupported`, `ev_band_above`;
-`plan_terminal_finalize_vnext`: `terminal_fee_quote_e6`, `terminal_claim_exceeds`,
-`terminal_next_bad_debt`; `snapshot_matches`: `sm_converter_point`, `sm_floor_differs`,
-`sm_sampled_differs`.
+The rows outside the two proven columns, by column, with what their cited theorem rests on:
 
-The functions proven under a declared hypothesis, by the opaque function whose answer they take as a
-hypothesis: `kept opaque in that extraction: `MarketSolvencyVNext::encode` gives `ok y``:
-`solvency_encodes_to`; `state::accounts::PositionVNext::encode`: `candidate_increase_position_at`;
-`the solvency encoder`: `solvency_encodes_to`.
+- For a stated domain (1): `degraded_close_price` (accounting/close.rs:883: when a secure reference
+  is given (`Some`); the branch without one is not stated).
 
-To prove again on the release tree (proven on a text that 5b65de6c changes: there, their file is the
-crowd premium's, accounting/solvency.rs or accounting/position.rs, or a declaration their proof
-relies on has another text; not counted as proven at 5b65de6c): `plan_live_close_full`,
-`plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`, `increase_entry_price`.
-
-Proven on a hand model of a body, by model: hand model of the promoted constant `-18..=18` of
-`normalize_mimir_price_x64` (TRUST.md section 4, item 1): `normalize_mimir_price_x64`,
-`normalize_mimir_price_x64_ceil`, `pow10_u128`.
-
-Not yet proven: 7 functions, and 53 new helpers are proven only inside the proof of a function that
-calls them; the list is in "What is not covered". The five planners are proven at the program source
-f1d121a7, on the forms the program holds there ("At the program source f1d121a7: the five exit
-planners").
-
+Rows of the two proven columns whose cited theorem holds on a stated domain, every caller of the
+function in the engine being proven to respect it (4): `div_wide_digit` (accounting/solvency.rs:869:
+for high < divisor, the only way it is called); `crowd_premium_quote_e6_at`
+(accounting/solvency.rs:1002: for a shift below 128 and a nonzero width divisor, the only way it is
+called); `carried_shape` (oracle/liveness.rs:87: for slices of 512 bytes or more, the only way it is
+called); `validate_degraded` (oracle/liveness.rs:128: for slices of 512 bytes or more, the only way
+it is called).
 
 ### At the release commit 5b65de6c (engine tree 35112c97): the functions it changed or added
 
@@ -4255,32 +4221,9 @@ the digest.
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The 60 functions of the census not proven at 5b65de6c, by Rust module (‡: proven inside the proof
-  of its caller, not stated alone):
-  `accounting::close`: `owner_delta_loss_and_gross_credit`, `live_close_liability`,
-  `remaining_positive_upper`, `live_positive_atoms_required`, `live_close_fee_quote_e6`;
-  `accounting::terminal`: `terminal_fee_quote_e6`‡, `terminal_claim_exceeds`‡,
-  `terminal_next_bad_debt`‡;
-  `oracle::admission`: `feed_depth_rows`, `feed_depth_row`;
-  `oracle::caps`: `div_limbs`‡;
-  `oracle::evidence`: `dual_shape`‡, `ev_native_quiet_bad`‡, `ev_point_bad`‡, `ev_sampled_bad`‡,
-  `ev_quiet_bad`‡, `ev_floor_missing`‡, `ev_floor_unbacked`‡, `ev_band_unsupported`‡,
-  `ev_support_bad`‡, `ev_span_unsupported`‡, `ev_band_above`‡, `sm_converter_point`‡,
-  `sm_floor_differs`‡, `sm_sampled_differs`‡, `layout_row`‡, `flag_above_one`‡, `layout_module`‡,
-  `contributor_ring_slot_row`‡, `classic_live_depth_row`‡;
-  `state::accounts`: `decode_secure_reference`‡, `decode_closeout_capacity`‡,
-  `decode_loss_or_side`‡, `solvency_scalars_ok`‡, `solvency_uninitialized_ok`‡,
-  `solvency_funded_ok`‡, `solvency_side_ok`‡, `solvency_secure_ok`‡, `solvency_capacity_ok`‡,
-  `solvency_phase_ok`‡, `position_episode_flag_ok`‡, `position_episode_ok`‡, `position_forced_ok`‡,
-  `position_open_ok`‡;
-  `state::cross`: `CrossAllocationVNext::ready_invalid`‡, `CrossAllocationVNext::active_invalid`‡,
-  `CrossAllocationVNext::reserved_invalid`‡, `CrossAllocationVNext::pending_return_invalid`‡,
-  `CrossAllocationVNext::swept_invalid`‡;
-  `state::matcher`: `closed_without_pending`‡, `pending_invalid`‡, `status2_invalid`‡,
-  `status3_invalid`‡, `status45_invalid`‡, `open_closed_invalid`‡, `ts_without_slot`‡,
-  `slot_without_terminal`‡;
-  `state::orders`: `OrderIntentVNext::nonce_domain_invalid`‡,
-  `OrderIntentVNext::limit_reservation_invalid`‡, `OrderIntentVNext::close_trigger_invalid`‡.
+- The one function of the census outside the two proven columns at 5b65de6c (section "At the release
+  commit 5b65de6c (engine tree 35112c97): the engine census" names, for each, its domain, hypothesis
+  or model): `accounting::close`: `degraded_close_price` (for a stated domain).
 - The statements of `Interface/CloseExit.lean`, `Interface/CloseoutCap.lean` and
   `Interface/PoolFee.lean` as written there still take the answers of the fill and of the
   conversions as hypotheses; `Interface/ConvertCallers.lean` restates them without.

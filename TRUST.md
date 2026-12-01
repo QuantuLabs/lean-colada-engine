@@ -12,6 +12,11 @@ Section 5, item 18, says how each extraction was taken again at 65ad1449, and it
 d8a4d29f. Section 7 says the same for the Rust crate `colada-shared` at the program candidate
 edba36ea.
 
+The census of `README.md` counts, row by row, what holds for the same crate at the release commit
+5b65de6c (engine tree 35112c97): of its 543 functions, 248 proven, 294 proven on shared models of
+Rust `core`, 1 for a stated domain, 0 under a stated hypothesis, 0 on a hand-written model, 0 one
+direction, 0 on a rewritten form and 0 not proven.
+
 ## 1. Two layers
 
 - **This repository**: the specifications (`Spec/`, `ColadaEngine/Spec/`), their properties
@@ -28,47 +33,23 @@ edba36ea.
   overlay on 2026-11-30: 315 modules, 373 files, exit 0; the counts of theorems that follow are from
   that run. The 1,802 theorems of the 117 `module` equality proof files and the 235 theorems of the
   60 Instances use the three standard axioms (see section 2).
-- **The axiom check of the overlay** (2026-12-01, at the integration of 1/12). For every module that
-  a counted function relies on, in this repository and in the overlay (the overlay as built against
-  the published main 6bf0e76 for the functions counted then, and the later contributions as built
-  against this repository), a program loads the module with its private part and collects the axioms
-  of every declaration, as `#print axioms` does: theorems, definitions, instances, private and
-  generated declarations. 1,662 modules (counted once per side), 131,240 declarations: the only
-  axioms reached are `propext`, `Classical.choice` and `Quot.sound`. The same program lists, for
-  each function counted, the overlay theorem that links its extraction to the `Refines` statement it
-  proves; a function for which none is found is not counted, and one whose statements all take the
-  answer of a function kept `opaque` as a hypothesis is counted apart, as proven under a declared
-  hypothesis. A function proven on the extraction of a rewritten copy of the source (a form, in the
-  function or in a function it calls) or through a body written by hand in Lean for a function of
-  the engine is counted apart too, in the columns "to prove again on the release tree" and "on a
-  hand model of a body" of the census (README.md). That column is computed from the files: each
-  extracted declaration is tied to the file of the translator (LLBC) it comes from, which holds the
-  source text it was translated from, and that text is looked up, character for character, in the
-  program's file at 5b65de6c; a declaration not found there is to prove again, one whose source is
-  not found is counted so too. At the release commit 5b65de6c, a function is also to prove again
-  when its own file there is, byte for byte, neither a file an extraction of the census read nor its
-  file at a tree a re-extraction was made from (edba36ea, f1d121a7, 14ee7551, 88c321dd): the crowd
-  premium's accounting/solvency.rs and accounting/position.rs. For each theorem a counted row cites
-  (135), Lean's own `#print axioms` was also run, one file per module: each of the 135 lists only
-  these three axioms or none. The modules each of these theorems imports, directly or not, were all
-  loaded and read by the check above from builds of their current source. The overlay also keeps 9
-  files of extractions where Aeneas failed on a body, whose generated code has a `sorry`. They are
-  kept as records. No module that a counted function relies on imports them, and the check above
-  never loads them.
-- **Rewritten forms and hand models of engine bodies** (2026-11-30). The census counts apart the
-  functions whose proof rests on one of these; each is described in section 4. Form:
-  colada_engine::accounting::solvency::aggregate_from_solvency (contribution not recorded; compared
-  with the Rust: not found; 4 functions). Form: colada_engine::accounting::close::plan_live_close
-  (contribution not recorded; compared with the Rust: not found; 1 function). Form:
-  colada_engine::accounting::close::plan_live_close_full (contribution not recorded; compared with
-  the Rust: not found; 1 function). Form: colada_engine::accounting::close::plan_live_decrease
-  (contribution not recorded; compared with the Rust: not found; 1 function). Form:
-  colada_engine::accounting::position::increase_entry_price (contribution not recorded; compared
-  with the Rust: not found; 1 function). Form:
-  colada_engine::accounting::terminal::plan_terminal_collect_vnext (contribution not recorded;
-  compared with the Rust: not found; 1 function). Hand model: hand model of the promoted constant
-  `-18..=18` of `normalize_mimir_price_x64` (section 4, item 1) (contribution 6bf0e76; compared with
-  the Rust: none: read, not tested; 3 functions).
+- **The axiom check of the census** (2026-12-01, on the build of this repository with the private
+  overlay). For each row of the census, a program loads the module of its cited theorem with the
+  modules it imports, private parts included, and collects the axioms of the theorem with its proof,
+  as `#print axioms` does; for an instance of a `Refines` statement, the fields the row rests on are
+  read one by one. 522 theorems in 217 modules: the only axioms reached are `propext`,
+  `Classical.choice` and `Quot.sound`. The same program prints each statement and lists its
+  premises, the declarations without a body and the bodies written by hand in the closure of the
+  function it is about; the column of each row in the census of `README.md` is computed from that
+  list, and the rows where it differs from an earlier reading were decided by reading the printed
+  statement. The overlay also keeps 9 files of extractions where Aeneas failed on a body, whose
+  generated code has a `sorry`. They are kept as records; no module that a counted function relies
+  on imports them.
+- **Hand models of engine bodies.** A row whose chain reaches a body written by hand for a function
+  of the engine, with no proven equality to the extracted body, is counted apart, in the column "On
+  a hand-written model" of the census (0 at 5b65de6c). A body written by hand for a function of
+  Rust's `core` library is allowed in the proven columns only when it is proven equal to the one
+  shared model of that function (section 3).
 
 A reader of this repository alone checks that the headline theorems follow from the `Refines`
 statements and that the properties hold for the specifications. The overlay checks the Lean
