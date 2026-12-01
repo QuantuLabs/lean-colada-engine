@@ -22,8 +22,9 @@ extracted code and the proofs that it satisfies them are kept outside this repos
 
 The last group is on the specification `divLimbsAt` of `div_limbs` alone (`oracle/caps.rs:80` at
 5b65de6c; `Interface.CapsHelpers` states the extracted function's limbs equal to it): for a
-divisor up to `2^64` and a starting remainder below it, the limbs are the quotient of the
-five-limb number and the last remainder its remainder; above `2^64` they are not the quotient.
+divisor up to `2^64` and a starting remainder `rem` below it, the limbs are the quotient of
+`rem · 2^320` plus the five-limb number and the last remainder its remainder; above `2^64` they
+are not the quotient.
 -/
 
 @[expose] public section

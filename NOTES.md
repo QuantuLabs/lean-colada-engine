@@ -251,10 +251,10 @@ is stated in `Interface/` for the secure step, the 38 `quote` functions and six 
   shares, one checkpoint over the whole advance credits the sum of the successive credits plus
   `⌊Σ ((s · dᵢ) mod 2^64) / 2^64⌋`, between 0 and `k − 1` atoms, with the condition of success of
   each (the one checkpoint can refuse where the successive ones succeed, never the reverse).
-- `divLimbs_fold_div` (`Headline/OracleCapsSampled.lean`): `div_limbs` returns the base-`2^64`
-  digits of the quotient of `rem · 2^320` plus its five limbs by a divisor in `(0, 2^64]`, with
-  `rem` below the divisor, and carries out the remainder; above `2^64` its limbs are not the
-  quotient (`divLimbsAt_above_two_pow_64`).
+- `divLimbs_fold_div` (`Headline/OracleCapsSampled.lean`): for a divisor in `(0, 2^64]` and a
+  starting remainder `rem` below it, `div_limbs` returns the base-`2^64` digits of the quotient of
+  `rem · 2^320` plus the value of its five limbs, and carries out the remainder; above `2^64` its
+  limbs are not the quotient (`divLimbsAt_above_two_pow_64`).
 
 # Details of the trust statement
 
