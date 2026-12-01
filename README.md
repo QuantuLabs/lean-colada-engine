@@ -1312,6 +1312,40 @@ named.
   and 227 bytes no read stops (`validateLifecycleTotal_of_le`); its caller `validate` requires
   exactly 576, 512 and 416 bytes.
 
+- `membership_len`, `dual_decision`, `evidence`, `snapshot_matches`, `layout`,
+  `contributor_ring_slot` and `classic_live_depth` (`oracle/evidence.rs:307`, `:174`, `:189`, `:269`,
+  `:310`, `:369`, `:396`) are stated for every input in `Interface/OracleEvidenceTotal.lean`
+  (`Total`, against `Spec/OracleEvidenceTotal.lean`), and proven on the extraction of
+  `oracle/evidence.rs`. Outside the domains of their earlier statements the extracted function fails as the Rust code
+  does: `arrayOutOfBounds` for a byte read past the end of a record, a snapshot or an account, and
+  for a row index of 10 or more (`layout` and `classic_live_depth` with more than 10 rows in all,
+  `contributor_ring_slot` with more than 10 rows); `panic` for a ring that passes the end of the
+  account (`contributor_ring_slot`); `integerOverflow` when a row start or end passes `usize::MAX`
+  (`layout`, `contributor_ring_slot`). A record or snapshot too short for a `u64` field is refused
+  with `InvalidInstructionData`, as the `?` on the Rust reader does. Each `…Total` specification
+  equals the earlier one inside its domain (`…Total_long`), with a witness and a control just
+  outside the domain (`Spec/OracleEvidenceTotalWitness.lean`).
+- `layout` and `classic_live_depth` hold on accounts of any length: the bound of 10 MiB of
+  `RefinesLayout` and `RefinesLiveDepth` is not used (an account that `layout` accepts with at most
+  10 rows in all has at most 30,835 bytes, `layout_ok_length_le`).
+- The readers `u16_at`, `u64_at`, `i64_at`, `u128_at` and `zero` of `oracle/liveness.rs` (`:48`,
+  `:53`, `:60`, `:65`, `:72`; the same text at 8f7606dd and 5b65de6c) are stated for every slice and
+  offset in `Interface/LivenessTotal.lean`: inside the slice the value of `Interface/Liveness.lean`;
+  outside it `arrayOutOfBounds` for `u16_at`, `integerOverflow` when the end of the range passes
+  `usize::MAX` and `panic` when it passes the end of the slice for `u64_at`, `i64_at` and
+  `u128_at`, `panic` for `zero` when `a..b` is not a range inside the slice. Inside the slice each
+  agrees with `Interface/Liveness.lean` (`Total.*_inside`, `Total.u64_at_short`, `Total.i64_at_short`);
+  witnesses, values and negative controls on a slice of sixteen bytes are in
+  `Interface/LivenessTotalWitness.lean`.
+- `validate_degraded` and `carried_shape` (`oracle/liveness.rs:128`, `:87`) are proven on slices of
+  512 bytes or more; their only callers in the engine respect that domain: `classify` (`:167`)
+  calls `validate_degraded` (`:174`) only on a slice that `header_valid` accepted, which has 512
+  bytes (`classify` is unchanged when `validate_degraded` is replaced by any function equal to it
+  on the slices of 512 bytes), and `validate_degraded` calls `carried_shape` (`:154`) on its own
+  slice (`classify` is unchanged when `carried_shape` is replaced by any function equal to it on the
+  slices of 512 bytes). This is proven outside the repository on the extraction (the statements name
+  extracted declarations).
+
 ### At the program candidate d8a4d29f: functions added on 30/11
 
 Each block below was written with the proof it describes, for the functions of one Rust module or
@@ -1619,9 +1653,9 @@ group; the census above counts them. Statements and hypotheses are in `TRUST.md`
   of a membership record with the loop `flag_above_one` (evidence.rs:349) in place of `.any(…)`. On
   the extraction taken again from 88c321dd's source both functions are proven again, the loop
   returning the `.any` over the member flags (`flag_eq`). The extraction of `oracle::evidence` on
-  that form is copied, with its namespace renamed, in the overlay's. Their statements are
+  that form is copied, with its namespace renamed, in the private overlay. Their statements are
   `RefinesLayout` and `RefinesLiveDepth` of `Interface/OracleEvidence.lean`, taken together as
-  `Refines` in `Interface/OracleEvidenceLayout.lean`, proven by the model of the overlay's, with
+  `Refines` in `Interface/OracleEvidenceLayout.lean`, proven by the model of the private overlay, with
   properties (`Props/OracleEvidenceLayout.lean`) and headline theorems
   (`Headline/OracleEvidenceLayout.lean`). No hypothesis, no opaque function.
 - Domains: `layout` on at most 10 rows in all (`n` rows of the feed and `s` of its converter, the
@@ -2051,7 +2085,7 @@ callees proven in `Interface/CrossBucketCodec.lean`, `Interface/CrossAllocationC
 - `wide` (`accounting/solvency.rs:791`), the function nested in `net_exposure_within_limit`, was
   proven before only inside that function's proof. It is now stated alone: on every input it returns
   the high and low 64-bit limbs of the product of its two arguments (`Spec/NetWideM.lean`,
-  `Interface/NetWide.lean`), on a copy of the extraction the private overlay with its namespace
+  `Interface/NetWide.lean`), on a copy of the extraction in the private overlay with its namespace
   renamed.
 - The statements of `Interface/RouteRest.lean` on the sampled collateral path of `oracle::route`
   (`sampled_floor_usdc`, `sampled_shared_cap`, `clamp_sampled_via`, `finish_route_collateral`,

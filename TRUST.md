@@ -238,7 +238,7 @@ each model. Per extraction:
 | program candidate d8a4d29f, matcher market record of `state::matcher` (2 functions) | 6 | `eq` and `ne` of a slice with an array, `Option::ok_or_else`, `Option::and_then`, `Result::ok`, `slice::Iter::all` |
 | program candidate d8a4d29f, matcher runtime record of `state::matcher` (2 functions) | 6 | the six of the matcher market record |
 | program candidate d8a4d29f, `candidate_open_allocation_with_pool_fee` and `candidate_increase_allocation_with_pool_fee`, with the declarations their extraction adds to that of section 5, item 48 (section 5, the item on the Open fee) | 3 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `Option::ok_or_else`, word for word the models of the extraction of `candidate_increase_position`; and, through item 48's extraction (with its row): `PartialEq` for `Ordering`, `TryFrom<u128> for u64`, `RangeInclusive::contains`, `Option::and_then`, `Result::and_then`, `slice::Iter::rposition` |
-| program source f1d121a7, `plan_live_close` and `plan_live_close_full` with the five helpers (section 5, item 93) | 6 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::unsigned_abs`, `Option::as_mut`, `Option::or_else`, `Result::or`, word for word the models of the extraction the private overlay (the row of the live liability and `candidate_open_allocation`); the other library functions are declared by the two bases, with their rows |
+| program source f1d121a7, `plan_live_close` and `plan_live_close_full` with the five helpers (section 5, item 93) | 6 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::unsigned_abs`, `Option::as_mut`, `Option::or_else`, `Result::or`, word for word the models of the extraction in the private overlay (the row of the live liability and `candidate_open_allocation`); the other library functions are declared by the two bases, with their rows |
 | program source f1d121a7, `plan_live_decrease` (item 93) | 4 | `TryFrom<u64> for i64`, `i64::signum`, `i128::checked_div_euclid`, `i128::checked_rem_euclid`, word for word the models of the extraction of `candidate_decrease_position`; the others through the layers below it. `PositionVNext::encode` is an `opaque` constant (item 96) |
 | program source f1d121a7, `plan_terminal_collect_vnext` (item 93) | 0 | — (every library function it calls is declared by the layers below it) |
 | program source f1d121a7, `plan_terminal_finalize_vnext` with its three helpers (item 93) | 0 | — (the same) |
@@ -288,7 +288,7 @@ pending byte (378) of the locator reader; `Option::and_then` (`None` stays `None
 in `zeros`, the zero-range checks of both readers; and `Option<&T>::copied` (`Some(&x)` to
 `Some(x)`), in the reads of bytes 378, 379 and 413 of the locator reader.
 
-The extraction the private overlay (`--start-from crate::oracle::stored`; it brings
+The extraction in the private overlay (`--start-from crate::oracle::stored`; it brings
 `oracle::caps::read` and `oracle::composite::is_csp`, which `stored.rs` calls) has three library
 functions without a model in the Aeneas library: `Option::and_then` and `Result::ok`, modelled word
 for word as in the private overlay, and `PartialEq for Option`, word for word as in the private
@@ -317,7 +317,7 @@ The first three are the models of the row `state::accounts` helpers, word for wo
 those of the margin codec extraction of the overlay, word for word. `Iterator::all` (the trait's
 default method) is declared with no body (`opaque`) and is never called.
 
-The extraction the private overlay (otherwise the same text) has library functions without a model
+The extraction in the private overlay (otherwise the same text) has library functions without a model
 in the Aeneas library, modelled word for word as in earlier islands (no axiom): `<[T] as
 PartialEq<[U; N]>>::eq` and its `listEqBy` (Real/LivenessT1), `Iterator::all` as default method
 (all1/All1/ShFlat), `RangeInclusive::contains` and `Iterator::all` on `slice::Iter` with `scanUntil`
@@ -613,7 +613,7 @@ No theorem uses the extraction `Ring65b` yet.
    then the fee ring (Aeneas stops on the signatures of `Chain::try_fold` and `Iterator::try_fold`),
    and in `apply_trader_ring_plan` (`ring.rs:179`) the `iter_mut.enumerate` loop (the Lean that
    Aeneas generates for it does not typecheck against the Aeneas library, as for item 6). The
-   extraction the private overlay (section 5, item 52) is taken from a copy of the source in which
+   extraction in the private overlay (section 5, item 52) is taken from a copy of the source in which
    the first is two loops `for index in 0..OWNER_BUCKET_RING_SLOTS` that add
    `owner_ring_atoms[index]`, then `fee_ring_atoms[index]`, to the running total with `checked_add`,
    leave through an overflow flag and `break`, and return `Err(overflow_error)` after the loop when
@@ -735,7 +735,7 @@ No theorem uses the extraction `Ring65b` yet.
 
 13. `oracle::stored::raw_slot` (`oracle/stored.rs:99`). On the line `u64a(snapshot, if
    matches!(snapshot.get(107), Some(1 | 5 | 6 | 7)) { 140 } else { 116 })` Aeneas stops with an
-   internal error and leaves `sorry` as the body. The extraction the private overlay is taken from a
+   internal error and leaves `sorry` as the body. The extraction in the private overlay is taken from a
    copy of the source on which that line is written `let spot = snapshot.len > 107 &&
    matches!(snapshot[107], 1 | 5 | 6 | 7);` `u64a(snapshot, if spot { 140 } else { 116 })` (item 1),
    which returns the same value on every snapshot. Taken with the same command from the unchanged
@@ -749,7 +749,7 @@ No theorem uses the extraction `Ring65b` yet.
    "Arrow types are not supported yet" (Charon types `ok_or_else(bad)`, a function item passed to
    `ok_or_else` on an `Option` of a borrow, through an arrow type), and `classify_degraded` with
    "Could not match the contexts" at `matches!(data[319], 0 | 2)` inside a match guard
-   (composite.rs:107). The extraction the private overlay is taken from a copy of the source on
+   (composite.rs:107). The extraction in the private overlay is taken from a copy of the source on
    which the four `ok_or_else(bad)` (composite.rs:44, :49 and twice :175) are written `ok_or_else(||
    bad)` and the `matches!` is written `(data[319] == 0 || data[319] == 2)`, which return the same
    values on every input (argued from the two texts, not proven). Taken with the same command from
@@ -759,7 +759,7 @@ No theorem uses the extraction `Ring65b` yet.
    instance of `bad`. The statements of `Interface/OracleComposite.lean` about these three
    functions, and about `conversion_feed_id`, which calls `layout`, are proven on this form. The
    form is the overlay's, against `composite.rs` at d8a4d29f. Charon and Aeneas on d8a4d29f's
-   `programs/engine` with it applied give the extraction the private overlay byte for byte (before
+   `programs/engine` with it applied give the extraction in the private overlay byte for byte (before
    the post-processing of item 3).
 
 15. Post-processing of the private overlay: the generated `Iterator` instance of
@@ -771,8 +771,8 @@ No theorem uses the extraction `Ring65b` yet.
 
 16. `layout` and `classic_live_depth` of `oracle::evidence` (`oracle/evidence.rs:225`, `:272`) are
    proven on the extraction of `oracle::evidence` and its seven source forms (the item of this
-   section on `oracle::evidence`), copied in the overlay's : its three files are those of the
-   overlay's once is written (compared by script). The forms that concern the two functions: the
+   section on `oracle::evidence`), copied in a module of the private overlay: its three files are those of another module of the
+   private overlay (compared by script). The forms that concern the two functions: the
    bodies of the two loops of `layout` that return early (evidence.rs:231-248) and of the loop of
    `classic_live_depth` (evidence.rs:278-287) are moved, text unchanged, into the functions
    `layout_row`, `layout_module` and `classic_live_depth_row`, each loop stopping at the first `Err`
@@ -876,7 +876,7 @@ No theorem uses the extraction `Ring65b` yet.
    nested loops are not supported yet"), `contributor_ring_slot` and `classic_live_depth` ("Early
    returns inside of loops are not supported yet"); `layout` (:232, :239) and `degraded_converter`
    (:349) also hold `ok_or_else(bad)` on an `Option` of a borrow, the construct on which Aeneas
-   stops in `oracle::composite` ("Arrow types are not supported yet"). The extraction the private
+   stops in `oracle::composite` ("Arrow types are not supported yet"). The extraction in the private
    overlay is taken from a copy of the source with seven forms: (F1) the `matches!` of
    `dual_descriptor` moved, text unchanged, into a function of the four bytes it reads; (F2, F3, F7)
    the refusal conditions of `evidence`, `snapshot_matches` and `degraded_converter` written as one
@@ -907,11 +907,10 @@ No theorem uses the extraction `Ring65b` yet.
      files byte-identical to f1d121a7.
    - The overlay's commands and post-processing. Each extraction repeats the overlay's own command
      (start points, `--opaque` list, `-sequential`), recovered from the overlay's logs, and the
-     Aeneas output goes through the post-processing the overlay applied to the text it proved: the
-     shared a post-processing script (u256h with no rewrite; mod11, live, convw, vfee, vrp, vring,
+     Aeneas output goes through the post-processing the overlay applied to the text it proved: the shared post-processing script (u256h with no rewrite; mod11, live, convw, vfee, vrp, vring,
      vexp, vexq, vinc: the qualified `read_discriminant`, `error` → `error1`, renamings of shadowing
      parameters, a `: Bool` annotation, distinct names for the `FnOnce` implementations), and for
-     vexq the a script of the private overlay (4 call sites). Each is part of the overlay's TRUST.
+     vexq a script of the private overlay (4 call sites). Each is part of the private overlay.
    - Same text. For ten extractions the claim "the overlay's theorems hold on the program's text"
      rests on a byte comparison of `Types.lean`, `Funs.lean` and the external template (empty
      `diff`, after item 2 and the namespace rename, with its outputs).
@@ -955,10 +954,10 @@ No theorem uses the extraction `Ring65b` yet.
      applied to the text it proved, as the overlay did: for the base codecs a post-processing
      script, a script of the private overlay (4 call sites), `joinpat` and re-indentation; for its
      forms a script of the private overlay, a post-processing script, a post-processing script; for
-     the cross moves and the islands the shared a post-processing script (alpha-renamings of bound
+     the cross moves and the islands the shared post-processing script (alpha-renamings of bound
      variables that shadow declared names, a `: Bool` annotation on a negated monadic local,
-     distinct names for `FnOnce` implementations), and for `OrderIntentVNext::decode` p3's
-     `tools/reflow.py` (whitespace only). Each is part of the overlay's TRUST.
+     distinct names for `FnOnce` implementations), and for `OrderIntentVNext::decode` a reflow script
+     (whitespace only). Each is part of the private overlay.
    - Same text. For the private overlay the claim "the theorems hold on the program's text" rests on
      a byte comparison of the Lean files (empty `diff`, and for `OrderIntentVNext::decode` the
      re-indentation `tools/reflow.py`, whitespace only).
@@ -1037,11 +1036,10 @@ No theorem uses the extraction `Ring65b` yet.
      proven on (the same `OPAQUE` lists); `point_value_cmp` is translated alone
      (start point `point_value_cmp`, default options).
    - The post-processing. The Aeneas output goes through the post-processing the overlay applied, as
-     it did: the shared a post-processing script (among them distinct names for `FnOnce`
+     it did: the shared post-processing script (among them distinct names for `FnOnce`
      implementations: the Aeneas run of the live liability ends with exit code 1 on that name clash)
-     and, for the funding accrual and the joint-observation acceptance, the a script of the private
-     overlay, a script of the private overlay, a script of the private overlay and a script of the
-     private overlay. Each is part of the overlay's TRUST.
+     and, for the funding accrual and the joint-observation acceptance, four scripts of the
+     private overlay. Each is part of the private overlay.
    - Same text. For the private overlay, the claim "the theorems hold on the program's text at
      5b65de6c" rests on a comparison of the Lean files: the re-extraction's `Types.lean` and
      `Funs.lean` (and the external template) equal the proven ones, `Source:` positions included
@@ -1081,7 +1079,7 @@ No theorem uses the extraction `Ring65b` yet.
      at 14ee7551, whose `state/accounts.rs` is byte-identical to 5b65de6c's (sha256
      `b22420c5e224da44…` for both, by `git archive`); slice `Iter::all`, `Option<&T>::copied`,
      `PartialEq` of options, and `Iterator::all` (the default method, declared `opaque`, never
-     unfolded). The audit does not list, as they are in a `Funs` module, the library models the a
+     unfolded). The audit does not list, as they are in a `Funs` module, the library models a
      script of the private overlay wrote into the private overlay: `From<u64> for i128`,
      `TryFrom<i128> for i16`, `i64::saturating_abs`, `i128::checked_shl`,
      `RangeInclusive::contains`, `Option::ok_or_else`, and `Clone` for `Option`. The program's
@@ -1121,8 +1119,8 @@ No theorem uses the extraction `Ring65b` yet.
      whose text it replaces (start points, `--opaque` list, e2's, the new `incat`: start from
      `candidate_increase_position_at` and `increase_entry_price`, the account encoders, the ring
      plan and the claim total opaque), and the Aeneas output goes through the post-processing the
-     overlay applied: the shared a post-processing script; for the planners the a script of the
-     private overlay and a script of the private overlay (tokens unchanged) and, for `ldenc`, the a
+     overlay applied: the shared post-processing script; for the planners two scripts of the
+     private overlay (tokens unchanged) and, for `ldenc`, a
      script of the private overlay (4 call sites); `lfull` the first only.
    - Same text. Four rows rest on extractions whose text the release does not change: `vfee`,
      `convw` and `candopen` give an empty `diff` of `Types.lean`, `Funs.lean` and the external
@@ -1154,7 +1152,7 @@ No theorem uses the extraction `Ring65b` yet.
      code; `increaseAt` takes the checks of the former specification `RealSpec.IncreaseM.increase`
      word for word, then the entry price (`entryAt`), then the allocated atoms and the revision.
      That they are the Rust's behaviour rests on the two equality proofs (every input) against the
-     extraction the private overlay (its 20 new declarations, word for word from `incat`, every
+     extraction in the private overlay (its 20 new declarations, word for word from `incat`, every
      other name the same text as the base's, `Source:` positions included, the externals apart). The
      steps of the private overlay up to the remainder are the word for word. The three `U256`
      operations are proven to answer as `Interface.Increase.U256Exact` states.
@@ -1177,7 +1175,7 @@ No theorem uses the extraction `Ring65b` yet.
 28. The closure `own_after` of the wrapper's `open_crowd_premium`
    (`programs/colada-wrapper/src/instructions/collateral_vnext.rs:3408-3426`, release commit
    5b65de6c). The wrapper is not part of the engine's extractions; the closure is written by hand in
-   the overlay's, from the Rust text, in the types of the premium's extraction the private overlay.
+   the private overlay, from the Rust text, in the types of the premium's extraction.
    It calls the extracted `q64_ratio_floor` and the extracted conversion of `ColadaError` into
    `EngineError`; `increase_entry_price` is read through its specification
    `RealSpec.IncreaseAt.entryPrice` (its own extraction answers that specification on every input);
@@ -1502,7 +1500,7 @@ No theorem uses the extraction `Ring65b` yet.
     atoms and the gross credit against the entry notional, then makes `checked_sub` and
     `checked_add` under the same error; the specification makes these four tests one test.
 29. **Settler reward reclassification at d8a4d29f.** `candidate_reclassify_frozen_settler_rewards`
-    (`accounting::liquidation`) is proven on the extraction the private overlay, taken with
+    (`accounting::liquidation`) is proven on the extraction in the private overlay, taken with
     `--start-from` on it and on `candidate_expire_settler_rewards`, `liquidation_reward_cap_atoms`,
     `closeout_capacity_sufficient_vnext` and `candidate_enter_non_oracle_incident_vnext`, with
     `--opaque` on the account encoders of `state::accounts` and on the three `U256` conversions
@@ -1549,7 +1547,7 @@ No theorem uses the extraction `Ring65b` yet.
 33. **Bucket appliers and terminal entry at d8a4d29f.** `apply_live_close_full_bucket_plan`,
     `apply_live_decrease_bucket_plan` (`accounting::close`),
     `apply_terminal_finalize_bucket_plan_vnext` and `candidate_enter_terminal_margin_vnext`
-    (`accounting::terminal`) are proven on the extraction the private overlay, taken with
+    (`accounting::terminal`) are proven on the extraction in the private overlay, taken with
     `--start-from` on the four, with `--opaque` on `apply_trader_ring_plan`,
     `checked_bucket_claim_total`, the account encoders of `state::accounts`, the wide conversions,
     the `U256` operations and the `q64` products; no refused body; the post-processing renames 4
@@ -1578,7 +1576,7 @@ No theorem uses the extraction `Ring65b` yet.
     `validate_live_liability_candidate`, `u192_lt`, `validate_aggregate_shape`,
     `validate_close_full_solvency_plan_at`, `validate_live_close_full_solvency_plan` and
     `validate_degraded_close_full_solvency_plan` (`accounting::solvency`) are proven on the
-    extraction the private overlay, taken with `--start-from` on
+    extraction in the private overlay, taken with `--start-from` on
     `validate_live_close_full_solvency_plan` and `validate_degraded_close_full_solvency_plan` and
     with `-sequential`, against `Spec/SolvencyCheck.lean`, on every input; no refused body, no
     opaque function reached, no `FnOnce` rename. `Interface/SolvencyCheck.lean` reads a joint
@@ -1598,7 +1596,7 @@ No theorem uses the extraction `Ring65b` yet.
     `PartialEq` is equality, field by field); the interface reads its test through `agrees`, which
     the instance defines as the equality of the 20 other fields.
 36. **Terminal finalize of a position at d8a4d29f.** `terminal_finalize_economic_position`
-    (`accounting::terminal`) is proven on the extraction the private overlay, taken with
+    (`accounting::terminal`) is proven on the extraction in the private overlay, taken with
     `--start-from` on it, with `-sequential` and the opaque list of item 33 (the position encoder is
     the one reached), against `Spec/TerminalFinalize.lean`, on every position whose encoding
     returns; no refused body, no `FnOnce` rename. In the Earlier census (65ad1449, default schedule,
@@ -1611,7 +1609,7 @@ No theorem uses the extraction `Ring65b` yet.
 37. **Position shape, the 192-bit product, sum and difference, and the contribution of a position at
     d8a4d29f.** `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`,
     `u192_checked_sub` and `position_contribution` (`accounting::solvency`) are proven on the
-    extraction the private overlay, taken with `--start-from` on these five, with `-sequential` and
+    extraction in the private overlay, taken with `--start-from` on these five, with `-sequential` and
     the opaque list of item 33 (no opaque name reached); no refused body, no `FnOnce` rename. The
     check is proven against `Spec/PositionShape.lean`, which lists the ten tests of the Rust's `||`
     chain in their order, one per `if`; the funding remainder test, `u64::try_from` of the remainder
@@ -1635,7 +1633,7 @@ No theorem uses the extraction `Ring65b` yet.
     |checkpoint| ≤ 2^190`).
 38. **`U256` operations and `q64` products at d8a4d29f.** `checked_add`, `checked_sub`,
     `checked_mul_u64`, `checked_mul_u128`, `div_rem_bounded` and `div_ceil_bounded` (`num::u256`),
-    and `mul_q64_floor` and `mul_q64_ceil` (`num::q64`), are proven on the extraction the private
+    and `mul_q64_floor` and `mul_q64_ceil` (`num::q64`), are proven on the extraction in the private
     overlay (section 4, item 6), taken with `--start-from` on the two modules and `-sequential`; no
     refused body, no opaque name. `Interface/U256Ops.lean` reads a `U256` as its value
     (`Interface.U256.value`) and a `MathError` as `MathErr`, and states each function on every
@@ -1651,7 +1649,7 @@ No theorem uses the extraction `Ring65b` yet.
 39. **Live liability at d8a4d29f.** `aggregate_from_solvency`, `live_upper`, `compute_live_upper`,
     `select_live_upper` and the candidates `candidate_observe_live_liability`,
     `candidate_open_live_liability`, `candidate_remove_live_liability` and
-    `candidate_resize_live_liability` (`accounting::solvency`) are proven on the extraction the
+    `candidate_resize_live_liability` (`accounting::solvency`) are proven on the extraction in the
     private overlay, taken with `--start-from` on these functions and `candidate_open_allocation`,
     `-sequential` and the opaque names of the private overlay; no refused body, and no opaque name
     reached. The `U256` arithmetic of `live_upper` runs on the hand model of the limb loops (section
@@ -1668,7 +1666,7 @@ No theorem uses the extraction `Ring65b` yet.
     shows that the numerator never overflows `U256`: it stays below `2^194`. The proofs copy those
     of `Exit5S`, `Exit6`, `SolvStep` and `U256H` for this extraction.
 40. **Open allocation at d8a4d29f.** `candidate_open_allocation` (`accounting::position`) and the
-    vault ledger check it makes, `validate_vault_ledger`, are proven on the extraction the private
+    vault ledger check it makes, `validate_vault_ledger`, are proven on the extraction in the private
     overlay (item 39). `Interface/OpenAllocation.lean` reads a margin through the eight fields the
     allocation reads or writes (`Margin`: whether its lifecycle is `Active`, its bad debt, its
     recognized raw atoms, its seed, allocated user, backing and payable claim atoms, and its
@@ -1681,7 +1679,7 @@ No theorem uses the extraction `Ring65b` yet.
     atoms.
 41. **Settler reward expiry at d8a4d29f.** `candidate_expire_settler_rewards`
     (`accounting::liquidation`) and `MarketMarginVNext::free_user_atoms_total` are proven on the
-    extraction the private overlay (opaque margin encoder and wide conversions), by the private
+    extraction in the private overlay (opaque margin encoder and wide conversions), by the private
     overlay. `Interface/ExpireRewards.lean` reads a margin through the eight fields the expiry reads
     or writes (`Margin`: its pending settler reward atoms, its settlement reward epoch, its
     revision, its payable claim, backing, seed and allocated user atoms, and its recognized raw
@@ -2129,7 +2127,7 @@ No theorem uses the extraction `Ring65b` yet.
    `layout` and `classic_live_depth` of `oracle::evidence`, are proven, each (`refines_layout`,
    `refines_live_depth`) and together (`refines`, for the structure `Refines` of
    `Interface/OracleEvidenceLayout.lean`, whose two fields are the two statements), by the model of
-   the overlay's : the extracted `layout` and `classic_live_depth` of the private overlay (its ten
+   the private overlay: the extracted `layout` and `classic_live_depth` of the private overlay (its ten
    other functions fail; the two statements do not read them), an error read as its code (every
    refusal of the two functions is `InvalidAccountData`, `2^32 + 2`), the extracted `Geometry` read
    as the record of the values its fields hold, the depth as its value. Its readings of
@@ -2324,7 +2322,7 @@ No theorem uses the extraction `Ring65b` yet.
    and `Quot.sound` only).
 
 84. **`wide` alone at d8a4d29f (`Interface/NetWide.lean`).** The model is a copy of the extraction
-   the private overlay with its namespace renamed and nothing else changed (checked by `diff`). The
+   in the private overlay with its namespace renamed and nothing else changed (checked by `diff`). The
    instance repeats on it the lemmas of the private overlay that prove `wide` (`wide_spec` and its
    arithmetic lemmas), and takes no hypothesis (axioms `propext`, `Classical.choice` and
    `Quot.sound` only).
@@ -2362,7 +2360,7 @@ No theorem uses the extraction `Ring65b` yet.
    refusal of the callees' specification (`none`) as `InvalidAccountData` (`orBad`, `2^32 + 2`).
    `Spec/RouteRestCapsM.lean` restates the definitions `Support`, `point`, `meet`, `real`,
    `sampledSet`, `common`, `short`, `overlap` and `sampledFloorUsdc` word for word, so that the
-   repository builds without p6's branch; the overlay checks by `rfl` that p6's definitions (copied)
+   repository builds on its own; the overlay checks by `rfl` that the definitions it copied
    are the same. The model is one extraction: Charon and Aeneas run once at d8a4d29f, in the source
    form of section 5, item 89, from the eight functions of `oracle::route` that the private overlay
    starts from, with no opaque function, so that `caps::sampled_floor_usdc` and `caps::overlap` come
@@ -2600,7 +2598,7 @@ No theorem uses the extraction `Ring65b` yet.
    `-sequential`, with `crate::state::accounts::_::validate_intrinsic` the only opaque name, as in
    item 56: Aeneas 906 MB, so that `PositionVNext::encode`, `validate_locked_fee_bps`,
    `encode_header`, `encode_prefix` and the byte writers are translated. The post-processing is that
-   of item 93 and the a script of the private overlay, which renames the four calls of
+   of item 93 and a script of the private overlay, which renames the four calls of
    `Option::ok_or` and `Try::branch` on a mutable reference to `okOrBack` and `branchBack`. Against
    the layers of item 93 and the private overlay (item 56), every declaration is the same text as
    a base's: the encoder's twelve as the private overlay's (`POSITION_MAGIC`, `LAYOUT_VERSION` and
@@ -2624,7 +2622,7 @@ No theorem uses the extraction `Ring65b` yet.
      encoder refuses gives `InvalidAccountData`).
    - **What this changes.** On this extraction the hypothesis of item 96 is replaced by the model
      of `validate_intrinsic` of section 4, item 8, which says which positions the encoder refuses.
-     Items 95 and 96 stay as they are for the extraction the private overlay.
+     Items 95 and 96 stay as they are for the extraction in the private overlay.
    - **Axioms.** prints the axioms of 16 theorems: each rests on `propext`, `Classical.choice` and
      `Quot.sound`.
 
@@ -2885,8 +2883,7 @@ No theorem uses the extraction `Ring65b` yet.
      the extraction of the program's source at 14ee7551, engine tree f805e572).
 
 124. **Copies word for word.** Where an extraction leaves an encoder `opaque`, the function's text
-is
-   copied into a layer where the name resolves to the translated encoder. Each copy is compared
+   is copied into a layer where the name resolves to the translated encoder. Each copy is compared
    with its source token for token (lines, sha256/16) or declaration by declaration:
    - `PositionVNext`: the validator, 925 lines, `3a581e32b0b6d91b`; the encoder (12 declarations),
      761 lines, `cbe40021db92b4eb`; the library models of the layer (`RangeInclusive::contains`,
@@ -3146,7 +3143,7 @@ nothing about callers.
    the closure returns on every capture and every base and reads as
    `Spec.CrowdPremiumClosure.ownAfter` (its answer, or its error's code), and that the value
    assigned is `Spec.CrowdPremiumClosure.mergedAfter`. The instance takes the premium's extraction
-   the private overlay with its instance and the hand model of section 4, item 7.
+   in the private overlay with its instance and the hand model of section 4, item 7.
 
 146. **The closure's specification (`Spec/CrowdPremiumClosure.lean`).** `ownAfter` follows the Rust:
    for an Open, `own + floor(notional × 2^64 / point)`, refused with 29 (`InvalidOraclePrice`) at a
@@ -3189,7 +3186,7 @@ nothing about callers.
    the same atoms as the debit, the bucket's free atoms decrease by them, and nothing else changes.
    Stated for `poolFee`, `openWithFee` and `increaseWithFee` and on any model with
    `Interface.OpenFee.Refines`; on the extraction through the fee instance of section 5 (the item on
-   the Open fee), extracted from the program source f1d121a7, in the overlay's. The text at 5b65de6c
+   the Open fee), extracted from the program source f1d121a7, in the private overlay. The text at 5b65de6c
    of `candidate_open_pool_fee`, its two callers, their engine callees and the structures they read
    is byte-identical to f1d121a7's (sha256 per item); the translator was not run on the release text
    for them. The repository file is loaded there through a copy that differs by one import, because
@@ -3218,13 +3215,45 @@ nothing about callers.
    position's other fields). That the execution price is the point price the closure used, and that
    the closure read the position it increases, are read from the wrapper's source.
 
-152. **Axiom audit.** (the premium's environment), the private overlay (the fee extraction's), the
-   private overlay (the increase extraction's), the private overlay (the wrapper translation's,
-   loaded with the premium's) and the private overlay (the live liability's) print the axioms of 203
-   theorem entries, 183 distinct: every theorem of the ten repository files and of the overlay
+152. **Axiom audit.** Five axiom listings of the private overlay, one per environment (the
+   premium's, the fee extraction's, the increase extraction's, the wrapper translation's loaded
+   with the premium's, and the live liability's), print the axioms of 203 theorem entries, 183
+   distinct: every theorem of the ten repository files and of the overlay
    modules `Clo`, `Inst`, `Rows`, `Free`, `Fee`, `Pos`, `OCP/Clo`, `OCP/Hand`, `Live`. All rest on
    `propext`, `Classical.choice` and `Quot.sound` or a subset of them; no other axiom, no `sorryAx`.
    No `sorry`, `admit`, declared axiom, `native_decide` or `implemented_by` in these files.
+
+153. **The every-input statements of `oracle/evidence.rs`** (`Interface/OracleEvidenceTotal.lean`) are
+   proven on the extraction of `oracle/evidence.rs` from the program tree 88c321dd, whose
+   `oracle/evidence.rs` is the file of 5b65de6c byte for byte. The proofs add no hand model: the
+   failures outside the domains are read from the translator's library definitions (checked
+   `usize` addition and multiplication, slice and array element reads, slice range indexing). They
+   compose the proofs inside the domains, which reach the hand-written bodies of that extraction
+   (reader combinators, `Option` and slice comparisons, `u64::checked_shl`, `u64::count_ones`),
+   the ones listed for `oracle::evidence` in section 4; these marks of the rows are unchanged.
+   `layout` and `classic_live_depth` are proven on a second copy of the same extraction, whose error
+   code and geometry reading have the same bodies as the first copy's (proven equal function by
+   function). No hypothesis, no opaque function.
+
+154. **`Stop` and `usize`.** A `Stop` of `Spec/OracleEvidenceTotal.lean` names the translator's failure
+   (`index`: `arrayOutOfBounds`, `range`: `panic`, `overflow`: `integerOverflow`); the instance reads
+   `usize::MAX` as the extraction's `Usize.max` (the 64-bit target, `2^64 − 1`).
+
+155. **The readers of `oracle/liveness.rs`** (`Interface/LivenessTotal.lean`) are proven on the
+   extractions of 8f7606dd (`u16_at`, `u64_at`, `i64_at`; `u128_at`, `zero`), whose text of these
+   functions is the text at 5b65de6c. `zero` reaches the hand model of `Iterator::all` of that
+   extraction (section 3), unchanged.
+
+156. **The callers of `validate_degraded` and `carried_shape`.** The statement that `classify` uses
+   `validate_degraded` only on slices of 512 bytes is proven on the extraction of d8a4d29f, whose
+   text from `carried_shape` to `classify` is the text at 5b65de6c; it reaches the hand models of
+   that extraction listed for `oracle::liveness` (`Result::unwrap_or_else`, `[T] == [U; N]`,
+   `RangeInclusive::contains`, the array iterator, `Iterator::all`). The statement for
+   `carried_shape` uses a copy of the extracted text of `validate_degraded` in which the call
+   `carried_shape s` is a parameter, proven equal to the extracted function by `rfl`. "Only caller"
+   is read in the source of 5b65de6c: over every `.rs` file of the program, `validate_degraded(`
+   appears once outside its definition (`liveness.rs:174`) and `carried_shape(` once
+   (`liveness.rs:154`); both are private functions of `oracle::liveness`.
 
 ## 6. Not covered
 
@@ -3317,7 +3346,7 @@ nothing about callers.
   to it on every input.
 
 - The answer of `PositionVNext::encode` in the decrease at f1d121a7: on the extraction
-  the private overlay opaque, and assumed to return on the resized position (section 5, item 96);
+  in the private overlay opaque, and assumed to return on the resized position (section 5, item 96);
   on the extraction with the encoder translated, stated, with `validate_intrinsic` the model of
   section 4, item 8 (section 5, item 101).
 
