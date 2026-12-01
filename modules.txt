@@ -418,3 +418,10 @@ Headline.TerminalFinalizePlan
 Spec.CrowdPremium
 Interface.CrowdPremium
 Headline.CrowdPremium
+# The crowd premium with the program's closure: the booked base (program source 5b65de6c).
+Spec.CrowdPremiumClosure
+Interface.CrowdPremiumClosure
+Headline.CrowdPremiumBooked
+Headline.CrowdPremiumBound
+Headline.CrowdPremiumExamples
+Headline.CrowdPremiumClosure
