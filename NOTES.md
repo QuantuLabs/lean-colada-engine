@@ -240,7 +240,8 @@ the position (item 151).
 Rounding (`cost_area`, `first_atoms_free`) is stated on the specifications. An Open within the
 previous rule's free part pays 0 on every path of the premium, with the extraction and the hand
 model of the closure; an Open of 10 USDC on the witness's market fails that rule and pays a premium
-that is not 0 (`premium_refused_today_pays`).
+that is not 0 (`premium_refused_today_pays`): its evaluation succeeds with the premium 940,900,000
+(`premium_refused_today_pays_ok`).
 
 ## Functions on a length or no-overflow premise, stated on every input, at 5b65de6c
 
