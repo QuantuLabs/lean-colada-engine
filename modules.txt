@@ -514,3 +514,15 @@ Interface.FundedSignedFloorTotal
 Interface.ExposureReadTotal
 Interface.EpisodeReadTotal
 Interface.MatcherPutTotal
+
+# The crowd premium with the program's closure, where it goes (program source 5b65de6c).
+Spec.CrowdPremiumClosure
+Interface.CrowdPremiumClosure
+Headline.CrowdPremiumBooked
+Headline.CrowdPremiumBound
+Headline.CrowdPremiumChain
+Headline.CrowdPremiumConservation
+Headline.CrowdPremiumRounding
+Headline.CrowdPremiumPosition
+Headline.CrowdPremiumExamples
+Headline.CrowdPremiumClosure
