@@ -427,3 +427,5 @@ Spec.FeedDepthRows
 Interface.FeedDepthRows
 Spec.RingRows
 Interface.RingRows
+Spec.ModuleRow
+Interface.ModuleRow
