@@ -164,6 +164,21 @@ theorem IteratorEnumerateMut.next_fail {I : Type u} {Item : Type v}
   simp only [IteratorEnumerateMut.next, h, bind_ok, hc, bind_fail]
   rfl
 
+/-- `Enumerate::next` when the inner iterator's `next` fails: the same failure. -/
+theorem IteratorEnumerateMut.next_inner_fail {I : Type u} {Item : Type v}
+    (inst : IteratorMut I Item) (self : core.iter.adapters.enumerate.Enumerate I) (e : Error)
+    (h : inst.next self.iter = fail e) :
+    IteratorEnumerateMut.next inst self = fail e := by
+  simp only [IteratorEnumerateMut.next, h, bind_fail]
+
+/-- `Enumerate::next` when the inner iterator's `next` does not terminate: it does not
+    terminate. -/
+theorem IteratorEnumerateMut.next_inner_div {I : Type u} {Item : Type v}
+    (inst : IteratorMut I Item) (self : core.iter.adapters.enumerate.Enumerate I)
+    (h : inst.next self.iter = div) :
+    IteratorEnumerateMut.next inst self = div := by
+  simp only [IteratorEnumerateMut.next, h, bind_div]
+
 /-- The backward function of `Enumerate::next` writes through the inner iterator's backward
     function the item part of the value given back, and keeps the count of the adapter given. -/
 theorem IteratorEnumerateMut.back_apply {I : Type u} {Item : Type v}
