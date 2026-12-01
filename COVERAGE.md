@@ -173,7 +173,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting/solvency.rs` | 939 | `backing_share` | Proven | `CP.Limb.backing_share_any` | `CP/Share.lean` |  |
 | `accounting/solvency.rs` | 953 | `crowd_premium_quote_e6` | Proven, on shared models of Rust `core` | `CL.Inst.premium_bind` | `CL/Inst.lean` |  |
 | `accounting/solvency.rs` | 1002 | `crowd_premium_quote_e6_at` | Proven, on shared models of Rust `core` | `CP.Inst.refines` | `CP/Inst.lean` | for a shift below 128 and a nonzero width divisor, the only way it is called |
-| `accounting/terminal.rs` | 4 | `candidate_enter_terminal_observation_only_vnext` | Proven, on shared models of Rust `core` | `P1.InstTEE.answer` | `P1/InstTEE.lean` |  |
+| `accounting/terminal.rs` | 4 | `candidate_enter_terminal_observation_only_vnext` | Proven, on shared models of Rust `core` | `FIX12.SolvTerm.enter_terminal_total` | `FIX12/SolvTerm.lean` |  |
 | `accounting/terminal.rs` | 39 | `candidate_enter_terminal_margin_vnext` | Proven, on shared models of Rust `core` | `FIX8.MarginRB.enter_total` | `FIX8/MarginRB.lean` |  |
 | `accounting/terminal.rs` | 62 | `plan_terminal_collect_vnext` | Proven, on shared models of Rust `core` | `RXE.TCI.refines` | `RXE/TCI.lean` |  |
 | `accounting/terminal.rs` | 210 | `apply_terminal_collect_margin_plan_vnext` | Proven | `Instances.ExitApply.refines` | `Instances/ExitApply.lean` |  |
