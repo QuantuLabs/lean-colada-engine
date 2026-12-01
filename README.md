@@ -5,18 +5,18 @@ functions (every `fn` with a body outside test code). Each is proven on a model 
 automatically from the Rust by an unverified translator (Charon and Aeneas), in the column of the
 table below that its cited theorem supports. The cited theorem of a row is the direct theorem about
 the function; its statement, as the build prints it, decides the column. `COVERAGE.md` gives the
-table by Rust module and one row per function, with the cited theorem and, for every row on a
-stated domain, the domain.
+table by Rust module and one row per function, with the cited theorem and, for every row outside
+the two proven columns, its domain or what its theorem leaves unstated.
 
 <!-- census:begin -->
 | Column | Functions |
 |---|---:|
-| Proven | 247 |
-| Proven, on shared models of Rust `core` | 295 |
+| Proven | 244 |
+| Proven, on shared models of Rust `core` | 294 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 0 |
+| One direction | 4 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
@@ -29,7 +29,7 @@ stated domain, the domain.
   `core` library, which the translator does not translate, through bodies written by hand that are
   each proven equal to the one shared model of that function, or through the shared model itself
   (`Shared/RustCore/`); the shared models are compared with the Rust standard library on test
-  vectors, not proven equal to it (295 of the 295 rows rest only on compared models).
+  vectors, not proven equal to it (294 of the 294 rows rest only on compared models).
 - For a stated domain: the cited theorem holds on a stated domain (a length, a bound), the domain is
   named with the row below, and no theorem gives the result outside it or proves that every caller
   respects it.
@@ -39,7 +39,7 @@ stated domain, the domain.
   extraction to the statement, with no proven equality to the extracted body; the model is named
   with the row below.
 - One direction: the cited theorem gives what a successful call returns, and not when the call
-  fails.
+  fails or everything a refused call returns; what is left unstated is named with the row.
 - On a rewritten form: the cited theorem is about a form of the source that the program does not
   hold.
 - Not proven: no theorem meets the points above.
@@ -68,6 +68,10 @@ still proven equal to it.
   test vectors, not proven equal to it.
 - The one row outside the two proven columns: `degraded_close_price` (accounting/close.rs:883),
   stated when a secure reference is given (`Some`); the branch without one is not stated.
+- The four rows in the column "One direction": `feed_oi_adjust_funded` (exposure.rs:136),
+  `advance_trader_ring` (accounting/ring.rs:34), `classic_live_depth_row`
+  (oracle/evidence.rs:413) and `write_array32` (state/cross.rs:255); `COVERAGE.md` names what each
+  theorem leaves unstated.
 - Whether a specification is the right rule.
 - Statements that take another function's answer as a hypothesis, opaque encoders, rewritten loops
   and specifications of functions no longer in the program: `NOTES.md`, section "What is not
