@@ -129,23 +129,26 @@ theorem livePointMarketCap_exact {d : Nat} (h : d * 10 ≤ u128Max) :
 theorem livePointCap_le_market (d : Nat) : livePointCap d ≤ livePointMarketCap d := by
   unfold livePointCap livePointMarketCap; exact satMul_mono_right d (by decide)
 
-/-- Secure caps: the position cap never exceeds the shared cap; both are `25 ×` and `35 ×` the
-    floor when the shared one fits. -/
+/-- Secure caps: the position cap never exceeds the shared cap (`secureCaps_exact` gives both as
+    `25 ×` and `35 ×` the floor when `35 ×` the floor fits `u128`). -/
 theorem secureCaps_le (f : Nat) : (secureCaps f).1 ≤ (secureCaps f).2 := by
   unfold secureCaps; exact satMul_mono_right f (by decide)
 
+/-- When `35 ×` the floor fits `u128`, the secure caps are `25 ×` and `35 ×` the floor. -/
 theorem secureCaps_exact {f : Nat} (h : f * 35 ≤ u128Max) : secureCaps f = (25 * f, 35 * f) := by
   unfold secureCaps
   have h25 : f * 25 ≤ u128Max := Nat.le_trans (Nat.mul_le_mul_left f (by decide)) h
   rw [satMul_exact h25, satMul_exact h]
   simp only [Prod.mk.injEq]; omega
 
-/-- Point caps: the secure caps exactly when the secure lift is set, else the sampled caps; in
-    both cases the position cap never exceeds the shared cap. -/
+/-- Point caps with the secure lift are the secure caps (`pointCaps_sampled` without it;
+    `pointCaps_le` orders the two caps in both cases). -/
 theorem pointCaps_lift (f : Nat) : pointCaps f true = secureCaps f := rfl
 
+/-- Point caps without the secure lift are the sampled caps. -/
 theorem pointCaps_sampled (f : Nat) : pointCaps f false = sampledCaps f := rfl
 
+/-- Point caps, with or without the lift: the position cap never exceeds the shared cap. -/
 theorem pointCaps_le (f : Nat) (lift : Bool) : (pointCaps f lift).1 ≤ (pointCaps f lift).2 := by
   cases lift
   · exact sampledCaps_le f
@@ -157,7 +160,8 @@ theorem pointCaps_sampled_le (f : Nat) :
     (pointCaps f false).1 ≤ f / 10 ∧ (pointCaps f false).2 ≤ f / 4 :=
   ⟨sampledCaps_fst_le f, sampledCaps_snd_le f⟩
 
-/-- `span` answers exactly when both clocks fit `u32`, and then answers them. -/
+/-- When `span` answers, both clocks fit `u32` and it answers them. The converse is `span_none`
+    (no answer exactly when a clock does not fit); `span_eq_some_iff` states both directions. -/
 theorem span_some {start stop : Int} {s e : Nat} (h : span start stop = some (s, e)) :
     0 ≤ start ∧ start ≤ 2 ^ 32 - 1 ∧ 0 ≤ stop ∧ stop ≤ 2 ^ 32 - 1 ∧
       (s : Int) = start ∧ (e : Int) = stop := by
@@ -170,10 +174,21 @@ theorem span_some {start stop : Int} {s e : Nat} (h : span start stop = some (s,
     refine ⟨hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, ?_, ?_⟩ <;> omega
   · cases h
 
+/-- `span` gives no answer exactly when a clock is negative or above `u32::MAX`. -/
 theorem span_none {start stop : Int} :
     span start stop = none ↔ ¬ (0 ≤ start ∧ start ≤ 2 ^ 32 - 1 ∧ 0 ≤ stop ∧ stop ≤ 2 ^ 32 - 1) := by
   unfold span
   split <;> simp_all
+
+/-- `span` answers `(s, e)` exactly when both clocks fit `u32` and `s` and `e` are their values. -/
+theorem span_eq_some_iff {start stop : Int} {s e : Nat} :
+    span start stop = some (s, e) ↔
+      0 ≤ start ∧ start ≤ 2 ^ 32 - 1 ∧ 0 ≤ stop ∧ stop ≤ 2 ^ 32 - 1 ∧
+        (s : Int) = start ∧ (e : Int) = stop := by
+  refine ⟨span_some, fun ⟨h1, h2, h3, h4, h5, h6⟩ => ?_⟩
+  unfold span
+  rw [ite_eq_left ⟨h1, h2, h3, h4⟩, Option.some.injEq, Prod.mk.injEq]
+  exact ⟨by omega, by omega⟩
 
 /-- `meet` of two intervals is their intersection, written `(max start, min end)`. -/
 theorem meet_some (s0 e0 s1 e1 : Nat) :

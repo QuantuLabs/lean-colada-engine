@@ -71,10 +71,12 @@ def requirement (notional bps : Nat) : Nat := (notional * bps + 9999) / 10000
     value of the allocated atoms at the low price is computed first: refused with
     `InvalidCollateralProfile` outside 6 to 9 decimals, with `InvalidOraclePrice` for a zero low
     price, with `Overflow` when the value does not fit in `u64`. The equity is that value plus the
-    owner delta (a signed quote amount): `Overflow` when it does not fit in `i128`. The requirement
-    is the maintenance rate of the notional, rounded up: `Overflow` when it does not fit in `u64`.
-    A position whose equity is above the requirement is refused with `PositionAboveMaintenance`;
-    otherwise the answer is the equity and the requirement. -/
+    owner delta (a signed quote amount): `Overflow` when it is above `i128::MAX`. The model takes
+    `delta` as any integer and checks the upper bound only; for the Rust's `i128` delta the equity
+    is never below `i128::MIN`, the value being non-negative (`maintenance_ok_equity_fits`). The
+    requirement is the maintenance rate of the notional, rounded up: `Overflow` when it does not
+    fit in `u64`. A position whose equity is above the requirement is refused with
+    `PositionAboveMaintenance`; otherwise the answer is the equity and the requirement. -/
 def maintenance (atoms : Nat) (delta : Int) (notional bps pLo decimals : Nat) :
     Except Nat (Int × Nat) :=
   match collateralScale decimals with
@@ -122,8 +124,9 @@ theorem collateralValue_spec {atoms pLo s : Nat} (hs : 0 < s) :
 
 set_option linter.deprecated false in
 /-- An admitted liquidation: the decimals have a scale `s`, the low price is not 0, the collateral
-    value and the requirement fit in `u64`, the equity fits in `i128`, the equity is at most the
-    requirement, and the answer is the equity and the requirement. -/
+    value and the requirement fit in `u64`, the equity is at most `i128::MAX`, the equity is at most
+    the requirement, and the answer is the equity and the requirement. For an `i128` delta, the
+    Rust's input type, `maintenance_ok_equity_fits` adds that the equity is at least `i128::MIN`. -/
 theorem maintenance_ok {atoms : Nat} {delta : Int} {notional bps pLo d : Nat} {e : Int} {r : Nat}
     (h : maintenance atoms delta notional bps pLo d = .ok (e, r)) :
     ∃ s, collateralScale d = .ok s ∧ pLo ≠ 0 ∧ collateralValue atoms pLo s ≤ U64_MAX ∧
@@ -154,6 +157,15 @@ theorem maintenance_ok {atoms : Nat} {delta : Int} {notional bps pLo d : Nat} {e
     rw [if_neg h5] at h
     cases h
     exact ⟨s, rfl, h1, by omega, by omega, by omega, by omega, rfl, rfl⟩
+
+/-- For an `i128` delta (at least `i128::MIN = -2^127`, the Rust's input type), the equity of an
+    admitted liquidation fits in `i128`: at least `-2^127`, the collateral value being
+    non-negative, and at most `i128::MAX` (`maintenance_ok`). -/
+theorem maintenance_ok_equity_fits {atoms : Nat} {delta : Int} {notional bps pLo d : Nat}
+    {e : Int} {r : Nat} (h : maintenance atoms delta notional bps pLo d = .ok (e, r))
+    (hd : -2 ^ 127 ≤ delta) : -2 ^ 127 ≤ e ∧ e ≤ I128_MAX := by
+  obtain ⟨s, -, -, -, h4, -, -, he, -⟩ := maintenance_ok h
+  omega
 
 set_option linter.deprecated false in
 /-- The converse: under these conditions the liquidation is admitted with the equity and the
