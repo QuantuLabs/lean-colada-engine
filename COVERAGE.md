@@ -16,16 +16,16 @@ its file in that tree, so that a reader with the extraction can find it.
 | Column | Functions |
 |---|---:|
 | Proven | 244 |
-| Proven, on shared models of Rust `core` | 286 |
+| Proven, on shared models of Rust `core` | 287 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 12 |
+| One direction | 11 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
 
-Rows on shared models of Rust `core` that rest only on compared models: 286 of 286.
+Rows on shared models of Rust `core` that rest only on compared models: 287 of 287.
 
 | Rust module | Functions | Proven | Proven, on shared models of Rust `core` | For a stated domain | Under a stated hypothesis | On a hand-written model | One direction | On a rewritten form | Not proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -63,7 +63,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 286 of 2
 | `quote::spread` | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `secure` | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `session` | 18 | 10 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `state::accounts` | 72 | 27 | 44 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `state::accounts` | 72 | 27 | 45 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::cross` | 14 | 10 | 3 | 0 | 0 | 0 | 1 | 0 | 0 |
 | `state::episode` | 6 | 4 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::feed_oi` | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -482,7 +482,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 286 of 2
 | `state/accounts.rs` | 467 | `JointObservationVNext::decode` | Proven, on shared models of Rust `core` | `FIX7.SolvCodec.jo_decode_total` | `FIX7/SolvCodec.lean` |  |
 | `state/accounts.rs` | 502 | `JointObservationVNext::is_zero` | Proven | `RXB.InstSolvProg.jo_checks` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 507 | `JointObservationVNext::validate_common` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.jo_checks` | `RXB/InstSolvProg.lean` |  |
-| `state/accounts.rs` | 541 | `MarketSolvencyVNext::encode` | One direction | `RXB.InstSolvProg.refines` | `RXB/InstSolvProg.lean` | the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields |
+| `state/accounts.rs` | 541 | `MarketSolvencyVNext::encode` | Proven, on shared models of Rust `core` | `FIX7.SolvCodec.encode_total` | `FIX7/SolvCodec.lean` |  |
 | `state/accounts.rs` | 615 | `MarketSolvencyVNext::decode` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.decode_refines` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 665 | `MarketSolvencyVNext::validate_intrinsic` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.checks_refines` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 692 | `decode_secure_reference` | Proven, on shared models of Rust `core` | `H2.SolvDec.decode_secure_reference_refines` | `H2/SolvDec.lean` |  |
