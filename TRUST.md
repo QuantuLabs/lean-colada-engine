@@ -706,7 +706,110 @@ No theorem uses the extraction `Ring65b` yet.
    whose proof is the one of the conversions' extraction (section 5, item 48). Add
    `Interface/AccountingMod.lean` to the interfaces proven on this hand model of the loops.
 
-23. **The forms of `oracle::{stored, frontier, composite, evidence, caps, route, admission}` in the
+23. **Lane a's forms, now on the program's text f1d121a7.** What the 35 rows moved by this lane rest
+   on, one item at a time. Proven on a model extracted automatically from the Rust by an unverified
+   translator.
+   - The translator. Charon and Aeneas (toolchain `bin-nightly-20261125`) translate the program's
+     source at f1d121a7 (`git archive f1d121a7 programs`, engine tree 7da52968; the engine's
+     `Cargo.toml` given the `[workspace]` stanza and `Cargo.lock` of the lanes' build copies,
+     nothing else changed) into Lean. They are not verified. Each of the eleven LLBC files embeds
+     only engine files byte-identical to f1d121a7 (`lane-rxa/tools/llbccheck.py`).
+   - The lanes' commands and post-processing. Each extraction repeats the lane's own command (start
+     points, `--opaque` list, `-sequential`), recovered from the lanes' logs, and the Aeneas output
+     goes through the post-processing that lane applied to the text it proved: the shared
+     `postprocess.py` (u256h with no rewrite; mod11, live, convw, vfee, vrp, vring, vexp, vexq,
+     vinc: the qualified `read_discriminant`, `error` → `error1`, renamings of shadowing parameters,
+     a `: Bool` annotation, distinct names for the `FnOnce` implementations), and for vexq lane p1's
+     `backfix.py` (4 call sites). Each is part of that lane's TRUST.
+   - Same text. For ten extractions the claim "the lane's theorems hold on the program's text" rests
+     on a byte comparison of `Types.lean`, `Funs.lean` and the external template (empty `diff`,
+     after item 2 and the namespace rename; `lane-rxa/tools/cmpx.py`, outputs in `lane-rxa/cmp/`).
+   - Transplanted islands. Lanes p1, p11 and p14 proved islands that hold only the declarations
+     missing from the base `E2.ConvW` (`P1.RG`, `P1.RQ`, `P1.RX`, `P1.RI`, `P11.MT`, `P14.RF`). That
+     an island with the base is the program's extraction rests on the lanes' block-by-block text
+     check (`valcheck.py`: same text modulo namespace and `Source:` positions), rerun on my
+     re-extractions with the lanes' counts; the base itself is compared by the kernel (item 6).
+   - Shared types. The program's text of `E2.ConvW` (`RXA.ConvWP`) is compiled with `E2.ConvW`'s
+     type declarations, whose text equals the program's extraction but for one `Source:` comment
+     (the closure of `degraded_close_price`). The functions are compared by the Lean kernel (item
+     6); the type declarations by text only.
+   - The bridges. Each of the 109 declarations of the program's extraction of `E2.ConvW` is proven
+     equal to the one lane e2 proved by `rfl` with all definitions unfolded (`with_unfolding_all
+     rfl`, `RXA.ConvWEq`); the body of `RXA/ConvWP/Funs.lean` is the post-processed Aeneas output
+     with only its namespace, imports and `open` changed (sha256 6c7fc1d1821a97da once these are
+     undone). The seven chain theorems are restated on models (or a statement) written with the
+     program's functions, the other fields the same text as the lane's; `model_eq` rewrites them by
+     the bridges onto the lane's model, and the lane's theorem, imported read only, concludes.
+   - Hand models. Those the chains reach, as lane-int1's kernel-level audit lists them (`hand`
+     lines: constants of a `FunsExternal` module, or `opaque`; auxiliary `match` constants left
+     out), all taken from the lanes word for word (`lane-rxa/audit/chain-hand.tsv`):
+     `LibModel.back`, `items`, `search`; slice `Iter::rposition`, `PartialEq` of `Ordering` and of
+     options, `Option::and_then`, `filter`, `as_mut`, `ok_or_else`, `or_else`, `Result::and_then`,
+     `map_or`, `ok`, `or`, `RangeInclusive::contains`, `TryFrom` (u64 → u16, u128 → u64, i128 →
+     u64), `i64`/`i128::unsigned_abs`, `u64::checked_pow`; and two `opaque` constants without a
+     model, from lane p1's `--opaque` of the account encoders: `PositionVNext::encode` (reached by
+     `P1.InstInc.refines` and `RXA.InstInc.refines`, the increase) and `MarketMarginVNext::encode`
+     (`P1.InstExp.refines`, the reward expiry). The restated chains reach exactly the hand models of
+     the lanes' chains.
+   - Not covered here: the five planners of lane a's forms (`plan_live_close`,
+     `plan_live_close_full`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
+     `plan_terminal_finalize_vnext`), lane pl's.
+
+24. **Lane b's forms, now on the program's text 14ee7551.** What the rows moved by this lane rest on,
+   one item at a time. Proven on a model extracted automatically from the Rust by an unverified
+   translator.
+   - The translator. Charon and Aeneas (toolchain `bin-nightly-20261125`) translate the program's
+     source at 14ee7551 (`git archive`, engine tree f805e572, matcher 64a49029, colada-wrapper
+     a96e91fa) into Lean. They are not verified. Each LLBC file used embeds only files
+     byte-identical to 14ee7551 (checked against `git show 14ee7551:<file>`).
+   - The lanes' post-processing. The Aeneas output goes through the post-processing the lane applied
+     to the text it proved, as that lane did: for lane p2's base codecs `postprocess.py`,
+     `backfix.py` (4 call sites), `joinpat` and re-indentation; for its forms `gen_forms.py`,
+     `postprocess.py`, `postforms.py`; for lane p13's cross moves and lane p3's islands the shared
+     `postprocess.py` (five rewrites recorded in `Real/GENERATE.md`: a qualified
+     `read_discriminant`, alpha-renamings of bound variables that shadow declared names, a `: Bool`
+     annotation on a negated monadic local, distinct names for `FnOnce` implementations), and for
+     `OrderIntentVNext::decode` p3's `tools/reflow.py` (whitespace only). Each is part of that
+     lane's TRUST.
+   - Same text. For `P3/CrossA`, `P3/OrdI`, `P3/PosF` the claim "lane p3's theorems hold on the
+     program's text" rests on a byte comparison of the Lean files (empty `diff`, after the
+     post-processing p3 applies: `postprocess.py`, and for `OrderIntentVNext::decode` the
+     re-indentation `tools/reflow.py`, whitespace only).
+   - Shared types. The program's extractions are compiled with the lanes' type declarations
+     (`P2.Solv`, `P2.Pos`, `P1.SZ`, `P1.PZ`, `P13.CrossE`), whose text equals the program's
+     extraction of the same types but for the `Source:` positions of comments. The functions are
+     compared by the Lean kernel (item 5); the type declarations by text only.
+   - The bridges. Each function of the program's extraction is proven equal to the function a lane
+     proved by `rfl` with all definitions unfolded (`with_unfolding_all rfl`; 15 for the forms, 182
+     for the base codec extractions), then the lane's theorems are rewritten onto it. The
+     definitions are the extraction's text, untouched (`lane-rxb/mkbridge.py`, `lane-rxb/mkbase.py`
+     check the body hash); only the namespace and the imports change.
+   - Hand models. Those the chains reach, as lane-int1's kernel-level audit lists them (`hand`
+     lines: constants of a `FunsExternal` module, or `opaque`; their auxiliary `match` / `casesOn`
+     constants left out), all taken from the lanes word for word: - solvency chain (P2.Solv, and
+     lane p1's copy P1.SZ): the hand model of `MarketSolvencyVNext::validate_intrinsic`
+     (`state.accounts.MarketSolvencyVNext.validate_intrinsic`, with `solvencyIntrinsic`, `joIsZero`,
+     `scanUntil`, `okOrBack`, `branchBack`), proven equal to the program's extraction (item 7);
+     `RangeInclusive::contains`, `PartialEq` of options, `Option<&T>::copied`, slice `Iter::all`,
+     and `Iterator::all` (the default method, declared `opaque`, never unfolded); - position chain
+     (P2.Pos, P1.PZ): the hand model of `PositionVNext::validate_intrinsic` (with
+     `positionIntrinsic`, `scanUntil`, `okOrBack`, `branchBack`), proven equal to the program's
+     extraction; `RangeInclusive::contains`, `PartialEq` of options, `Option<&T>::copied`, slice
+     `Iter::all`, `TryFrom<i128> for u64`, `i64::unsigned_abs`; - cross chain (P13.CrossE) and lane
+     p3's CrossA and OrdI: none in a `FunsExternal` module; their library models are in
+     `P13/CB/Ext.lean` and `P3/Ext.lean` (lanes p13's and p3's TRUST fragments); lane p3's PosF:
+     `Option<&T>::copied`.
+   - The hand models of the two `validate_intrinsic` of `state::accounts` remain in the encoders and
+     decoders of lanes p1 and p2 (those extractions keep the function opaque), but each is now
+     proven equal on every input to the program's extraction of the function. No extraction of an
+     encoder with the body of `validate_intrinsic` inlined was made.
+   - Not covered: the envelope decoder of the matcher and the field check of the wrapper's
+     collateral descriptor are extracted from the program and elaborate (seven and two library or
+     engine functions declared `opaque` without a model, and one type annotation `: Bool` on a local
+     of the field check, the Rust type, where Aeneas printed `!b` as `¬ b`); no statement about them
+     is proven.
+
+25. **The forms of `oracle::{stored, frontier, composite, evidence, caps, route, admission}` in the
    program (candidate 88c321dd).** The program candidate 88c321dd (engine tree
    ffea2dba9786a8313fd128e9634453958a4b699c) is edba36ea with the forms of this section for
    `stored::raw_slot`, `frontier::decode_f1` and `validate_f1`, `composite::layout`, `identity` and
