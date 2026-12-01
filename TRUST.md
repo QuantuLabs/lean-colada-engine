@@ -99,6 +99,10 @@ The models are compared with the Rust standard library: 16,485 calls in
 `tests/rustcore/` and compared by `scripts/check.sh`; no call differs. The proofs rely on each
 characterisation stating the documented Rust behaviour, which the vectors test, and on Aeneas
 calling the `core` function its name says.
+The integer conversion models (`TryFrom`) give the value on success and that the conversion
+fails; the error value of the standard library the vectors are produced with, which says which
+bound was passed, is not rendered, in the models or in the vectors, and the engine at 5b65de6c
+discards it at each of its 49 integer `try_from` calls outside test code (`NOTES.md`, section 3).
 
 Each extraction holds its own copy of each of the 75 functions it calls, and that copy is proven
 equal to the shared model with the extraction (`NOTES.md`, section 3, gives the number of copies
