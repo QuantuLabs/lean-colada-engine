@@ -46,10 +46,17 @@ primitives (checked arithmetic, casts, byte conversions, slice copies, range ind
 trusted; one known difference, `checked_rem` on `MIN % -1`, is not reached by the engine
 (`NOTES.md`, section 2).
 
-The census rows rest on extractions of the release text 5b65de6c, or of earlier commits whose
-engine files the row's function reaches are byte-identical to the release's or whose functions
-are proven equal to the release's by the kernel (`NOTES.md`, section 4, item 23). Statements of
-`NOTES.md` and `THEOREMS.md` proven at an earlier commit name it.
+For each census row, every extracted definition, type and constant that the subject of its
+theorem reaches was translated from Rust text identical, byte for byte, to the same item at
+5b65de6c: 3,009 of 3,014 items, compared item by item with the release. The five others belong
+to one function, `accounting::solvency::aggregate_from_solvency`, whose closure is written
+another way at the release. Four rows (`plan_live_close_full`, `plan_live_close`,
+`live_close_liability`, `plan_terminal_collect_vnext`) reach the extraction of the release text
+through equalities checked by the kernel. Six rows (`plan_live_decrease`,
+`aggregate_from_solvency` and the four live-liability candidates) take from the earlier text
+only the type of that closure, whose generated declaration is the same text as the one
+generated from the release (`NOTES.md`, section 4, item 23). Statements of `NOTES.md` and
+`THEOREMS.md` proven at an earlier commit name it.
 
 Each extraction is reproduced from the program's source with these tools: Charon with
 `--preset=aeneas`, one translation per function or group of functions (`--start-from`), then
