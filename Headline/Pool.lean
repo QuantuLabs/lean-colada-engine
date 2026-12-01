@@ -116,8 +116,8 @@ theorem decode_encode (h : Refines m) {v : Std.U64} (hv : v.val ≤ COUNT_MAX) :
     `checkpointFees` states it, on one position whose shares stay `shares`: the accumulator of
     each call is the checkpoint the previous call wrote plus the next advance of the list. The
     answer is the pending claim and the checkpoint after the last call, or the refusal of the
-    first call that refuses (a refused call writes nothing and no later call is made). Each call
-    is a separate instruction of the program; which sequences the program makes is not stated. -/
+    first call that refuses (a refused call writes nothing and no later call is made). Which
+    sequences of calls the program's instructions make is not stated. -/
 def checkpointPath (shares pending checkpoint : Nat) : List Nat → Except PoolError (Nat × Nat)
   | [] => .ok (pending, checkpoint)
   | d :: ds =>
