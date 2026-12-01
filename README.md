@@ -35,9 +35,10 @@ value it returns and the exact error it raises. Properties of the rules themselv
 as the conservation of collateral across funding, are then proven on the specifications
 (`THEOREMS.md`).
 
-Every proof is checked by the kernel of [Lean 4](https://lean-lang.org). `scripts/check.sh` rebuilds the repository from a fresh
-clone and refuses `sorry`, `admit`, a declared axiom, `native_decide`, and any theorem that depends
-on an axiom other than `propext`, `Classical.choice` and `Quot.sound`.
+Every proof is checked by the kernel of [Lean 4](https://lean-lang.org). `scripts/check.sh`
+rebuilds the repository from a fresh clone and refuses `sorry`, `admit`, a declared axiom,
+`native_decide`, and any theorem that depends on an axiom other than `propext`,
+`Classical.choice` and `Quot.sound`.
 
 ## Reading the table
 
