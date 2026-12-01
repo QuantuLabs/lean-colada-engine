@@ -1,7 +1,7 @@
 /-
   Hand specification of `accounting::solvency::empty_live_book` (solvency.rs:433 at the program's
-  release tree 5b65de6c, engine tree 35112c97), the test `aggregate_from_solvency` (:412) calls on a
-  solvency account without side aggregates: the account is a Live book without funded loss
+  release tree 5b65de6c, engine tree 35112c97), the check `aggregate_from_solvency` (:412) makes on
+  a solvency account without side aggregates: the account is a Live book without funded loss
   allowance and without position. On the fields `Spec/LiveLiability.lean` reads; nothing here is
   extracted.
 -/
