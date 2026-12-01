@@ -76,21 +76,21 @@ def freeAtoms (g : Margin) : Except Nat Nat :=
   else .ok (g.recognized - nonfree g)
 
 /-- `candidate_open_pool_fee` on an allocation candidate whose margin reads `g`, with a creator fee
-    share of `cs` bps, and whose bucket reads `t`; a notional `n` and a pool cost `c` in quote units,
-    a trader fee rate `tf` in centi-bps, a protocol share `ps` in bps, the price bounds `plo` and
-    `phi` (Q64.64) and the collateral decimals `dec`.
-    Refused, in the order of the Rust: with `InvalidOraclePrice` unless `0 < plo ≤ phi`; with
-    `PoolFeeInvariantViolation` when `cs` is above 2,500; with `Overflow` when the charge, the
-    trader fee plus the pool cost, is above `2^64 − 1`. A charge of 0 with 6 to 9 decimals keeps the
-    candidate and charges nothing, after the free-atoms check of the margin. Otherwise refused: with
-    `InvalidCollateralProfile` outside 6 to 9 decimals (scale `s`); with `Overflow` when the debit,
-    the charge at `plo` rounded up, the protocol atoms, the protocol's share of the trader fee at
-    `phi` rounded down, or the creator atoms, the creator's share at `phi` rounded down, is above
-    `2^64 − 1`; with `Underflow` when the protocol and creator atoms exceed the debit; with
-    `InsufficientBalance` when the debit exceeds the bucket's free atoms; with `Overflow` when the
-    backing or the payable claims leave `u64`; then with the refusal of the free-atoms check of the
-    margin after. The debit leaves the bucket's free atoms; the protocol and creator atoms go to the
-    payable claims and the rest of the debit to the backing. -/
+    share of `cs` bps, and whose bucket reads `t`; a notional `n` and a pool cost `c` in quote
+    units, a trader fee rate `tf` in centi-bps, a protocol share `ps` in bps, the price bounds `plo`
+    and `phi` (Q64.64) and the collateral decimals `dec`. Refused, in the order of the Rust: with
+    `InvalidOraclePrice` unless `0 < plo ≤ phi`; with `PoolFeeInvariantViolation` when `cs` is above
+    2,500; with `Overflow` when the charge, the trader fee plus the pool cost, is above `2^64 − 1`.
+    A charge of 0 with 6 to 9 decimals keeps the candidate and charges nothing, after the free-atoms
+    check of the margin. Otherwise refused: with `InvalidCollateralProfile` outside 6 to 9 decimals
+    (scale `s`); with `Overflow` when the debit, the charge at `plo` rounded up, the protocol atoms,
+    the protocol's share of the trader fee at `phi` rounded down, or the creator atoms, the
+    creator's share at `phi` rounded down, is above `2^64 − 1`; with `Underflow` when the protocol
+    and creator atoms exceed the debit; with `InsufficientBalance` when the debit exceeds the
+    bucket's free atoms; with `Overflow` when the backing or the payable claims leave `u64`; then
+    with the refusal of the free-atoms check of the margin after. The debit leaves the bucket's free
+    atoms; the protocol and creator atoms go to the payable claims and the rest of the debit to the
+    backing. -/
 def poolFee (g : Margin) (t : Bucket) (cs n c tf ps plo phi dec : Nat) :
     Except Nat (Margin × Bucket × Charge) :=
   if plo = 0 ∨ phi = 0 ∨ phi < plo then .error PRICE

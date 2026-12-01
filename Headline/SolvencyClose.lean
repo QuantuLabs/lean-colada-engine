@@ -57,7 +57,8 @@ theorem spend_refused_iff (h : Refines m) {s : m.S} {x : m.FL} (p : m.Pos) (loss
     | some v => simp only [Option.map, Model.rdFL, hq, optE] at this; cases this
   · intro hc
     exact hr.spec_err (by
-      simp only [Option.map, Model.rdFL, (RealSpec.SolvencyClose.spend_refused_iff _ _ _ _ _ _).mpr hc, optE])
+      simp only [Option.map, Model.rdFL, (RealSpec.SolvencyClose.spend_refused_iff _
+          _ _ _ _ _).mpr hc, optE])
 
 /-- An accepted call on a market with a funded loss: the gross credit was at most the remaining
     allowance and the entry notional, and the loss at most the allocated atoms; the remaining

@@ -84,7 +84,8 @@ structure Model where
 structure Refines (m : Model) : Prop where
   loss_gross : ∀ d, Interface.Refines m.code (m.owner_delta_loss_and_gross_credit d)
     (fun v => (v.1.val, v.2.val)) (lossGross d.val)
-  liability : ∀ s p price index o, Interface.Refines m.code (m.live_close_liability s p price index o)
+  liability : ∀ s p price index o, Interface.Refines m.code
+      (m.live_close_liability s p price index o)
     m.cand (liability (m.solvency s).solv (m.sameSP s p) (m.position p).pos price.val index.val
       (o.map m.cand))
   upper : ∀ s c price index, Interface.Refines m.code (m.remaining_positive_upper s c price index)

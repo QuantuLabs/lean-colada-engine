@@ -31,14 +31,16 @@ variable {m : Model}
 
 /-- The exit timeout never fails or panics, for every input. -/
 theorem timeout_never_fails (h : Refines m) (nowSlot slot : Std.U64) (nowUnix publishTime : Std.I64)
-    (validUntil : Std.U64) : ∃ b, m.timeout_reached nowSlot slot nowUnix publishTime validUntil = ok b :=
+    (validUntil : Std.U64) : ∃ b, m.timeout_reached nowSlot slot nowUnix
+        publishTime validUntil = ok b :=
   ⟨_, h.timeout_reached _ _ _ _ _⟩
 
 /-- When the exit timeout answers `true`, both clocks have passed their threshold: more than
     3,600 slots after `slot` and more than 1,800 seconds after `publish_time`, and `now_slot` is
     past `valid_until`. -/
 theorem timeout_true (h : Refines m) {nowSlot slot : Std.U64} {nowUnix publishTime : Std.I64}
-    {validUntil : Std.U64} (ht : m.timeout_reached nowSlot slot nowUnix publishTime validUntil = ok true) :
+    {validUntil : Std.U64} (ht : m.timeout_reached nowSlot slot nowUnix
+        publishTime validUntil = ok true) :
     slot.val + 3600 < nowSlot.val ∧ publishTime.val + 1800 < nowUnix.val ∧
       validUntil.val < nowSlot.val := by
   rw [h.timeout_reached] at ht

@@ -22,9 +22,10 @@ program source f1d121a7, engine tree 7da52968), on integers; nothing here is ext
 A refusal is the code of its error. The functions a close calls are taken with the
 specifications already written for them: `validate_position_shape` (`Spec/PositionShape.lean`),
 `validate_vault_ledger` (`Spec/OpenAllocation.lean`), `checked_bucket_claim_total`
-(`Interface/RingClaim.lean`, restated here word for word), `spend_funded_loss` (`Spec/SolvencyClose.lean`), the conversions
-(`Spec/ConvertM.lean`, `Spec/ConvertWideM.lean`), `candidate_remove_live_liability` and
-`live_upper` (`Spec/LiveLiability.lean`) and `plan_trader_ring` (`Interface/Ring.lean`).
+(`Interface/RingClaim.lean`, restated here word for word), `spend_funded_loss`
+(`Spec/SolvencyClose.lean`), the conversions (`Spec/ConvertM.lean`, `Spec/ConvertWideM.lean`),
+`candidate_remove_live_liability` and `live_upper` (`Spec/LiveLiability.lean`) and
+`plan_trader_ring` (`Interface/Ring.lean`).
 
 A hand-written model: `Interface.LiveClose` states the equality of the extracted functions with it.
 -/

@@ -49,8 +49,8 @@ def wideningQ32 (skew : Int) (power depth cap : Nat) : Except Nat Nat :=
 
 /-- `effective_total_spread_q32_bps` (spread.rs:42), in bps × 2^32: the base spread, plus the
     inventory widening (with the cap `maxTotal - base`), plus the volatility term
-    `volEma · volMult`, the two added terms sharing the headroom `(max(base, maxTotal) - base) · 2³²`,
-    the total capped at `max(base, maxTotal) · 2³²`. -/
+    `volEma · volMult`, the two added terms sharing the headroom `(max(base, maxTotal) - base) ·
+    2³²`, the total capped at `max(base, maxTotal) · 2³²`. -/
 def totalSpreadQ32 (base maxTotal power depth volMult volEma : Nat) (skew : Int) :
     Except Nat Nat :=
   match wideningQ32 skew power depth (maxTotal - base) with

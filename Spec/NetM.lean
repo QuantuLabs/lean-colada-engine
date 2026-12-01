@@ -55,7 +55,8 @@ theorem within_mono {long gross point backing limit backing' limit' : Nat} {buy 
   exact Nat.le_trans h (Nat.mul_le_mul_right _ (Nat.mul_le_mul hb hl))
 
 /-- A buy and a sell on the same aggregates do not both lead: one of the two leads is 0. -/
-theorem lead_one_side (long gross : Nat) : lead true long gross = 0 ∨ lead false long gross = 0 := by
+theorem lead_one_side (long gross : Nat) : lead true long gross = 0 ∨
+    lead false long gross = 0 := by
   have h1 : lead true long gross = long - (gross - long) := rfl
   have h2 : lead false long gross = (gross - long) - long := rfl
   rw [h1, h2]

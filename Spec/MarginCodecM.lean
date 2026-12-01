@@ -172,7 +172,8 @@ def fields (b : List Nat) : Margin where
   rewardEpoch := leValue (bytes b 251 255)
 
 /-- `decode` (accounts.rs:359): bytes that fail `LayoutOk` are refused with `InvalidAccountData`;
-    otherwise the fields are read and `validate_intrinsic` runs on them, whose refusal is returned. -/
+    otherwise the fields are read and `validate_intrinsic` runs on them, whose refusal is returned.
+    -/
 def decode (b : List Nat) : Except Nat Margin :=
   if LayoutOk b then
     match validate (fields b) with

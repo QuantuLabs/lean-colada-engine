@@ -94,7 +94,8 @@ structure Refines (m : Model) : Prop where
   solvency_ext : ∀ a b, m.idS a = m.idS b → m.liab a = m.liab b → a = b
   store : ∀ l s, ∃ s', m.store l s = ok s' ∧ m.liab s' = m.liabOf l ∧ m.idS s' = m.idS s
   maintenance : ∀ atoms delta notional bps pLo d,
-    Interface.Refines m.code (m.validate_maintenance_liquidation_vnext atoms delta notional bps pLo d)
+    Interface.Refines m.code (m.validate_maintenance_liquidation_vnext atoms
+        delta notional bps pLo d)
       (fun r => (r.1.val, r.2.val))
       (maintenance atoms.val delta.val notional.val bps.val pLo.val d.val)
 

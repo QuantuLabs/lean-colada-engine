@@ -121,7 +121,8 @@ theorem scores_of_account {s : Interface.Session.Model} (hs : Interface.Session.
   have hsc := hs.legit_score_bps a
   rw [f7, v0, v1] at hc
   rw [f7, v0, v1, v2, v3, v4, v5, v6] at hsc
-  rw [ite_eq_right (show ¬(((m.count l).val : Int) < 0 ∨ ((Interface.leNum (m.basis l).val : Nat) : Int) < 0)
+  rw [ite_eq_right (show ¬(((m.count l).val : Int) < 0 ∨
+      ((Interface.leNum (m.basis l).val : Nat) : Int) < 0)
     by omega)] at hc hsc
   rw [ite_eq_right (show ¬(((Interface.leNum (m.terminal l).val : Nat) : Int) < 0 ∨
       ((Interface.leNum (m.loss l).val : Nat) : Int) < 0 ∨ ((m.forced l).val : Int) < 0 ∨

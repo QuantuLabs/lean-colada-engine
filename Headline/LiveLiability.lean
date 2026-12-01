@@ -54,7 +54,8 @@ theorem capped_none {s : Solv} {a : Agg} {side : Option Side} {price cap : Nat} 
 
 /-- An opened candidate (`openLive`) on an account without a funded loss allowance: its upper
     bound is at most the parent cap and bounds the numerator of its aggregates. -/
-theorem openLive_none {s : Solv} {same : Bool} {p : RealSpec.PositionShape.Pos} {price cap : Nat} {index : Int}
+theorem openLive_none {s : Solv} {same : Bool} {p : RealSpec.PositionShape.Pos}
+    {price cap : Nat} {index : Int}
     {c : Cand} (hf : s.funded = none) (h : openLive s same p price index cap = .ok c) :
     c.upper ≤ cap ∧ numerator c.agg c.agg.base c.agg.entry price index ≤ c.upper * 2 ^ 64 := by
   unfold openLive at h

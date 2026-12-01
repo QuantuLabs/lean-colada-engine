@@ -129,7 +129,8 @@ theorem putAll_ok_iff (ps : List (Nat × List Nat)) (out : List Nat) :
 
 /-- One piece: written when it fits, else nothing is written. -/
 theorem putAll_one (o : Nat) (w out : List Nat) :
-    putAll [(o, w)] out = if o + w.length ≤ out.length then (true, put out o w) else (false, out) := by
+    putAll [(o, w)] out = if o + w.length ≤ out.length
+        then (true, put out o w) else (false, out) := by
   simp only [putAll]
 
 /-- `signed` undoes `twos` on the numbers of 16 bits, and `twos` is below `2 ^ 16`. -/

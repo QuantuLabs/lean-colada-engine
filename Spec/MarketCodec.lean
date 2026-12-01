@@ -11,8 +11,8 @@ public import Spec.CodecBytes
 # Hand specification of the market record of `state/matcher.rs`
 
 Hand specification of the market record of `state/matcher.rs` (`MatcherMarketVNext`, 576 bytes),
-programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` as its 32 bytes, each
-unsigned integer as its value, `max_staleness_secs` (`i64`) and `price_exponent` (`i32`) as the
+programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` as its 32 bytes,
+each unsigned integer as its value, `max_staleness_secs` (`i64`) and `price_exponent` (`i32`) as the
 value of their bits (two's complement); the 576 bytes `encode` writes (matcher.rs:269), and what
 `decode` (matcher.rs:196) returns. Plain Lean; nothing here is extracted.
 
@@ -117,7 +117,20 @@ def DISC : List Nat := [109, 107, 116, 99, 108, 118, 49, 54]
 
 /-- The 576 bytes `encode` writes (matcher.rs:270-321): it starts from 576 zero bytes and writes the
     discriminator at 0, the version 1 at 8, then each field at its offset, integers little-endian;
-    bytes 11..16 stay zero. Offsets: status 9, bump 10, template_id 16, template_version 18, market_incarnation 20, market 28, runtime 60, view 92, collateral_descriptor 124, descriptor_hash 156, quote_mint 188, quote_decimals 220, collateral_factor_bps 221, conversion_mode 223, collateral_price_config 224, last_collateral_price_revision 256, forced_close_reward_revision 264, terminal_positive_quote_e6_total 272, position_obligation_count 280, capabilities 284, market_revision 292, market_oracle_policy 300, market_feed_config 332, market_feed_id 364, market_policy_hash 396, max_staleness_secs 428, price_exponent 436, max_confidence_bps 440, spread_bps 442, initial_margin_bps 444, maintenance_margin_bps 446, max_total_spread_bps 448, fast_curve_power 450, volatility_spread_multiplier_bps 452, max_trader_open_interest_bps 454, max_strategy_open_interest_bps 456, model_version 458, position_lot_decimals 460, oracle_enabled 461, market_class 462, close_phase 463, max_position_notional_quote_e6 464, min_position_notional_quote_e6 472, min_activation_depth_quote_e6 480, created_slot 488, transition_nonce 496, market_seed 504, creator 536, execution_lookup_table_recent_slot 568. -/
+    bytes 11..16 stay zero. Offsets: status 9, bump 10, template_id 16, template_version 18,
+    market_incarnation 20, market 28, runtime 60, view 92, collateral_descriptor 124,
+    descriptor_hash 156, quote_mint 188, quote_decimals 220, collateral_factor_bps 221,
+    conversion_mode 223, collateral_price_config 224, last_collateral_price_revision 256,
+    forced_close_reward_revision 264, terminal_positive_quote_e6_total 272,
+    position_obligation_count 280, capabilities 284, market_revision 292, market_oracle_policy 300,
+    market_feed_config 332, market_feed_id 364, market_policy_hash 396, max_staleness_secs 428,
+    price_exponent 436, max_confidence_bps 440, spread_bps 442, initial_margin_bps 444,
+    maintenance_margin_bps 446, max_total_spread_bps 448, fast_curve_power 450,
+    volatility_spread_multiplier_bps 452, max_trader_open_interest_bps 454,
+    max_strategy_open_interest_bps 456, model_version 458, position_lot_decimals 460, oracle_enabled
+    461, market_class 462, close_phase 463, max_position_notional_quote_e6 464,
+    min_position_notional_quote_e6 472, min_activation_depth_quote_e6 480, created_slot 488,
+    transition_nonce 496, market_seed 504, creator 536, execution_lookup_table_recent_slot 568. -/
 def bytes (r : Record) : List Nat :=
   DISC ++ ([1] ++ ([r.status] ++ ([r.bump] ++ (zeros 5 ++ (le 2 r.template_id ++ (
     le 2 r.template_version ++ (le 8 r.market_incarnation ++ (r.market ++ (r.runtime ++ (
@@ -197,8 +210,8 @@ def header (b : List Nat) : Bool :=
 
 /-- The checks of `decode` on the fields it read (matcher.rs:252-264): the template id `0x434d`
     (17229) and version 2, 6 quote decimals, a collateral factor of 5,000 basis points, conversion
-    mode 0, the capabilities `0x7fe3f` (523839), model version 1, 6 position lot decimals, the oracle
-    enabled (1) and market class 1. -/
+    mode 0, the capabilities `0x7fe3f` (523839), model version 1, 6 position lot decimals, the
+    oracle enabled (1) and market class 1. -/
 def consts (r : Record) : Bool :=
   r.template_id == 17229 && r.template_version == 2 && r.quote_decimals == 6 &&
     r.collateral_factor_bps == 5000 && r.conversion_mode == 0 && r.capabilities == 523839 &&

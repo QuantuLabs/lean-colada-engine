@@ -306,7 +306,8 @@ theorem overlap_sampled_common {legs : List (Support × Bool)} {c : Support}
 
 /-- `sampled_floor_usdc` answers exactly when `d ≤ 18`, `L ≠ 0`, `F · L · 10^6 < 2^256` and
     `⌊F · L · 10^6 / 10^d⌋ < 2^192`, and then answers `⌊F · L · 10^6 / (10^d · 2^64)⌋`. -/
-theorem sampledFloorUsdc_some {floor lower d v : Nat} (h : sampledFloorUsdc floor lower d = some v) :
+theorem sampledFloorUsdc_some {floor lower d v : Nat}
+    (h : sampledFloorUsdc floor lower d = some v) :
     d ≤ 18 ∧ lower ≠ 0 ∧ floor * lower * 1000000 < 2 ^ 256 ∧
       floor * lower * 1000000 / 10 ^ d < 2 ^ 192 ∧
       v = floor * lower * 1000000 / (10 ^ d * 2 ^ 64) := by

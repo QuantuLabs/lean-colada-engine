@@ -81,10 +81,12 @@ theorem decode_accepts {m : RuntimeCodec.Model} (h : RuntimeCodec.Refines m) (b 
     (∃ x, m.decode b = ok (.Ok x)) ↔
       header (b.val.map (·.val)) = true ∧ seg (b.val.map (·.val)) 364 4 = zeros 4 ∧
         ranges (fields (b.val.map (·.val))) = true ∧
-        recovery (fields (b.val.map (·.val))) (seg (b.val.map (·.val)) 400 112 == zeros 112) = true := by
+        recovery (fields (b.val.map (·.val))) (seg (b.val.map (·.val)) 400 112 == zeros 112) =
+            true := by
   constructor
   · rintro ⟨x, hx⟩
-    obtain ⟨hh, hg, hr, hrec, -⟩ := (Props.RuntimeCodec.decode_ok_iff _ _).1 ((h.decode b).ok_spec hx)
+    obtain ⟨hh, hg, hr, hrec, -⟩ := (Props.RuntimeCodec.decode_ok_iff _ _).1
+        ((h.decode b).ok_spec hx)
     exact ⟨hh, hg, hr, hrec⟩
   · rintro ⟨hh, hg, hr, hrec⟩
     obtain ⟨x, hx, -⟩ := (h.decode b).spec_ok
@@ -176,7 +178,8 @@ theorem decode_refuses_recovery {m : RuntimeCodec.Model} (h : RuntimeCodec.Refin
     (b : Slice Std.U8) (hh : header (b.val.map (·.val)) = true)
     (hg : seg (b.val.map (·.val)) 364 4 = zeros 4)
     (hr : ranges (fields (b.val.map (·.val))) = true)
-    (hrec : recovery (fields (b.val.map (·.val))) (seg (b.val.map (·.val)) 400 112 == zeros 112) = false) :
+    (hrec : recovery (fields (b.val.map (·.val)))
+        (seg (b.val.map (·.val)) 400 112 == zeros 112) = false) :
     ∃ e, m.decode b = ok (.Err e) ∧ m.code e = VNEXT_ACCOUNT_RESERVED :=
   (h.decode b).spec_err (Props.RuntimeCodec.decode_recovery _ hh hg hr hrec)
 

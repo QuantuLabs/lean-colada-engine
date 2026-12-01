@@ -167,7 +167,8 @@ theorem max_sub_eq (base mt : Nat) : mt - base = max base mt - base := by
   · rw [Nat.max_eq_left h1]; omega
 
 /-- The total spread is `base · 2³² + min(widening + volatility, headroom)`, the widening taken
-    against the cap `maxTotal − base` and the headroom being `(max(base, maxTotal) − base) · 2³²`. -/
+    against the cap `maxTotal − base` and the headroom being `(max(base, maxTotal) − base) · 2³²`.
+    -/
 theorem totalSpreadQ32_eq {base mt p d vm ve : Nat} {s : Int} {t : Nat}
     (h : totalSpreadQ32 base mt p d vm ve s = .ok t) :
     ∃ w, wideningQ32 s p d (mt - base) = .ok w ∧ w ≤ (max base mt - base) * 2 ^ 32 ∧

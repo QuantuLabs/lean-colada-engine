@@ -119,7 +119,8 @@ theorem bytes_append_bytes (b : List Nat) (i j k : Nat) (h1 : i â‰¤ j) (h2 : j â
   rw [this, List.take_add, List.drop_drop]
   congr 3; omega
 
-theorem bytes_single (b : List Nat) (i : Nat) (h : i < b.length) : bytes b i (i + 1) = [byte b i] := by
+theorem bytes_single (b : List Nat) (i : Nat) (h : i < b.length) : bytes b i
+    (i + 1) = [byte b i] := by
   unfold bytes byte
   rw [show i + 1 - i = 1 by omega, List.getD_eq_getElem?_getD, List.take_one, List.head?_drop,
     List.getElem?_eq_getElem h]

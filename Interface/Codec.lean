@@ -59,17 +59,22 @@ structure Refines (m : Model) : Prop where
     m.position_encode v = ok (.Ok out) → ∀ input : Slice Std.U8, input.val = out.val →
       m.position_decode input = ok (.Ok v)
   u16_round_trip : ∀ (out : Slice Std.U8) (off : Std.Usize) (v : Std.U16),
-    off.val + 2 ≤ out.val.length → ∃ out', m.put_u16 out off v = ok out' ∧ m.u16_at out' off = ok (.Ok v)
+    off.val + 2 ≤ out.val.length → ∃ out', m.put_u16 out off v = ok out' ∧
+        m.u16_at out' off = ok (.Ok v)
   u32_round_trip : ∀ (out : Slice Std.U8) (off : Std.Usize) (v : Std.U32),
-    off.val + 4 ≤ out.val.length → ∃ out', m.put_u32 out off v = ok out' ∧ m.u32_at out' off = ok (.Ok v)
+    off.val + 4 ≤ out.val.length → ∃ out', m.put_u32 out off v = ok out' ∧
+        m.u32_at out' off = ok (.Ok v)
   u64_round_trip : ∀ (out : Slice Std.U8) (off : Std.Usize) (v : Std.U64),
-    off.val + 8 ≤ out.val.length → ∃ out', m.put_u64 out off v = ok out' ∧ m.u64_at out' off = ok (.Ok v)
+    off.val + 8 ≤ out.val.length → ∃ out', m.put_u64 out off v = ok out' ∧
+        m.u64_at out' off = ok (.Ok v)
   u128_round_trip : ∀ (out : Slice Std.U8) (off : Std.Usize) (v : Std.U128),
     off.val + 16 ≤ out.val.length →
       ∃ out', m.put_u128 out off v = ok out' ∧ m.u128_at out' off = ok (.Ok v)
   i32_round_trip : ∀ (out : Slice Std.U8) (off : Std.Usize) (v : Std.I32),
-    off.val + 4 ≤ out.val.length → ∃ out', m.put_i32 out off v = ok out' ∧ m.i32_at out' off = ok (.Ok v)
+    off.val + 4 ≤ out.val.length → ∃ out', m.put_i32 out off v = ok out' ∧
+        m.i32_at out' off = ok (.Ok v)
   i64_round_trip : ∀ (out : Slice Std.U8) (off : Std.Usize) (v : Std.I64),
-    off.val + 8 ≤ out.val.length → ∃ out', m.put_i64 out off v = ok out' ∧ m.i64_at out' off = ok (.Ok v)
+    off.val + 8 ≤ out.val.length → ∃ out', m.put_i64 out off v = ok out' ∧
+        m.i64_at out' off = ok (.Ok v)
 
 end Interface.Codec

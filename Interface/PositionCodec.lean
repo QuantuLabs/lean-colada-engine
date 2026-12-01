@@ -135,14 +135,15 @@ structure Model where
   decode : Slice Std.U8 → Result (core.result.Result S E)
 
 /-- The statements on the encoder. The validation returns, `Ok` or `InvalidAccountData`;
-    `validate_locked_fee_bps` accepts 0 and 100..=5000. `PositionVNext::encode` returns `Ok` of bytes
-    laid out as `Layout` exactly when `validate_locked_fee_bps` accepts the fee and
+    `validate_locked_fee_bps` accepts 0 and 100..=5000. `PositionVNext::encode` returns `Ok` of
+    bytes laid out as `Layout` exactly when `validate_locked_fee_bps` accepts the fee and
     `validate_intrinsic` the position, `InvalidAccountData` otherwise. -/
 structure EncodeRefines (m : Model) : Prop where
   status_lt : ∀ s, (m.fields s).status.val < 6
   validate_intrinsic : ∀ s, m.validate_intrinsic s = ok (.Ok ()) ∨
     ∃ e, m.validate_intrinsic s = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA
-  fee : ∀ v, (v.val = 0 ∨ (100 ≤ v.val ∧ v.val ≤ 5000) → m.validate_locked_fee_bps v = ok (.Ok ())) ∧
+  fee : ∀ v, (v.val = 0 ∨ (100 ≤ v.val ∧ v.val ≤ 5000) →
+      m.validate_locked_fee_bps v = ok (.Ok ())) ∧
     (¬ (v.val = 0 ∨ (100 ≤ v.val ∧ v.val ≤ 5000)) →
       ∃ e, m.validate_locked_fee_bps v = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA)
   encode_ok : ∀ s, m.validate_locked_fee_bps (m.fields s).locked_fee_bps = ok (.Ok ()) →

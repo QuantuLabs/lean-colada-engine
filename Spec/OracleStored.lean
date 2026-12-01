@@ -115,7 +115,8 @@ def INVALID_INSTRUCTION_DATA : Nat := 2 ^ 32 + 1
 /-- A checked read of `n` bytes at `off`: their little-endian value when they are inside the data,
     `InvalidInstructionData` otherwise. -/
 def readLE (l : List Nat) (off n : Nat) : Except Nat Nat :=
-  if off + n ≤ l.length then .ok (leValue ((l.drop off).take n)) else .error INVALID_INSTRUCTION_DATA
+  if off + n ≤ l.length then .ok (leValue ((l.drop off).take n))
+      else .error INVALID_INSTRUCTION_DATA
 
 /-- `raw_slot` (stored.rs:99): the u64 at `rawSlotAt`. -/
 def rawSlot (l : List Nat) : Except Nat Nat := readLE l (rawSlotAt l) 8
@@ -134,7 +135,8 @@ def VERSION_V2 : Nat := 2
 /-- `KIND_FUSED_CLASSIC` (stored.rs:12). -/
 def KIND_FUSED_CLASSIC : Nat := 3
 /-- `SEED_V2` (stored.rs:9): the 16 bytes `feed_evidence_v2`. -/
-def SEED_V2 : List Nat := [102, 101, 101, 100, 95, 101, 118, 105, 100, 101, 110, 99, 101, 95, 118, 50]
+def SEED_V2 : List Nat := [102, 101, 101, 100, 95, 101, 118, 105, 100, 101,
+    110, 99, 101, 95, 118, 50]
 /-- `MAGIC_V2` (stored.rs:10): the 8 bytes `CLDFEV02`. -/
 def MAGIC_V2 : List Nat := [67, 76, 68, 70, 69, 86, 48, 50]
 

@@ -59,7 +59,8 @@ def enter (revOk slotOk active closeOrSafety fresh eligible : Bool) (rev : Nat) 
     market was fresh and eligible, the encoder accepted the new margin, and the revision moves by
     one. -/
 theorem enter_ok {revOk slotOk active closeOrSafety fresh eligible : Bool} {rev v : Nat}
-    {enc : Option Nat} (h : enter revOk slotOk active closeOrSafety fresh eligible rev enc = .ok v) :
+    {enc : Option Nat} (h : enter revOk slotOk active closeOrSafety fresh
+        eligible rev enc = .ok v) :
     revOk = true ∧ slotOk = true ∧
       ((active = true ∧ closeOrSafety = true ∧ v = rev) ∨
        (active = false ∧ fresh = true ∧ eligible = true ∧ enc = none ∧ v = rev + 1 ∧

@@ -89,11 +89,14 @@ theorem funding_follows_premium (h : Refines m) {s : m.S} {premium : Std.I64}
     {target : Std.U64} {c : m.C}
     (hc : m.candidate_funding_accrual_vnext s premium target = ok (.Ok c)) :
     (0 ≤ premium.val →
-        (m.sol s).index * 9000 + (m.sol s).remainder ≤ (m.cand c).index * 9000 + (m.cand c).remainder) ∧
+        (m.sol s).index * 9000 + (m.sol s).remainder ≤
+            (m.cand c).index * 9000 + (m.cand c).remainder) ∧
       (premium.val ≤ 0 →
-        (m.cand c).index * 9000 + (m.cand c).remainder ≤ (m.sol s).index * 9000 + (m.sol s).remainder) ∧
+        (m.cand c).index * 9000 + (m.cand c).remainder ≤
+            (m.sol s).index * 9000 + (m.sol s).remainder) ∧
       (premium.val.natAbs < 2147480 →
-        (m.cand c).index * 9000 + (m.cand c).remainder = (m.sol s).index * 9000 + (m.sol s).remainder) ∧
+        (m.cand c).index * 9000 + (m.cand c).remainder =
+            (m.sol s).index * 9000 + (m.sol s).remainder) ∧
       (m.cand c).index * 9000 + (m.cand c).remainder ≤
         (m.sol s).index * 9000 + (m.sol s).remainder +
           RATE_CAP * ((target.val - (m.sol s).last : Nat) : Int) ∧
@@ -108,7 +111,8 @@ theorem funding_follows_premium (h : Refines m) {s : m.S} {premium : Std.I64}
 theorem revision_on_change (h : Refines m) {s : m.S} {premium : Std.I64} {target : Std.U64}
     {c : m.C} (hc : m.candidate_funding_accrual_vnext s premium target = ok (.Ok c)) :
     (m.cand c).changed = decide ((m.sol s).last < target.val) ∧
-      (m.cand c).revision = (m.sol s).revision + (if (m.sol s).last < target.val then 1 else 0) := by
+      (m.cand c).revision = (m.sol s).revision +
+          (if (m.sol s).last < target.val then 1 else 0) := by
   obtain ⟨y, -, ha⟩ := candidate h hc
   exact accrual_changed (Headline.Funding.i64_in premium) ha
 

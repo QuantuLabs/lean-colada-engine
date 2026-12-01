@@ -277,7 +277,8 @@ theorem passes_of (h : Interface.RouteRestCaps.Refines m) {o raw : m.S} {conv : 
   · cases hx : overlap (ordLegs m o raw conv cs) with
     | none => exact absurd hx hd
     | some x =>
-      obtain ⟨v, hv, -⟩ := overlap_ok h (a := (m.sampleSupport o, m.ordSampled raw conv)) (b := cs) hx
+      obtain ⟨v, hv, -⟩ := overlap_ok h (a := (m.sampleSupport o,
+          m.ordSampled raw conv)) (b := cs) hx
       exact Or.inr ⟨v, hv⟩
 
 /-- `finish_sampled_collateral` on a sample that is not degraded refuses with
@@ -288,7 +289,8 @@ theorem finish_sampled_refused (h : Interface.RouteRestCaps.Refines m) (k : m.K)
     (hd : m.sampleDegraded o = 0#u8) (hs : overlap (ordLegs m o raw conv cs) = none) :
     ∃ e, m.finish_sampled_collateral k o raw conv cs funded = ok (.Err e, k) ∧
       m.code e = INVALID_ACCOUNT_DATA := by
-  obtain ⟨e, he, hcode⟩ := overlap_bad h (a := (m.sampleSupport o, m.ordSampled raw conv)) (b := cs) hs
+  obtain ⟨e, he, hcode⟩ := overlap_bad h (a := (m.sampleSupport o,
+      m.ordSampled raw conv)) (b := cs) hs
   exact ⟨e, h.rest.finish_sampled_refused k o raw conv cs funded e hd he, hcode⟩
 
 /-- When the test passes, a funded market refuses a converter with a temporal floor with

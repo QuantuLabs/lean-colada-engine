@@ -225,7 +225,8 @@ theorem depthStep_mono (x : List Nat) (mask slot : Nat) (st st' : Nat × Nat) (o
   · cases h
   rename_i hb
   cases h
-  have hv : le ((x.drop (o + 400)).take 544) 112 16 ≠ 0 := fun hz => hb (Or.inr (Or.inr (Or.inr hz)))
+  have hv : le ((x.drop (o + 400)).take 544) 112 16 ≠
+      0 := fun hz => hb (Or.inr (Or.inr (Or.inr hz)))
   refine ⟨Nat.min_le_left _ _, fun hp => ?_⟩
   simp only
   omega

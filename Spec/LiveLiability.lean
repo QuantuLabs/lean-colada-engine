@@ -235,7 +235,8 @@ def openLive (s : Solv) (same : Bool) (p : Pos) (price : Nat) (index : Int) (cap
         else
           match stepOpt c.side p.size p.entryPrice b e true with
           | .error x => .error x
-          | .ok t => capped s ⟨c.agg.base + b, c.agg.entry + e, g, c.agg.count + 1⟩ t price index cap
+          | .ok t => capped s ⟨c.agg.base + b, c.agg.entry + e, g,
+              c.agg.count + 1⟩ t price index cap
 
 /-- The funding product `f` of a position taken from the 192-bit aggregate `a` (`Underflow`), then
     the funding product `f2` of its resized form added (`Overflow`). -/

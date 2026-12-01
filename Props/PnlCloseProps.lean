@@ -55,7 +55,8 @@ theorem funded_parts {credit : Bool} {p : Pos} {exec : Nat} {cur v : Int}
   unfold closeOwnerDelta at h
   simp only [if_true, bind_eq_ok, mapError_eq_ok, remainderU64_eq_ok, ckSum_eq_ok,
     Except.ok.injEq] at h
-  obtain ⟨net, h1, base, h2, rem, ⟨h3, h3'⟩, carried, h4, adj, ⟨-, h5⟩, adjusted, ⟨h6, h6'⟩, h7⟩ := h
+  obtain ⟨net, h1, base, h2, rem, ⟨h3, h3'⟩, carried, h4, adj, ⟨-, h5⟩,
+      adjusted, ⟨h6, h6'⟩, h7⟩ := h
   exact ⟨net, base, rem, carried, adj, adjusted, h1, h2, h3, h3', h4, h5, h6, h6', h7.symm⟩
 
 /-- On the funded path an accepted delta never takes more than the allocated atoms and never pays
@@ -76,7 +77,8 @@ theorem funded_closed {credit : Bool} {p : Pos} {exec : Nat} {cur v : Int}
     v = rustClamp (fundedPriceLeg p.size p.entry exec +
           admitted credit ((-(p.size * (cur - p.checkpoint)) + p.remainder) / 2 ^ 64))
         (-(p.alloc : Int)) p.notional := by
-  obtain ⟨net, base, rem, carried, adj, adjusted, h1, h2, h3, h3', h4, h5, _, h6, hv⟩ := funded_parts h
+  obtain ⟨net, base, rem, carried, adj, adjusted, h1, h2, h3, h3', h4, h5, _,
+      h6, hv⟩ := funded_parts h
   have henv : p.size ≠ 0 ∧ p.size.natAbs ≤ 2 ^ 44 ∧ 0 < p.entry ∧ 0 < exec := by
     unfold fundedNet at h1
     by_cases hb : p.size.natAbs = 0 ∨ FUNDED_MAX_ENTRY < p.size.natAbs ∨ p.entry = 0 ∨ exec = 0
@@ -125,7 +127,8 @@ theorem clamp_step {x y lo hi : Int} (hlh : lo ≤ hi) (h : y = x ∨ y = x + 1)
 /-- The carried funding remainder changes a funded close by 0 or 1 atom: with the same price leg,
     bounds and credit rule, the clamped result with the remainder is the one without it, or one
     more. -/
-theorem carry_effect (credit : Bool) (P X lo hi : Int) (rem : Int) (h0 : 0 ≤ rem) (h1 : rem < 2 ^ 64)
+theorem carry_effect (credit : Bool) (P X lo hi : Int) (rem : Int)
+    (h0 : 0 ≤ rem) (h1 : rem < 2 ^ 64)
     (hlh : lo ≤ hi) :
     rustClamp (P + admitted credit ((X + rem) / 2 ^ 64)) lo hi =
         rustClamp (P + admitted credit (X / 2 ^ 64)) lo hi ∨
@@ -167,7 +170,8 @@ theorem fundedNet_raw_bound {size : Int} {entry exit : Nat} {chk cur : Int} {all
   have b2 := fsf_range (decide (0 < size) == decide (chk ≤ cur))
     (size.natAbs * (d / 2 ^ 64) + size.natAbs * (d % 2 ^ 64) / 2 ^ 64)
     (size.natAbs * (d % 2 ^ 64) % 2 ^ 64 != 0)
-  generalize fundedSignedFloor (decide (size < 0) != decide (exit < entry)) (size.natAbs * m / entry)
+  generalize fundedSignedFloor (decide (size < 0) != decide (exit < entry))
+      (size.natAbs * m / entry)
     (size.natAbs * m % entry != 0) = a at b1 ⊢
   generalize fundedSignedFloor (decide (0 < size) == decide (chk ≤ cur))
     (size.natAbs * (d / 2 ^ 64) + size.natAbs * (d % 2 ^ 64) / 2 ^ 64)

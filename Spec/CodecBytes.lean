@@ -138,6 +138,7 @@ theorem seg_two (b : List Nat) (a : Nat) (h : a + 2 ≤ b.length) :
     have hi : i < 2 := by simp [seg] at h1; omega
     rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
     · simp [seg, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show a < b.length by omega)]
-    · simp [seg, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show a + 1 < b.length by omega)]
+    · simp [seg, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem
+          (show a + 1 < b.length by omega)]
 
 end Spec.CodecBytes

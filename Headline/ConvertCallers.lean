@@ -72,7 +72,8 @@ theorem u64_lt (x : Std.U64) : x.val < 2 ^ 162 := by
   have h := u64_le x; unfold U64_MAX at h; omega
 
 /-- A fee share of a `u64` notional at `u16` rates is below `2^162`. -/
-theorem share_lt (n : Std.U64) (tf ps : Std.U16) : n.val * tf.val / 1000000 * ps.val / 10000 < 2 ^ 162 := by
+theorem share_lt (n : Std.U64) (tf ps : Std.U16) : n.val * tf.val / 1000000 * ps.val / 10000 <
+    2 ^ 162 := by
   have hn := u64_le n
   have ht := tf.hBounds
   have hp := ps.hBounds

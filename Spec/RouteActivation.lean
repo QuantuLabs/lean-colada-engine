@@ -22,7 +22,8 @@ with it.
 namespace Spec.RouteActivation
 
 /-- The quote value (six decimals) of `seed` collateral atoms at the low price `price` (Q64.64)
-    with `decimals` collateral decimals, rounded down: `⌊seed · price · 10^6 / (10^decimals · 2^64)⌋`. -/
+    with `decimals` collateral decimals, rounded down: `⌊seed · price · 10^6 / (10^decimals ·
+    2^64)⌋`. -/
 def seedValue (seed price decimals : Nat) : Nat :=
   seed * price * 1000000 / (10 ^ decimals * 2 ^ 64)
 

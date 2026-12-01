@@ -40,7 +40,8 @@ theorem seg_quad2 (a b c d : Nat) : seg [a, b, c, d] 2 1 = [c] := rfl
 theorem seg_quad3 (a b c d : Nat) : seg [a, b, c, d] 3 1 = [d] := rfl
 
 /-- A one-byte segment inside the bytes is the list of its first element. -/
-theorem seg_one (b : List Nat) (i : Nat) (h : i + 1 ≤ b.length) : seg b i 1 = [(seg b i 1).headD 0] := by
+theorem seg_one (b : List Nat) (i : Nat) (h : i + 1 ≤ b.length) : seg b i 1 =
+    [(seg b i 1).headD 0] := by
   have hl := seg_length b i 1 h
   match hs : seg b i 1, hl with
   | [x], _ => rfl

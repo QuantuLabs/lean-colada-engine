@@ -11,9 +11,9 @@ public import Spec.DecreaseM
 # Properties of `RealSpec.DecreaseM.decrease`
 
 Properties of `RealSpec.DecreaseM.decrease` (`candidate_decrease_position`, program candidate
-d8a4d29f), on the specification, without extracted code: an answer moves the size by the reduction toward 0 without
-reaching it, keeps the funding basis, sets the entry notional to the new absolute size, adds 1 to
-the revision, and leaves a position that the shape check accepts; the refusals.
+d8a4d29f), on the specification, without extracted code: an answer moves the size by the reduction
+toward 0 without reaching it, keeps the funding basis, sets the entry notional to the new absolute
+size, adds 1 to the revision, and leaves a position that the shape check accepts; the refusals.
 
 Rust source: `accounting/position.rs` under `programs/engine/src` at commit d8a4d29f, as
 `Spec.DecreaseM` gives it.

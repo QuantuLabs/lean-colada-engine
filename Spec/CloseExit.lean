@@ -102,7 +102,8 @@ def price (bound lower upper : Nat) (fill : Option Nat) (buy : Bool) (limit : Na
     if execution lower upper f buy recovery = 0 ∨
         (buy = true ∧ limit < execution lower upper f buy recovery) ∨
         (buy = false ∧ execution lower upper f buy recovery < limit) then .error .boundsExceeded
-    else .ok (execution lower upper f buy recovery, max bound (execution lower upper f buy recovery))
+    else .ok (execution lower upper f buy recovery,
+        max bound (execution lower upper f buy recovery))
 
 set_option linter.deprecated false in
 /-- A successful degraded close answers its execution and a bound at least the execution and at
@@ -137,7 +138,8 @@ theorem execution_buy (lower upper f : Nat) (recovery : Bool) :
         upper * ceilBps recovery ≤ execution lower upper f true recovery * 10000) := by
   show f ≤ max (min ((upper * ceilBps recovery + 9999) / 10000) U64_MAX) f ∧
       (upper * ceilBps recovery ≤ U64_MAX * 10000 →
-        upper * ceilBps recovery ≤ max (min ((upper * ceilBps recovery + 9999) / 10000) U64_MAX) f * 10000)
+        upper * ceilBps recovery ≤ max (min ((upper * ceilBps recovery + 9999) / 10000) U64_MAX)
+            f * 10000)
   refine ⟨Nat.le_max_right _ _, fun hu => ?_⟩
   generalize upper * ceilBps recovery = X at hu ⊢
   generalize U64_MAX = M at hu ⊢

@@ -127,7 +127,8 @@ set_option linter.deprecated false in
 theorem inventoryTransition_ok_iff (m : Market) (b : Runtime) (delta : Int)
     (hM : m.maxTotal < 2 ^ 16) :
     (∃ r, inventoryTransition m b delta = .ok r) ↔
-      (-2 ^ 63 ≤ b.skew + delta ∧ b.skew + delta < 2 ^ 63) ∧ (b.skew + delta = 0 ∨ b.depth ≠ 0) := by
+      (-2 ^ 63 ≤ b.skew + delta ∧ b.skew + delta < 2 ^ 63) ∧
+          (b.skew + delta = 0 ∨ b.depth ≠ 0) := by
   unfold inventoryTransition
   dsimp only
   by_cases h1 : -2 ^ 63 ≤ b.skew + delta ∧ b.skew + delta < 2 ^ 63
@@ -227,7 +228,8 @@ theorem quoteExecution_bounds {m : Market} {b : Runtime} {delta : Int} {sat : Bo
     | ok mark =>
       rw [hmark] at h
       dsimp only at h
-      cases htot : effectiveTotalSpread m.spread m.maxTotal m.power b.depth m.volMult b.volEma ns with
+      cases htot : effectiveTotalSpread m.spread m.maxTotal m.power b.depth
+          m.volMult b.volEma ns with
       | error e => rw [htot] at h; cases h
       | ok total =>
         rw [htot] at h

@@ -40,9 +40,9 @@ structure Model where
 
 /-- The statements. `locatorDecode` returns (never panics) the answer of
     `Spec.MatcherPositionCodec.locatorDecode` on the byte values of its input and the value of the
-    status; `decode` returns (never panics) the answer of `Spec.MatcherPositionCodec.decode` on the byte
-    values of its input. Two locators read the same are the same locator, and two positions read
-    the same are the same position. -/
+    status; `decode` returns (never panics) the answer of `Spec.MatcherPositionCodec.decode` on the
+    byte values of its input. Two locators read the same are the same locator, and two positions
+    read the same are the same position. -/
 structure Refines (m : Model) : Prop where
   locatorDecode : ∀ b s, Interface.Refines m.code (m.locatorDecode b s) m.viewL
     (Spec.MatcherPositionCodec.locatorDecode (b.val.map (·.val)) s.val)

@@ -29,7 +29,8 @@ open Margin (U16_MAX)
 /-- Decidable equality of results, so that `decide` can check the Rust test vectors. -/
 instance Margin.decEqExcept {ε α : Type} [DecidableEq ε] [DecidableEq α] : DecidableEq (Except ε α)
   | .ok a, .ok b => if h : a = b then isTrue (h ▸ rfl) else isFalse (fun e => h (Except.ok.inj e))
-  | .error a, .error b => if h : a = b then isTrue (h ▸ rfl) else isFalse (fun e => h (Except.error.inj e))
+  | .error a, .error b => if h : a = b then isTrue (h ▸ rfl)
+      else isFalse (fun e => h (Except.error.inj e))
   | .ok _, .error _ => isFalse (by intro h; cases h)
   | .error _, .ok _ => isFalse (by intro h; cases h)
 
@@ -106,7 +107,8 @@ def isMarginPairAdmissible (initialMarginBps maintenanceMarginBps : Nat) (oracle
       && initialMarginBps == TIER1_INITIAL_MARGIN_BPS
       && maintenanceMarginBps == TIER1_MAINTENANCE_MARGIN_BPS
 
-/-! Vectors from colada-engine/tests/margin.rs and tests/kani_margin.rs `margin_requirement_boundaries`. -/
+/-! Vectors from colada-engine/tests/margin.rs and tests/kani_margin.rs
+    `margin_requirement_boundaries`. -/
 
 example : marginRequirementCeil 0 U16_MAX = .ok 0 := by decide
 example : marginRequirementCeil 1 1 = .ok 1 := by decide

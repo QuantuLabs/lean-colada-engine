@@ -101,7 +101,8 @@ theorem fresh_certificate (h : Refines m) {mg : m.Mg} {s : m.S} {d : Std.U8} {em
       m.rd mg c = { m.rd mg s with
         solvencyRevision := (m.rd mg s).solvencyRevision + 1,
         cert := some ⟨decide ((m.rd mg s).badDebt = 0), min w U64_MAX - (m.rd mg s).badDebt,
-          (m.rd mg s).marginRevision, (m.rd mg s).solvencyRevision, true, (m.rd mg s).obsSlot⟩ } := by
+          (m.rd mg s).marginRevision, (m.rd mg s).solvencyRevision, true,
+              (m.rd mg s).obsSlot⟩ } := by
   obtain ⟨x, hx, hs | ⟨a, b, hs, ha, hcs⟩⟩ := candidate h hc
   · exact absurd hs.2 hne
   · obtain ⟨w, hq, hmx, -, -, -, -⟩ := refresh_fresh hs

@@ -472,7 +472,8 @@ theorem open_with_fee_allocation_refused (h : Refines m) (g : m.G) (t : m.T)
 theorem open_with_fee_is_fee (h : Refines m) (g : m.G) (t : m.T) (vault a n c : Std.U64)
     (tf ps : Std.U16) (plo phi : Std.U128) (dec : Std.U8) {g1 : Margin} {t1 : Bucket} {k : Nat}
     (hk : openAllocation (m.rdG g) (m.rdT t) (m.same g t) vault.val a.val = .ok (g1, t1, k)) :
-    Interface.Refines m.code (m.candidate_open_allocation_with_pool_fee g t vault a n c tf ps plo phi
+    Interface.Refines m.code (m.candidate_open_allocation_with_pool_fee g t
+        vault a n c tf ps plo phi
       dec) m.rdO (poolFee g1 t1 (m.share g).val n.val c.val tf.val ps.val plo.val phi.val
         dec.val) := by
   have := h.open_with_fee g t vault a n c tf ps plo phi dec

@@ -54,7 +54,8 @@ theorem encode_decode {m : EpisodeCodec.Model} (h : EpisodeCodec.Refines m) (b :
 
 /-- `encode` refuses a record, with `InvalidAccountData`, exactly when it fails the checks: a
     status other than 1, 2 and 3, a flag bit outside the three flags, or an armed episode (status
-    1) with a sealed slot, a sealed timestamp or a final nonce other than 0. Otherwise it returns. -/
+    1) with a sealed slot, a sealed timestamp or a final nonce other than 0. Otherwise it returns.
+    -/
 theorem encode_refuses {m : EpisodeCodec.Model} (h : EpisodeCodec.Refines m) (x : m.R) :
     (∃ e, m.encode x = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA) ↔
       ¬ (((m.view x).status = 1 ∨ (m.view x).status = 2 ∨ (m.view x).status = 3) ∧

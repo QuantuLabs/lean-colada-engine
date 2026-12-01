@@ -113,7 +113,8 @@ theorem point_caps_choice {m : Model} (h : Refines m) (f : Std.U128) (lift : Boo
     with `InvalidAccountData` exactly when one of them is not; it never panics. -/
 theorem span_fits {m : Model} (h : Refines m) {start stop : Std.I64}
     (hs : 0 ≤ start.val ∧ start.val ≤ 2 ^ 32 - 1) (he : 0 ≤ stop.val ∧ stop.val ≤ 2 ^ 32 - 1) :
-    ∃ p, m.span start stop = ok (.Ok p) ∧ (p.1.val : Int) = start.val ∧ (p.2.val : Int) = stop.val := by
+    ∃ p, m.span start stop = ok (.Ok p) ∧ (p.1.val : Int) = start.val ∧
+        (p.2.val : Int) = stop.val := by
   have hsp : Spec.OracleCaps.span start.val stop.val = some (start.val.toNat, stop.val.toNat) := by
     unfold Spec.OracleCaps.span
     rw [if_pos ⟨hs.1, hs.2, he.1, he.2⟩]
@@ -158,7 +159,8 @@ theorem meet_none {m : Model} (h : Refines m) (a : Option (Std.U32 × Std.U32)) 
     by rw [h2, key c2 (by rw [v2]; exact meet_none_left _)]⟩
 
 /-- `bad` is `InvalidAccountData`. -/
-theorem bad_code {m : Model} (h : Refines m) : ∃ e, m.bad = ok e ∧ m.code e = INVALID_ACCOUNT_DATA :=
+theorem bad_code {m : Model} (h : Refines m) : ∃ e, m.bad = ok e ∧
+    m.code e = INVALID_ACCOUNT_DATA :=
   h.bad
 
 end Headline.OracleCaps

@@ -123,7 +123,8 @@ theorem persistedCells_none_iff (topology mask present : Nat) :
     topology bit is set or bit `c` of the mask is. -/
 theorem persistedCells_some (topology mask present : Nat) (cells : List Bool)
     (h : persistedCells topology mask present = some cells) :
-    ¬ refusedOf (storedBit topology) mask present ∧ cells = cellsOf (storedBit topology) mask present := by
+    ¬ refusedOf (storedBit topology) mask present ∧
+        cells = cellsOf (storedBit topology) mask present := by
   rw [persistedCells_eq] at h
   by_cases hr : refusedOf (storedBit topology) mask present
   · rw [if_pos hr] at h; cases h
@@ -169,7 +170,8 @@ theorem persistedCells_canonical (t1 t2 m1 m2 present : Nat) (hm1 : m1 < 256) (h
   have s2 := mask_small m2 present hm2 hp1 hp3 hz2
   have h8 : 2 ^ present ≤ 8 := by
     rcases (show present = 1 ∨ present = 2 ∨ present = 3 by omega) with rfl | rfl | rfl <;> decide
-  exact cells_table _ _ present (by omega) m1 (by omega) m2 (by omega) ⟨hp1, r1, r2, c1.symm.trans c2⟩
+  exact cells_table _ _ present (by omega) m1 (by omega) m2 (by omega) ⟨hp1,
+      r1, r2, c1.symm.trans c2⟩
 
 /-- With the topology bit set, an accepted answer has a zero mask and persists every present
     cell and no other. -/

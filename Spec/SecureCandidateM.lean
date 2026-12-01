@@ -144,7 +144,8 @@ theorem candidateStepAt_props (rate : Nat) (r : Reference) (p slot : Nat) (unix 
   · simp only [hf, ite_true]
     exact ⟨(stepOk_cases r.refQ32 0 _ (by omega) hr hpq).1, Nat.le_refl _, Int.le_refl _, trivial⟩
   · simp only [hf, ite_false]
-    generalize hnum : min (rate * min ((max (max I64_MIN (min I64_MAX (unix - r.unix))) 0).toNat * 1000)
+    generalize hnum : min (rate * min ((max (max I64_MIN
+        (min I64_MAX (unix - r.unix))) 0).toNat * 1000)
       ((slot - r.slot) * SLOT_MS)) (STEP_CAP_BPS * HOUR_MS) = num
     have hn : num ≤ STEP_CAP_BPS * HOUR_MS := by rw [← hnum]; exact Nat.min_le_right ..
     have dc := delta_cap r.refQ32 num hn

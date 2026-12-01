@@ -13,7 +13,8 @@ public import Props.CrossAllocationCodec
 # Headline theorems on the extracted codec of the cross allocation record
 
 Headline theorems on the extracted codec of the cross allocation record (`state/cross.rs`,
-`CrossAllocationVNext`, 320 bytes), from `Interface.CrossAllocationCodec` and `Props.CrossAllocationCodec`.
+`CrossAllocationVNext`, 320 bytes), from `Interface.CrossAllocationCodec` and
+`Props.CrossAllocationCodec`.
 
 The theorems take the `Refines` statements of `Interface.CrossAllocationCodec` as hypotheses; the
 extracted code and the proofs that it satisfies them are kept outside this repository.

@@ -29,7 +29,8 @@ namespace Spec.OracleFeedDepth
 def INVALID_INSTRUCTION_DATA : Nat := 2 ^ 32 + 1
 /-- `EngineError::InvalidAccountData`, a built-in variant, read as `2^32 + 2`. -/
 def INVALID_ACCOUNT_DATA : Nat := 2 ^ 32 + 2
-/-- `WINDOW_NOT_READY` (admission.rs:24): `EngineError::UninitializedAccount`, read as `2^32 + 4`. -/
+/-- `WINDOW_NOT_READY` (admission.rs:24): `EngineError::UninitializedAccount`, read as `2^32 + 4`.
+    -/
 def WINDOW_NOT_READY : Nat := 2 ^ 32 + 4
 
 /-- `a2::H_N` (evidence.rs:32): the byte of the row count, `HEADER + 56`. -/

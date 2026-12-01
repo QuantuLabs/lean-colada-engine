@@ -138,7 +138,8 @@ def Model.LoweredC (m : Model) (c c' : m.C) (x : Nat) : Prop :=
     returns `Ok` on the ordinary leg and the collateral leg `cs`. -/
 def Model.OverlapPasses (m : Model) (o raw : m.S) (conv : Option m.S)
     (cs : Option (Std.U32 × Std.U32) × Bool) : Prop :=
-  m.sampleDegraded o ≠ 0#u8 ∨ ∃ v, m.overlap (m.sampleSupport o, m.ordSampled raw conv) cs = ok (.Ok v)
+  m.sampleDegraded o ≠ 0#u8 ∨ ∃ v, m.overlap (m.sampleSupport o, m.ordSampled raw conv) cs =
+      ok (.Ok v)
 
 /-- On every input each function returns (no panic, no failed arithmetic check).
     `typed_observation h o c fr acc jv frev` keeps the hash `h` and the collateral bounds, cap and
@@ -180,7 +181,8 @@ structure Refines (m : Model) : Prop where
   sampled_floor_none : ∀ s cl, m.sampleFloor s = none → m.sampled_floor_usdc s cl = ok (.Ok none)
   sampled_floor_unconverted : ∀ s f, m.sampleFloor s = some f →
     m.sampled_floor_usdc s none = ok (.Ok (some f))
-  sampled_floor_converted : ∀ s f l v, m.sampleFloor s = some f → m.floorUsdc f l 9#u8 = ok (.Ok v) →
+  sampled_floor_converted : ∀ s f l v, m.sampleFloor s = some f →
+      m.floorUsdc f l 9#u8 = ok (.Ok v) →
     m.sampled_floor_usdc s (some l) = ok (.Ok (some v))
   sampled_floor_refused : ∀ s f l e, m.sampleFloor s = some f → m.floorUsdc f l 9#u8 = ok (.Err e) →
     m.sampled_floor_usdc s (some l) = ok (.Err e)

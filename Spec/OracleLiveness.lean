@@ -294,7 +294,8 @@ theorem validateDegraded_cold {x : List Nat} {cond since : Nat}
 
 /-- `validate_degraded` never answers `Fresh` nor `Malformed`. -/
 theorem validateDegraded_ok_shape {x : List Nat} {l : Liveness} (h : validateDegraded x = .ok l) :
-    (∃ ps cond since lo p hi, l = .degraded ps cond since lo p hi) ∨ ∃ cond since, l = .cold cond since := by
+    (∃ ps cond since lo p hi, l = .degraded ps cond since lo p hi) ∨
+        ∃ cond since, l = .cold cond since := by
   unfold validateDegraded at h
   simp only [bind, Except.bind] at h
   repeat (split at h; · cases h)

@@ -37,10 +37,10 @@ structure Model where
   encode : R → Result (core.result.Result (Array Std.U8 320#usize) E)
   decode : Slice Std.U8 → Result (core.result.Result R E)
 
-/-- The statements. `encode` returns (never panics) the answer of `Spec.CrossAllocationCodec.encode` on
-    the record read, its bytes as byte values; `decode` returns (never panics) the answer of
-    `Spec.CrossAllocationCodec.decode` on the byte values of its input. Two records read the same are
-    the same record, and every record read fits the Rust types of the fields. -/
+/-- The statements. `encode` returns (never panics) the answer of `Spec.CrossAllocationCodec.encode`
+    on the record read, its bytes as byte values; `decode` returns (never panics) the answer of
+    `Spec.CrossAllocationCodec.decode` on the byte values of its input. Two records read the same
+    are the same record, and every record read fits the Rust types of the fields. -/
 structure Refines (m : Model) : Prop where
   encode : ∀ x, Interface.Refines m.code (m.encode x) (fun a => a.val.map (·.val))
     (Spec.CrossAllocationCodec.encode (m.view x))

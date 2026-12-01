@@ -34,7 +34,8 @@ abbrev inI128 (x : Int) : Prop := I128_MIN ≤ x ∧ x ≤ I128_MAX
 theorem tdiv_facts (a b : Int) (hb : 0 < b) :
     b * a.tdiv b + a.tmod b = a ∧ (0 ≤ a → 0 ≤ a.tmod b ∧ a.tmod b < b) ∧
       (a ≤ 0 → -b < a.tmod b ∧ a.tmod b ≤ 0) := by
-  refine ⟨Int.mul_tdiv_add_tmod a b, fun h => ⟨Int.tmod_nonneg b h, Int.tmod_lt_of_pos a hb⟩, fun h => ?_⟩
+  refine ⟨Int.mul_tdiv_add_tmod a b, fun h => ⟨Int.tmod_nonneg b h,
+      Int.tmod_lt_of_pos a hb⟩, fun h => ?_⟩
   have e : a.tmod b = -((-a).tmod b) := by rw [Int.neg_tmod, Int.neg_neg]
   have h1 := Int.tmod_nonneg b (show 0 ≤ -a by omega)
   have h2 := Int.tmod_lt_of_pos (-a) hb
@@ -57,35 +58,41 @@ theorem indexStep_closed (index carry : Int) (last k : Nat) (rate : Int) (hk : k
     indexStep index carry last k rate =
       if inI128 (rate * k) ∧ inI128 (rate * k + carry) ∧
           inI128 (index + (rate * k + carry).tdiv 9000) ∧ last + k ≤ U64_MAX then
-        Except.ok ⟨index + (rate * k + carry).tdiv 9000, rate, (rate * k + carry).tmod 9000, last + k, true⟩
+        Except.ok ⟨index + (rate * k + carry).tdiv 9000, rate,
+            (rate * k + carry).tmod 9000, last + k, true⟩
       else Except.error .overflow := by
   have f := tdiv_facts (rate * k + carry) 9000 (by decide)
   simp only [indexStep, hk, ite_false, ckI128, ckU64, divTrunc, UNIT_SLOTS, inI128]
   by_cases h1 : I128_MIN ≤ rate * ↑k ∧ rate * ↑k ≤ I128_MAX
   · by_cases h2 : I128_MIN ≤ rate * ↑k + carry ∧ rate * ↑k + carry ≤ I128_MAX
     · have h3 : ¬ ((9000:Int) = 0 ∨ (rate * ↑k + carry = I128_MIN ∧ (9000:Int) = -1)) := by omega
-      have h4 : I128_MIN ≤ (rate * ↑k + carry).tdiv 9000 * 9000 ∧ (rate * ↑k + carry).tdiv 9000 * 9000 ≤ I128_MAX := by
+      have h4 : I128_MIN ≤ (rate * ↑k + carry).tdiv 9000 * 9000 ∧
+          (rate * ↑k + carry).tdiv 9000 * 9000 ≤ I128_MAX := by
         simp only [I128_MIN, I128_MAX] at *; omega
-      have h5 : I128_MIN ≤ (rate * ↑k + carry).tmod 9000 ∧ (rate * ↑k + carry).tmod 9000 ≤ I128_MAX := by
+      have h5 : I128_MIN ≤ (rate * ↑k + carry).tmod 9000 ∧
+          (rate * ↑k + carry).tmod 9000 ≤ I128_MAX := by
         simp only [I128_MIN, I128_MAX] at *; omega
-      have h6 : rate * ↑k + carry - (rate * ↑k + carry).tdiv 9000 * 9000 = (rate * ↑k + carry).tmod 9000 := by omega
+      have h6 : rate * ↑k + carry - (rate * ↑k + carry).tdiv 9000 * 9000 =
+          (rate * ↑k + carry).tmod 9000 := by omega
       simp only [h1, h2, h3, h4, h6, h5, ite_true, ite_false, and_self, true_and, bind, Except.bind]
-      by_cases h7 : I128_MIN ≤ index + (rate * ↑k + carry).tdiv 9000 ∧ index + (rate * ↑k + carry).tdiv 9000 ≤ I128_MAX
+      by_cases h7 : I128_MIN ≤ index + (rate * ↑k + carry).tdiv 9000 ∧
+          index + (rate * ↑k + carry).tdiv 9000 ≤ I128_MAX
       · by_cases h8 : last + k ≤ U64_MAX <;> simp [h7, h8]
       · simp [h7]
     · simp [h1, h2, bind, Except.bind]
   · simp [h1, bind, Except.bind]
 
 
-/-- A zero-slot step changes nothing (settles `funding_index_zero_elapsed_identity` for every value). -/
+/-- A zero-slot step changes nothing (settles `funding_index_zero_elapsed_identity` for every
+    value). -/
 theorem indexStep_zero (index carry : Int) (last : Nat) (rate : Int) :
     indexStep index carry last 0 rate = Except.ok ⟨index, rate, carry, last, false⟩ := by
   simp [indexStep]
 
 /-- Funding is never created or lost by the index step: `index * 9000 + carry` grows by exactly
     `rate * slots`, and the carry stays strictly between -9000 and 9000 with the sign of the step
-    numerator. Hypothesis `|carry| < 9000`: the carry is only ever written by this function (starting
-    at 0), which this theorem shows keeps it in that range. -/
+    numerator. Hypothesis `|carry| < 9000`: the carry is only ever written by this function
+    (starting at 0), which this theorem shows keeps it in that range. -/
 theorem indexStep_invariant (index carry : Int) (last k : Nat) (rate : Int) (s : IndexStep)
     (hc : -9000 < carry ∧ carry < 9000) (h : indexStep index carry last k rate = .ok s) :
     s.index * 9000 + s.carry = index * 9000 + carry + rate * k ∧
@@ -103,7 +110,8 @@ theorem indexStep_invariant (index carry : Int) (last k : Nat) (rate : Int) (s :
 theorem rate_mul_sign (rate : Int) (a : Nat) (ha : a ≠ 0) :
     (0 < rate → 0 < rate * a) ∧ (rate < 0 → rate * a < 0) ∧ (rate = 0 → rate * a = 0) := by
   have : (0 : Int) < a := by omega
-  refine ⟨fun h => Int.mul_pos h this, fun h => Int.mul_neg_of_neg_of_pos h this, fun h => by simp [h]⟩
+  refine ⟨fun h => Int.mul_pos h this, fun h =>
+      Int.mul_neg_of_neg_of_pos h this, fun h => by simp [h]⟩
 
 /-- Cranking more often never changes funding: if one step over `a + b` slots succeeds, then a step
     over `a` slots followed by a step over `b` slots also succeeds and leaves the same index, carry,
@@ -140,9 +148,11 @@ theorem indexStep_split (index carry : Int) (last a b : Nat) (rate : Int) (s : I
     have u := tdiv9000_unique (rate * a + rate * b + carry)
       ((rate * a + carry).tdiv 9000 + (rate * b + (rate * a + carry).tmod 9000).tdiv 9000)
       ((rate * b + (rate * a + carry).tmod 9000).tmod 9000) (by omega) (by omega)
-    rw [indexStep_closed _ _ _ _ _ ha, ite_eq_left_of_eq_true _ _ (eq_true (by simp only [inI128, I128_MIN, I128_MAX]; omega))]
+    rw [indexStep_closed _ _ _ _ _ ha, ite_eq_left_of_eq_true _ _
+        (eq_true (by simp only [inI128, I128_MIN, I128_MAX]; omega))]
     refine ⟨_, rfl, ?_⟩
-    rw [indexStep_closed _ _ _ _ _ hb, ite_eq_left_of_eq_true _ _ (eq_true (by simp only [inI128, I128_MIN, I128_MAX]; omega))]
+    rw [indexStep_closed _ _ _ _ _ hb, ite_eq_left_of_eq_true _ _
+        (eq_true (by simp only [inI128, I128_MIN, I128_MAX]; omega))]
     refine ⟨_, rfl, ?_⟩
     simp only [true_and, and_true]
     omega
@@ -150,7 +160,8 @@ theorem indexStep_split (index carry : Int) (last a b : Nat) (rate : Int) (s : I
 
 
 /-- Accrual over a list of crank gaps, each step fed the previous step's index, carry and slot. -/
-def indexChain (index carry : Int) (last : Nat) (rate : Int) : List Nat → Except FundingError IndexStep
+def indexChain (index carry : Int) (last : Nat) (rate : Int) : List Nat →
+    Except FundingError IndexStep
   | [] => .ok ⟨index, rate, carry, last, false⟩
   | k :: ks => do
     let s ← indexStep index carry last k rate
@@ -222,9 +233,9 @@ theorem divFloor_q64 (n : Int) (hn : inI128 n) : divFloor n (2 ^ 64) = .ok (n / 
   · congr 1; omega
 
 /-- No spurious error in funding settlement (funding.rs:105): for a non-zero size it fails
-    exactly when the index move, the size times the move, its negation or the carried numerator leaves
-    `i128`, or the whole-atom result leaves `i64`; the realisation and remainder checks never fail.
-    Otherwise it pays the floor of `(-size * move + carry) / 2^64` and carries the rest. -/
+    exactly when the index move, the size times the move, its negation or the carried numerator
+    leaves `i128`, or the whole-atom result leaves `i64`; the realisation and remainder checks never
+    fail. Otherwise it pays the floor of `(-size * move + carry) / 2^64` and carries the rest. -/
 theorem fundingPnl_closed (size entry current : Int) (carry : Nat) (hs : size ≠ 0) :
     fundingPnl size entry current carry =
       if inI128 (current - entry) ∧ inI128 (size * (current - entry)) ∧
@@ -254,7 +265,8 @@ theorem fundingPnl_closed (size entry current : Int) (carry : Nat) (hs : size �
             have q2 : I128_MIN ≤ X / 2 ^ 64 * 2 ^ 64 ∧ X / 2 ^ 64 * 2 ^ 64 ≤ I128_MAX := by omega
             have q3 : I128_MIN ≤ X - X / 2 ^ 64 * 2 ^ 64 ∧ X - X / 2 ^ 64 * 2 ^ 64 ≤ I128_MAX := by
               omega
-            have q4 : ¬ (X - X / 2 ^ 64 * 2 ^ 64 < 0 ∨ (U64_MAX : Int) < X - X / 2 ^ 64 * 2 ^ 64) := by
+            have q4 : ¬ (X - X / 2 ^ 64 * 2 ^ 64 < 0 ∨
+                (U64_MAX : Int) < X - X / 2 ^ 64 * 2 ^ 64) := by
               omega
             have hall : inI128 (current - entry) ∧ inI128 (size * (current - entry)) ∧
                 inI128 (-(size * (current - entry))) ∧ inI128 X ∧
@@ -290,7 +302,8 @@ theorem fundingPnl_exact (size entry current : Int) (carry : Nat) (p : Int) (r :
           = (-(size * (current - entry)) + carry) % 2 ^ 64 := Int.toNat_of_nonneg (by omega)
       constructor
       · rw [e2]; omega
-      · have : ((((-(size * (current - entry)) + carry) % 2 ^ 64).toNat : Nat) : Int) ≤ U64_MAX := by
+      · have : ((((-(size * (current - entry)) + carry) % 2 ^ 64).toNat : Nat) : Int) ≤
+            U64_MAX := by
           rw [e2]; omega
         omega
     · cases h
@@ -455,10 +468,12 @@ theorem capped_product_fits (rate carry : Int) (k : Nat) (hr : -RATE_CAP ≤ rat
 /-- With a rate produced by `fundingRate` (capped), the index step fails only when the new index
     leaves `i128` or the slot leaves `u64`. Hypotheses: `slots` is a `u64` and `|carry| < 9000`. -/
 theorem indexStep_capped (index carry : Int) (last k : Nat) (rate : Int) (hk0 : k ≠ 0)
-    (hr : -RATE_CAP ≤ rate ∧ rate ≤ RATE_CAP) (hk : k ≤ U64_MAX) (hc : -9000 < carry ∧ carry < 9000) :
+    (hr : -RATE_CAP ≤ rate ∧ rate ≤ RATE_CAP) (hk : k ≤ U64_MAX)
+        (hc : -9000 < carry ∧ carry < 9000) :
     indexStep index carry last k rate =
       if inI128 (index + (rate * k + carry).tdiv 9000) ∧ last + k ≤ U64_MAX then
-        .ok ⟨index + (rate * k + carry).tdiv 9000, rate, (rate * k + carry).tmod 9000, last + k, true⟩
+        .ok ⟨index + (rate * k + carry).tdiv 9000, rate,
+            (rate * k + carry).tmod 9000, last + k, true⟩
       else .error .overflow := by
   have := capped_product_fits rate carry k hr hk hc
   rw [indexStep_closed _ _ _ _ _ hk0]
@@ -478,14 +493,16 @@ theorem signedFloor_eq (neg : Bool) (m e : Nat) (he : 0 < e) :
     by_cases h0 : m % e = 0
     · have hb : (m % e != 0) = false := by simp [h0]
       rw [hb]; simp only [Bool.false_eq_true, ite_false, Nat.add_zero]
-      have := (Int.ediv_emod_unique (a := -(m : Int)) (b := e) (q := -((m / e : Nat) : Int)) (r := 0)
+      have := (Int.ediv_emod_unique (a := -(m : Int)) (b := e)
+          (q := -((m / e : Nat) : Int)) (r := 0)
         (by omega)).mpr ⟨by rw [Int.mul_neg]; omega, by omega, by omega⟩
       exact this.1.symm
     · have hb : (m % e != 0) = true := by simp [h0]
       rw [hb]; simp only [ite_true]
       have := (Int.ediv_emod_unique (a := -(m : Int)) (b := e) (q := -(((m / e + 1 : Nat)) : Int))
         (r := (e : Int) - ((m % e : Nat) : Int)) (by omega)).mpr
-        ⟨by rw [Int.mul_neg, Int.natCast_add, Int.mul_add]; simp only [Int.natCast_one, Int.mul_one]; omega,
+        ⟨by rw [Int.mul_neg, Int.natCast_add, Int.mul_add]; simp only [Int.natCast_one,
+            Int.mul_one]; omega,
          by omega, by omega⟩
       exact this.1.symm
 
@@ -565,14 +582,17 @@ theorem funding_sign (size checkpoint current : Int) :
 
 /-- The price leg of `fundedNet` in closed form: floor of `size * (exit - entry) / entry`. -/
 def fundedPriceLeg (size : Int) (entry exit : Nat) : Int := size * ((exit : Int) - entry) / entry
-/-- The funding leg of `fundedNet` in closed form: floor of `-size * (current - checkpoint) / 2^64`. -/
-def fundedFundingLeg (size checkpoint current : Int) : Int := -(size * (current - checkpoint)) / 2 ^ 64
+/-- The funding leg of `fundedNet` in closed form: floor of `-size * (current - checkpoint) / 2^64`.
+    -/
+def fundedFundingLeg (size checkpoint current : Int) : Int :=
+    -(size * (current - checkpoint)) / 2 ^ 64
 
 /-- `funded_net_and_capped` (math.rs:490) in closed form, for every value in the envelope: the
     price leg is `floor(size * (exit - entry) / entry)` and the funding leg is
     `floor(-size * (current - checkpoint) / 2^64)` (only its debit part when funding is not
     credited); the second result is the first clamped to `[-allocated, n]`. -/
-theorem fundedNet_closed (size : Int) (entry exit : Nat) (checkpoint current : Int) (allocated : Nat)
+theorem fundedNet_closed (size : Int) (entry exit : Nat)
+    (checkpoint current : Int) (allocated : Nat)
     (credit : Bool) (hn : size ≠ 0) (hmax : size.natAbs ≤ 2 ^ 44) (he : 0 < entry) (hx : 0 < exit) :
     fundedNet size entry exit checkpoint current allocated credit =
       let raw := fundedPriceLeg size entry exit +
@@ -588,7 +608,8 @@ theorem fundedNet_closed (size : Int) (entry exit : Nat) (checkpoint current : I
 
 /-- `Ord::clamp` bounds its result and leaves values already in range unchanged. -/
 theorem rustClamp_props (x lo hi : Int) (h : lo ≤ hi) :
-    lo ≤ rustClamp x lo hi ∧ rustClamp x lo hi ≤ hi ∧ (lo ≤ x → x ≤ hi → rustClamp x lo hi = x) := by
+    lo ≤ rustClamp x lo hi ∧ rustClamp x lo hi ≤ hi ∧
+        (lo ≤ x → x ≤ hi → rustClamp x lo hi = x) := by
   unfold rustClamp; repeat' split
   all_goals omega
 
@@ -625,14 +646,16 @@ theorem fundedPriceLeg_floor (size : Int) (entry exit : Nat) (he : 0 < entry) :
     a receiver receives it rounded down. -/
 theorem fundedFundingLeg_floor (size checkpoint current : Int) :
     fundedFundingLeg size checkpoint current * 2 ^ 64 ≤ -(size * (current - checkpoint)) ∧
-      -(size * (current - checkpoint)) < fundedFundingLeg size checkpoint current * 2 ^ 64 + 2 ^ 64 := by
+      -(size * (current - checkpoint)) < fundedFundingLeg size checkpoint
+          current * 2 ^ 64 + 2 ^ 64 := by
   unfold fundedFundingLeg; omega
 
 /-- A payer and a receiver of the same size over the same index move: together they receive
     nothing or one atom less than they pay. -/
 theorem fundedFundingLeg_payer_receiver (size checkpoint current : Int) :
     fundedFundingLeg size checkpoint current + fundedFundingLeg (-size) checkpoint current = 0 ∨
-    fundedFundingLeg size checkpoint current + fundedFundingLeg (-size) checkpoint current = -1 := by
+    fundedFundingLeg size checkpoint current +
+        fundedFundingLeg (-size) checkpoint current = -1 := by
   unfold fundedFundingLeg; rw [Int.neg_mul, Int.neg_neg]; omega
 
 /-- `div_i128_floor` by any positive divisor is floor division and never fails for an `i128`
@@ -678,7 +701,8 @@ theorem pricePnl_closed (positionSize : Int) (closeAbs entry exec : Nat) (hp : p
     (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec) (hentry : entry ≤ U64_MAX)
     (hexec : exec ≤ U64_MAX) :
     pricePnl positionSize closeAbs entry exec =
-      let num := ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))
+      let num := ((exec : Int) - entry) * (if 0 < positionSize
+          then (closeAbs : Int) else -(closeAbs : Int))
       if inI128 num then
         .ok (if num / entry < I64_MIN then I64_MIN else if I64_MAX < num / entry then I64_MAX
           else num / entry)
@@ -689,7 +713,8 @@ theorem pricePnl_closed (positionSize : Int) (closeAbs entry exec : Nat) (hp : p
   simp only [ckI128, bind, Except.bind]
   rw [if_pos (by simp only [U64_MAX] at hentry hexec; omega)]
   simp only
-  generalize hnum : ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = num
+  generalize hnum : ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int)
+      else -(closeAbs : Int)) = num
   by_cases hn : inI128 num
   · have h1 : I128_MIN ≤ num := hn.1
     have h2 : num ≤ I128_MAX := hn.2
@@ -714,10 +739,12 @@ theorem pricePnl_ok (positionSize : Int) (closeAbs entry exec : Nat) (hp : posit
     (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec) (hentry : entry ≤ U64_MAX)
     (hexec : exec ≤ U64_MAX) :
     (∃ v, pricePnl positionSize closeAbs entry exec = .ok v) ↔
-      inI128 (((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))) := by
+      inI128 (((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int)
+          else -(closeAbs : Int))) := by
   rw [pricePnl_closed _ _ _ _ hp hc he hx hentry hexec]
   simp only
-  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = num
+  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int)
+      else -(closeAbs : Int)) = num
   by_cases h : inI128 num
   · rw [if_pos h]; exact ⟨fun _ => h, fun _ => ⟨_, rfl⟩⟩
   · rw [if_neg h]; exact ⟨fun ⟨_, e⟩ => (nomatch e), fun h' => absurd h' h⟩
@@ -750,12 +777,14 @@ theorem pricePnl_clamp (positionSize : Int) (closeAbs entry exec : Nat) (v q : I
     (hp : positionSize ≠ 0) (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec)
     (hentry : entry ≤ U64_MAX) (hexec : exec ≤ U64_MAX)
     (h : pricePnl positionSize closeAbs entry exec = .ok v) :
-    let num := ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))
+    let num := ((exec : Int) - entry) * (if 0 < positionSize
+        then (closeAbs : Int) else -(closeAbs : Int))
     q * entry ≤ num → num < (q + 1) * entry →
       v = if q < I64_MIN then I64_MIN else if I64_MAX < q then I64_MAX else q := by
   rw [pricePnl_closed _ _ _ _ hp hc he hx hentry hexec] at h
   simp only at h ⊢
-  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = num at h ⊢
+  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int)
+      else -(closeAbs : Int)) = num at h ⊢
   intro h1 h2
   have hq : num / entry = q := by
     have e1 : q ≤ num / entry := (Int.le_ediv_iff_mul_le (by omega)).2 h1
@@ -772,13 +801,16 @@ theorem pricePnl_clamp (positionSize : Int) (closeAbs entry exec : Nat) (v q : I
 theorem pricePnl_loss_saturates (positionSize : Int) (closeAbs entry exec : Nat)
     (hp : positionSize ≠ 0) (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec)
     (hentry : entry ≤ U64_MAX) (hexec : exec ≤ U64_MAX)
-    (hn : inI128 (((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))))
-    (hl : ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) <
+    (hn : inI128 (((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int)
+        else -(closeAbs : Int))))
+    (hl : ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int)
+        else -(closeAbs : Int)) <
       I64_MIN * entry) :
     pricePnl positionSize closeAbs entry exec = .ok I64_MIN := by
   rw [pricePnl_closed _ _ _ _ hp hc he hx hentry hexec]
   simp only
-  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = num at hn hl ⊢
+  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int)
+      else -(closeAbs : Int)) = num at hn hl ⊢
   have : num / entry < I64_MIN := (Int.ediv_lt_iff_lt_mul (by omega)).2 hl
   rw [if_pos hn, if_pos this]
 
@@ -787,13 +819,15 @@ theorem pricePnl_loss_saturates (positionSize : Int) (closeAbs entry exec : Nat)
 theorem pricePnl_gain_saturates (positionSize : Int) (closeAbs entry exec : Nat)
     (hp : positionSize ≠ 0) (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec)
     (hentry : entry ≤ U64_MAX) (hexec : exec ≤ U64_MAX)
-    (hn : inI128 (((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))))
+    (hn : inI128 (((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int)
+        else -(closeAbs : Int))))
     (hg : (I64_MAX + 1) * entry ≤
       ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))) :
     pricePnl positionSize closeAbs entry exec = .ok I64_MAX := by
   rw [pricePnl_closed _ _ _ _ hp hc he hx hentry hexec]
   simp only
-  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = num at hn hg ⊢
+  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int)
+      else -(closeAbs : Int)) = num at hn hg ⊢
   have c := consts
   have : I64_MAX + 1 ≤ num / entry := (Int.le_ediv_iff_mul_le (by omega)).2 hg
   rw [if_pos hn, if_neg (by omega), if_pos (by omega)]
@@ -806,12 +840,14 @@ theorem pricePnl_floor (positionSize : Int) (closeAbs entry exec : Nat) (v : Int
     (hp : positionSize ≠ 0) (hc : 0 < closeAbs) (he : 0 < entry) (hx : 0 < exec)
     (hentry : entry ≤ U64_MAX) (hexec : exec ≤ U64_MAX)
     (h : pricePnl positionSize closeAbs entry exec = .ok v) :
-    let num := ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int))
+    let num := ((exec : Int) - entry) * (if 0 < positionSize
+        then (closeAbs : Int) else -(closeAbs : Int))
     (I64_MIN < v → v * entry ≤ num) ∧ (v < I64_MAX → num < (v + 1) * entry) ∧ I64_MIN ≤ v ∧
       v ≤ I64_MAX := by
   rw [pricePnl_closed _ _ _ _ hp hc he hx hentry hexec] at h
   simp only at h ⊢
-  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int) else -(closeAbs : Int)) = num at h ⊢
+  generalize ((exec : Int) - entry) * (if 0 < positionSize then (closeAbs : Int)
+      else -(closeAbs : Int)) = num at h ⊢
   have c := consts
   have a := Int.ediv_mul_le num (b := entry) (by omega)
   have b := Int.lt_mul_ediv_self_add (x := num) (k := entry) (by omega)

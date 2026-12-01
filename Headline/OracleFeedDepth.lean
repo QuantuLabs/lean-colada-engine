@@ -99,7 +99,8 @@ theorem feed_depth_nine {m : Model} (h : Refines m) {x : Slice Std.U8} {minEnd :
 /-! ## Refusals of `feed_depth_usd`, on the specification -/
 
 /-- Row `r` refuses exactly when its ring is not inside the data (`InvalidAccountData`), or when it
-    counts (mask bit of its byte 48 set) and its completed window is not ready (`WINDOW_NOT_READY`). -/
+    counts (mask bit of its byte 48 set) and its completed window is not ready (`WINDOW_NOT_READY`).
+    -/
 theorem row_refusal_iff {x : List Nat} {mask minEnd r c : Nat} :
     row x mask minEnd r = .error c ↔
       (x.length < ringAt r + RING_LEN ∧ c = INVALID_ACCOUNT_DATA) ∨
@@ -250,7 +251,8 @@ theorem feedDepthUsd_lower_missing {depth : Nat} {x : List Nat} {minEnd d k : Na
     if_pos hl]
 
 /-- After accepted rows `(d, k)`, in 9 decimals with the snapshot flag set and the lower bound `L`
-    inside the data, a conversion `sampledFloorUsdc d L 9` that refuses gives `InvalidAccountData`. -/
+    inside the data, a conversion `sampledFloorUsdc d L 9` that refuses gives `InvalidAccountData`.
+    -/
 theorem feedDepthUsd_conversion {depth : Nat} {x : List Nat} {minEnd d k : Nat}
     (hs : H_S < x.length)
     (hr : rows x (le (bytes x MASK_AT 8)) minEnd (List.range x[H_N]!) depth 0 = .ok (d, k))

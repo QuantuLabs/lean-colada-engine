@@ -105,7 +105,8 @@ theorem le2 (v : Nat) (h : v < 2 ^ 16) : leValue (le 2 v) = v := leValue_le 2 v 
 
 theorem bytes_length (r : Record) (h : Fits r) : (bytes r).length = 640 := by
   unfold bytes
-  simp only [List.length_append, List.length_cons, List.length_nil, MAGIC_length, h.market.1, h.trader_root.1, h.position.1, h.index.1, h.frontier.1,
+  simp only [List.length_append, List.length_cons, List.length_nil, MAGIC_length, h.market.1,
+      h.trader_root.1, h.position.1, h.index.1, h.frontier.1,
     h.trading_session.1, h.authorization_lane.1, h.extension.1, h.prev.1, h.next.1, h.sibling.1,
     h.descriptor_hash.1, h.conversion_feed_id.1, le_length, zeros_length]
 

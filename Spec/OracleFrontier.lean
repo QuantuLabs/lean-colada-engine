@@ -256,7 +256,8 @@ deriving DecidableEq, Repr
 
 /-- `decode_o1` (frontier.rs:75). -/
 def decodeO1 (l : List Nat) : Option O1 :=
-  if l.length = 512 ∧ l[184]! = TAG_O1 then some { bindTag := range l 164 172, wireAge := u16 l 172 }
+  if l.length = 512 ∧ l[184]! = TAG_O1 then some
+      { bindTag := range l 164 172, wireAge := u16 l 172 }
   else none
 
 end RealSpec.OracleFrontier

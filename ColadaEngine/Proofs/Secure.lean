@@ -33,7 +33,8 @@ theorem delta_cap (ref num : Nat) (h : num ≤ STEP_CAP_BPS * HOUR_MS) :
 def StepOk (ref pq x : Nat) : Prop :=
   x * 100 ≤ ref * 101 ∧ ref * 99 ≤ x * 100 ∧ min ref pq ≤ x ∧ x ≤ max ref pq ∧ x ≤ P_MAX_Q32
 
-/-- Each of the three outcomes of a step (keep, jump to the price, clamp toward it) satisfies `StepOk`. -/
+/-- Each of the three outcomes of a step (keep, jump to the price, clamp toward it) satisfies
+    `StepOk`. -/
 theorem stepOk_cases (ref d pq : Nat) (hd : d * 100 ≤ ref) (hr : ref ≤ P_MAX_Q32)
     (hp : pq ≤ P_MAX_Q32) :
     StepOk ref pq ref ∧ (ref - d ≤ pq → pq ≤ min (ref + d) P_MAX_Q32 → StepOk ref pq pq) ∧
@@ -54,7 +55,8 @@ theorem stepOk_cases (ref d pq : Nat) (hd : d * 100 ≤ ref) (hr : ref ≤ P_MAX
     reference moves by at most 1 % of itself, only toward the oracle price and never past it, stays
     at most `P_MAX_Q32`, and its slot and unix time never go backwards. No print can drag the
     breaker reference further than 1 % per step. Hypotheses: `r.refQ32 ≤ P_MAX_Q32` (every reference
-    this function writes satisfies it, and above it the Rust `clamp` would panic) and `p` is a `u64`. -/
+    this function writes satisfies it, and above it the Rust `clamp` would panic) and `p` is a
+    `u64`. -/
 theorem referenceStepAt_props (rate : Nat) (r : Reference) (p slot : Nat) (unix : Int)
     (mode : StepMode) (hr : r.refQ32 ≤ P_MAX_Q32) (hp : p ≤ 2 ^ 64 - 1) :
     StepOk r.refQ32 (p * 2 ^ 32) (referenceStepAt rate r p slot unix mode).refQ32 ∧
@@ -68,7 +70,8 @@ theorem referenceStepAt_props (rate : Nat) (r : Reference) (p slot : Nat) (unix 
   · simp only [hf, ite_true]
     exact ⟨(stepOk_cases r.refQ32 0 _ (by omega) hr hpq).1, Nat.le_refl _, Int.le_refl _, trivial⟩
   · simp only [hf, ite_false]
-    generalize hnum : min (rate * min ((max (max I64_MIN (min I64_MAX (unix - r.unix))) 0).toNat * 1000)
+    generalize hnum : min (rate * min ((max (max I64_MIN
+        (min I64_MAX (unix - r.unix))) 0).toNat * 1000)
       ((slot - r.slot) * SLOT_MS)) (STEP_CAP_BPS * HOUR_MS) = num
     have hn : num ≤ STEP_CAP_BPS * HOUR_MS := by rw [← hnum]; exact Nat.min_le_right ..
     have dc := delta_cap r.refQ32 num hn
@@ -370,7 +373,8 @@ theorem prod_fits {s x : Nat} (hs : s ≤ U128_MAX) (hx : x ≤ U64_MAX) : ¬ U2
 theorem checkedFill_buy_in_range {x p refQ32 : Nat} (hx : x ≤ U64_MAX) (hp : p ≤ U64_MAX)
     (hr : refQ32 ≤ U128_MAX) :
     checkedFill x p refQ32 true =
-      (if U64_MAX < buyValue x p refQ32 then .error .invalidNarrowing else .ok (buyValue x p refQ32)) ∧
+      (if U64_MAX < buyValue x p refQ32 then .error .invalidNarrowing
+          else .ok (buyValue x p refQ32)) ∧
     fill x p refQ32 true = min (buyValue x p refQ32) U64_MAX := by
   have hs : max (p * 2 ^ 32) refQ32 ≤ U128_MAX :=
     Nat.max_le.2 ⟨Nat.le_trans (u64_q32_le_pmax hp) pmax_le_u128, hr⟩
@@ -544,17 +548,20 @@ theorem delta_rate_exact (ref ms : Nat) (h : RATE_BPS_PER_HOUR * ms ≤ STEP_CAP
 
 /-- From 30 minutes on, the 1 % cap binds: the step amount is `floor(ref / 100)`. -/
 theorem delta_capped_exact (ref ms : Nat) (h : STEP_CAP_BPS * HOUR_MS ≤ RATE_BPS_PER_HOUR * ms) :
-    ref * min (RATE_BPS_PER_HOUR * ms) (STEP_CAP_BPS * HOUR_MS) / (10000 * HOUR_MS) = ref / 100 := by
+    ref * min (RATE_BPS_PER_HOUR * ms) (STEP_CAP_BPS * HOUR_MS) / (10000 * HOUR_MS) =
+        ref / 100 := by
   rw [Nat.min_eq_right h]
   unfold STEP_CAP_BPS HOUR_MS
-  rw [show 10000 * 3600000 = 100 * 360000000 by decide, show 100 * 3600000 = 1 * 360000000 by decide,
+  rw [show 10000 * 3600000 = 100 * 360000000 by decide,
+      show 100 * 3600000 = 1 * 360000000 by decide,
     ← Nat.mul_assoc, Nat.mul_div_mul_right _ _ (by decide : 0 < 360000000), Nat.mul_one]
 
 /-- With a reference at most `P_MAX_Q32` the two `u128` operations of the step that depend on the
     reference, `r.ref_q32 * num` and `r.ref_q32 + delta` (math.rs:562-563), cannot overflow. -/
 theorem referenceStepAt_no_overflow (rate : Nat) (r : Reference) (slot : Nat) (unix : Int)
     (hr : r.refQ32 ≤ P_MAX_Q32) :
-    r.refQ32 * stepNum rate r slot unix ≤ U128_MAX ∧ r.refQ32 + stepDelta rate r slot unix ≤ U128_MAX := by
+    r.refQ32 * stepNum rate r slot unix ≤ U128_MAX ∧
+        r.refQ32 + stepDelta rate r slot unix ≤ U128_MAX := by
   have hn : stepNum rate r slot unix ≤ STEP_CAP_BPS * HOUR_MS := Nat.min_le_right _ _
   have k1 : P_MAX_Q32 * (STEP_CAP_BPS * HOUR_MS) ≤ U128_MAX := by decide
   have k2 : P_MAX_Q32 + P_MAX_Q32 ≤ U128_MAX := by decide
@@ -584,7 +591,8 @@ theorem stepPanics_never (rate : Nat) (r : Reference) (p slot : Nat) (unix : Int
     one reaches the inverted `clamp` (715 of the 20,000 differential vectors on `main`). -/
 theorem stepPanics_above (rate : Nat) (r : Reference) (p slot : Nat) (unix : Int) (mode : StepMode)
     (h : P_MAX_Q32 < r.refQ32 - stepDelta rate r slot unix) (hm : mode ≠ .frozen)
-    (hz : ¬ (stepDelta rate r slot unix = 0 ∧ mode = .fresh)) : stepPanics rate r p slot unix mode := by
+    (hz : ¬ (stepDelta rate r slot unix = 0 ∧ mode = .fresh)) : stepPanics rate
+        r p slot unix mode := by
   have hhi := Nat.min_le_right (r.refQ32 + stepDelta rate r slot unix) P_MAX_Q32
   refine ⟨hm, ?_, hz, by omega⟩
   intro ⟨h1, h2⟩; omega

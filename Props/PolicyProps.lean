@@ -60,7 +60,8 @@ theorem guardRank_eq_zero (g : Nat) : guardRank g = 0 ↔ g = 0 := by
 
 /-- The strictest of two guards is one of them, of rank at least the rank of each. -/
 theorem strictest_rank_ge (l r : Nat) :
-    guardRank l ≤ guardRank (strictestGuard l r) ∧ guardRank r ≤ guardRank (strictestGuard l r) := by
+    guardRank l ≤ guardRank (strictestGuard l r) ∧
+        guardRank r ≤ guardRank (strictestGuard l r) := by
   unfold strictestGuard; split <;> omega
 
 theorem strictest_mem (l r : Nat) : strictestGuard l r = l ∨ strictestGuard l r = r := by

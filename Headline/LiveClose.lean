@@ -162,7 +162,8 @@ theorem close_returns (h : Refines m) (g : m.Margin) (s : m.Solv) (t : m.Bucket)
 theorem close_full_returns (h : Refines m) (g : m.Margin) (s : m.Solv) (t : m.Bucket) (p : m.Pos)
     (vault : Std.U64) (delta : Std.I128) (price : Std.U64) (index : Std.I128) (pLo pHi : Std.U128)
     (d : Std.U8) (issue expected : Std.U64) :
-    ∃ r, m.plan_live_close_full g s t p vault delta price index pLo pHi d issue expected = ok r := by
+    ∃ r, m.plan_live_close_full g s t p vault delta price index pLo pHi d issue expected =
+        ok r := by
   obtain ⟨r, hr, -⟩ := h.close_full g s t p vault delta price index pLo pHi d issue expected
   exact ⟨r, hr⟩
 

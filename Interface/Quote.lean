@@ -143,7 +143,8 @@ structure Refines (m : Model) : Prop where
       (quoteExecutionQ32 (m.market mk) (m.runtime rt) delta.val saturate)
   max_abs_execution_closeout_price_parent_v1 : ∀ (mk : m.Mkt) (rt : m.Rt)
     (execution : Option (Std.U16 × Std.U64)) (saturate : Bool),
-    Interface.Refines m.mcode (m.max_abs_execution_closeout_price_parent_v1 mk rt execution saturate)
+    Interface.Refines m.mcode (m.max_abs_execution_closeout_price_parent_v1
+        mk rt execution saturate)
       (·.val)
       (maxAbsBoundQ32 (m.market mk) (m.runtime rt) (execution.map fun p => (p.1.val, p.2.val))
         saturate)

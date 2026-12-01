@@ -72,7 +72,8 @@ theorem total_spread_bounds (h : Refines m) {base maxTotal power volMult : Std.U
 theorem widening_le_cap (h : Refines m) {skew : Std.I64} {power cap : Std.U16}
     {depth w : Std.U64} (hx : m.inventory_widening_q32_bps skew power depth cap = ok (.Ok w)) :
     w.val ≤ cap.val * 2 ^ 32 :=
-  wideningQ32_le_cap (Interface.Refines.ok_spec (h.inventory_widening_q32_bps skew power depth cap) hx)
+  wideningQ32_le_cap (Interface.Refines.ok_spec
+      (h.inventory_widening_q32_bps skew power depth cap) hx)
 
 /-- When `apply_signed_q32_premium` answers `mark` for a buyer (`size > 0`), `mark` is at least
     the exact `price · (1 + premium / 2³²)`, unless it is capped at `u64::MAX`. -/

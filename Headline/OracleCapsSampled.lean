@@ -87,7 +87,8 @@ theorem overlap_point {m : Model} (h : Refines m) (legs : Slice (Option (Std.U32
 /-- `overlap` refuses with `InvalidAccountData` on a sampled leg set (more than one real leg or a
     `POINT` leg, and a sampled real leg) when a real leg has no support or the common support is
     missing, inverted or shorter than 120 s; it never panics. -/
-theorem overlap_refuses {m : Model} (h : Refines m) (legs : Slice (Option (Std.U32 × Std.U32) × Bool))
+theorem overlap_refuses {m : Model} (h : Refines m)
+    (legs : Slice (Option (Std.U32 × Std.U32) × Bool))
     (hs : sampledSet (legs.val.map leg) = true)
     (hc : (real (legs.val.map leg)).any (fun l => l.1.isNone) = true ∨
       short (common (legs.val.map leg)) = true) :
@@ -97,7 +98,8 @@ theorem overlap_refuses {m : Model} (h : Refines m) (legs : Slice (Option (Std.U
 
 /-- Every refusal of `overlap` is `InvalidAccountData`, on a sampled leg set with a real leg
     without support or a common support missing, inverted or shorter than 120 s. -/
-theorem overlap_refusal {m : Model} (h : Refines m) {legs : Slice (Option (Std.U32 × Std.U32) × Bool)}
+theorem overlap_refusal {m : Model} (h : Refines m)
+    {legs : Slice (Option (Std.U32 × Std.U32) × Bool)}
     {e : m.E} (hx : m.overlap legs = ok (.Err e)) :
     m.code e = Interface.OracleCaps.INVALID_ACCOUNT_DATA ∧ sampledSet (legs.val.map leg) = true ∧
       ((real (legs.val.map leg)).any (fun l => l.1.isNone) = true ∨

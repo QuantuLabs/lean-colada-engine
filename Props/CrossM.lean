@@ -350,7 +350,8 @@ theorem sweep_write {b : Bucket} {a : Alloc} {eb ea : Nat} (h0 : a.status = .pen
                      revision := a.revision + 1 })) := by
   unfold sweep
   rw [ite_eq_right (show ¬ a.status = .swept by rw [h0]; exact fun hc => Status.noConfusion hc),
-    ite_eq_right (not_ne_or h1 h2), ite_eq_right (show ¬ a.status ≠ .pendingReturn from fun hc => hc h0),
+    ite_eq_right (not_ne_or h1 h2), ite_eq_right
+        (show ¬ a.status ≠ .pendingReturn from fun hc => hc h0),
     ite_eq_right (Nat.not_lt.2 h3), ite_eq_right (not_lt_or3 h4 h5 h6)]
 
 end Spec.CrossM

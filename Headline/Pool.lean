@@ -85,7 +85,8 @@ theorem checkpoint_then_pending (h : Refines m) {p : m.Pos} {acc : Std.U128}
   rw [hx] at he
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Result.ok_injective he)
   unfold checkpointFees at hr hc hp
-  generalize hq : pendingClaim (m.shares p).val (m.pending p).val (m.checkpoint p) acc.val = q at hr hc hp
+  generalize hq : pendingClaim (m.shares p).val (m.pending p).val (m.checkpoint p) acc.val = q
+      at hr hc hp
   cases q with
   | error e => cases hr
   | ok x =>

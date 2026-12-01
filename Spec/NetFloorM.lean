@@ -36,7 +36,8 @@ def cap : Nat := 3000
     side is held at the floor. -/
 def gain : Nat := 300
 
-/-- The compile-time assertion of solvency.rs:774: floor default < cap < 10,000, and gain < 10,000. -/
+/-- The compile-time assertion of solvency.rs:774: floor default < cap < 10,000, and gain < 10,000.
+    -/
 theorem constants_ordered : floorDefault < cap ∧ cap < 10000 ∧ gain < 10000 :=
   ⟨by decide, by decide, by decide⟩
 
@@ -138,7 +139,8 @@ theorem allowed_none_before (side : Option Nat) (gross g0 n0 : Nat) (buy : Bool)
 theorem allowed_lead_le_cap {long gross g0 n0 point backing : Nat} {side0 : Option (Nat × Nat)}
     {buy : Bool} (h : allowed (some long) gross g0 n0 side0 buy point backing = true) :
     lead buy long gross * point * 10000 ≤ backing * 3000 * 2 ^ 64 := by
-  have h' : (within (some long) gross buy point backing cap && !held g0 n0 side0 buy point) = true :=
+  have h' : (within (some long) gross buy point backing cap &&
+      !held g0 n0 side0 buy point) = true :=
     h
   rw [Bool.and_eq_true] at h'
   have h1 : decide (lead buy long gross * point * 10000 ≤ backing * cap * 2 ^ 64) = true := h'.1

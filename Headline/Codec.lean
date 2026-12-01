@@ -34,7 +34,8 @@ theorem frontier_decode_encode (h : Refines m) {v : m.Frontier} {out : Array Std
 
 /-- Two order frontiers that `encode` accepts with the same bytes are the same frontier. -/
 theorem frontier_encode_injective (h : Refines m) {v w : m.Frontier} {out : Array Std.U8 192#usize}
-    (hv : m.frontier_encode v = ok (.Ok out)) (hw : m.frontier_encode w = ok (.Ok out)) : v = w := by
+    (hv : m.frontier_encode v = ok (.Ok out)) (hw : m.frontier_encode w =
+        ok (.Ok out)) : v = w := by
   have h1 := frontier_decode_encode h hv
   rw [frontier_decode_encode h hw] at h1
   have h2 := Result.ok_injective h1
@@ -48,7 +49,8 @@ theorem position_decode_encode (h : Refines m) {v : m.Position} {out : Array Std
 
 /-- Two position order indexes that `encode` accepts with the same bytes are the same index. -/
 theorem position_encode_injective (h : Refines m) {v w : m.Position} {out : Array Std.U8 240#usize}
-    (hv : m.position_encode v = ok (.Ok out)) (hw : m.position_encode w = ok (.Ok out)) : v = w := by
+    (hv : m.position_encode v = ok (.Ok out)) (hw : m.position_encode w =
+        ok (.Ok out)) : v = w := by
   have h1 := position_decode_encode h hv
   rw [position_decode_encode h hw] at h1
   have h2 := Result.ok_injective h1

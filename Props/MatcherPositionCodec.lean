@@ -10,8 +10,8 @@ public import Spec.MatcherPositionCodec
 /-!
 # Properties of the two position readers on their specification
 
-Properties of the two position readers on their specification (`Spec/MatcherPositionCodec.lean`): what
-each decoder accepts and returns, each refusal with its condition, and what the lifecycle,
+Properties of the two position readers on their specification (`Spec/MatcherPositionCodec.lean`):
+what each decoder accepts and returns, each refusal with its condition, and what the lifecycle,
 locator-shape and forced-close checks say in words. Plain Lean.
 
 Rust source: `state/matcher.rs` under `programs/engine/src` at commit d8a4d29f, as
@@ -237,16 +237,19 @@ theorem decode_length (b : List Nat) (h : b.length ≠ 416) :
 
 theorem decode_discriminator (b : List Nat) (h1 : b.length = 416) (h : seg b 0 8 ≠ DISC) :
     decode b = .error VNEXT_ACCOUNT_DISCRIMINATOR := by
-  simp only [decode, h1, h, ne_eq, eq_self_iff_true, not_true_eq_false, not_false_eq_true, ↓reduceIte]
+  simp only [decode, h1, h, ne_eq, eq_self_iff_true, not_true_eq_false,
+      not_false_eq_true, ↓reduceIte]
 
 theorem decode_version (b : List Nat) (h1 : b.length = 416) (h2 : seg b 0 8 = DISC)
     (h : seg b 8 1 ≠ [1]) : decode b = .error VNEXT_ACCOUNT_VERSION := by
-  simp only [decode, h1, h2, h, ne_eq, eq_self_iff_true, not_true_eq_false, not_false_eq_true, ↓reduceIte]
+  simp only [decode, h1, h2, h, ne_eq, eq_self_iff_true, not_true_eq_false,
+      not_false_eq_true, ↓reduceIte]
 
 theorem decode_reserved (b : List Nat) (h1 : b.length = 416) (h2 : seg b 0 8 = DISC)
     (h3 : seg b 8 1 = [1]) (h : seg b 11 5 ≠ zeros 5) :
     decode b = .error VNEXT_ACCOUNT_RESERVED := by
-  simp only [decode, h1, h2, h3, h, ne_eq, eq_self_iff_true, not_true_eq_false, not_false_eq_true, ↓reduceIte]
+  simp only [decode, h1, h2, h3, h, ne_eq, eq_self_iff_true, not_true_eq_false,
+      not_false_eq_true, ↓reduceIte]
 
 theorem decode_gap (b : List Nat) (hh : header b = true) (h : seg b 244 4 ≠ zeros 4) :
     decode b = .error VNEXT_ACCOUNT_RESERVED := by

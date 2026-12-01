@@ -142,7 +142,8 @@ theorem freeze_covers {q : Except Nat Nat} {i : In} {o : Out} (h : freeze q i = 
   obtain ⟨-, w, -, ha, hcv, hf, -⟩ := freeze_ok h
   have hle : o.asset ≤ i.total := by rw [ha]; exact Nat.min_le_right _ _
   refine ⟨hle, by rw [hcv]; exact coverage_le hle, fun ht => by rw [hcv, ht, coverage_zero],
-    fun ht => by rw [hcv]; exact coverage_floor ht, fun ht => by rw [hcv]; exact coverage_full ht hle,
+    fun ht => by rw [hcv]; exact coverage_floor ht,
+        fun ht => by rw [hcv]; exact coverage_full ht hle,
     fun hfl => ⟨?_, hf hfl⟩⟩
   by_cases ht : i.total = 0
   · rw [ht] at hle ⊢; omega
