@@ -420,3 +420,8 @@ Interface.EmptyLiveBook
 Headline.EmptyLiveBook
 Interface.PointValueCmp
 Headline.PointValueCmp
+# Total statements: functions with a length or no-overflow premise, on every input (5b65de6c).
+Spec.Stop
+Interface.Stop
+Spec.OracleCompositeTotal
+Interface.OracleCompositeTotal
