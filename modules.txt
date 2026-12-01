@@ -437,3 +437,5 @@ Interface.OracleAdmitTotal
 Spec.CrowdPremiumTotal
 Interface.CrowdPremiumTotal
 Interface.RingDecreaseTotal
+Spec.OracleFrontierWitnessTotal
+Interface.OracleFrontierWitnessTotal
