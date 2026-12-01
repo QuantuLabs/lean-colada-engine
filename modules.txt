@@ -418,7 +418,7 @@ Headline.TerminalFinalizePlan
 Spec.CrowdPremium
 Interface.CrowdPremium
 Headline.CrowdPremium
-# The crowd premium with the program's closure: the booked base, the live liability's own base, where the premium goes (program source 5b65de6c).
+# The crowd premium with the program's closure, where it goes (program source 5b65de6c).
 Spec.CrowdPremiumClosure
 Interface.CrowdPremiumClosure
 Headline.CrowdPremiumBooked
@@ -426,5 +426,6 @@ Headline.CrowdPremiumBound
 Headline.CrowdPremiumChain
 Headline.CrowdPremiumConservation
 Headline.CrowdPremiumRounding
+Headline.CrowdPremiumPosition
 Headline.CrowdPremiumExamples
 Headline.CrowdPremiumClosure
