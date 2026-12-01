@@ -35,7 +35,7 @@ exposure.rs	46	validate_cap_v2_live_post_notional	core models	yes	RealEquiv.Expo
 exposure.rs	72	touch_feed_oi	plain		RealEquiv.ExposureC.touch_refines	RealEquiv/ExposureC.lean	
 exposure.rs	94	feed_oi_increment_filled	plain		RealEquiv.ExposureC.increment_refines	RealEquiv/ExposureC.lean	
 exposure.rs	115	feed_oi_decrement_filled	plain		RealEquiv.ExposureC.decrement_refines	RealEquiv/ExposureC.lean	
-exposure.rs	136	feed_oi_adjust_funded	one direction		RealEquiv.ExposureFundedC.adjust_cases	RealEquiv/ExposureFundedC.lean	the theorem gives each outcome, not the inputs on which the call is refused
+exposure.rs	136	feed_oi_adjust_funded	plain		FIX6.ExposureAdjust.adjust_total	FIX6/ExposureAdjust.lean	
 exposure.rs	179	feed_oi_risk_total	plain		RealEquiv.ExposureRiskC.risk_total_refines	RealEquiv/ExposureRiskC.lean	
 funding.rs	21	clamp_funding_premium_q32	core models	yes	RealEquiv.FundingC.clamp_premium_eq	RealEquiv/FundingC.lean	
 funding.rs	34	funding_rate_q64_64_from_premium_q32	core models	yes	RealEquiv.FundingC.funding_rate_refines	RealEquiv/FundingC.lean	
@@ -89,7 +89,7 @@ accounting/close.rs	505	apply_live_close_full_position_plan	plain		Instances.Exi
 accounting/close.rs	532	decrease_remaining_allocated_atoms	core models	yes	RealEquiv.ExitC.decrease_refines	RealEquiv/ExitC.lean	
 accounting/close.rs	554	apply_live_decrease_bucket_plan	core models	yes	DOM.Ring.decrease_total	DOM/RingDec.lean	
 accounting/close.rs	582	apply_live_decrease_position_plan	core models	yes	DC1.PP.M.R.I.plan_answer_enc	DC1/PP/A.lean	
-accounting/close.rs	883	degraded_close_price	domain		RXA.InstCC.deg_refines	RXA/InstCC.lean	when a secure reference is given (`Some`); the branch without one is not stated
+accounting/close.rs	883	degraded_close_price	core models	yes	FIX6.DegClose.degraded_close_price_total	FIX6/DegClose.lean	
 accounting/liquidation.rs	23	candidate_accrue_close_reward_vnext	plain		RealEquiv.Exit2C.accrue_refines	RealEquiv/Exit2C.lean	
 accounting/liquidation.rs	51	candidate_claim_close_reward_vnext	plain		RealEquiv.Exit2C.claim_refines	RealEquiv/Exit2C.lean	
 accounting/liquidation.rs	118	candidate_forfeit_close_reward_vnext	plain		RealEquiv.Exit2C.forfeit_refines	RealEquiv/Exit2C.lean	
@@ -122,16 +122,16 @@ accounting/pool.rs	83	pool_lp_fee_claim_delta	core models	yes	RealEquiv.PoolC.fe
 accounting/pool.rs	92	pending_pool_lp_position_fee_claim	core models	yes	RealEquiv.PoolFeeC.pending_refines	RealEquiv/PoolFeeC.lean	
 accounting/pool.rs	107	checkpoint_pool_lp_position_fees	core models	yes	RealEquiv.PoolFeeC.checkpoint_refines	RealEquiv/PoolFeeC.lean	
 accounting/pool.rs	118	decode_pool_v2_unresolved_lp_position_count	plain		RealEquiv.PoolCountC.decode_count_value	RealEquiv/PoolCountC.lean	
-accounting/pool.rs	132	encode_pool_v2_unresolved_lp_position_count	core models	yes	Instances.Pool.refines	Instances/Pool.lean	
+accounting/pool.rs	132	encode_pool_v2_unresolved_lp_position_count	plain		FIX6.PoolCount.encode_total	FIX6/PoolCount.lean	
 accounting/position.rs	4	candidate_open_pool_fee	core models	yes	RXA.InstFee.refines	RXA/InstFee.lean	
 accounting/position.rs	103	candidate_open_allocation_with_pool_fee	core models	yes	P14.InstFee.refines	P14/InstFee.lean	
 accounting/position.rs	129	candidate_open_allocation	core models	yes	P14.OA.open_full	P14/OA.lean	
 accounting/position.rs	186	candidate_increase_allocation_with_pool_fee	core models	yes	P14.InstFee.refines	P14/InstFee.lean	
-accounting/position.rs	266	increase_entry_price	core models	yes	RXE.IAI.entry_answer	RXE/IAI.lean	
+accounting/position.rs	266	increase_entry_price	core models	yes	DC1.IE.I.entry_answer_enc	DC1/IE/Entry.lean	
 accounting/position.rs	305	candidate_increase_position_at	core models	yes	DC1.IE.I.at_answer_enc	DC1/IE/I.lean	
 accounting/position.rs	372	candidate_decrease_position	core models	yes	DC1.PP.Dec.decrease_answer_enc	DC1/PP/Dec.lean	
 accounting/ring.rs	4	checked_bucket_claim_total	core models	yes	P1.RingC.total_refines	P1/RingC.lean	
-accounting/ring.rs	34	advance_trader_ring	one direction		P1.RingA.advance_refines	P1/RingA.lean	on a refusal, the bucket returned through the mutable borrow is not stated
+accounting/ring.rs	34	advance_trader_ring	plain		FIX6.RingAdvance.advance_total	FIX6/RingAdvance.lean	
 accounting/ring.rs	123	plan_trader_ring	core models	yes	P1.RingP.plan_refines	P1/RingP.lean	
 accounting/ring.rs	194	apply_trader_ring_plan	plain		DOM.Ring.apply_total	DOM/Ring.lean	
 accounting/ring.rs	216	candidate_trader_claim_payout	core models	yes	P1.RingD.claim_full	P1/RingD.lean	
@@ -286,7 +286,7 @@ oracle/evidence.rs	358	layout_module	one direction		H1.Module.module_spec	H1/Mod
 oracle/evidence.rs	369	contributor_ring_slot	core models	yes	DOM2.Ev.contributor_ring_slot_total	DOM2/Ev/Ring.lean	
 oracle/evidence.rs	383	contributor_ring_slot_row	one direction		H1.Ring.slot_spec	H1/Ring/Slot.lean	on a refusal, the values returned through the mutable borrows are not stated
 oracle/evidence.rs	396	classic_live_depth	core models	yes	DOM2.Ev.classic_live_depth_total	DOM2/Ev/Lay.lean	
-oracle/evidence.rs	413	classic_live_depth_row	one direction		H1.RingD.depth_spec	H1/Ring/Depth.lean	on a refusal, the bits seen and the depth returned through the mutable borrows are not stated
+oracle/evidence.rs	413	classic_live_depth_row	core models	yes	FIX6.DepthRow.depth_total	FIX6/DepthRow.lean	
 oracle/evidence.rs	428	classic_converter_at	core models	yes	RXC.E10.Small.classic_converter_at_eq	RXC/E10/Small.lean	
 oracle/evidence.rs	452	classic_converter_leg	core models	yes	RXC.E10.Leg.classic_converter_leg_eq	RXC/E10/Leg.lean	
 oracle/evidence.rs	480	degraded_converter	core models	yes	RXC.E10.Degr.degraded_converter_eq	RXC/E10/Degr.lean	
@@ -475,7 +475,7 @@ state/cross.rs	220	CrossAllocationVNext::pending_return_invalid	plain		H2.Cross.
 state/cross.rs	226	CrossAllocationVNext::swept_invalid	plain		H2.Cross.swept_invalid_refines	H2/Cross.lean	
 state/cross.rs	235	read_array32	plain		FIX9.CrossBytes.read_array32_total	FIX9/CrossBytes.lean	
 state/cross.rs	244	read_u64	plain		FIX9.CrossBytes.read_u64_total	FIX9/CrossBytes.lean	
-state/cross.rs	255	write_array32	one direction		P3.CrossAEnc.step32	P3/CrossAEnc.lean	stated for a write inside the slice; the length of the returned slice is not stated
+state/cross.rs	255	write_array32	plain		FIX6.CrossWrite.write_array32_total	FIX6/CrossWrite.lean	
 state/cross.rs	260	write_u64	plain		FIX9.CrossBytes.write_u64_total	FIX9/CrossBytes.lean	
 state/episode.rs	38	VNextEpisodeCarry::encode	plain		P12.EpisodeEnc.encode_spec	P12/EpisodeEnc.lean	
 state/episode.rs	84	VNextEpisodeCarry::decode	core models	yes	P12.EpisodeDec.decode_spec	P12/EpisodeDec.lean	

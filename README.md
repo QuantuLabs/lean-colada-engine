@@ -5,17 +5,17 @@ holds the arithmetic and the accounting of the exchange (margin, PnL, funding, e
 quotes, liquidation, solvency, oracle evidence and the account encodings).
 
 <!-- census:begin -->
-**532 of 543 functions proven on every input.** 3,173 theorems in 501 modules, no `sorry`,
+**537 of 543 functions proven on every input.** 3,173 theorems in 501 modules, no `sorry`,
 no axiom beyond the three standard ones of Lean.
 
 | Column | Functions |
 |---|---:|
-| Proven | 244 |
-| Proven, on shared models of Rust `core` | 288 |
-| For a stated domain | 1 |
+| Proven | 248 |
+| Proven, on shared models of Rust `core` | 289 |
+| For a stated domain | 0 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 10 |
+| One direction | 6 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |

@@ -15,32 +15,32 @@ its file in that tree, so that a reader with the extraction can find it.
 
 | Column | Functions |
 |---|---:|
-| Proven | 244 |
-| Proven, on shared models of Rust `core` | 288 |
-| For a stated domain | 1 |
+| Proven | 248 |
+| Proven, on shared models of Rust `core` | 289 |
+| For a stated domain | 0 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 10 |
+| One direction | 6 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
 
-Rows on shared models of Rust `core` that rest only on compared models: 288 of 288.
+Rows on shared models of Rust `core` that rest only on compared models: 289 of 289.
 
 | Rust module | Functions | Proven | Proven, on shared models of Rust `core` | For a stated domain | Under a stated hypothesis | On a hand-written model | One direction | On a rewritten form | Not proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `accounting::close` | 15 | 3 | 11 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::close` | 15 | 3 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::liquidation` | 14 | 4 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::pool` | 7 | 1 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::pool` | 7 | 2 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::position` | 7 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::ring` | 5 | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `accounting::ring` | 5 | 2 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::solvency` | 38 | 17 | 21 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::terminal` | 20 | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting` (`mod.rs`) | 12 | 10 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `convert` | 13 | 3 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `cross` | 8 | 2 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `error` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `exposure` | 10 | 7 | 2 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `exposure` | 10 | 8 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `funding` | 5 | 1 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `margin` | 5 | 2 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `num::bytes` | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -50,7 +50,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 288 of 2
 | `oracle::admission` | 13 | 3 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::caps` | 17 | 4 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::composite` | 17 | 4 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `oracle::evidence` | 31 | 9 | 18 | 0 | 0 | 0 | 4 | 0 | 0 |
+| `oracle::evidence` | 31 | 9 | 19 | 0 | 0 | 0 | 3 | 0 | 0 |
 | `oracle::frontier` | 15 | 7 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::liveness` | 14 | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `oracle::route` | 20 | 7 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -64,7 +64,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 288 of 2
 | `secure` | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `session` | 18 | 10 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::accounts` | 72 | 27 | 42 | 0 | 0 | 0 | 3 | 0 | 0 |
-| `state::cross` | 14 | 10 | 3 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `state::cross` | 14 | 11 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::episode` | 6 | 4 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::feed_oi` | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::matcher` | 33 | 19 | 14 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,7 +89,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 288 of 2
 | `accounting/close.rs` | 532 | `decrease_remaining_allocated_atoms` | Proven, on shared models of Rust `core` | `RealEquiv.ExitC.decrease_refines` | `RealEquiv/ExitC.lean` |  |
 | `accounting/close.rs` | 554 | `apply_live_decrease_bucket_plan` | Proven, on shared models of Rust `core` | `DOM.Ring.decrease_total` | `DOM/RingDec.lean` |  |
 | `accounting/close.rs` | 582 | `apply_live_decrease_position_plan` | Proven, on shared models of Rust `core` | `DC1.PP.M.R.I.plan_answer_enc` | `DC1/PP/A.lean` |  |
-| `accounting/close.rs` | 883 | `degraded_close_price` | For a stated domain | `RXA.InstCC.deg_refines` | `RXA/InstCC.lean` | when a secure reference is given (`Some`); the branch without one is not stated |
+| `accounting/close.rs` | 883 | `degraded_close_price` | Proven, on shared models of Rust `core` | `FIX6.DegClose.degraded_close_price_total` | `FIX6/DegClose.lean` |  |
 | `accounting/liquidation.rs` | 23 | `candidate_accrue_close_reward_vnext` | Proven | `RealEquiv.Exit2C.accrue_refines` | `RealEquiv/Exit2C.lean` |  |
 | `accounting/liquidation.rs` | 51 | `candidate_claim_close_reward_vnext` | Proven | `RealEquiv.Exit2C.claim_refines` | `RealEquiv/Exit2C.lean` |  |
 | `accounting/liquidation.rs` | 118 | `candidate_forfeit_close_reward_vnext` | Proven | `RealEquiv.Exit2C.forfeit_refines` | `RealEquiv/Exit2C.lean` |  |
@@ -122,16 +122,16 @@ Rows on shared models of Rust `core` that rest only on compared models: 288 of 2
 | `accounting/pool.rs` | 92 | `pending_pool_lp_position_fee_claim` | Proven, on shared models of Rust `core` | `RealEquiv.PoolFeeC.pending_refines` | `RealEquiv/PoolFeeC.lean` |  |
 | `accounting/pool.rs` | 107 | `checkpoint_pool_lp_position_fees` | Proven, on shared models of Rust `core` | `RealEquiv.PoolFeeC.checkpoint_refines` | `RealEquiv/PoolFeeC.lean` |  |
 | `accounting/pool.rs` | 118 | `decode_pool_v2_unresolved_lp_position_count` | Proven | `RealEquiv.PoolCountC.decode_count_value` | `RealEquiv/PoolCountC.lean` |  |
-| `accounting/pool.rs` | 132 | `encode_pool_v2_unresolved_lp_position_count` | Proven, on shared models of Rust `core` | `Instances.Pool.refines` | `Instances/Pool.lean` |  |
+| `accounting/pool.rs` | 132 | `encode_pool_v2_unresolved_lp_position_count` | Proven | `FIX6.PoolCount.encode_total` | `FIX6/PoolCount.lean` |  |
 | `accounting/position.rs` | 4 | `candidate_open_pool_fee` | Proven, on shared models of Rust `core` | `RXA.InstFee.refines` | `RXA/InstFee.lean` |  |
 | `accounting/position.rs` | 103 | `candidate_open_allocation_with_pool_fee` | Proven, on shared models of Rust `core` | `P14.InstFee.refines` | `P14/InstFee.lean` |  |
 | `accounting/position.rs` | 129 | `candidate_open_allocation` | Proven, on shared models of Rust `core` | `P14.OA.open_full` | `P14/OA.lean` |  |
 | `accounting/position.rs` | 186 | `candidate_increase_allocation_with_pool_fee` | Proven, on shared models of Rust `core` | `P14.InstFee.refines` | `P14/InstFee.lean` |  |
-| `accounting/position.rs` | 266 | `increase_entry_price` | Proven, on shared models of Rust `core` | `RXE.IAI.entry_answer` | `RXE/IAI.lean` |  |
+| `accounting/position.rs` | 266 | `increase_entry_price` | Proven, on shared models of Rust `core` | `DC1.IE.I.entry_answer_enc` | `DC1/IE/Entry.lean` |  |
 | `accounting/position.rs` | 305 | `candidate_increase_position_at` | Proven, on shared models of Rust `core` | `DC1.IE.I.at_answer_enc` | `DC1/IE/I.lean` |  |
 | `accounting/position.rs` | 372 | `candidate_decrease_position` | Proven, on shared models of Rust `core` | `DC1.PP.Dec.decrease_answer_enc` | `DC1/PP/Dec.lean` |  |
 | `accounting/ring.rs` | 4 | `checked_bucket_claim_total` | Proven, on shared models of Rust `core` | `P1.RingC.total_refines` | `P1/RingC.lean` |  |
-| `accounting/ring.rs` | 34 | `advance_trader_ring` | One direction | `P1.RingA.advance_refines` | `P1/RingA.lean` | on a refusal, the bucket returned through the mutable borrow is not stated |
+| `accounting/ring.rs` | 34 | `advance_trader_ring` | Proven | `FIX6.RingAdvance.advance_total` | `FIX6/RingAdvance.lean` |  |
 | `accounting/ring.rs` | 123 | `plan_trader_ring` | Proven, on shared models of Rust `core` | `P1.RingP.plan_refines` | `P1/RingP.lean` |  |
 | `accounting/ring.rs` | 194 | `apply_trader_ring_plan` | Proven | `DOM.Ring.apply_total` | `DOM/Ring.lean` |  |
 | `accounting/ring.rs` | 216 | `candidate_trader_claim_payout` | Proven, on shared models of Rust `core` | `P1.RingD.claim_full` | `P1/RingD.lean` |  |
@@ -229,7 +229,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 288 of 2
 | `exposure.rs` | 72 | `touch_feed_oi` | Proven | `RealEquiv.ExposureC.touch_refines` | `RealEquiv/ExposureC.lean` |  |
 | `exposure.rs` | 94 | `feed_oi_increment_filled` | Proven | `RealEquiv.ExposureC.increment_refines` | `RealEquiv/ExposureC.lean` |  |
 | `exposure.rs` | 115 | `feed_oi_decrement_filled` | Proven | `RealEquiv.ExposureC.decrement_refines` | `RealEquiv/ExposureC.lean` |  |
-| `exposure.rs` | 136 | `feed_oi_adjust_funded` | One direction | `RealEquiv.ExposureFundedC.adjust_cases` | `RealEquiv/ExposureFundedC.lean` | the theorem gives each outcome, not the inputs on which the call is refused |
+| `exposure.rs` | 136 | `feed_oi_adjust_funded` | Proven | `FIX6.ExposureAdjust.adjust_total` | `FIX6/ExposureAdjust.lean` |  |
 | `exposure.rs` | 179 | `feed_oi_risk_total` | Proven | `RealEquiv.ExposureRiskC.risk_total_refines` | `RealEquiv/ExposureRiskC.lean` |  |
 | `funding.rs` | 21 | `clamp_funding_premium_q32` | Proven, on shared models of Rust `core` | `RealEquiv.FundingC.clamp_premium_eq` | `RealEquiv/FundingC.lean` |  |
 | `funding.rs` | 34 | `funding_rate_q64_64_from_premium_q32` | Proven, on shared models of Rust `core` | `RealEquiv.FundingC.funding_rate_refines` | `RealEquiv/FundingC.lean` |  |
@@ -334,7 +334,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 288 of 2
 | `oracle/evidence.rs` | 369 | `contributor_ring_slot` | Proven, on shared models of Rust `core` | `DOM2.Ev.contributor_ring_slot_total` | `DOM2/Ev/Ring.lean` |  |
 | `oracle/evidence.rs` | 383 | `contributor_ring_slot_row` | One direction | `H1.Ring.slot_spec` | `H1/Ring/Slot.lean` | on a refusal, the values returned through the mutable borrows are not stated |
 | `oracle/evidence.rs` | 396 | `classic_live_depth` | Proven, on shared models of Rust `core` | `DOM2.Ev.classic_live_depth_total` | `DOM2/Ev/Lay.lean` |  |
-| `oracle/evidence.rs` | 413 | `classic_live_depth_row` | One direction | `H1.RingD.depth_spec` | `H1/Ring/Depth.lean` | on a refusal, the bits seen and the depth returned through the mutable borrows are not stated |
+| `oracle/evidence.rs` | 413 | `classic_live_depth_row` | Proven, on shared models of Rust `core` | `FIX6.DepthRow.depth_total` | `FIX6/DepthRow.lean` |  |
 | `oracle/evidence.rs` | 428 | `classic_converter_at` | Proven, on shared models of Rust `core` | `RXC.E10.Small.classic_converter_at_eq` | `RXC/E10/Small.lean` |  |
 | `oracle/evidence.rs` | 452 | `classic_converter_leg` | Proven, on shared models of Rust `core` | `RXC.E10.Leg.classic_converter_leg_eq` | `RXC/E10/Leg.lean` |  |
 | `oracle/evidence.rs` | 480 | `degraded_converter` | Proven, on shared models of Rust `core` | `RXC.E10.Degr.degraded_converter_eq` | `RXC/E10/Degr.lean` |  |
@@ -551,7 +551,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 288 of 2
 | `state/cross.rs` | 226 | `CrossAllocationVNext::swept_invalid` | Proven | `H2.Cross.swept_invalid_refines` | `H2/Cross.lean` |  |
 | `state/cross.rs` | 235 | `read_array32` | Proven | `FIX9.CrossBytes.read_array32_total` | `FIX9/CrossBytes.lean` |  |
 | `state/cross.rs` | 244 | `read_u64` | Proven | `FIX9.CrossBytes.read_u64_total` | `FIX9/CrossBytes.lean` |  |
-| `state/cross.rs` | 255 | `write_array32` | One direction | `P3.CrossAEnc.step32` | `P3/CrossAEnc.lean` | stated for a write inside the slice; the length of the returned slice is not stated |
+| `state/cross.rs` | 255 | `write_array32` | Proven | `FIX6.CrossWrite.write_array32_total` | `FIX6/CrossWrite.lean` |  |
 | `state/cross.rs` | 260 | `write_u64` | Proven | `FIX9.CrossBytes.write_u64_total` | `FIX9/CrossBytes.lean` |  |
 | `state/episode.rs` | 38 | `VNextEpisodeCarry::encode` | Proven | `P12.EpisodeEnc.encode_spec` | `P12/EpisodeEnc.lean` |  |
 | `state/episode.rs` | 84 | `VNextEpisodeCarry::decode` | Proven, on shared models of Rust `core` | `P12.EpisodeDec.decode_spec` | `P12/EpisodeDec.lean` |  |
