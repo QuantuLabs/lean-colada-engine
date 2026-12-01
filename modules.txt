@@ -534,3 +534,17 @@ Spec.OracleEvidenceTotalWitness
 # The readers of oracle/liveness.rs on every input (program source 5b65de6c).
 Interface.LivenessTotal
 Interface.LivenessTotalWitness
+
+# Total statements: functions with a length or no-overflow premise, on every input (5b65de6c).
+Spec.OracleCompositeTotal
+Interface.OracleCompositeTotal
+Spec.OracleFrontierTotal
+Interface.OracleFrontierTotal
+Interface.U256Total
+Interface.RingPlanTotal
+Interface.OracleAdmitTotal
+Spec.CrowdPremiumTotal
+Interface.CrowdPremiumTotal
+Interface.RingDecreaseTotal
+Spec.OracleFrontierWitnessTotal
+Interface.OracleFrontierWitnessTotal
