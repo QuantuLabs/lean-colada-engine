@@ -1,21 +1,35 @@
 /-
-  Interface of the crowd premium of `accounting/solvency.rs` at the program source 5b65de6c (engine
-  tree 35112c97): the limb arithmetic `wide_product` (:857), `div_wide_digit` (:869), `div_wide`
-  (:907), `q64_ratio_floor` (:917), `square_over` (:923), `point_value` (:930) and `backing_share`
-  (:939), and the premium `crowd_premium_quote_e6_at` (:1002) and `crowd_premium_quote_e6` (:953).
-  Their signatures as Aeneas gives them, and what each one returns, stated against
-  `Spec/CrowdPremium.lean`. A side block is read through its long base and its short entry notional;
-  a market solvency through its secure reference, its side block, whether it is an empty Live book,
-  its gross base and its gross entry notional. The closure `own_after` is any value of any type with
-  a `FnOnce` instance; `c` is its answer at the own side's base, any `Ok` value or any error,
-  required only when the call is reached. `premium_at_any` and `premium_any` state the premium for
-  every closure with no hypothesis on it: off the early and exempt answers, the call of `own_after`
-  at the own side's base followed by a continuation that returns on every answer of the call.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Aeneas.Std.Core.Ops
 public import Spec.CrowdPremium
+
+/-!
+# Interface of the extracted crowd premium
+
+The functions of the crowd premium in `accounting/solvency.rs` at the program source 5b65de6c
+(engine tree 35112c97): the limb arithmetic `wide_product` (:857), `div_wide_digit` (:869),
+`div_wide` (:907), `q64_ratio_floor` (:917), `square_over` (:923), `point_value` (:930) and
+`backing_share` (:939), and the premium `crowd_premium_quote_e6_at` (:1002) and
+`crowd_premium_quote_e6` (:953). Their signatures as Aeneas gives them, and what each one returns,
+stated against `Spec/CrowdPremium.lean`. A side block is read through its long base and its short
+entry notional; a market solvency through its secure reference, its side block, whether it is an
+empty Live book, its gross base and its gross entry notional. The closure `own_after` is any value
+of any type with a `FnOnce` instance; `c` is its answer at the own side's base, any `Ok` value or
+any error, required only when the call is reached. `premium_at_any` and `premium_any` state the
+premium for every closure with no hypothesis on it: off the early and exempt answers, the call of
+`own_after` at the own side's base followed by a continuation that returns on every answer of the
+call.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
