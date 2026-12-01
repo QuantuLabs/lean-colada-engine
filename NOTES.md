@@ -1776,329 +1776,220 @@ landed call of `crowd_premium_quote_e6` is a landed call of `crowd_premium_quote
 `Classical.choice` and `Quot.sound` or a subset of them and 9 on none; no other axiom, and no
 `sorry`, `admit`, declared axiom, `native_decide` or `implemented_by` in the extraction's files.
 
-110. **The Mimir price normalisation at 5b65de6c.** The statements of
-   `Interface/RouteMimir.lean` (`pow10_u128`, `normalize_mimir_price_x64` and
-   `normalize_mimir_price_x64_ceil` return, on every input, and read as `pow10`, `normalizeMimir`
-   and `normalizeMimirCeil`) are proven on the extraction of the program's source at 5b65de6c taken
-   as item 1 says. The proofs are those of item 47 for this extraction; the step that read the hand
-   model of the range now evaluates the extracted negation and `RangeInclusive::new`. No hypothesis
-   on another function's answer; the two library models of item 3. Headline theorems
-   (`Headline/RouteMimir.lean`): the exponent refusal, the floor and the ceiling of the exact
-   quotient, and the bound of `pow10_u128` (`10^n` up to `n = 38`, `Overflow` from 39), on the
-   specifications and on every model with `Refines`, with witnesses closed by evaluation and
-   negative controls; axioms `propext`, `Classical.choice`, `Quot.sound` only.
+**110.** The Mimir price normalisation at 5b65de6c: the statements of `Interface/RouteMimir.lean`
+(`pow10_u128`, `normalize_mimir_price_x64` and `normalize_mimir_price_x64_ceil` return on every
+input and read as `pow10`, `normalizeMimir` and `normalizeMimirCeil`) are proven on the extraction
+of the release text, with the proofs of item 47; the extracted negation and `RangeInclusive::new`
+are evaluated instead of read through a hand model. No hypothesis on another function's answer; the
+hand models reached are those of item 113.
 
-111. **The translator and the extractions.** Charon and Aeneas (toolchain `bin-nightly-20261125`)
-   are not verified. No extraction is new: the overlay reuses four, read only, whose LLBC files
-   embed the release text of the files these functions are in (each embedded engine file compared
-   with the blob of 5b65de6c):
+**111.** Items 111 to 117 are the release rows of `oracle/evidence.rs` (19 functions),
+`oracle/caps.rs` (`div_limbs`), `oracle/admission.rs` (`feed_depth_row(s)`),
+`accounting/terminal.rs` (3) and `accounting/close.rs` (5). No extraction is new: four earlier
+extractions are reused, read only, each embedded engine file compared with the blob of 5b65de6c. For
+the evidence, caps and admission rows every embedded file is byte-identical. For the terminal rows,
+`state/accounts.rs` differs (and `state/mod.rs` is identical before its test module); for the close
+rows, one of the two extractions has `state/accounts.rs` and `accounting/solvency.rs` different.
+Item 112 gives what these rows rest on. The layout row is read through the split of the extracted
+`layout_row` into `layout_rowF`, `dualF`, `tailF` and `updF`, equal to the extraction by `rfl`
+(`layout_row_fold`).
 
-   | Extraction (Lean) | LLBC | Bytes | sha256/16 | Embedded engine files | Rows |
-   |---|---|---:|---|---|---|
-   | | | 6,026,015 | 7b36c44d1c617ca9 | 5 of 5 byte-identical | the 19 of `oracle/evidence.rs` |
-   | | | 4,493,935 | 67ca18f370db7c03 | 6 of 6 byte-identical | `oracle/caps.rs` `div_limbs`; `oracle/admission.rs` `feed_depth_row(s)` |
-   | | | 2,749,099 | 91ee54fe2cdde774 | 9 of 11 byte-identical (`accounting/terminal.rs` among them), `state/mod.rs` identical before its test module, `state/accounts.rs` differs | the 3 of `accounting/terminal.rs` |
-   | with the layer | | 4,246,924; 4,317,183 | ac0d38aca0b951cf; c57562aeca2506b3 | first: `accounting/close.rs` byte-identical, `state/accounts.rs` and `accounting/solvency.rs` differ; second: 12 of 12 byte-identical | the 5 of `accounting/close.rs` |
+**112.** Where the embedded text differs from 5b65de6c, the rows rest on declarations that do not
+depend on it, checked by a closure over exact names of the extracted definitions: the three terminal
+helpers reach six definitions, none of `state/accounts.rs`; `live_close_liability` is a
+re-extraction's, proven equal by `rfl` to the earlier one, and the four other close helpers reach
+none of the seven definitions the release changes; the other declarations `plan_live_close` reaches
+are the same text as in the re-extraction, or differ in source positions only, apart from the
+library functions modelled by hand where the release leaves them opaque.
 
-   The private overlay adds no extracted code for these rows; it holds the proofs. The layout
-   row is read through the split of the extracted `layout_row` into `layout_rowF`, `dualF`, `tailF`
-   and `updF`, equal to the extraction by `rfl` (`layout_row_fold`).
-112. **Older extractions where the release text did not change.** Two of the extractions read a file
-   that differs from 5b65de6c; the rows rest on declarations that do not depend on it, checked by a
-   closure over exact names of the extracted definitions:
-   - `terminal_fee_quote_e6`, `terminal_claim_exceeds`, `terminal_next_bad_debt` reach, in the
-     private overlay, six definitions (themselves and the closure of the first), none of
-     `state/accounts.rs`.
-   - `live_close_liability` is the re-extraction's, proven equal by `rfl` to the, then by the
-     every-input lemma. The four other close helpers are the declarations: they reach 27 definitions
-     there, none of the seven the release changes; the comparison found the other declarations
-     `plan_live_close` reaches the same text as the re-extraction or different in `Source:`
-     positions only, apart from the library functions the overlay models by hand where the release
-     template leaves them opaque (item 4).
-113. **Hand models of library functions.** The chain theorems reach these models of the extractions'
-   `FunsExternal` files (axiom check, field 7 of the `refines` rows):
+**113.** Hand models of library functions reached by the chains of items 110 to 117 (from the
+extractions' `FunsExternal` files): `RangeInclusive::contains`, `Option::and_then`,
+`Option::is_none_or`, `Option::ok_or_else`, `Result::is_err`, `Result::ok`, `Result::and_then`,
+`Result::map_or`, `TryFrom<u128> for u64`, `u64::checked_shl`, `slice::Iter::rposition` (with its
+helpers `LibModel.{items, back, search}`), `PartialEq` for `Ordering` and for `Option`, and `eq` and
+`ne` of a slice with an array (`listEqBy`); one chain reaches none. No engine body is modelled by
+hand: every engine function these chains reach is its extraction.
 
-   | Chain | Hand models reached |
-   |---|---|
-   | | `RangeInclusive::contains`, `Option::and_then`, `Option::is_none_or`, `Result::is_err`, `Result::ok` |
-   | | `TryFrom<u128> for u64` |
-   | | `slice::Iter::rposition` (with its helpers `LibModel.{items, back, search}` of the conversion extraction), `TryFrom<u128> for u64`, `PartialEq` for `Ordering`, `RangeInclusive::contains`, `Result::and_then`, `Result::map_or` |
-   | | none |
-   | | `u64::checked_shl`, `Option::and_then`, `Option::ok_or_else`, `Result::is_err`, `Result::ok` |
-   | | `u64::checked_shl`, `PartialEq` for `Option`, `Option::and_then`, `Option::is_none_or`, `Result::is_err`, `Result::ok` |
-   | | `PartialEq` for `Option`, `Option::and_then`, `Option::is_none_or`, `Result::is_err`, `Result::ok` |
-   | | `Option::and_then`, `Option::is_none_or`, `Result::is_err`, `Result::ok` |
-   | | `eq` and `ne` of a slice with an array (`listEqBy`), `RangeInclusive::contains`, `PartialEq` for `Option`, `Option::and_then`, `Option::is_none_or`, `Option::ok_or_else`, `Result::is_err`, `Result::ok` |
+**114.** Readers of items 110 to 117: a byte slice as the list of its values
+(`Interface.OracleEvidence.bytes`); `InvalidInstructionData` as `2^32 + 1`, `InvalidAccountData` as
+`2^32 + 2`; `limbs` (the five limbs of `div_limbs`); `rowsOf` (the start of each of the geometry's
+ten rows); `geomOf` (every field of the geometry, for `layout_row`); and the readings of
+`Interface.LiveClose` for the accounts of the close helpers.
 
-   No engine body is modelled by hand: every function of the engine these chains reach is its
-   extraction.
-114. **Readers.** The statements read the extracted values through: `Interface.OracleEvidence.bytes`
-   (a byte slice as the list of its values); the extractions' error readings
-   (`InvalidInstructionData` as 2^32 + 1, `InvalidAccountData` as 2^32 + 2); `limbs` (the five limbs
-   of `div_limbs`); `rowsOf` (the start of each of the geometry's ten rows, for the ring and module
-   rows); `geomOf` (every field of the geometry: rows, members, `w`, converter, sysvar flag,
-   externals, for `layout_row`); the (the market solvency, the position and the live liability
-   candidate of the close helpers, as `Interface.LiveClose`).
-115. **The width of `usize`.** Aeneas models `usize` with `System.Platform.numBits` bits (32 or
-   64); `Usize.max` is `2^numBits − 1`. The overflow cases of `feed_depth_row(s)`, the ring rows,
-   `layout_module` and `layout_row` are stated against `Usize.max` and proven for both widths.
-116. **Choices in the statements.** A panic of the specification reads as Aeneas's failure:
-   `Interface.RingRows.RefinesX` maps an index panic to `arrayOutOfBounds`, an integer overflow to
-   `integerOverflow`, a slice range outside its slice to `panic`;
-   `Interface.EvidenceHelpers.RefinesB`
-   and `RefinesP` map `none` to `arrayOutOfBounds`; `div_limbs` fails with `divisionByZero`. On a
-   refusal, the values the `&mut` arguments of `contributor_ring_slot_row`,
-   `classic_live_depth_row`,
-   `layout_module` and `layout_row` hold afterwards are not stated (their callers stop on a
-   refusal).
-117. **The axiom check.** The axiom check on ten islands, one per chain: 12 to 63 modules and
-   773 to 5,548 owned declarations each, none reaching an axiom other than `propext`,
-   `Classical.choice` and `Quot.sound`, no loaded module that differs from its source. `#print
-   axioms` of every theorem of the overlay and of the seven `Spec` files (one file per chain): 136
-   theorems, `propext`, `Classical.choice`, `Quot.sound` or a subset. No `sorry`, `admit`, declared
-   axiom, `native_decide` or `implemented_by`.
+**115.** The width of `usize`: Aeneas models `usize` with `System.Platform.numBits` bits (32 or 64).
+The overflow cases of `feed_depth_row(s)`, the ring rows, `layout_module` and `layout_row` are
+stated against `Usize.max` and proven for both widths.
 
-118. **The release text and its extractions.** The 30 helpers are new at 5b65de6c. Each statement
-   is proven on an extraction of the release text: the LLBC each extraction comes from embeds only
-   engine files that are, byte for byte, the blobs of 5b65de6c (`lib.rs`, `state/mod.rs`,
-   `error.rs`, and `state/accounts.rs` with `secure.rs`, `state/cross.rs`, `state/matcher.rs` or
-   `state/orders.rs`). Where the extraction of the release text calls a reader or uses a type that
-   an earlier extraction of the same text already holds, it uses that one; the helpers of the
-   release extraction are proven equal, by unfolding every definition, to the helpers of the
-   extraction the earlier proofs used. In the three decoders' chains, that extraction is proven
-   equal, on every input, to a statement-by-statement model of each decoder; in
-   the chain of `solvency_scalars_ok`, the extracted `JointObservationVNext::is_zero` is proven
-   equal to the test "every field is zero". No step of a chain is a hand-written body without such
-   a proven equality.
-119. **What a helper statement says.** `Interface.SolvencyHelpers`,
-   `Interface.PositionHelpers`, `Interface.CrossHelpers`, `Interface.MatcherHelpers` and
-   `Interface.OrderHelpers` state, for every input, that the helper returns (no panic) and that its
-   boolean is the specification's boolean. The record types are abstract in `Model`, read through
-   `fields`, `view` or the arguments' values; in the overlay the readings copy each field of the
-   extracted record (the scalar itself in `Interface.SolvencyCodec.Fields` and
-   `Interface.PositionCodec.Fields`; its value, an `i64` as its signed value, in the cross
-   allocation and order records). `Interface.MatcherHelpers` reads the `i64` closed time as its
-   64 bits as a natural number: the helpers only compare it with zero. `Interface.OrderHelpers`
-   states the three order helpers for both values of `limit`, and not only for the value `encode`
-   passes.
-120. **What a decoder statement says.** `Interface.SolvencyDecoders` states, for every byte string
-   (and every `long_entry_max` for `decode_loss_or_side`), that the decoder returns and that its
-   Rust `Result` reads as the specification's answer (section 5, item 2), the decoded parts through
-   readings that the statement requires to be injective (`secure_inj`, `capacity_inj`,
-   `funded_inj`, `side_inj`; proven for the overlay's readings), so that equal readings are equal
-   parts. Every error is `InvalidAccountData`.
-121. **`pending_invalid` and its error.** `pending_invalid` reads the `u64` at byte 272 only for a
-   pending close with a status from 2 to 5. Its statement covers every input: on an account shorter
-   than 280 bytes the reader `u64_at` returns `custom(VNextAccountLength)`, `EngineError::Custom` of
-   the discriminant 40, and `pending_invalid` returns that error; the statement does not assume the
-   account long enough.
-122. **Rust `core` functions in the chains.** Seven chains reach bodies that the extraction
-   supplies for Rust `core` functions (section 3): the three decoders (`slice::Iter::all`, and
-   `Option<&T>::copied` for `decode_closeout_capacity`), `solvency_scalars_ok` and
-   `solvency_secure_ok` (`RangeInclusive::contains`), `position_open_ok` (`TryFrom<i128> for u64`,
-   `i64::unsigned_abs`) and `pending_invalid` (`Option::and_then`, `Option::ok_or_else`,
-   `Result::ok`, through `u64_at` and `array`). Each of these bodies is proven equal, as a function,
-   to the shared model of the same function in `Shared/RustCore` (the helper of `Iterator::all` by
-   induction on the list, `Iterator::all` by unfolding both definitions and that equality, the
-   others by unfolding both definitions); these seven rows carry the mark "core models". The other
-   23 reach only definitions of the Aeneas library and of the extraction.
+**116.** A panic of the specification reads as Aeneas's failure (`Interface.RingRows.RefinesX`: an
+index panic as `arrayOutOfBounds`, an integer overflow as `integerOverflow`, a slice range outside
+its slice as `panic`; `Interface.EvidenceHelpers.RefinesB` and `RefinesP`: `none` as
+`arrayOutOfBounds`; `div_limbs` fails with `divisionByZero`). On a refusal, the values the `&mut`
+arguments of `contributor_ring_slot_row`, `classic_live_depth_row`, `layout_module` and `layout_row`
+hold afterwards are not stated (their callers stop on a refusal).
 
-123. **The translator.** Charon and Aeneas, not verified. The texts are extractions imported read
-   only:
-   - of the release 5b65de6c (engine tree 35112c97): the private overlay (`increase_entry_price`,
-     `candidate_increase_position_at`) and the private overlay (the planners, with the re-extracted
-     `PositionVNext::encode`);
-   - of files byte-identical to those of 5b65de6c: the private overlay (the program's
-     `PositionVNext::validate_intrinsic` and `MarketSolvencyVNext::validate_intrinsic`, with their
-     helpers `position_*_ok` and `solvency_*_ok`);
-   - the private overlay (`candidate_open_allocation`, the same text as the re-extraction of
-     5b65de6c);
-   - of other commits, for functions whose census status at 5b65de6c is "same": the private overlay
-     (`candidate_decrease_position`, `apply_live_decrease_position_plan`); the private overlay
-     (program candidate edba36ea, engine tree d8a4d29f:
-     `candidate_refresh_closeout_capacity_vnext`); the private overlay
-     (`MarketSolvencyVNext::encode` and the 35 declarations it uses, each identical, comments aside,
-     the extraction of the program's source at 14ee7551, engine tree f805e572).
+**117.** Axiom check of items 110 to 116: per chain, no declaration reaches an axiom other than
+`propext`, `Classical.choice` and `Quot.sound`, no loaded module differs from its source, and no
+`sorry`, `admit`, declared axiom, `native_decide` or `implemented_by` appears.
 
-124. **Copies word for word.** Where an extraction leaves an encoder `opaque`, the function's text
-   is copied into a layer where the name resolves to the translated encoder. Each copy is compared
-   with its source token for token (lines, sha256/16) or declaration by declaration:
-   - `PositionVNext`: the validator, 925 lines, `3a581e32b0b6d91b`; the encoder (12 declarations),
-     761 lines, `cbe40021db92b4eb`; the library models of the layer (`RangeInclusive::contains`,
-     the `ok_or` / `branch` helpers), 33 lines, `d1f8244340b13b6e`;
-     `candidate_increase_position_at`, 268 lines, `c8a4ec880f2b912e`;
-     `candidate_decrease_position`, 170 lines, `7f1298c78f85436a`;
-     `apply_live_decrease_position_plan`, 37 lines, `4f5b0e42bdb5de58`; the encoder layer between
-     its two copies, 1,721 lines, `41e0bfb5f4cf2696`; the three proof files of the decrease plan,
-     172 / 144 / 118 lines. A compiled comparison of the plan copies with their sources lists, as
-     the only differences, the encoder constant, the callee, `_proof_N` auxiliaries and the names
-     of auxiliary matchers (Lean shares a structurally equal matcher under another name).
-   - `MarketSolvencyVNext`: 58 declarations, each identical to its source (5,888 lines, none
-     differing): the encoder and 35 declarations of the private overlay, the 13 declarations of the
-     program's `validate_intrinsic`, two closure types, and the 7 bodies that the private overlay
-     supplies (item 127; the hand model of `validate_intrinsic` renamed `H.…`, item 125). The text
-     of the refresh and of the two freezes: the 42 declarations of the private overlay (1,148
-     lines), identical; its `opaque` declaration of the encoder is the one declaration left out, the
-     name resolving through an `export` to the translated encoder. The proofs of the encoder's
-     answer (16 files) and of the refresh and the freezes (10 files), and the second extraction of
-     the validator (13 declarations, 372 lines), are their sources with names renamed to the copies
-     (namespace prefixes, the hand model's `H.` name, the repository's `Headline.QuoteCallers` for a
-     copy of the same text); one proof differs: `vi_eq` (the validator's answer), proven through the
-     private overlay instead of `rfl` on the hand model.
+**118.** The 30 helpers of `state/` at 5b65de6c (items 118 to 122), new at that commit. Each
+statement is proven on an extraction of the release text whose embedded engine files are, byte for
+byte, the blobs of 5b65de6c. Where it calls a reader or uses a type that an earlier extraction of
+the same text holds, it uses that one, and its helpers are proven equal, by unfolding every
+definition, to those of the extraction the earlier proofs used. In the three decoders' chains, that
+extraction is proven equal, on every input, to a statement-by-statement model of each decoder; in
+the chain of `solvency_scalars_ok`, the extracted `JointObservationVNext::is_zero` is proven equal
+to "every field is zero". No step of a chain is a hand-written body without such a proven equality.
 
-125. **Hand-written bodies, each with its proven equality.**
-   - the private overlay (the hand model in the chain of `plan_live_decrease`) = the program's
-     extraction.
-   - `state.accounts.MarketSolvencyVNext.validate_intrinsic` of the private overlay = the program's
-     extraction, and the private overlay's encoder = the program base's extraction
-     (`rfl` with all definitions unfolded): first two
-     conjuncts of the private overlay, `encodes_to_cited`, `funding_accrual_cited`, `accept_cited`.
-   - the private overlay (the same hand model, copied): in no statement and in no chain; the proofs
-     of the encoder's answer reach it through the private overlay (the program's extraction equals
-     it on every account).
+**119.** A helper statement (`Interface.SolvencyHelpers`, `PositionHelpers`, `CrossHelpers`,
+`MatcherHelpers`, `OrderHelpers`) says, for every input, that the helper returns (no panic) and that
+its boolean is the specification's. The record types are abstract in `Model`, read through
+`fields`, `view` or the arguments' values; the instance's readings copy each field of the extracted
+record (an `i64` as its signed value in the cross allocation and order records).
+`Interface.MatcherHelpers` reads the `i64` closed time as its 64 bits as a natural number (the
+helpers only compare it with zero). `Interface.OrderHelpers` states the three order helpers for both
+values of `limit`, not only for the value `encode` passes.
 
-126. **Specifications written by hand, inside the statements.** `positionIntrinsic` (the checks of
-   `PositionVNext::validate_intrinsic` as a formula; the translated validator returns `Ok()` exactly
-   when it holds: the private overlay) and `feeOk` define the encoder's acceptance of a position.
-   and `joValid` define the encoder's acceptance of a solvency account; the program's validator
-   returns `Ok()` exactly when `solvencyIntrinsic` holds, and the encoder's answer on every account
-   is the private overlay. `progIntrinsic` / `encValid` / `encAnswer` (the solvency functions) are
-   defined from the program's extraction of the validator and an image of the layout. The rest are
-   the repository's `Spec` files.
+**120.** A decoder statement (`Interface.SolvencyDecoders`) says, for every byte string (and every
+`long_entry_max` for `decode_loss_or_side`), that the decoder returns and that its `Result` reads as
+the specification's answer (section 5, item 2), the decoded parts through readings the statement
+requires to be injective (`secure_inj`, `capacity_inj`, `funded_inj`, `side_inj`, proven for the
+instance's readings). Every error is `InvalidAccountData`.
 
-127. **Rust `core` models and Aeneas helpers.** The chains reach bodies supplied by each extraction
-   for functions the translator does not translate: `TryFrom` (u64 from i128 / u128, i64 from u64,
-   i16 from i128), `unsigned_abs`, `checked_div_euclid`, `checked_rem_euclid`, `signum`,
-   `checked_shl`, `saturating_abs`, `From<u64> for i128`, `RangeInclusive::contains`,
-   `Option::ok_or_else` / `and_then` / `clone` / `eq`, `Result::and_then` / `map_or`,
-   `Ordering::eq`, `Iterator::all` / `rposition` on slices, and the helpers `okOrBack`,
-   `branchBack`, `scanUntil`, `LibModel.{items, search, back}` (per function: the forms patch). None
-   is proven equal to a shared model yet. The copies made for the layers (`contains` of the two
-   position layers, `Iterator::all`) are the source's text; the two copies of `contains` are proven
-   equal by `rfl` to those of the private overlay.
+**121.** `pending_invalid` reads the `u64` at byte 272 only for a pending close with a status from 2
+to 5. Its statement covers every input: on an account shorter than 280 bytes the reader returns
+`Custom(40)` (`VNextAccountLength`), and so does `pending_invalid`; the statement does not assume
+the account long enough.
 
-128. **Opaque declarations.** No constant reached by the statement or by the proof of any of the
-   thirteen theorems is opaque (two walks from each theorem: from its type with definitions unfolded
-   and proofs not entered, and through types and values of everything reached)., `at_answer` and
-   `refines` reach the opaque through their model, which is why `increase_entry_price` and
-   `candidate_increase_position_at` are stated anew.
+**122.** Seven chains reach bodies the extraction supplies for Rust `core` functions: the three
+decoders (`slice::Iter::all`, and `Option<&T>::copied` for `decode_closeout_capacity`),
+`solvency_scalars_ok` and `solvency_secure_ok` (`RangeInclusive::contains`), `position_open_ok`
+(`TryFrom<i128> for u64`, `i64::unsigned_abs`) and `pending_invalid` (`Option::and_then`,
+`Option::ok_or_else`, `Result::ok`). Each body is proven equal, as a function, to the shared model
+of `Shared/RustCore`; these seven rows carry the mark "core models". The other 23 reach only
+definitions of the Aeneas library and of the extraction.
 
-129. **Axioms.** A kernel-level walk (types and values of every constant reached, the stored axiom
-   table of each library module) finds only `propext`, `Classical.choice` and `Quot.sound`: for
-   each of the 64 theorems walked one by one, and for every owned declaration of the seven import
-   islands (3,946, 3,982, 6,193, 3,103, 1,603, 1,610 and 4,400 declarations; 0 reaching another
-   axiom). For 26 and 40 declarations of two islands, in five repository modules
-   (`Interface.ConvertWide`, `Headline.ConvertWide`, `Interface.QuoteCallers`, `Interface.Freeze`,
-   `Headline.Freeze`), the walk reaches standard axioms that the module's stored table does not
-   list. No `sorry`, `admit`, declared axiom, `native_decide` or `implemented_by` in the overlay
-   files of these theorems.
+**123.** Items 123 to 130 are the statements at 5b65de6c on `increase_entry_price`,
+`candidate_increase_position_at`, the planners with the position encoder translated, the two
+`validate_intrinsic`, `candidate_open_allocation`, the decrease and its plan applier, the closeout
+capacity refresh and the solvency encoder. Their texts are extractions imported read only: of the
+release 5b65de6c (`increase_entry_price`, `candidate_increase_position_at`, the planners with the
+re-extracted `PositionVNext::encode`); of files byte-identical to those of 5b65de6c (the two
+`validate_intrinsic` with their helpers `position_*_ok` and `solvency_*_ok`;
+`candidate_open_allocation`, the same text as a re-extraction of 5b65de6c); and of other commits,
+for functions whose census status at 5b65de6c is "same": `candidate_decrease_position` and
+`apply_live_decrease_position_plan`, `candidate_refresh_closeout_capacity_vnext` (edba36ea, engine
+tree d8a4d29f), and `MarketSolvencyVNext::encode` with the 35 declarations it uses (each identical,
+comments aside, to the extraction at 14ee7551, engine tree f805e572).
 
-130. **Not established here.** The equalities of item 127; the wrapper's price path into
-   `candidate_increase_position_at` (a premium callback of the wrapper program, outside the
-   engine); that the texts taken from other commits (item 123) are what a new extraction of
-   5b65de6c would produce (the census compares the Rust text, not the translation); the
-   translator, the Lean kernel and compiler.
+**124.** Where an extraction leaves an encoder `opaque`, the function's text is copied into a layer
+where the name resolves to the translated encoder, and each copy is compared with its source token
+for token or declaration by declaration. A compiled comparison of the plan copies with their sources
+lists as the only differences the encoder constant, the callee and auxiliary names. The solvency
+encoder's copies are identical to their sources, with one declaration left out: the `opaque`
+encoder, whose name resolves to the translated one. The proofs are their sources with names
+renamed, except `vi_eq` (the validator's answer), proven through the extraction of the validator
+instead of by `rfl` on the hand model.
 
-131. **The feed depth and the live cap with the live depth composed
-   (`Interface/OracleFeedDepthDomain.lean`).** `Domain x`: the account has 651 to 10,485,760 bytes
-   and its row counts (bytes 649 and 650) add up to at most 10, the domain of `RefinesLiveDepth`
-   (`Interface/OracleEvidence.lean`). `Refines` states `classic_live_depth`, `feed_depth_usd` and
-   `live_cap` on the domain, with no premise on an answer of `classic_live_depth`: they return
-   `classicLiveDepth` of the account, `feedDepthUsd` of it and `liveCap` of it. `Refines.of_callee`
-   derives it from the statements of `Interface/OracleFeedDepth.lean` (for every answer of the
-   callee) and the callee's statement on the domain. `FailsOutside` states that the three functions
-   fail on at most 650 bytes and on more than 650 bytes with row counts adding up to more than 10.
-   The instance is on the program's own text: the extraction of `oracle::admission` with
-   `classic_live_depth` taken from the program candidate 88c321dd (its `oracle/admission.rs`,
-   `oracle/evidence.rs`, `oracle/caps.rs`, `error.rs`, `oracle/mod.rs` and `lib.rs` have the same
-   git blobs as at 5b65de6c), with the caller theorems of the existing instance and the proof of
-   `classic_live_depth` on the extraction of `oracle::evidence` copied onto it with its namespace
-   renamed and built unchanged. The supplied bodies of Rust core functions of that extraction
-   (`FunsExternal.lean`) are used as they are; their equality to the shared models of section 3 is
-   not proven here. Witness `domain_zeros651` (651 zero bytes), negative control
-   `not_domain_rows11`; on these 651 zero bytes the live depth of the specification refuses with
-   `InvalidAccountData` (`classicLiveDepth_zeros651`), and so do the program's `feed_depth_usd` and
-   `live_cap` (the overlay's `feed_depth_zeros651`, `live_cap_zeros651`). On an account of 2,506
-   bytes with one row (`liveOne`, evaluated by kernel reduction, `decide +kernel`), the live depth
-   is accepted with value 2^16, `feed_depth_usd` at minimum end slot 0 accepts `(2^16, 1)` quoted in
-   6 decimals and `live_cap` accepts 16,384 (`classicLiveDepth_liveOne`, `feed_depth_liveOne`,
-   `live_cap_liveOne`; on the extraction, the overlay's theorems of the same names). After an
-   accepted live depth the configuration and, with the snapshot flag, the converter snapshot's lower
-   bound are inside the data (`config_inside`, `lower_inside`; `config_inside_of_answer`,
-   `lower_inside_of_answer` for a model stated on the domain and failing outside it; the overlay's
-   `config_inside`, `lower_inside` on the extraction). The hypotheses of the other theorems hold on
-   variants of that account, closed by evaluation: ring version 0 (`not_ready_witness`,
-   `first_row_witness`), a configuration in 7 decimals (`decimals_witness`), a value and completed
-   depth of 2^127 (`overflow_witness`), and an account of 5,251 bytes with one feed row and one
-   converter row in 9 decimals (`Headline/OracleFeedDepthSnapshot.lean`: `nine_witness` accepts
-   `(65, 1)` at a lower bound of 1 in Q64, `lower_inside_witness`, `lower_inside_of_answer_witness`;
-   `Headline/OracleFeedDepthSnapshotZero.lean`: `conversion_witness` refuses at a lower bound of 0);
-   the overlay states the program's answers on each of them. On every account, with no length or
-   row-count premise, the program's `feed_depth_usd` and `live_cap` fail with an index out of bounds
-   where `classic_live_depth` does (at most 650 bytes, or row counts adding up to more than 10) and
-   otherwise return `feedDepthUsd` and `liveCap` of `classicLiveDepth` of the account
-   (`RefinesTotal` of `Interface/OracleEvidenceTotal.lean` against `classicLiveDepthTotal` of
-   `Spec/OracleEvidenceTotal.lean`): the overlay's, from the every-input statement of
-   `classic_live_depth` proven on the extraction of `oracle::evidence` copied onto this extraction
-   with its names renamed and built unchanged. `#print axioms` on the 14 declarations of the chain,
-   the 56 of `Headline/OracleFeedDepthDomain.lean`, the 10 of the two snapshot files and 36 of the
-   overlay: `propext`, `Classical.choice` and `Quot.sound` only.
+**125.** Hand-written bodies, each with its proven equality: the hand model of
+`PositionVNext::validate_intrinsic` in the chain of `plan_live_decrease` (section 4, item 8) equals
+the program's extraction; the hand model of `MarketSolvencyVNext::validate_intrinsic` equals the
+program's extraction, and the copied solvency encoder equals the program's extraction (`rfl` with
+all definitions unfolded; `encodes_to_cited`, `funding_accrual_cited`, `accept_cited`); a further
+copy of that hand model is in no statement and no chain, and the proofs of the encoder's answer
+reach it through that equality.
 
-132. **The translator.** Charon and Aeneas (toolchain bin-nightly-20261125), not verified. Five
-extractions of the release 5b65de6c (`git archive 5b65de6c programs`, engine tree 35112c97), made by
-this contribution, none with an opaque function:
-   - crossj: the eight cross moves with both account encoders (LLBC 1,975,372 bytes, sha256/16
-     `24c6ad2030584330`);
-   - codecj: the two order decoders and encoders (1,260,120 bytes, `021fd139e3ed2718`);
-   - expj: `exposure::feed_oi_adjust_funded` (498,103 bytes; no supplied body);
-   - ringj: `accounting::ring::advance_trader_ring` (951,942 bytes, `91af85825e7bd662`; no supplied
-     body);
-   - decj: `accounting::position::candidate_decrease_position` with `PositionVNext::encode` and
-     `validate_intrinsic` (2,057,944 bytes, `32d38e3cda8e5827`). Each Lean output is used as
-     generated; the only edits: imports and `open` of the type declarations of an earlier extraction
-     whose text is the same (compared block by block), `read_discriminant` qualified, and, in decj,
-     the two calls of `Option::ok_or` / `Try::branch` that Aeneas emits with a backward function
-     sent to the library models of them.
+**126.** Specifications written by hand inside the statements: `positionIntrinsic` (the checks of
+`PositionVNext::validate_intrinsic` as a formula; the translated validator returns `Ok()` exactly
+when it holds) and `feeOk` define the encoder's acceptance of a position; `solvencyIntrinsic` and
+`joValid` define it for a solvency account (the program's validator returns `Ok()` exactly when
+`solvencyIntrinsic` holds); `progIntrinsic`, `encValid` and `encAnswer` are defined from the
+program's extraction of the validator and an image of the layout. The rest are the `Spec` files.
 
-133. **Equal to the extractions the earlier proofs use.** Each release function is proven equal to
-the function the earlier proofs are about by `rfl` with every definition unfolded (the kernel
-compares the two definitions, so differences of names and auxiliary helpers do not matter,
-differences of behaviour would): the cross moves and encoders to the earlier extraction of
-`state::cross` (10 equalities), the decoders to the earlier extraction of the order codec (2), the
-exposure adjustment and the trader ring to the earlier extractions (edba36ea), the decrease to its
-copy. The earlier proofs are built here from their sources, read only.
+**127.** The chains of items 123 to 130 reach bodies supplied by each extraction for functions the
+translator does not translate (`TryFrom` between integer types, `unsigned_abs`,
+`checked_div_euclid`, `checked_rem_euclid`, `signum`, `checked_shl`, `saturating_abs`, `From<u64>
+for i128`, `RangeInclusive::contains`, `Option::ok_or_else` / `and_then` / `clone` / `eq`,
+`Result::and_then` / `map_or`, `Ordering::eq`, `Iterator::all` / `rposition` on slices, and the
+helpers `okOrBack`, `branchBack`, `scanUntil`, `LibModel.{items, search, back}`). None is proven
+equal to a shared model of section 3. The copies made for the layers are the source's text; the two
+copies of `contains` are proven equal by `rfl` to the extraction's.
 
-134. **Supplied bodies in the chains: Rust `core` functions only.** No hand-written body of a
-project function is reached by any of the thirteen statements or their proofs (kernel walks in check
-files). The supplied bodies reached are Rust `core` library functions, each the copy of its
-extraction, and each copy is proven equal to the shared model of the same function
-(`Shared/RustCore`), in the
-private overlay. The shared models' own conditions (characterisation, comparison with `rustc`) are
-those of section 3 (the shared models of Rust `core`):
-   - cross rows: `RangeInclusive::contains`;
-   - order decoders: `PartialEq<[u8; N]> for [u8]` (`eq`, `ne`) and `Iter::any`, with their helpers
-     `listEqBy`, `scanUntil`;
-   - decrease: `TryFrom<u64> for i64`, `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i64::signum`,
-     `i128::checked_div_euclid`, `i128::checked_rem_euclid`, `RangeInclusive::contains`,
-     `Option::ok_or_else`, `Option::and_then`, and the `Option::ok_or` / `Try::branch` helpers with
-     backward functions;
-   - exposure adjustment and trader ring: none.
+**128.** No constant reached by the statement or the proof of any of the thirteen theorems of items
+123 to 130 is opaque (two walks from each theorem: from its type with definitions unfolded, and
+through types and values of everything reached). The earlier statements `at_answer` and `refines`
+reach an opaque encoder through their model, which is why `increase_entry_price` and
+`candidate_increase_position_at` are stated anew.
 
-135. **Opaque declarations.** None of the project is reached by any statement or proof; the opaque
-constants reached are Lean's and Aeneas's own (`Aeneas.Std` `wrapped` internals, `Lean.opaqueId`,
-`String.Internal.append`, `System.Platform.getNumBits`). The opaque encoders of the earlier
-extractions are not reached.
+**129.** A kernel-level walk (types and values of every constant reached, the stored axiom table of
+each library module) finds only `propext`, `Classical.choice` and `Quot.sound`, for each of the 64
+theorems walked and for every owned declaration of the seven import islands. For some declarations
+of two islands, in five modules (`Interface.ConvertWide`, `Headline.ConvertWide`,
+`Interface.QuoteCallers`, `Interface.Freeze`, `Headline.Freeze`), the walk reaches standard axioms
+that the module's stored table does not list. No `sorry`, `admit`, declared axiom, `native_decide`
+or `implemented_by` appears.
 
-136. **Axioms.** Every theorem of the overlay rests on `propext`, `Classical.choice`, `Quot.sound`
-only (kernel walk and `#print axioms`); no `sorry`, no declared axiom, no `native_decide`, no
-`implemented_by`.
+**130.** Not established by items 123 to 129: the equalities of item 127; the wrapper's price path
+into `candidate_increase_position_at` (a premium callback of the wrapper program, outside the
+engine); that the texts taken from other commits (item 123) are what a new extraction of 5b65de6c
+would produce (the census compares the Rust text, not the translation); the translator, the Lean
+kernel and compiler.
 
-137. **What the statements say and do not say.** The cross rows give the returned accounts (the
-moves return accounts; the bytes an encoder writes are the encoder rows' statements). The decoder
-rows state acceptance through the byte layouts `frontierBytes` / `positionBytes`. The decrease row's
-acceptance test `valid` is the encoder's own answer, proven from its translated body (the fee rate
-check and `validate_intrinsic`). The ring row fixes the returned bucket (`withSide_unique`); it says
-nothing about callers.
+**131.** The feed depth and the live cap with the live depth composed
+(`Interface/OracleFeedDepthDomain.lean`). `Domain x`: the account has 651 to 10,485,760 bytes and
+its row counts (bytes 649 and 650) add up to at most 10, the domain of `RefinesLiveDepth`. `Refines`
+states `classic_live_depth`, `feed_depth_usd` and `live_cap` on the domain with no premise on an
+answer of `classic_live_depth`; `Refines.of_callee` derives it from the statements of
+`Interface/OracleFeedDepth.lean` and the callee's statement on the domain; `FailsOutside` states
+that the three functions fail outside it. The instance is on the extraction of `oracle::admission`
+with `classic_live_depth` from the program candidate 88c321dd (its `oracle/admission.rs`,
+`oracle/evidence.rs`, `oracle/caps.rs`, `error.rs`, `oracle/mod.rs` and `lib.rs` have the same git
+blobs as at 5b65de6c). The supplied bodies of Rust `core` functions of that extraction are used as
+they are; their equality to the shared models of section 3 is not proven here. Witnesses (651 zero
+bytes, refused; an account of 2,506 bytes with one row, accepted; variants closing each hypothesis,
+in `Headline/OracleFeedDepthDomain.lean` and the two snapshot files) are evaluated on the
+specification and on the extraction. On every account, with no length or row-count premise, the
+program's `feed_depth_usd` and `live_cap` fail with an index out of bounds where
+`classic_live_depth` does and otherwise return `feedDepthUsd` and `liveCap` of `classicLiveDepth`
+(`RefinesTotal` of `Interface/OracleEvidenceTotal.lean`). The theorems rest on `propext`,
+`Classical.choice` and `Quot.sound` only.
+
+**132.** Items 132 to 137 are the release statements of the eight cross moves with both account
+encoders, the two order decoders and encoders, `exposure::feed_oi_adjust_funded`,
+`accounting::ring::advance_trader_ring`, and `candidate_decrease_position` with
+`PositionVNext::encode` and `validate_intrinsic`: five extractions of the release 5b65de6c (engine
+tree 35112c97), none with an opaque function. Each Lean output is used as generated; the only edits
+are the imports of the type declarations of an earlier extraction whose text is the same (compared
+block by block), `read_discriminant` qualified, and, in the decrease, the two calls of
+`Option::ok_or` and `Try::branch` with a backward function sent to the library models of them.
+
+**133.** Each release function is proven equal to the function the earlier proofs are about by `rfl`
+with every definition unfolded (the kernel compares the two definitions, so differences of names and
+auxiliary helpers do not matter, differences of behaviour would): the cross moves and encoders to
+the earlier extraction of `state::cross`, the decoders to that of the order codec, the exposure
+adjustment and the trader ring to the extractions at edba36ea, the decrease to its copy.
+
+**134.** No hand-written body of a project function is reached by the statements of items 132 to 137
+or their proofs (kernel walks). The supplied bodies reached are Rust `core` functions, each a copy
+of its extraction proven equal to the shared model of `Shared/RustCore` (section 3): for the cross
+rows `RangeInclusive::contains`; for the order decoders `eq` and `ne` of `[u8]` with `[u8; N]` and
+`Iter::any` (helpers `listEqBy`, `scanUntil`); for the decrease `TryFrom<u64> for i64`,
+`TryFrom<i128> for u64`, `i64::unsigned_abs`, `i64::signum`, `i128::checked_div_euclid`,
+`i128::checked_rem_euclid`, `RangeInclusive::contains`, `Option::ok_or_else`, `Option::and_then` and
+the `Option::ok_or` / `Try::branch` helpers; none for the exposure adjustment and the trader ring.
+
+**135.** No opaque declaration of the project is reached by the statements of items 132 to 137 or
+their proofs; the opaque constants reached are Lean's and Aeneas's own (`Aeneas.Std` internals,
+`Lean.opaqueId`, `String.Internal.append`, `System.Platform.getNumBits`). The opaque encoders of the
+earlier extractions are not reached.
+
+**136.** The theorems of items 132 to 137 rest on `propext`, `Classical.choice` and `Quot.sound`
+only; no `sorry`, declared axiom, `native_decide` or `implemented_by`.
+
+**137.** The cross rows give the returned accounts (the bytes an encoder writes are the encoder
+rows' statements). The decoder rows state acceptance through the byte layouts `frontierBytes` and
+`positionBytes`. The decrease row's acceptance test `valid` is the encoder's own answer, proven from
+its translated body (the fee rate check and `validate_intrinsic`). The ring row fixes the returned
+bucket (`withSide_unique`) and says nothing about callers.
 
 138. **The secure reference step and the open breaker on every input (`Spec/SecureStepTotal.lean`,
    `Interface/SecureStepTotal.lean`).** `stepAtTotal`, `stepTotal`, `breakerSidesTotal` and
