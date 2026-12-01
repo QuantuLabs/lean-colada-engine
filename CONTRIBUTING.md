@@ -51,9 +51,9 @@ the constructs that are not used; its header lists them.
 
 One row of `coverage/census.tsv` per function of the crate: its file and line, its name, its
 column, whether its `core` models are compared with the Rust vectors, the full name of the cited
-theorem, the file of that theorem, and a note. After editing it, `python3 scripts/coverage.py
---write` regenerates `COVERAGE.md` and the table of `README.md`; `README.md`, "Reading the table",
-defines the columns.
+theorem, the file of that theorem, and a note. After editing it,
+`python3 scripts/coverage.py --write` regenerates `COVERAGE.md` and the table of `README.md`;
+`README.md`, "Reading the table", defines the columns.
 
 ## Checking a change
 
