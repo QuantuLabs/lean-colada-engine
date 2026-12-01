@@ -407,7 +407,7 @@ state/accounts.rs	467	JointObservationVNext::decode	core models	yes	FIX7.SolvCod
 state/accounts.rs	502	JointObservationVNext::is_zero	plain		RXB.InstSolvProg.jo_checks	RXB/InstSolvProg.lean	
 state/accounts.rs	507	JointObservationVNext::validate_common	core models	yes	RXB.InstSolvProg.jo_checks	RXB/InstSolvProg.lean	
 state/accounts.rs	541	MarketSolvencyVNext::encode	core models	yes	FIX7.SolvCodec.encode_total	FIX7/SolvCodec.lean	
-state/accounts.rs	615	MarketSolvencyVNext::decode	core models	yes	RXB.InstSolvProg.decode_refines	RXB/InstSolvProg.lean	
+state/accounts.rs	615	MarketSolvencyVNext::decode	core models	yes	FIX11.SolvDecode.decode_total	FIX11/SolvDecode.lean	
 state/accounts.rs	665	MarketSolvencyVNext::validate_intrinsic	core models	yes	RXB.InstSolvProg.checks_refines	RXB/InstSolvProg.lean	
 state/accounts.rs	692	decode_secure_reference	core models	yes	H2.SolvDec.decode_secure_reference_refines	H2/SolvDec.lean	
 state/accounts.rs	707	decode_closeout_capacity	core models	yes	H2.SolvDec.decode_closeout_capacity_refines	H2/SolvDec.lean	

@@ -483,7 +483,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `state/accounts.rs` | 502 | `JointObservationVNext::is_zero` | Proven | `RXB.InstSolvProg.jo_checks` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 507 | `JointObservationVNext::validate_common` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.jo_checks` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 541 | `MarketSolvencyVNext::encode` | Proven, on shared models of Rust `core` | `FIX7.SolvCodec.encode_total` | `FIX7/SolvCodec.lean` |  |
-| `state/accounts.rs` | 615 | `MarketSolvencyVNext::decode` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.decode_refines` | `RXB/InstSolvProg.lean` |  |
+| `state/accounts.rs` | 615 | `MarketSolvencyVNext::decode` | Proven, on shared models of Rust `core` | `FIX11.SolvDecode.decode_total` | `FIX11/SolvDecode.lean` |  |
 | `state/accounts.rs` | 665 | `MarketSolvencyVNext::validate_intrinsic` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.checks_refines` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 692 | `decode_secure_reference` | Proven, on shared models of Rust `core` | `H2.SolvDec.decode_secure_reference_refines` | `H2/SolvDec.lean` |  |
 | `state/accounts.rs` | 707 | `decode_closeout_capacity` | Proven, on shared models of Rust `core` | `H2.SolvDec.decode_closeout_capacity_refines` | `H2/SolvDec.lean` |  |
