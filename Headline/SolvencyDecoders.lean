@@ -51,7 +51,7 @@ theorem secure_short (h : Refines m) (b : Slice Std.U8) (hb : b.val.length < 672
     ∃ e, m.decode_secure_reference b = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
   have hs := h.decode_secure_reference b
   unfold secureReference at hs
-  rw [if_pos (by rw [List.length_map]; exact hb)] at hs
+  rw [ite_eq_left (by rw [List.length_map]; exact hb)] at hs
   exact refused hs
 
 /-- On fewer than 768 bytes, `decode_closeout_capacity` raises `InvalidAccountData`. -/
@@ -59,7 +59,7 @@ theorem capacity_short (h : Refines m) (b : Slice Std.U8) (hb : b.val.length < 7
     ∃ e, m.decode_closeout_capacity b = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
   have hs := h.decode_closeout_capacity b
   unfold closeoutCapacity at hs
-  rw [if_pos (by rw [List.length_map]; exact hb)] at hs
+  rw [ite_eq_left (by rw [List.length_map]; exact hb)] at hs
   exact refused hs
 
 /-- On fewer than 632 bytes, `decode_loss_or_side` raises `InvalidAccountData`. -/
@@ -68,7 +68,7 @@ theorem loss_or_side_short (h : Refines m) (b : Slice Std.U8) (l : Std.U64)
     ∃ e, m.decode_loss_or_side b l = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
   have hs := h.decode_loss_or_side b l
   unfold lossOrSide at hs
-  rw [if_pos (by rw [List.length_map]; exact hb)] at hs
+  rw [ite_eq_left (by rw [List.length_map]; exact hb)] at hs
   exact refused hs
 
 /-- Without the side marker at 600, a nonzero `long_entry_max` makes `decode_loss_or_side`
@@ -78,8 +78,29 @@ theorem loss_or_side_unmarked_max (h : Refines m) (b : Slice Std.U8) (l : Std.U6
     ∃ e, m.decode_loss_or_side b l = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
   have hs := h.decode_loss_or_side b l
   unfold lossOrSide at hs
-  rw [if_neg hm, if_pos hl, ite_self] at hs
+  rw [ite_eq_right hm, ite_eq_left hl, ite_self] at hs
   exact refused hs
+
+/-! ## Witnesses -/
+
+/-- The hypotheses of `secure_short`, `capacity_short` and `loss_or_side_short` hold on the empty
+    input: the three decoders raise `InvalidAccountData` on it. -/
+theorem decoders_short_witness (h : Refines m) :
+    (∃ e, m.decode_secure_reference (Slice.new Std.U8) = ok (.Err e) ∧
+        m.code e = INVALID_ACCOUNT_DATA) ∧
+      (∃ e, m.decode_closeout_capacity (Slice.new Std.U8) = ok (.Err e) ∧
+        m.code e = INVALID_ACCOUNT_DATA) ∧
+      (∃ e, m.decode_loss_or_side (Slice.new Std.U8) 0#u64 = ok (.Err e) ∧
+        m.code e = INVALID_ACCOUNT_DATA) :=
+  ⟨secure_short h _ (by decide), capacity_short h _ (by decide),
+    loss_or_side_short h _ _ (by decide)⟩
+
+/-- The hypotheses of `loss_or_side_unmarked_max` hold on the empty input with a
+    `long_entry_max` of 1. -/
+theorem loss_or_side_unmarked_max_witness (h : Refines m) :
+    ∃ e, m.decode_loss_or_side (Slice.new Std.U8) 1#u64 = ok (.Err e) ∧
+      m.code e = INVALID_ACCOUNT_DATA :=
+  loss_or_side_unmarked_max h _ _ (by decide) (by decide)
 
 /-! ## Concrete inputs -/
 
