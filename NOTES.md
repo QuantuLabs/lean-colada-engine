@@ -501,342 +501,156 @@ Lean, Mathlib, the Aeneas library, Charon and Aeneas and the semantics they rend
 
 ### 3. Hand models of library functions
 
-Aeneas leaves some Rust library functions without a model. Each is modelled by hand in the overlay,
-from the Rust standard library documentation; the overlay quotes the documentation sentence next to
-each model. Per extraction:
-
-| Extraction | Models | Rust functions |
-|---|---:|---|
-| `quote` | 10 | `From<u16> for i64`, `TryFrom<i128> for i64`, `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::checked_shl`, `u128::checked_shl`, `u16::saturating_mul`, `u64::abs_diff`, `Option::map_or`, `Result::is_ok_and` |
-| `funding`, `num::i128` | 4 | `From<u64> for i128`, `i64::saturating_abs`, `i128::checked_neg`, `i128::checked_shl` |
-| `margin` | 2 | `TryFrom<u128> for u64`, `RangeInclusive::contains` |
-| `pnl` | 7 | `From<u64> for i128`, `TryFrom<i128> for i64`, `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::abs_diff`, `i128::checked_neg`, `u64::abs_diff` |
-| `oracle::route`, predicates | 7 | `TryFrom<u128> for u64`, `i32::unsigned_abs`, `u64::abs_diff`, `RangeInclusive::contains`, `Option::map_or`, `Option::and_then`, `Result::and_then` |
-| `oracle::route`, Mimir normalisation | 2 | `RangeInclusive::contains`, `Option::ok_or_else` |
-| `oracle::route`, other functions | 7 | `FnOnce::call_once` for `Into::into`, `TryFrom<u128> for u64`, `u128::saturating_mul`, `Option::transpose`, `PartialEq` for `Option`, `eq` and `ne` for pairs |
-| `oracle::route`, robust cap | 0 | — |
-| `accounting::pool` | 2 | `TryFrom<u128> for u64`, `Option::and_then` |
-| `exposure` | 1 | `TryFrom<u128> for u64` |
-| `secure`, step and breaker | 2 | `u128::abs_diff`, `RangeInclusive::contains` |
-| `convert`, functions without `U256` | 1 | `Option::and_then` |
-| `state::{orders, cross, matcher}` codecs | 7 | `eq` and `ne` of a slice with an array, `Option::ok_or_else`, `Option::and_then`, `Result::ok`, `slice::Iter::any`, `slice::Iter::all` |
-| `session` | 10 | `TryFrom<u128> for u16`, `TryFrom<u64> for i64`, `TryFrom<u128> for i64`, `TryFrom<i128> for u128`, `i128::checked_neg`, `u128::saturating_mul`, `Option::and_then`, the `?` operator on `Option` (`branch`, `from_residual`), `Result::ok` |
-| `session` conversions (`as_i64`, `as_i64_u128`, `legit_metric_values`) | 2 | `TryFrom<u64> for i64`, `TryFrom<u128> for i64`, in the form of section 5, item 10 |
-| `cross`, at d8a4d29f | 0 | — |
-| `state::accounts` helpers | 4 | `RangeInclusive::contains`, `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all` |
-| `oracle::admission`, budget and quality marker | 2 | `Option::ok_or_else`, `PartialEq` for `Option` |
-| `oracle::admission`, readers and ticker | 6 | `u8::is_ascii_uppercase`, `u8::is_ascii_digit`, `RangeInclusive::contains`, `Option::and_then`, `Result::ok`, `slice::Iter::all` |
-| `oracle::liveness`, `t1` | 1 | `eq` of a slice with an array |
-| `oracle::liveness`, helpers | 1 | `slice::Iter::all` |
-| candidate c28dc4d3, open cost and pool fee | 6 | `TryFrom<u128> for u64`, `TryFrom<i128> for u64`, `i64::unsigned_abs`, `RangeInclusive::contains`, `Option::ok_or_else`, `Option::and_then` |
-| program candidate 006d4f53, `accounting::solvency::step_side` | 2 | `Option::as_mut` (the option, and the write-back of the updated option into its place), `Option::ok_or_else` |
-| program candidate 006d4f53, `state::episode` readers | 0 | — |
-| program candidate 006d4f53, `secure`, step and breaker | 2 | `u128::abs_diff`, `RangeInclusive::contains` |
-| program candidate 006d4f53, `quote` | 11 | the 10 of `quote` at 8f7606dd, and `TryFrom<u128> for u64` |
-| program candidate 006d4f53, `pnl` | 7 | the 7 of `pnl` at 8f7606dd |
-| program candidate 3131d3ec, `accounting::ring` (`plan_trader_ring`, `advance_trader_ring`) | 1 | `Option::ok_or_else` |
-| program candidate 3131d3ec, `num::u256` (7 functions) | 0 | — |
-| program candidate 65ad1449, `net_exposure_within_limit` | 0 | — |
-| program candidate 65ad1449, `accounting` exit functions (16 functions) | 3 | `TryFrom<u128> for u64`, `i64::unsigned_abs`, `Option::ok_or_else` |
-| program candidate 65ad1449, `accounting::ring` taken whole | 2 | `Option::ok_or_else`, `Option::and_then` |
-| program candidate 65ad1449, `validate_protective_settlement_timeout_vnext` | 1 | `Option::is_none_or` |
-| program candidate d8a4d29f, `point_value_cmp`, `net_exposure_above_floor_allowed` | 2 | `Ord` for `[T; N]` (`cmp`: the elements compared in order with `T`'s `cmp`), `PartialEq` for `Ordering` (`eq`) |
-| program candidate d8a4d29f, close rewards of `accounting::liquidation` (5 functions) | 0 | — |
-| program candidate d8a4d29f, settler rewards and closeout of `accounting::liquidation` (5 functions) | 5 | `Option::ok_or_else`, `Option::and_then`, `Option::filter` (`None` stays `None`; `Some(t)` stays when the predicate answers `true`, else `None`), `PartialEq` for `Option`, `Result::ok` |
-| program candidate d8a4d29f, bucket appliers and terminal entry of `accounting::{close, terminal}` (4 functions) | 3 | `TryFrom<u128> for u64`, `i64::unsigned_abs`, `Option::ok_or_else` |
-| program candidate d8a4d29f, solvency checks of a full close of `accounting::solvency` | 2 | `RangeInclusive::contains`, `Option::ok_or_else` |
-| program candidate d8a4d29f, `terminal_finalize_economic_position` | 0 | — |
-| program candidate d8a4d29f, position shape, contribution and 192-bit helpers of `accounting::solvency` (5 functions) | 4 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::unsigned_abs` (the absolute value, which always fits `u128`), `RangeInclusive::contains` |
-| program candidate d8a4d29f, `num::u256` operations with limb loops and `num::q64` products (8 functions, section 4, item 6) | 2 | `PartialEq` for `Ordering` (`eq`), `slice::Iter::rposition` (the predicate called on the items from the last one until it answers `true`; the index of that item from the front, or `None`) |
-| program candidate d8a4d29f, live liability of `accounting::solvency` and `candidate_open_allocation` (9 functions, the `num::u256` loops as in section 4, item 6) | 11 | `PartialEq` for `Ordering` (`eq`), `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::unsigned_abs`, `RangeInclusive::contains`, `Option::as_mut`, `Option::ok_or_else`, `Option::and_then`, `Option::or_else` (the option when it holds a value, otherwise the closure's answer), `Result::or` (the `Ok` value, otherwise the second result), `slice::Iter::rposition` |
-| program candidate d8a4d29f, the nine `convert` functions through `U256`, the two secure fills and four callers (15 functions, the `num::u256` loops as in section 4, item 6; section 5, item 48) | 11 | `PartialEq` for `Ordering` (`eq`), `TryFrom<u64> for u16`, `TryFrom<u128> for u64`, `RangeInclusive::contains`, `Option::and_then`, `Option::filter`, `PartialEq` for `Option`, `Result::ok`, `Result::map_or` (the function applied to the `Ok` value, otherwise the default), `Result::and_then`, `slice::Iter::rposition` |
-| program candidate d8a4d29f, `candidate_decrease_position` | 9 | `TryFrom<u64> for i64`, `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i64::signum`, `i128::checked_div_euclid`, `i128::checked_rem_euclid`, `RangeInclusive::contains`, `Option::ok_or_else`, `Option::and_then` |
-| program candidate d8a4d29f, `apply_live_decrease_position_plan` | 10 | the nine of `candidate_decrease_position` and `TryFrom<u128> for u64` |
-| program candidate d8a4d29f, `candidate_increase_position` | 7 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::checked_div_euclid`, `i128::checked_rem_euclid`, `RangeInclusive::contains`, `Option::ok_or_else`, `Option::and_then` |
-| program candidate d8a4d29f, `candidate_funding_accrual_vnext` | 6 | `From<u64> for i128`, `TryFrom<i128> for i16`, `i64::saturating_abs`, `i128::checked_shl`, `RangeInclusive::contains`, `Option::ok_or_else` |
-| program candidate d8a4d29f, `candidate_accept_joint_observation_secure_vnext` (on the extraction of the funding accrual, section 5, item 49) | 7 | the six of `candidate_funding_accrual_vnext` and `Clone` for `Option` |
-| program candidate d8a4d29f, `candidate_enter_terminal_observation_only_vnext` | 2 | `Option::ok_or_else`, `Clone` for `Option` |
-| program candidate d8a4d29f, `candidate_refresh_closeout_capacity_vnext` | 2 | `Clone` for `Option`, `PartialEq` for `Option` |
-| program candidate d8a4d29f, the two terminal freezes of `accounting::terminal` | 2 | `Clone` for `Option`, `Option::ok_or_else` |
-| `accounting::ring` at d8a4d29f, with the `accounting/mod.rs` functions the claim calls | 6 | `From<u64> for i128` and `Option::ok_or_else`, word for word the models of item 48's extractions, and through the extraction of the conversions it extends: `PartialEq` for `Ordering`, `TryFrom<u128> for u64`, `Option::and_then`, `slice::Iter::rposition` |
-| `accounting::liquidation` at d8a4d29f with the margin encoder (item 53) | 10 | `Option::ok_or_else`, word for word item 48's model; `Option::ok_or` and `Try::branch` on a mutable reference at the two call sites of the byte writers (`okOrBack`, `branchBack`), word for word as in the earlier extractions; and through the private overlay: `PartialEq` for `Ordering` and for `Option`, `Option::and_then`, `Option::filter`, `Result::ok`, `Result::and_then`, `slice::Iter::rposition` |
-| The bucket appliers and the terminal entry at d8a4d29f with the ring applier and the margin encoder (item 55) | 6 | `i64::unsigned_abs`, word for word `Exit4`'s; `Option::ok_or_else`, `TryFrom<u128> for u64` and `Option::and_then`, word for word item 48's; `okOrBack` and `branchBack` as in the row above (with their rows) |
-| The terminal finalize of a position at d8a4d29f with the position encoder (item 56) | 3 | `RangeInclusive::contains` (in `validate_locked_fee_bps`), and `Option::ok_or` and `Try::branch` on a mutable reference at the two call sites of the byte writers (`okOrBack`, `branchBack`), word for word the |
-| The funding accrual at d8a4d29f with the solvency encoder (item 57) | 11 | the six of `candidate_funding_accrual_vnext` (`From<u64> for i128`, `TryFrom<i128> for i16`, `i64::saturating_abs`, `i128::checked_shl`, `RangeInclusive::contains`, `Option::ok_or_else`), word for word; and through the private overlay, word for word the: `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all`, and `Option::ok_or` and `Try::branch` on a mutable reference (`okOrBack`, `branchBack`); `Iterator::all` (the trait's default method) is declared with no body, as in the extraction, and is never called |
-| The observation-only terminal entry at d8a4d29f with the solvency encoder (item 58) | 7 | the two of `candidate_enter_terminal_observation_only_vnext` (`Option::ok_or_else`, `Clone` for `Option`), word for word; and through the private overlay, word for word the five, as in the row above |
-| The joint-observation acceptance at d8a4d29f with the solvency encoder (item 59) | 8 | the three of `candidate_accept_joint_observation_secure_vnext`: `RangeInclusive::contains` and `Option::ok_or_else`, the declarations of the private overlay (the same text), and `Clone` for `Option`, word for word the model of the row above; and through the private overlay, word for word the five, as in the rows above |
-| The extractions of its rewritten forms of the two `validate_intrinsic` (section 4, item 8), on the copies of the position and solvency extractions of items 56 to 59 | 3 | `TryFrom<i128> for u64` and `i64::unsigned_abs` for the position, `RangeInclusive::contains` for the solvency, word for word the models of its forms extractions |
-| program candidate d8a4d29f, solvency and joint observation codecs of `state::accounts` | 5 | `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all`, `Option::ok_or` on an `Option<&mut T>` and `Try::branch` on a `Result<&mut T, E>`, the last two with the backward function Aeneas expects |
-| program candidate d8a4d29f, position codec of `state::accounts` | 6 | `RangeInclusive::contains`, `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all`, `Option::ok_or` on an `Option<&mut T>` and `Try::branch` on a `Result<&mut T, E>`, the last two with the backward function Aeneas expects |
-| copy of d8a4d29f with the forms of section 4, item 1: the solvency validation | 1 | `RangeInclusive::contains` |
-| copy of d8a4d29f with the forms of section 4, item 1: the position validation | 2 | `TryFrom<i128> for u64`, `i64::unsigned_abs` |
-| `state::{reward, cross, orders}` codecs, at d8a4d29f (cross allocation and order intent at 14ee7551) | 5 | `slice::Iter::any`, `PartialEq` for `Option`, `eq` and `ne` of a slice with an array, `RangeInclusive::contains` |
-| `state::matcher` position readers, at 14ee7551 | 8 | `PartialEq` for `Option`, `eq` and `ne` of a slice with an array, `Option::ok_or_else`, `Option::and_then`, `Result::ok`, `slice::Iter::all`, `Option<&T>::copied` |
-| program candidate d8a4d29f, `oracle::composite` (17 functions, extracted from the source form of section 4) | 12 | `PartialEq<[U; N]> for [T]` (a slice with an array), `IntoIterator for [T; N]` (`into_iter`), `array::IntoIter::next`, `Iterator::any`, `RangeInclusive::contains`, `Option::map_or`, `Option::ok_or_else`, `Option::and_then`, `Option<&T>::copied`, `PartialEq` for `Option`, `Result::ok`, `Result::map_or` |
-| program candidate d8a4d29f, readers, caps, `span` and `meet` of `oracle::caps` (11 functions) | 4 | `TryFrom<i64> for u32`, `u128::saturating_mul`, `Option::and_then`, `Result::ok` |
-| program candidate d8a4d29f, `caps::sampled_floor_usdc` and `caps::overlap` (on the forms of the source of section 4) | 5 | `u128::pow`, `Option::is_none_or`, `PartialEq` for `Option` (`eq`), `PartialEq` for `(U, T)` (`eq` and `ne`, field by field) |
-| program candidate d8a4d29f, `admission::feed_depth_usd` and `admission::live_cap`, with `evidence::classic_live_depth` and `evidence::layout` (on the forms of the source of section 4) | 11 | `u64::checked_shl`, `u128::pow`, `Option::ok_or_else`, `Option::and_then`, `Result::ok`, `PartialEq<[U; N]> for [T]` (`eq`: `false` on a length other than `N`, otherwise element by element in order; `ne`: its negation), `Iterator::any` (`next` until `None`, then `false`, or until the closure returns `true`, then `true`), `RangeInclusive::contains`, `PartialEq` for `Option` (`eq`), `Result::is_err` |
-| program candidate d8a4d29f, `route::generation` (on the form of the source of section 4) | 1 | `Option::ok_or_else` |
-| program candidate d8a4d29f, `route::activation_depth_quote_e6` (the `num::u256` loops as in section 4, item 6) | 4 | `PartialEq` for `Ordering` (`eq`), `slice::Iter::rposition`, `u64::checked_pow`, `RangeInclusive::contains` |
-| program candidate d8a4d29f, `liveness::{carried_shape, validate_degraded, classify, t2}` | 6 | `PartialEq<[U; N]> for [T]` (`eq`: `false` on a length other than `N`, otherwise element by element in order), `IntoIterator for [T; N]` (`into_iter`: the elements in order), `Iterator::next` for `array::IntoIter` (the next element not yet yielded; the iterator is modelled as the list of the elements not yet yielded), `RangeInclusive::contains`, `Result::unwrap_or_else` (the `Ok` value, or the closure called once on the `Err` value), `slice::Iter::all` |
-| program candidate d8a4d29f, margin codec of `state::accounts` (`MarketMarginVNext::encode`, `decode` and `validate_intrinsic`) | 6 | `Option::and_then` (the closure's answer on the value when the option holds one, otherwise `None`), `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all`, `Option::ok_or` on an `Option<&mut T>` and `Try::branch` (the `?` operator) on a `Result<&mut T, E>`, the last two with the backward function Aeneas expects (forward: the library function; backward: the value given back through the option or the result when it holds one, otherwise the option or the result unchanged) |
-| program candidate d8a4d29f, owner bucket codec of `state::accounts` (the six `OwnerBucketTraderVNext` encoders and decoders, `read_u64_array` and `write_u64_array`) | 5 | `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all`, `Option::ok_or` on an `Option<&mut T>` and `Try::branch` on a `Result<&mut T, E>`, the last two with the backward function Aeneas expects |
-| program candidate d8a4d29f, `state::accounts` byte writers, readers and checks (20 functions) | 5 | `Option<&T>::copied`, `PartialEq` for `Option`, `slice::Iter::all`, `Option::ok_or` on an `Option<&mut T>` and `Try::branch` (the `?` operator) on a `Result<&mut T, E>`, the last two with the backward function Aeneas expects (forward: the library function; backward: the value given back through the option or the result when it holds one, otherwise the option or the result unchanged) |
-| program candidate d8a4d29f, `oracle::evidence` (12 functions, on the source forms of section 4) | 16 | `eq` and `ne` of a slice with an array, `eq` of a borrowed slice with an array, `bool::then_some`, `TryFrom<i64> for u32`, `Iterator::any`, `u64::count_ones`, `u64::checked_shl`, `u128::saturating_mul`, `RangeInclusive::contains`, `Option::is_none_or`, `Option::ok_or_else`, `Option::and_then`, `PartialEq` for `Option`, `Result::is_err`, `Result::ok` |
-| program candidate d8a4d29f, the 11 functions of `accounting/mod.rs` (on the extraction of section 5, item 48, the `num::u256` loops as in section 4, item 6) | 5 | `PartialEq` for `Ordering` (`eq`), `TryFrom<u128> for u64`, `slice::Iter::rposition`, the three of the conversions' extraction (section 5, item 48), and `From<u64> for i128` (zero extension) and `Option::ok_or_else`, word for word as in the extraction of `candidate_funding_accrual_vnext` (definitions only, no axiom). Aeneas also declares the trait default `Iterator::rposition`, which no function of the extraction calls; it has no model and no theorem uses it. |
-| program candidate d8a4d29f, `reserved_tail_is_zero` of `state::feed_oi` | 1 | `slice::Iter::all` |
-| program candidate d8a4d29f, episode record of `state::episode` (4 functions) | 5 | `eq` and `ne` of a slice with an array, `From<u64> for i128`, `Option::and_then`, `slice::Iter::any` |
-| program candidate d8a4d29f, `TerminalEconomicPrestate::capture` of `state::matcher` | 0 | — |
-| program candidate d8a4d29f, matcher market record of `state::matcher` (2 functions) | 6 | `eq` and `ne` of a slice with an array, `Option::ok_or_else`, `Option::and_then`, `Result::ok`, `slice::Iter::all` |
-| program candidate d8a4d29f, matcher runtime record of `state::matcher` (2 functions) | 6 | the six of the matcher market record |
-| program candidate d8a4d29f, `candidate_open_allocation_with_pool_fee` and `candidate_increase_allocation_with_pool_fee`, with the declarations their extraction adds to that of section 5, item 48 (section 5, the item on the Open fee) | 3 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `Option::ok_or_else`, word for word the models of the extraction of `candidate_increase_position`; and, through item 48's extraction (with its row): `PartialEq` for `Ordering`, `TryFrom<u128> for u64`, `RangeInclusive::contains`, `Option::and_then`, `Result::and_then`, `slice::Iter::rposition` |
-| program source f1d121a7, `plan_live_close` and `plan_live_close_full` with the five helpers (section 5, item 93) | 6 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::unsigned_abs`, `Option::as_mut`, `Option::or_else`, `Result::or`, word for word the models of the extraction in the private overlay (the row of the live liability and `candidate_open_allocation`); the other library functions are declared by the two bases, with their rows |
-| program source f1d121a7, `plan_live_decrease` (item 93) | 4 | `TryFrom<u64> for i64`, `i64::signum`, `i128::checked_div_euclid`, `i128::checked_rem_euclid`, word for word the models of the extraction of `candidate_decrease_position`; the others through the layers below it. `PositionVNext::encode` is an `opaque` constant (item 96) |
-| program source f1d121a7, `plan_terminal_collect_vnext` (item 93) | 0 | — (every library function it calls is declared by the layers below it) |
-| program source f1d121a7, `plan_terminal_finalize_vnext` with its three helpers (item 93) | 0 | — (the same) |
-| program source f1d121a7, `plan_live_decrease` with the position encoder (item 101) | 3 | `RangeInclusive::contains` (in `validate_locked_fee_bps`), and `Option::ok_or` and `Try::branch` on a mutable reference at the two call sites of the byte writers (`okOrBack`, `branchBack`), word for word the; `PositionVNext::validate_intrinsic` is the model of section 4, item 8 |
-| release commit 5b65de6c, the crowd premium of `accounting::solvency` (`crowd_premium_quote_e6`, `crowd_premium_quote_e6_at`, the seven limb functions, `point_value_cmp` and `empty_live_book`, section 5, item 102) | 3 | `PartialEq` for `Ordering` (`eq`: equality of the variants), `TryFrom<u128> for u64` (the value when it fits 64 bits, else `Err`), `Ord` for 4-tuples (`cmp`: lexicographic, the next component compared only on `Equal`, as `core/src/tuple.rs`) |
-| release commit 5b65de6c, the 30 helper functions of `state/` (section 5, items 118 to 122) | 0 | no new model; the chains reach these models already in this table: `slice::Iter::all` and `Option<&T>::copied` (row "solvency and joint observation codecs of `state::accounts`"), `RangeInclusive::contains` (row "the solvency validation"), `TryFrom<i128> for u64` and `i64::unsigned_abs` (row "the position validation"), `Option::and_then`, `Option::ok_or_else` and `Result::ok` (row "`state::{orders, cross, matcher}` codecs"); each copy these chains reach is proven equal to the shared model in `Shared/RustCore` (section 5, item 122) |
-| `oracle::route`, Mimir normalisation at 5b65de6c (`--inline-anon-consts`) | 2 | `RangeInclusive::contains`, `Option::ok_or_else` |
-
-That is 396 models in the table; the paragraphs at the end of this section describe the models of
-further extractions in words. The same Rust function appears in several extractions; its model is
-then the same, word for word, except for the two `i64::try_from` models of the session conversions
-(section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items 18
-and 25) keep their models.
-
-The models of `RangeInclusive::contains`, `Option<&T>::copied`, `PartialEq` for `Option` and
-`slice::Iter::all` are those of the row `state::accounts` helpers, word for word. `Option::ok_or`
-answers as the library's `ok_or`, and its backward function gives back `Some v` for `Ok v` when the
-option was `Some`, otherwise the option unchanged; `Try::branch` answers as the library's `branch`
-(`Ok v` to `Continue v`, `Err e` to `Break`), and its backward function gives back `Ok v` for
-`Continue v` when the result was `Ok`, otherwise the result unchanged. In both extractions
-`Iterator::all` (the trait's default method) is declared with no body (`opaque`) and is never
-called. The model of `RangeInclusive::contains` of the solvency validation on the copy is that of
-the position codec's row, word for word, and those of `TryFrom<i128> for u64` and
-`i64::unsigned_abs` are those of the private overlay, word for word. The decoder on the copy uses
-the models of the solvency codec's row.
-
-The four extractions of the `state::{reward, cross, orders}` codecs (at d8a4d29f; the cross
-allocation and order intent codecs at 14ee7551, section 4) (`CloseRewardVNext`, `CrossBucketVNext`,
-`CrossAllocationVNext`, `OrderIntentVNext`) share five library models, copied word for word from the
-earlier models of the private overlay and `ProgFunding` (definitions only, no axiom):
-`slice::Iter::any`, in the zero-range checks of the four decoders; `PartialEq` for `Option`
-(`(Some(l), Some(r))` compares `l` and `r`), in the magic check of `CloseRewardVNext::decode`; `eq`
-of a slice with an array (`false` when the slice length is not `N`, otherwise element by element)
-and `ne` (its negation), in the magic checks of `CrossBucketVNext::decode`,
-`CrossAllocationVNext::decode` and of `header` (orders.rs:386); and `RangeInclusive::contains`
-(`start <= item && item <= end`), in the decimals (6..=9) and mint shape (1..=3) checks of
-`CrossBucketVNext::encode`.
-
-The extraction of the two position readers of `state::matcher` (at 14ee7551, section 4)
-(`PositionAuthorizationLocatorVNext::decode`, `PositionVNext::decode`) uses eight library models,
-copied word for word from the earlier models of the private overlay (definitions only, no axiom):
-`eq` and `ne` of a slice with an array, in the discriminator check of `header` (matcher.rs:741);
-`PartialEq` for `Option`, in the flags check (byte 413) of the locator reader; `Option::ok_or_else`
-(`Some(v)` to `Ok(v)`, `None` to `Err(err)`), in `array` (matcher.rs:698) and in the read of the
-pending byte (378) of the locator reader; `Option::and_then` (`None` stays `None`, `Some(v)` gives
-`f(v)`) and `Result::ok` (`Ok(x)` to `Some(x)`, an error to `None`), in `array`; `slice::Iter::all`,
-in `zeros`, the zero-range checks of both readers; and `Option<&T>::copied` (`Some(&x)` to
-`Some(x)`), in the reads of bytes 378, 379 and 413 of the locator reader.
-
-The extraction in the private overlay (`--start-from crate::oracle::stored`; it brings
-`oracle::caps::read` and `oracle::composite::is_csp`, which `stored.rs` calls) has three library
-functions without a model in the Aeneas library: `Option::and_then` and `Result::ok`, modelled word
-for word as in the private overlay, and `PartialEq for Option`, word for word as in the private
-overlay (definitions only, no axiom).
-
-The 12 models of `oracle::composite` are definitions, with no axiom, with a helper `listEqBy`, the
-element by element comparison of two lists. The models shared with earlier extractions are the same
-text: the slice-array equality and `listEqBy` of the private overlay, `RangeInclusive::contains` of
-the private overlay, `Option::and_then`, `Result::ok` and `PartialEq` for `Option` of the private
-overlay, `Option::map_or` of the private overlay, `Option::ok_or_else` of the private overlay,
-`Result::map_or` of the private overlay, `Option<&T>::copied` of the private overlay;
-`Iterator::any` is `Iterator::all` of the private overlay with the test reversed.
-
-The proofs of `layout` and `classic_live_depth` of `oracle::evidence` use 8 of the 16 models of
-`oracle::evidence` (`eq` and `ne` of a slice with an array, `Iterator::any`,
-`RangeInclusive::contains`, `Option::ok_or_else`, `Option::and_then`, `PartialEq` for `Option`,
-`Result::is_err`), in a copy of that extraction with its namespace renamed.
-
-In the rows of the margin and owner bucket codecs of `state::accounts`, `Option<&T>::copied`,
-`PartialEq` for `Option` and `slice::Iter::all` are the models of the row `state::accounts` helpers,
-and `Option::and_then` that of the row `accounting::pool`, word for word. In the extraction of the
-owner bucket codec, `Iterator::all` (the trait's default method) is declared with no body (`opaque`)
-and is never called.
-
-The first three are the models of the row `state::accounts` helpers, word for word; the last two are
-those of the margin codec extraction of the overlay, word for word. `Iterator::all` (the trait's
-default method) is declared with no body (`opaque`) and is never called.
-
-The extraction in the private overlay (otherwise the same text) has library functions without a
-model
-in the Aeneas library, modelled word for word as in earlier islands (no axiom): `<[T] as
-PartialEq<[U; N]>>::eq` and its `listEqBy` (Real/LivenessT1), `Iterator::all` as default method
-(all1/All1/ShFlat), `RangeInclusive::contains` and `Iterator::all` on `slice::Iter` with `scanUntil`
-(Real/OracleAdmit), the `?` on `Option` (`branch`, `from_residual`; Real/Session), `PartialEq for
-(U, T)` (`eq`, `ne`; Real/RouteRest). `Debug` and `Default` of pairs, used only by the derived
-`Debug` and `Default` of `F1Facts`, stay `opaque` constants; no statement uses them.
-
-The 16 models of `oracle::evidence` are definitions, with no axiom, most of them next to the
-sentence of the Rust documentation they follow. Two helpers are defined with them: `listEqBy`, the
-comparison of two lists element by element in order, stopping at the first `false` (used by the
-slice and array equalities), and `ones64`, the number of the 64 low bits of a value that are 1 (used
-by `u64::count_ones`). `Iterator::any`, a default method, is modelled through `next` only.
-
-The models of these five rows are the models of the same Rust functions in the rows above, word for
-word.
-
-The extractions taken from 88c321dd use the hand models of the extractions they replace, word for
-word, with the namespace renamed, except one: `layout_row` of `oracle::evidence` no longer calls
-`Iterator::any`, so the extraction of `oracle::evidence` has 15 functions without a model in the
-Aeneas library (16 before) and the extraction of `oracle::admission` with `feed_depth_usd` 10 (11
-before); the hand model of `Iterator::any` is not used by either.
-
-#### Shared models of Rust `core`
-
 Aeneas does not translate Rust's `core` library. A call to a `core` function that its Lean library
-does not define is extracted without a body, and each extraction supplied one by hand (the models
-listed above). The extractions call 77 distinct such functions: 75 that the Aeneas library does not
-define, and 2 that it defines but that the extractions call on a mutable borrow, where a backward
-function is needed (`Option<&mut T>::ok_or`, and `?` on `Result<&mut T, E>`). `Shared/RustCore`
-holds one model for 75 of them; each model has:
+does not define is extracted without a body, and each extraction supplied one, written by hand from
+the Rust standard library documentation. The extractions call 77 distinct such functions: 75 that
+the Aeneas library does not define, and 2 that it defines but that the extractions call on a
+mutable borrow, where a backward function is needed (`Option<&mut T>::ok_or`, and `?` on
+`Result<&mut T, E>`). `Shared/RustCore` holds one model for 75 of them; each model has:
 
 - a theorem that characterises it for every input: the result in terms of integers for the integer
   functions, one equation per constructor or a closed form for the others;
 - a comparison with the Rust standard library: 16,485 calls in `tests/rustcore/vectors.tsv` (the
   integer functions) and 12,351 calls in `tests/rustcore/vectors_adt.tsv` (the models that take
   closures or instances, with fixed closures and `u64` elements), produced by `rustc` 1.98.0 from
-  `tests/rustcore/gen.rs` and `tests/rustcore/gen_adt.rs` and compared with the models by
-  `scripts/check.sh`; each function is called on edge inputs (0, 1, the extremes, powers of two, the
-  failure boundaries, every constructor) and on 200 inputs of a fixed linear congruential generator
-  (every input when they are finite and few); no call differs;
+  `tests/rustcore/gen.rs` and `tests/rustcore/gen_adt.rs` and compared by `scripts/check.sh`; each
+  function is called on edge inputs (0, 1, the extremes, powers of two, the failure boundaries,
+  every constructor) and on 200 inputs of a fixed linear congruential generator (every input when
+  they are finite and few); no call differs;
 - outside this repository, next to the extractions, one theorem per extraction stating that the
-  extraction's own copy of the function equals the shared model. All 573 copies are proven equal and
-  checked by the kernel; none differs.
+  extraction's own copy of the function equals the shared model: all 573 copies are proven equal
+  and checked by the kernel.
 
 What is trusted for these functions: that the characterisation theorem states the documented Rust
-behaviour (the theorem is proven; its agreement with Rust is tested on the vectors, not proven), and
-that Aeneas calls the `core` function its name says. A row whose chain reaches a hand-written body
-only through these copies carries the mark "core models".
+behaviour (the theorem is proven; its agreement with Rust is tested on the vectors, not proven),
+and that Aeneas calls the `core` function its name says. A row of the census whose chain reaches a
+hand-written body only through these copies carries the mark "core models". The two models with a
+backward function answer as the library function, and give back through the borrow the value the
+option or the result holds, otherwise the option or the result unchanged.
 
-| Rust function | Model (`RustCore.`…) | Characterisation | Vectors | Copies proven equal |
-|---|---|---|---:|---:|
-| `Ord for [T; N]`, `cmp` | `Array.Insts.CoreCmpOrd.cmp` | `_val` | 929 | 1 of 1 |
-| `IntoIterator for [T; N]`, `into_iter` | `Array.Insts.CoreIterTraitsCollectIntoIteratorTIntoIter.into_iter` | `_eq` | 792 | 3 of 3 |
-| `From<u64> for i128` | `I128.Insts.CoreConvertFromU64.from` | `_val` | 391 | 18 of 18 |
-| `TryFrom<i128> for i16` | `I16.Insts.CoreConvertTryFromI128TryFromIntError.try_from` | `_val` | 959 | 4 of 4 |
-| `From<u16> for i64` | `I64.Insts.CoreConvertFromU16.from` | `_val` | 247 | 2 of 2 |
-| `TryFrom<i128> for i64` | `I64.Insts.CoreConvertTryFromI128TryFromIntError.try_from` | `_val` | 959 | 6 of 6 |
-| `TryFrom<u128> for i64` | `I64.Insts.CoreConvertTryFromU128TryFromIntError.try_from` | `_val`, `_eq_match` | 583 | 2 of 2 |
-| `TryFrom<u64> for i64` | `I64.Insts.CoreConvertTryFromU64TryFromIntError.try_from` | `_val`, `_eq_match` | 391 | 6 of 6 |
-| `Into::into` as a closure, `call_once` | `P.Insts.CoreOpsFunctionFnOnceTupleTU.call_once` | `_eq` | 207 | 3 of 3 |
-| `PartialEq for (U, T)`, `eq` | `Pair.Insts.CoreCmpPartialEqPair.eq` | `_val` | 281 | 7 of 7 |
-| `PartialEq for (U, T)`, `ne` | `Pair.Insts.CoreCmpPartialEqPair.ne` | `_val` | 281 | 7 of 7 |
-| `Default for (U, T)` | `Pair.Insts.CoreDefaultDefault.default` | `_val` | 1 | no copy with a body |
-| `PartialEq<[U; N]> for &[T]`, `eq` | `Shared0Slice.Insts.CoreCmpPartialEqArray.eq` | `_eq` | 448 | 3 of 3 |
-| `PartialEq<[U; N]> for [T]`, `eq` | `Slice.Insts.CoreCmpPartialEqArray.eq` | `_val` | 448 | 18 of 18 |
-| `PartialEq<[U; N]> for [T]`, `ne` | `Slice.Insts.CoreCmpPartialEqArray.ne` | `_val` | 448 | 11 of 11 |
-| `PartialEq for (V, U, T)`, `ne` | `TupleVUT.Insts.CoreCmpPartialEqTupleVUT.ne` | `_val` | 264 | no copy with a body |
-| `Ord for (W, V, U, T)`, `cmp` | `TupleWVUT.Insts.CoreCmpOrd.cmp` | `_val`, `_eq_alt` | 456 | 2 of 2 |
-| `TryFrom<i128> for u128` | `U128.Insts.CoreConvertTryFromI128TryFromIntError.try_from` | `_val` | 959 | 1 of 1 |
-| `TryFrom<u128> for u16` | `U16.Insts.CoreConvertTryFromU128TryFromIntError.try_from` | `_val` | 583 | 1 of 1 |
-| `TryFrom<u64> for u16` | `U16.Insts.CoreConvertTryFromU64TryFromIntError.try_from` | `_val` | 391 | 1 of 1 |
-| `TryFrom<i64> for u32` | `U32.Insts.CoreConvertTryFromI64TryFromIntError.try_from` | `_val`, `_eq_dite` | 575 | 5 of 5 |
-| `TryFrom<i128> for u64` | `U64.Insts.CoreConvertTryFromI128TryFromIntError.try_from` | `_val`, `_eq_dite` | 959 | 17 of 17 |
-| `TryFrom<u128> for u64` | `U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from` | `_val` | 583 | 18 of 18 |
-| `array::IntoIter::next` | `core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator.next` | `_nil`, `_cons` | 264 | 3 of 3 |
-| `bool::then_some` | `core.bool.Bool.then_some` | `_true`, `_false` | 216 | 3 of 3 |
-| `PartialEq for Ordering`, `eq` | `core.cmp.Ordering.Insts.CoreCmpPartialEqOrdering.eq` | `_val` | 9 | 6 of 6 |
-| `Iterator::all` (default method) | `core.iter.traits.iterator.Iterator.all.default` | `_none`, `_some_true`, `_some_false` | 264 | 4 of 4 |
-| `Iterator::any` (default method) | `core.iter.traits.iterator.Iterator.any.default` | `_none`, `_some_true`, `_some_false` | 264 | 5 of 5 |
-| `i128::abs_diff` | `core.num.I128.abs_diff` | `_val` | 321 | 3 of 3 |
-| `i128::checked_div_euclid` | `core.num.I128.checked_div_euclid` | `_val` | 321 | 6 of 6 |
-| `i128::checked_neg` | `core.num.I128.checked_neg` | `_val` | 959 | 6 of 6 |
-| `i128::checked_rem_euclid` | `core.num.I128.checked_rem_euclid` | `_val` | 321 | 6 of 6 |
-| `i128::checked_shl` | `core.num.I128.checked_shl` | `_val` | 387 | 9 of 9 |
-| `i128::unsigned_abs` | `core.num.I128.unsigned_abs` | `_val` | 959 | 4 of 4 |
-| `i32::unsigned_abs` | `core.num.I32.unsigned_abs` | `_val` | 383 | 1 of 1 |
-| `i64::saturating_abs` | `core.num.I64.saturating_abs` | `_val` | 575 | 7 of 7 |
-| `i64::signum` | `core.num.I64.signum` | `_val` | 575 | 4 of 4 |
-| `i64::unsigned_abs` | `core.num.I64.unsigned_abs` | `_val` | 575 | 22 of 22 |
-| `u128::abs_diff` | `core.num.U128.abs_diff` | `_val` | 300 | 2 of 2 |
-| `u128::checked_shl` | `core.num.U128.checked_shl` | `_val` | 370 | 2 of 2 |
-| `u128::pow` | `core.num.U128.pow` | `_val` | 330 | 5 of 5 |
-| `u128::saturating_mul` | `core.num.U128.saturating_mul` | `_val`, `_eq_min` | 300 | 9 of 9 |
-| `u16::saturating_mul` | `core.num.U16.saturating_mul` | `_val` | 300 | 2 of 2 |
-| `u64::abs_diff` | `core.num.U64.abs_diff` | `_val` | 300 | 6 of 6 |
-| `u64::checked_pow` | `core.num.U64.checked_pow` | `_val` | 356 | 1 of 1 |
-| `u64::checked_shl` | `core.num.U64.checked_shl` | `_val`, `_eq_shift` | 370 | 5 of 5 |
-| `u64::count_ones` | `core.num.U64.count_ones` | `_val` | 391 | 3 of 3 |
-| `u8::is_ascii_digit` | `core.num.U8.is_ascii_digit` | `_val` | 256 | 1 of 1 |
-| `u8::is_ascii_uppercase` | `core.num.U8.is_ascii_uppercase` | `_val` | 256 | 1 of 1 |
-| `RangeInclusive::contains` | `core.ops.range.RangeInclusive.contains` | `_val` | 488 | 45 of 45 |
-| `Clone for Option<T>` | `core.option.Option.Insts.CoreCloneClone.clone` | `_none`, `_some` | 218 | 11 of 11 |
-| `PartialEq for Option<T>`, `eq` | `core.option.Option.Insts.CoreCmpPartialEqOption.eq` | `_none_none`, `_some_some`, `_some_none`, `_none_some`, `_eq_alt` | 281 | 30 of 30 |
-| `?` on `Option`, `from_residual` | `core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual` | `_eq` | 218 | 4 of 4 |
-| `?` on `Option`, `branch` | `core.option.Option.Insts.CoreOpsTry_traitTry.branch` | `_some`, `_none` | 218 | 4 of 4 |
-| `Option::and_then` | `core.option.Option.and_then` | `_none`, `_some` | 218 | 30 of 30 |
-| `Option::as_mut` | `core.option.Option.as_mut` | `_eq` | 436 | 4 of 4 |
-| `Option::filter` | `core.option.Option.filter` | `_none`, `_some`, `_some_ok` | 218 | 2 of 2 |
-| `Option::is_none_or` | `core.option.Option.is_none_or` | `_none`, `_some` | 218 | 7 of 7 |
-| `Option::map_or` | `core.option.Option.map_or` | `_none`, `_some` | 436 | 5 of 5 |
-| `Option::ok_or_else` | `core.option.Option.ok_or_else` | `_some`, `_none` | 218 | 54 of 54 |
-| `Option::or_else` | `core.option.Option.or_else` | `_some`, `_none` | 218 | 3 of 3 |
-| `Option::transpose` | `core.option.OptionResult.transpose` | `_none`, `_ok`, `_err` | 235 | 3 of 3 |
-| `Option::copied` | `core.option.OptionShared0T.copied` | `_eq` | 218 | 13 of 13 |
-| `Result::and_then` | `core.result.Result.and_then` | `_ok`, `_err` | 234 | 2 of 2 |
-| `Result::is_err` | `core.result.Result.is_err` | `_ok`, `_err` | 234 | 5 of 5 |
-| `Result::is_ok_and` | `core.result.Result.is_ok_and` | `_ok`, `_err` | 234 | 2 of 2 |
-| `Result::map_or` | `core.result.Result.map_or` | `_ok`, `_err` | 468 | 3 of 3 |
-| `Result::ok` | `core.result.Result.ok` | `_ok`, `_err` | 234 | 18 of 18 |
-| `Result::or` | `core.result.Result.or` | `_ok`, `_err` | 456 | 3 of 3 |
-| `Result::unwrap_or_else` | `core.result.Result.unwrap_or_else` | `_ok`, `_err` | 234 | 1 of 1 |
-| `slice::Iter::all` | `core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all` | `_val` | 541 | 22 of 22 |
-| `slice::Iter::any` | `core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any` | `_val` | 541 | 4 of 4 |
-| `slice::Iter::rposition` | `core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.rposition` | `_val`, `search_val` | 541 | 4 of 4 |
-| `Option<&mut T>::ok_or`, with the write-back through the borrow | `okOrBack` | `_some`, `_none` | 218 | 16 of 16 |
-| `?` on `Result<&mut T, E>` (`branch`), with the write-back through the borrow | `branchBack` | `_ok`, `_err` | 234 | 16 of 16 |
+#### Shared models of Rust `core`
 
-A theorem name in the third column is the model's name followed by the suffix shown; `search_val` is
-a theorem on its own.
+Each model is in `Shared/RustCore/`, named in the namespace `RustCore` after the path Aeneas gives
+the function (for example `RustCore.core.option.Option.and_then`); its characterisation theorems
+are the model's name followed by the suffix shown (`search_val` is a theorem on its own).
+
+| Rust function | Characterisation | Vectors | Copies proven equal |
+|---|---|---:|---:|
+| `Ord for [T; N]`, `cmp` | `_val` | 929 | 1 of 1 |
+| `IntoIterator for [T; N]`, `into_iter` | `_eq` | 792 | 3 of 3 |
+| `From<u64> for i128` | `_val` | 391 | 18 of 18 |
+| `TryFrom<i128> for i16` | `_val` | 959 | 4 of 4 |
+| `From<u16> for i64` | `_val` | 247 | 2 of 2 |
+| `TryFrom<i128> for i64` | `_val` | 959 | 6 of 6 |
+| `TryFrom<u128> for i64` | `_val`, `_eq_match` | 583 | 2 of 2 |
+| `TryFrom<u64> for i64` | `_val`, `_eq_match` | 391 | 6 of 6 |
+| `Into::into` as a closure, `call_once` | `_eq` | 207 | 3 of 3 |
+| `PartialEq for (U, T)`, `eq` | `_val` | 281 | 7 of 7 |
+| `PartialEq for (U, T)`, `ne` | `_val` | 281 | 7 of 7 |
+| `Default for (U, T)` | `_val` | 1 | no copy with a body |
+| `PartialEq<[U; N]> for &[T]`, `eq` | `_eq` | 448 | 3 of 3 |
+| `PartialEq<[U; N]> for [T]`, `eq` | `_val` | 448 | 18 of 18 |
+| `PartialEq<[U; N]> for [T]`, `ne` | `_val` | 448 | 11 of 11 |
+| `PartialEq for (V, U, T)`, `ne` | `_val` | 264 | no copy with a body |
+| `Ord for (W, V, U, T)`, `cmp` | `_val`, `_eq_alt` | 456 | 2 of 2 |
+| `TryFrom<i128> for u128` | `_val` | 959 | 1 of 1 |
+| `TryFrom<u128> for u16` | `_val` | 583 | 1 of 1 |
+| `TryFrom<u64> for u16` | `_val` | 391 | 1 of 1 |
+| `TryFrom<i64> for u32` | `_val`, `_eq_dite` | 575 | 5 of 5 |
+| `TryFrom<i128> for u64` | `_val`, `_eq_dite` | 959 | 17 of 17 |
+| `TryFrom<u128> for u64` | `_val` | 583 | 18 of 18 |
+| `array::IntoIter::next` | `_nil`, `_cons` | 264 | 3 of 3 |
+| `bool::then_some` | `_true`, `_false` | 216 | 3 of 3 |
+| `PartialEq for Ordering`, `eq` | `_val` | 9 | 6 of 6 |
+| `Iterator::all` (default method) | `_none`, `_some_true`, `_some_false` | 264 | 4 of 4 |
+| `Iterator::any` (default method) | `_none`, `_some_true`, `_some_false` | 264 | 5 of 5 |
+| `i128::abs_diff` | `_val` | 321 | 3 of 3 |
+| `i128::checked_div_euclid` | `_val` | 321 | 6 of 6 |
+| `i128::checked_neg` | `_val` | 959 | 6 of 6 |
+| `i128::checked_rem_euclid` | `_val` | 321 | 6 of 6 |
+| `i128::checked_shl` | `_val` | 387 | 9 of 9 |
+| `i128::unsigned_abs` | `_val` | 959 | 4 of 4 |
+| `i32::unsigned_abs` | `_val` | 383 | 1 of 1 |
+| `i64::saturating_abs` | `_val` | 575 | 7 of 7 |
+| `i64::signum` | `_val` | 575 | 4 of 4 |
+| `i64::unsigned_abs` | `_val` | 575 | 22 of 22 |
+| `u128::abs_diff` | `_val` | 300 | 2 of 2 |
+| `u128::checked_shl` | `_val` | 370 | 2 of 2 |
+| `u128::pow` | `_val` | 330 | 5 of 5 |
+| `u128::saturating_mul` | `_val`, `_eq_min` | 300 | 9 of 9 |
+| `u16::saturating_mul` | `_val` | 300 | 2 of 2 |
+| `u64::abs_diff` | `_val` | 300 | 6 of 6 |
+| `u64::checked_pow` | `_val` | 356 | 1 of 1 |
+| `u64::checked_shl` | `_val`, `_eq_shift` | 370 | 5 of 5 |
+| `u64::count_ones` | `_val` | 391 | 3 of 3 |
+| `u8::is_ascii_digit` | `_val` | 256 | 1 of 1 |
+| `u8::is_ascii_uppercase` | `_val` | 256 | 1 of 1 |
+| `RangeInclusive::contains` | `_val` | 488 | 45 of 45 |
+| `Clone for Option<T>` | `_none`, `_some` | 218 | 11 of 11 |
+| `PartialEq for Option<T>`, `eq` | `_none_none` … `_none_some` (4), `_eq_alt` | 281 | 30 of 30 |
+| `?` on `Option`, `from_residual` | `_eq` | 218 | 4 of 4 |
+| `?` on `Option`, `branch` | `_some`, `_none` | 218 | 4 of 4 |
+| `Option::and_then` | `_none`, `_some` | 218 | 30 of 30 |
+| `Option::as_mut` | `_eq` | 436 | 4 of 4 |
+| `Option::filter` | `_none`, `_some`, `_some_ok` | 218 | 2 of 2 |
+| `Option::is_none_or` | `_none`, `_some` | 218 | 7 of 7 |
+| `Option::map_or` | `_none`, `_some` | 436 | 5 of 5 |
+| `Option::ok_or_else` | `_some`, `_none` | 218 | 54 of 54 |
+| `Option::or_else` | `_some`, `_none` | 218 | 3 of 3 |
+| `Option::transpose` | `_none`, `_ok`, `_err` | 235 | 3 of 3 |
+| `Option::copied` | `_eq` | 218 | 13 of 13 |
+| `Result::and_then` | `_ok`, `_err` | 234 | 2 of 2 |
+| `Result::is_err` | `_ok`, `_err` | 234 | 5 of 5 |
+| `Result::is_ok_and` | `_ok`, `_err` | 234 | 2 of 2 |
+| `Result::map_or` | `_ok`, `_err` | 468 | 3 of 3 |
+| `Result::ok` | `_ok`, `_err` | 234 | 18 of 18 |
+| `Result::or` | `_ok`, `_err` | 456 | 3 of 3 |
+| `Result::unwrap_or_else` | `_ok`, `_err` | 234 | 1 of 1 |
+| `slice::Iter::all` | `_val` | 541 | 22 of 22 |
+| `slice::Iter::any` | `_val` | 541 | 4 of 4 |
+| `slice::Iter::rposition` | `_val`, `search_val` | 541 | 4 of 4 |
+| `Option<&mut T>::ok_or` (`okOrBack`) | `_some`, `_none` | 218 | 16 of 16 |
+| `?` on `Result<&mut T, E>`, `branch` (`branchBack`) | `_ok`, `_err` | 234 | 16 of 16 |
 
 What stays opaque:
 
-- 2 `core` functions have no model: `Debug for (U, T)`, `fmt` and `Iterator::rposition` (default
-  method). Every copy of them in the extractions is opaque; no statement uses them.
+- 2 `core` functions have no model: `Debug for (U, T)`, `fmt`, and `Iterator::rposition` (default
+  method). Every copy of them in the extractions is opaque; no statement uses them. Some extractions
+  also declare the default method `Iterator::all` with no body, and never call it.
 - 334 declarations of `core` functions in the extractions are `opaque`, and 1 is an `axiom` (an
   `Iterator::rposition` of a slice iterator, in an extraction file outside the compiled libraries).
   They are copies of 37 functions, 35 of which have a model here; those extraction files are not
   changed.
 
-`Shared/RustCore/IterMut.lean` holds four more models, for iteration over mutable borrows, that
-the Aeneas library lacks: it models `<IterMut<'a, T> as Iterator>::next` with a backward
-function, but its record of the `Iterator` trait, its `Iterator::enumerate` and its
-`<Enumerate<I> as Iterator>::next` have none, so the loop `for (index, value) in
-out.iter_mut().enumerate()` of `read_u64_array` does not typecheck against it. The extraction
-of 5b65de6c calls these models by name (the generated names are renamed to them; there is no
-copy to prove equal). Each is characterised on every input, and compared with the Rust standard
-library on 4,394 calls in `tests/rustcore/vectors_itermut.tsv`, produced by `rustc` 1.98.0 from
+`Shared/RustCore/IterMut.lean` holds four more models, for iteration over mutable borrows, that the
+Aeneas library lacks: it models `<IterMut<'a, T> as Iterator>::next` with a backward function, but
+its record of the `Iterator` trait, its `Iterator::enumerate` and its `<Enumerate<I> as
+Iterator>::next` have none, so the loop `for (index, value) in out.iter_mut().enumerate()` of
+`read_u64_array` does not typecheck against it. The extraction of 5b65de6c calls these models by
+name (the generated names are renamed to them; there is no copy to prove equal):
+
+- `IteratorMut` (record): the `Iterator` trait for an iterator of mutable borrows (`next`,
+  `enumerate`, `all`); 4,394 vectors.
+- `IteratorMut.enumerate.trait_default`: `Iterator::enumerate` (provided method), `_eq`; 2,197
+  vectors.
+- `IteratorEnumerateMut.next`: `<Enumerate<I> as Iterator>::next` with its backward function,
+  `next_none`, `next_some`, `next_fail`, `next_inner_fail`, `next_inner_div`, `back_apply`; 2,197
+  vectors.
+- `core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all`:
+  `<IterMut<'a, T> as Iterator>::all`, `all_val` (with `allScan_val`); 2,197 vectors.
+
+Each is characterised on every input, and compared with the Rust standard library on the 4,394
+calls of `tests/rustcore/vectors_itermut.tsv`, produced by `rustc` 1.98.0 from
 `tests/rustcore/gen_itermut.rs` (`k` calls of `next` on `iter_mut().enumerate()` with a write
-through each yielded borrow; `k` calls of `next` then `all`; every slice over `{0, 1, 2,
-u64::MAX}` up to length 3, edge values, 200 slices of the linear congruential generator) and
-compared by `tests/rustcore/CompareIterMut.lean`; no call differs.
-
-| Rust function | Model (`RustCore.`…) | Characterisation | Vectors |
-|---|---|---|---:|
-| the `Iterator` trait for an iterator of mutable borrows (`next`, `enumerate`, `all`) | `IteratorMut` (record) | the fields of the instance | 4,394 |
-| `Iterator::enumerate` (provided method) | `IteratorMut.enumerate.trait_default` | `_eq` | 2,197 |
-| `<Enumerate<I> as Iterator>::next`, with its backward function | `IteratorEnumerateMut.next` | `next_none`, `next_some`, `next_fail`, `next_inner_fail`, `next_inner_div`, `back_apply` | 2,197 |
-| `<IterMut<'a, T> as Iterator>::all` | `core.slice.iter.IterMut.Insts.CoreIterTraitsIteratorIteratorMutAT.all` | `all_val` (with `allScan_val`) | 2,197 |
-
-What is trusted for these models: that the characterisation states the documented Rust
-behaviour (tested on the vectors, not proven), and that the record the translator builds for
-`IterMut` calls them where the Rust calls the trait's methods. The model of `all` gives each
-element to the closure by value (the translated closure type has no backward function): a
-closure that writes through the borrow it receives is not modelled; no engine function at
-5b65de6c that these rows reach calls `all` on an `IterMut` (the loop of `read_u64_array` uses
-`next` and `enumerate` only).
+through each yielded borrow; `k` calls of `next` then `all`; every slice over `{0, 1, 2, u64::MAX}`
+up to length 3, edge values, 200 slices of the linear congruential generator) and compared by
+`tests/rustcore/CompareIterMut.lean`; no call differs. What is trusted: that the characterisation
+states the documented Rust behaviour (tested on the vectors, not proven), and that the record the
+translator builds for `IterMut` calls them where the Rust calls the trait's methods. The model of
+`all` gives each element to the closure by value (the translated closure type has no backward
+function): a closure that writes through the borrow it receives is not modelled; no engine
+function at 5b65de6c that these rows reach calls `all` on an `IterMut` (the loop of
+`read_u64_array` uses `next` and `enumerate` only).
 
 ### 4. Hand models of Rust code that Aeneas did not translate faithfully
 
