@@ -429,3 +429,4 @@ Spec.OracleFrontierTotal
 Interface.OracleFrontierTotal
 Interface.U256Total
 Interface.RingPlanTotal
+Interface.OracleAdmitTotal
