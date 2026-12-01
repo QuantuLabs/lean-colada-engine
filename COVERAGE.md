@@ -16,16 +16,16 @@ its file in that tree, so that a reader with the extraction can find it.
 | Column | Functions |
 |---|---:|
 | Proven | 244 |
-| Proven, on shared models of Rust `core` | 287 |
+| Proven, on shared models of Rust `core` | 288 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 11 |
+| One direction | 10 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
 
-Rows on shared models of Rust `core` that rest only on compared models: 287 of 287.
+Rows on shared models of Rust `core` that rest only on compared models: 288 of 288.
 
 | Rust module | Functions | Proven | Proven, on shared models of Rust `core` | For a stated domain | Under a stated hypothesis | On a hand-written model | One direction | On a rewritten form | Not proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -35,7 +35,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 287 of 2
 | `accounting::position` | 7 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::ring` | 5 | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 |
 | `accounting::solvency` | 38 | 17 | 21 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::terminal` | 20 | 10 | 9 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `accounting::terminal` | 20 | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting` (`mod.rs`) | 12 | 10 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `convert` | 13 | 3 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `cross` | 8 | 2 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -174,7 +174,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 287 of 2
 | `accounting/solvency.rs` | 953 | `crowd_premium_quote_e6` | Proven, on shared models of Rust `core` | `CL.Inst.premium_bind` | `CL/Inst.lean` |  |
 | `accounting/solvency.rs` | 1002 | `crowd_premium_quote_e6_at` | Proven, on shared models of Rust `core` | `CP.Inst.refines` | `CP/Inst.lean` | for a shift below 128 and a nonzero width divisor, the only way it is called |
 | `accounting/terminal.rs` | 4 | `candidate_enter_terminal_observation_only_vnext` | Proven, on shared models of Rust `core` | `P1.InstTEE.answer` | `P1/InstTEE.lean` |  |
-| `accounting/terminal.rs` | 39 | `candidate_enter_terminal_margin_vnext` | One direction | `Headline.BucketRing.enter_answer` | `P1/InstBkR.lean` | the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated |
+| `accounting/terminal.rs` | 39 | `candidate_enter_terminal_margin_vnext` | Proven, on shared models of Rust `core` | `FIX8.MarginRB.enter_total` | `FIX8/MarginRB.lean` |  |
 | `accounting/terminal.rs` | 62 | `plan_terminal_collect_vnext` | Proven, on shared models of Rust `core` | `RXE.TCI.refines` | `RXE/TCI.lean` |  |
 | `accounting/terminal.rs` | 210 | `apply_terminal_collect_margin_plan_vnext` | Proven | `Instances.ExitApply.refines` | `Instances/ExitApply.lean` |  |
 | `accounting/terminal.rs` | 223 | `apply_terminal_collect_bucket_plan_vnext` | Proven | `Instances.ExitApply.refines` | `Instances/ExitApply.lean` |  |

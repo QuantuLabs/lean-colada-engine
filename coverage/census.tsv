@@ -174,7 +174,7 @@ accounting/solvency.rs	939	backing_share	plain		CP.Limb.backing_share_any	CP/Sha
 accounting/solvency.rs	953	crowd_premium_quote_e6	core models	yes	CL.Inst.premium_bind	CL/Inst.lean	
 accounting/solvency.rs	1002	crowd_premium_quote_e6_at	core models	yes	CP.Inst.refines	CP/Inst.lean	for a shift below 128 and a nonzero width divisor, the only way it is called
 accounting/terminal.rs	4	candidate_enter_terminal_observation_only_vnext	core models	yes	P1.InstTEE.answer	P1/InstTEE.lean	
-accounting/terminal.rs	39	candidate_enter_terminal_margin_vnext	one direction		Headline.BucketRing.enter_answer	P1/InstBkR.lean	the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated
+accounting/terminal.rs	39	candidate_enter_terminal_margin_vnext	core models	yes	FIX8.MarginRB.enter_total	FIX8/MarginRB.lean	
 accounting/terminal.rs	62	plan_terminal_collect_vnext	core models	yes	RXE.TCI.refines	RXE/TCI.lean	
 accounting/terminal.rs	210	apply_terminal_collect_margin_plan_vnext	plain		Instances.ExitApply.refines	Instances/ExitApply.lean	
 accounting/terminal.rs	223	apply_terminal_collect_bucket_plan_vnext	plain		Instances.ExitApply.refines	Instances/ExitApply.lean	
