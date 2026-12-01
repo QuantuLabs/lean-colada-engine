@@ -549,10 +549,10 @@ Rows on shared models of Rust `core` that rest only on compared models: 284 of 2
 | `state/cross.rs` | 211 | `CrossAllocationVNext::reserved_invalid` | Proven | `H2.Cross.reserved_invalid_refines` | `H2/Cross.lean` |  |
 | `state/cross.rs` | 220 | `CrossAllocationVNext::pending_return_invalid` | Proven | `H2.Cross.pending_return_invalid_refines` | `H2/Cross.lean` |  |
 | `state/cross.rs` | 226 | `CrossAllocationVNext::swept_invalid` | Proven | `H2.Cross.swept_invalid_refines` | `H2/Cross.lean` |  |
-| `state/cross.rs` | 235 | `read_array32` | Proven | `P3.CrossADec.read_array32_eq` | `P3/CrossADec.lean` |  |
-| `state/cross.rs` | 244 | `read_u64` | Proven | `P3.CrossADec.read_u64_eq` | `P3/CrossADec.lean` |  |
+| `state/cross.rs` | 235 | `read_array32` | Proven | `FIX9.CrossBytes.read_array32_total` | `FIX9/CrossBytes.lean` |  |
+| `state/cross.rs` | 244 | `read_u64` | Proven | `FIX9.CrossBytes.read_u64_total` | `FIX9/CrossBytes.lean` |  |
 | `state/cross.rs` | 255 | `write_array32` | One direction | `P3.CrossAEnc.step32` | `P3/CrossAEnc.lean` | stated for a write inside the slice; the length of the returned slice is not stated |
-| `state/cross.rs` | 260 | `write_u64` | Proven | `P3.CrossAEnc.step64` | `P3/CrossAEnc.lean` |  |
+| `state/cross.rs` | 260 | `write_u64` | Proven | `FIX9.CrossBytes.write_u64_total` | `FIX9/CrossBytes.lean` |  |
 | `state/episode.rs` | 38 | `VNextEpisodeCarry::encode` | Proven | `P12.EpisodeEnc.encode_spec` | `P12/EpisodeEnc.lean` |  |
 | `state/episode.rs` | 84 | `VNextEpisodeCarry::decode` | Proven, on shared models of Rust `core` | `P12.EpisodeDec.decode_spec` | `P12/EpisodeDec.lean` |  |
 | `state/episode.rs` | 118 | `VNextEpisodeCarry::net_pnl_quote_e6` | Proven, on shared models of Rust `core` | `P12.EpisodeDec.net_pnl_spec` | `P12/EpisodeDec.lean` |  |
@@ -586,7 +586,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 284 of 2
 | `state/matcher.rs` | 760 | `u64_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecRW.u64_at_eq` | `RealEquiv/StateCodecRW.lean` |  |
 | `state/matcher.rs` | 765 | `i64_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecMatcher.i64_at_eq` | `RealEquiv/StateCodecMatcher.lean` |  |
 | `state/matcher.rs` | 770 | `u128_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecRW.u128_at_eq` | `RealEquiv/StateCodecRW.lean` |  |
-| `state/matcher.rs` | 775 | `zeros` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecMatcher.zeros_eq` | `RealEquiv/StateCodecMatcher.lean` |  |
+| `state/matcher.rs` | 775 | `zeros` | Proven, on shared models of Rust `core` | `FIX9.MatcherZeros.zeros_total` | `FIX9/MatcherZeros.lean` |  |
 | `state/matcher.rs` | 781 | `header` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecMatcher.header_eq` | `RealEquiv/StateCodecMatcher.lean` |  |
 | `state/matcher.rs` | 798 | `put` | Proven | `DOM3.MatcherStops.put_total` | `DOM3/MatcherStops.lean` |  |
 | `state/matcher.rs` | 803 | `put_u16` | Proven | `DOM3.MatcherStops.put_u16_total` | `DOM3/MatcherStops.lean` |  |
@@ -595,9 +595,9 @@ Rows on shared models of Rust `core` that rest only on compared models: 284 of 2
 | `state/matcher.rs` | 818 | `put_u64` | Proven | `DOM3.MatcherStops.put_u64_total` | `DOM3/MatcherStops.lean` |  |
 | `state/matcher.rs` | 823 | `put_i64` | Proven | `DOM3.MatcherStops.put_i64_total` | `DOM3/MatcherStops.lean` |  |
 | `state/matcher.rs` | 828 | `put_u128` | Proven | `DOM3.MatcherStops.put_u128_total` | `DOM3/MatcherStops.lean` |  |
-| `state/orders.rs` | 106 | `OrderFrontierVNext::encode` | Proven | `DC3.OrdersDecode.frontier_encode_ok` | `DC3/OrdersDecode.lean` |  |
+| `state/orders.rs` | 106 | `OrderFrontierVNext::encode` | Proven | `FIX9.OrdersEncode.frontier_encode_total` | `FIX9/OrdersEncode.lean` |  |
 | `state/orders.rs` | 130 | `OrderFrontierVNext::decode` | Proven, on shared models of Rust `core` | `DC3.OrdersDecode.order_frontier_decode_spec` | `DC3/OrdersDecode.lean` |  |
-| `state/orders.rs` | 152 | `PositionOrdersVNext::encode` | Proven | `DC3.OrdersDecode.position_encode_ok` | `DC3/OrdersDecode.lean` |  |
+| `state/orders.rs` | 152 | `PositionOrdersVNext::encode` | Proven | `FIX9.OrdersEncode.position_encode_total` | `FIX9/OrdersEncode.lean` |  |
 | `state/orders.rs` | 184 | `PositionOrdersVNext::decode` | Proven, on shared models of Rust `core` | `DC3.OrdersDecode.position_orders_decode_spec` | `DC3/OrdersDecode.lean` |  |
 | `state/orders.rs` | 209 | `OrderIntentVNext::encode` | Proven | `P3.OrdIEnc.encode_spec` | `P3/OrdIEnc.lean` |  |
 | `state/orders.rs` | 300 | `OrderIntentVNext::decode` | Proven, on shared models of Rust `core` | `P3.OrdIDec.decode_spec` | `P3/OrdIDec.lean` |  |
@@ -606,15 +606,15 @@ Rows on shared models of Rust `core` that rest only on compared models: 284 of 2
 | `state/orders.rs` | 375 | `OrderIntentVNext::close_trigger_invalid` | Proven | `H2.Orders.close_trigger_invalid_refines` | `H2/Orders.lean` |  |
 | `state/orders.rs` | 386 | `header` | Proven, on shared models of Rust `core` | `DC3.OrdersDecode.header_eq` | `DC3/OrdersDecode.lean` |  |
 | `state/orders.rs` | 394 | `zero` | Proven, on shared models of Rust `core` | `P3.OrdIW.zero_eq` | `P3/OrdIW.lean` |  |
-| `state/orders.rs` | 402 | `put16` | Proven | `P3.OrdIW.put16_eq` | `P3/OrdIW.lean` |  |
-| `state/orders.rs` | 407 | `put64` | Proven | `P3.OrdIW.put64_eq` | `P3/OrdIW.lean` |  |
-| `state/orders.rs` | 412 | `put_i64` | Proven | `P3.OrdIW.put_i64_eq` | `P3/OrdIW.lean` |  |
-| `state/orders.rs` | 417 | `put32` | Proven | `P3.OrdIW.put32_eq` | `P3/OrdIW.lean` |  |
-| `state/orders.rs` | 422 | `get16` | Proven | `P3.OrdIW.get16_eq` | `P3/OrdIW.lean` |  |
-| `state/orders.rs` | 431 | `get64` | Proven | `P3.OrdIW.get64_eq` | `P3/OrdIW.lean` |  |
-| `state/orders.rs` | 440 | `get_i64` | Proven | `P3.OrdIW.get_i64_eq` | `P3/OrdIW.lean` |  |
-| `state/orders.rs` | 449 | `get32` | Proven | `P3.OrdIW.get32_eq` | `P3/OrdIW.lean` |  |
+| `state/orders.rs` | 402 | `put16` | Proven | `FIX9.OrdersBytes.put16_total` | `FIX9/OrdersBytes.lean` |  |
+| `state/orders.rs` | 407 | `put64` | Proven | `FIX9.OrdersBytes.put64_total` | `FIX9/OrdersBytes.lean` |  |
+| `state/orders.rs` | 412 | `put_i64` | Proven | `FIX9.OrdersBytes.put_i64_total` | `FIX9/OrdersBytes.lean` |  |
+| `state/orders.rs` | 417 | `put32` | Proven | `FIX9.OrdersBytes.put32_total` | `FIX9/OrdersBytes.lean` |  |
+| `state/orders.rs` | 422 | `get16` | Proven | `FIX9.OrdersBytes.get16_total` | `FIX9/OrdersBytes.lean` |  |
+| `state/orders.rs` | 431 | `get64` | Proven | `FIX9.OrdersBytes.get64_total` | `FIX9/OrdersBytes.lean` |  |
+| `state/orders.rs` | 440 | `get_i64` | Proven | `FIX9.OrdersBytes.get_i64_total` | `FIX9/OrdersBytes.lean` |  |
+| `state/orders.rs` | 449 | `get32` | Proven | `FIX9.OrdersBytes.get32_total` | `FIX9/OrdersBytes.lean` |  |
 | `state/reward.rs` | 30 | `CloseRewardVNext::encode` | Proven | `P3.RewardEnc.encode_spec` | `P3/RewardEnc.lean` |  |
 | `state/reward.rs` | 56 | `CloseRewardVNext::decode` | Proven, on shared models of Rust `core` | `P3.RewardDec.decode_spec` | `P3/RewardDec.lean` |  |
-| `state/reward.rs` | 84 | `read_array` | Proven | `P3.RewardDec.read_array_eq` | `P3/RewardDec.lean` |  |
-| `state/reward.rs` | 93 | `read_u64` | Proven | `P3.RewardDec.read_u64_eq` | `P3/RewardDec.lean` |  |
+| `state/reward.rs` | 84 | `read_array` | Proven | `FIX9.RewardBytes.read_array_total` | `FIX9/RewardBytes.lean` |  |
+| `state/reward.rs` | 93 | `read_u64` | Proven | `FIX9.RewardBytes.read_u64_total` | `FIX9/RewardBytes.lean` |  |
