@@ -20,7 +20,9 @@ open RealSpec.Quote
 /-- `degraded_quote` (execution.rs:336): the parent quote at the carried price, saturating, any
     refusal reported as `VNextArithmetic` (58); then the closeout bound at the carried price with
     the quote's next inventory skew and oracle premium, and the quote's spread and execution
-    price, its refusal code kept. -/
+    price, its refusal code kept. The specification of `degraded_quote` at commit 8f7606dd; no
+    public statement uses it (the statements of `Interface.Quote` use
+    `RealSpec.QuoteM.degradedQuoteQ32`). -/
 def degradedQuote (m : Market) (carried depth : Nat) (skew prem : Int) (vol : Nat) (delta : Int) :
     Except Nat (Quote × Nat) :=
   match quoteExecution m ⟨carried, depth, skew, prem, vol⟩ delta true with
