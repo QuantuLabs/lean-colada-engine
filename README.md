@@ -27,13 +27,15 @@ per function, with the theorem that proves it.
 
 ## How it is proven
 
-The Rust source is translated to Lean by Charon and Aeneas. For each function, a specification is
-written in plain Lean, and a theorem proves that the translated function equals it: for every
-input, the value it returns and the exact error it raises. Properties of the rules themselves, such
+The Rust source is translated to Lean by [Charon](https://aeneasverif.github.io/charon) and
+[Aeneas](https://aeneasverif.github.io/), a verification toolchain for Rust whose translation is
+formalized and published (references below). For each function, a specification is written in
+plain Lean, and a theorem proves that the translated function equals it: for every input, the
+value it returns and the exact error it raises. Properties of the rules themselves, such
 as the conservation of collateral across funding, are then proven on the specifications
 (`THEOREMS.md`).
 
-Every proof is checked by the Lean kernel. `scripts/check.sh` rebuilds the repository from a fresh
+Every proof is checked by the kernel of [Lean 4](https://lean-lang.org). `scripts/check.sh` rebuilds the repository from a fresh
 clone and refuses `sorry`, `admit`, a declared axiom, `native_decide`, and any theorem that depends
 on an axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -138,6 +140,17 @@ with the extraction (`TRUST.md`, section 2), under the same rules.
 - `THEOREMS.md`: the headline theorems.
 - `TRUST.md`: what the proofs rely on.
 - `NOTES.md`: statements and limits outside the census.
+
+## References
+
+- Son Ho and Jonathan Protzenko, [Aeneas: Rust Verification by Functional
+  Translation](https://dl.acm.org/doi/abs/10.1145/3547647), ICFP 2022.
+- Son Ho, Aymeric Fromherz and Jonathan Protzenko, [Sound Borrow-Checking for Rust via Symbolic
+  Semantics](https://dl.acm.org/doi/10.1145/3674640), ICFP 2024.
+- [Mathlib](https://github.com/leanprover-community/mathlib4), the mathematical library of Lean 4,
+  used by the proofs.
+- Related work on Solana in Lean: [lean-svm](https://github.com/aeyakovenko/lean-svm) and
+  [Solanalib](https://github.com/solana-foundation/leanprover-solanalib).
 
 ## History
 
