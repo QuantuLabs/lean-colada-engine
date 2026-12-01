@@ -92,7 +92,8 @@ list below gives every other limit, once.
   state nothing about it; the census row of `feed_depth_usd` cites its statement on every account.
 - The episode readers `read_u64` and `read_i64` (`state/episode.rs:136`, `:147`): their census rows
   cite the statement for an offset with `offset + 8` at most `usize::MAX`.
-- `t1` on data shorter than 140 bytes: it panics (`Headline.Readers.t1_short_panics`).
+- That the callers of `t1` pass at least 140 bytes; on shorter data `t1` panics
+  (`Headline.Readers.t1_short_panics`).
 - `accounting::solvency::div_wide_digit` (`accounting/solvency.rs:869` at 5b65de6c) is stated for
   `high < divisor`, the only way its one caller, `div_wide`, calls it (section 5, item 163).
 - What the callers pass: `div_limbs` is stated for every divisor, and which divisors
