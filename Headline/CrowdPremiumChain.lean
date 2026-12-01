@@ -6,6 +6,7 @@ Authors: Lean Colada Engine Contributors
 module
 public import Headline.CrowdPremiumBooked
 public import Spec.LiveLiability
+public import Interface.LiveLiability
 @[expose] public section
 
 /-!
@@ -28,7 +29,10 @@ the closure booked:
 * `premium_open_chain`, `premium_increase_chain`: the two composed, for an account read alike by
   the premium and by the candidates (`Agrees`): the own side's base the next call reads is the base
   the premium returned. The wrapper compares the two (collateral_vnext.rs:3298-3307) and refuses
-  with `StateVersionMismatch` when they differ; on these trades they do not.
+  with `StateVersionMismatch` when they differ; on these trades they do not;
+* `premium_open_chain_answer`, `premium_increase_chain_answer`: the same for the candidate that
+  `candidate_open_live_liability` or `candidate_resize_live_liability` returns, on any model of
+  `Interface.LiveLiability`.
 
 The hypothesis `t.longBase ≤ s.agg.base` (the gross floor base holds the long floor base) is an
 invariant of the account, not proven here. What only the wrapper does, not stated here: it takes
@@ -36,7 +40,8 @@ the position's entry price from the execution price, equal to the point when no 
 applies (collateral_vnext.rs:3253-3278); it builds the resized position with
 `candidate_increase_position_at` at the merged entry its closure assigned
 (`RealSpec.IncreaseAt.increaseAt_given_fields` gives that position's size and entry price); it
-writes the committed solvency account. Statements on the specifications only.
+writes the committed solvency account. Statements on the specifications, the last two on any
+model of the live liability's functions.
 -/
 
 namespace Headline.CrowdPremiumChain
@@ -486,5 +491,78 @@ theorem premium_increase_chain {q : Solv} {s : RealSpec.LiveLiability.Solv} (hq 
   obtain ⟨t, ht, htl, hown⟩ := own_agrees hq hx hc buy n point backing buy hl
   rw [hown] at hle hoa
   rw [resize_own buy sz entry n merged hp hpe hr hre hdir hsz hc ht htl hle h, hoa]
+
+/-! ## On any model of the live liability -/
+
+section Model
+open Aeneas Aeneas.Std Result
+
+/-- `openLive` refuses an account and a position that do not name the same market. -/
+theorem openLive_same {s : RealSpec.LiveLiability.Solv} {same : Bool}
+    {p : RealSpec.PositionShape.Pos} {price : Nat} {index : Int} {cap : Nat} {c : Cand}
+    (h : openLive s same p price index cap = .ok c) : same = true := by
+  cases same with
+  | true => rfl
+  | false =>
+    unfold openLive at h
+    cases hf : fromSolvency s with
+    | error e => rw [hf] at h; cases h
+    | ok c0 => rw [hf] at h; simp at h
+
+/-- `resize` refuses an account and positions that do not name the same market. -/
+theorem resize_same {s : RealSpec.LiveLiability.Solv} {same : Bool}
+    {p r : RealSpec.PositionShape.Pos} {price : Nat} {index : Int} {cap : Option Nat} {c : Cand}
+    (h : resize s same p r price index cap = .ok c) : same = true := by
+  cases same with
+  | true => rfl
+  | false =>
+    unfold resize at h
+    cases hf : fromSolvency s with
+    | error e => rw [hf] at h; cases h
+    | ok c0 => rw [hf] at h; simp at h
+
+/-- `premium_open_chain` on any model of `Interface.LiveLiability`: when the model's
+    `candidate_open_live_liability` returns a candidate `C` for an account `S` read alike by the
+    premium and the position `P` the trade opens, the own side's base of `C` is the base the
+    premium returned. -/
+theorem premium_open_chain_answer {m : Interface.LiveLiability.Model}
+    (hm : Interface.LiveLiability.Refines m) {q : Solv} {S : m.S} {P : m.P}
+    (hq : Agrees q (m.solv S)) {buy : Bool} {n point backing f prem base : Nat}
+    {price : Std.U64} {index : Std.I128} {cap : Std.U64} {C : m.C} (hx : ¬ Exempt q f)
+    (he : (topAt q buy n point backing f true).early = none)
+    (hprem : premium q buy n point backing f true (ownAfter ⟨false, buy, n, point, none⟩) =
+      .ok (prem, base))
+    (hsize : (m.pos P).size = if buy then (n : Int) else -(n : Int)) (hn : 0 < n)
+    (hentry : (m.pos P).entryPrice = point)
+    (hl : ∀ t, (m.solv S).side = some t → t.longBase ≤ (m.solv S).agg.base)
+    (h : m.open_live S P price index cap = ok (.Ok C)) :
+    ownOf buy (m.cand C) = some base := by
+  have hs := (hm.open_live S P price index cap).ok_spec h
+  rw [openLive_same hs] at hs
+  exact premium_open_chain hq hx he hprem hsize hn hentry hl hs
+
+/-- `premium_increase_chain` on any model of `Interface.LiveLiability`: when the model's
+    `candidate_resize_live_liability` returns a candidate `C` for an account `S` read alike by the
+    premium, the open position `P` and the resized position `Q`, the own side's base of `C` is the
+    base the premium returned. -/
+theorem premium_increase_chain_answer {m : Interface.LiveLiability.Model}
+    (hm : Interface.LiveLiability.Refines m) {q : Solv} {S : m.S} {P Q : m.P}
+    (hq : Agrees q (m.solv S)) {buy : Bool} {n point backing f prem base : Nat} {sz : Int}
+    {entry merged : Nat} {price : Std.U64} {index : Std.I128} {cap : Option Std.U64} {C : m.C}
+    (hx : ¬ Exempt q f) (he : (topAt q buy n point backing f buy).early = none)
+    (hprem : premium q buy n point backing f buy
+      (ownAfter ⟨true, buy, n, point, some (sz, entry)⟩) = .ok (prem, base))
+    (hmerged : entryPrice sz.natAbs entry n (sz.natAbs + n) point buy = .ok merged)
+    (hp : (m.pos P).size = sz) (hpe : (m.pos P).entryPrice = entry)
+    (hr : (m.pos Q).size = if buy then sz + n else sz - n) (hre : (m.pos Q).entryPrice = merged)
+    (hdir : 0 < sz ↔ buy = true) (hsz : sz ≠ 0)
+    (hl : ∀ t, (m.solv S).side = some t → t.longBase ≤ (m.solv S).agg.base)
+    (h : m.resize S P Q price index cap = ok (.Ok C)) :
+    ownOf buy (m.cand C) = some base := by
+  have hs := (hm.resize S P Q price index cap).ok_spec h
+  rw [resize_same hs] at hs
+  exact premium_increase_chain hq hx he hprem hmerged hp hpe hr hre hdir hsz hl hs
+
+end Model
 
 end Headline.CrowdPremiumChain
