@@ -514,8 +514,6 @@ theorem fills_telescope (D z : Nat) (fs : List (AtIn × Nat)) (t : Nat) (hc : Ch
   rw [payAll_chain D z fs t hc h]
   exact ⟨chainCost_ge D z _, chainCost_rising D z _⟩
 
-/-! ## Carried to the extraction -/
-
 /-! ## `backing_share` on every input -/
 
 /-- `backingShareAny` is `floor(B × bps / 10,000)` whenever that is below `2^64`. -/
@@ -536,6 +534,43 @@ theorem backingShare_le (b bps : Nat) (h : bps ≤ 10000) : backingShare b bps �
   unfold backingShare
   calc b * bps / 10000 ≤ b * 10000 / 10000 := Nat.div_le_div_right (Nat.mul_le_mul_left _ h)
     _ = b := Nat.mul_div_cancel b (by decide)
+
+/-! ## Carried to the extraction -/
+
+/-- A call of the extracted `crowd_premium_quote_e6_at` that lands: its arguments, no early
+    return, its closure (any type, any instance, any value) answering the base after `v` at the own
+    side's base, and its answer `Ok (p, b)`. -/
+structure Landed (m : Interface.CrowdPremium.Model) where
+  side : m.S
+  gross_base : Std.U128
+  gross_entry : Std.U64
+  buy : Bool
+  notional : Std.U64
+  point : Std.U64
+  backing : Std.U64
+  field_bps : Std.U16
+  certified : Bool
+  shift : Std.U32
+  divisor : Std.U64
+  v : Std.U128
+  p : Std.U64
+  b : Std.U128
+  T : Type
+  inst : core.ops.function.FnOnce T Std.U128 (core.result.Result Std.U128 m.E)
+  own_after : T
+  hs : shift.val < 128
+  hd : divisor.val ≠ 0
+  early : (m.atIn side gross_base gross_entry buy notional point backing field_bps certified shift
+    divisor).early = none
+  closure : ∀ x : Std.U128, x.val = (m.atIn side gross_base gross_entry buy notional point backing
+    field_bps certified shift divisor).own → inst.call_once own_after x = ok (.Ok v)
+  answer : m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
+    field_bps certified own_after shift divisor = ok (.Ok (p, b))
+
+/-- A landed call's arguments as numbers. -/
+def Landed.i {m : Interface.CrowdPremium.Model} (f : Landed m) : AtIn :=
+  m.atIn f.side f.gross_base f.gross_entry f.buy f.notional f.point f.backing f.field_bps
+    f.certified f.shift f.divisor
 
 section Carried
 open Interface.CrowdPremium
@@ -663,6 +698,152 @@ theorem extracted_backing_share (b : Std.U64) (bps : Std.U16)
     (h : b.val * bps.val / 10000 < 2 ^ 64) :
     ∃ r, m.backing_share b bps = ok r ∧ r.val = backingShare b.val bps.val :=
   (hm.backing_share_any b bps).1 _ (backingShareAny_eq _ _ h)
+
+/-- On the extraction, no early return, the closure answering `v`: when the lead does not grow,
+    `crowd_premium_quote_e6_at` answers `Ok (0, v)`. -/
+theorem extracted_at_no_growth (side : m.S) (gross_base : Std.U128) (gross_entry : Std.U64)
+    (buy : Bool) (notional point backing : Std.U64) (field_bps : Std.U16) (certified : Bool)
+    (own_after : T0) (shift : Std.U32) (divisor : Std.U64) (v : Std.U128)
+    (hs : shift.val < 128) (hd : divisor.val ≠ 0)
+    (he : (m.atIn side gross_base gross_entry buy notional point backing field_bps certified shift
+      divisor).early = none)
+    (hc : ∀ x : Std.U128, x.val = (m.atIn side gross_base gross_entry buy notional point backing
+      field_bps certified shift divisor).own → inst.call_once own_after x = ok (.Ok v))
+    (hl : (m.atIn side gross_base gross_entry buy notional point backing field_bps certified shift
+      divisor).leadAfter v.val ≤ (m.atIn side gross_base gross_entry buy notional point backing
+      field_bps certified shift divisor).leadBefore) :
+    ∃ r, m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
+      field_bps certified own_after shift divisor = ok (.Ok r) ∧ rd r = (0, v.val) :=
+  Interface.Refines.spec_ok (extracted_at_after hm inst side gross_base gross_entry buy notional
+    point backing field_bps certified own_after shift divisor v hs hd he hc) (after_no_growth _ hl)
+
+/-- On the extraction, no early return, the closure answering `v`: when the lead after is worth at
+    most the free lead `H`, `crowd_premium_quote_e6_at` answers `Ok (0, v)`. -/
+theorem extracted_at_within_free (side : m.S) (gross_base : Std.U128) (gross_entry : Std.U64)
+    (buy : Bool) (notional point backing : Std.U64) (field_bps : Std.U16) (certified : Bool)
+    (own_after : T0) (shift : Std.U32) (divisor : Std.U64) (v : Std.U128)
+    (hs : shift.val < 128) (hd : divisor.val ≠ 0)
+    (he : (m.atIn side gross_base gross_entry buy notional point backing field_bps certified shift
+      divisor).early = none)
+    (hc : ∀ x : Std.U128, x.val = (m.atIn side gross_base gross_entry buy notional point backing
+      field_bps certified shift divisor).own → inst.call_once own_after x = ok (.Ok v))
+    (hw : pointValue ((m.atIn side gross_base gross_entry buy notional point backing field_bps
+      certified shift divisor).leadAfter v.val) point.val ≤ (m.atIn side gross_base gross_entry buy
+      notional point backing field_bps certified shift divisor).free) :
+    ∃ r, m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
+      field_bps certified own_after shift divisor = ok (.Ok r) ∧ rd r = (0, v.val) :=
+  Interface.Refines.spec_ok (extracted_at_after hm inst side gross_base gross_entry buy notional
+    point backing field_bps certified own_after shift divisor v hs hd he hc) (after_within_free _ hw)
+
+/-- On the extraction, no early return, the closure answering `v`: every `Ok (p, b)` answer of
+    `crowd_premium_quote_e6_at` has `p = floor(z1² / D) − floor(z0² / D)` and `b = v`. -/
+theorem extracted_at_formula (side : m.S) (gross_base : Std.U128) (gross_entry : Std.U64)
+    (buy : Bool) (notional point backing : Std.U64) (field_bps : Std.U16) (certified : Bool)
+    (own_after : T0) (shift : Std.U32) (divisor : Std.U64) (v : Std.U128)
+    (hs : shift.val < 128) (hd : divisor.val ≠ 0)
+    (he : (m.atIn side gross_base gross_entry buy notional point backing field_bps certified shift
+      divisor).early = none)
+    (hc : ∀ x : Std.U128, x.val = (m.atIn side gross_base gross_entry buy notional point backing
+      field_bps certified shift divisor).own → inst.call_once own_after x = ok (.Ok v))
+    (r : Std.U64 × Std.U128)
+    (hr : m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
+      field_bps certified own_after shift divisor = ok (.Ok r)) :
+    r.1.val = (m.atIn side gross_base gross_entry buy notional point backing field_bps certified
+      shift divisor).cost v.val ∧ r.2 = v := by
+  have h := Interface.Refines.ok_spec (extracted_at_after hm inst side gross_base gross_entry buy
+    notional point backing field_bps certified own_after shift divisor v hs hd he hc) hr
+  obtain ⟨h1, h2⟩ := after_ok _ h
+  exact ⟨h1, UScalar.val_eq_imp _ _ h2⟩
+
+/-- On the extraction, no early return, the closure answering `v`: `crowd_premium_quote_e6_at`
+    refuses exactly when the lead and its excess grow and `z1 ≥ 2^55` or the premium is `2^64` or
+    more, and then with 36 (`ExecutionBoundsExceeded`). -/
+theorem extracted_at_refused (side : m.S) (gross_base : Std.U128) (gross_entry : Std.U64)
+    (buy : Bool) (notional point backing : Std.U64) (field_bps : Std.U16) (certified : Bool)
+    (own_after : T0) (shift : Std.U32) (divisor : Std.U64) (v : Std.U128)
+    (hs : shift.val < 128) (hd : divisor.val ≠ 0)
+    (he : (m.atIn side gross_base gross_entry buy notional point backing field_bps certified shift
+      divisor).early = none)
+    (hc : ∀ x : Std.U128, x.val = (m.atIn side gross_base gross_entry buy notional point backing
+      field_bps certified shift divisor).own → inst.call_once own_after x = ok (.Ok v)) :
+    let i := m.atIn side gross_base gross_entry buy notional point backing field_bps certified shift
+      divisor
+    (∀ e, m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
+        field_bps certified own_after shift divisor = ok (.Err e) →
+      m.code e = executionBoundsExceeded ∧ i.leadBefore < i.leadAfter v.val ∧
+        i.excessBefore < i.excessAfter v.val ∧
+        (2 ^ 55 ≤ i.excessAfter v.val ∨ 2 ^ 64 ≤ i.cost v.val)) ∧
+    (i.leadBefore < i.leadAfter v.val ∧ i.excessBefore < i.excessAfter v.val ∧
+        (2 ^ 55 ≤ i.excessAfter v.val ∨ 2 ^ 64 ≤ i.cost v.val) →
+      ∃ e, m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
+        field_bps certified own_after shift divisor = ok (.Err e) ∧
+        m.code e = executionBoundsExceeded) := by
+  intro i
+  have hr := extracted_at_after hm inst side gross_base gross_entry buy notional point backing
+    field_bps certified own_after shift divisor v hs hd he hc
+  refine ⟨fun e hx => (after_error i).1 (Interface.Refines.err_spec hr hx), fun h => ?_⟩
+  exact Interface.Refines.spec_err hr ((after_error i).2 ⟨rfl, h⟩)
+
+/-- On the extraction, monotone in the base after: two closure values whose calls answer `v ≤ v'`
+    (no early return): when both land, the first premium is at most the second; the second is
+    refused, with the same error, whenever the first is. -/
+theorem extracted_at_mono (side : m.S) (gross_base : Std.U128) (gross_entry : Std.U64)
+    (buy : Bool) (notional point backing : Std.U64) (field_bps : Std.U16) (certified : Bool)
+    (own_after own_after' : T0) (shift : Std.U32) (divisor : Std.U64) (v v' : Std.U128)
+    (hs : shift.val < 128) (hd : divisor.val ≠ 0)
+    (he : (m.atIn side gross_base gross_entry buy notional point backing field_bps certified shift
+      divisor).early = none)
+    (hc : ∀ x : Std.U128, x.val = (m.atIn side gross_base gross_entry buy notional point backing
+      field_bps certified shift divisor).own → inst.call_once own_after x = ok (.Ok v))
+    (hc' : ∀ x : Std.U128, x.val = (m.atIn side gross_base gross_entry buy notional point backing
+      field_bps certified shift divisor).own → inst.call_once own_after' x = ok (.Ok v'))
+    (hv : v.val ≤ v'.val) :
+    (∀ r r', m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point
+        backing field_bps certified own_after shift divisor = ok (.Ok r) →
+      m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
+        field_bps certified own_after' shift divisor = ok (.Ok r') → r.1.val ≤ r'.1.val) ∧
+    (∀ e, m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
+        field_bps certified own_after shift divisor = ok (.Err e) →
+      ∃ e', m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point
+        backing field_bps certified own_after' shift divisor = ok (.Err e') ∧ m.code e' = m.code e) := by
+  have hr := extracted_at_after hm inst side gross_base gross_entry buy notional point backing
+    field_bps certified own_after shift divisor v hs hd he hc
+  have hr' := extracted_at_after hm inst side gross_base gross_entry buy notional point backing
+    field_bps certified own_after' shift divisor v' hs hd he hc'
+  refine ⟨fun r r' h1 h2 => ?_, fun e h1 => ?_⟩
+  · exact after_mono _ hv (Interface.Refines.ok_spec hr h1) (Interface.Refines.ok_spec hr' h2)
+  · exact Interface.Refines.spec_err hr'
+      (after_error_mono _ hv (Interface.Refines.err_spec hr h1))
+
+/-- A landed call answers as the specification: `after` of its closure's answer. -/
+theorem landed_after (f : Landed m) : f.i.after f.v.val = .ok (f.p.val, f.v.val) := by
+  have h := Interface.Refines.ok_spec (extracted_at_after hm f.inst f.side f.gross_base
+    f.gross_entry f.buy f.notional f.point f.backing f.field_bps f.certified f.own_after f.shift
+    f.divisor f.v f.hs f.hd f.early f.closure) f.answer
+  have hb := (after_ok _ h).2
+  rw [Landed.i, h]
+  simp only [rd, hb]
+
+/-- The landed calls' premiums summed, as `payAll` of their arguments and closures' answers. -/
+theorem landed_payAll (fs : List (Landed m)) :
+    payAll (fs.map (fun f => (f.i, f.v.val))) = .ok (fs.map (fun f => f.p.val)).sum := by
+  induction fs with
+  | nil => rfl
+  | cons f fs ih =>
+    simp only [List.map_cons, payAll, landed_after hm f, ih, List.sum_cons]
+
+/-- Telescoping on the extraction: landed calls of `crowd_premium_quote_e6_at` chained at the width
+    `D` (each starts at the excess the previous one ended at) pay in total at least
+    `floor(z_end² / D) − floor(z_start² / D)`, the premium of one call from `z_start` to `z_end`,
+    and exactly that when the excess only grows. -/
+theorem extracted_fills_telescope (D z : Nat) (fs : List (Landed m))
+    (hc : Chained D z (fs.map (fun f => (f.i, f.v.val)))) :
+    stepCost D z (last z (ends (fs.map (fun f => (f.i, f.v.val))))) ≤
+        (fs.map (fun f => f.p.val)).sum ∧
+      (Rising z (ends (fs.map (fun f => (f.i, f.v.val)))) →
+        (fs.map (fun f => f.p.val)).sum =
+          stepCost D z (last z (ends (fs.map (fun f => (f.i, f.v.val)))))) :=
+  fills_telescope D z _ _ hc (landed_payAll hm fs)
 
 end Carried
 
