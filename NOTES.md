@@ -172,15 +172,15 @@ that is not 0 (`premium_refused_today_pays`).
 
 ## Functions on a length or no-overflow premise, stated on every input, at 5b65de6c
 
-Functions whose statement holds on a length or no-overflow premise are also stated outside it,
-with one theorem for every input: outside the premise the translated function stops, with the
-failure named. A total specification (`Spec/Stop.lean`) answers a value or the way the Rust
-function stops (an overflow of a checked arithmetic operation, an index at or past the end of a
-slice or an array, a range index outside a slice), and agrees with the existing specification
+The functions of the table below, whose statement holds on a length or no-overflow premise, are also
+stated outside it, with one theorem for every input: outside the premise the translated function
+stops, with the failure named. A total specification (`Spec/Stop.lean`) answers a value or the way
+the Rust function stops (an overflow of a checked arithmetic operation, an index at or past the end
+of a slice or an array, a range index outside a slice), and agrees with the existing specification
 inside the premise; `Interface/Stop.lean` reads an extracted function against it (a value as the
-answer's value, the translation's failure for a stop). That the translation fails this way at
-these operations is proven from the bodies of the translator's library. The total specifications
-take the largest `usize` as a parameter; the statements on the extractions take the translation's
+answer's value, the translation's failure for a stop). That the translation fails this way at these
+operations is proven from the bodies of the translator's library. The total specifications take the
+largest `usize` as a parameter; the statements on the extractions take the translation's
 `Usize.max`, whose width (`System.Platform.numBits`, 32 or 64) the translation leaves to the
 platform; a point that fixes the width says so. Each `Stops` structure states the outside of the
 premise, each `…_total` theorem joins it to the existing `Refines`, and each total specification
