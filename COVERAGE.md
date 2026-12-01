@@ -138,7 +138,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting/solvency.rs` | 4 | `observation_is_identity_shape` | Proven | `RealEquiv.Exit5S.identity_refines` | `RealEquiv/Exit5S.lean` |  |
 | `accounting/solvency.rs` | 22 | `validate_live_inactive_unlatched_solvency` | Proven, on shared models of Rust `core` | `FIX12.SolvRows.validate_live_total` | `FIX12/SolvRows.lean` |  |
 | `accounting/solvency.rs` | 41 | `validate_live_liability_candidate` | Proven | `RealEquiv.Exit5S.liability_refines` | `RealEquiv/Exit5S.lean` |  |
-| `accounting/solvency.rs` | 59 | `candidate_funding_accrual_vnext` | Proven, on shared models of Rust `core` | `RXD.InstFAR.answer` | `RXD/InstFAR.lean` |  |
+| `accounting/solvency.rs` | 59 | `candidate_funding_accrual_vnext` | Proven, on shared models of Rust `core` | `FIX12.SolvRows.funding_accrual_total` | `FIX12/SolvRows.lean` |  |
 | `accounting/solvency.rs` | 122 | `solvency_encodes_to` | Proven, on shared models of Rust `core` | `DC1.S.Solv.encodes_to_answer` | `DC1/S/Solv.lean` |  |
 | `accounting/solvency.rs` | 130 | `candidate_accept_joint_observation_secure_vnext` | Proven, on shared models of Rust `core` | `RXD.InstACR.answer` | `RXD/InstACR.lean` |  |
 | `accounting/solvency.rs` | 192 | `validate_live_close_full_solvency_plan` | Proven, on shared models of Rust `core` | `RealEquiv.Exit5C.close_live_refines` | `RealEquiv/Exit5C.lean` |  |
