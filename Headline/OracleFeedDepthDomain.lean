@@ -29,6 +29,9 @@ premise is read from that statement.
   of the bytes in place of the callee's answer.
 * `feed_depth_refusal_on`: every refusal of `feed_depth_usd` on the domain, a refusal of the live
   depth included, with no premise on the callee.
+* `domain_witness`, `classicLiveDepth_zeros651`, `feed_depth_zeros651`: on 651 zero bytes the
+  domain holds, the live depth of the specification refuses with `InvalidAccountData`, and
+  `feed_depth_usd` refuses with it.
 
 Not established here: anything outside the domain, where the three functions fail
 (`Interface.OracleFeedDepthDomain.FailsOutside`). In particular
@@ -338,5 +341,37 @@ theorem feed_depth_refusal_on (hc : Interface.OracleFeedDepth.Refines m)
 /-- The hypotheses of the theorems of this file hold for a concrete account: `zeros651` is in the
     domain. -/
 theorem domain_witness : Domain zeros651 := domain_zeros651
+
+/-- A witness of the premise of `live_err` and `feed_depth_live_error_on`: on 651 zero bytes, the
+    live depth of the specification refuses with `InvalidAccountData` (no row: the layout ends at
+    byte 1,558, not at the account's length). -/
+theorem classicLiveDepth_zeros651 :
+    RealSpec.OracleEvidence.classicLiveDepth (vals zeros651) =
+      .error RealSpec.OracleEvidence.INVALID_ACCOUNT_DATA := by
+  have hv : vals zeros651 = List.replicate 651 0 := by
+    simp only [vals, zeros651, Slice.from_val, List.map_replicate]
+    rfl
+  have hl : (List.replicate 651 (0 : Nat)).length = 651 := by rw [List.length_replicate]
+  have h649 : (List.replicate 651 (0 : Nat))[RealSpec.OracleEvidence.H_N]! = 0 := by
+    rw [RealSpec.OracleEvidence.H_N,
+      getElem!_pos (List.replicate 651 (0 : Nat)) 649 (by rw [hl]; decide),
+      List.getElem_replicate]
+  have h650 : (List.replicate 651 (0 : Nat))[RealSpec.OracleEvidence.H_S]! = 0 := by
+    rw [RealSpec.OracleEvidence.H_S,
+      getElem!_pos (List.replicate 651 (0 : Nat)) 650 (by rw [hl]; decide),
+      List.getElem_replicate]
+  rw [hv]
+  unfold RealSpec.OracleEvidence.classicLiveDepth RealSpec.OracleEvidence.layout
+  rw [h649, h650]
+  simp only [Nat.add_zero, List.range_zero, List.foldlM_nil, hl]
+  rfl
+
+/-- On 651 zero bytes, `feed_depth_usd` refuses with `InvalidAccountData`, for every minimum end
+    slot: the hypotheses of `feed_depth_live_error_on` hold together. -/
+theorem feed_depth_zeros651 (hc : Interface.OracleFeedDepth.Refines m)
+    (h : Interface.OracleFeedDepthDomain.Refines m) (minEnd : Std.U64) :
+    ∃ e, m.feed_depth_usd zeros651 minEnd = ok (.Err e) ∧
+      m.code e = RealSpec.OracleEvidence.INVALID_ACCOUNT_DATA :=
+  feed_depth_live_error_on hc h domain_zeros651 minEnd classicLiveDepth_zeros651
 
 end Headline.OracleFeedDepthDomain
