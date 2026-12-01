@@ -7,6 +7,7 @@ Authors: Lean Colada Engine Contributors
 module
 public import Interface.OracleFeedDepthDomain
 public import Headline.OracleFeedDepth
+public import Props.OracleEvidenceLayout
 
 /-! # Feed depth and live cap on the account domain, with no premise on the live depth
 
@@ -24,11 +25,13 @@ premise is read from that statement.
 * `feed_depth_not_ready_on`: a counted row whose window is not ready makes `feed_depth_usd` refuse,
   with no premise on the callee.
 * `feed_depth_live_error_on`, `feed_depth_six_on`, `feed_depth_nine_on`,
-  `feed_depth_first_row_on`, `feed_depth_config_missing_on`, `feed_depth_decimals_on`,
-  `feed_depth_lower_missing_on`, `feed_depth_conversion_on`: the condition on `classicLiveDepth`
-  of the bytes in place of the callee's answer.
+  `feed_depth_first_row_on`, `feed_depth_decimals_on`, `feed_depth_conversion_on`: the condition
+  on `classicLiveDepth` of the bytes in place of the callee's answer.
 * `feed_depth_refusal_on`: every refusal of `feed_depth_usd` on the domain, a refusal of the live
   depth included, with no premise on the callee.
+* `config_inside`, `lower_inside`, `config_inside_of_answer`, `lower_inside_of_answer`: after an
+  accepted live depth the configuration, and with the snapshot flag the lower bound, are inside
+  the data, so `feed_depth_usd` never refuses for a missing configuration or lower bound there.
 * `domain_witness`, `classicLiveDepth_zeros651`, `feed_depth_zeros651`: on 651 zero bytes the
   domain holds, the live depth of the specification refuses with `InvalidAccountData`, and
   `feed_depth_usd` refuses with it.
@@ -41,6 +44,10 @@ Not established here: anything outside the domain, where the three functions fai
 (`Interface.OracleFeedDepthDomain.FailsOutside`). In particular
 `Headline.OracleFeedDepth.feed_depth_short` takes an answer `Ok` of `classic_live_depth` on an
 account of at most 650 bytes, where the program's function fails: it has no counterpart here.
+`Headline.OracleFeedDepth.feed_depth_config_missing` and
+`Headline.OracleFeedDepth.feed_depth_lower_missing` have none either: their premises never hold
+together for a model stated on the domain and failing outside it (`config_inside_of_answer`,
+`lower_inside_of_answer`).
 -/
 
 @[expose] public section
@@ -227,20 +234,6 @@ theorem feed_depth_first_row_on (hc : Interface.OracleFeedDepth.Refines m)
   obtain ⟨live, hlive, -⟩ := live_ok h hx hl
   exact Headline.OracleFeedDepth.feed_depth_first_row hc x minEnd hlive hx.1 hr hpre hrc
 
-/-- On the domain, after accepted rows `(d, k)` from the live depth `depth` of the specification,
-    a configuration not inside the data makes `feed_depth_usd` refuse with `InvalidAccountData`. -/
-theorem feed_depth_config_missing_on (hc : Interface.OracleFeedDepth.Refines m)
-    (h : Interface.OracleFeedDepthDomain.Refines m) {x : Slice Std.U8} (hx : Domain x)
-    (minEnd : Std.U64) {depth : Nat}
-    (hl : RealSpec.OracleEvidence.classicLiveDepth (vals x) = .ok depth) {d k : Nat}
-    (hr : rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
-      depth 0 = .ok (d, k))
-    (hcf : (vals x).length < CONFIG_IMAGE + CONFIG_LEN) :
-    ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
-  obtain ⟨live, hlive, hv⟩ := live_ok h hx hl
-  subst hv
-  exact Headline.OracleFeedDepth.feed_depth_config_missing hc x minEnd hlive hx.1 hr hcf
-
 /-- On the domain, after accepted rows from the live depth `depth` of the specification, a
     configuration quoted neither in 6 decimals nor in 9 decimals with the snapshot flag set makes
     `feed_depth_usd` refuse with `InvalidAccountData`. -/
@@ -256,23 +249,6 @@ theorem feed_depth_decimals_on (hc : Interface.OracleFeedDepth.Refines m)
   obtain ⟨live, hlive, hv⟩ := live_ok h hx hl
   subst hv
   exact Headline.OracleFeedDepth.feed_depth_decimals hc x minEnd hlive hx.1 hr hcf h6 h9
-
-/-- On the domain, after accepted rows from the live depth `depth` of the specification, in 9
-    decimals with the snapshot flag set, a lower bound not inside the data makes `feed_depth_usd`
-    refuse with `InvalidInstructionData`. -/
-theorem feed_depth_lower_missing_on (hc : Interface.OracleFeedDepth.Refines m)
-    (h : Interface.OracleFeedDepthDomain.Refines m) {x : Slice Std.U8} (hx : Domain x)
-    (minEnd : Std.U64) {depth : Nat}
-    (hl : RealSpec.OracleEvidence.classicLiveDepth (vals x) = .ok depth) {d k : Nat}
-    (hr : rows (vals x) (le (bytes (vals x) MASK_AT 8)) minEnd.val (List.range (vals x)[H_N]!)
-      depth 0 = .ok (d, k))
-    (hcf : CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length) (h9 : (vals x)[CONFIG_IMAGE + 119]! = 9)
-    (hs0 : 0 < (vals x)[H_S]!)
-    (hlo : (vals x).length < ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER + 16) :
-    ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = INVALID_INSTRUCTION_DATA := by
-  obtain ⟨live, hlive, hv⟩ := live_ok h hx hl
-  subst hv
-  exact Headline.OracleFeedDepth.feed_depth_lower_missing hc x minEnd hlive hx.1 hr hcf h9 hs0 hlo
 
 /-- On the domain, after accepted rows `(d, k)` from the live depth `depth` of the specification,
     in 9 decimals with the snapshot flag set and the lower bound `L` inside the data, a conversion
@@ -298,7 +274,8 @@ theorem feed_depth_conversion_on (hc : Interface.OracleFeedDepth.Refines m)
     of the live depth of the specification; or, from an accepted live depth `depth`, the first
     refusing row, or, after accepted rows `(d, k)`, a missing configuration, a quotation in
     neither 6 nor 9 decimals with the snapshot flag, a missing lower bound, or a conversion that
-    refuses. -/
+    refuses. The missing configuration and the missing lower bound never occur: they contradict
+    the accepted live depth (`config_inside`, `lower_inside`). -/
 theorem feed_depth_refusal_on (hc : Interface.OracleFeedDepth.Refines m)
     (h : Interface.OracleFeedDepthDomain.Refines m) {x : Slice Std.U8} (hx : Domain x)
     (minEnd : Std.U64) {e : m.E} (he : m.feed_depth_usd x minEnd = ok (.Err e)) :
@@ -341,6 +318,108 @@ theorem feed_depth_refusal_on (hc : Interface.OracleFeedDepth.Refines m)
     · omega
     · exact Or.inr ⟨live.val, rfl, Or.inl hrow⟩
     · exact Or.inr ⟨live.val, rfl, Or.inr hrest⟩
+
+/-! ## The configuration and the lower bound after an accepted live depth -/
+
+/-- An accepted live depth of the specification has an accepted layout, which ends at the end of
+    the data: the end of the rows, `rowsEnd n s` with `n` byte 649 and `s` byte 650, is at most
+    the length. -/
+theorem rowsEnd_le_of_live {l : List Nat} {depth : Nat}
+    (hl : RealSpec.OracleEvidence.classicLiveDepth l = .ok depth) :
+    RealSpec.OracleEvidence.rowsEnd l[649]! l[650]! ≤ l.length := by
+  obtain ⟨⟨G, hG⟩, -⟩ := Props.OracleEvidenceLayout.classicLiveDepth_ok l depth hl
+  exact (Props.OracleEvidenceLayout.layout_ok l _ _ G hG).1
+
+/-- After an accepted live depth of the specification the configuration (325 bytes at 913) is
+    inside the data, which has at least 1,558 bytes. The premises of
+    `Headline.OracleFeedDepth.feed_depth_config_missing` on the live depth and on the length never
+    hold together on the domain. -/
+theorem config_inside {l : List Nat} {depth : Nat}
+    (hl : RealSpec.OracleEvidence.classicLiveDepth l = .ok depth) :
+    CONFIG_IMAGE + CONFIG_LEN ≤ l.length := by
+  have h1 := rowsEnd_le_of_live hl
+  unfold RealSpec.OracleEvidence.rowsEnd at h1
+  simp only [CONFIG_IMAGE, CONFIG_LEN, RealSpec.OracleEvidence.ROWS] at h1 ⊢
+  split at h1 <;> omega
+
+/-- After an accepted live depth of the specification with the snapshot flag set (byte 650 not 0),
+    the lower bound (16 bytes at `1558 + 944 n + 1285 + 216`) is inside the data: the converter's
+    fixed block of 1,797 bytes and its rows come before the end of the layout. The premises of
+    `Headline.OracleFeedDepth.feed_depth_lower_missing` on the live depth, the flag and the length
+    never hold together on the domain. -/
+theorem lower_inside {l : List Nat} {depth : Nat}
+    (hl : RealSpec.OracleEvidence.classicLiveDepth l = .ok depth) (hs0 : 0 < l[H_S]!) :
+    ROWS + ROW_LEN * l[H_N]! + C_SNAPSHOT + S_LOWER + 16 ≤ l.length := by
+  have h1 := rowsEnd_le_of_live hl
+  unfold RealSpec.OracleEvidence.rowsEnd at h1
+  simp only [H_S, H_N, ROWS, ROW_LEN, C_SNAPSHOT, S_LOWER, RealSpec.OracleEvidence.ROWS,
+    RealSpec.OracleEvidence.ROW_LEN, RealSpec.OracleEvidence.CONVERTER_FIXED] at h1 hs0 ⊢
+  split at h1 <;> omega
+
+/-- Every byte value of an account is below 256. -/
+theorem vals_get_lt (x : Slice Std.U8) (i : Nat) : (vals x)[i]! < 256 := by
+  by_cases hi : i < (vals x).length
+  · rw [getElem!_pos (vals x) i hi]
+    simp only [vals, List.getElem_map]
+    have hb := (x.val[i]'(by simpa [vals] using hi)).hBounds
+    simpa [UScalarTy.numBits] using hb
+  · rw [getElem!_neg (vals x) i hi]
+    decide
+
+/-- The byte values of an account have its length. -/
+theorem vals_length (x : Slice Std.U8) : (vals x).length = x.val.length := by
+  simp only [vals, List.length_map]
+
+/-- For a model stated on the domain and failing outside it, as the program is
+    (`FailsOutside`), an answer `Ok live` of `classic_live_depth` on at most 10,485,760 bytes is
+    the live depth of the specification, of value `live`. -/
+theorem live_of_answer (h : Interface.OracleFeedDepthDomain.Refines m) (hf : FailsOutside m)
+    {x : Slice Std.U8} {live : Std.U128} (hlive : m.classic_live_depth x = ok (.Ok live))
+    (hmax : x.val.length ≤ 10485760) :
+    RealSpec.OracleEvidence.classicLiveDepth (vals x) = .ok live.val := by
+  by_cases h1 : x.val.length ≤ 650
+  · obtain ⟨e, he⟩ := hf.classic_live_depth_short x h1
+    rw [hlive] at he
+    exact absurd he ok_not_fail
+  by_cases h2 : 10 < (vals x)[649]! + (vals x)[650]!
+  · obtain ⟨e, he⟩ := hf.classic_live_depth_rows x (by omega) h2
+    rw [hlive] at he
+    exact absurd he ok_not_fail
+  obtain ⟨r, hr, hs⟩ := h.classic_live_depth x ⟨by omega, hmax, by omega⟩
+  rw [hlive, Result.ok.injEq] at hr
+  subst hr
+  simp only [readR] at hs
+  exact hs.symm
+
+/-- For a model stated on the domain and failing outside it, an answer `Ok` of
+    `classic_live_depth` puts the configuration inside the data, whatever the length: the premises
+    of `Headline.OracleFeedDepth.feed_depth_config_missing` never hold together for such a model. -/
+theorem config_inside_of_answer (h : Interface.OracleFeedDepthDomain.Refines m)
+    (hf : FailsOutside m) {x : Slice Std.U8} {live : Std.U128}
+    (hlive : m.classic_live_depth x = ok (.Ok live)) :
+    CONFIG_IMAGE + CONFIG_LEN ≤ (vals x).length := by
+  by_cases hmax : x.val.length ≤ 10485760
+  · exact config_inside (live_of_answer h hf hlive hmax)
+  · rw [vals_length]
+    simp only [CONFIG_IMAGE, CONFIG_LEN]
+    omega
+
+/-- For a model stated on the domain and failing outside it, an answer `Ok` of
+    `classic_live_depth` with the snapshot flag set puts the lower bound inside the data, whatever
+    the length: the premises of `Headline.OracleFeedDepth.feed_depth_lower_missing` never hold
+    together for such a model. -/
+theorem lower_inside_of_answer (h : Interface.OracleFeedDepthDomain.Refines m)
+    (hf : FailsOutside m) {x : Slice Std.U8} {live : Std.U128}
+    (hlive : m.classic_live_depth x = ok (.Ok live)) (hs0 : 0 < (vals x)[H_S]!) :
+    ROWS + ROW_LEN * (vals x)[H_N]! + C_SNAPSHOT + S_LOWER + 16 ≤ (vals x).length := by
+  by_cases hmax : x.val.length ≤ 10485760
+  · exact lower_inside (live_of_answer h hf hlive hmax) hs0
+  · have hn := vals_get_lt x H_N
+    rw [vals_length]
+    simp only [ROWS, ROW_LEN, C_SNAPSHOT, S_LOWER]
+    omega
+
+/-! ## An account of 651 zero bytes -/
 
 /-- The hypotheses of the theorems of this file hold for a concrete account: `zeros651` is in the
     domain. -/
