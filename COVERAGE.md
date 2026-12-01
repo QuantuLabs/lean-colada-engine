@@ -580,7 +580,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `state/matcher.rs` | 721 | `TerminalEconomicPrestate::capture` | Proven | `P12.MatCapture.refines` | `P12/MatCapture.lean` |  |
 | `state/matcher.rs` | 733 | `custom` | Proven | `RealEquiv.StateCodecMatcher.custom_eq` | `RealEquiv/StateCodecMatcher.lean` |  |
 | `state/matcher.rs` | 738 | `array` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.array_total` | `FIX10/MatcherBytes.lean` |  |
-| `state/matcher.rs` | 745 | `u16_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecRW.u16_at_eq` | `RealEquiv/StateCodecRW.lean` |  |
+| `state/matcher.rs` | 745 | `u16_at` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.u16_at_total` | `FIX10/MatcherBytes.lean` |  |
 | `state/matcher.rs` | 750 | `u32_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecRW.u32_at_eq` | `RealEquiv/StateCodecRW.lean` |  |
 | `state/matcher.rs` | 755 | `i32_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecMatcher.i32_at_eq` | `RealEquiv/StateCodecMatcher.lean` |  |
 | `state/matcher.rs` | 760 | `u64_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecRW.u64_at_eq` | `RealEquiv/StateCodecRW.lean` |  |
