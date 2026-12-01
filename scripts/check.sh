@@ -1,9 +1,12 @@
 #!/usr/bin/env zsh
 # Builds the modules of the lists one at a time, in order, so that at most one Lean process runs:
 # `scripts/check.sh` builds modules.txt (the engine), then each modules/<crate>.txt;
-# `scripts/check.sh <crate>` builds modules/<crate>.txt alone. Then refuses: `sorry`, an `axiom`
-# declaration or `native_decide` in a public file; a public file that imports the private overlay;
-# a public file missing from the lists. Then runs scripts/axioms.sh on the same lists.
+# `scripts/check.sh <crate>` builds modules/<crate>.txt alone. Then scripts/scan.py reads the public
+# files with comments and strings left out and refuses: `sorry`, `admit`, an `axiom` declaration,
+# `native_decide`, `unsafe`, `implemented_by`, `extern`, a kernel-skipping option; an import from
+# outside the allowlist (the roots of this repository, Aeneas, Mathlib, Lean's own); a theorem the
+# axiom listing does not reach; a public file in no list, a listed module with no file, and lists
+# that differ from scripts/expected/modules.txt. Then runs scripts/axioms.sh on the same lists.
 cd "${0:A:h}/.." || exit 2
 if [ -n "$1" ]; then
   [ -f modules/$1.txt ] || { echo "no list modules/$1.txt"; exit 2; }
@@ -19,11 +22,8 @@ for m in $mods; do
   lake build $m >> $log 2>&1 || { echo "build FAILED at $m (see $log)"; rc=1; break; }
 done
 files=(); for r in $roots; do files+=($r/**/*.lean(N)); done
-missing=0
-for f in $files; do m=${${f%.lean}//\//.}; (( ${mods[(Ie)$m]} )) || { echo "not in the module lists: $f"; missing=$((missing+1)); }; done
-for m in $mods; do [ -f ${m//.//}.lean ] || { echo "no source for $m"; missing=$((missing+1)); }; done
-bad=$(grep -nE '\bsorry\b|^[[:space:]]*axiom[[:space:]]|native_decide' $files | wc -l | tr -d ' ')
-priv=$(grep -nE '^[[:space:]]*(public[[:space:]]+)?(meta[[:space:]]+)?import[[:space:]]+(all[[:space:]]+)?(Real|RealEquiv|RealSpec|Equiv|Model|Proofs|Instances|All1|E2|E3|P[0-9]+|PL|RX[A-C])(\.|$)' $files | wc -l | tr -d ' ')
-echo "build exit=$rc forbidden=$bad private_imports=$priv files=${#files} modules=${#mods} missing=$missing seconds=$((SECONDS-start))"
-[ $rc -eq 0 ] && [ "$bad" = 0 ] && [ "$priv" = 0 ] && [ $missing -eq 0 ] || exit 1
+python3 scripts/scan.py --lists $lists --roots $roots -- $files > .lake/scan.log; src=$?
+grep '^refused' .lake/scan.log | head -40
+echo "build exit=$rc $(tail -1 .lake/scan.log) seconds=$((SECONDS-start))"
+[ $rc -eq 0 ] && [ $src -eq 0 ] || exit 1
 "${0:A:h}/axioms.sh" $lists
