@@ -478,3 +478,8 @@ Headline.MatcherHelpers
 Spec.OrderHelpers
 Interface.OrderHelpers
 Headline.OrderHelpers
+
+# Lane rxd: empty_live_book and point_value_cmp of accounting/solvency.rs at the program's release tree 5b65de6c (engine tree 35112c97).
+# The eight cross moves of cross.rs with the checks of their account encoders, on every input (program 5b65de6c).
+Spec.CrossMWrite
+Headline.CrossMWrite
