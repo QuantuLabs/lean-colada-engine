@@ -3,7 +3,8 @@
 # `scripts/check.sh` builds modules.txt (the engine), then each modules/<crate>.txt;
 # `scripts/check.sh <crate>` builds modules/<crate>.txt alone. Then refuses: `sorry`, an `axiom`
 # declaration or `native_decide` in a public file; a public file that imports the private overlay;
-# a public file missing from the lists. Then runs scripts/axioms.sh on the same lists.
+# a public file missing from the lists. Then runs scripts/lint.sh (the file conventions) and
+# scripts/axioms.sh on the same lists.
 cd "${0:A:h}/.." || exit 2
 if [ -n "$1" ]; then
   [ -f modules/$1.txt ] || { echo "no list modules/$1.txt"; exit 2; }
@@ -24,6 +25,8 @@ for f in $files; do m=${${f%.lean}//\//.}; (( ${mods[(Ie)$m]} )) || { echo "not 
 for m in $mods; do [ -f ${m//.//}.lean ] || { echo "no source for $m"; missing=$((missing+1)); }; done
 bad=$(grep -nE '\bsorry\b|^[[:space:]]*axiom[[:space:]]|native_decide' $files | wc -l | tr -d ' ')
 priv=$(grep -nE '^[[:space:]]*(public[[:space:]]+)?(meta[[:space:]]+)?import[[:space:]]+(all[[:space:]]+)?(Real|RealEquiv|RealSpec|Equiv|Model|Proofs|Instances|All1|E2|E3|P[0-9]+|PL|RX[A-E]|CP)(\.|$)' $files | wc -l | tr -d ' ')
+sh scripts/lint.sh > .lake/lint.log 2>&1; lint=$?
 echo "build exit=$rc forbidden=$bad private_imports=$priv files=${#files} modules=${#mods} missing=$missing seconds=$((SECONDS-start))"
-[ $rc -eq 0 ] && [ "$bad" = 0 ] && [ "$priv" = 0 ] && [ $missing -eq 0 ] || exit 1
+echo "$(tail -1 .lake/lint.log) (see .lake/lint.log)"
+[ $rc -eq 0 ] && [ "$bad" = 0 ] && [ "$priv" = 0 ] && [ $missing -eq 0 ] && [ $lint -eq 0 ] || exit 1
 "${0:A:h}/axioms.sh" $lists
