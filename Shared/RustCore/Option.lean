@@ -235,4 +235,37 @@ theorem core.option.Option.Insts.CoreCmpPartialEqOption.eq_eq_alt {T : Type _}
       | none, some _ => ok false := by
   cases a <;> cases b <;> rfl
 
+/-! ## `Option::ok_or` on an `Option<&mut T>`, with its backward function
+
+A function that takes a mutable borrow is translated with a backward function as well: it maps
+the value given back through the result to the value written back into the borrowed option. The
+characterisation is one equation per constructor, giving the result and the backward function. -/
+
+/-- `Option::ok_or` on an `Option<&mut T>`: "Transforms the `Option<T>` into a `Result<T, E>`,
+    mapping `Some(v)` to `Ok(v)` and `None` to `Err(err)`." Forward: the `ok_or` of the
+    translator's library (`core.option.Option.ok_or`). Backward: `Ok v` gives back `Some v` when
+    the option was `Some`; otherwise the option is given back unchanged. -/
+def okOrBack {T E : Type _} (x : Option T) (e : E) :
+    Result (core.result.Result T E × (core.result.Result T E → Option T)) := do
+  let r ← core.option.Option.ok_or x e
+  ok (r, fun r' => match x, r' with
+    | some _, .Ok v => some v
+    | _, _ => x)
+
+/-- `okOrBack` on `Some v` returns `Ok v`; its backward function gives back `Some w` for `Ok w`
+    and `Some v` for an `Err`. -/
+theorem okOrBack_some {T E : Type _} (v : T) (e : E) :
+    okOrBack (some v) e = ok (.Ok v, fun r' => match r' with
+      | .Ok w => some w
+      | .Err _ => some v) := by
+  simp only [okOrBack, core.option.Option.ok_or_some, bind_ok]
+  congr 2
+  funext r'
+  cases r' <;> rfl
+
+/-- `okOrBack` on `None` returns `Err e`; its backward function gives back `None`. -/
+theorem okOrBack_none {T E : Type _} (e : E) :
+    okOrBack (none : Option T) e = ok (.Err e, fun _ => none) := by
+  simp only [okOrBack, core.option.Option.ok_or_none, bind_ok]
+
 end RustCore

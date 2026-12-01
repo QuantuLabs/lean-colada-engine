@@ -120,4 +120,42 @@ theorem core.result.Result.unwrap_or_else_err (inst : core.ops.function.FnOnce F
 
 end
 
+/-! ## `Try::branch` on a `Result<&mut T, E>`, with its backward function
+
+A function that takes a mutable borrow is translated with a backward function as well: it maps
+the value given back through the control flow to the value written back into the borrowed
+result. The characterisation is one equation per constructor, giving the result and the
+backward function. -/
+
+/-- `Try::branch` on a `Result<&mut T, E>` (the `?` operator): "Used in `?` to decide whether the
+    operator should produce a value (because this returned `ControlFlow::Continue`) or propagate a
+    value back to the caller (because this returned `ControlFlow::Break`)." Forward: the `branch`
+    of the translator's library (`Ok v` to `Continue v`, `Err e` to `Break (Err e)`). Backward:
+    `Continue v` gives back `Ok v` when the result was `Ok`; otherwise the result is given back
+    unchanged. -/
+def branchBack {T E : Type _} (r : core.result.Result T E) :
+    Result (core.ops.control_flow.ControlFlow (core.result.Result Never E) T ×
+      (core.ops.control_flow.ControlFlow (core.result.Result Never E) T →
+        core.result.Result T E)) := do
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  ok (cf, fun cf' => match r, cf' with
+    | .Ok _, .Continue v => .Ok v
+    | _, _ => r)
+
+/-- `branchBack` on `Ok v` returns `Continue v`; its backward function gives back `Ok w` for
+    `Continue w` and `Ok v` for a `Break`. -/
+theorem branchBack_ok {T E : Type _} (v : T) :
+    branchBack (.Ok v : core.result.Result T E) = ok (.Continue v, fun cf' => match cf' with
+      | .Continue w => .Ok w
+      | .Break _ => .Ok v) := by
+  simp only [branchBack, core.result.Result.Insts.CoreOpsTry.branch, bind_ok]
+  congr 2
+  funext cf'
+  cases cf' <;> rfl
+
+/-- `branchBack` on `Err e` returns `Break (Err e)`; its backward function gives back `Err e`. -/
+theorem branchBack_err {T E : Type _} (e : E) :
+    branchBack (.Err e : core.result.Result T E) = ok (.Break (.Err e), fun _ => .Err e) := by
+  simp only [branchBack, core.result.Result.Insts.CoreOpsTry.branch, bind_ok]
+
 end RustCore
