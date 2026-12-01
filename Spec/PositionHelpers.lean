@@ -5,8 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Interface.AccountChecks
-@[expose] public section
-open Aeneas Aeneas.Std
 
 /-!
 # The four checks of `PositionVNext::validate_intrinsic`
@@ -24,6 +22,9 @@ make `Interface.AccountChecks.PositionOk` (`positionOk_eq_helpers`).
 Plain Lean; nothing here is extracted. This file does not establish that the extracted helpers
 answer these values: that is the statement of `Interface.PositionHelpers`.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std
 
 namespace Spec.PositionHelpers
 open Interface.PositionCodec (Fields)

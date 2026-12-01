@@ -5,8 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Interface.PositionHelpers
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Headline theorems on the four checks of `PositionVNext::validate_intrinsic`
@@ -21,6 +19,9 @@ all four specifications, and for each specification a concrete position it refus
 The statements hold of any model that satisfies `Interface.PositionHelpers.Refines`; this file
 does not establish that the extraction does.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Headline.PositionHelpers
 open Interface.PositionHelpers Spec.PositionHelpers

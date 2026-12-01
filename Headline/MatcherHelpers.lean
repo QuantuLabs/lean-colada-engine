@@ -5,8 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Interface.MatcherHelpers
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Headline theorems on the lifecycle helpers of `PositionAuthorizationLocatorVNext::decode`
@@ -22,6 +20,9 @@ specification passing and refusing.
 The statements hold of any model that satisfies `Interface.MatcherHelpers.Refines`; this file
 does not establish that the extraction does.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Headline.MatcherHelpers
 open Interface.MatcherHelpers Spec.MatcherHelpers Spec.CodecBytes

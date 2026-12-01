@@ -6,8 +6,6 @@ Authors: Lean Colada Engine Contributors
 module
 public import Interface.Basic
 public import Spec.CrossHelpers
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Interface of the five status checks of `CrossAllocationVNext`
@@ -21,6 +19,9 @@ read.
 The record type is abstract, read through `view` as a `Spec.CrossAllocationCodec.Record`. This
 file states; the proofs on the extraction are elsewhere.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Interface.CrossHelpers
 open Spec.CrossHelpers

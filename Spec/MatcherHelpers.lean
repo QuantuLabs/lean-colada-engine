@@ -5,7 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Spec.MatcherPositionCodec
-@[expose] public section
 
 /-!
 # The lifecycle helpers of `PositionAuthorizationLocatorVNext::decode`
@@ -25,6 +24,8 @@ boolean or the error code of `MatcherError::VNextAccountLength` (`EngineError::C
 Plain Lean; nothing here is extracted. This file does not establish that the extracted helpers
 answer these values: that is the statement of `Interface.MatcherHelpers`.
 -/
+
+@[expose] public section
 
 namespace Spec.MatcherHelpers
 open Spec.MatcherPositionCodec (u64 VNEXT_ACCOUNT_LENGTH)

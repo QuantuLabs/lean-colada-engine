@@ -5,7 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Spec.OrderIntentCodec
-@[expose] public section
 
 /-!
 # The three late checks of `OrderIntentVNext::encode`
@@ -27,6 +26,8 @@ its signed value. `ORDER_CLOSE_NONCE_DOMAIN` is `1 << 63`, so for a `u64` nonce 
 Plain Lean; nothing here is extracted. This file does not establish that the extracted helpers
 answer these values: that is the statement of `Interface.OrderHelpers`.
 -/
+
+@[expose] public section
 
 namespace Spec.OrderHelpers
 open Spec.OrderIntentCodec (Record nonceRefused reservationRefused triggerRefused)

@@ -7,7 +7,6 @@ module
 public import Headline.CrowdPremiumBooked
 public import Spec.LiveLiability
 public import Interface.LiveLiability
-@[expose] public section
 
 /-!
 # The side block after an Open or an Increase with the program's closure
@@ -43,6 +42,8 @@ applies (collateral_vnext.rs:3253-3278); it builds the resized position with
 writes the committed solvency account. Statements on the specifications, the last two on any
 model of the live liability's functions.
 -/
+
+@[expose] public section
 
 namespace Headline.CrowdPremiumChain
 open Spec.CrowdPremium Spec.CrowdPremiumClosure Headline.CrowdPremium Headline.CrowdPremiumBooked

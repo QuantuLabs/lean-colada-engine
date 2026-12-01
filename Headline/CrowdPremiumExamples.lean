@@ -5,7 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Headline.CrowdPremiumChain
-@[expose] public section
 
 /-!
 # Concrete inputs of the crowd premium with the program's closure
@@ -18,6 +17,8 @@ after the trade carries the booked base. Evaluation of
 the specifications only (`decide +kernel`); this file does not establish anything about the
 extraction.
 -/
+
+@[expose] public section
 
 namespace Headline.CrowdPremiumExamples
 open Spec.CrowdPremium Spec.CrowdPremiumClosure Headline.CrowdPremium Headline.CrowdPremiumBooked

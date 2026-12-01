@@ -6,8 +6,6 @@ Authors: Lean Colada Engine Contributors
 module
 public import Interface.CrowdPremiumClosure
 public import Headline.CrowdPremiumBooked
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Headline theorems on the crowd premium with the program's closure
@@ -39,6 +37,9 @@ The statements hold of any model satisfying the `Refines` they take; this file d
 establish that the extraction does. The closure of `Interface.CrowdPremiumClosure` is a
 hand-written model of the wrapper's closure, not a translation of it.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Headline.CrowdPremiumClosure
 open Spec.CrowdPremium Spec.CrowdPremiumClosure Headline.CrowdPremium Headline.CrowdPremiumBooked

@@ -5,7 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Headline.CrowdPremiumBooked
-@[expose] public section
 
 /-!
 # The crowd premium's rounding and its free part
@@ -26,6 +25,8 @@ That the frozen rule's acceptance of an Open is that inequality is read from the
 text, not proven here; the lead after the trade is the one the closure books
 (`Headline.CrowdPremiumBooked`).
 -/
+
+@[expose] public section
 
 namespace Headline.CrowdPremiumRounding
 open Spec.CrowdPremium Headline.CrowdPremium

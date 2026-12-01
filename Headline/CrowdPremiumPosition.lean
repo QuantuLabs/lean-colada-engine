@@ -5,7 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Interface.IncreaseAt
-@[expose] public section
 
 /-!
 # The Increase position with the premium's merged entry price
@@ -34,6 +33,8 @@ the point price, :3253-3278 and :4152-4160; with one the premium is not priced, 
 the closure reads the position's size and entry price at bytes 160 and 168 of the position it
 increases.
 -/
+
+@[expose] public section
 
 namespace Headline.CrowdPremiumPosition
 open RealSpec.IncreaseAt RealSpec.IncreaseM

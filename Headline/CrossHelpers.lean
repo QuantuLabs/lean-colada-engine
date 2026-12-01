@@ -5,8 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Interface.CrossHelpers
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Headline theorems on the five status checks of `CrossAllocationVNext`
@@ -21,6 +19,9 @@ specifications, and for each specification a concrete record it flags is given.
 The statements hold of any model that satisfies `Interface.CrossHelpers.Refines`; this file does
 not establish that the extraction does.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Headline.CrossHelpers
 open Interface.CrossHelpers Spec.CrossHelpers Spec.CrossAllocationCodec

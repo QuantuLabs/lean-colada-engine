@@ -5,7 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Headline.OpenFee
-@[expose] public section
 
 /-!
 # Where the crowd premium goes: one debit and conservation
@@ -42,6 +41,8 @@ the same with and without `C` is read from its source. Statements on the specifi
 any model that refines `Interface.OpenFee`; they do not establish that the wrapper passes
 `S + C`, nor anything about an instruction other than these three functions.
 -/
+
+@[expose] public section
 
 namespace Headline.CrowdPremiumConservation
 open Spec.OpenFee RealSpec.OpenAllocation

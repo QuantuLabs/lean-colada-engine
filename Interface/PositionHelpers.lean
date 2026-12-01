@@ -5,8 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Spec.PositionHelpers
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Interface of the four checks of `PositionVNext::validate_intrinsic`
@@ -21,6 +19,9 @@ The position type is abstract, read through `fields` as `Interface.PositionCodec
 file states; the proofs on the extraction are elsewhere. It says nothing of the callers of the
 helpers beyond `Spec.PositionHelpers.positionOk_eq_helpers`.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Interface.PositionHelpers
 open Spec.PositionHelpers

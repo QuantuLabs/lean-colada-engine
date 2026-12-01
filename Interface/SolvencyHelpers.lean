@@ -5,8 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Spec.SolvencyHelpers
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Interface of the seven checks of `MarketSolvencyVNext::validate_intrinsic`
@@ -21,6 +19,9 @@ The account type is abstract, read through `fields` as `Interface.SolvencyCodec.
 file states; the proofs on the extraction are elsewhere. It says nothing of the callers of the
 helpers beyond `Spec.SolvencyHelpers.solvencyOk_eq_helpers`.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Interface.SolvencyHelpers
 open Spec.SolvencyHelpers

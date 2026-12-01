@@ -5,8 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Interface.SolvencyHelpers
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Headline theorems on the seven checks of `MarketSolvencyVNext::validate_intrinsic`
@@ -21,6 +19,9 @@ account it refuses is given.
 The statements hold of any model that satisfies `Interface.SolvencyHelpers.Refines`; this file
 does not establish that the extraction does.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Headline.SolvencyHelpers
 open Interface.SolvencyHelpers Spec.SolvencyHelpers

@@ -5,7 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Headline.CrowdPremiumBooked
-@[expose] public section
 
 /-!
 # The early returns of the crowd premium with the program's closure
@@ -28,6 +27,8 @@ at most the notional of value; this file derives that bound for the closure the 
 Statements on the specifications only. This file does not establish that the wrapper passes
 this closure or this flag; that is read from the wrapper's source.
 -/
+
+@[expose] public section
 
 namespace Headline.CrowdPremiumBound
 open Spec.CrowdPremium Spec.CrowdPremiumClosure Headline.CrowdPremium

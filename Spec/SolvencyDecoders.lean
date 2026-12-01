@@ -5,7 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Spec.CodecBytes
-@[expose] public section
 
 /-!
 # The three field decoders of `MarketSolvencyVNext::decode`
@@ -22,6 +21,8 @@ Plain Lean; nothing here is extracted. This file does not establish that the ext
 answer these values: that is the statement of `Interface.SolvencyDecoders`. It says nothing of
 `MarketSolvencyVNext::decode` beyond these three calls.
 -/
+
+@[expose] public section
 
 namespace Spec.SolvencyDecoders
 open Spec.CodecBytes

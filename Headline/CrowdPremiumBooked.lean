@@ -6,7 +6,6 @@ Authors: Lean Colada Engine Contributors
 module
 public import Spec.CrowdPremiumClosure
 public import Headline.CrowdPremium
-@[expose] public section
 
 /-!
 # The crowd premium at the base the program's closure books
@@ -25,6 +24,8 @@ the wrapper's `open_crowd_premium` passes to it
 Statements on the specifications only; `Headline.CrowdPremiumClosure` carries them to a model.
 This file does not establish that the wrapper passes this closure.
 -/
+
+@[expose] public section
 
 namespace Headline.CrowdPremiumBooked
 open Spec.CrowdPremium Spec.CrowdPremiumClosure Headline.CrowdPremium

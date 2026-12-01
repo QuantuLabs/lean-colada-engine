@@ -5,7 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Interface.AccountChecks
-@[expose] public section
 
 /-!
 # The seven checks of `MarketSolvencyVNext::validate_intrinsic`
@@ -23,6 +22,8 @@ this order, is `Interface.AccountChecks.SolvencyOk` (`solvencyOk_eq_helpers`).
 Plain Lean; nothing here is extracted. This file does not establish that the extracted helpers
 answer these values: that is the statement of `Interface.SolvencyHelpers`.
 -/
+
+@[expose] public section
 
 namespace Spec.SolvencyHelpers
 open Interface.SolvencyCodec (Fields)

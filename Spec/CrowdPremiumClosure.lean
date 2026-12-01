@@ -6,7 +6,6 @@ Authors: Lean Colada Engine Contributors
 module
 public import Spec.CrowdPremium
 public import Spec.IncreaseAt
-@[expose] public section
 
 /-!
 # The closure that the program passes to `crowd_premium_quote_e6`
@@ -35,6 +34,8 @@ The closure also assigns the merged entry price to the wrapper's variable `merge
 starts at 0; `mergedAfter` is the value it assigns. This file does not establish that the wrapper
 passes this closure: that is read from the wrapper's source.
 -/
+
+@[expose] public section
 
 namespace Spec.CrowdPremiumClosure
 open Spec.CrowdPremium

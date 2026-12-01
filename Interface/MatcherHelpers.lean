@@ -7,8 +7,6 @@ module
 public import Interface.Basic
 public import Spec.MatcherHelpers
 public import Aeneas.Std.Slice
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Interface of the lifecycle helpers of `PositionAuthorizationLocatorVNext::decode`
@@ -23,6 +21,9 @@ arguments, the `i64` closed time read as its 64 bits.
 The error type of `pending_invalid` is abstract, read through its code. This file states; the
 proofs on the extraction are elsewhere.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Interface.MatcherHelpers
 open Spec.MatcherHelpers

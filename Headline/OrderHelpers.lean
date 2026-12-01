@@ -5,8 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Interface.OrderHelpers
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Headline theorems on the three late checks of `OrderIntentVNext::encode`
@@ -21,6 +19,9 @@ show each specification passing and refusing.
 The statements hold of any model that satisfies `Interface.OrderHelpers.Refines`; this file does
 not establish that the extraction does.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Headline.OrderHelpers
 open Interface.OrderHelpers Spec.OrderHelpers

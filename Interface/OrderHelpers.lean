@@ -6,8 +6,6 @@ Authors: Lean Colada Engine Contributors
 module
 public import Spec.OrderHelpers
 public import Interface.Basic
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Interface of the three late checks of `OrderIntentVNext::encode`
@@ -21,6 +19,9 @@ both values of `limit`: its specification in `Spec.OrderHelpers` on the record r
 The record type is abstract, read through `view` as `Spec.OrderIntentCodec.Record`. This file
 states; the proofs on the extraction are elsewhere.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Interface.OrderHelpers
 open Spec.OrderHelpers

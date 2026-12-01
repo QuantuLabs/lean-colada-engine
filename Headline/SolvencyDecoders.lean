@@ -5,8 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Interface.SolvencyDecoders
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Headline theorems on the three field decoders of `MarketSolvencyVNext::decode`
@@ -21,6 +19,9 @@ refusing.
 The statements hold of any model that satisfies `Interface.SolvencyDecoders.Refines`; this file
 does not establish that the extraction does.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Headline.SolvencyDecoders
 open Interface.SolvencyDecoders Spec.SolvencyDecoders Spec.CodecBytes

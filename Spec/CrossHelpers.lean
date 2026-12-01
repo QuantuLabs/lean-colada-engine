@@ -5,7 +5,6 @@ Authors: Lean Colada Engine Contributors
 -/
 module
 public import Spec.CrossAllocationCodec
-@[expose] public section
 
 /-!
 # The five status checks of `CrossAllocationVNext`
@@ -21,6 +20,8 @@ in this order, is `Spec.CrossAllocationCodec.statusRefused` (`statusRefused_eq_h
 Plain Lean; nothing here is extracted. This file does not establish that the extracted helpers
 answer these values: that is the statement of `Interface.CrossHelpers`.
 -/
+
+@[expose] public section
 
 namespace Spec.CrossHelpers
 open Spec.CrossAllocationCodec (Record statusRefused)

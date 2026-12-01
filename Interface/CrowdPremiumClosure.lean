@@ -6,8 +6,6 @@ Authors: Lean Colada Engine Contributors
 module
 public import Interface.CrowdPremium
 public import Spec.CrowdPremiumClosure
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Interface of the crowd premium with the program's closure
@@ -26,6 +24,9 @@ closure returns on every capture and every base and reads as
 structure models the closure by hand. This file does not establish that any model satisfies
 `Refines`.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Interface.CrowdPremiumClosure
 open Spec.CrowdPremium Spec.CrowdPremiumClosure

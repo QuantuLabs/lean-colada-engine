@@ -7,8 +7,6 @@ module
 public import Interface.Basic
 public import Spec.SolvencyDecoders
 public import Aeneas.Std.Slice
-@[expose] public section
-open Aeneas Aeneas.Std Result
 
 /-!
 # Interface of the three field decoders of `MarketSolvencyVNext::decode`
@@ -22,6 +20,9 @@ decoded parts read through injective readings, the error through its code.
 The four part types and the error type are abstract. This file states; the proofs on the
 extraction are elsewhere.
 -/
+
+@[expose] public section
+open Aeneas Aeneas.Std Result
 
 namespace Interface.SolvencyDecoders
 open Spec.SolvencyDecoders
