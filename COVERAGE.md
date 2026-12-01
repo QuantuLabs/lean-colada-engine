@@ -497,7 +497,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `state/accounts.rs` | 851 | `solvency_phase_ok` | Proven | `H2.SolvChecks.solvency_phase_ok_refines` | `H2/SolvChecks.lean` |  |
 | `state/accounts.rs` | 887 | `PositionVNext::encode` | Proven, on shared models of Rust `core` | `RXB.InstPosProg.refines` | `RXB/InstPosProg.lean` |  |
 | `state/accounts.rs` | 931 | `PositionVNext::decode` | Proven, on shared models of Rust `core` | `RXB.InstPosProg.decode_refines` | `RXB/InstPosProg.lean` |  |
-| `state/accounts.rs` | 986 | `PositionVNext::validate_intrinsic` | Proven, on shared models of Rust `core` | `RXB.InstPosProg.checks_refines` | `RXB/InstPosProg.lean` |  |
+| `state/accounts.rs` | 986 | `PositionVNext::validate_intrinsic` | Proven, on shared models of Rust `core` | `FIX12.ValidPos.validate_intrinsic_total` | `FIX12/ValidPos.lean` |  |
 | `state/accounts.rs` | 1007 | `position_episode_flag_ok` | Proven | `H2.PosChecks.position_episode_flag_ok_refines` | `H2/PosChecks.lean` |  |
 | `state/accounts.rs` | 1020 | `position_episode_ok` | Proven | `H2.PosChecks.position_episode_ok_refines` | `H2/PosChecks.lean` |  |
 | `state/accounts.rs` | 1039 | `position_forced_ok` | Proven | `H2.PosChecks.position_forced_ok_refines` | `H2/PosChecks.lean` |  |
