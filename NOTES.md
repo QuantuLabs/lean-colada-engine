@@ -434,137 +434,70 @@ these statements rest on.
 # Details of the trust statement
 
 The sections below give, item by item, the hand models, the choices in the `Interface/`
-statements and the limits that `TRUST.md` summarises; each item names the source commit it was
-checked at.
-
-
-Every theorem about the Rust is proven on a model extracted automatically from the Rust by an
-unverified translator (Charon and Aeneas, nightly 2026-11-25). No theorem here is about the deployed
-program as a whole. A theorem holds for the Rust crate `colada-engine` at the program candidate
-d8a4d29f, as far as every point below is faithful. The theorems of section 5, items 93 to 99 and
-101, hold for the same crate at the program source f1d121a7 (engine tree 7da52968), as far as every
-point of those items is faithful. Item 100 holds for a copy of that source with one edit of
-`accounting/close.rs`. The theorems of section 5, items 102 to 109, hold for the same crate at the
-release commit 5b65de6c (engine tree 35112c97), as far as every point of those items is faithful.
-Section 5, item 18, says how each extraction was taken again at 65ad1449, and items 25 to 29 how at
-d8a4d29f. Section 7 says the same for the Rust crate `colada-shared` at the program candidate
-edba36ea.
-
-The census of `README.md` counts, row by row, what holds for the same crate at the release commit
-5b65de6c (engine tree 35112c97): of its 543 functions, 247 proven, 295 proven on shared models of
-Rust `core`, 1 for a stated domain, 0 under a stated hypothesis, 0 on a hand-written model, 0 one
-direction, 0 on a rewritten form and 0 not proven.
+statements and the limits that `TRUST.md` summarises. Every theorem about the Rust is proven on a
+model extracted by Charon and Aeneas (nightly 2026-11-25), which are not verified, and none is
+about the deployed program as a whole. A theorem of sections 3 to 5 holds for the Rust crate
+`colada-engine` at the program candidate d8a4d29f, as far as every point below is faithful, unless
+its item names another commit: section 5, items 93 to 99 and 101 hold at the program source
+f1d121a7 (engine tree 7da52968), item 100 on a copy of that source with one edit of
+`accounting/close.rs`, and items 102 to 109 at the release commit 5b65de6c (engine tree 35112c97).
+Section 7 gives the same for the crate `colada-shared` at edba36ea.
 
 ### 1. Two layers
 
-- **This repository**: the specifications (`Spec/`, `ColadaEngine/Spec/`), their properties
-  (`Props/`, `ColadaEngine/Proofs/`), the statements about the extracted functions (`Interface/`)
-  and the headline theorems derived from them (`Headline/`). Lean checks all of it here, with
-  `scripts/check.sh`.
-- **The overlay**, kept outside this repository next to the Rust source: the Lean code Aeneas
-  generates from the Rust, the hand models of section 3 and 4, the proofs that relate each extracted
-  function to its specification, and one `Instances/<Island>.lean` per island of `Interface/`. Each
-  Instance sets the fields of `Model` to the extracted functions and proves `Refines` for them; it
-  also restates some headline theorems directly on the extracted functions. The overlay's gate
-  builds every module one at a time and refuses `sorry`, an `axiom` declaration and `native_decide`
-  in every file it uses, the generated files and the hand models included. Run over the whole
-  overlay on 2026-11-30: 315 modules, 373 files, exit 0; the counts of theorems that follow are from
-  that run. The 1,802 theorems of the 117 `module` equality proof files and the 235 theorems of the
-  60 Instances use the three standard axioms (see section 2).
-- **The axiom check of the census** (2026-12-01, on the build of this repository with the private
-  overlay). For each row of the census, a program loads the module of its cited theorem with the
-  modules it imports, private parts included, and collects the axioms of the theorem with its proof,
-  as `#print axioms` does; for an instance of a `Refines` statement, the fields the row rests on are
-  read one by one. 522 theorems in 217 modules: the only axioms reached are `propext`,
-  `Classical.choice` and `Quot.sound`. The same program prints each statement and lists its
-  premises, the declarations without a body and the bodies written by hand in the closure of the
-  function it is about; the column of each row in the census of `README.md` is computed from that
-  list, and the rows where it differs from an earlier reading were decided by reading the printed
-  statement. The overlay also keeps 9 files of extractions where Aeneas failed on a body, whose
-  generated code has a `sorry`. They are kept as records; no module that a counted function relies
-  on imports them.
-- **Hand models of engine bodies.** A row whose chain reaches a body written by hand for a function
-  of the engine, with no proven equality to the extracted body, is counted apart, in the column "On
-  a hand-written model" of the census (0 at 5b65de6c). A body written by hand for a function of
-  Rust's `core` library is allowed in the proven columns only when it is proven equal to the one
-  shared model of that function (section 3).
-
-A reader of this repository alone checks that the headline theorems follow from the `Refines`
-statements and that the properties hold for the specifications. The overlay checks the Lean
-translation against the stated contract: that the Lean extracted from the Rust satisfies the
-`Refines` statements, as each row of the census qualifies it.
+- This repository: the specifications, their properties, the `Interface/` statements and the
+  headline theorems (`README.md`, "Layout"); `scripts/check.sh` checks all of it.
+- The extraction, kept outside this repository next to the Rust source (`TRUST.md`, section 2):
+  the Lean code that Aeneas generates, the hand models of sections 3 and 4, the proofs that relate
+  each extracted function to its specification, and one instance per island of `Interface/`, which
+  sets the fields of `Model` to the extracted functions, proves `Refines` for them and restates
+  some headline theorems on them. Its check, which refuses `sorry`, an `axiom` declaration and
+  `native_decide` in every file it uses (the generated files and the hand models included), ran
+  over all of it on 2026-11-30: 315 modules, 373 files, exit 0; the 1,802 theorems of the 117
+  equality proof files and the 235 theorems of the 60 instances use the three standard axioms
+  only. It also keeps 9 files of extractions where Aeneas failed on a body, whose generated code
+  has a `sorry`, as records; no module that a counted function relies on imports them.
+- The column of each census row is computed from the printed statement of its cited theorem: its
+  premises, and the declarations without a body and the bodies written by hand in the closure of
+  the function (`TRUST.md`, section 5). The rows where that list differed from an earlier reading
+  were decided by reading the printed statement.
 
 ### 2. Tools
 
-- **Lean** v4.36.0 (`lean-toolchain`), **Mathlib** at the revision of `lake-manifest.json`, and the
-  **Aeneas Lean library** of the release `nightly-2026.11.25-fb44cb4`. The axioms used are
-  `propext`,
-  `Classical.choice` and `Quot.sound` (`scripts/axioms.sh` prints them for every theorem).
-- **Charon and Aeneas** of the same release, with Rust `nightly-2026-09-17` for Charon. They are not
-  verified. The theorems rely on them to render the Rust semantics: integer overflow becomes a
-  `fail`, `as` casts wrap, `>>` on a signed value is arithmetic, an index out of range panics, and a
-  loop becomes a fixpoint.
+Lean, Mathlib, the Aeneas library, Charon and Aeneas and the semantics they render are listed in
+`TRUST.md`, sections 1 and 3. The points below are those `TRUST.md` refers to.
+
 - **The Aeneas library models of Rust primitives**: checked arithmetic, casts, `clamp`,
-  `Option::ok_or`, `?`, `map_err`, `to_le_bytes` and `from_le_bytes`, `copy_from_slice` (the source
-  when the lengths agree, a panic otherwise), range indexing and its write-back. One known
-  difference: the library's `checked_rem` returns `Some` for `MIN % -1`, where Rust returns `None`.
-  Its one use, in `div_i128_floor`, comes after `checked_div` on the same operands, which returns
-  `None` for `MIN / -1`.
-- **The post-processing** of the generated Lean: it qualifies `read_discriminant`; it renames the
-  parameters that shadow a declared name (`error` to `error1`, `secure` to `secure1`); it gives the
-  Rust type `Bool` to a `let b ← if …` whose value is later negated, which Lean would elaborate as
-  a `Prop`; and, when two `FnOnce` implementations of function items get the same Lean name (Aeneas
-  names them after the trait, and prints "Name clash detected"), it renames each one after its
-  function, read from its doc comment, at its definition and at each use site, where the function
-  item is the one passed to `ok_or_else`. The last rule renames definitions in three extractions at
-  65ad1449: `CandOpen` (7), `Exit1` (4) and `Ring65b` (6). These rules rename or annotate; they
-  change no logic.
-
-- `Props/OracleStored.lean` decides finite tables with `decide` (masks below 8 or 256, at most 3
-  present cells), with `maxRecDepth 20000` and, on one table, `synthInstance.maxSize 4096` and
-  `synthInstance.maxHeartbeats 400000`; the kernel checks each decision (no `native_decide`).
-
-- `Props/OracleComposite.lean` and `Props/OracleEvidenceLayout.lean` import their specification only
-  (core Lean, no Mathlib); `Headline/OracleEvidenceLayout.lean` combines
-  `Props/OracleEvidenceLayout.lean` with `Interface/OracleEvidence.lean`.
-
-- `Props/OracleFrontier.lean` decides two finite statements with `decide` (the one-bit masks below
-  32, the indices below 64 whose power of two is below 32), with `maxRecDepth 8000`; the kernel
-  checks each decision (no `native_decide`).
-
-- `Headline/OracleFrontier.lean` proves the 25 rule names distinct (`ruleStr_inj`) from
-  `ruleOfBytes_nameBytes`, decided with `decide +kernel`: the kernel computes the UTF-8 bytes of the
-  25 string literals and compares them (no `native_decide`; `#print axioms` lists no axiom for it).
-  The bytes of a `&'static str` literal are those of the string by `toStr_bytes`, proven from the
-  definitions of `toStr` and `ByteArray.toList`.
-
-- `Props/OracleEvidence.lean` imports the specification only (core Lean, no Mathlib); the headline
-  theorems of `Headline/OracleEvidence.lean` combine it with `Interface/OracleEvidence.lean`.
-
+  `Option::ok_or`, `?`, `map_err`, `to_le_bytes` and `from_le_bytes`, `copy_from_slice` (the
+  source when the lengths agree, a panic otherwise), range indexing and its write-back. One known
+  difference: the library's `checked_rem` returns `Some` for `MIN % -1`, where Rust returns
+  `None`; its one use, in `div_i128_floor`, comes after `checked_div` on the same operands, which
+  returns `None` for `MIN / -1`.
+- **The post-processing** of the generated Lean renames or annotates and changes no logic: it
+  qualifies `read_discriminant`; renames the parameters that shadow a declared name (`error` to
+  `error1`, `secure` to `secure1`); gives the Rust type `Bool` to a `let b ← if …` whose value is
+  later negated, which Lean would elaborate as a `Prop`; and, when two `FnOnce` implementations of
+  function items get the same Lean name (Aeneas prints "Name clash detected"), renames each after
+  its function, read from its doc comment, at its definition and at each use site (three
+  extractions at 65ad1449).
 - **Re-indented decoders.** The extracted decoders of the matcher market and runtime records of
-  `state::matcher` at d8a4d29f (stated in `Interface/MarketCodec.lean` and
-  `Interface/RuntimeCodec.lean`) are re-indented before Lean reads them. Aeneas prints with a margin
-  of 78 columns and a maximum indent of 68; past column 68 every token goes on its own line at
-  column 68, which Lean's layout-sensitive parser reads with the wrong nesting. A script prints the
-  same tokens again with 2 columns per nesting level. Checked: the file with all spaces, tabs and
-  line ends removed is the same before and after (MD5 `2cdd188d…` for the market record, `2901d7a3…`
-  for the runtime record), and every line-start token (`let`, `match`, `|`, `if`, `else`) that the
-  original has below column 60 keeps its column. What is trusted: that the re-indented text is read
-  with the nesting Aeneas printed.
-
-- **One Charon option for one extraction.** The extraction of
-  `normalize_mimir_price_x64`, `normalize_mimir_price_x64_ceil` and `pow10_u128` at 5b65de6c is
-  taken with Charon's option `--inline-anon-consts` (with `--preset=aeneas`, as every extraction).
-  The option places the body of an anonymous constant, here the constant Rust promotes for
-  `-MIMIR_PRICE_EXPONENT_ABS_MAX..=MIMIR_PRICE_EXPONENT_ABS_MAX` (route.rs:39), at its use, as a
-  local value. Charon's documentation of the option states that this is unsound for a promoted
-  constant used with a `'static` lifetime; at route.rs:39 the constant's only use is the `&self`
-  of `RangeInclusive::contains` within the function (read from the Rust, not proven). In this
-  extraction the option removes exactly that constant and its initializer: every other global and
-  function of the LLBC is the same as without the option. `RangeInclusive::new` is the Aeneas
-  library's own definition (`Aeneas/Std/Core/Iter.lean`: the range with `exhausted` false); the
-  library model of `core::panicking::panic_const::panic_const_neg_overflow` that the extraction
-  without the option declared is not used.
+  `state::matcher` at d8a4d29f (`Interface/MarketCodec.lean`, `Interface/RuntimeCodec.lean`) are
+  re-indented before Lean reads them: past column 68 Aeneas puts every token on its own line at
+  column 68, which Lean's layout-sensitive parser reads with the wrong nesting, and a script prints
+  the same tokens again with 2 columns per nesting level. The text with all white space removed is
+  the same before and after, and every line-start token that the original has below column 60
+  keeps its column. Trusted: that the re-indented text is read with the nesting Aeneas printed.
+- **One Charon option for one extraction.** The extraction of `normalize_mimir_price_x64`,
+  `normalize_mimir_price_x64_ceil` and `pow10_u128` at 5b65de6c is taken with Charon's option
+  `--inline-anon-consts` (with `--preset=aeneas`, as every extraction). It places the body of the
+  constant Rust promotes for `-MIMIR_PRICE_EXPONENT_ABS_MAX..=MIMIR_PRICE_EXPONENT_ABS_MAX`
+  (route.rs:39) at its use, as a local value. Charon's documentation states that this is unsound
+  for a promoted constant used with a `'static` lifetime; at route.rs:39 the constant's only use is
+  the `&self` of `RangeInclusive::contains` within the function (read from the Rust, not proven).
+  In this extraction the option removes exactly that constant and its initializer; every other
+  global and function of the LLBC is the same as without it. `RangeInclusive::new` is the Aeneas
+  library's own definition (the range with `exhausted` false), and the library model of
+  `core::panicking::panic_const::panic_const_neg_overflow` is not used.
 
 ### 3. Hand models of library functions
 
