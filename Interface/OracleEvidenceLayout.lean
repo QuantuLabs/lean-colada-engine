@@ -10,9 +10,10 @@ public import Interface.OracleEvidence
 /-!
 # Interface of `layout` and `classic_live_depth` of `oracle/evidence.rs`
 
-The statements of `layout` (evidence.rs:225) and `classic_live_depth` (evidence.rs:272) of
-`oracle/evidence.rs` as one structure: the propositions `RefinesLayout` and `RefinesLiveDepth` of
-`Interface/OracleEvidence.lean`, on the same model.
+The statements of `layout` and `classic_live_depth` of `oracle/evidence.rs` (evidence.rs:225 and
+:272 at the engine tree d8a4d29f; :310 and :396 at the release tree 5b65de6c) as one structure:
+the propositions `RefinesLayout` and `RefinesLiveDepth` of `Interface/OracleEvidence.lean`, on the
+same model, proven on the forms of the source that `NOTES.md` (section 4, item 21) describes.
 
 No extracted body: `Refines` states what the extracted functions return; the extracted code and the
 proofs that it satisfies it are kept outside this repository.

@@ -16,7 +16,8 @@ Interface of the extracted USD depth of a classic feed and live trade-time cap o
 quality-admitted FeedOI of `oracle::admission` (programs/engine/src/oracle/admission.rs:59, :90,
 engine tree d8a4d29f): `feed_depth_usd` and `live_cap`. `oracle::evidence::classic_live_depth` is
 a field of the model: the statements hold for every answer it returns. The extraction is made
-from a copy of the engine whose row loop calls two helper functions (`TRUST.md`, scratch forms).
+from a copy of the engine whose row loop calls two helper functions (`NOTES.md`, section 4,
+item 17; `classic_live_depth` and `layout` from the forms of item 21).
 
 No extracted body: `Refines` states what the extracted functions return; the extracted code and the
 proofs that it satisfies it are kept outside this repository.
