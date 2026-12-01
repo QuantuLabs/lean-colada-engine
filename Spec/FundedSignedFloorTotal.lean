@@ -104,8 +104,8 @@ theorem fundedSignedFloorTotal_witness_not : fundedSignedFloorTotal true 5 true 
   have h' := Except.ok.inj h
   omega
 
-/-- The input of the reading's entry for `pnl.rs:8` (positive, quotient `u128::MAX`, no
-    remainder): the Rust's `as i128` returns `-1`, the unbounded specification `2^128 - 1`. -/
+/-- A positive quotient of `u128::MAX` with no remainder (`pnl.rs:8`): the Rust's `as i128` wraps
+    it to `-1`, while the unbounded specification gives `2^128 - 1`. -/
 theorem fundedSignedFloorTotal_wrap :
     fundedSignedFloorTotal false (2 ^ 128 - 1) false = .ok (-1) ∧
       fundedSignedFloor false (2 ^ 128 - 1) false = 2 ^ 128 - 1 := by

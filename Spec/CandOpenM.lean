@@ -7,13 +7,12 @@ Authors: Lean Colada Engine Contributors
 module
 
 /-!
-# Hand specification of the open cost of the candidate source
+# Hand specification of `open_cost_quote_e6`
 
-Hand specification of the CANDIDATE open cost of the program integration branch
-(programs/engine/src/quote/execution.rs:118, commit c28dc4d3), as a Lean `module`: the adverse
-price distance `adverse` and the spread cost `openCost`. Integers only, nothing extracted.
-
-A hand-written model: `Interface.CandOpen` states the equality of the extracted functions with it.
+Hand specification of `open_cost_quote_e6` (programs/engine/src/quote/execution.rs:118, program
+commit c28dc4d3), as a Lean `module`: the adverse price distance `adverse` and the spread cost
+`openCost`. Integers only, nothing extracted. `Interface.CandOpen` states the equality of the
+extracted function with it.
 -/
 
 @[expose] public section

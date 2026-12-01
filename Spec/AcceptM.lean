@@ -12,7 +12,7 @@ public import Spec.SolvencyEncodes
 # Hand specification of `candidate_accept_joint_observation_secure_vnext`
 
 Hand specification of `candidate_accept_joint_observation_secure_vnext`
-(accounting/solvency.rs:130) at the program candidate d8a4d29f. In the order of the Rust:
+(accounting/solvency.rs:130) at program commit d8a4d29f. In the order of the Rust:
 `InvalidAccountData` when exactly one of the next and the current secure references is set; the
 check of the solvency account (`validateLive`, on the encoder's answer for the account); the
 shape of the live liability candidate (`liabilityShape`); the identity shape of the observation,
