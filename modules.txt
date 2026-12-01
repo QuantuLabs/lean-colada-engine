@@ -425,3 +425,8 @@ Headline.PointValueCmp
 Spec.IncreaseAt
 Interface.IncreaseAt
 Headline.IncreaseAt
+
+# Lane cp: the crowd premium and its limb arithmetic (program source 5b65de6c).
+Spec.CrowdPremium
+Interface.CrowdPremium
+Headline.CrowdPremium
