@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lean Colada Engine Contributors
 -/
 module
-public import Spec.OracleEvidence
 public import Spec.EvidenceHelpers
 /-!
 # The functions of `oracle/evidence.rs` on every input
