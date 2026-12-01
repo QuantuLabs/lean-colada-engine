@@ -102,7 +102,7 @@ accounting/liquidation.rs	321	apply_forced_close_incentive_vnext	core models	yes
 accounting/liquidation.rs	370	apply_terminal_liquidation_incentive_vnext	core models	yes	RealEquiv.ExitC.terminal_liquidation_refines	RealEquiv/ExitC.lean	
 accounting/liquidation.rs	399	apply_terminal_settlement_incentive_vnext	core models	yes	RealEquiv.ExitC.terminal_settlement_refines	RealEquiv/ExitC.lean	
 accounting/liquidation.rs	423	candidate_reclassify_frozen_settler_rewards	core models	yes	FIX8.MarginRQ.reclassify_total	FIX8/MarginRQ.lean	
-accounting/liquidation.rs	444	candidate_expire_settler_rewards	one direction		Headline.ExpireExact.answer	P1/InstExpQ.lean	the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated
+accounting/liquidation.rs	444	candidate_expire_settler_rewards	core models	yes	FIX8.MarginRQ.expire_total	FIX8/MarginRQ.lean	
 accounting/liquidation.rs	481	liquidation_reward_cap_atoms	core models	yes	RXA.InstCC.cap_refines	RXA/InstCC.lean	
 accounting/mod.rs	57	LiveLiabilityCandidate::store	plain		P11.ModM.store_val	P11/ModM.lean	
 accounting/mod.rs	191	validate_maintenance_liquidation_vnext	core models	yes	P11.ModM.maintenance_refines	P11/ModM.lean	
