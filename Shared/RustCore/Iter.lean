@@ -317,4 +317,48 @@ theorem core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.rposit
           let it1 ← back deInst.next_back xs.length it
           ok (none, it1)) := rfl
 
+
+/-- With a closure that keeps no state, `search` answers `i - k` for the first element, at
+    position `k`, for which the closure answers `true`, and `None` when there is none. -/
+theorem search_val {P I : Type} (f : core.ops.function.FnMut P I Bool) (pr : I → Bool) (q : P)
+    (hp : ∀ x, f.call_mut q x = ok (pr x, q)) :
+    ∀ (xs : List I) (i : Nat), search f q xs i = ok ((xs.findIdx? pr).map (fun k => i - k))
+  | [], _ => rfl
+  | x :: xs, i => by
+    have ih := search_val f pr q hp xs (i - 1)
+    cases h : pr x
+    · have e : search f q (x :: xs) i = search f q xs (i - 1) := by
+        simp only [search, hp, bind_ok, h]
+        rfl
+      rw [e, ih, List.findIdx?_cons, h]
+      cases xs.findIdx? pr with
+      | none => rfl
+      | some k =>
+        have hk : i - 1 - k = i - (k + 1) := by omega
+        simp only [Bool.false_eq_true, ite_false, Option.map_some, hk]
+    · simp [search, hp, h, List.findIdx?_cons]
+
+/-- With a closure that keeps no state and an iterator whose remaining elements are `xs`,
+    `rposition` answers the index, counted from the first remaining element, of the last element
+    for which the closure answers `true` (`None` when there is none), and moves the iterator back
+    past the elements it examined. -/
+theorem core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.rposition_val
+    {T P I1 I2 : Type} (fnInst : core.ops.function.FnMut P I1 Bool)
+    (esInst : core.iter.traits.exact_size.ExactSizeIterator (core.slice.iter.Iter T) I1)
+    (deInst : core.iter.traits.double_ended.DoubleEndedIterator (core.slice.iter.Iter T) I2)
+    (it : core.slice.iter.Iter T) (p : P) (pr : I1 → Bool) (xs : List I1)
+    (hp : ∀ x, fnInst.call_mut p x = ok (pr x, p))
+    (hxs : items esInst.iteratorInst.next (it.slice.len.val - it.i) it = ok xs) :
+    core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.rposition fnInst esInst
+      deInst it p =
+      (match (xs.reverse.findIdx? pr).map (fun k => xs.length - 1 - k) with
+        | some i => do
+          let it1 ← back deInst.next_back (xs.length - i) it
+          ok (some ⟨BitVec.ofNat _ i⟩, it1)
+        | none => do
+          let it1 ← back deInst.next_back xs.length it
+          ok (none, it1)) := by
+  simp only [core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.rposition, hxs,
+    bind_ok, search_val fnInst pr p hp]
+
 end RustCore
