@@ -130,6 +130,14 @@ does, in order:
 (Lake builds their imports as well); the census, vector, scan and lint steps are the common ones,
 the scan reading `Shared/` and the runners. `scripts/check.sh --no-build` runs steps 1 to 4 only.
 
+`scripts/selftest.sh` shows that the check is not vacuous: in a temporary copy of the repository,
+it plants a `sorry`, then an `axiom`, removes a module from a list, removes a theorem from
+`scripts/expected/theorems.txt`, empties a vector file and changes one vector, and requires the
+check to fail on each with the refusal it names (the scan, the vector digests, the axiom listing of
+two modules, the runner `CompareIterMut`), after the unchanged copy passed the same steps. It
+builds nothing: it needs `Shared.RustCore` built once (`scripts/check.sh shared`), and runs Lean
+through `$LAKE` (default: `lake` in this directory).
+
 The check covers the Lean of this repository: the specifications, their properties, the
 `Interface/` statements and the headline theorems, which take the `Refines` statements as
 hypotheses. That the extracted Lean satisfies the `Refines` statements, and the census, are checked
