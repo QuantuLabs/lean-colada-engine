@@ -414,3 +414,7 @@ Headline.TerminalCollect
 Spec.TerminalFinalizePlan
 Interface.TerminalFinalizePlan
 Headline.TerminalFinalizePlan
+# Lane rxe: the increase at a merged entry price, increase_entry_price and candidate_increase_position_at (program release tree 5b65de6c).
+Spec.IncreaseAt
+Interface.IncreaseAt
+Headline.IncreaseAt
