@@ -365,7 +365,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `oracle/liveness.rs` | 167 | `classify` | Proven, on shared models of Rust `core` | `P6.LiveM.classify_eq` | `P6/LiveM.lean` |  |
 | `oracle/liveness.rs` | 178 | `timeout_reached` | Proven | `RealEquiv.ExitTimeout.timeout_reached_eq` | `RealEquiv/ExitTimeout.lean` |  |
 | `oracle/liveness.rs` | 186 | `past_retained_exit` | Proven | `RealEquiv.ExitTimeout.past_retained_exit_eq` | `RealEquiv/ExitTimeout.lean` |  |
-| `oracle/liveness.rs` | 193 | `t1` | Proven, on shared models of Rust `core` | `RealEquiv.LivenessT1.t1_eq` | `RealEquiv/LivenessT1.lean` |  |
+| `oracle/liveness.rs` | 193 | `t1` | Proven, on shared models of Rust `core` | `FIX10.LivenessT1.t1_total` | `FIX10/LivenessT1.lean` |  |
 | `oracle/liveness.rs` | 205 | `t2` | Proven, on shared models of Rust `core` | `P6.LiveM.t2_eq` | `P6/LiveM.lean` |  |
 | `oracle/route.rs` | 11 | `cap_v2_robust_notional` | Proven | `RealEquiv.RouteCapM.cap_v2_refines` | `RealEquiv/RouteCapM.lean` |  |
 | `oracle/route.rs` | 33 | `normalize_mimir_price_x64` | Proven, on shared models of Rust `core` | `RT.RMProof.normalize_refines` | `RT/RMProof.lean` |  |

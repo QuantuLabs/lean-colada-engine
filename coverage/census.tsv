@@ -317,7 +317,7 @@ oracle/liveness.rs	128	validate_degraded	core models	yes	P6.LiveM.validate_degra
 oracle/liveness.rs	167	classify	core models	yes	P6.LiveM.classify_eq	P6/LiveM.lean	
 oracle/liveness.rs	178	timeout_reached	plain		RealEquiv.ExitTimeout.timeout_reached_eq	RealEquiv/ExitTimeout.lean	
 oracle/liveness.rs	186	past_retained_exit	plain		RealEquiv.ExitTimeout.past_retained_exit_eq	RealEquiv/ExitTimeout.lean	
-oracle/liveness.rs	193	t1	core models	yes	RealEquiv.LivenessT1.t1_eq	RealEquiv/LivenessT1.lean	
+oracle/liveness.rs	193	t1	core models	yes	FIX10.LivenessT1.t1_total	FIX10/LivenessT1.lean	
 oracle/liveness.rs	205	t2	core models	yes	P6.LiveM.t2_eq	P6/LiveM.lean	
 oracle/route.rs	11	cap_v2_robust_notional	plain		RealEquiv.RouteCapM.cap_v2_refines	RealEquiv/RouteCapM.lean	
 oracle/route.rs	33	normalize_mimir_price_x64	core models	yes	RT.RMProof.normalize_refines	RT/RMProof.lean	
