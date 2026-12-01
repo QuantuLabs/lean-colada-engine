@@ -64,7 +64,7 @@ def coverage(rows):
         'release commit 5b65de6c (engine tree 35112c97), one row each: the file under',
         '`programs/engine/src` and line, the column its cited theorem supports (columns defined in',
         '`README.md`), the cited theorem and its file. The last column gives the domain of a row',
-        'whose theorem is stated on one.',
+        'whose theorem is stated on one, or what a one-direction row leaves unstated.',
         '',
         'The cited theorems are proven with the extraction, outside this repository (`TRUST.md`,',
         'section 2), and this repository does not build them. Each is given by its full name and',
@@ -87,7 +87,7 @@ def coverage(rows):
         out.append('| %s | %d | ' % (m, mods[m]) + ' | '.join(str(c.get(k, 0)) for k in COLS)
                    + ' |')
     out += ['', '## Functions', '',
-            '| File | Line | Function | Column | Cited theorem | Theorem file | Domain |',
+            '| File | Line | Function | Column | Cited theorem | Theorem file | Domain or limit |',
             '|---|---:|---|---|---|---|---|']
     for f, rs in by.items():
         for r in rs:
