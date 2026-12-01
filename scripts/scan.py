@@ -12,6 +12,9 @@ Refuses, one line each:
 The last line is the summary: files, modules and the count of each kind of refusal."""
 import os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from axlist import code_lines  # noqa: E402
+
 ROOTS = {"ColadaEngine", "Spec", "Props", "Interface", "Headline", "Shared",
          "Aeneas", "Mathlib", "Init", "Lean", "Std"}
 MARKERS = [
@@ -28,7 +31,7 @@ MARKERS = [
 ]
 DECL = re.compile(r"(?m)^[ \t]*(?:@\[[^\]]*\][ \t]*)?(?:(?:private|protected|public|noncomputable"
                   r"|nonrec)[ \t]+)*(?:theorem|lemma)[ \t]+(\S+)")
-LISTED = re.compile(r"^(?:@\[[^\]]*\]\s*)?theorem\s+(\S+)")  # the pattern of scripts/axlist.py
+LISTED = re.compile(r"^(?:@\[[^\]]*\]\s*)?theorem\s+(\S+)")  # scripts/axlist.py, on its code lines
 IMPORT = re.compile(r"(?m)^[ \t]*(?:public[ \t]+)?(?:meta[ \t]+)?import[ \t]+(?:all[ \t]+)?(\S+)")
 
 
@@ -96,7 +99,7 @@ def main(argv):
             if m.group(1).split(".")[0] not in ROOTS:
                 refuse("imports", f"{f}:{text.count(chr(10), 0, m.start()) + 1}: import {m.group(1)}")
         declared = [m.group(1) for m in DECL.finditer(text)]
-        listed = [m.group(1) for m in map(LISTED.match, raw.splitlines()) if m]
+        listed = [m.group(1) for m in map(LISTED.match, code_lines(f)) if m]
         if sorted(declared) != sorted(listed):
             extra = sorted(set(declared) - set(listed)) or ["(count differs)"]
             refuse("unlisted_theorems", f"{f}: not reached by the axiom listing: {', '.join(extra[:5])}")
