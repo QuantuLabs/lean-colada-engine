@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted liveness classification of a Mimir snapshot of `oracle::liveness`
   (programs/engine/src/oracle/liveness.rs:87, :128, :167, :205, engine tree d8a4d29f):
   `carried_shape`, `validate_degraded`, `classify` and `t2`.

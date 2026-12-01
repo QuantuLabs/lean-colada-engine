@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on `accounting::solvency::step_side` at 006d4f53, from
   `Interface.SolvStep`: the bound that `long_entry_max` keeps on the entry prices of the open longs,
   which the close path reads (close.rs:168).

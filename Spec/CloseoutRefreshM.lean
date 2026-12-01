@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `candidate_refresh_closeout_capacity_vnext` (accounting/liquidation.rs:220)
   at the program candidate d8a4d29f: the tests of the two expected revisions and of the link
   between the market margin account and the market solvency account; the quote value of the

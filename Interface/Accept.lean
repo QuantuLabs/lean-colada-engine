@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `candidate_accept_joint_observation_secure_vnext`
   (`accounting/solvency.rs:130`, programs/engine at commit d8a4d29f). The solvency account, the
   observation, the funding candidate, the live liability candidate, the commit kind and the next

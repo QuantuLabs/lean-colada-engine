@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Four callers of the wide conversions and of the secure fill, programs/engine at d8a4d29f:
   `degraded_close_price` (accounting/close.rs:806), `liquidation_reward_cap_atoms`
   (accounting/liquidation.rs:481), `closeout_capacity_sufficient_vnext` (liquidation.rs:289) and

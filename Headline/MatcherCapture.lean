@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `TerminalEconomicPrestate::capture` (state/matcher.rs:681),
   from `Interface.MatcherCapture`: it never fails, it copies the five fields, and it depends on
   nothing else.

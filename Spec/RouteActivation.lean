@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the activation depth of a collateral seed
   (programs/engine/src/oracle/route.rs:355, engine tree d8a4d29f): `activation_depth_quote_e6`,
   as a Lean `module`. Integers only, nothing extracted.

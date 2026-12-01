@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Bytes of the engine's account records, for the specifications of their codecs (`Spec/*Codec.lean`):
   a byte is a natural number below 256; `le n v` is the `n` little-endian bytes of `v`, first byte
   least significant; `leValue` is the value of a byte list read that way; `seg b off n` is the `n`

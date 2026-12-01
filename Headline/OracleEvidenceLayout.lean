@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `layout` and `classic_live_depth` of `oracle/evidence.rs`,
   from `Interface.OracleEvidence.RefinesLayout`, `RefinesLiveDepth` and
   `Props/OracleEvidenceLayout.lean`: both return on their domains, every refusal is

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `carried_shape`, `validate_degraded`, `classify` and `t2` of
   `oracle::liveness`, from `Interface.OracleLiveness`: none of them panics or fails; `classify`
   answers `Malformed(Header)` without a valid header, `Fresh` exactly on a valid header with status

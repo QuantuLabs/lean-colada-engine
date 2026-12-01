@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `liquidation_reward_cap_atoms` and
   `closeout_capacity_sufficient_vnext`, from `Interface.CloseoutCap` and the specification of
   `Spec/CloseoutCap.lean`.

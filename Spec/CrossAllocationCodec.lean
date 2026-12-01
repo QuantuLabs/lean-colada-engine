@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the cross allocation record of `state/cross.rs` (`CrossAllocationVNext`,
   320 bytes), programs/engine at the program candidate d8a4d29f: the record, with its status as
   the `u8` discriminant of `CrossAllocationStatusVNext` (Ready 0, Active 1, PendingReturn 2,

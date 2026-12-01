@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the live liability candidates of `accounting/solvency.rs` (programs/engine
   at the program candidate d8a4d29f), on integers; nothing here is extracted:
   `aggregate_from_solvency` (solvency.rs:412), `live_upper` (:485), `compute_live_upper` (:467),

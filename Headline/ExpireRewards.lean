@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `candidate_expire_settler_rewards`, from
   `Interface.ExpireRewards` and the specification of `Spec/ExpireRewards.lean`: an expiry never
   pays the creator more than the pending settler rewards.

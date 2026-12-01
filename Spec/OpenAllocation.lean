@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `candidate_open_allocation` (accounting/position.rs:129, programs/engine at
   the program candidate d8a4d29f) and of the vault ledger check it makes, `validate_vault_ledger`
   (accounting/mod.rs:352), on integers; nothing here is extracted. An Open moves atoms of a trader

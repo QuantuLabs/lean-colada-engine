@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The live liability of `accounting::solvency` at commit d8a4d29f: `live_upper` (solvency.rs:485),
   `compute_live_upper` (:467), `select_live_upper` (:558), `aggregate_from_solvency` (:412) and the
   four candidates `candidate_observe_live_liability` (:583), `candidate_open_live_liability`

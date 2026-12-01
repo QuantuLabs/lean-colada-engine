@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted market admission rules of `quote/policy.rs` and the guard order of
   `quote/guard.rs`, programs/engine at the program candidate 006d4f53 (the same extraction at
   d8a4d29f): the oracle flag tests, the routeability, risk tier, cap safety, policy tier,

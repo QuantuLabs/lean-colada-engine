@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted readers, caps and leg supports of `oracle::caps`, from
   `Interface.OracleCaps`: each cap is its stated bound and is applied exactly when its condition
   holds; each refusal comes with its condition.

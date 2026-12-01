@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The extracted exit steps of `accounting/close.rs` and `accounting/terminal.rs`, programs/engine
   at d8a4d29f, with the signatures Aeneas gives them, and what each returns:
   `apply_live_close_full_bucket_plan` (close.rs:402), `apply_live_decrease_bucket_plan`

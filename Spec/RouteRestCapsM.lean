@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the two `oracle::caps` functions that the sampled collateral path of
   `oracle::route` calls (programs/engine, engine tree d8a4d29f): `sampled_floor_usdc` (caps.rs:55),
   the conversion of a sampled floor to USDC, and `overlap` (caps.rs:89), the common support of the

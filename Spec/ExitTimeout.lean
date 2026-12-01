@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The oracle-free exit timeout rule of `oracle::liveness` (liveness.rs:178 `timeout_reached`,
   :186 `past_retained_exit`) and `accounting::terminal` (terminal.rs:661
   `oracle_free_exit_timeout_reached`), programs/engine at commit 8f7606dd. Integers only.

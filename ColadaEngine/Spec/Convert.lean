@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Conversions between quote amounts (six decimals) and collateral atoms, at a Q64.64 price.
   Rust source: colada-engine/src/math.rs:258-410 (commit 5a45cbd).
 

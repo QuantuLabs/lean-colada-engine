@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted byte helpers of `state/matcher.rs` that `Interface/Codec.lean` does
   not state, programs/engine at commit 8f7606dd: `custom`, `array::<N>`, `zeros`, `header` and
   `put`. `MatcherError` is abstract, read through the number of each variant (`e as u32`); the

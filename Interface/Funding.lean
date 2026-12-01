@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The funding functions of `funding.rs` and `num/i128.rs` at commit 8f7606dd (`8f7606dd` of the
   Colada program repository; their extraction is the same at 006d4f53, and their source is the
   same at 3131d3ec): `num::i128::div_i128_trunc_toward_zero` (num/i128.rs:4),

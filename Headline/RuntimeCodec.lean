@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted codec of the runtime record (`state/matcher.rs`), from
   `Interface.RuntimeCodec` and `Props/RuntimeCodec.lean`: `encode` never fails and writes each field
   at its offset; the two round trips; what an accepted record satisfies; each refusal of `decode`

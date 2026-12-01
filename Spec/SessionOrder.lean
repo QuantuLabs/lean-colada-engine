@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the `session` byte orders (programs/engine/src/session.rs, commit
   8f7606dd), as a Lean `module`. `lexLt tie l r` compares two byte lists position by position,
   first position first: the first position where they differ decides (the smaller byte is less);

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted byte helpers of `state/orders.rs` and `state/cross.rs`, programs/engine
   at commit 8f7606dd: the writers `put32`, `put64`, `write_array32` and `write_u64`, the readers
   `get32`, `get64`, `read_array32` and `read_u64`, the account checks `header` and `zero`, and

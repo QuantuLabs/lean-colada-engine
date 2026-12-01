@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Module copy of the reused proofs `ColadaEngine/Proofs/Funding.lean` about the funding
   specification, for the Lean `module` proofs: the same theorems word for word, about the
   declarations of `Spec/FundingM.lean`, in the namespace `ColadaEngineM.Funding`.

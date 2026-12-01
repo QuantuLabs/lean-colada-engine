@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The extracted `num::u256` operations of `U256` at commit d8a4d29f that `Interface.U256` does not
   state, and the two `num::q64` products: `checked_add` (u256.rs:35), `checked_sub` (u256.rs:49),
   `checked_mul_u64` (u256.rs:69), `checked_mul_u128` (u256.rs:83), `div_rem_bounded`

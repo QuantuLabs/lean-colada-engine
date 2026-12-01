@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `candidate_enter_terminal_margin_vnext` (`accounting/terminal.rs:39`,
   programs/engine at the program candidate d8a4d29f), the margin of a market that enters its
   terminal state, on integers; nothing here is extracted. The bucket appliers of

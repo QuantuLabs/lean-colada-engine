@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the USD depth of a classic feed and of the live trade-time cap of a
   quality-admitted FeedOI (programs/engine/src/oracle/admission.rs:59-93, engine tree d8a4d29f):
   `feed_depth_usd` and `live_cap`, as a Lean `module`. Integers and byte lists only, nothing

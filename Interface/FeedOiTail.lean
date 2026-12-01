@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `FeedOiAccount::reserved_tail_is_zero` (state/feed_oi.rs:43),
   programs/engine at the program candidate d8a4d29f. The feed account is abstract, read through its
   40 reserved bytes (`reserved`).

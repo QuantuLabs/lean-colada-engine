@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `oracle/composite.rs` (program candidate edba36ea, engine tree d8a4d29f):
   the composite account layout and its two row offsets, the checked readers, the degraded class,
   the component span, the snapshot age, the converter feed id, the identity bytes, the notice

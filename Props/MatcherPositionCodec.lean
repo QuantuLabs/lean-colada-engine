@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the two position readers on their specification (`Spec/MatcherPositionCodec.lean`): what
   each decoder accepts and returns, each refusal with its condition, and what the lifecycle,
   locator-shape and forced-close checks say in words. Plain Lean.

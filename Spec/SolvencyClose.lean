@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `accounting::solvency::spend_funded_loss` (solvency.rs:530, programs/engine
   at the program candidate d8a4d29f), on integers; nothing here is extracted. Its comment: "Funded
   allowance after a close: a winning close spends its gross credit, a losing close adds back its

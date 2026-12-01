@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Specification of `validate_position_shape` (`accounting/solvency.rs:355`) at commit d8a4d29f:
   the check of an open position that a decrease, an increase, a terminal entry and the solvency
   contribution of a position make first; of `u192_checked_add` (:295) and `u192_checked_sub`

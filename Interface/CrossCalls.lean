@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of three extracted calls of `cross.rs`, programs/engine at d8a4d29f:
   `candidate_cross_principal` (cross.rs:5), `candidate_cross_decrease` (cross.rs:243) and
   `candidate_cross_pending_return` (cross.rs:265). A bucket and an allocation are abstract, read

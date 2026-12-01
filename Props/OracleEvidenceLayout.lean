@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of `layout` and `classicLiveDepth` of `Spec/OracleEvidence.lean` (`oracle::evidence`
   `layout`, evidence.rs:225, and `classic_live_depth`, evidence.rs:272): every refusal of either is
   `InvalidAccountData`; an accepted layout's rows end inside the account, with `n + s` rows at their

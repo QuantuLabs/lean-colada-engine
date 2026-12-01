@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the cross bucket record of `state/cross.rs` (`CrossBucketVNext`, 256 bytes),
   programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` as its 32
   bytes and each integer as its value, the 256 bytes `encode` writes (cross.rs:69), and what `encode`

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `candidate_enter_terminal_observation_only_vnext`
   (`accounting/terminal.rs:4`, programs/engine at commit d8a4d29f). The solvency account and the
   joint observation are abstract: an account is read through the fields the entry reads (`sol`), an

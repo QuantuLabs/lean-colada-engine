@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the frontier specification (`Spec/OracleFrontier.lean`): each check accepts
   exactly when its rules hold, and refuses with the first rule that fails in the order of the code;
   what a block that `validate_frontier` accepts guarantees to its readers (an F1 block decodes, its

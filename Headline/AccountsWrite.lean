@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted byte writers, readers and checks of `state/accounts.rs`
   (`Interface/AccountsWrite.lean`), programs/engine at the program candidate d8a4d29f. Each
   writer returns `Ok` exactly when its bytes fit inside the output: it then puts them at its

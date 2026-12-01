@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted open-interest functions of `exposure.rs` and of the funded readers
   of `state/feed_oi.rs`, programs/engine at commit d8a4d29f: `effective_beta_limit`,
   `read_beta_limit_raw`, `beta_limit_quote_e6`, `bounded_worst_case_closeout_notional_for_liquidity`,

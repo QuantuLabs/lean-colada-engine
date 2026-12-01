@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `candidate_enter_terminal_observation_only_vnext` (accounting/terminal.rs:4)
   at the program candidate d8a4d29f: the live check of `Spec/ValidateLive.lean` on the market
   solvency account, the identity shape of the terminal observation and of the account's last

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted session checks of `session.rs`, programs/engine at commit 8f7606dd:
   the confidence and legitimacy scores, the long-lived limits, the 128-bit counter, the two byte
   orders and the lane and market-scope checks.

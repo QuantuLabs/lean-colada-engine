@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The other quote functions of `quote/` at the program candidate 006d4f53 (the same extraction at
   d8a4d29f): in `quote/execution.rs`, `oracle_deviation_ok` (:12), the two `from_vnext`
   constructors (:52, :69), `VNextMode::action` (:229) and `VNextMode::mode` (:243),

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   `accounting::ring::checked_bucket_claim_total` (ring.rs:4), `apply_trader_ring_plan`
   (ring.rs:179) and `candidate_trader_claim_payout` (ring.rs:201) at the program candidate
   edba36ea (engine tree d8a4d29f): the sum of the two mature amounts and the 100 cells of an owner

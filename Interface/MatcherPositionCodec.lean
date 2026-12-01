@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the two position readers of `state/matcher.rs` (programs/engine at the program
   candidate d8a4d29f): `PositionAuthorizationLocatorVNext::decode(data, status)` (matcher.rs:547)
   and `PositionVNext::decode(data)` (matcher.rs:588). The locator type and the position type are

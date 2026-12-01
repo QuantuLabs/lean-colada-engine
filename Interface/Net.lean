@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   `accounting::solvency::net_exposure_within_limit` (solvency.rs:782 at d8a4d29f of the Colada
   program repository): its signature as Aeneas gives it, and what it returns, stated against
   `Spec/NetM.lean`; the number of the error `NetExposureLimitExceeded`.

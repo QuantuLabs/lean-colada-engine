@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the terminal collect planner `plan_terminal_collect_vnext` (accounting/terminal.rs:62),
   programs/engine at the program source f1d121a7 (engine tree 7da52968). The accounts (market
   margin, market solvency, owner bucket, position) and the plan are abstract, read through readers

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Specification of `terminal_finalize_economic_position` (`accounting/terminal.rs:637`) at commit
   d8a4d29f: what a terminal finalize checks on a position whose encoding passes. In a pending
   episode, a collected position passes with its entry notional cleared, a finalized position

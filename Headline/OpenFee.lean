@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted Open fee of `accounting/position.rs`, from
   `Interface.OpenFee` and the specification of `Spec/OpenFee.lean`. For `candidate_open_pool_fee`:
   the charge, the debit and the protocol and creator atoms in integers, with their rounding (the

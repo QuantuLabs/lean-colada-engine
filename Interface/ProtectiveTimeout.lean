@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The protective settlement timeout of `accounting::liquidation` at the program candidate
   d8a4d29f: `validate_protective_settlement_timeout_vnext` (liquidation.rs:138), with the signature
   Aeneas gives it, stated against `Spec/ProtectiveTimeout.lean`.

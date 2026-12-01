@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted functions of `oracle/stored.rs`, from `Interface.OracleStored`
   and `Props/OracleStored.lean`: the age test of a stored observation, the freshness flag byte, the
   cells a route persists, the raw observation slot of a snapshot, and the five checked readers.

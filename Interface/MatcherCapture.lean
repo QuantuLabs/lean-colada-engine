@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `TerminalEconomicPrestate::capture` (state/matcher.rs:681),
   programs/engine at the program candidate d8a4d29f. The market account, the runtime account and
   the prestate are abstract, read through the fields `capture` copies.

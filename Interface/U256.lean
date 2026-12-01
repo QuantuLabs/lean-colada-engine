@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The extracted `num::u256` functions of `U256` that have no limb loop over `iter_mut`, at commit
   8f7606dd: `from_u64` (u256.rs:13), `from_u128` (u256.rs:17), `from_limbs_le` (u256.rs:21),
   `compare` (u256.rs:25), `checked_shl_64` (u256.rs:89), `bit` (u256.rs:96) and `try_u64`

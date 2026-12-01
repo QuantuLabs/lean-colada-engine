@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the margin account `MarketMarginVNext` of `state/accounts.rs` at the program
   candidate edba36ea (engine d8a4d29f): `free_user_atoms_total` (:393), `validate_intrinsic`
   (:409), `encode` (:328) and `decode` (:359). Their signatures as Aeneas gives them, and what they

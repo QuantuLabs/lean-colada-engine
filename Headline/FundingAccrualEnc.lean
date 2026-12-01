@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on `candidate_funding_accrual_vnext` with the solvency encoder it calls
   (`Interface.FundingAccrualEnc`): the accrual returns on every account, premium and target slot,
   and the statements of `Headline/FundingAccrual.lean` that assumed that the encoder returns hold

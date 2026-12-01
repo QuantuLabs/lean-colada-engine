@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the `session` trust scores and status code (programs/engine/src/session.rs,
   commit 8f7606dd), as a Lean `module`: the confidence score `confidence` (word for word
   `RealSpec.Session.confidence`), the legit score `score` and the status code `statusCode`.

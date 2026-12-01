@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted byte helpers of `state/orders.rs` and `state/cross.rs`
   (`Interface/StateBytes.lean`): a value written by `put32`, `put64`, `write_array32` or
   `write_u64` at an offset inside the data is read back at that offset by `get32`, `get64`,

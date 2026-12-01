@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted open cost of the CANDIDATE engine source (program integration
   branch, programs/engine at commit c28dc4d3): `quote::execution::open_cost_quote_e6`.
 -/

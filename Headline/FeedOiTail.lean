@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `FeedOiAccount::reserved_tail_is_zero` (state/feed_oi.rs:43),
   from `Interface.FeedOiTail`.
 -/

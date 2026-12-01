@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `feed_depth_usd` and `live_cap` of `oracle::admission`, from
   `Interface.OracleFeedDepth`, for every answer of `classic_live_depth`: its error is passed on;
   short data is refused; an accepted 6-decimal depth is at most the live depth and at most the

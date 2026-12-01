@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted liveness readers and checks of `oracle/liveness.rs`, programs/engine
   at commit 8f7606dd: `u16_at`, `u64_at`, `i64_at`, `u128_at`, `zero`, `need`, `header_valid`
   and `t1`.

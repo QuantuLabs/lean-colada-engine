@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on `accounting::ring::checked_bucket_claim_total`, `apply_trader_ring_plan` and
   `candidate_trader_claim_payout` at the program candidate edba36ea (engine tree d8a4d29f), from
   `Interface.RingClaim`: the claim total is the two mature amounts plus the 100 cells, below

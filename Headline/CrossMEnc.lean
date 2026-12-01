@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the eight extracted cross collateral moves with their two account
   encoders (programs/engine at commit d8a4d29f), from `Interface.CrossMEnc` and
   `Props/CrossMEnc.lean`: on accounts that pass their encoders' checks, no move is refused by an

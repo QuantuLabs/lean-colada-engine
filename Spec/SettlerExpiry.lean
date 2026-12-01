@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the settler reward exits of `accounting/liquidation.rs` (programs/engine at
   the program candidate d8a4d29f): `candidate_reclassify_frozen_settler_rewards`
   (liquidation.rs:423), on integers; nothing here is extracted. A market margin account holds the

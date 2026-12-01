@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `apply_live_decrease_position_plan` (`accounting/close.rs:505`,
   programs/engine at commit d8a4d29f). The position and the plan are abstract: a position is read
   through the fields the decrease reads (`pos`), the fields it writes (`written`, `allocated`) and

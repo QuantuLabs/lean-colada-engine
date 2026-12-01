@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The `convert` functions of the program candidate d8a4d29f that go through `U256`, and the two
   secure fills: `compose_confidence_bps` (convert.rs:17), `quote_e6_floor_wide` (convert.rs:106),
   `atom_ratio_wide` (convert.rs:122), `atoms_debit_ceil_wide` (convert.rs:142),

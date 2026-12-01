@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the status rule of `Spec/CrossMEnc.lean` against the eight cross moves
   (`Spec.CrossM`): an allocation that a funding, a reservation, a cancellation or a sweep
   writes passes the rule, whatever the allocation before; a consumption, a decrease and a pending

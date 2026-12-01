@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of `RealSpec.IncreaseM.increase` (`candidate_increase_position`, program candidate
   d8a4d29f), on the specification, without extracted code: an answer moves the size by `delta`
   away from 0 on its side, sets the entry notional to the sum of the two absolute sizes, moves the

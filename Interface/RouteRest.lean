@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extraction of `oracle::route` (route.rs:94-332), programs/engine at commit
   8f7606dd: `invalid` (`oracle/route.rs:94`), `typed_observation` (`oracle/route.rs:179`),
   `OrdinaryLegObservation::has_temporal_floor` (`oracle/route.rs:237`), `leg_support`

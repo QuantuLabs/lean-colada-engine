@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the closeout capacity refresh specification `Spec/CloseoutRefreshM.lean`: what an
   answer has checked, the certificate a fresh answer writes, and the refusals. Integers, no
   extracted code.

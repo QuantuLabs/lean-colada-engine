@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The plan appliers of the exit paths at the program candidate d8a4d29f, on the extraction of
   `Interface/Incentive.lean`: `apply_live_close_full_margin_plan` (close.rs:389),
   `apply_live_close_full_position_plan` (close.rs:428), `apply_terminal_collect_margin_plan_vnext`

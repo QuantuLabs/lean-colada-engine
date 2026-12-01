@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted LP pool functions of `accounting/pool.rs` and of the free-atoms
   reading of the margin account (`state/accounts.rs:393`), programs/engine at commit d8a4d29f:
   `free_user_atoms_total`, `vnext_pool_add`, `vnext_pool_close`, `pool_lp_fee_claim_delta`,

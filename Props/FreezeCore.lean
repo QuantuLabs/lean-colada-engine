@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the specification of `candidate_freeze_terminal_coverage_core_vnext`
   (`Spec/FreezeCoreM.lean`): the refusals of the checks, what a returned freeze computes, and what
   its coverage says: at most `2^64`, the asset over the total in Q64 rounded down, `2^64` exactly

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the composite specification (`Spec/OracleComposite.lean`): what `layout` accepts
   and where its rows lie, the degraded classes, the component span as a test on every component
   slot, the snapshot age in its three branches, and the refusals with their conditions.

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `candidate_accept_joint_observation_secure_vnext`
   (accounting/solvency.rs:130) at the program candidate d8a4d29f. In the order of the Rust:
   `InvalidAccountData` when exactly one of the next and the current secure references is set; the

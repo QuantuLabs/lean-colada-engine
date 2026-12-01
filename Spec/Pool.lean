@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand-written specification of the LP pool accounting of the engine of the Colada program,
   `programs/engine/src/accounting/pool.rs` (commit 8f7606dd), and of the free-atoms reading of the
   margin account (`state/accounts.rs:391`): natural numbers only, nothing extracted.

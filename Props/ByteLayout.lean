@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Bytes laid out piece by piece, for the layout statements of the account codecs: two byte strings
   that agree on a piece agree at each index of it; two pieces of zero bytes over the same range are
   equal. Pure Lean on the lists of the Aeneas library.

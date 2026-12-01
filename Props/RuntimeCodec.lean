@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The round trips of the runtime record on its specification (`Spec/RuntimeCodec.lean`): `decode`
   of the bytes of a record that fits its Rust types and passes `valid` returns the record; bytes that
   `decode` accepts are the bytes of the record it returns; what each refusal means. Plain Lean.

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The eight extracted cross collateral moves of `cross.rs` (programs/engine at commit d8a4d29f)
   with their two account encoders `CrossBucketVNext::encode` (state/cross.rs:69) and
   `CrossAllocationVNext::encode` (state/cross.rs:129) stated: the moves as in

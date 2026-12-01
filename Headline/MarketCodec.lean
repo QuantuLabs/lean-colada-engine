@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted codec of the market record (`state/matcher.rs`), from
   `Interface.MarketCodec` and `Props/MarketCodec.lean`: `encode` never fails and writes each field
   at its offset; the two round trips; what `decode` accepts and each refusal with its condition.

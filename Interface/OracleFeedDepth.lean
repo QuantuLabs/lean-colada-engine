@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted USD depth of a classic feed and live trade-time cap of a
   quality-admitted FeedOI of `oracle::admission` (programs/engine/src/oracle/admission.rs:59, :90,
   engine tree d8a4d29f): `feed_depth_usd` and `live_cap`. `oracle::evidence::classic_live_depth` is

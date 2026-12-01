@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The extracted `error` conversions at commit 8f7606dd: `From<ColadaError>` (error.rs:189),
   `From<MatcherError>` (error.rs:163) and `From<MathError>` (error.rs:216) for `EngineError`.
   `ColadaError` and `MatcherError` are abstract, read through the number each variant is declared

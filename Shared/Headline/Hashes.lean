@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorem on the extracted `feed_policy_hash` (hashes.rs:4), from
   `Shared.Interface.Hashes`. `hashv` is opaque: the hypothesis on the digest is part of the
   statement.

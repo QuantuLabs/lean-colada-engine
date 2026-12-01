@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted functions of `oracle/frontier.rs` (programs/engine, program candidate
   edba36ea, engine tree d8a4d29f): the byte readers `u16a`, `u32a`, `u64a`, `zero`, the rule check
   `need`, `kind_of`, the decoders `decode_f1` and `decode_o1`, the checks `validate_f1`,

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Byte values of `u8` lists, for the Interface and Headline files of the account codecs: the value
   of each byte is below 256, and a list of bytes is determined by its values.
 -/

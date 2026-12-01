@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted LP pool functions, from `Interface.Pool` and the
   specifications of `Spec/PoolM.lean`, `Spec/PoolFeeM.lean` and `Spec/PoolCountM.lean`.
 -/

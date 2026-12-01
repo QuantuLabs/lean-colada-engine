@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The extracted `num::bytes` functions `read_u128_le` (bytes.rs:2) and `write_u128_le`
   (bytes.rs:7) at commit 8f7606dd: their signatures and what each one returns.
 -/

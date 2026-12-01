@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand-written specification of the market admission rules and of the execution guard,
   `programs/engine/src/quote/policy.rs` and `quote/guard.rs` (commit 8f7606dd): pure predicates on
   the creation parameters, read as natural numbers. Nothing here is extracted.

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `candidate_freeze_terminal_coverage_core_vnext`
   (programs/engine at commit d8a4d29f), from `Interface.FreezeCore` and the properties in
   `Props/FreezeCore.lean`: what the freeze writes and no other field, what its coverage says, what

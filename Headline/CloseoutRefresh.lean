@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `candidate_refresh_closeout_capacity_vnext` (programs/engine
   at commit d8a4d29f), from `Interface.CloseoutRefresh` and the properties in
   `Props/CloseoutRefresh.lean`. An account is read through the fields the refresh reads (`rd`).

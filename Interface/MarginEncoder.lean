@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The margin encoder `MarketMarginVNext::encode` (`state/accounts.rs:328`) in the statements of the
   reclassification of frozen settler rewards (`Interface/SettlerExpiry.lean`) and of the entry into
   a non-oracle incident (`Interface/Incident.lean`), programs/engine at commit d8a4d29f. Those two

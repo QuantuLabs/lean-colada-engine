@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   `candidate_funding_accrual_vnext` (`accounting/solvency.rs:59`, programs/engine at d8a4d29f)
   with the solvency encoder `MarketSolvencyVNext::encode` (`state/accounts.rs:541`) it calls
   translated with it. The encoder checks the account with `validate_intrinsic`, read through its

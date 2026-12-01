@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted codec of the close reward record, `state/reward.rs` (programs/engine at
   the program candidate d8a4d29f): `CloseRewardVNext::encode` (reward.rs:30) and
   `CloseRewardVNext::decode` (reward.rs:56). The record type is abstract and read through `view` as

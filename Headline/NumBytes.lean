@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `num::bytes` functions, from `Interface.NumBytes`: writing a
   value then reading it back gives the value, and reading 16 bytes then writing the value read
   gives back the same 16 bytes.

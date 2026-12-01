@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Closed forms of the wide conversions of `Spec/ConvertM.lean` (`quote_e6_floor_wide`,
   `atom_ratio_wide`, `atoms_debit_ceil_wide`, `atoms_payout_floor_wide`, `credited_quote_e6_wide`,
   `cap_quote_wide`) on the argument ranges of the Rust (`u64` atoms and quotes, `u128` prices, wide

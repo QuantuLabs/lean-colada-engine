@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the eight extracted cross collateral moves of `cross.rs` (programs/engine at
   commit d8a4d29f), stated on every input: each move is its specification in `Spec/CrossM.lean`,
   refusals included. A bucket and an allocation are abstract, read through the fields the moves

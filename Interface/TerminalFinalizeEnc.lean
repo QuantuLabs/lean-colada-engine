@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   `terminal_finalize_economic_position` (`accounting/terminal.rs:637`, programs/engine at d8a4d29f)
   with the position encoder `PositionVNext::encode` (`state/accounts.rs:849`) it calls translated
   with it. The encoder checks the position's locked fee with `validate_locked_fee_bps` (0, or 100

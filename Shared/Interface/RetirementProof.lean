@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `retirement_proof::flat` (retirement_proof.rs:10) and of the helper it
   calls, `zero` (retirement_proof.rs:4), colada-shared at the program candidate edba36ea.
 -/

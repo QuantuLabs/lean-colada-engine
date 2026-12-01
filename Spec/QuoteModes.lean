@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand-written specification of the wire codes of the eleven execution modes,
   `programs/engine/src/quote/execution.rs` (commit 8f7606dd), lines 191-217.
 -/

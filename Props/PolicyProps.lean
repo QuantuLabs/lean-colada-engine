@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the hand specification of the admission rules and of the execution guard
   (`RealSpec.Policy`): the shapes that admit a single-source market, the margin pairs that pass,
   when the guard lets a trade through as fresh, and how the strictest guard is chosen. Pure

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted codec of `PositionVNext` (`encode`, `state/accounts.rs:849`;
   `decode`, :893), programs/engine at commit d8a4d29f. The position type is abstract, read through
   `fields`, the record of its fields with their Rust types; `Layout` states the bytes of an

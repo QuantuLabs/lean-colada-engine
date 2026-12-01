@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The net exposure test of `open_finalize` (programs/colada-wrapper, `instructions/
   collateral_vnext.rs`:3326-3352, at the program candidate d8a4d29f) written by hand over the
   extracted `net_exposure_within_limit` and `net_exposure_above_floor_allowed`: `gateX` is a hand

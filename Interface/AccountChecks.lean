@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the checks of `MarketSolvencyVNext::validate_intrinsic` (`state/accounts.rs:721`) and
   `PositionVNext::validate_intrinsic` (:948), programs/engine at commit d8a4d29f, read through the
   fields of `Interface.SolvencyCodec` and `Interface.PositionCodec`. `SolvencyOk` and `PositionOk`

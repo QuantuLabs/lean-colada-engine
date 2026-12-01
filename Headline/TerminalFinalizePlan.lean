@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted terminal finalize planner `plan_terminal_finalize_vnext`,
   from `Interface.TerminalFinalizePlan` and the specification of `Spec/TerminalFinalizePlan.lean`.
 -/

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The exit steps of `Interface/BucketApply.lean` (`accounting/close.rs`, `accounting/terminal.rs`,
   programs/engine at d8a4d29f) with the ring applier `apply_trader_ring_plan` (ring.rs:179) and
   the margin encoder `MarketMarginVNext::encode` (state/accounts.rs:328) they call translated with

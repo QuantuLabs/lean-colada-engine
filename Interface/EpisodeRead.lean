@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted readers of `state/episode.rs`, programs/engine at the program
   candidate 006d4f53 (`006d4f53` of the Colada program repository): the little-endian `read_u64`
   (episode.rs:136) and `read_i64` (episode.rs:147).

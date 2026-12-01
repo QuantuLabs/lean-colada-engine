@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the checks of `MarketSolvencyVNext::validate_intrinsic` and
   `PositionVNext::validate_intrinsic` (`state/accounts.rs`, programs/engine at commit d8a4d29f), from
   `Interface.AccountChecks`, `Interface.SolvencyCodec` and `Interface.PositionCodec`: each validation

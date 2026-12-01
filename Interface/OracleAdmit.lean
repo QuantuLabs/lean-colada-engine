@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted admission readers of `oracle/caps.rs` and `oracle/admission.rs`,
   programs/engine at commit 8f7606dd: `caps::read`, `u64a`, `u128a`, `zero`, `bad` and
   `canonical_ticker`.

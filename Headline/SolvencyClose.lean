@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `spend_funded_loss` and `apply_live_close_full_solvency_plan`,
   from `Interface.SolvencyClose` and the specification of `Spec/SolvencyClose.lean`.
 -/

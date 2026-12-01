@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the live liability of `accounting::solvency`, from
   `Interface.LiveLiability`: the upper bound `live_upper` returns bounds the live liability (its
   numerator is at most the bound times `2^64`, unless the bound saturates at `u64::MAX`); the

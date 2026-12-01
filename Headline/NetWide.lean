@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `wide` (solvency.rs:791, nested in
   `net_exposure_within_limit`), from `Interface.NetWide` and `Spec/NetWideM.lean`: it never fails,
   its two limbs are the product, the high limb is 0 exactly when the product fits 64 bits, it does

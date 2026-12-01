@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `candidate_open_allocation`, from `Interface.OpenAllocation`
   and the specification of `Spec/OpenAllocation.lean`: an allocation never exceeds the free atoms
   of the bucket or of the market; the atoms it allocates leave the bucket's free atoms and the

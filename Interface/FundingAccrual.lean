@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `candidate_funding_accrual_vnext` (`accounting/solvency.rs:59`,
   programs/engine at commit d8a4d29f). The solvency account, the candidate and the encoder's bytes
   are abstract. An account is read through the fields the accrual reads (`sol`), a candidate

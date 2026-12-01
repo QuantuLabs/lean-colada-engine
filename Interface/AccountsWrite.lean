@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted byte writers, readers and checks of `state/accounts.rs` that
   `Interface/AccountsRead.lean` and `Interface/AccountsBytes.lean` do not state, programs/engine
   at the program candidate d8a4d29f: the writers `write_bytes`, `write_u8`, `write_u16`,

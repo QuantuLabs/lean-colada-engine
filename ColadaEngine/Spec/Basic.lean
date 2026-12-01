@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Shared constants, the engine's error type and the integer bounds every specification uses.
   Rust source: colada-engine/src/math.rs (constants, `MathError`).
 -/

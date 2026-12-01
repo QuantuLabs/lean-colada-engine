@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The margin functions of `margin.rs` at commit 8f7606dd (`8f7606dd` of the Colada program
   repository; the extraction of `margin` is the same at 006d4f53, and `margin.rs` is the same at
   3131d3ec): `margin_requirement_ceil` (margin.rs:12), `initial_margin_requirement`

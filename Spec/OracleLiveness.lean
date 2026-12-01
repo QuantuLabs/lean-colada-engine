@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the liveness classification of a Mimir snapshot
   (programs/engine/src/oracle/liveness.rs:87-209, engine tree d8a4d29f): `carried_shape`,
   `validate_degraded`, `classify` and `t2`, as a Lean `module`. Byte lists as lists of byte values,

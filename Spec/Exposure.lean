@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand-written specification of the open-interest caps and counters,
   `programs/engine/src/exposure.rs` (commit 8f7606dd), on natural numbers. Nothing here is
   extracted.

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `solvency_encodes_to` (`accounting/solvency.rs:122`, programs/engine
   at commit d8a4d29f). The solvency account and the encoder's bytes are abstract. The encoder
   `MarketSolvencyVNext::encode` is kept opaque at extraction: the statement assumes that it

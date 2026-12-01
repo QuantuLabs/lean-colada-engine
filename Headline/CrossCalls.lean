@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `candidate_cross_principal`, `candidate_cross_decrease` and
   `candidate_cross_pending_return`, from `Interface.CrossCalls`.
 -/

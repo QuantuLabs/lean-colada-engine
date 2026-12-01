@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `apply_live_decrease_position_plan` (programs/engine at commit
   d8a4d29f), from `Interface.DecreasePlan` and the properties in `Props/DecreasePlan.lean` and
   `Props/Decrease.lean`. A returned candidate is read through the fields the decrease reads (`pos`).

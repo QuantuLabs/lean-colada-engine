@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `oracle/frontier.rs` (programs/engine, program candidate edba36ea, engine
   tree d8a4d29f): the frontier block of a Mimir snapshot (bytes 156..188, the tag at 184, the count
   at 185 repeated at 252), its decoding (`decode_f1`, `decode_o1`), its validation rule by rule in

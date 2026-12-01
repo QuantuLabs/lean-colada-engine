@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the hand specification of the PropAMM pricing at the program candidate 006d4f53
   (`RealSpec.QuoteM`: spreads in bps · 2³², amounts and premiums rounded against the trader).
   Pure integer arithmetic; they carry over to the extracted Rust through the equality theorems of

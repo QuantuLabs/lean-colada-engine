@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `apply_live_decrease_position_plan` (accounting/close.rs:505) at the
   program candidate d8a4d29f: the remaining allocation of `decrease_remaining_allocated_atoms`
   (accounting/close.rs:455), then the decrease of `Spec/DecreaseM.lean` with that allocation. The

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   `candidate_accept_joint_observation_secure_vnext` (`accounting/solvency.rs:130`, programs/engine
   at d8a4d29f) with the solvency encoder `MarketSolvencyVNext::encode` (`state/accounts.rs:541`) it
   calls, on the account, on the candidate and on the commit, translated with it. The encoder checks

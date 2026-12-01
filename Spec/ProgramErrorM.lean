@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the four conversions to `solana_program_error::ProgramError` (3.0.1) of
   `error.rs` at the program candidate d8a4d29f, compiled with the feature `solana`:
   `From<MatcherError>` (error.rs:171), `From<ColadaError>` (error.rs:197), `From<EngineError>`

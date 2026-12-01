@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the Open fee of `accounting/position.rs` at the program candidate d8a4d29f:
   `candidate_open_pool_fee` (:4), `candidate_open_allocation_with_pool_fee` (:103) and
   `candidate_increase_allocation_with_pool_fee` (:186). The accounts and the candidates are

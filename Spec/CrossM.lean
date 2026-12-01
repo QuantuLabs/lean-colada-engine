@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the eight cross collateral moves of `cross.rs` at the program candidate
   d8a4d29f: `candidate_cross_principal` (cross.rs:5), `candidate_cross_fund` (cross.rs:35),
   `candidate_cross_reserve_order` (cross.rs:93), `candidate_cross_cancel_order` (cross.rs:146),

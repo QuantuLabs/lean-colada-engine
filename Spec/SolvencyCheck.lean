@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Specification of checks of `accounting/solvency.rs` at commit d8a4d29f that a full close makes
   on the solvency account and its plan: `observation_is_identity_shape` (solvency.rs:4),
   `validate_live_liability_candidate` (:41), `u192_lt` (:343), `validate_aggregate_shape` (:388),

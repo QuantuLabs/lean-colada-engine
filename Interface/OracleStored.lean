@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted functions of `oracle/stored.rs` (programs/engine, program candidate
   edba36ea, engine tree d8a4d29f): the freshness mode and its flag byte, the age bounds and the age
   test of an observation, the cells a route persists, the raw observation slot of a snapshot and

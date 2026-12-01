@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the two position readers of `state/matcher.rs`, programs/engine at the
   program candidate d8a4d29f: `PositionAuthorizationLocatorVNext::decode` (matcher.rs:547), the
   authorization locator of a position account with the lifecycle checks it makes, and

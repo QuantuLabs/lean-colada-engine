@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `solvency_encodes_to` (accounting/solvency.rs:122, programs/engine at the
   program candidate d8a4d29f); nothing here is extracted. The function encodes a solvency account
   and compares the bytes written with the bytes given. The answer of the encoder is a parameter:

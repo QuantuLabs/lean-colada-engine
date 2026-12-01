@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `candidate_funding_accrual_vnext` (accounting/solvency.rs:59) at the
   program candidate d8a4d29f: the live check of `Spec/ValidateLive.lean` on the market solvency
   account, the tests of the funding state, then the funding rate and the funding index step of

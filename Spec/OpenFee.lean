@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the Open fee of `accounting/position.rs` (programs/engine at the program
   candidate d8a4d29f), on integers; nothing here is extracted. `candidate_open_pool_fee` (:4) charges
   an allocation candidate the trader fee and the pool cost in collateral atoms;

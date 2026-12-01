@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted codecs of `MarketSolvencyVNext` (`encode`, `state/accounts.rs:541`;
   `decode`, :615) and of its joint observation `JointObservationVNext` (`encode` :437, `decode`
   :467, `validate_common` :507, `is_zero` :502), programs/engine at commit d8a4d29f. The two account types are

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `plan_terminal_collect_vnext` (accounting/terminal.rs:62) at the program
   source f1d121a7 (engine tree 7da52968): the collect of a position in a market whose terminal
   phase is collecting. Its steps are those of a live close (`Spec/LiveClose.lean`) without the

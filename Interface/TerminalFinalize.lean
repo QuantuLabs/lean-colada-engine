@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `terminal_finalize_economic_position` (`accounting/terminal.rs:637`,
   programs/engine at commit d8a4d29f). The position is abstract, read through the fields the
   function reads; an `EngineError` is read as its code. The function first encodes the position

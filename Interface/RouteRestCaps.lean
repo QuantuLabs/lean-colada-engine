@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The extraction of `oracle::route` of `Interface/RouteRest.lean` with its two `caps` callees,
   `caps::sampled_floor_usdc` (caps.rs:55) and `caps::overlap` (caps.rs:89), no longer taken as any
   function: `Refines` asks the statements of `Interface/RouteRest.lean`, and that the two callees

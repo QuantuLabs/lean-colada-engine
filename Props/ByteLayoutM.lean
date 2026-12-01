@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the byte lists of `Spec/ByteLayoutM.lean`: the little-endian bytes of a number read
   back as the number, a list of byte values written back from its value, the ranges of a
   concatenation, and the write of a range in place. Plain Lean, no extracted code.

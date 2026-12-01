@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the four extracted conversions to `solana_program_error::ProgramError`
   (programs/engine at commit d8a4d29f, feature `solana`), from `Interface.ProgramError`: none
   fails; what each returns; a `ColadaError`, a `MatcherError` or a `MathError` converted to

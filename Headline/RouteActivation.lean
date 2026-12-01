@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `oracle::route::activation_depth_quote_e6`, from
   `Interface.RouteActivation`: refused with `OutOfEnvelope` exactly when the seed, the low price
   or the normalized cap is zero or the collateral decimals are outside 6..9, and with no other

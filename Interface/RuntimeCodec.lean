@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted codec of the runtime record, `state/matcher.rs`
   (programs/engine at the program candidate d8a4d29f): `MatcherRuntimeVNext::encode` (matcher.rs:458), which writes
   into a `[u8; 512]` given by `&mut` (extracted as a function from the old array to the new one),

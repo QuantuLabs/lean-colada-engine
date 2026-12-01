@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `candidate_freeze_terminal_coverage_core_vnext`
   (accounting/terminal.rs:332) at the program candidate d8a4d29f: the link between the market
   margin account and the market solvency account, then seventeen tests (a settled market with no

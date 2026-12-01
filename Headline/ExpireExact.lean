@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `candidate_expire_settler_rewards` with the conversion it calls
   (programs/engine at commit d8a4d29f), from `Interface.ExpireExact`, the headline theorems of
   `Headline/ExpireRewards.lean` and the closed form of the conversion in `Props/ConvertWide.lean`:

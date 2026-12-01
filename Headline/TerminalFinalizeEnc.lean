@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on `terminal_finalize_economic_position` with the position encoder it calls
   (`Interface.TerminalFinalizeEnc`): the statements of `Headline/TerminalFinalize.lean` on every
   position, with no hypothesis on the encoder's answer.

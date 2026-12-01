@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of five extracted functions of `accounting/solvency.rs` at commit d8a4d29f:
   `validate_position_shape` (solvency.rs:355), `u192_mul_u64_u128` (:335), `u192_checked_add`
   (:295), `u192_checked_sub` (:312) and `position_contribution` (:376). The position is abstract,

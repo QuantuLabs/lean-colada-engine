@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted functions of `accounting/mod.rs` (programs/engine at commit d8a4d29f):
   the maintenance check of a liquidation `validate_maintenance_liquidation_vnext` (mod.rs:191), the
   binding check `require_same_binding` (:334), the store of a live liability candidate

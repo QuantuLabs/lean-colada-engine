@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `candidate_refresh_closeout_capacity_vnext`
   (`accounting/liquidation.rs:220`, programs/engine at commit d8a4d29f). The market margin account,
   the market solvency account and the answer of the conversion are abstract: the accounts are read

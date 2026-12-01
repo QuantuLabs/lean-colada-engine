@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Module copy of the hand specifications `ColadaEngine/Spec/Convert.lean` (the conversions between
   quote amounts and collateral atoms) and `Spec/ConvertBasic.lean` (`compose_dispersion_bps`), for
   the Lean `module` proofs: the same declarations word for word, in the namespaces `ColadaEngineM`

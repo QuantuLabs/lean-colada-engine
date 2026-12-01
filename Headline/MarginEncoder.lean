@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `candidate_reclassify_frozen_settler_rewards` and
   `candidate_enter_non_oracle_incident_vnext` (programs/engine at commit d8a4d29f), from
   `Interface.MarginEncoder`: their answers, and the headline theorems of

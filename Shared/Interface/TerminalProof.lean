@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `terminal_proof::validate_lifecycle` (terminal_proof.rs:130),
   colada-shared at the program candidate edba36ea.
 -/

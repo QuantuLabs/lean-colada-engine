@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the secure reference step and the open breaker at the program candidate
   006d4f53, from `Interface.SecureStep` and the properties of `Spec/SecureCandidateM.lean`.
 -/

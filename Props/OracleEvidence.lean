@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the specification of `oracle/evidence.rs` (`Spec/OracleEvidence.lean`): the
   refusals of `evidence` and of `snapshot_matches`, each with its condition, and what an accepted
   evidence record satisfies.

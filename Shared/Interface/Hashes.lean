@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `hashes::feed_policy_hash` (hashes.rs:4), colada-shared at the program
   candidate edba36ea. `solana_sha256_hasher::hashv`, `Hash::to_bytes` and the type `Hash` are
   opaque in the extraction: they are fields of the model, and the statement holds whatever they

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted session arithmetic of `session.rs`, programs/engine at the program
   candidate d8a4d29f: the magnitude of a loss, the net return in basis points, the terminal value,
   the long-lived duration test, the non-negative reading of a metric and the legitimacy status

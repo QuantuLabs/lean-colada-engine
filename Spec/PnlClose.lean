@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand-written specification of `pnl::close_owner_delta` (programs/engine/src/pnl.rs:73, commit
   8f7606dd): the owner's quote delta when a position closes. Two paths:
   - funded (`funded_loss` present): the funded net of `funded_net_and_capped`, then the change the

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `retirement_proof::flat` (retirement_proof.rs:10) and `zero`
   (retirement_proof.rs:4), from `Shared.Interface.RetirementProof`, the specification of
   `Shared/Spec/RetirementProof.lean` and its properties (`Shared/Props/RetirementProof.lean`).

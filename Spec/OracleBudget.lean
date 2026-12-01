@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the FeedOI admission budget and of the quality policy marker
   (programs/engine/src/oracle/admission.rs, commit 8f7606dd), as a Lean `module`. Integers and
   byte lists only, nothing extracted.

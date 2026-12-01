@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of two extracted exit-path functions of `accounting/close.rs`, programs/engine at
   commit d8a4d29f: `decrease_remaining_allocated_atoms` (close.rs:455) and `degraded_close_price`
   (close.rs:806). The position is abstract, read through its allocated atoms and signed size.

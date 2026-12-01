@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand-written specification of Colada's PropAMM pricing at the program candidate 006d4f53
   (`programs/engine/src/quote/spread.rs`, `premium.rs`, `execution.rs`), as a Lean `module`, in
   plain integer arithmetic: `Nat` for the Rust unsigned values, `Int` for the signed ones. Nothing

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the four extracted `convert` functions that do not use `U256`, from
   `Interface.Convert` and the specifications of `Spec/ConvertM.lean`.
 -/

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Specification of the byte writers, readers and checks of `state/accounts.rs` that the account
   encoders and decoders call, at the program candidate d8a4d29f: the bytes a writer puts at an
   offset (`leBytes`, a number as little-endian bytes; `twos`, a signed number as its two's

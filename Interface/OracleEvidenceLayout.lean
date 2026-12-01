@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The statements of `layout` (evidence.rs:225) and `classic_live_depth` (evidence.rs:272) of
   `oracle/evidence.rs` as one structure: the propositions `RefinesLayout` and `RefinesLiveDepth` of
   `Interface/OracleEvidence.lean`, on the same model.

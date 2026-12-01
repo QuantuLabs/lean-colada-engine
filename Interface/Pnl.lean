@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The pnl functions at the program candidate 006d4f53 (`006d4f53` of the Colada program
   repository; the same source at 3131d3ec): `num::i128::div_i128_floor` (num/i128.rs:14),
   `funding::funding_pnl_for_signed_size_values` (funding.rs:92), `pnl::funded_signed_floor`

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Bytes read as numbers, for the Interface files of the byte readers. `leNum` is the little-endian
   value of a list of bytes, first byte least significant. `ReadsAt` is the reading of a checked
   reader: it returns the `n` bytes at an offset when they are inside the data, else an error.

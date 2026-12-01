@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Module copy of `Spec/RouteRest.lean`, for the Lean `module` proofs: the same declarations word
   for word, in the namespace `RealSpec.RouteRestM`.
 -/

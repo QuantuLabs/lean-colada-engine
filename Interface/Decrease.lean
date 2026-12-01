@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `candidate_decrease_position` (`accounting/position.rs:346`,
   programs/engine at commit d8a4d29f). The position is abstract: it is read through the fields the
   decrease reads (`pos`), the fields it writes (`written`, `allocated`) and the rest of its fields

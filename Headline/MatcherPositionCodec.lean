@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the two position readers of `state/matcher.rs`, from
   `Interface.MatcherPositionCodec` and `Props/MatcherPositionCodec.lean`: what each decoder accepts and returns,
   each refusal with its condition, and what an accepted locator or position satisfies.

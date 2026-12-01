@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on `candidate_accept_joint_observation_secure_vnext` with the solvency encoder
   it calls (`Interface.AcceptEnc`): the acceptance returns on every input, refuses with
   `InvalidAccountData` an account the encoder refuses, writes nothing exactly for an observation

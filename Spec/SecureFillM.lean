@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Module copy of the hand specification of the secure fill (`ColadaEngine/Spec/Secure.lean`,
   `checkedFill` and `fill`) and of its properties (`ColadaEngine/Proofs/Secure.lean`, from
   `fill_eq_checked` to `checkedFill_sell_in_range`), the same declarations word for word, in the

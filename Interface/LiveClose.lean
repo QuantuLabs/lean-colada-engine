@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the live close planners of `accounting/close.rs`, programs/engine at the program
   source f1d121a7 (engine tree 7da52968): `plan_live_close` (close.rs:41), `plan_live_close_full`
   (close.rs:6) and the functions they call there, `owner_delta_loss_and_gross_credit` (:259),

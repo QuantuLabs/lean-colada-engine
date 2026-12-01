@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   `accounting::ring::plan_trader_ring` (ring.rs:108) and `accounting::ring::advance_trader_ring`
   (ring.rs:19) at the program candidate 3131d3ec (`3131d3ec` of the Colada program repository):
   the plan that matures the cells of a 50-cell claim ring up to an issue slot and adds `atoms` to

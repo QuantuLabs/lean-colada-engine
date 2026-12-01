@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `candidate_funding_accrual_vnext` (programs/engine at commit
   d8a4d29f), from `Interface.FundingAccrual` and the properties in `Props/FundingAccrual.lean`.
   The statements about a returned candidate or a returned refusal carry no hypothesis on the

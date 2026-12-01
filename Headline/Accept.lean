@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `candidate_accept_joint_observation_secure_vnext`
   (programs/engine at commit d8a4d29f), from `Interface.Accept` and the properties in
   `Props/Accept.lean`, on every input on which the encoder returns for the account and for the

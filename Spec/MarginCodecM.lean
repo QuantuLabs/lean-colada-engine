@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the codec of the margin account `MarketMarginVNext` (state/accounts.rs:193)
   at the program candidate edba36ea (engine d8a4d29f): `validate_intrinsic` (:409) with
   `free_user_atoms_total` (:393), `encode` (:328) and `decode` (:359).

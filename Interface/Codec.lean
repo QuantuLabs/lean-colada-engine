@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted account codecs of `state/orders.rs` and the byte writers and readers
   of `state/matcher.rs`, programs/engine at commit 8f7606dd: `OrderFrontierVNext::encode`/`decode`,
   `PositionOrdersVNext::encode`/`decode`, and `put_*`/`*_at` for u16, u32, u64, u128, i32, i64.

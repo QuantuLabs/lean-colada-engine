@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The expiry with the conversion it calls, programs/engine at commit d8a4d29f:
   `candidate_expire_settler_rewards` (`accounting/liquidation.rs:444`) calls `atoms_debit_ceil_wide`
   (`convert.rs:142`) on the solvency account's terminal positive quote (a `u64` as a `U256`), the

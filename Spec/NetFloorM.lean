@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `accounting::solvency::net_exposure_above_floor_allowed` (solvency.rs:839
   at the program candidate d8a4d29f), of its helper `point_value_cmp` (:822) and of the constants
   `NET_FLOOR_DEFAULT_BPS`, `NET_CAP_BPS` and `NET_SIDE_GAIN_BPS` (:769-773): above the market's

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `oracle/evidence.rs` (programs/engine, program candidate edba36ea, engine
   tree d8a4d29f): the classic feed's account layout (rows, membership records, module blocks), the
   evidence record of a classic publication (accepted, refused, or a stale band), the snapshot's

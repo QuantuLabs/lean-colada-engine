@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted codec of `PositionVNext` (`state/accounts.rs`,
   programs/engine at commit d8a4d29f), from `Interface.PositionCodec`: the encoder and the decoder
   always return; the encoder returns `Ok` exactly when the fee check and the validation accept, the

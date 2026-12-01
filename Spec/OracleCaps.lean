@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of the caps, the byte readers and the leg supports of `oracle::caps`
   (programs/engine/src/oracle/caps.rs, program candidate edba36ea, engine tree d8a4d29f), as a Lean
   `module`. Integers, options and lists only, nothing extracted. A refusal of these functions is

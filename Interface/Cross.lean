@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted cross-collateral moves of `cross.rs`, programs/engine at commit
   d8a4d29f (written at 8f7606dd, whose extraction of these moves is the same):
   `candidate_cross_fund`, `_reserve_order`, `_cancel_order`, `_consume_order` and `_sweep`. The

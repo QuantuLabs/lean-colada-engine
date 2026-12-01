@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of five extracted functions of `oracle/route.rs`, programs/engine at commit 8f7606dd:
   `normalize_price` (route.rs:124), `cap_from_floor` (:162), `requested_collateral_scalar` (:174),
   `observation_span_within_limit` (:216) and `route_cap_clamp` (:254), stated against

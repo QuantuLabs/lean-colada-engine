@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `validate_live_inactive_unlatched_solvency` (accounting/solvency.rs:23,
   programs/engine at the program candidate d8a4d29f); nothing here is extracted. The function
   encodes the solvency account, checks that it is live, inactive, not frozen, with its four keys

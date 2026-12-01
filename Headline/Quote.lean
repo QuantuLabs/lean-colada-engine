@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted quote functions of the program candidate 006d4f53, from
   `Interface.Quote` and the properties in `Props/QuotePropsM.lean`: spreads in bps · 2³², prices
   rounded against the trader.

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `candidate_enter_non_oracle_incident_vnext` (`accounting/liquidation.rs:160`,
   programs/engine at the program candidate d8a4d29f), the margin of a market that enters a
   non-oracle incident, on integers; nothing here is extracted.

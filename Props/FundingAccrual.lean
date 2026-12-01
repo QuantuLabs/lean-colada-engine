@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the funding accrual specification `Spec/FundingAccrualM.lean`: what a returned
   candidate is, that the accrual conserves funding (`index · 9000 + remainder` moves by exactly
   the rate times the elapsed slots), the direction and size of that move, when the revision moves,

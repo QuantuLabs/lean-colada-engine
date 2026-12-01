@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the two callers of the Open fee in `accounting/position.rs`, CANDIDATE
   programs/engine at commit c28dc4d3: `candidate_open_allocation_with_pool_fee` (position.rs:103)
   and `candidate_increase_allocation_with_pool_fee` (position.rs:190). What a successful call

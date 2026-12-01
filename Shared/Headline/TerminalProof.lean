@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `validate_lifecycle` (terminal_proof.rs:130), from
   `Shared.Interface.TerminalProof` and the specification of `Shared/Spec/TerminalProof.lean`.
 -/

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The extracted `liquidation_reward_cap_atoms` (accounting/liquidation.rs:481) and
   `closeout_capacity_sufficient_vnext` (liquidation.rs:289), programs/engine at d8a4d29f, with the
   signatures Aeneas gives them, and what each returns: `RealSpec.CloseoutCap.rewardCap` and

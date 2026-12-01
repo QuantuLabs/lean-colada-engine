@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted FeedOI budget and quality marker of `oracle::admission`
   (admission.rs:31-53), programs/engine at commit 8f7606dd.
 -/

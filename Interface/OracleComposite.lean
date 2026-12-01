@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted functions of `oracle/composite.rs` (programs/engine, program
   candidate edba36ea, engine tree d8a4d29f): the composite layout and its two row offsets, the
   membership length, the checked readers, the degraded class, the component span, the snapshot

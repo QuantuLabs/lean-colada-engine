@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of unextracted wrapper code: the net exposure test in `open_finalize`
   (programs/colada-wrapper, `instructions/collateral_vnext.rs`:3326-3352, at the program candidate
   d8a4d29f), read from the wrapper source. Nothing here is extracted and the wrapper is not

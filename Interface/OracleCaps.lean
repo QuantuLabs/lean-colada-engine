@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted readers, caps and leg supports of `oracle::caps`
   (programs/engine/src/oracle/caps.rs, engine tree d8a4d29f): `u16a`, `u64a`, `i64a`, `u128a`,
   `bad`, `live_cap_mode`, `live_point_market_cap`, `secure_caps`, `point_caps`, `span` and `meet`.

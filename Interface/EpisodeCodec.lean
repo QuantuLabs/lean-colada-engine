@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted codec of the episode record, `state/episode.rs` (programs/engine at the
   program candidate d8a4d29f): `VNextEpisodeCarry::encode` (episode.rs:38),
   `VNextEpisodeCarry::decode` (episode.rs:84), `VNextEpisodeCarry::net_pnl_quote_e6`

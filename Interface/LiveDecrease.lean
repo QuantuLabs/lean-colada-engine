@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the live decrease planner `plan_live_decrease` (accounting/close.rs:392), programs/
   engine at the program source f1d121a7 (engine tree 7da52968), on the accounts of a live close
   model (`Interface/LiveClose.lean`). Between the decrease of the position and the resizing of the

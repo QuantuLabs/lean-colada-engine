@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of two liquidation exits of `accounting/liquidation.rs` (programs/engine at
   the program candidate d8a4d29f), on integers; nothing here is extracted:
   `liquidation_reward_cap_atoms` (liquidation.rs:481), the most collateral atoms a liquidation

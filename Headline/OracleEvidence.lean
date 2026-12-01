@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted functions of `oracle/evidence.rs`, from
   `Interface.OracleEvidence` and `Props/OracleEvidence.lean`: the evidence decision (each refusal
   with its condition, the stale band, what an accepted record satisfies and when a record is

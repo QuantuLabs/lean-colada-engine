@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `plan_terminal_finalize_vnext` (accounting/terminal.rs:434) at the program
   source f1d121a7 (engine tree 7da52968): the payout of a collected position once the market's
   terminal claims are ready. The binding of the solvency account to the margin; the sequence (the

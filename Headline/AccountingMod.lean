@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted functions of `accounting/mod.rs`, from
   `Interface.AccountingMod` and the specification of `Spec/AccountingMod.lean`: a liquidation is
   admitted exactly under the maintenance rule (the equity, the collateral value at the low price

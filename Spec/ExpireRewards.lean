@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of `candidate_expire_settler_rewards` (accounting/liquidation.rs:444,
   programs/engine at the program candidate d8a4d29f), on integers; nothing here is extracted. A
   market margin account holds the settler rewards still pending; once the market is settled and

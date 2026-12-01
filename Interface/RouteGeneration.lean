@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted `oracle::route::generation` (programs/engine/src/oracle/route.rs:243,
   engine tree d8a4d29f): the 8 generation bytes of a classic Mimir account.
 -/

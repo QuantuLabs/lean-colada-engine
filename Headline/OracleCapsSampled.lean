@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `sampled_floor_usdc` and `overlap` of `oracle::caps`, from
   `Interface.OracleCapsSampled`: the conversion is the stated quotient exactly when its four
   conditions hold; the common support of the legs is `POINT` on all-`POINT` legs, is never refused

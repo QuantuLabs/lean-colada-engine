@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the specification of the account byte writers and checks
   (`Spec/AccountsWrite.lean`): the length and value of `leBytes`, and a list of bytes as the
   `leBytes` of its value; a written piece is read back at

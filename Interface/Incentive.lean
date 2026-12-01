@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted forced-close and terminal incentives of `accounting/liquidation.rs`,
   programs/engine at commit d8a4d29f: `apply_forced_close_incentive_vnext` (liquidation.rs:321),
   `apply_terminal_liquidation_incentive_vnext` (:370) and

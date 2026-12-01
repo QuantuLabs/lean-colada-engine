@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Hand specification of what the two account encoders check, as the eight cross collateral moves
   of `cross.rs` see it (program candidate d8a4d29f): `CrossBucketVNext::encode`
   (state/cross.rs:69) and `CrossAllocationVNext::encode` (state/cross.rs:129) refuse an account

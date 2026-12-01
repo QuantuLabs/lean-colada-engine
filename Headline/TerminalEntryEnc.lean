@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on `candidate_enter_terminal_observation_only_vnext` with the solvency encoder
   it calls (`Interface.TerminalEntryEnc`): the entry returns on every account and observation, its
   candidate is returned exactly when the encoder accepts it, and the statements of

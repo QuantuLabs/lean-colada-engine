@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Properties of the hand specification of the margin codec (`Spec/MarginCodecM.lean`, program
   candidate edba36ea), without extracted code: the fields read back from the layout, both round
   trips, what `decode` accepts and refuses, what `validate` requires, and the bytes of the fields

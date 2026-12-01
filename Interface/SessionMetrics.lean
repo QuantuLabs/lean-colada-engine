@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The extracted `session` conversions `as_i64` (session.rs:341), `as_i64_u128` (session.rs:346)
   and `legit_metric_values` (session.rs:308) at commit 8f7606dd: their signatures and what each
   one returns. The trader account `TraderLegitState` is abstract, read through its fields.

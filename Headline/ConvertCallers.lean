@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on `degraded_close_price`, `liquidation_reward_cap_atoms`,
   `closeout_capacity_sufficient_vnext` and `candidate_open_pool_fee`, from
   `Interface.ConvertCallers` and the closed forms of `Props/ConvertWide.lean`: no hypothesis on

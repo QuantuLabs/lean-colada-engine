@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Headline theorems on the extracted `candidate_increase_position` (programs/engine at commit
   d8a4d29f), from `Interface.Increase` and the properties in `Props/Increase.lean`, when the three
   `U256` operations return what `Interface.Increase.U256Exact` states. A position is read through

@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   The closeout refresh and the two terminal freezes with the conversion they call, programs/engine
   at commit d8a4d29f: `candidate_refresh_closeout_capacity_vnext` (`accounting/liquidation.rs:220`),
   `candidate_freeze_terminal_coverage_core_vnext` (`accounting/terminal.rs:332`) and

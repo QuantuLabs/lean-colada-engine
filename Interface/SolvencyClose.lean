@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of two extracted functions of `accounting/solvency.rs` on a full close, programs/engine
   at commit d8a4d29f: `spend_funded_loss` (solvency.rs:530) and
   `apply_live_close_full_solvency_plan` (:277). The market solvency account, the position, the

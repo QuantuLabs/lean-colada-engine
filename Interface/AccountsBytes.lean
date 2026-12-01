@@ -1,4 +1,9 @@
 /-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+/-
   Interface of the extracted byte helpers of `state/accounts.rs` that `Interface/AccountsRead.lean`
   does not state, programs/engine at commit 8f7606dd: `validate_locked_fee_bps`, `decode_bool`,
   the four enum decoders `MarketLifecycleVNext::decode`, `RuntimeStatusVNext::decode`,
