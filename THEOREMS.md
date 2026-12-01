@@ -1,15 +1,19 @@
 # Theorems
 
-The headline theorems of `Headline/` and `Shared/Headline/`, one entry per theorem or per family of
-theorems with one statement, grouped by subject. Each group gives the file, the namespace (the full
-name of a theorem is the namespace, a dot and the name of the entry, unless the entry gives a
-longer name or another file), the Rust module and the source commit the statement was proven at.
+A catalogue of the headline theorems of `Headline/` and `Shared/Headline/`, one entry per theorem
+or per family of theorems with one statement, grouped by subject; every file of the two
+directories has a group. Lemmas used inside the proofs are not listed:
+`scripts/expected/theorems.txt` lists every theorem of the repository. Each group gives the file,
+the namespace (the full name of a theorem is the namespace, a dot and the name of the entry, unless
+the entry gives a longer name or another file), the Rust module and the source commit the statement
+was proven at.
 
 Terms used in every group:
 
-- Each theorem takes the `Refines` statement of its `Interface/` file as a hypothesis, for every
-  model `m` of the extracted functions. The proofs that the extracted code satisfies those
-  statements are kept with the extraction, outside this repository (`TRUST.md`, section 2).
+- A theorem about an extracted call takes the `Refines` statement of its `Interface/` file as a
+  hypothesis and holds for every model `m` that satisfies it; a theorem on the specifications, or a
+  witness evaluated on a concrete input, takes none. The proofs that the extracted code satisfies
+  those statements are kept with the extraction, outside this repository (`TRUST.md`, section 1).
 - A theorem holds for every input of the Rust types unless its group or its entry states a domain
   or a premise. A function returns a value, refuses with an error (a code in parentheses is the
   error's number), or panics; "never fails" means it returns a value or a refusal on every input.
@@ -213,6 +217,22 @@ d8a4d29f; Rust `cross`; from `Interface/CrossMEnc.lean` and `Props/CrossMEnc.lea
   rule; `consume_status`, `decrease_status`, `pendingReturn_status`: a consumption, a decrease and a
   pending return keep it.
 
+## Cross collateral moves with their encoders, on every input
+[`Headline/CrossMWrite.lean`](Headline/CrossMWrite.lean), namespace `Headline.CrossMWrite`; source
+commit 5b65de6c; Rust `cross` and `state::cross`; on any model of `Interface.CrossMEnc`, with no
+premise on the inputs and no hypothesis on what an encoder returns.
+- `principal_done`, `fund_done`, `reserve_done`, `cancel_done`, `consume_done`, `decrease_done`,
+  `pendingReturn_done`, `sweep_done`: each of the eight moves returns exactly what
+  `Spec.CrossMWrite` says: a refusal by its code, the refusals of its encoders included; a write as
+  the accounts whose read fields are the written ones and whose other fields are the input's; an
+  answer without a write as the input itself.
+- `principal_deposit_writes`, `principal_deposit_invalid_bucket`: a deposit of 1 on an empty bucket
+  that passes its check writes 1 free atom and moves the sequence and the revision to 1; on a bucket
+  that fails its check it is refused with `InvalidAccountData`.
+- `consume_status_refused`: a consumption that keeps the basis of a `Reserved` allocation holding
+  returnable atoms writes an `Active` allocation that fails the status rule: refused with
+  `InvalidAccountData`, although `Spec.CrossM.consume` writes it.
+
 ## Error codes
 [`Headline/Error.lean`](Headline/Error.lean), namespace `Headline.Error`; source commit 8f7606dd;
 Rust `error`.
@@ -304,10 +324,13 @@ commit 006d4f53; Rust `secure`; a reference is read through its four fields `lif
 - `step_at_frozen`: in the frozen mode, the step returns a reference with the same four fields.
 - `breaker_iff`: for every reference price below `2^114`, `secure_breaker_allows_open` allows an
   open exactly when the oracle price is within 5 % of the reference.
-- On every input (`Interface/SecureStepTotal.lean`): outside the premises above, the step stops with
-  an overflow of a checked `u128` operation or at `Ord::clamp` with its bounds crossed, and the
-  breaker with an overflow of one of its products; every reference stored in a solvency account is
-  inside the premises (`Interface/SecureReferenceBound.lean`).
+- On every input (`Interface/SecureStepTotal.lean`): the total specifications give either a value or
+  the way the call stops. A frozen step keeps the reference; otherwise the step stops when
+  `rate * min(du, ds)`, `ref_q32 * num` or `ref_q32 + delta` is above `u128::MAX`, or at
+  `Ord::clamp` when its bounds are crossed; the breaker stops when `|pq - ref_q32| * 10_000` or
+  `500 * ref_q32` is above `u128::MAX`. Inside the premises above they agree with the statements
+  above. Every reference stored in a solvency account is inside the premises
+  (`Interface/SecureReferenceBound.lean`).
 
 ## Claim ring
 [`Headline/Ring.lean`](Headline/Ring.lean), namespace `Headline.Ring`; source commit 3131d3ec; Rust
@@ -450,7 +473,7 @@ d8a4d29f; Rust `accounting::solvency`. The function is test code or no longer in
 
 ## Wrapper net test
 [`Headline/WrapperNetGate.lean`](Headline/WrapperNetGate.lean), namespace `Headline.WrapperNetGate`;
-source commit d8a4d29f; ; a hand specification of wrapper code that is not extracted, composed with
+source commit d8a4d29f; a hand specification of wrapper code that is not extracted, composed with
 the two extracted net functions.
 - `skip`: a stored floor of 10,000 bps or more turns the test off.
 - `zero_is_default`: a stored floor of 0 gives the same answers as `NET_FLOOR_DEFAULT_BPS` (500
@@ -683,13 +706,14 @@ d8a4d29f; Rust `accounting::liquidation`; the margin encoder, kept opaque, is as
   `StateVersionMismatch` (35).
 
 ## Reclassification and non-oracle incident with the margin encoder
-[`Headline/MarginEncoder.lean`](Headline/MarginEncoder.lean),
-[`Headline/SettlerExpiry.lean`](Headline/SettlerExpiry.lean),
-[`Headline/Incident.lean`](Headline/Incident.lean), namespaces `Headline.Incident`,
-`Headline.MarginEncoder`, `Headline.SettlerExpiry`; source commit d8a4d29f. The theorems of
-`Headline/SettlerExpiry.lean` and `Headline/Incident.lean` with no hypothesis on the encoder:
-`reclassify_answer`, `reclassify_hands_pending`, `reclassify_refused`, `enter_answer`,
-`enter_protective`, `enter_new_requires`, `enter_stale_refused`.
+[`Headline/MarginEncoder.lean`](Headline/MarginEncoder.lean), namespace `Headline.MarginEncoder`;
+source commit d8a4d29f; on `SettlerRefines` and `IncidentRefines` of
+`Interface/MarginEncoder.lean`, with no hypothesis on the encoder. `reclassify_answer`,
+`reclassify_hands_pending`, `reclassify_refused`, `enter_answer`, `enter_protective`,
+`enter_new_requires` and `enter_stale_refused` state the reclassification of
+[`Headline/SettlerExpiry.lean`](Headline/SettlerExpiry.lean) and the entry of
+[`Headline/Incident.lean`](Headline/Incident.lean) (theorems of the same names there assume that
+the encoder returns).
 ## Solvency checks of a full close
 [`Headline/SolvencyCheck.lean`](Headline/SolvencyCheck.lean), namespace `Headline.SolvencyCheck`;
 source commit d8a4d29f; Rust `accounting::solvency`.
@@ -792,7 +816,7 @@ kept opaque, returns on the terminal positive quote.
 
 ## Settler reward expiry with its conversion and the margin encoder
 [`Headline/ExpireExact.lean`](Headline/ExpireExact.lean), namespace `Headline.ExpireExact`; source
-commit d8a4d29f; ; `sc` is the scale of the collateral decimals, `pLo` the low price.
+commit d8a4d29f; `sc` is the scale of the collateral decimals, `pLo` the low price.
 - `debit_value`, `debit_invalid_decimals`, `debit_zero_price`: the debit's value is
   `⌈quote · sc · 2^64 / (price · 10^6)⌉`; decimals outside 6..9 are refused with 72, a zero price
   with 29.
@@ -843,12 +867,13 @@ the last assumes that the position encoder, kept opaque, accepts the position.
 - `ok_iff`: the terminal finalize lets a position through exactly when, in a pending episode, it is
   collected, or finalized and carrying nothing, or, outside a pending episode, its entry notional is
   0.
-- `Refines.encode_err` (`Interface/TerminalFinalize.lean`): when the encoder refuses the position
-  with an error, the terminal finalize returns that error.
+- `Interface.TerminalFinalize.Refines.encode_err` (a field of the interface structure,
+  `Interface/TerminalFinalize.lean`): when the encoder refuses the position with an error, the
+  terminal finalize returns that error.
 
 ## Terminal finalize of a position with the position encoder
 [`Headline/TerminalFinalizeEnc.lean`](Headline/TerminalFinalizeEnc.lean), namespace
-`Headline.TerminalFinalizeEnc`; source commit d8a4d29f; ; the encoder accepts a position whose
+`Headline.TerminalFinalizeEnc`; source commit d8a4d29f; the encoder accepts a position whose
 locked fee is 0 or 100 to 5,000 bps and which `validate_intrinsic` accepts, read through the hand
 model of `NOTES.md`, section 4, item 8.
 - `answer`: on every position, the terminal finalize returns; it refuses with `InvalidAccountData` a
@@ -881,7 +906,7 @@ return on the owner ring and on the fee ring, and the margin encoder, kept opaqu
 
 ## Bucket appliers and terminal entry with the ring applier and the margin encoder
 [`Headline/BucketRing.lean`](Headline/BucketRing.lean), namespace `Headline.BucketRing`; source
-commit d8a4d29f; ; a ring plan fits when it is disabled or its issue index is below 50; `applyPlan`
+commit d8a4d29f; a ring plan fits when it is disabled or its issue index is below 50; `applyPlan`
 is the side `Interface/RingClaim.lean` gives.
 - `close_full_answer`, `finalize_answer`: with two plans that fit, the full close and the terminal
   finalize write what `Headline/BucketApply.lean` says, and the owner and fee rings `applyPlan`
@@ -1035,6 +1060,26 @@ d8a4d29f; Rust `accounting::position`; the three `U256` operations as `U256Exact
   price of 0, is refused with `InvalidArgument`; a position the shape check refuses, with
   `InvalidAccountData`.
 
+## Increase at a merged entry price
+[`Headline/IncreaseAt.lean`](Headline/IncreaseAt.lean), namespace `Headline.IncreaseAt`; source
+commit 5b65de6c; Rust `accounting::position`; on `Interface.IncreaseAt` (`Refines`, and
+`RefinesExact`, with the three `U256` operations exact); a position is read through the fields the
+increase reads.
+- `entry_answer`: on every input, `increase_entry_price` answers as `entryPrice`: a refusal of the
+  same code, or the entry price it computes.
+- `entry_ok`: an entry price it returns is `next · entry · price` over `old · price + dn · entry`,
+  rounded up for a buy and down otherwise, and at least 1.
+- `answer`: on every input, `candidate_increase_position_at` answers as `increaseAt` of the fields
+  read: a refusal of the same code, or a candidate whose written fields are those of the
+  specification and whose other fields are those of the position, after its encoding.
+- `candidate_at`: a candidate it returns is the specification's answer.
+- `refines_zero`, `exact_zero`: at a merged entry price of 0 it satisfies the statements of
+  `Interface.Increase` and `Interface.IncreaseExact`, so the theorems of the groups "Increase of a
+  position" and "Increase of a position with its `U256` operations" hold of it.
+- `given`, `given_candidate`: at a merged entry price that is not 0, on a position and an increase
+  that `RealSpec.IncreaseM.increase` accepts with the candidate `n`, it answers `n` with that entry
+  price, after its encoding.
+
 ## Increase of a position with its `U256` operations
 [`Headline/IncreaseExact.lean`](Headline/IncreaseExact.lean),
 [`Headline/Increase.lean`](Headline/Increase.lean), namespaces `Headline.Increase`,
@@ -1056,7 +1101,7 @@ source commit d8a4d29f; Rust `accounting::solvency`.
 
 ## Funding accrual with the solvency encoder
 [`Headline/FundingAccrualEnc.lean`](Headline/FundingAccrualEnc.lean), namespace
-`Headline.FundingAccrualEnc`; source commit d8a4d29f; ; the encoder accepts an account that
+`Headline.FundingAccrualEnc`; source commit d8a4d29f; the encoder accepts an account that
 `validate_intrinsic` accepts, read through the hand model of `NOTES.md`, section 4, item 8, and
 whose last joint observation `validate_common` accepts.
 - `answer`, `returns`: on every account, premium and target slot, the accrual returns; it refuses
@@ -1086,8 +1131,9 @@ candidate.
 ## Joint observation acceptance with the solvency encoder
 [`Headline/AcceptEnc.lean`](Headline/AcceptEnc.lean),
 [`Headline/FundingAccrualEnc.lean`](Headline/FundingAccrualEnc.lean), namespaces
-`Headline.AcceptEnc`, `Headline.FundingAccrualEnc`; source commit d8a4d29f; ; the encoder accepts an
-account as in , and `img` is the bytes it writes for an account it accepts.
+`Headline.AcceptEnc`, `Headline.FundingAccrualEnc`; source commit d8a4d29f; the encoder accepts an
+account as in the group "Funding accrual with the solvency encoder", and `img` is the bytes it
+writes for an account it accepts.
 - `answer`, `returns`: on every input, the acceptance returns; it answers as `Spec/AcceptM.lean` on
   the encoder's answers for the account and for the candidate (`img`, or `InvalidAccountData` for an
   account the encoder refuses), a commit returned when the encoder accepts it and refused with
@@ -1119,8 +1165,8 @@ source commit d8a4d29f; Rust `accounting::terminal`.
 ## Terminal entry with the solvency encoder
 [`Headline/TerminalEntryEnc.lean`](Headline/TerminalEntryEnc.lean),
 [`Headline/FundingAccrualEnc.lean`](Headline/FundingAccrualEnc.lean), namespaces
-`Headline.FundingAccrualEnc`, `Headline.TerminalEntryEnc`; source commit d8a4d29f; ; the encoder
-accepts an account as in.
+`Headline.FundingAccrualEnc`, `Headline.TerminalEntryEnc`; source commit d8a4d29f; the encoder
+accepts an account as in the group "Funding accrual with the solvency encoder".
 - `answer`, `returns`: on every account and observation, the entry returns; it refuses with
   `InvalidAccountData` an account the encoder refuses, and otherwise answers as
   `Spec/TerminalEntryM.lean` with an encoder that returns, its candidate returned when the encoder
@@ -1286,13 +1332,16 @@ source commit d8a4d29f; Rust `oracle::stored`.
 - `flag_values`, `flag_round_trip`, `from_flag_bit7`: the flag byte is 0 or 128; it reads back as
   its mode; a byte reads as voluntary stored exactly when it is at least 128 (bit 7), whatever its
   other bits.
-- `persisted_cells_refuses`: never panics; refused, with `InvalidInstructionData`, exactly on the
-  five conditions above.
+- `persisted_cells_refuses`: never panics; refused, with `InvalidInstructionData`, exactly when no
+  cell is present, more than 3 are, the mask names a cell outside the present ones, the topology
+  bit (0x40) is set with a nonzero mask, or the mask names every present cell.
 - `persisted_cells_stored`, `persisted_cells_live`, `persisted_cells_masked`: what an accepted
   answer persists, by topology bit and mask.
 - `persisted_cells_canonical`: one encoding for each answer.
-- `raw_slot_reads`, `raw_slot_long`: `raw_slot` never panics, reads the u64 at the offset above, is
-  refused exactly when the snapshot is too short, and never at 148 bytes or more.
+- `raw_slot_reads`, `raw_slot_long`: `raw_slot` never panics, reads the little-endian u64 at
+  `Spec.OracleStored.rawSlotAt` (byte 112 of a snapshot that starts with `MIMIRCSP`, else byte 140
+  when byte 107 is 1, 5, 6 or 7, else byte 116), is refused with `InvalidInstructionData` exactly
+  when the snapshot ends before those 8 bytes, and never at 148 bytes or more.
 - `u16a_reads`, `u32a_reads`, `u64a_reads`, `i64a_reads`, `u128a_reads`: the little-endian value of
   the 2, 4, 8, 8 (as the 64 bits of the `i64`) or 16 bytes at the offset when they are inside the
   data, `InvalidInstructionData` when they are not; never a panic.
@@ -1378,8 +1427,8 @@ commit d8a4d29f; Rust `oracle::caps`.
 [`Headline/OracleFeedDepthDomain.lean`](Headline/OracleFeedDepthDomain.lean), namespaces
 `Headline.OracleFeedDepth`, `Headline.OracleFeedDepthDomain`; source commit 88c321dd; Rust
 `oracle::admission`, on the program's own text at 88c321dd, for every answer of
-`classic_live_depth`, which is extracted with them. ; the same theorems on the account domain with
-no premise on that answer follow, in `Headline/OracleFeedDepthDomain.lean`:
+`classic_live_depth`, which is extracted with them. The same theorems on the account domain, with
+no premise on that answer, are in the group "Feed depth and live cap on the account domain".
 - `feed_depth_live_error`: an error of the live depth is the answer of `feed_depth_usd`.
 - `feed_depth_short`: under an answer `Ok` of `classic_live_depth` on data of at most 650 bytes,
   `feed_depth_usd` refuses with `InvalidAccountData`. The program's `classic_live_depth` fails on
@@ -1422,16 +1471,20 @@ no premise on that answer follow, in `Headline/OracleFeedDepthDomain.lean`:
 [`Headline/OracleFeedDepthDomain.lean`](Headline/OracleFeedDepthDomain.lean), namespace
 `Headline.OracleFeedDepthDomain`; source commit 5b65de6c; from
 `Interface/OracleFeedDepthDomain.lean`; no premise on an answer of `classic_live_depth`; the domain
-`Domain`: an account of 651 to 10,485,760 bytes whose row counts add up to at most 10.
-- `Refines`: on the domain, `classic_live_depth`, `feed_depth_usd` and `live_cap` return
-  `classicLiveDepth` of the account, `feedDepthUsd` of it and `liveCap` of it, with their codes;
-  `Refines.of_callee` composes it from the statements of `Interface/OracleFeedDepth.lean` (for every
-  answer of the callee) and the live depth's own statement on the domain.
-- `Interface.OracleFeedDepthDomain.FailsOutside` (`Interface/OracleFeedDepthDomain.lean`): on at
-  most 650 bytes, and on more than 650 bytes with row counts adding up to more
-  than 10, the three functions fail; it is proven for the program's extraction, as `Refines` is.
-  `domain_zeros651`: an account of 651 zero bytes is in the domain; `not_domain_rows11`: an account
-  of 651 bytes whose byte 649 is 11 is not.
+`Interface.OracleFeedDepthDomain.Domain`: an account of 651 to 10,485,760 bytes whose row counts
+add up to at most 10.
+- `Interface.OracleFeedDepthDomain.Refines` (an interface structure,
+  `Interface/OracleFeedDepthDomain.lean`): on the domain, `classic_live_depth`, `feed_depth_usd`
+  and `live_cap` return `classicLiveDepth` of the account, `feedDepthUsd` of it and `liveCap` of
+  it, with their codes; `Interface.OracleFeedDepthDomain.Refines.of_callee` composes it from the
+  statements of `Interface/OracleFeedDepth.lean` (for every answer of the callee) and the live
+  depth's own statement on the domain.
+- `Interface.OracleFeedDepthDomain.FailsOutside` (an interface structure, same file): on at most
+  650 bytes, and on more than 650 bytes with row counts adding up to more than 10, the three
+  functions fail; it is proven for the program's extraction, as `Refines` is.
+  `Interface.OracleFeedDepthDomain.domain_zeros651`: an account of 651 zero bytes is in the domain;
+  `Interface.OracleFeedDepthDomain.not_domain_rows11`: an account of 651 bytes whose byte 649 is 11
+  is not.
 - `live_returns`, `live_ok`, `live_err`: on the domain `classic_live_depth` returns, and its answer
   is read from `classicLiveDepth` of the bytes.
 - `live_cap_le_cap_on`, `live_cap_budget_on`, `live_cap_depth_error_on`, `live_cap_overflow_on`,
@@ -1790,10 +1843,11 @@ f1d121a7; Rust `accounting::close`.
   every input: no panic, no failed arithmetic check.
 - `close_accepted`, `close_full_accepted`: in an accepted close, the owner's claim plus the fee
   claim is the gross claim, the gross credit paid in atoms at the high price (rounded down), at most
-  the backing after the debit; the margin's backing, the claims payable and the bucket's free atoms
-  after the plan are those before plus the position's allocation; the allocated total drops by the
-  allocation; the debit is at most the bucket's free atoms plus the allocation; the position is
-  finalized at its next nonce, with no beneficiary reward.
+  the backing after the debit; the claims payable rise by the gross claim; the sum of the margin's
+  backing, the claims payable and the bucket's free atoms after the plan is that sum before plus the
+  position's allocation; the allocated total drops by the allocation; the debit is at most the
+  bucket's free atoms plus the allocation; the position is finalized at its next nonce, with no
+  beneficiary reward.
 - `close_profile`: a close whose solvency account, bucket or position names another market,
   incarnation, collateral descriptor or descriptor hash is refused with `CollateralProfileMismatch`
   (73).
@@ -1809,8 +1863,8 @@ returns (`NOTES.md`, section 5, item 96):
 - `decrease_returns`: `plan_live_decrease` returns: no panic, no failed arithmetic check.
 - `decrease_accepted`: the slice takes `⌊allocated · reduce / |size|⌋` of the allocation, at most
   the allocation, and the position keeps the rest; the plan is that of `close_accepted` on the slice
-  (owner's claim plus fee claim = gross claim; backing, claims payable and free atoms gain exactly
-  the slice's share).
+  (owner's claim plus fee claim = gross claim; the sum of the backing, the claims payable and the
+  free atoms gains exactly the slice's share).
 - `decrease_invalid_argument`: once the position's shape passes, a reduction of 0 or of at least the
   whole size is refused with `InvalidArgument` (2^32).
 - `decrease_encoder_refused`: a refusal of the encoder is the decrease's refusal, with its code.
@@ -1821,9 +1875,9 @@ returns (`NOTES.md`, section 5, item 96):
 - `collect_returns`: `plan_terminal_collect_vnext` returns on every input.
 - `collect_accepted`: an accepted collect pays nothing (claims payable unchanged, no reward); the
   gross credit is added to the terminal positive total; the backing gains the debited atoms and the
-  bad debt the uncovered loss; the backing and the bucket's free atoms gain exactly the position's
-  allocation; the allocated total drops by it; the debit is at most the bucket's free atoms plus the
-  allocation; the position moves to its next terminal nonce.
+  bad debt the uncovered loss; the sum of the backing and the bucket's free atoms gains exactly the
+  position's allocation; the allocated total drops by it; the debit is at most the bucket's free
+  atoms plus the allocation; the position moves to its next terminal nonce.
 - `collect_profile`: refused with `CollateralProfileMismatch` (73) on a binding that differs.
 - `collect_sequence`: with the bindings in order, refused with `OperationSequenceMismatch` (75) on a
   market not `Settled`, a solvency account not `Terminal` and `Collecting` or with a terminal value
@@ -1844,8 +1898,9 @@ returns (`NOTES.md`, section 5, item 96):
   moves to its next final nonce.
 - `finalize_profile`: a solvency account naming another market is refused with
   `CollateralProfileMismatch` (73).
-- `finalize_sequence`: with the binding in order, each of the 24 sequence conditions above refuses
-  with `OperationSequenceMismatch` (75).
+- `finalize_sequence`: with the binding in order, each of the 24 conditions of its premise `hq` (the
+  margin not settled, the solvency account not terminal or not ready, a terminal field out of
+  range, the bucket or the position not empty) refuses with `OperationSequenceMismatch` (75).
 
 ## Live book test
 [`Headline/EmptyLiveBook.lean`](Headline/EmptyLiveBook.lean), namespace `Headline.EmptyLiveBook`;
@@ -1892,7 +1947,7 @@ exponent `e`, `num = price` and `den = 2^64 · 10^e` otherwise:
 [`Headline/MatcherHelpers.lean`](Headline/MatcherHelpers.lean),
 [`Headline/OrderHelpers.lean`](Headline/OrderHelpers.lean), namespaces `Headline.CrossHelpers`,
 `Headline.MatcherHelpers`, `Headline.OrderHelpers`, `Headline.PositionHelpers`,
-`Headline.SolvencyDecoders`, `Headline.SolvencyHelpers`; source commit 5b65de6c; ,. Every helper
+`Headline.SolvencyDecoders`, `Headline.SolvencyHelpers`; source commit 5b65de6c. Every helper
 returns on every input (`helpers_return`, `decoders_return`); the seven solvency checks all answer
 `true` exactly when the account passes `SolvencyOk` (`helpers_true_iff_solvencyOk`), the four
 position checks exactly when it passes `PositionOk` (`helpers_true_iff_positionOk`), the five cross
@@ -1974,7 +2029,10 @@ unless an entry names a model of the extraction.
   of the closure).
 - **Any closure.** The premium is the bind over the closure's call (`premium_bind`,
   `premium_at_bind`).
-- **Early returns.** Sound with the flag the wrapper passes (`early_sound_certified`).
+- **Early returns.** When the call's `certified` is the wrapper's `!increase || buy` for the
+  closure's captures, the notional and the point are the captures', the point is below `2^64`, the
+  field is below 10,000 bps and the closure answers `oa` at the own side's base, an early return
+  answers `(0, 0)` and the full computation at `oa` charges 0 too (`early_sound_certified`).
 - **The live liability.** The own side's base of the candidate after the trade is the premium's base
   (`premium_open_chain`, `premium_increase_chain`; on any model of the live liability
   `premium_open_chain_answer`, `premium_increase_chain_answer`; hypothesis: long floor base at most
@@ -1982,7 +2040,41 @@ unless an entry names a model of the extraction.
 - **One debit, conservation.** `Moves` between the fee calls with `S + C` and with `S`
   (`poolFee_premium`, `openWithFee_premium`, `increaseWithFee_premium`, and the same on the
   extraction); conservation of free atoms, backing and claims.
-- **The position.** The Increase candidate at the merged entry price is the candidate at 0
-  (`increase_at_merged_answer` on any model).
+- **The position.** Called with the merged entry price that `increase_entry_price` returns on the
+  position's size and entry price, the added size, their sum, the price and the side, as the
+  wrapper's closure calls it, `candidate_increase_position_at` answers the specification at 0, as
+  the call at 0 does (`increase_at_merged_answer`, on any model of `Interface.IncreaseAt` with the
+  three `U256` operations exact; witness `increaseAt_merged_witness`).
 - **Rounding.** Less than one atom from the exact area (`cost_area`); free while `z1² < D`
   (`first_atoms_free`); an Open within the previous rule's free part pays 0.
+
+## colada-shared
+[`Shared/Headline/Hashes.lean`](Shared/Headline/Hashes.lean),
+[`Shared/Headline/HashesPreimage.lean`](Shared/Headline/HashesPreimage.lean),
+[`Shared/Headline/TerminalProof.lean`](Shared/Headline/TerminalProof.lean),
+[`Shared/Headline/RetirementProof.lean`](Shared/Headline/RetirementProof.lean); each namespace is
+`Shared.Headline.` and the file's name; source commit edba36ea, whose `programs/shared/src` is the
+same git tree as at 5b65de6c; Rust crate `colada-shared`, `hashes`, `terminal_proof`,
+`retirement_proof`. `NOTES.md`, section 7, gives what these statements rest on.
+- `inputs_eq_of_preimage_eq` (`HashesPreimage`): `feed_policy_hash`'s parts with the same
+  concatenated bytes, computed with generations of the same length, come from the same five inputs;
+  `preimage_eq_of_generation_split`: without the length premise, a generation byte moved into the
+  configuration gives the same preimage.
+- `inputs_eq_or_collision` (`HashesPreimage`): two equal results come from the same five inputs, or
+  the digest gives the same 32 bytes for two different concatenated parts; no hypothesis on the
+  digest.
+- `binds` (`Hashes`): on a digest that gives different bytes for different concatenated parts, two
+  equal results come from the same parts. `not_injective_of_total` (`HashesPreimage`): no digest
+  of 32 bytes that returns on every input has that property, so `binds` states nothing about the
+  program.
+- `ok_bytes` (`TerminalProof`): when `validate_lifecycle` accepts, the market's byte 9 is 4; the
+  runtime's bytes 9, 360, 361, 362 and 363 are 2, 6, 3, 0 or 2, and 3; the view's bytes 9 and 226
+  are 4 and 3; the obligations are zero. `ok_iff`: it accepts exactly when its specification holds.
+  `err_code`: a refusal has code 75 for the wrapper and 60 for the matcher.
+- `flat_total` (`RetirementProof`): on any data, `flat` returns a value; `flat_iff`: `true` exactly
+  when its specification holds (`flat_true_iff` of `Shared/Props/RetirementProof.lean` lists its 30
+  tests); `flat_lengths`: the accounts then have 256, 768, 656, 240, 176, 96 and 96 bytes;
+  `flat_pool_slots`: the pool bytes `392 + 24 k` to `399 + 24 k`, `k < 8`, are 0; `flat_marker`:
+  with the marker `D2Q6S001` at solvency bytes 600 to 607, the solvency bytes 608 to 631 are 0.
+- `zero_iff` (`RetirementProof`): `zero(data, start, end)` is `true` exactly when
+  `start ≤ end ≤ data.len()` and the bytes `data[start..end]` are 0.
