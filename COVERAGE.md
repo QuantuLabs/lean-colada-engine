@@ -16,21 +16,21 @@ its file in that tree, so that a reader with the extraction can find it.
 | Column | Functions |
 |---|---:|
 | Proven | 244 |
-| Proven, on shared models of Rust `core` | 284 |
+| Proven, on shared models of Rust `core` | 285 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 14 |
+| One direction | 13 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
 
-Rows on shared models of Rust `core` that rest only on compared models: 284 of 284.
+Rows on shared models of Rust `core` that rest only on compared models: 285 of 285.
 
 | Rust module | Functions | Proven | Proven, on shared models of Rust `core` | For a stated domain | Under a stated hypothesis | On a hand-written model | One direction | On a rewritten form | Not proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `accounting::close` | 15 | 3 | 11 | 1 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::liquidation` | 14 | 4 | 7 | 0 | 0 | 0 | 3 | 0 | 0 |
+| `accounting::liquidation` | 14 | 4 | 8 | 0 | 0 | 0 | 2 | 0 | 0 |
 | `accounting::pool` | 7 | 1 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::position` | 7 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::ring` | 5 | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 |
@@ -94,7 +94,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 284 of 2
 | `accounting/liquidation.rs` | 51 | `candidate_claim_close_reward_vnext` | Proven | `RealEquiv.Exit2C.claim_refines` | `RealEquiv/Exit2C.lean` |  |
 | `accounting/liquidation.rs` | 118 | `candidate_forfeit_close_reward_vnext` | Proven | `RealEquiv.Exit2C.forfeit_refines` | `RealEquiv/Exit2C.lean` |  |
 | `accounting/liquidation.rs` | 138 | `validate_protective_settlement_timeout_vnext` | Proven, on shared models of Rust `core` | `Instances.ProtectiveTimeout.validate_eq` | `Instances/ProtectiveTimeout.lean` |  |
-| `accounting/liquidation.rs` | 160 | `candidate_enter_non_oracle_incident_vnext` | One direction | `Headline.MarginEncoder.enter_answer` | `P1/InstEncM.lean` | the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated |
+| `accounting/liquidation.rs` | 160 | `candidate_enter_non_oracle_incident_vnext` | Proven, on shared models of Rust `core` | `FIX8.MarginRQ.enter_total` | `FIX8/MarginRQ.lean` |  |
 | `accounting/liquidation.rs` | 220 | `candidate_refresh_closeout_capacity_vnext` | Proven, on shared models of Rust `core` | `DC1.RFP.InstCloQ.refresh_answer_enc` | `DC1/RFP/Enc.lean` |  |
 | `accounting/liquidation.rs` | 280 | `close_only_valuation_live_vnext` | Proven | `RealEquiv.ExitC.close_only_live_eq` | `RealEquiv/ExitC.lean` |  |
 | `accounting/liquidation.rs` | 289 | `closeout_capacity_sufficient_vnext` | Proven, on shared models of Rust `core` | `E2.InstCC.cap_refines` | `E2/InstCC.lean` |  |

@@ -94,7 +94,7 @@ accounting/liquidation.rs	23	candidate_accrue_close_reward_vnext	plain		RealEqui
 accounting/liquidation.rs	51	candidate_claim_close_reward_vnext	plain		RealEquiv.Exit2C.claim_refines	RealEquiv/Exit2C.lean	
 accounting/liquidation.rs	118	candidate_forfeit_close_reward_vnext	plain		RealEquiv.Exit2C.forfeit_refines	RealEquiv/Exit2C.lean	
 accounting/liquidation.rs	138	validate_protective_settlement_timeout_vnext	core models	yes	Instances.ProtectiveTimeout.validate_eq	Instances/ProtectiveTimeout.lean	
-accounting/liquidation.rs	160	candidate_enter_non_oracle_incident_vnext	one direction		Headline.MarginEncoder.enter_answer	P1/InstEncM.lean	the refusals of the margin encoder it calls are read from the encoder's answer; the inputs the encoder refuses are not stated
+accounting/liquidation.rs	160	candidate_enter_non_oracle_incident_vnext	core models	yes	FIX8.MarginRQ.enter_total	FIX8/MarginRQ.lean	
 accounting/liquidation.rs	220	candidate_refresh_closeout_capacity_vnext	core models	yes	DC1.RFP.InstCloQ.refresh_answer_enc	DC1/RFP/Enc.lean	
 accounting/liquidation.rs	280	close_only_valuation_live_vnext	plain		RealEquiv.ExitC.close_only_live_eq	RealEquiv/ExitC.lean	
 accounting/liquidation.rs	289	closeout_capacity_sufficient_vnext	core models	yes	E2.InstCC.cap_refines	E2/InstCC.lean	
