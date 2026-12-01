@@ -3185,3 +3185,10 @@ Spec.OracleEvidenceTotalWitness RealSpec.OracleEvidenceTotal.layoutTotal_overflo
 Spec.OracleEvidenceTotalWitness RealSpec.OracleEvidenceTotal.contributorRingSlotTotal_overflow_usize
 Spec.AccountingMod RealSpec.AccountingMod.maintenance_ok_equity_fits
 Spec.OracleCaps Spec.OracleCaps.span_eq_some_iff
+Spec.OracleBudget RealSpec.OracleBudget.multiple_eq_named
+Spec.OracleFeedDepth Spec.OracleFeedDepth.row_eq_named
+Spec.ExitTimeout RealSpec.ExitTimeout.retained_eq_named
+Spec.RouteM RealSpec.RouteM.primary_mask
+Spec.RouteM RealSpec.RouteM.routeCapClamp_eq_named
+Spec.PolicyM RealSpec.PolicyM.validPolicyTier_eq_cases
+Spec.PolicyM RealSpec.PolicyM.numericEnvelope_eq_named

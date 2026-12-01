@@ -71,11 +71,22 @@ def ringAt (r : Nat) : Nat := ROWS + ROW_LEN * r + RING_AT
     `1u64.checked_shl(sh).unwrap_or(0)`, that is `2^sh` below 64 and no bit from 64 on. -/
 def maskBit (sh : Nat) : Nat := if sh < 64 then 2 ^ sh else 0
 
+/-- `RING_VERSION` (admission.rs:13): the offset of the ring version (2 bytes) in a ring. -/
+def RING_VERSION : Nat := 50
+/-- `RING_VERSION_WINDOWED` (admission.rs:14): the ring version of a windowed ring. -/
+def RING_VERSION_WINDOWED : Nat := 1
+/-- `RING_COMPLETED_END_SLOT` (admission.rs:15): the offset of the completed end slot (8 bytes). -/
+def RING_COMPLETED_END_SLOT : Nat := 448
+/-- `RING_COMPLETED_MIN_DEPTH` (admission.rs:16): the offset of the completed depth (16 bytes). -/
+def RING_COMPLETED_MIN_DEPTH : Nat := 480
+
 /-- Row `r` (admission.rs:67-78): its ring is the 544 bytes at `ringAt r` (`InvalidAccountData`
     when they are not inside the data). The row counts when `mask` has the bit of its byte 48;
     a counted row needs a ring version (2 bytes at 50) of 1, a completed end slot (8 bytes at 448)
     nonzero and at least `minEnd`, and a completed depth (16 bytes at 480) nonzero, else
-    `WINDOW_NOT_READY`. `none`: the row does not count; `some c`: it counts with depth `c`. -/
+    `WINDOW_NOT_READY`. `none`: the row does not count; `some c`: it counts with depth `c`. The
+    offsets and the version are `RING_VERSION`, `RING_VERSION_WINDOWED`, `RING_COMPLETED_END_SLOT`
+    and `RING_COMPLETED_MIN_DEPTH` (`row_eq_named`). -/
 def row (x : List Nat) (mask minEnd r : Nat) : Except Nat (Option Nat) :=
   if x.length < ringAt r + RING_LEN then .error INVALID_ACCOUNT_DATA
   else
@@ -84,6 +95,20 @@ def row (x : List Nat) (mask minEnd r : Nat) : Except Nat (Option Nat) :=
     else if le (bytes ring 50 2) ≠ 1 ∨ le (bytes ring 448 8) = 0 ∨
         le (bytes ring 448 8) < minEnd ∨ le (bytes ring 480 16) = 0 then .error WINDOW_NOT_READY
     else .ok (some (le (bytes ring 480 16)))
+
+/-- `row` with the Rust names of the ring offsets and of the windowed version. -/
+theorem row_eq_named (x : List Nat) (mask minEnd r : Nat) :
+    row x mask minEnd r =
+      if x.length < ringAt r + RING_LEN then .error INVALID_ACCOUNT_DATA
+      else
+        let ring := bytes x (ringAt r) RING_LEN
+        if mask &&& maskBit ring[48]! = 0 then .ok none
+        else if le (bytes ring RING_VERSION 2) ≠ RING_VERSION_WINDOWED ∨
+            le (bytes ring RING_COMPLETED_END_SLOT 8) = 0 ∨
+            le (bytes ring RING_COMPLETED_END_SLOT 8) < minEnd ∨
+            le (bytes ring RING_COMPLETED_MIN_DEPTH 16) = 0 then .error WINDOW_NOT_READY
+        else .ok (some (le (bytes ring RING_COMPLETED_MIN_DEPTH 16))) :=
+  rfl
 
 /-- The rows `rs` in order (the loop of `feed_depth_usd`, admission.rs:66-79), from the depth `d`
     and the count `k`: each counted row lowers the depth to its completed depth when smaller and

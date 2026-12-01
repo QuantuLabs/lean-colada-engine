@@ -47,10 +47,35 @@ def capSafetyFactorMatches (tier factor : Nat) : Bool :=
   else if tier = 1 then decide (factor = 10) else if tier = 255 then decide (factor = 10)
   else false
 
+/-- `tier_a` of `is_valid_mimir_policy_tier` (policy.rs:158): route A, risk A, at least one
+    source, venue and correlation group. -/
+def tierA (route risk src venue corr : Nat) : Bool :=
+  decide (route = 3) && (decide (risk = 3) && (decide (0 < src) && (decide (0 < venue) &&
+    decide (0 < corr))))
+
+/-- `composite_unrated` (policy.rs:163): no single-source proof, route A, risk unrated (255), at
+    least one source, venue and correlation group. -/
+def compositeUnrated (flags route risk src venue corr : Nat) : Bool :=
+  !singleSourceProof flags && (decide (route = 3) && (decide (risk = 255) &&
+    (decide (0 < src) && (decide (0 < venue) && decide (0 < corr)))))
+
+/-- `single_source_tier_c` (policy.rs:169): a single-source proof, route C, risk C, exactly one
+    source, venue and correlation group. -/
+def singleSourceTierC (flags route risk src venue corr : Nat) : Bool :=
+  singleSourceProof flags && (decide (route = 1) && (decide (risk = 1) &&
+    (decide (src = 1) && (decide (venue = 1) && decide (corr = 1)))))
+
+/-- `composite_tier_c` (policy.rs:175): no single-source proof, route C, risk C, at least two
+    sources, at least one venue and correlation group. -/
+def compositeTierC (flags route risk src venue corr : Nat) : Bool :=
+  !singleSourceProof flags && (decide (route = 1) && (decide (risk = 1) &&
+    (decide (1 < src) && (decide (0 < venue) && decide (0 < corr)))))
+
 /-- `is_valid_mimir_policy_tier` (policy.rs:144): a valid routeability and risk tier, and one of
     four shapes — tier A with at least one source, venue and correlation group; composite
     unrated on route A; single-source tier C with exactly one of each; composite tier C with at
-    least two sources. -/
+    least two sources (`tierA`, `compositeUnrated`, `singleSourceTierC`, `compositeTierC`, the
+    Rust's four cases: `validPolicyTier_eq_cases`). -/
 def validPolicyTier (flags route risk src venue corr : Nat) : Bool :=
   validRouteability route && (validRiskTier risk flags &&
   ((decide (route = 3) && (decide (risk = 3) && (decide (0 < src) && (decide (0 < venue) &&
@@ -61,6 +86,15 @@ def validPolicyTier (flags route risk src venue corr : Nat) : Bool :=
       (decide (src = 1) && (decide (venue = 1) && decide (corr = 1)))))) ||
    (!singleSourceProof flags && (decide (route = 1) && (decide (risk = 1) &&
       (decide (1 < src) && (decide (0 < venue) && decide (0 < corr))))))))))
+
+/-- `validPolicyTier` with the Rust's four named cases. -/
+theorem validPolicyTier_eq_cases (flags route risk src venue corr : Nat) :
+    validPolicyTier flags route risk src venue corr =
+      (validRouteability route && (validRiskTier risk flags &&
+        (tierA route risk src venue corr || (compositeUnrated flags route risk src venue corr ||
+          (singleSourceTierC flags route risk src venue corr ||
+            compositeTierC flags route risk src venue corr))))) :=
+  rfl
 
 /-- `temporal_depth_policy_shape` (policy.rs:185): without a single-source proof any shape;
     with one, route C, risk C, one source, venue and group, coverage ≥ 9000 bps and dispersion
@@ -85,14 +119,32 @@ def marginPair (im mm : Nat) (oracle : Bool) (staleness : Int) (conf template : 
 /-- The activation-liquidity ceiling of the numeric envelope. -/
 def LIQUIDITY_SAFE_MAX : Nat := 8645182914643402
 
+/-- `NUMERIC_ENVELOPE_LIMIT` (policy.rs:4): `2^110`. -/
+def NUMERIC_ENVELOPE_LIMIT : Nat := 2 ^ 110
+/-- `NUMERIC_ENVELOPE_MAX_MINT_DECIMAL_SCALE` (policy.rs:5): `10⁹`. -/
+def NUMERIC_ENVELOPE_MAX_MINT_DECIMAL_SCALE : Nat := 1000000000
+/-- `NUMERIC_ENVELOPE_MAX_FUNDING_DRIFT_BPS` (policy.rs:6): 10,010 bps. -/
+def NUMERIC_ENVELOPE_MAX_FUNDING_DRIFT_BPS : Nat := 10010
+
 /-- `validate_numeric_envelope` (policy.rs:206): refused (`Overflow`, 2) when the activation
-    liquidity is above `LIQUIDITY_SAFE_MAX` or when its widest notional,
-    `liq · (10⁴ + default max spread) · 10⁹ · 10 010`, reaches `2^110`. -/
+    liquidity is above `LIQUIDITY_SAFE_MAX` (`NUMERIC_ENVELOPE_LIQUIDITY_SAFE_MAX`) or when its
+    widest notional, `liq · (10⁴ + default max spread) · 10⁹ · 10 010`, reaches `2^110`
+    (`numericEnvelope_eq_named` states it with the Rust names of the three constants). -/
 def numericEnvelope (liq spread : Nat) : Except Nat Unit :=
   if LIQUIDITY_SAFE_MAX < liq then .error 2
   else if 2 ^ 110 ≤ liq * (10000 + min (min (2 * spread) (2 ^ 16 - 1)) 5000) * 1000000000 * 10010
   then .error 2
   else .ok ()
+
+/-- `numericEnvelope` with the Rust names of the limit, the decimal scale and the funding drift. -/
+theorem numericEnvelope_eq_named (liq spread : Nat) :
+    numericEnvelope liq spread =
+      if LIQUIDITY_SAFE_MAX < liq then .error 2
+      else if NUMERIC_ENVELOPE_LIMIT ≤ liq * (10000 + min (min (2 * spread) (2 ^ 16 - 1)) 5000) *
+          NUMERIC_ENVELOPE_MAX_MINT_DECIMAL_SCALE * NUMERIC_ENVELOPE_MAX_FUNDING_DRIFT_BPS
+      then .error 2
+      else .ok () :=
+  rfl
 
 /-- Precedence of an execution guard (guard.rs:45): terminal-freeze 6 > incident-pause 5 >
     halt (3) 4 > recovery (4) 3 > stale-penalty 2 > bootstrap 1 > fresh 0; any other value 7. -/

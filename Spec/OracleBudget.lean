@@ -23,8 +23,22 @@ namespace RealSpec.OracleBudget
 /-- `PERM_FEED_OI_CAP` (admission.rs:7). -/
 def feedOiCap : Nat := 50000000000
 
-/-- `depth_multiple_bps` (admission.rs:45): 2,500 bps for one contributing row, else 10,000. -/
+/-- `PERM_DEPTH_MULTIPLE_BPS` (admission.rs:5): the depth multiple of a feed with more than one
+    contributing row, in basis points. -/
+def PERM_DEPTH_MULTIPLE_BPS : Nat := 10000
+/-- `PERM_SINGLE_ROW_MULTIPLE_BPS` (admission.rs:6): the depth multiple of a feed with one
+    contributing row, in basis points. -/
+def PERM_SINGLE_ROW_MULTIPLE_BPS : Nat := 2500
+
+/-- `depth_multiple_bps` (admission.rs:45): 2,500 bps (`PERM_SINGLE_ROW_MULTIPLE_BPS`) for one
+    contributing row, else 10,000 (`PERM_DEPTH_MULTIPLE_BPS`); `multiple_eq_named` states it with
+    the two names. -/
 def multiple (rows : Nat) : Nat := if rows = 1 then 2500 else 10000
+
+/-- `multiple` with the Rust names of its two constants. -/
+theorem multiple_eq_named (rows : Nat) :
+    multiple rows = if rows = 1 then PERM_SINGLE_ROW_MULTIPLE_BPS else PERM_DEPTH_MULTIPLE_BPS :=
+  rfl
 
 /-- `depth_budget` (admission.rs:51): `min(depth·multiple/10⁴, PERM_FEED_OI_CAP)`, refused
     (`none`) when the product leaves u128. -/

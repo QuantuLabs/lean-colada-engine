@@ -46,11 +46,29 @@ def requestedCollateralScalar (first : Nat) (second : Option Nat) : Nat :=
 /-- `observation_span_within_limit` (route.rs:216): the two slots are at most 2 apart. -/
 def observationSpanWithinLimit (a b : Nat) : Bool := decide (a ≤ b + 2 ∧ b ≤ a + 2)
 
+/-- `FLAG_SAMPLED_PRIMARY` (route.rs:7): bit 3 of the oracle flags. -/
+def FLAG_SAMPLED_PRIMARY : Nat := 2 ^ 3
+/-- `FLAG_POINT_PRIMARY` (route.rs:8): bit 4 of the oracle flags. -/
+def FLAG_POINT_PRIMARY : Nat := 2 ^ 4
+/-- `DUAL_PRIMARY` (caps.rs:25): bit 9 of the oracle flags. -/
+def DUAL_PRIMARY : Nat := 2 ^ 9
+
+/-- The three flags together are the mask `536`. -/
+theorem primary_mask : FLAG_SAMPLED_PRIMARY ||| FLAG_POINT_PRIMARY ||| DUAL_PRIMARY = 536 := by
+  decide
+
 /-- `route_cap_clamp` (route.rs:254): the oracle flags carry the sampled-primary (bit 3),
     point-primary (bit 4) or dual-primary (bit 9) flag (mask `536`), or the converter has a
-    floor. -/
+    floor; `routeCapClamp_eq_named` states it with the three flags. -/
 def routeCapClamp (flags : Nat) (converterFloor : Bool) : Bool :=
   decide (flags &&& 536 ≠ 0) || converterFloor
+
+/-- `routeCapClamp` with the mask written as the union of the three Rust flags. -/
+theorem routeCapClamp_eq_named (flags : Nat) (converterFloor : Bool) :
+    routeCapClamp flags converterFloor =
+      (decide (flags &&& (FLAG_SAMPLED_PRIMARY ||| FLAG_POINT_PRIMARY ||| DUAL_PRIMARY) ≠ 0) ||
+        converterFloor) := by
+  rw [primary_mask]; rfl
 
 /-- The final check of `normalize_price`: the mantissa is non-zero and fits in `u64`
     (`InvalidAccountData` otherwise). -/

@@ -36,8 +36,20 @@ def rule (a : Nat) (b : Int) (nowSlot slot : Nat) (nowUnix publishTime : Int) (v
 def timeout (nowSlot slot : Nat) (nowUnix publishTime : Int) (validUntil : Nat) : Bool :=
   rule 3600 1800 nowSlot slot nowUnix publishTime validUntil
 
-/-- The retained exit: 3,024,000 slots and 1,209,600 seconds. -/
+/-- `RETAINED_EXIT_SLOTS` (liveness.rs:6). -/
+def RETAINED_EXIT_SLOTS : Nat := 3024000
+/-- `RETAINED_EXIT_SECS` (liveness.rs:7). -/
+def RETAINED_EXIT_SECS : Int := 1209600
+
+/-- The retained exit: 3,024,000 slots (`RETAINED_EXIT_SLOTS`) and 1,209,600 seconds
+    (`RETAINED_EXIT_SECS`); `retained_eq_named` states it with the two names. -/
 def retained (nowSlot slot : Nat) (nowUnix publishTime : Int) (validUntil : Nat) : Bool :=
   rule 3024000 1209600 nowSlot slot nowUnix publishTime validUntil
+
+/-- `retained` with the Rust names of its two thresholds. -/
+theorem retained_eq_named (nowSlot slot : Nat) (nowUnix publishTime : Int) (validUntil : Nat) :
+    retained nowSlot slot nowUnix publishTime validUntil =
+      rule RETAINED_EXIT_SLOTS RETAINED_EXIT_SECS nowSlot slot nowUnix publishTime validUntil :=
+  rfl
 
 end RealSpec.ExitTimeout
