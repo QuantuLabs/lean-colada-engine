@@ -414,3 +414,5 @@ Headline.TerminalCollect
 Spec.TerminalFinalizePlan
 Interface.TerminalFinalizePlan
 Headline.TerminalFinalizePlan
+# oracle::route, Mimir price normalisation (program source 5b65de6c): headline theorems.
+Headline.RouteMimir
