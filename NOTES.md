@@ -1991,334 +1991,202 @@ rows' statements). The decoder rows state acceptance through the byte layouts `f
 its translated body (the fee rate check and `validate_intrinsic`). The ring row fixes the returned
 bucket (`withSide_unique`) and says nothing about callers.
 
-138. **The secure reference step and the open breaker on every input (`Spec/SecureStepTotal.lean`,
-   `Interface/SecureStepTotal.lean`).** `stepAtTotal`, `stepTotal`, `breakerSidesTotal` and
-   `breakerTotal` follow the Rust's order of evaluation on unbounded integers and name each stop: an
-   overflow of a checked `u128` multiplication or addition, or `Ord::clamp` with its lower bound
-   above its upper bound (`StepStop`, read as the translation's `integerOverflow` and
-   `assertionFailure` by `stopError`). Inside the premises of `Interface.SecureStep.Refines` they
-   equal `Spec/SecureCandidateM.lean` (`stepAtTotal_of_le`, `breakerSidesTotal_of_lt`), and
-   `refines_of_total` recovers `Refines` from the four statements on every input. Proven on the
-   extraction of program tree 006d4f53. Hand bodies: the two Rust core functions the extraction
-   supplies, `u128::abs_diff` (used by the breaker) and `RangeInclusive::contains` (used by the
-   step), as the existing statement of these functions already uses them; `clamp` is the
-   translator's library.
+Items 138 to 144 and 153 to 163 hold the statements on every input that the section "Functions on a
+length or no-overflow premise" lists; each item gives the extraction it is proven on and what that
+extraction supplies. Items 145 to 152 hold those of the section "The crowd premium with the
+program's closure".
 
-139. **The stored secure reference is inside the premises (`Interface/SecureReferenceBound.lean`).**
-   A solvency account's secure reference passes `SolvencyOk` only with a price at most `P_MAX_Q32`
-   (`solvencyOk_secure_le`); the decoder returns only such references and the encoder writes only
-   such references (`decode_secure_le`, `encode_secure_le`, from `Interface.SolvencyCodec` and
-   `Interface.AccountChecks`); the step from such a reference, at every rate below `2^55`, keeps it
-   at most `P_MAX_Q32` (`step_le`, `step_at_le`); and such a price is below `2^114`
-   (`breaker_premise`), the breaker's premise. On the extractions: the private overlay on the
-   solvency codec model (program tree 14ee7551, whose `state/accounts.rs` and `secure.rs` are those
-   of 5b65de6c, used as they are), and the private overlay on the private overlay
-   (`secure_reference_step` calls the step at the rate 200, and `secure_breaker_allows_open` calls
-   the sides function with both sides guarded). The two extractions define the same Rust core
-   function `RangeInclusive::contains` and cannot be imported together: the composition is the
-   repository theorem `decoded_in_domain`, stated for any two models that satisfy the two
-   interfaces, each instantiated separately. The callers are in the wrapper program, which is not
-   extracted: read in its source at 5b65de6c, it passes the reference decoded from the solvency
-   account to `secure_reference_step` and the stepped reference to `secure_breaker_allows_open`; no
-   theorem here is about the wrapper.
+**138.** The secure reference step and the open breaker (`Spec/SecureStepTotal.lean`,
+`Interface/SecureStepTotal.lean`): the total specifications follow the Rust's order of evaluation on
+unbounded integers, the `Ord::clamp` stop read as the translation's `assertionFailure`;
+`refines_of_total` recovers `Refines` from the four statements. Proven on the extraction of program
+tree 006d4f53, with the two Rust `core` bodies it supplies (`u128::abs_diff`,
+`RangeInclusive::contains`) as the existing statement already uses them; `clamp` is the
+translator's library.
 
-140. **`funded_signed_floor` on every input and the quotients its caller passes
-   (`Spec/FundedSignedFloorTotal.lean`, `Interface/FundedSignedFloorTotal.lean`).**
-   `fundedSignedFloorTotal` names the two stops (the checked addition `quotient + remainder` above
-   `u128::MAX`, the negation of `i128::MIN`) and reads the result through the `as` cast (`asI128`);
-   it equals the existing specification below `2^127 - 1` (`fundedSignedFloorTotal_of_lt`). Proven
-   on the extraction of program tree 006d4f53 (the function calls only the translator's library).
-   `callers_in_domain` bounds, on integers, the two quotients that `funded_net_and_capped` computes
-   (the price move `|size| * |exit - entry| / entry` and the funding move from the two halves of the
-   index difference) for every size up to the funded cap, positive `u64` entry price, `u64` exit
-   price and `i128` indices: the expressions are those of the caller's proven statement, matched by
-   reading, not composed into one theorem with the extracted caller.
+**139.** The stored secure reference (`Interface/SecureReferenceBound.lean`): proven on two
+extractions, the solvency codec at program tree 14ee7551 (whose `state/accounts.rs` and `secure.rs`
+are those of 5b65de6c) and the secure step's. Both define the same Rust `core` function
+`RangeInclusive::contains` and cannot be imported together: the composition is the repository
+theorem `decoded_in_domain`, stated for any two models of the two interfaces, each instantiated
+separately.
 
-141. **The beta-limit readers on every input (`Interface/ExposureReadTotal.lean`).** `Stops` states
-   `read_beta_limit_raw` and `beta_limit_quote_e6` on a slice that ends at or before `offset + 2`:
-   the first byte read past the end stops (`arrayOutOfBounds`); `readBetaTotal` and `betaLimitTotal`
-   give the answer on every input. Proven on the extraction of program tree d8a4d29f (the two
-   readers call only the translator's library, `TryFrom<u128> for u64`, for another function).
+**140.** `funded_signed_floor` (`Spec/FundedSignedFloorTotal.lean`,
+`Interface/FundedSignedFloorTotal.lean`): proven on the extraction of program tree 006d4f53 (the
+function calls only the translator's library). `callers_in_domain` bounds, on integers, the two
+quotients `funded_net_and_capped` computes; the expressions are those of the caller's proven
+statement, matched by reading, not composed into one theorem with the extracted caller.
 
-142. **The episode reader on every input (`Interface/EpisodeReadTotal.lean`).** `read_array` stops
-   with an overflow when `offset + 32` is above `usize::MAX` (`Stops`, `readArrayTotal`). Proven on
-   the extraction of program tree d8a4d29f (no hand body in the closure).
+**141.** The beta-limit readers (`Interface/ExposureReadTotal.lean`): proven on the extraction of
+program tree d8a4d29f; the two readers call only the translator's library.
 
-143. **The matcher byte writers on every input (`Interface/MatcherPutTotal.lean`).** `putTotal`
-   gives `put` on every input: an overflow when `offset + value.len` is above `usize::MAX`, the
-   range index stop (`panic`) when that end is past the output, otherwise the output with the
-   value's bytes at the offset and every other byte kept. `PutStops` states the two stops;
-   `NumOutcome` and `WritersTotal` state the six fixed-width writers, whose bytes are the
-   little-endian bytes of the value (the two's complement bits for `i32` and `i64`). Proven on the
-   extraction of program tree 8f7606dd: the seven functions call only the translator's library
-   (range index, `copy_from_slice`, `to_le_bytes`); the hand bodies of the private overlay in the
-   closure serve other functions of those instances. The release profile checks integer overflow
-   (`overflow-checks = true`), so the translation's overflow stop is the Rust panic.
+**142.** The episode reader (`Interface/EpisodeReadTotal.lean`): proven on the extraction of program
+tree d8a4d29f, no hand body reached.
 
-144. **`validate_lifecycle` on every input (`Shared/Spec/TerminalProofTotal.lean`,
-   `Shared/Interface/TerminalProofTotal.lean`).** `lifecycleStop` is the first read past the end of
-   its slice in the order of the Rust's `||` chain, each read made only when every earlier test
-   passed (`arrayOutOfBounds` for a byte, `panic` for the range `runtime[360..362]`), and
-   `validateLifecycleTotal` that stop or else `validateLifecycle`; it equals `validateLifecycle`
-   with at least 10, 364 and 227 bytes (`validateLifecycleTotal_of_le`), and
-   `validate_lifecycle_of_total` recovers the statement inside the premise. Proven on the extraction
-   of colada-shared at edba36ea. Hand body: the comparison `runtime[360..362] != [6, 3]` uses the
-   extraction's supplied body of Rust core `PartialEq<[U; N]> for [T]`, as the existing statement
-   already does.
+**143.** The matcher byte writers (`Interface/MatcherPutTotal.lean`): proven on the extraction of
+program tree 8f7606dd; the seven functions call only the translator's library. The release profile
+checks integer overflow (`overflow-checks = true`), so the translation's overflow stop is the Rust
+panic.
 
-145. **The interface of the premium with the closure (`Interface/CrowdPremiumClosure.lean`).** A
-   model is a model of `Interface.CrowdPremium` with a closure type, its `FnOnce` instance, the
-   closure built from its captures (`increase`, `buy`, `notional`, `point`, `read`) and the value it
-   assigns to `merged_entry`. `Refines` states `Interface.CrowdPremium.Refines` of the premium, that
-   the closure returns on every capture and every base and reads as
-   `Spec.CrowdPremiumClosure.ownAfter` (its answer, or its error's code), and that the value
-   assigned is `Spec.CrowdPremiumClosure.mergedAfter`. The instance takes the premium's extraction
-   in the private overlay with its instance and the hand model of section 4, item 7.
+**144.** `validate_lifecycle` (`Shared/Spec/TerminalProofTotal.lean`,
+`Shared/Interface/TerminalProofTotal.lean`): proven on the extraction of colada-shared at edba36ea;
+the comparison `runtime[360..362] != [6, 3]` uses the extraction's supplied body of
+`PartialEq<[U; N]> for [T]`, as the existing statement does.
 
-146. **The closure's specification (`Spec/CrowdPremiumClosure.lean`).** `ownAfter` follows the Rust:
-   for an Open, `own + floor(notional × 2^64 / point)`, refused with 29 (`InvalidOraclePrice`) at a
-   point of 0 and with 12 (`Overflow`) at `2^128` or more; for an Increase, `InvalidAccountData`
-   when the read fails, then 12 when `|size| + notional` leaves `u64`, the refusal of
-   `increase_entry_price`, `InvalidAccountData` at an entry price of 0, 13 (`Underflow`) when the
-   source position's base exceeds the own side's base, 29 at a merged price of 0 and 12 at `2^128`
-   or more (`ownAfter_open`, `ownAfter_increase`, `ownAfter_error`). `mergedAfter` is
-   `increase_entry_price`'s answer for an Increase and 0 for an Open. The translated closure of
-   section 4, item 7 answers `ownAfter` and carries back `mergedAfter` from a `merged_entry` of 0 on
-   every capture and every base: a fresh Open returns (witness and control
-   `call_once_open_witness`); for an Increase whose position account is present
-   (`map.position.unwrap`), the two translated reads return and give `none` exactly when the account
-   holds fewer than 176 bytes (`read_i64_iff`, `read_u64_iff`, `readPair_none_iff`), and the closure
-   answers with the pair they read (`call_once_increase_account`). Loaded together (section 4, item
-   7), the hand model and the translation return on every capture and every base, their answers read
-   the same and the values they leave in `merged_entry` are equal, the hand model given the pair the
-   translated reads return.
+**145.** The interface of the premium with the closure (`Interface/CrowdPremiumClosure.lean`): a
+model is a model of `Interface.CrowdPremium` with a closure type, its `FnOnce` instance, the closure
+built from its captures (`increase`, `buy`, `notional`, `point`, `read`) and the value it assigns to
+`merged_entry`. `Refines` states the premium's `Refines`, that the closure returns on every capture
+and every base and reads as `ownAfter`, and that the value assigned is `mergedAfter`. The instance
+takes the premium's extraction with its instance and the hand model of section 4, item 28.
 
-147. **The premium with the closure (`Headline/CrowdPremiumClosure.lean`,
-   `Headline/CrowdPremiumBooked.lean`).** On any model with `Refines` of item 145, and on the
-   extraction through the private overlay: `crowd_premium_quote_e6` returns on every input and reads
-   as `Spec.CrowdPremium.premium` with `ownAfter` (`premium_closure`); off the exempt paths and the
-   early returns its base is the booked base and its premium `floor(z1² / D) − floor(z0² / D)` there
-   (`extracted_open_booked`, `extracted_increase_booked`). On any model of `Interface.CrowdPremium`
-   and for every closure, each premium function is one statement, the bind over the closure's call
-   (`premium_bind`, `premium_at_bind`), so the conditional fields of
-   `Interface.CrowdPremium.Refines` are not needed for these rows.
+**146.** The closure's specification (`Spec/CrowdPremiumClosure.lean`). `ownAfter` follows the Rust:
+for an Open, `own + floor(notional × 2^64 / point)`, refused with 29 (`InvalidOraclePrice`) at a
+point of 0 and with 12 (`Overflow`) at `2^128` or more; for an Increase, `InvalidAccountData` when
+the read fails, then 12 when `|size| + notional` leaves `u64`, the refusal of
+`increase_entry_price`, `InvalidAccountData` at an entry price of 0, 13 (`Underflow`) when the
+source position's base exceeds the own side's base, 29 at a merged price of 0 and 12 at `2^128` or
+more. `mergedAfter` is `increase_entry_price`'s answer for an Increase and 0 for an Open. The
+translated closure of section 4, item 28 answers `ownAfter` and carries back `mergedAfter` from a
+`merged_entry` of 0 on every capture and every base: a fresh Open returns; for an Increase whose
+position account is present (`map.position.unwrap`), the two translated reads return and give `none`
+exactly when the account holds fewer than 176 bytes, and the closure answers with the pair they
+read. Loaded together, the hand model and the translation return on every capture and every base,
+their answers read the same and the values they leave in `merged_entry` are equal, the hand model
+given the pair the translated reads return.
 
-148. **The early returns and the flag.** `early_certified`: below a field of 10,000 an early
-   return happens only with `certified`. `ownAfter_certified_bound`: on a fresh Open and on the
-   Increase of a buy, the base the closure adds is worth at most `notional` at the point (one atom
-   of rounding included). `early_sound_certified`: with `certified = !increase || buy`, the flag
-   the wrapper passes (:3408, read from the source), an early return answers what the full
-   computation would. On the specifications.
+**147.** The premium with the closure (`Headline/CrowdPremiumClosure.lean`,
+`Headline/CrowdPremiumBooked.lean`), on any model with `Refines` of item 145 and on the extraction:
+`crowd_premium_quote_e6` returns on every input and reads as `Spec.CrowdPremium.premium` with
+`ownAfter` (`premium_closure`); off the exempt paths and the early returns its base is the booked
+base and its premium `floor(z1² / D) − floor(z0² / D)` there (`extracted_open_booked`,
+`extracted_increase_booked`). On any model of `Interface.CrowdPremium` and for every closure, each
+premium function is one statement, the bind over the closure's call (`premium_bind`,
+`premium_at_bind`), so the conditional fields of `Interface.CrowdPremium.Refines` are not needed
+for these rows.
 
-149. **Where the premium goes (`Headline/CrowdPremiumConservation.lean`).** `Moves C`: between two
-   accepted fee calls whose pool costs differ by `C`, the protocol and creator atoms are the same,
-   the quote charged grows by `C`, the debit by at least 0 and at most `d(C)` atoms, the backing by
-   the same atoms as the debit, the bucket's free atoms decrease by them, and nothing else changes.
-   Stated for `poolFee`, `openWithFee` and `increaseWithFee` and on any model with
-   `Interface.OpenFee.Refines`; on the extraction through the fee instance of section 5 (the item on
-   the Open fee), extracted from the program source f1d121a7, in the private overlay. The text at
-   5b65de6c
-   of `candidate_open_pool_fee`, its two callers, their engine callees and the structures they read
-   is byte-identical to f1d121a7's (sha256 per item); the translator was not run on the release text
-   for them. The repository file is loaded there through a copy that differs by one import, because
-   the fee instance is built on copies of the fee modules that cannot be imported next to the
-   repository's.
+**148.** The early returns and the flag, on the specifications: below a field of 10,000 an early
+return happens only with `certified` (`early_certified`); on a fresh Open and on the Increase of a
+buy, the base the closure adds is worth at most `notional` at the point, one atom of rounding
+included (`ownAfter_certified_bound`); with `certified = !increase || buy`, the flag the wrapper
+passes (:3408, read from the source), an early return answers what the full computation would
+(`early_sound_certified`).
 
-150. **The live liability candidate (`Headline/CrowdPremiumChain.lean`).** `Agrees q s`: the
-   premium's solvency reading `q` and the live liability's `s` have the same side aggregates, gross
-   floor base and empty-book test. Hypothesis of `premium_open_chain` and `premium_increase_chain`:
-   every side aggregate's long floor base is at most the gross floor base, an invariant of the
-   account not proven here. The wrapper's own comparison (:3298-3307) is read from the source. On
-   the specifications; on any model with `Interface.LiveLiability.Refines`, for the candidate the
-   model's function returns (`premium_open_chain_answer`, `premium_increase_chain_answer`, through
-   `openLive_same`, `resize_same`: a candidate is returned only for an account and positions of the
-   same market); on the extraction of the two candidates at 5b65de6c through the live liability's
-   instance at that commit, the premium being its specification there (the premium's extraction and
-   the live liability's declare the same root instance and are not loaded together).
+**149.** Where the premium goes (`Headline/CrowdPremiumConservation.lean`): stated for `poolFee`,
+`openWithFee` and `increaseWithFee` and on any model with `Interface.OpenFee.Refines`; on the
+extraction through the fee instance of item 92, extracted from the program source f1d121a7. The
+text at 5b65de6c of `candidate_open_pool_fee`, its two callers, their engine callees and the
+structures they read is byte-identical to f1d121a7's (compared by hash, item by item); the
+translator was not run on the release text for them. The repository file is loaded there through a
+copy that differs by one import, because the fee instance is built on copies of the fee modules
+that cannot be imported next to the repository's.
 
-151. **The position (`Headline/CrowdPremiumPosition.lean`).** `increaseAt_merged` on the
-   specification; `increase_at_merged_answer` on any model with `Interface.IncreaseAt.RefinesExact`;
-   the private overlay on the extraction of `increase_entry_price` and
-   `candidate_increase_position_at` at 5b65de6c through its instance : with the merged entry price
-   the extracted `increase_entry_price` returns on the position's absolute size and entry price, the
-   absolute added size, their sum, the price and the side, the call answers `increaseAt` at 0, as
-   the call at 0 does (the same refusal code, or candidates with the same written fields and the
-   position's other fields). That the execution price is the point price the closure used, and that
-   the closure read the position it increases, are read from the wrapper's source.
+**150.** The live liability candidate (`Headline/CrowdPremiumChain.lean`): `Agrees q s` says that
+the premium's solvency reading and the live liability's have the same side aggregates, gross floor
+base and empty-book test. The hypothesis of `premium_open_chain` and `premium_increase_chain`, that
+every side aggregate's long floor base is at most the gross floor base, is an invariant of the
+account not proven here; the wrapper's own comparison (:3298-3307) is read from the source. On any
+model with `Interface.LiveLiability.Refines` the statements hold for the candidate the model's
+function returns (a candidate is returned only for an account and positions of the same market:
+`openLive_same`, `resize_same`); on the extraction of the two candidates at 5b65de6c through the
+live liability's instance, the premium being its specification there (the two extractions declare
+the same root instance and are not loaded together).
 
-152. **Axiom check.** Five axiom listings of the private overlay, one per environment (the
-   premium's, the fee extraction's, the increase extraction's, the wrapper translation's loaded
-   with the premium's, and the live liability's), print the axioms of 203 theorem entries, 183
-   distinct: every theorem of the ten repository files and of the overlay
-   modules `Clo`, `Inst`, `Rows`, `Free`, `Fee`, `Pos`, `OCP/Clo`, `OCP/Hand`, `Live`. All rest on
-   `propext`, `Classical.choice` and `Quot.sound` or a subset of them; no other axiom, no `sorryAx`.
-   No `sorry`, `admit`, declared axiom, `native_decide` or `implemented_by` in these files.
+**151.** The position (`Headline/CrowdPremiumPosition.lean`): `increaseAt_merged` on the
+specification; `increase_at_merged_answer` on any model with `Interface.IncreaseAt.RefinesExact`,
+and on the extraction of `increase_entry_price` and `candidate_increase_position_at` at 5b65de6c:
+with the merged entry price the extracted `increase_entry_price` returns, the call answers
+`increaseAt` at 0, as the call at 0 does. That the execution price is the point price the closure
+used, and that the closure read the position it increases, are read from the wrapper's source.
 
-153. **The every-input statements of `oracle/evidence.rs`** (`Interface/OracleEvidenceTotal.lean`)
-     are
-   proven on the extraction of `oracle/evidence.rs` from the program tree 88c321dd, whose
-   `oracle/evidence.rs` is the file of 5b65de6c byte for byte. The proofs add no hand model: the
-   failures outside the domains are read from the translator's library definitions (checked
-   `usize` addition and multiplication, slice and array element reads, slice range indexing). They
-   compose the proofs inside the domains, which reach the hand-written bodies of that extraction
-   (reader combinators, `Option` and slice comparisons, `u64::checked_shl`, `u64::count_ones`),
-   the ones listed for `oracle::evidence` in section 4; these marks of the rows are unchanged.
-   `layout` and `classic_live_depth` are proven on a second copy of the same extraction, whose error
-   code and geometry reading have the same bodies as the first copy's (proven equal function by
-   function). No hypothesis, no opaque function.
+**152.** Axiom check of items 145 to 151, in five environments (the premium's, the fee extraction's,
+the increase extraction's, the wrapper translation's loaded with the premium's, and the live
+liability's): 183 distinct theorems, every theorem of the ten repository files and of the instance
+modules, rest on `propext`, `Classical.choice` and `Quot.sound` or a subset of them; no other axiom,
+no `sorryAx`, and no `sorry`, `admit`, declared axiom, `native_decide` or `implemented_by` in these
+files.
 
-154. **`Stop` and `usize`.** A `Stop` of `Spec/OracleEvidenceTotal.lean` names the translator's
-     failure
-   (`index`: `arrayOutOfBounds`, `range`: `panic`, `overflow`: `integerOverflow`); the instance
-   reads
-   `usize::MAX` as the extraction's `Usize.max` (the 64-bit target, `2^64 − 1`).
+**153.** The every-input statements of `oracle/evidence.rs` (`Interface/OracleEvidenceTotal.lean`)
+are proven on the extraction from the program tree 88c321dd, whose `oracle/evidence.rs` is that of
+5b65de6c byte for byte. They add no hand model: the failures outside the domains are read from the
+translator's library definitions; the proofs inside the domains reach the hand-written bodies of
+that extraction (reader combinators, `Option` and slice comparisons, `u64::checked_shl`,
+`u64::count_ones`), listed for `oracle::evidence` in section 4. `layout` and `classic_live_depth`
+are proven on a second copy of the same extraction, whose error code and geometry reading are proven
+equal, function by function, to the first copy's. No hypothesis, no opaque function.
 
-155. **The readers of `oracle/liveness.rs`** (`Interface/LivenessTotal.lean`) are proven on the
-   extractions of 8f7606dd (`u16_at`, `u64_at`, `i64_at`; `u128_at`, `zero`), whose text of these
-   functions is the text at 5b65de6c. `zero` reaches the hand model of `Iterator::all` of that
-   extraction (section 3), unchanged.
+**154.** A `Stop` of `Spec/OracleEvidenceTotal.lean` names the translator's failure (`index`:
+`arrayOutOfBounds`, `range`: `panic`, `overflow`: `integerOverflow`); the instance reads
+`usize::MAX` as the extraction's `Usize.max` (the 64-bit target, `2^64 − 1`).
 
-156. **The callers of `validate_degraded` and `carried_shape`.** The statement that `classify` uses
-   `validate_degraded` only on slices of 512 bytes is proven on the extraction of d8a4d29f, whose
-   text from `carried_shape` to `classify` is the text at 5b65de6c; it reaches the hand models of
-   that extraction listed for `oracle::liveness` (`Result::unwrap_or_else`, `[T] == [U; N]`,
-   `RangeInclusive::contains`, the array iterator, `Iterator::all`). The statement for
-   `carried_shape` uses a copy of the extracted text of `validate_degraded` in which the call
-   `carried_shape s` is a parameter, proven equal to the extracted function by `rfl`. "Only caller"
-   is read in the source of 5b65de6c: over every `.rs` file of the program, `validate_degraded(`
-   appears once outside its definition (`liveness.rs:174`) and `carried_shape(` once
-   (`liveness.rs:154`); both are private functions of `oracle::liveness`.
+**155.** The readers of `oracle/liveness.rs` (`Interface/LivenessTotal.lean`) are proven on the
+extractions of 8f7606dd, whose text of these functions is the text at 5b65de6c; `zero` reaches the
+hand model of `Iterator::all` of that extraction (section 3), unchanged.
 
-157. **How a function stops, and how an extraction is read against it (`Spec/Stop.lean`,
-   `Interface/Stop.lean`).** `RealSpec.Stop` names three ways a function of the engine stops
-   without returning: `integerOverflow` (a checked arithmetic operation outside its type),
-   `arrayOutOfBounds` (an element index at or past the end of a slice or an array) and `panic` (a
-   range index outside a slice). `Interface.Outcome f x s` reads the extracted result `x` against
-   a total answer `s`: when `s` is a value `v`, `x` returns a value that `f` reads as `v`; when `s`
-   is a stop, `x` fails with the translation's error of the same name. That the translation fails
-   this way at these operations is proven, not assumed: the private overlay states it from the
-   bodies of the translator's library (checked addition, multiplication and subtraction of every
-   scalar type; element reads and writes of slices and arrays; range indices of slices), and each
-   statement below is proven on the extracted body. The total specifications take the largest
-   `usize` as a parameter `usizeMax`; the statements on the extractions instantiate it with the
-   translation's `Usize.max`, whose width the translation leaves to the platform (32 or 64 bits):
-   they hold for both.
+**156.** The statement that `classify` calls `validate_degraded` only on slices of 512 bytes is
+proven on the extraction of d8a4d29f, whose text from `carried_shape` to `classify` is the text at
+5b65de6c; it reaches the hand models of that extraction listed for `oracle::liveness`
+(`Result::unwrap_or_else`, `[T] == [U; N]`, `RangeInclusive::contains`, the array iterator,
+`Iterator::all`). The statement for `carried_shape` uses a copy of the extracted
+`validate_degraded` in which the call `carried_shape s` is a parameter, proven equal to the
+extracted function by `rfl`. "Only caller" is read in the source of 5b65de6c: over every `.rs` file
+of the program, `validate_degraded(` and `carried_shape(` each appear once outside their definition,
+and both are private functions of `oracle::liveness`.
 
-158. **The composite functions on every input (`Spec/OracleCompositeTotal.lean`,
-   `Interface/OracleCompositeTotal.lean`).** `rowTotal`, `ringAtTotal`, `readAtTotal`,
-   `membershipLenTotal` and `factsTotal` answer the stop outside the premises of the existing
-   specification and agree with it inside (`…Total_of_…`, `…Total_stop`). `Stops` states
-   `Layout::row`, `Layout::ring_at`, `membership_len`, `a32`, `u16a`, `u64a`, `u128a` and `facts`
-   outside the premises of `Interface.OracleComposite.Refines`: the overflow where an offset passes
-   `usize::MAX` (the readers add `at + n` before they read), the index failure where a read passes
-   the end. Each `…_total` theorem joins `Stops` and `Refines` into one statement for every input.
-   `Stops` is proven on the extraction of `oracle::composite` from the program candidate 88c321dd,
-   whose `oracle/composite.rs` has the git blob of 5b65de6c (b27358e1), and the `…_total`
-   theorems are instantiated with that extraction's instance of `Refines` (in the private overlay).
-   The supplied bodies of Rust core functions of that extraction
-   (`FunsExternal.lean`) are used as they are; their equality to the shared models of section 3 is
-   not proven here. Witnesses `membershipLenTotal_empty` (the existing specification answers 4 on
-   the empty descriptor, the total one the index stop), `membershipLenTotal_zeros`,
-   `factsTotal_empty`.
+**157.** How a function stops (`Spec/Stop.lean`, `Interface/Stop.lean`): that the translation fails
+with `integerOverflow`, `arrayOutOfBounds` or `panic` at these operations is proven from the bodies
+of the translator's library (checked arithmetic of every scalar type, element reads and writes,
+range indices of slices), not assumed, and each statement is proven on the extracted body. The total
+specifications take the largest `usize` as a parameter, instantiated on the extractions with
+`Usize.max`, whose width the translation leaves to the platform (32 or 64 bits): they hold for both.
 
-159. **The frontier readers and checks on every input (`Spec/OracleFrontierTotal.lean`,
-   `Interface/OracleFrontierTotal.lean`, `Spec/OracleFrontierWitnessTotal.lean`,
-   `Interface/OracleFrontierWitnessTotal.lean`).** `u16Total`, `u32Total`, `u64Total`,
-   `validateF1Total`, `validateO1Total` and `validateWitnessTotal` answer, below the lengths of
-   the existing specification, what the Rust does: the first read past the end stops it (an
-   element index with `arrayOutOfBounds`, a range `&d[a..b]` with `panic`, the addition `a + 8` of
-   `u64a` above `usize::MAX` with `integerOverflow`), unless a rule checked before that read
-   refuses; inside, the existing specification (`…Total_of_le`). For `validate_witness` the
-   premise is on the snapshot (302 bytes): the three checks of the witness come first, then the
-   revision read `s[96..104]`, the revision and index checks, and the index read `s[294..302]`.
-   `Stops` states `u16a`, `u32a`, `u64a`, `validate_f1` and `validate_o1` on the other inputs and
-   `WitnessStops` states `validate_witness`; each `…_total` theorem joins them to
-   `Interface.OracleFrontier.Refines`. Proven on the extraction of `oracle::frontier` from
-   88c321dd, whose `oracle/frontier.rs` has the git blob of 5b65de6c (2011d968), with that
-   extraction's instance of `Refines` (in the private overlay). Its supplied bodies
-   (`FunsExternal.lean`, among
-   them the equality of a slice with an array and `slice::Iter::all`) are used as they are.
-   Witnesses `u16Total_empty`, `validateF1Total_empty` (the existing specification answers
-   `count` on the empty snapshot through its default zero reads, the total one the index stop at
-   byte 187), `validateF1Total_zeros200`, `validateO1Total_empty`, `validateWitnessTotal_empty`
-   (on the empty snapshot the existing specification answers `witness-index`, the total one the
-   range stop of the revision read), `validateWitnessTotal_zeros200`,
-   `validateWitnessTotal_header`, `validateWitnessTotal_zeros302`.
+**158.** The composite functions (`Spec/OracleCompositeTotal.lean`,
+`Interface/OracleCompositeTotal.lean`): `Stops` is proven on the extraction of `oracle::composite`
+from the program candidate 88c321dd, whose `oracle/composite.rs` has the git blob of 5b65de6c
+(b27358e1), with that extraction's instance of `Refines`. The supplied bodies of Rust `core`
+functions of that extraction are used as they are; their equality to the shared models of section 3
+is not proven here.
 
-160. **`zero` and `canonical_ticker` on every input (`Interface/OracleAdmitTotal.lean`).**
-   `zeroTotal` stops with `integerOverflow` when `offset + len` is above `usize::MAX`;
-   `tickerOkTotal` is `tickerOk` from 325 bytes on and, below, the outcome of the code's reads in
-   order (`panic` at `data[12..16]` under 16 bytes, `false` for the kinds other than 1, for kind 1
-   `arrayOutOfBounds` at `data[313]` up to 313 bytes, then `panic` at the first range past the end
-   or `false`). `Stops` states the two functions there; each `…_total` theorem joins it to
-   `Interface.OracleAdmit.Refines`. Proven on the extraction of `oracle::admission` of 8f7606dd,
-   census status "same" (`oracle/admission.rs` has the blob 1e12cfd2 at 88c321dd and 5b65de6c),
-   with that extraction's instance (in the private overlay). Its supplied bodies
-   (`FunsExternal.lean`) are used as they are. Witnesses `zeroTotal_overflow`,
-   `tickerOkTotal_empty`.
+**159.** The frontier readers and checks (`Spec/OracleFrontierTotal.lean`,
+`Interface/OracleFrontierTotal.lean` and the two witness files): proven on the extraction of
+`oracle::frontier` from 88c321dd, whose `oracle/frontier.rs` has the git blob of 5b65de6c
+(2011d968), with that extraction's instance of `Refines`. Its supplied bodies (among them the
+equality of a slice with an array and `slice::Iter::all`) are used as they are.
 
-161. **`U256::bit` on every index (`Interface/U256Total.lean`).** `Interface.U256.Refines` states
-   `bit` below 256 and that it fails from 256 on; `Stops` names the failure, `arrayOutOfBounds`
-   at the read of the limb `i / 64`, and `bit_total` joins the two against `bitTotal`. Proven on
-   the extraction of `num::u256` of 8f7606dd, census status "same", with that extraction's instance
-   (in the private overlay); no supplied body is reached. Witnesses
-   `bitTotal_255`, `bitTotal_256`.
+**160.** `zero` and `canonical_ticker` (`Interface/OracleAdmitTotal.lean`): proven on the extraction
+of `oracle::admission` of 8f7606dd, census status "same" (`oracle/admission.rs` has the blob
+1e12cfd2 at 88c321dd and 5b65de6c), with that extraction's instance. Its supplied bodies are used as
+they are.
 
-162. **The ring plan writer and the bucket appliers on every plan
-   (`Interface/RingPlanTotal.lean`, `Interface/RingDecreaseTotal.lean`).** `RingStops` states
-   `apply_trader_ring_plan`, and `BucketStops` the ring applier of the bucket steps, on the plans
-   outside `Fits` (enabled, with an issue index of 50 or more): `arrayOutOfBounds` at the write of
-   the issue cell. The `…_total` theorems state `apply_trader_ring_plan`,
-   `apply_live_close_full_bucket_plan`, `apply_live_decrease_bucket_plan`
-   (`accounting/close.rs:554`)
-   and `apply_terminal_finalize_bucket_plan_vnext` on every input; `decrease_total` adds to
-   `BucketStops` the refusal of `Refines` (`InvalidArgument`, `2^32`, when
-   `RealSpec.CloseExit.remaining` refuses the decrease, whatever the plans) and the answer of
-   `Headline.BucketRing.decrease_answer` inside `Fits`. Proven on the extractions of section 5,
-   items 52 and 55 (in the private overlay, on the instances of those items),
-   against copies of `Interface/RingPlanTotal.lean` and `Interface/RingDecreaseTotal.lean` that
-   differ only in their imports: the instances of those items
-   are stated on the overlay's copies of `Interface/RingClaim.lean`, `Interface/BucketRing.lean`
-   and `Headline/BucketRing.lean`, which differ from the repository's files only in the module
-   prefix of their imports, and a module cannot import a file and its copy. The
-   repository files themselves are built and checked separately. The supplied bodies of the
-   extraction it builds on (`FunsExternal.lean`)
-   are used as they are; its module also declares one opaque constant, the default of
-   `rposition`, which the appliers do not reference. Witnesses `applyPlanTotal_index50`,
-   `decrease_total_witness`.
+**161.** `U256::bit` (`Interface/U256Total.lean`): proven on the extraction of `num::u256` of
+8f7606dd, census status "same", with that extraction's instance; no supplied body is reached.
 
-163. **`crowd_premium_quote_e6_at` on every credit shift and width divisor
-   (`Spec/CrowdPremiumTotal.lean`, `Interface/CrowdPremiumTotal.lean`).** The function is stated
-   by `Interface.CrowdPremium.Refines` for a shift below 128 and a nonzero divisor.
-   `Spec.CrowdPremiumTotal.Stop` has the two ways it stops, `integerOverflow` and
-   `divisionByZero` (`RealSpec.Stop` has no division), with its own `Outcome`. `premiumAtTotal`
-   answers the overflow of `other >> shift` where a shift of 128 or more is evaluated (the zero
-   certificate's test, reached when `certified` and the notional is below the floor, and the other
-   side's count of a side in profit: `shiftStops`), the division by zero at `u64::MAX / divisor`
-   where the width is computed (`afterTotal`), and `premiumAt`'s answer elsewhere
-   (`premiumAtTotal_of_lt`; `premiumAtTotal_shift`: without those two evaluations the answer does
-   not depend on the shift). `Stops` states the function outside the domain; `premium_at_total`
-   joins it to `Refines`. As in `Refines`, `c` is the closure's answer at the own side's base,
-   required only when the call is reached. Proven on the crowd premium extraction of the program
-   text 5b65de6c (engine tree 35112c97; in the private overlay, on the instance of section 5, item
-   104); its supplied
-   bodies (`FunsExternal.lean`: the comparison of tuples, `TryFrom<u128> for u64`, the equality of
-   `Ordering`) are used as they are. The one caller, `crowd_premium_quote_e6`, makes the call
-   with the shipped shift 0 and divisor 2, inside the domain (proven in the private overlay).
-   Witnesses `shipped_in_domain`,
-   `premiumAtTotal_shift128` and `premiumAtTotal_divisor0` with their negative controls
-   `premiumAtTotal_shift128_ne` and `premiumAtTotal_divisor0_ne` (`premiumAt` answers a value
-   there), `premiumAtTotal_shift_witness`.
+**162.** The ring plan writer and the bucket appliers on every plan (`Interface/RingPlanTotal.lean`,
+`Interface/RingDecreaseTotal.lean`): `RingStops` and `BucketStops` state them on the plans outside
+`Fits` (`arrayOutOfBounds` at the write of the issue cell); `decrease_total` adds the refusal of
+`Refines` (`InvalidArgument`, `2^32`, when `RealSpec.CloseExit.remaining` refuses the decrease,
+whatever the plans) and the answer of `Headline.BucketRing.decrease_answer` inside `Fits`. Proven on
+the extractions of items 52 and 55, on the instances of those items, against copies of the two
+repository files that differ only in their imports: those instances are stated on copies of
+`Interface/RingClaim.lean`, `Interface/BucketRing.lean` and `Headline/BucketRing.lean`, and a module
+cannot import a file and its copy; the repository files are built and checked separately. The
+supplied bodies of that extraction are used as they are; its module also declares one opaque
+constant, the default of `rposition`, which the appliers do not reference.
 
-   The premise `high < divisor` of `div_wide_digit` is kept: its one caller, `div_wide`, does not
-   call it when `high` is 0, stops with `divisionByZero` before the call when the divisor is 0,
-   and otherwise calls it on `high % divisor` (proven in the private overlay).
-   Witness `div_wide_digit_witness`.
-
-   `#print axioms`, read from the kernel's environment, on every declaration of the modules added
-   for items 157 to 163 and of their proofs in the private overlay (160 theorems): `propext`,
-   `Classical.choice` and
-   `Quot.sound` only.
+**163.** `crowd_premium_quote_e6_at` on every credit shift and width divisor
+(`Spec/CrowdPremiumTotal.lean`, `Interface/CrowdPremiumTotal.lean`): `Spec.CrowdPremiumTotal.Stop`
+has the two ways it stops, `integerOverflow` and `divisionByZero` (`RealSpec.Stop` has no division),
+with its own `Outcome`; `premiumAtTotal` agrees with `premiumAt` elsewhere, and without the two
+evaluations the answer does not depend on the shift (`premiumAtTotal_shift`). As in `Refines`, the
+closure's answer at the own side's base is required only when the call is reached. Proven on the
+crowd premium extraction of 5b65de6c (on the instance of item 104); its supplied bodies (the
+comparison of tuples, `TryFrom<u128> for u64`, the equality of `Ordering`) are used as they are.
+The one caller, `crowd_premium_quote_e6`, makes the call with the shipped shift 0 and divisor 2,
+inside the domain. The premise `high < divisor` of `div_wide_digit` is kept: its one caller,
+`div_wide`, does not call it when `high` is 0, stops with `divisionByZero` before the call when the
+divisor is 0, and otherwise calls it on `high % divisor` (proven with the extraction). The 160
+theorems of the modules added for items 157 to 163 and of their proofs rest on `propext`,
+`Classical.choice` and `Quot.sound` only.
 
 ### 6. Not covered
 
