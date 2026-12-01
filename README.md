@@ -631,7 +631,7 @@ which calls the others), `execution_guard_for_status_and_oracle`, `derive_invent
 `inventory_widening_bps` and `concentration_caps_admissible`, no longer exist at c28dc4d3 and after:
 their specifications in `Spec/Quote.lean` and `Spec/Policy.lean` describe 8f7606dd only.
 
-### At the program commit 411a6cc5 (engine tree a581cb55): the engine census
+### At the release commit 5b65de6c (engine tree 35112c97): the engine census
 
 The census below is the text census of the crate at d8a4d29f (the engine of edba36ea): every `fn`
 with a body outside test code, 475 functions, methods and trait implementations included. "Proven":
@@ -639,34 +639,37 @@ a theorem says that the extracted function equals its specification, including w
 with which error, on a model extracted automatically from the Rust by an unverified translator from
 the program's own text (neither the function nor a function it calls is rewritten, and none of them
 is replaced by a body written by hand in Lean), with no hypothesis on the answer of another
-function; the text is the program's at 411a6cc5: edba36ea (whose engine is d8a4d29f's) with the
-forms of TRUST.md, section 4, written into the program by three branches and merged (wt/prog-forms-a
-f1d121a7, wt/prog-forms-b 14ee7551, wt/prog-forms-c 88c321dd), every file a branch changed being in
-the merge as that branch wrote it; every declaration of an extraction a proof relies on (functions,
-their callees, types) has, in 411a6cc5's source, the text it was translated from; "on a rewritten
-form": the same, on the extraction of a copy of the source in which the function, or a function it
-calls, is written in another form that the translators take (that the form answers as the original
-Rust is read and tested, not proven; TRUST.md, section 4); "on a hand model of a body": the
-extraction calls a body written by hand in Lean for a function of the engine (the function itself or
-one it calls) instead of its extraction (TRUST.md, section 4); "under a declared hypothesis": every
-statement about the function takes as a hypothesis the answer of a function kept `opaque` in its
-extraction (named below); "stated one way only": the statement says what a successful call returns,
-and not when the call fails; "stated, not proven": its `Refines` statement is in `Interface/` and no
-proof of it is merged. The count is computed from the census, the functions each merged contribution
-lists, and the axiom check of the overlay, which names for each function the overlay theorem that
-links its extraction to its `Refines` statement and reads the hypotheses of those statements
-(TRUST.md, section 1); it is not added by hand.
+function; the text is the program's release text at 5b65de6c: edba36ea (whose engine is d8a4d29f's)
+with the forms of TRUST.md, section 4, written into the program by three branches (wt/prog-forms-a
+f1d121a7, wt/prog-forms-b 14ee7551, wt/prog-forms-c 88c321dd) and the crowd premium (wt/prog-crowd2
+e272e536, its accounting/solvency.rs and accounting/position.rs), merged, every file a branch
+changed being in the merge as that branch wrote it; a function counts when its own file at 5b65de6c
+is, byte for byte, a file an extraction read or its file at a tree a re-extraction was made from
+(edba36ea, f1d121a7, 14ee7551, 88c321dd), and every declaration of an extraction its proof relies on
+(functions, their callees, types) has, in the source of 5b65de6c, the text it was translated from;
+"to prove again on the release tree": proven, but on a text that 5b65de6c changes: there, its file
+is the crowd premium's, or a declaration its proof relies on has another text there; not counted as
+proven at 5b65de6c; "on a hand model of a body": the extraction calls a body written by hand in Lean
+for a function of the engine (the function itself or one it calls) instead of its extraction
+(TRUST.md, section 4); "under a declared hypothesis": every statement about the function takes as a
+hypothesis the answer of a function kept `opaque` in its extraction (named below); "stated one way
+only": the statement says what a successful call returns, and not when the call fails; "stated, not
+proven": its `Refines` statement is in `Interface/` and no proof of it is merged. The count is
+computed from the census, the functions each merged contribution lists, and the axiom check of the
+overlay, which names for each function the overlay theorem that links its extraction to its
+`Refines` statement and reads the hypotheses of those statements (TRUST.md, section 1); it is not
+added by hand.
 
-| Rust module | Functions | Proven | On a rewritten form | On a hand model of a body | Under a declared hypothesis | Stated one way only | Stated, not proven | Not yet proven |
+| Rust module | Functions | Proven | To prove again on the release tree | On a hand model of a body | Under a declared hypothesis | Stated one way only | Stated, not proven | Not yet proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `accounting::close` | 10 | 7 | 0 | 0 | 0 | 0 | 0 | 3 |
+| `accounting::close` | 10 | 7 | 3 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::liquidation` | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting` (`mod.rs`) | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::pool` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::position` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::position` | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::ring` | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::solvency` | 31 | 31 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `accounting::terminal` | 17 | 15 | 0 | 0 | 0 | 0 | 0 | 2 |
+| `accounting::solvency` | 31 | 0 | 31 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::terminal` | 17 | 16 | 1 | 0 | 0 | 0 | 0 | 0 |
 | `convert` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `cross` | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `error` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -700,33 +703,47 @@ links its extraction to its `Refines` statement and reads the hypotheses of thos
 | `state::matcher` | 25 | 25 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::orders` | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `state::reward` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **475** | **467** | **0** | **3** | **0** | **0** | **0** | **5** |
+| **Total** | **475** | **431** | **41** | **3** | **0** | **0** | **0** | **0** |
 
-In all, 467 of the 475 functions are proven on the program's own text at 411a6cc5, 3 on a hand model
-of a body. Of the counted functions, 165 were added on 30/11 (section "At the program candidate
+In all, 431 of the 475 functions are proven on the program's own text at 5b65de6c; 41 more are
+proven on a text that 5b65de6c changes and are to prove again on the release tree, 3 on a hand model
+of a body. Of the counted functions, 170 were added on 30/11 (section "At the program candidate
 d8a4d29f: functions added on 30/11"). 11 of the 305, stated one way only before, now have their
 refusals stated too: `candidate_open_pool_fee`, `candidate_open_allocation_with_pool_fee`,
 `candidate_increase_allocation_with_pool_fee`, `candidate_cross_principal`, `candidate_cross_fund`,
 `candidate_cross_reserve_order`, `candidate_cross_cancel_order`, `candidate_cross_consume_order`,
-`candidate_cross_decrease`, `candidate_cross_pending_return`, `candidate_cross_sweep`. 8 of the 305,
+`candidate_cross_decrease`, `candidate_cross_pending_return`, `candidate_cross_sweep`. 5 of the 305,
 under a declared hypothesis before, are now proven with no hypothesis on another function's answer:
 `candidate_enter_non_oracle_incident_vnext`, `candidate_reclassify_frozen_settler_rewards`,
-`candidate_expire_settler_rewards`, `validate_live_inactive_unlatched_solvency`,
-`solvency_encodes_to`, `candidate_accept_joint_observation_secure_vnext`,
-`candidate_enter_terminal_margin_vnext`, `terminal_finalize_economic_position`. The 305 of the
-published main 6bf0e76 counted as proven the functions stated one way only, those under a declared
-hypothesis and those on a rewritten form or a hand model; counted as here, they are 272 (0 more on a
-rewritten form, 14 on a hand model of a body, 8 under a declared hypothesis, 11 stated one way
-only).
+`candidate_expire_settler_rewards`, `candidate_enter_terminal_margin_vnext`,
+`terminal_finalize_economic_position`. The 305 of the published main 6bf0e76 counted as proven the
+functions stated one way only, those under a declared hypothesis and those on a rewritten form or a
+hand model; counted as here, they are 242 (30 more on a rewritten form, 14 on a hand model of a
+body, 8 under a declared hypothesis, 11 stated one way only).
+
+To prove again on the release tree (proven on a text that 5b65de6c changes: there, their file is the
+crowd premium's, accounting/solvency.rs or accounting/position.rs, or a declaration their proof
+relies on has another text; not counted as proven at 5b65de6c): `plan_live_close_full`,
+`plan_live_close`, `plan_live_decrease`, `candidate_open_pool_fee`,
+`candidate_open_allocation_with_pool_fee`, `candidate_open_allocation`,
+`candidate_increase_allocation_with_pool_fee`, `candidate_increase_position`,
+`candidate_decrease_position`, `observation_is_identity_shape`,
+`validate_live_inactive_unlatched_solvency`, `validate_live_liability_candidate`,
+`candidate_funding_accrual_vnext`, `solvency_encodes_to`,
+`candidate_accept_joint_observation_secure_vnext`, `validate_live_close_full_solvency_plan`,
+`validate_degraded_close_full_solvency_plan`, `validate_close_full_solvency_plan_at`,
+`apply_live_close_full_solvency_plan`, `u192_checked_add`, `u192_checked_sub`, `u192_mul_u64_u128`,
+`u192_lt`, `validate_position_shape`, `position_contribution`, `validate_aggregate_shape`,
+`aggregate_from_solvency`, `step_side`, `compute_live_upper`, `live_upper`, `spend_funded_loss`,
+`select_live_upper`, `candidate_observe_live_liability`, `candidate_open_live_liability`,
+`candidate_remove_live_liability`, `candidate_resize_live_liability`, `net_exposure_within_limit`,
+`wide`, `point_value_cmp`, `net_exposure_above_floor_allowed`, `plan_terminal_collect_vnext`.
 
 Proven on a hand model of a body, by model: hand model of the promoted constant `-18..=18` of
 `normalize_mimir_price_x64` (TRUST.md section 4, item 1): `normalize_mimir_price_x64`,
 `normalize_mimir_price_x64_ceil`, `pow10_u128`.
 
-Not yet proven: 5 functions, among them the five planners `plan_live_close_full`, `plan_live_close`,
-`plan_live_decrease`, `plan_terminal_collect_vnext`, `plan_terminal_finalize_vnext`, which Aeneas
-does not translate under the 2.5 GB cap of this repository's runs; the list is in "What is not
-covered".
+Not yet proven: none of the 475 functions; the list is in "What is not covered". The five planners are proven at the program source f1d121a7, on the forms the program holds there ("At the program source f1d121a7: the five exit planners").
 
 
 ### At the program candidate d8a4d29f: functions added on 30/11
@@ -1582,6 +1599,125 @@ any of its four counters. It then charges the fee on its candidate.
   and `Interface/OracleFeedDepth.lean` on the program's own text. `#print axioms` on the 487 theorems of
   these eight chains lists `propext`, `Classical.choice` and `Quot.sound` only. Builds, one module per
   `lake build`: 936 MB to 2,036 MB.
+
+#### `accounting::close`, `accounting::terminal`
+
+### At the program source f1d121a7: the five exit planners of `accounting::{close, terminal}`
+
+The five planners that decide what a trader gets on each exit are proven both ways at the program
+source f1d121a7 (branch `wt/prog-forms-a`, engine tree 7da52968): `plan_live_close`,
+`plan_live_close_full`, `plan_live_decrease` (`accounting/close.rs`), `plan_terminal_collect_vnext`
+and `plan_terminal_finalize_vnext` (`accounting/terminal.rs`). At d8a4d29f Aeneas does not
+translate their bodies ("What is not covered"). At f1d121a7 the program holds them in forms with
+one continuing path per branching: `plan_live_close` with five helpers called once,
+`plan_terminal_collect_vnext` written anew, `plan_terminal_finalize_vnext` with its three helpers;
+`plan_live_close_full` and `plan_live_decrease` are unchanged. That these forms answer as the
+previous bodies did is the program lane's test (boundary sets and random inputs, 0 mismatch), not
+a proof. Aeneas peaks: 723 MB (finalize), 826 MB (collect), 853 MB (live close), 864 MB (full
+close), 957 MB (decrease, with `PositionVNext::encode` kept opaque). At f1d121a7 the program also
+holds the index loops of `num::u256` and `accounting::ring` that the earlier proofs are about.
+
+On every input, each extracted planner equals its specification, refusals included: each refusal
+comes with its code, in the order of the Rust. The specifications are `close` and `closeFull` of
+`Spec/LiveClose.lean`, `decrease` of `Spec/LiveDecrease.lean`, `collect` of
+`Spec/TerminalCollect.lean` and `finalize` of `Spec/TerminalFinalizePlan.lean`; the statements are
+`Refines` of `Interface/LiveClose.lean`, `Interface/LiveDecrease.lean`,
+`Interface/TerminalCollect.lean` and `Interface/TerminalFinalizePlan.lean`; the proofs are in the
+overlay (`pl/PL/LCQ.lean`, `LDQ.lean`, `TCQ.lean`, `TFQ.lean`, instances `LCI`, `LDI`, `TCI`,
+`TFI`). Each planner returns on every input: no panic and no failed arithmetic check. The decrease
+is stated on every input on which the position encoder, kept opaque, returns, for each of its
+answers (`TRUST.md`, item PL-4). The encoder's source is the same at f1d121a7 as at edba36ea and
+d8a4d29f (`state/accounts.rs` unchanged), and `encode_returns` proves on the position codec's own
+extraction that it returns on every position; the two extractions are not composed in Lean. A
+second extraction of the decrease, with the encoder translated and `validate_intrinsic` the model
+of `TRUST.md` section 4, item 8 (Aeneas 906 MB), states it on every input with no hypothesis on
+the encoder: bytes on a resized position whose locked fee and `validate_intrinsic` pass,
+`InvalidAccountData` otherwise; there the decrease returns on every input and conserves the books
+(overlay `pl/PL/LDE/T.lean`; `TRUST.md`, item PL-9).
+
+The five helpers of `plan_live_close` are stated and proven with it (`Interface/LiveClose.lean`:
+the owner's loss and gross credit, the live liability, the remaining positive upper bound, the
+atoms a positive close needs, the fee), and the three of the finalize inside its proof (the
+terminal fee, the claim test, the next bad debt). The other functions the planners call are proven
+on the same extraction, inside the planners' proofs: the position's shape and decrease, the live
+liability's removal and resizing, the vault ledger, the bucket's claim total, the funded loss, the
+price band, the final debit, the payout conversions, `quote_e6_floor_wide` and `plan_trader_ring`.
+The conversions and the ring are those of the extractions these extend (`E2.ConvW`, `P1.RG`), with
+their proofs.
+
+The live close (`Spec/LiveClose.lean`) refuses, in the order of the Rust: with
+`CollateralProfileMismatch` (73) when the solvency account, the bucket or the position does not
+name the margin's market, incarnation, collateral descriptor and descriptor hash; with
+`OperationSequenceMismatch` (75) unless the margin is `Active`, `CloseOnly` or `SafetyOnly`, the
+solvency account is live in the `Inactive` terminal phase, the bucket has exactly one open
+unsettled position and the position is at the expected final nonce; with the refusals of the
+position's shape check; with `CollateralAllocationMismatch` (76) unless the bucket's allocation is
+the position's and at most the margin's allocated total; with those of the vault ledger, and
+`CollateralLedgerMismatch` (74) when the market's free atoms are below the bucket's; with
+`Overflow` (12) when the bucket's claims do not fit `u64` and `CollateralConservationViolation`
+(77) when they exceed the claims payable; with `ExecutionBoundsExceeded` (36) when the funded loss
+cannot be spent; with `CollateralConservationViolation` when the atoms the owner holds (the
+position's allocation and the bucket's free atoms) exceed the vault; with `CoverageRefused` (126)
+when the atoms a positive close needs (the remaining positive upper bound plus the gross credit, at
+the high price) or the gross claim exceed the backing after the debit; and, along the way, with the
+conversions' codes (`InvalidOraclePrice` (29), `InvalidCollateralProfile` (72), `Overflow`,
+`Underflow` (13)) and with `Overflow` or `Underflow` on its sums, counters and rings. An accepted
+close debits the owner's loss on the atoms the owner holds (allocated first, then free), releases
+the rest of the allocation, and pays the gross credit as a claim in atoms at the high collateral
+price, rounded down: the owner's claim and the fee claim make the gross claim, each credited to its
+ring. The fee is the gross credit times the locked fee rate over 10,000, rounded down, when the
+gross credit is at least the locked minimum pnl, and 0 otherwise. The margin's backing, the claims
+payable and the bucket's free atoms together gain exactly the position's allocation, and the
+margin's allocated total drops by it. `plan_live_close_full` is `plan_live_close` without a
+candidate from the caller.
+
+The decrease (`Spec/LiveDecrease.lean`) decreases the position by `reduce` as
+`candidate_decrease_position` does (`InvalidArgument`, code 2^32, for 0 or at least the absolute
+size), encodes the resized position (a refusal of the encoder is the decrease's), resizes the
+market's live liability, and plans the live close of the slice, with the position's own final
+nonce: the slice takes `⌊allocated · reduce / |size|⌋` of the allocation, at most the allocation,
+and the position keeps the rest.
+
+The terminal collect (`Spec/TerminalCollect.lean`) makes the steps of a live close without the
+payout: the bindings (73); `OperationSequenceMismatch` (75) unless the margin is `Settled`, the
+solvency account `Terminal` and `Collecting` with no terminal value recorded yet (freeze slot,
+asset, `h`, low and high prices all 0) and the bucket has exactly one open unsettled position; the
+position's shape; the allocation (76); the vault ledger read at the recognized atoms, with
+`CollateralConservationViolation` (77) when the market's free atoms are below the bucket's; the
+bucket's claims; the owner's loss and gross credit; the funded loss (36); the price band of the
+solvency account's last joint observation; the final debit of the loss on the atoms the owner holds
+(77 when they exceed the recognized atoms); the removal of the position from the live liability at
+the solvency account's cumulative funding index. It pays nothing: the gross credit is added to the
+terminal positive total, the debited atoms go to the backing and the uncovered loss to the bad
+debt; the backing and the bucket's free atoms together gain exactly the position's allocation.
+
+The terminal finalize (`Spec/TerminalFinalizePlan.lean`) refuses with `CollateralProfileMismatch`
+when the solvency account does not name the margin's market (the bucket's and the position's
+bindings are its caller's, in the wrapper); with `OperationSequenceMismatch` unless the market is
+`Settled`, the solvency account `Terminal` and `ClaimsReady` with frozen funding, a terminal low
+price, low at most high, `h` at most 2^64, no position obligation and no open positive liability,
+the bucket has nothing allocated and no open position, and the position is `Collected` and empty
+(no size, entry price, notional, remainders, funding checkpoint, allocation, trading session or
+authorization lane) with a gross credit at most the terminal positive total; with those of the
+vault ledger; with `CollateralConservationViolation` when the bucket's claims exceed the claims
+payable, or when the claim exceeds the backing or a fee claim is left under a haircut; and with
+the conversions' codes, `Overflow` and `Underflow`. The payable credit is `⌊gross · h / 2^64⌋`, at
+most the gross credit and equal to it without haircut (`h = 2^64`); the fee is the live close fee
+on it without haircut, 0 under one; the claim and the fee claim are the payable credit and the fee
+in atoms at the terminal high price, rounded down; the owner's claim is the claim less the fee
+claim. The claim moves from the margin's backing to the claims payable, their sum unchanged. The
+impairment is the gross credit less the claim's quote value (at most the payable credit); it goes
+to the bad debt, except in a closed pool without haircut.
+
+The live close with the override `match` inline. At f1d121a7 `plan_live_close` takes the live
+liability through the helper `live_close_liability`, a `match` on the wrapper's candidate; the
+program lane measured the form with that `match` written inline, the helper removed, 28 CU cheaper
+per live exit and 61 per Decrease. A copy of the source with that one edit of `accounting/close.rs`
+translates (Aeneas 1,315 MB for `plan_live_close`, 1,271 MB for `plan_live_close_full`, 1,392 MB
+for `plan_live_decrease`), and on every input its three live planners are those of f1d121a7
+(overlay `pl/PL/LIE.lean`, `LIG.lean`). The refinements and the headline theorems of the three
+therefore hold of that form (`LIH.lean` states the headline theorems on it; `TRUST.md`, item PL-8).
+The program does not hold that form at f1d121a7.
 
 ## Headline theorems
 
@@ -3110,6 +3246,62 @@ Matcher position readers at d8a4d29f (`Headline/MatcherPositionCodec.lean`, `sta
   `decode_refuses_status` (43), `decode_refuses_locator` (the locator reader's code),
   `decode_refuses_forced` (43): each refusal and its condition, in the order of the Rust checks.
 
+Live close at f1d121a7 (`Headline/LiveClose.lean`, `accounting::close`):
+- `close_returns`, `close_full_returns`: `plan_live_close` and `plan_live_close_full` return on
+  every input: no panic, no failed arithmetic check.
+- `close_accepted`, `close_full_accepted`: in an accepted close, the owner's claim plus the fee
+  claim is the gross claim, the gross credit paid in atoms at the high price (rounded down), at
+  most the backing after the debit; the margin's backing, the claims payable and the bucket's free
+  atoms after the plan are those before plus the position's allocation; the allocated total drops
+  by the allocation; the debit is at most the bucket's free atoms plus the allocation; the position
+  is finalized at its next nonce, with no beneficiary reward.
+- `close_profile`: a close whose solvency account, bucket or position names another market,
+  incarnation, collateral descriptor or descriptor hash is refused with
+  `CollateralProfileMismatch` (73).
+- `close_sequence`: with the bindings in order, a close on a market not `Active`, `CloseOnly` or
+  `SafetyOnly`, a solvency account not live or not `Inactive`, a bucket without exactly one open
+  unsettled position or a position not at the expected final nonce is refused with
+  `OperationSequenceMismatch` (75).
+
+Live decrease at f1d121a7 (`Headline/LiveDecrease.lean`, `accounting::close`), on every input on
+which the position encoder returns (`TRUST.md`, item PL-4):
+- `decrease_returns`: `plan_live_decrease` returns: no panic, no failed arithmetic check.
+- `decrease_accepted`: the slice takes `⌊allocated · reduce / |size|⌋` of the allocation, at most
+  the allocation, and the position keeps the rest; the plan is that of `close_accepted` on the
+  slice (owner's claim plus fee claim = gross claim; backing, claims payable and free atoms gain
+  exactly the slice's share).
+- `decrease_invalid_argument`: once the position's shape passes, a reduction of 0 or of at least
+  the whole size is refused with `InvalidArgument` (2^32).
+- `decrease_encoder_refused`: a refusal of the encoder is the decrease's refusal, with its code.
+
+Terminal collect at f1d121a7 (`Headline/TerminalCollect.lean`, `accounting::terminal`):
+- `collect_returns`: `plan_terminal_collect_vnext` returns on every input.
+- `collect_accepted`: an accepted collect pays nothing (claims payable unchanged, no reward); the
+  gross credit is added to the terminal positive total; the backing gains the debited atoms and
+  the bad debt the uncovered loss; the backing and the bucket's free atoms gain exactly the
+  position's allocation; the allocated total drops by it; the debit is at most the bucket's free
+  atoms plus the allocation; the position moves to its next terminal nonce.
+- `collect_profile`: refused with `CollateralProfileMismatch` (73) on a binding that differs.
+- `collect_sequence`: with the bindings in order, refused with `OperationSequenceMismatch` (75)
+  on a market not `Settled`, a solvency account not `Terminal` and `Collecting` or with a terminal
+  value already recorded, or a bucket without exactly one open unsettled position.
+
+Terminal finalize at f1d121a7 (`Headline/TerminalFinalizePlan.lean`, `accounting::terminal`):
+- `finalize_returns`: `plan_terminal_finalize_vnext` returns on every input (the `u128` product of
+  the gross credit by `h` fits, `h` being at most 2^64).
+- `finalize_accepted`: in an accepted finalize, `h ≤ 2^64`; the payable credit is
+  `⌊gross · h / 2^64⌋`, at most the gross credit and equal to it without haircut; the claim and the
+  fee claim are the payable credit and the fee in atoms at the terminal high price, rounded down;
+  the owner's claim plus the fee claim is the claim, each credited to its ring; under a haircut the
+  fee claim is 0; the claim is at most the margin's backing, leaves it for the claims payable, and
+  the sum of the two is unchanged; the impairment plus the claim's counted quote value is the gross
+  credit; the gross credit leaves the terminal positive total; no beneficiary reward; the position
+  moves to its next final nonce.
+- `finalize_profile`: a solvency account naming another market is refused with
+  `CollateralProfileMismatch` (73).
+- `finalize_sequence`: with the binding in order, each of the 24 sequence conditions above refuses
+  with `OperationSequenceMismatch` (75).
+
 ## Rounding properties of the specifications
 
 These are proven on the specifications, in `Props/`, `ColadaEngine/Proofs/` and, for the secure
@@ -3161,9 +3353,7 @@ statement says so.
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The 5 functions of the census not proven at 411a6cc5, by Rust module:
-  `accounting::close`: `plan_live_close_full`, `plan_live_close`, `plan_live_decrease`;
-  `accounting::terminal`: `plan_terminal_collect_vnext`, `plan_terminal_finalize_vnext`.
+- No function of the census is left unproven at 5b65de6c.
 - The statements of `Interface/CloseExit.lean`, `Interface/CloseoutCap.lean` and
   `Interface/PoolFee.lean` as written there still take the answers of the fill and of the
   conversions as hypotheses; `Interface/ConvertCallers.lean` restates them without.
@@ -3264,6 +3454,24 @@ statement says so.
   same release, and the statements of `Interface/BucketCodec.lean` about `read_u64_array`,
   `decode_with_role`, `decode` and `decode_cross` are proven on a hand model of the loop
   (`TRUST.md`, section 4, item 18).
+- In the first bullet, after the list of the 9 functions, add: "The five planners of
+  `accounting::{close, terminal}` are proven at the program source f1d121a7 instead, on the forms
+  with the same outcome that the program holds there; their bodies at d8a4d29f are not."
+- New bullet: "The answer of the position encoder `PositionVNext::encode` in `plan_live_decrease`
+  at f1d121a7: kept opaque; the decrease is stated for each of its answers, on the inputs where it
+  returns. Its source is unchanged since edba36ea, and the position codec's `encode_returns` says,
+  on its own extraction, that it returns on every position; the two extractions are not composed
+  in Lean. A second extraction with the encoder translated states the decrease with no hypothesis
+  on it, `validate_intrinsic` being the model of `TRUST.md` section 4, item 8."
+- New bullet: "The forms of the five planners at f1d121a7 against their bodies at d8a4d29f: the
+  program lane's test (boundary sets and random inputs), not a proof."
+- New bullet: "In `plan_terminal_finalize_vnext`, the bindings of the bucket and of the position:
+  the planner checks the solvency account's only; the wrapper checks the others before calling it
+  (`terminal_finalize_plan_from_accounts`, `validate_bucket_account`,
+  `PositionVNext::validate_account`)."
+- New bullet: "The form of `plan_live_close` with the override `match` inline: proven equal to the
+  program's form at f1d121a7 on a copy of the source with that one edit; the program does not hold
+  it there, and another writing of it needs the translations again."
 
 ## How to check
 

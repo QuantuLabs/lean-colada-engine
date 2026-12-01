@@ -2,7 +2,7 @@
 
 Every theorem about the Rust is proven on a model extracted automatically from the Rust by an
 unverified translator (Charon and Aeneas, nightly 2026-11-25). No theorem here is about the deployed
-program as a whole. A theorem holds for the Rust crate `colada-engine` at the program candidate
+program as a whole. A theorem holds for the Rust crate `colada-engine` at the program candidate The theorems of section 5, items PL-1 to PL-7 and PL-9, hold for the same crate at the program source f1d121a7 (branch `wt/prog-forms-a`, engine tree 7da52968), as far as every point of those items is faithful. Item PL-8 holds for a copy of that source with one edit of `accounting/close.rs`.
 d8a4d29f, as far as every point below is faithful.
 Section 5, item 18, says how each extraction was taken again at 65ad1449, and items 25 to 29 how
 at d8a4d29f. Section 7 says the same for the Rust crate `colada-shared` at the program candidate
@@ -28,28 +28,43 @@ edba36ea.
   against the published main 6bf0e76 for the functions counted then, and the contributions of 30/11
   as built against this repository), a program loads the module with its private part and collects
   the axioms of every declaration, as `#print axioms` does: theorems, definitions, instances,
-  private and generated declarations. 1,481 modules (counted once per side), 120,037 declarations:
+  private and generated declarations. 1,532 modules (counted once per side), 123,067 declarations:
   the only axioms reached are `propext`, `Classical.choice` and `Quot.sound`. The same program
   lists, for each function counted, the overlay theorem that links its extraction to the `Refines`
   statement it proves; a function for which none is found is not counted, and one whose statements
   all take the answer of a function kept `opaque` as a hypothesis is counted apart, as proven under
   a declared hypothesis. A function proven on the extraction of a rewritten copy of the source (a
   form, in the function or in a function it calls) or through a body written by hand in Lean for a
-  function of the engine is counted apart too, in the columns "on a rewritten form" and "on a hand
-  model of a body" of the census (README.md). That column is computed from the files: each extracted
-  declaration is tied to the file of the translator (LLBC) it comes from, which holds the source
-  text it was translated from, and that text is looked up, character for character, in the program's
-  file at edba36ea; a declaration not found there is a form, one whose source is not found is
-  counted as a form. The overlay also keeps 8 files of extractions where Aeneas failed on a body,
-  whose generated code has a `sorry` (`Real/Convert/Funs.lean`, `Real/Num/Funs.lean`,
-  `Real/OracleAdmission/Funs.lean`, `Real/OracleCaps/Funs.lean`, `Real/OracleComposite/Funs.lean`,
-  `Real/OracleRoute/Funs.lean`, `Real/OracleStored/Funs.lean`, `Real/Secure/Funs.lean`). They are
-  kept as records. No module that a counted function relies on imports them, and the check above
-  never loads them.
+  function of the engine is counted apart too, in the columns "to prove again on the release tree"
+  and "on a hand model of a body" of the census (README.md). That column is computed from the files:
+  each extracted declaration is tied to the file of the translator (LLBC) it comes from, which holds
+  the source text it was translated from, and that text is looked up, character for character, in
+  the program's file at 5b65de6c; a declaration not found there is to prove again, one whose source
+  is not found is counted so too. At the release commit 5b65de6c, a function is also to prove again
+  when its own file there is, byte for byte, neither a file an extraction of the census read nor its
+  file at a tree a re-extraction was made from (edba36ea, f1d121a7, 14ee7551, 88c321dd): the crowd
+  premium's accounting/solvency.rs and accounting/position.rs. The overlay also keeps 8 files of
+  extractions where Aeneas failed on a body, whose generated code has a `sorry`
+  (`Real/Convert/Funs.lean`, `Real/Num/Funs.lean`, `Real/OracleAdmission/Funs.lean`,
+  `Real/OracleCaps/Funs.lean`, `Real/OracleComposite/Funs.lean`, `Real/OracleRoute/Funs.lean`,
+  `Real/OracleStored/Funs.lean`, `Real/Secure/Funs.lean`). They are kept as records. No module that
+  a counted function relies on imports them, and the check above never loads them.
 - **Rewritten forms and hand models of engine bodies** (2026-11-30). The census counts apart the
-  functions whose proof rests on one of these; each is described in section 4. Hand model: hand
-  model of the promoted constant `-18..=18` of `normalize_mimir_price_x64` (section 4, item 1)
-  (contribution 6bf0e76; compared with the Rust: none: read, not tested; 3 functions).
+  functions whose proof rests on one of these; each is described in section 4. Form:
+  colada_engine::accounting::solvency::aggregate_from_solvency (contribution (not in
+  forms-meta.tsv); compared with the Rust: not found; 9 functions). Form:
+  colada_engine::accounting::solvency::net_exposure_within_limit::wide (contribution (not in
+  forms-meta.tsv); compared with the Rust: not found; 3 functions). Form:
+  colada_engine::accounting::solvency::net_exposure_within_limit (contribution (not in
+  forms-meta.tsv); compared with the Rust: not found; 2 functions). Form:
+  colada_engine::accounting::solvency::point_value_cmp (contribution (not in forms-meta.tsv);
+  compared with the Rust: not found; 2 functions). Form:
+  colada_engine::accounting::close::plan_live_decrease (contribution (not in forms-meta.tsv);
+  compared with the Rust: not found; 1 function). Form:
+  colada_engine::accounting::position::candidate_increase_position (contribution (not in
+  forms-meta.tsv); compared with the Rust: not found; 1 function). Hand model: hand model of the
+  promoted constant `-18..=18` of `normalize_mimir_price_x64` (section 4, item 1) (contribution
+  6bf0e76; compared with the Rust: none: read, not tested; 3 functions).
 
 A reader of this repository alone checks that the headline theorems follow from the `Refines`
 statements and that the properties hold for the specifications. That the Rust satisfies the
@@ -203,8 +218,13 @@ each model. Per extraction:
 | program candidate d8a4d29f, matcher market record of `state::matcher` (2 functions) | 6 | `eq` and `ne` of a slice with an array, `Option::ok_or_else`, `Option::and_then`, `Result::ok`, `slice::Iter::all` |
 | program candidate d8a4d29f, matcher runtime record of `state::matcher` (2 functions) | 6 | the six of the matcher market record |
 | program candidate d8a4d29f, `candidate_open_allocation_with_pool_fee` and `candidate_increase_allocation_with_pool_fee`, with the declarations their extraction adds to that of section 5, item 48 (`P14.RF`; section 5, the item on the Open fee) | 3 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `Option::ok_or_else`, word for word the models of the extraction of `candidate_increase_position` (`e2/E2/Inc`); and, through item 48's extraction (`E2.ConvW`, with its row): `PartialEq` for `Ordering`, `TryFrom<u128> for u64`, `RangeInclusive::contains`, `Option::and_then`, `Result::and_then`, `slice::Iter::rposition` |
+| program source f1d121a7, `plan_live_close` and `plan_live_close_full` with the five helpers (`PL.LCX`, `PL.LFX` over `E2.ConvW` and `P1.RG`; section 5, item PL-1) | 6 | `TryFrom<i128> for u64`, `i64::unsigned_abs`, `i128::unsigned_abs`, `Option::as_mut`, `Option::or_else`, `Result::or`, word for word the models of the extraction `Real/Live` (the row of the live liability and `candidate_open_allocation`); the other library functions are declared by the two bases, with their rows |
+| program source f1d121a7, `plan_live_decrease` (`PL.LDX` over `E2.ConvW`, `P1.RG` and `PL.LCX`; item PL-1) | 4 | `TryFrom<u64> for i64`, `i64::signum`, `i128::checked_div_euclid`, `i128::checked_rem_euclid`, word for word the models of the extraction of `candidate_decrease_position` (`e2/E2/Dec`); the others through the layers below it. `PositionVNext::encode` is an `opaque` constant (item PL-4) |
+| program source f1d121a7, `plan_terminal_collect_vnext` (`PL.TCX` over `E2.ConvW`, `P1.RG` and `PL.LCX`; item PL-1) | 0 | — (every library function it calls is declared by the layers below it) |
+| program source f1d121a7, `plan_terminal_finalize_vnext` with its three helpers (`PL.TFX` over `E2.ConvW`, `P1.RG`, `PL.LCX` and `PL.TCX`; item PL-1) | 0 | — (the same) |
+| program source f1d121a7, `plan_live_decrease` with the position encoder (`PL.LDE` over `E2.ConvW`, `P1.RG`, `PL.LCX` and `PL.LDX`; item PL-9) | 3 | `RangeInclusive::contains` (in `validate_locked_fee_bps`), and `Option::ok_or` and `Try::branch` on a mutable reference at the two call sites of the byte writers (`okOrBack`, `branchBack`), word for word lane p2's (as in `P1.PZ`); `PositionVNext::validate_intrinsic` is the model of section 4, item 8 |
 
-That is 380 models in the table; the paragraphs at the end of this section describe the models of
+That is 393 models in the table; the paragraphs at the end of this section describe the models of
 further extractions in words. The same Rust function appears in several extractions; its model is
 then the same, word for word, except for the two `i64::try_from` models of the session conversions
 (section 5, item 10). The extractions taken again at 65ad1449 and at d8a4d29f (section 5, items 18
@@ -551,7 +571,7 @@ No theorem uses the extraction `Ring65b` yet.
    Aeneas stops with an internal error and leaves `sorry` as the body. The extraction `P4/Stored`
    is taken from a copy of the source on which that line is written
    `let spot = snapshot.len() > 107 && matches!(snapshot[107], 1 | 5 | 6 | 7);`
-   `u64a(snapshot, if spot { 140 } else { 116 })` (`lane-p4/RUST-FORMS.md`, item 1), which returns
+   `u64a(snapshot, if spot { 140 } else { 116 })` (lane p4's note on the rewritten forms, item 1), which returns
    the same value on every snapshot. Taken with the same command from the unchanged source, the two
    extractions have the same types and the same definitions, except the body of `raw_slot` (`sorry`
    in the unchanged one) and the qualified name `Aeneas.Std.read_discriminant` that the
@@ -656,7 +676,7 @@ No theorem uses the extraction `Ring65b` yet.
    extraction is taken from a copy of the source on which the loop body runs
    `if let Some(k) = kind_of(*code) { … } else { kind_ok = false; }` (the six flag updates
    unchanged, `let mut kind_ok = true;` before the loop) and `need(kind_ok, "kind-code")?;` comes
-   right after the loop (`lane-p4/RUST-FORMS.md` item 2, `lane-p9/RUST-FORMS.md`). Nothing in the
+   right after the loop (lane p4's note on the rewritten forms, item 2, lane p9's note on the rewritten forms). Nothing in the
    loop body can fail and the flags are read only after the loop, so both return
    `Err("kind-code")` on the same snapshots and the same answer otherwise.
 
@@ -670,7 +690,7 @@ No theorem uses the extraction `Ring65b` yet.
    command from the unchanged source, the two extractions have the same types and definitions
    except `validate_f1` (refused there), the loop of `decode_f1` and its setup, and the three
    iterator instances (array `IntoIter`, `Zip`, `IterMut`) only that loop uses (lane p4's text
-   comparison, `lane-p4/PROGRESS.md` 11:13:49Z). The statements of
+   comparison, lane p4's progress journal at 11:13:49Z). The statements of
    `Interface/OracleFrontier.lean` about `validate_f1` and `decode_f1` are proven on this copy.
 
 21. `oracle::evidence` (`oracle/evidence.rs`, program candidate edba36ea, engine tree d8a4d29f). On
@@ -713,7 +733,7 @@ No theorem uses the extraction `Ring65b` yet.
      source at f1d121a7 (`git archive f1d121a7 programs`, engine tree 7da52968; the engine's
      `Cargo.toml` given the `[workspace]` stanza and `Cargo.lock` of the lanes' build copies,
      nothing else changed) into Lean. They are not verified. Each of the eleven LLBC files embeds
-     only engine files byte-identical to f1d121a7 (`lane-rxa/tools/llbccheck.py`).
+     only engine files byte-identical to f1d121a7 (the lane's LLBC check script).
    - The lanes' commands and post-processing. Each extraction repeats the lane's own command (start
      points, `--opaque` list, `-sequential`), recovered from the lanes' logs, and the Aeneas output
      goes through the post-processing that lane applied to the text it proved: the shared
@@ -723,7 +743,7 @@ No theorem uses the extraction `Ring65b` yet.
      `backfix.py` (4 call sites). Each is part of that lane's TRUST.
    - Same text. For ten extractions the claim "the lane's theorems hold on the program's text" rests
      on a byte comparison of `Types.lean`, `Funs.lean` and the external template (empty `diff`,
-     after item 2 and the namespace rename; `lane-rxa/tools/cmpx.py`, outputs in `lane-rxa/cmp/`).
+     after item 2 and the namespace rename; the lane's script that compares the two extractions, with its outputs).
    - Transplanted islands. Lanes p1, p11 and p14 proved islands that hold only the declarations
      missing from the base `E2.ConvW` (`P1.RG`, `P1.RQ`, `P1.RX`, `P1.RI`, `P11.MT`, `P14.RF`). That
      an island with the base is the program's extraction rests on the lanes' block-by-block text
@@ -742,7 +762,7 @@ No theorem uses the extraction `Ring65b` yet.
      the bridges onto the lane's model, and the lane's theorem, imported read only, concludes.
    - Hand models. Those the chains reach, as lane-int1's kernel-level audit lists them (`hand`
      lines: constants of a `FunsExternal` module, or `opaque`; auxiliary `match` constants left
-     out), all taken from the lanes word for word (`lane-rxa/audit/chain-hand.tsv`):
+     out), all taken from the lanes word for word (the lane's table of the chains it checked by hand):
      `LibModel.back`, `items`, `search`; slice `Iter::rposition`, `PartialEq` of `Ordering` and of
      options, `Option::and_then`, `filter`, `as_mut`, `ok_or_else`, `or_else`, `Result::and_then`,
      `map_or`, `ok`, `or`, `RangeInclusive::contains`, `TryFrom` (u64 → u16, u128 → u64, i128 →
@@ -782,7 +802,7 @@ No theorem uses the extraction `Ring65b` yet.
    - The bridges. Each function of the program's extraction is proven equal to the function a lane
      proved by `rfl` with all definitions unfolded (`with_unfolding_all rfl`; 15 for the forms, 182
      for the base codec extractions), then the lane's theorems are rewritten onto it. The
-     definitions are the extraction's text, untouched (`lane-rxb/mkbridge.py`, `lane-rxb/mkbase.py`
+     definitions are the extraction's text, untouched (the lane's scripts that write the bridge and the base
      check the body hash); only the namespace and the imports change.
    - Hand models. Those the chains reach, as lane-int1's kernel-level audit lists them (`hand`
      lines: constants of a `FunsExternal` module, or `opaque`; their auxiliary `match` / `casesOn`
@@ -1919,8 +1939,8 @@ No theorem uses the extraction `Ring65b` yet.
    `checked_bucket_claim_total`), from the copy of section 4, item 6 (Charon 303 MB, Aeneas 217 MB,
    no refused body). The overlay keeps of it only the declarations that the conversions'
    extraction of item 48 does not hold (21), and resolves every other name to that extraction:
-   the 68 declarations they share are checked to be the same text (`lane-p11/transplant.py`,
-   `lane-p11/valcheck.py`: 87 declarations of the new extraction are the text of the union, its 5
+   the 68 declarations they share are checked to be the same text (lane p11's script that writes the union of the two extractions,
+   the script that compares the two extractions: 87 declarations of the new extraction are the text of the union, its 5
    referenced library functions are modelled), so `quote_e6_floor_wide` and `try_u64` keep their
    proofs (`E2.ConvB.quote_eq`, `E2.CapW.try_u64_lt`, `try_u64_ge`). `margin_requirement_ceil` is
    the text of `Real/Margin`, and its proof is the one of `RealEquiv/MarginC.lean`.
@@ -2090,6 +2110,222 @@ No theorem uses the extraction `Ring65b` yet.
      free atoms. The position's allocated atoms plus the allocation cannot fail once the bucket's
      allocated atoms are the position's and the bucket's checked add has passed.
 
+PL-1. **The program source f1d121a7 and its extractions.** The five planners `plan_live_close`,
+   `plan_live_close_full`, `plan_live_decrease` (`accounting/close.rs`),
+   `plan_terminal_collect_vnext` and `plan_terminal_finalize_vnext` (`accounting/terminal.rs`) are
+   proven at the program source f1d121a7 of the branch `wt/prog-forms-a` (engine tree 7da52968),
+   taken with `git archive`. There the program holds them in forms with one continuing path per
+   branching: `plan_live_close` calls five helpers once each, `plan_terminal_collect_vnext` is
+   written anew, `plan_terminal_finalize_vnext` calls three helpers; `plan_live_close_full` and
+   `plan_live_decrease` are as at d8a4d29f. The engine tree differs from that of d8a4d29f in four
+   files only. `accounting/close.rs` and `accounting/terminal.rs` hold the new forms. The previous
+   bodies stay there as test-only references, against which the program lane tested the new forms
+   (boundary sets and random inputs, no mismatch); that test is the only link between these
+   theorems and the bodies at d8a4d29f. `num/u256.rs` and `accounting/ring.rs` now hold in the
+   program the loop forms of section 4, items 6 and 7 (the four limb loops over `0..4`,
+   `checked_bucket_claim_total` and `apply_trader_ring_plan` over index ranges), with test-only
+   references as well. For the five planners these loop forms are therefore the program's own
+   text: the layers below find the extracted declarations the same text as those of `E2.ConvW` and
+   `P1.RG`. The engine's `Cargo.toml` gets a `[workspace]` stanza and the lock file of the shared
+   copy `eng-u256form`, so that Charon builds it alone and offline; no Rust source file is changed.
+   - **The runs.** Charon and Aeneas run once per planner, `--start-from` on it, `-sequential`,
+     with no opaque name, except in the decrease. Charon 307 to 318 MB (the collect's peak was not
+     kept); Aeneas 723 MB (finalize), 826 MB (collect), 853 MB (live close), 864 MB (full close),
+     957 MB (decrease). No refused body. The decrease taken with the full close and nothing opaque made Aeneas pass the 2.5 GB
+     cap: `PositionVNext::validate_intrinsic`, reached through `candidate_decrease_position` and
+     `PositionVNext::encode`, is 267,561 LLBC lines. The decrease is therefore taken alone with the
+     account encoders `crate::state::accounts::_::encode` opaque, as in item 49.
+   - **The post-processing.** Aeneas ends with code 1 on one thing only, the name clash of two
+     `FnOnce` implementations, which the post-processing renames (rule 5 of `Real/GENERATE.md`,
+     as in item 90). Two layout scripts (lane p1's scripts that rejoin split patterns and reindent) rejoin and reindent
+     lines; a token comparison checks that they change no token.
+   - **The layers.** Each extraction is copied into the namespace of a layer over the extractions
+     it extends, by lane p1's transplant script: a declaration that a base holds as the same text
+     resolves to the base's, and the others are copied word for word. `PL.LCX` (live close) over
+     `E2.ConvW` (item 48) and `P1.RG` (item 52): 86 and 35 shared declarations the same text, 7
+     differing (the library functions the bases model, section 3), 72 added. `PL.LFX` (full close)
+     over these and `PL.LCX`: one declaration added, `plan_live_close_full`; its
+     `plan_live_close` is `PL.LCX`'s, the same 1,522 tokens. `PL.LDX` (decrease) over `E2.ConvW`,
+     `P1.RG` and `PL.LCX`: 86, 36 and 66 the same text, 13 differing as above, 31 added. `PL.TCX`
+     (collect): 84, 27 and 56 the same text, 13 differing, 4 added. `PL.TFX` (finalize) over these
+     and `PL.TCX`: 11 added. The scripts compare the text of the declarations, not Lean. The
+     library functions no base declares are the hand models of section 3, word for word.
+   - **The raw extractions.** The five Aeneas outputs as generated stay in the overlay's
+     `pl/val/{LClose, LFull, LDec, TCol, TFin}`, outside the `PL` library; nothing imports them.
+
+PL-2. **The live close planners at f1d121a7, both ways (`Interface/LiveClose.lean`).**
+   `plan_live_close`, `plan_live_close_full` and the five helpers `owner_delta_loss_and_gross_credit`,
+   `live_close_liability`, `remaining_positive_upper`, `live_positive_atoms_required` and
+   `live_close_fee_quote_e6` are proven against `Spec/LiveClose.lean` on every input, refusals
+   included, each with its code (`Refines`; overlay `PL.LCP`, `PL.LCQ`, instance `PL.LCI`).
+   - **What the interface reads.** A margin as item 40's `Margin`, and whether its lifecycle is
+     `Active`, `CloseOnly` or `SafetyOnly` (`closable`). A solvency account through its aggregates,
+     side aggregates, funded loss (remaining and spent quote), whether its runtime status is
+     `Live` and its terminal phase `Inactive`, and its revision (`Solvency`). A trader bucket
+     through its free and allocated atoms, its count of open unsettled positions, its owner side
+     and fee side (ring, mature amount, cursor, maturity slot) and its revision (`Bucket`). A
+     position through the fields its shape check reads (`Pos`, as `Interface/PositionShape.lean`
+     does), its allocated atoms, final nonce, locked minimum pnl for a fee and revision
+     (`Position`). A live liability candidate as item 39's `Cand`. A plan through all 28 fields of
+     `LiveCloseFullApplyPlan`, its final position status as "is `Finalized`" (`Close`). The four
+     binding tests are fields of the model (`sameS`, `sameT`, `sameP`, `sameSP`), whose instance is
+     the test the Rust makes. An `EngineError` is read as a code: `Custom(c)` as `c`, the five other
+     variants as `2^32 + 0..4`.
+   - **The callees.** The live liability and the vault ledger check are handled with the lemmas
+     of items 39 and 40 (`RealEquiv/Live*.lean`), the funded loss with those of item 28
+     (`RealEquiv/Exit2C.lean`, `Exit2S.lean`), copied onto `PL.LCX` with their names replaced
+     (the lane's script that copies a proof file under another namespace; overlay `PL.LiveA`, `LiveB`, `LiveC`, `LiveG`, `LiveL`, `LiveM`,
+     `LiveO`, `LiveP`, `LiveR`, `LiveS2`, `LiveSS`, `PL.Exit2C`, `PL.Exit2S`). Declarations that
+     name functions this layer does not hold are left out of the copies (the lane's script that removes those declarations from a copy):
+     `observe_refines` of `LiveO`, the close reward part of `Exit2C` (item 27), and `clone_obs`,
+     `writeClose` and `apply_close_eq` of `Exit2S`. The conversions, the final debit,
+     `quote_e6_floor_wide` and the ring plan are those of the bases, with their proofs (items 48
+     and 52).
+   - **A restated definition.** `Spec/LiveClose.lean` restates `claimTotal` of
+     `Interface/RingClaim.lean` word for word: importing that file clashes in the overlay with
+     the namespace `P1.R.Interface.RingClaim`.
+
+PL-3. **The live decrease at f1d121a7, both ways (`Interface/LiveDecrease.lean`).**
+   `plan_live_decrease` is proven against `Spec/LiveDecrease.lean` on every input on which the
+   position encoder returns (item PL-4), refusals included, each with its code (`Refines`; overlay
+   `PL.LDQ`, instance `PL.LDI`). The model is the live close model of item PL-2 with the encoder's
+   answer (`encodes p reduce enc`) and the planner. The specification decreases the position as
+   item 49's `Spec/DecreaseM.lean`, takes the encoder's answer `enc` (`none`: it succeeds,
+   `some c`: it refuses with the code `c`, returned as it is), resizes the live liability as item
+   39's `resize` without a parent cap, and closes the slice as `close` of item PL-2, with the
+   position's own final nonce. The instance's `encodes p reduce enc` says: whenever the decrease of
+   the position is accepted, the encoder returns, on the position with the six fields the decrease
+   writes (size, notional, funding checkpoint and remainder, allocated atoms, revision), an answer
+   read as `enc`. `PL.LDQ.decrease_refines` holds for every answer of the encoder. The proofs of
+   item 49 for `candidate_decrease_position` (`e2/E2/DecS`, `DecP`, `DecM`) and of item 39 for the
+   resizing (`RealEquiv/LiveN`, `LiveZ`) are copied onto `PL.LDX` with their names replaced
+   (`PL.DecS`, `PL.DecP`, `PL.DecM`, `PL.LiveN`, `PL.LiveZ`); in `PL.DecP` the `FnOnce` instance
+   of `ok_or_else` takes the name this extraction gives it
+   (`accounting.overflow_error.Insts.CoreOpsFunctionFnOnceTupleEngineError`), and `open_refines`
+   is left out of `PL.LiveN` (this layer does not hold `candidate_open_live_liability`).
+
+PL-4. **Hypothesis of item PL-3: the position encoder returns on the resized position.**
+   `PositionVNext::encode` is an `opaque` constant in `PL.LDX`. The statements of the decrease
+   hold for each answer it gives and assume that it returns (no panic) on the resized position.
+   Its source is the same at f1d121a7 as at edba36ea and d8a4d29f (`state/accounts.rs`, the same
+   git blob a81086ba), and item 60's `encode_returns` proves on that encoder's own extraction that
+   it returns on every position. The two extractions are not composed in Lean. On the second
+   extraction of the decrease, with the encoder translated (item PL-9), this hypothesis is not
+   needed.
+
+PL-5. **The terminal collect at f1d121a7, both ways (`Interface/TerminalCollect.lean`).**
+   `plan_terminal_collect_vnext` is proven against `Spec/TerminalCollect.lean` on every input,
+   refusals included, each with its code (`Refines`; overlay `PL.TCQ`, instance `PL.TCI`). The
+   accounts are read as in item PL-2, and further: whether the margin's lifecycle is `Settled`
+   (`settled`); the solvency account's runtime status `Terminal`, terminal phase `Collecting`,
+   terminal funding freeze slot, terminal asset, `h`, low and high prices, the low and high
+   collateral prices of its last joint observation, its cumulative funding index and its terminal
+   positive total (`Terminal`); the position's terminal transition nonce and forced close reward
+   revision (`TPos`). A plan is read through the fields of `TerminalCollectApplyPlanVNext`
+   (`Collect`).
+
+PL-6. **The terminal finalize at f1d121a7, both ways (`Interface/TerminalFinalizePlan.lean`).**
+   `plan_terminal_finalize_vnext` is proven against `Spec/TerminalFinalizePlan.lean` on every
+   input, refusals included, each with its code (`Refines`; overlay `PL.TFQ`, instance `PL.TFI`).
+   Its three helpers `terminal_fee_quote_e6`, `terminal_claim_exceeds` and
+   `terminal_next_bad_debt` are proven inside that proof. The files are named
+   `TerminalFinalizePlan` because `Spec/Interface/Headline/TerminalFinalize.lean` hold item 36's
+   `terminal_finalize_economic_position`.
+   - **What the interface reads.** The margin as in item PL-2 and whether its lifecycle is
+     `Settled`. The solvency account through its runtime status `Terminal`, terminal phase
+     `ClaimsReady`, funding freeze slot, terminal low and high prices, `h`, position obligation
+     count, open positive liability, terminal positive total and revision (`TermS`). The bucket as
+     in item PL-2. The position through its status `Collected`, signed size, entry price, entry
+     notional, pnl remainder, funding checkpoint and remainder, allocated atoms, whether its
+     trading session and its authorization lane are all 32 zero bytes, its lane sequence and lane
+     identifier, terminal gross credit, locked minimum pnl and fee rate, final nonce and revision
+     (`TermP`). A plan through the fields of `TerminalFinalizeApplyPlanVNext` (`Final`).
+   - **One binding.** The planner tests only that the solvency account names the margin's market,
+     incarnation, collateral descriptor and descriptor hash (`sameS`, a field of the model whose
+     instance is the Rust test). The bindings of the bucket and of the position are tested by its
+     caller in the wrapper (`terminal_finalize_plan_from_accounts`: `validate_bucket_account`,
+     `PositionVNext::validate_account`), which is not covered (section 6).
+   - **The `u128` product.** The payable credit is computed as `u128::from(gross) * u128::from(h)
+     >> 64`, with the Aeneas library's model of `From<u64> for u128`; the proof shows that the
+     product fits `u128` once `h ≤ 2^64`, which the sequence check has established.
+
+PL-7. **Axiom audit of items PL-2 to PL-6.** The overlay files `PL.AxLC`, `PL.AxLD`, `PL.AxTC`
+   and `PL.AxTF` print the axioms of the 50 theorems of the five chains (the refinements, the
+   instances, and the headline theorems on the extraction: 15, 16, 8 and 11; logs
+   the lane's axiom logs): each rests on `propext` and `Quot.sound`, and 28 of them also on
+   `Classical.choice`. No `sorry`, `admit`, `axiom`, `native_decide` or `implemented_by` appears in
+   the Lean files of the overlay's `pl/` folder (the templates Aeneas writes,
+   `*_Template.lean.txt`, are not Lean files).
+
+PL-8. **`plan_live_close` with the override `match` inline (a copy of the source with one edit).**
+   At f1d121a7 `plan_live_close` takes the live liability through the helper
+   `live_close_liability`, a `match` on the candidate the wrapper passes. The program lane proposes
+   the form with that `match` written inline in `plan_live_close`, as in the test-only reference
+   body, and the helper removed. A copy of the source of item PL-1 with this one edit of
+   `accounting/close.rs` (the diff is kept in the overlay, `pl/val/LInl/close-inline.diff`) is
+   translated three times as in item PL-1, `--start-from` `plan_live_close`, `plan_live_close_full`
+   and `plan_live_decrease` (the last with the account encoders opaque): Charon 217 to 309 MB,
+   Aeneas 1,315, 1,271 and 1,392 MB, no refused body, the same `FnOnce` name clash only. Against
+   the layers of item PL-1, every declaration of the three is the same text as a base's except the
+   inline `plan_live_close` (and `live_close_liability` is gone); the full close and the decrease
+   are word for word those of `PL.LFX` and `PL.LDX`. The layer `PL.LIX` holds the inline
+   `plan_live_close` and copies of the other two in its namespace, so that they call it; no hand
+   model is added (section 3 unchanged).
+   - **The equalities.** `PL.LIE.plan_eq`: the two `plan_live_close` are equal on every input
+     (without a candidate by `rfl`; with a candidate `c`, `PL.LIS.plan_eq_some`: the helper answers
+     `Ok c` and both continue with the same text). `PL.LIG.full_eq` and `PL.LIG.dec_eq`: the two
+     full closes and the two decreases are equal on every input.
+   - **What carries over.** The refinements of items PL-2 and PL-3 hold of the inline form as they
+     are (`PL.LIE.close_refines`, `PL.LIG.close_full_refines`, `PL.LIG.decrease_refines`, the last
+     under the hypothesis of item PL-4), and so do the headline theorems on the extraction
+     (`PL.LIH`: the three planners return, the decrease where the encoder answers; the close and
+     the decrease conserve backing, claims payable and free atoms). The helper's own statement in
+     item PL-2 has no counterpart, and no instance of `Interface.LiveClose` is made for the inline
+     form: that interface's model names the helper.
+   - **Axioms.** `PL.AxLI` prints the axioms of these 14 theorems
+     (the lane's axiom log of the inline form): each rests on `propext`, `Classical.choice` and
+     `Quot.sound`.
+   - **Scope.** The program does not hold this form at f1d121a7; the theorems are about this edit,
+     and another writing of the inline `match` needs the three translations and the comparison
+     with the layers again. The program lane measured this form 28 CU cheaper per live exit and 61
+     per Decrease; no CU figure is checked here.
+
+PL-9. **The live decrease at f1d121a7 with the position encoder translated.**
+   `plan_live_decrease` is extracted a second time from the program source of item PL-1,
+   `--start-from` on it, `-sequential`, with `crate::state::accounts::_::validate_intrinsic` the
+   only opaque name, as in item 56: Aeneas 906 MB, so that `PositionVNext::encode`,
+   `validate_locked_fee_bps`, `encode_header`, `encode_prefix` and the byte writers are
+   translated. The post-processing is that of item PL-1 and lane p2's `backfix.py`, which renames
+   the four calls of `Option::ok_or` and `Try::branch` on a mutable reference to `okOrBack` and
+   `branchBack`. Against the layers of item PL-1 and `P1.PZ` (item 56), every declaration is the
+   same text as a base's: the encoder's twelve as `P1.PZ`'s (`POSITION_MAGIC`, `LAYOUT_VERSION`
+   and `encode_header` are the same three declarations, grouped in other blocks), the others as
+   those of `E2.ConvW`, `P1.RG`, `PL.LCX` and `PL.LDX`. Only `PositionVNext::encode`,
+   `candidate_decrease_position` and `plan_live_decrease` reach the encoder. The layer `PL.LDE`
+   holds lane p2's models of `RangeInclusive::contains`, `okOrBack`, `branchBack` and
+   `validate_intrinsic` word for word from `P1.PZ` (section 3; section 4, item 8), the encoder's
+   twelve declarations, and the two functions that call it, in its namespace so that they call
+   it. A print with full names shows the statements below on `PL.LDE`'s `plan_live_decrease`,
+   which calls `PL.LDE`'s `candidate_decrease_position` and encoder; the only names of `PL.LDX`
+   they reach are closures and `candidate_resize_live_liability`, which do not reach the encoder.
+   - **The proofs.** Lane p2's proofs of the encoder (as lane p1 copied them, `P1.PosWZ`,
+     `P1.PosEncZ`, item 56) and those of the decrease (item PL-3: `PL.DecP`, `PL.DecM`, `PL.LDQ`,
+     `PL.LDI`) are copied onto `PL.LDE` by namespace (`PL.LDE.W`, `E`, `DecP`, `DecM`, `Q`, `I`;
+     the writer copy leaves out `read_bytes_eq`: this layer holds no decoder). `PL.LDE.T`: on a
+     position whose locked fee passes `validate_locked_fee_bps` and which `validate_intrinsic`
+     accepts, the encoder answers bytes, on the others `InvalidAccountData` (2^32 + 2)
+     (`encode_answer`). So the premise `encodes` of item PL-3 holds on every input with that
+     answer (`encodes_all`), and the decrease is stated on every input with no hypothesis on the
+     encoder: `decrease_refines` (`decrease` of `Spec/LiveDecrease.lean`), `decrease_returns` (no
+     panic), `decrease_conserves`, and `decrease_encoder_refused` (a resized position the encoder
+     refuses gives `InvalidAccountData`).
+   - **What this changes.** On this extraction the hypothesis of item PL-4 is replaced by the model
+     of `validate_intrinsic` of section 4, item 8, which says which positions the encoder refuses.
+     Items PL-3 and PL-4 stay as they are for the extraction `PL.LDX`.
+   - **Axioms.** `PL.AxLDE` prints the axioms of 16 theorems
+     (the lane's axiom log of the decrease with the encoder translated): each rests on `propext`,
+     `Classical.choice` and `Quot.sound`.
+
 ## 6. Not covered
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
@@ -2107,17 +2343,20 @@ No theorem uses the extraction `Ring65b` yet.
   the 75 of 65ad1449, each extracted alone with `--start-from`, and the two new functions of
   `solvency`, extracted together): 5 functions that Aeneas refuses (`plan_live_close_full`,
   `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
-  `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap
-  any more (the 12 of the census translate one at a time with `-sequential` and opaque
-  encoders, item 36), and none translated but not proven. 72 are proven.
-- The four `num::u256` limb loops as the program writes them, over `iter_mut().enumerate()`:
-  the statements of `Interface/U256Ops.lean`, `Interface/LiveLiability.lean`,
+  `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap any more (the 12 of
+  the census translate one at a time with `-sequential` and opaque encoders, item 36), and none
+  translated but not proven. 72 are proven. At the program source f1d121a7 the five translate, in
+  the forms the program holds there, and are proven (section 5, items PL-1 to PL-6).
+- The four `num::u256` limb loops as the program writes them, over `iter_mut().enumerate()`: the
+  statements of `Interface/U256Ops.lean`, `Interface/LiveLiability.lean`,
   `Interface/ConvertWide.lean` and `Interface/ConvertCallers.lean` are proven on their form over
-  `0..4` (section 4, item 6).
+  `0..4` (section 4, item 6). At the program source f1d121a7 the program itself holds these loops in
+  that form (section 5, item PL-1).
 - The two loops of `checked_bucket_claim_total` and `apply_trader_ring_plan` as the program writes
   them: their theorems (section 5, items 52 and 55) are about the form of section 4, item 7.
   `checked_secure_fill`, opaque in the extraction of `degraded_close_price` at 65ad1449, is proven
-  at d8a4d29f (section 5, item 48).
+  at d8a4d29f (section 5, item 48). At the program source f1d121a7 the program itself holds these
+  loops in that form (section 5, item PL-1).
 - The answers of the opaque functions of section 5, item 49: the account encoders (assumed to return
   where stated there). The solvency encoder in the funding accrual, in the observation-only terminal
   entry and in the joint-observation acceptance is composed with lane p2's proof of it (section 5,
@@ -2131,7 +2370,9 @@ No theorem uses the extraction `Ring65b` yet.
 
 - The ring plans that the bucket appliers receive: they come from the five planners that Aeneas
   refuses, and the statements of `Interface/BucketRing.lean` (section 5, item 55) take them as
-  given; a plan whose issue index is outside the ring makes the applier panic.
+  given; a plan whose issue index is outside the ring makes the applier panic. At f1d121a7 the five
+  planners are proven and make their ring plans with `plan_trader_ring` (item 52); a planner and the
+  appliers are not stated together.
 
 - The statements of `Interface/ExpireRewards.lean`, `Interface/SettlerExpiry.lean`,
   `Interface/Incident.lean` and `Interface/BucketApply.lean` as written there still take the
@@ -2165,6 +2406,25 @@ No theorem uses the extraction `Ring65b` yet.
   it: the statements of `Interface/BucketCodec.lean` about `read_u64_array`, `decode_with_role`,
   `decode` and `decode_cross` are proven on the hand model of section 4 (the ring reader).
 
+- New bullet: "The answer of `PositionVNext::encode` in the decrease at f1d121a7: on the extraction
+  `PL.LDX` opaque, and assumed to return on the resized position (section 5, item PL-4); on the
+  extraction with the encoder translated, stated, with `validate_intrinsic` the model of section 4,
+  item 8 (section 5, item PL-9)."
+
+- New bullet: "The wrapper's binding tests of the bucket and of the position before
+  `plan_terminal_finalize_vnext` (`terminal_finalize_plan_from_accounts`, colada-wrapper
+  `instructions/collateral_vnext.rs`), and the wrapper's arguments of the five planners (vault
+  atoms, prices, funding index, decimals, issue slot, expected nonce, closed pool, the candidate
+  of `plan_live_close`): the statements hold for every value of them."
+
+- New bullet: "The forms of the five planners at f1d121a7 against their bodies at d8a4d29f: the
+  program lane's tests, not a proof (section 5, item PL-1)."
+
+- New bullet: "The form of `plan_live_close` with the override `match` inline: proven equal to
+  the program's form at f1d121a7 on a copy of the source with that one edit (section 5, item
+  PL-8); the program does not hold it there."
+
+Section (3) thus adds sentences to four bullets and four new bullets.
 
 ## 7. colada-shared
 
