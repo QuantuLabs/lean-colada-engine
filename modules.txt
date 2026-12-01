@@ -425,3 +425,5 @@ Spec.Stop
 Interface.Stop
 Spec.OracleCompositeTotal
 Interface.OracleCompositeTotal
+Spec.OracleFrontierTotal
+Interface.OracleFrontierTotal
