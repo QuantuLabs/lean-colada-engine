@@ -29,7 +29,7 @@ BEGIN { for (i = 128; i < 192; i++) cb = cb sprintf("%c", i); cont = "[" cb "]" 
 # The length of a line in characters: its bytes less the UTF-8 continuation bytes.
 function chars(s,    t) { t = s; gsub(cont, "", t); return length(t) }
 function report(check, line, text) {
-  printf "%s\t%s:%d: %s\n", check, FILENAME, line, substr(text, 1, 140)
+  printf "%s\t%s:%d: %s\n", check, (rfile != "" ? rfile : FILENAME), line, substr(text, 1, 140)
   count[check]++
 }
 # A custom syntax line is accepted when the module description names it in backquotes.
@@ -62,8 +62,10 @@ function split_line(s,    i, n, c, d) {
 }
 function finish_file() {
   if (fname == "") return
+  rfile = fname
   if (hdr != 5) report("header", 1, "missing or wrong copyright block")
   if (!descok) report("description", lastimport + 1, "no module description `/-! # Title` right after the imports")
+  rfile = ""
 }
 FNR == 1 { finish_file(); fname = FILENAME; depth = 0; instr = 0; hdr = 0; lastimport = 0
            state = "head"; descok = 0; indesc = 0; desc = ""; inmacro = 0 }
@@ -106,7 +108,7 @@ FNR == 1 { finish_file(); fname = FILENAME; depth = 0; instr = 0; hdr = 0; lasti
   if (comm != "") {
     lc = tolower(comm)
     if (lc ~ /(^|[^a-z])(we|simply|clearly|obviously|trivially)([^a-z]|$)/) report("prose", FNR, line)
-    if (comm ~ /LEAN-[A-Z0-9]|[Ll](ane|ot)[ \t]+(p[0-9]+|pl|cp|rx[a-e]|int[0-9]|e[0-9]|fin[0-9]+|hyg)([^a-z0-9]|$)|[Oo]rchestrator|[Cc]odex|[Cc]laude|[Oo]pus|[Gg]emini|GPT-|[Aa]ssistant|\/Volumes\/|\/Users\/|\/private\/|\/tmp\/|(^|[^a-z])(wt|par|int)\/[a-z0-9]|wt-(par|fin|int)/)
+    if (comm ~ /LEAN-[A-Z0-9]|[Ll](ane|ot)[- \t]+(p[0-9]+|pl|cp|rx[a-e]|int[0-9]|e[0-9]|fin[0-9]+|hyg)([^a-z0-9]|$)|SPEC-[A-Z]|[A-Z]+-[A-Z]+\.md|[Oo]rchestrator|[Cc]odex|[Cc]laude|[Oo]pus|[Gg]emini|GPT-|[Aa]ssistant|\/Volumes\/|\/Users\/|\/private\/|\/tmp\/|(^|[^a-z])(wt|par|int)\/[a-z0-9]|wt-(par|fin|int)/)
       report("internal", FNR, line)
   }
 }
