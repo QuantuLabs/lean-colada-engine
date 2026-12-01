@@ -497,7 +497,7 @@ theorem premium_increase_chain {q : Solv} {s : RealSpec.LiveLiability.Solv} (hq 
 section Model
 open Aeneas Aeneas.Std Result
 
-/-- `openLive` refuses an account and a position that do not name the same market. -/
+/-- `openLive` returns a candidate only when `same` holds: the account and the position match. -/
 theorem openLive_same {s : RealSpec.LiveLiability.Solv} {same : Bool}
     {p : RealSpec.PositionShape.Pos} {price : Nat} {index : Int} {cap : Nat} {c : Cand}
     (h : openLive s same p price index cap = .ok c) : same = true := by
@@ -509,7 +509,7 @@ theorem openLive_same {s : RealSpec.LiveLiability.Solv} {same : Bool}
     | error e => rw [hf] at h; cases h
     | ok c0 => rw [hf] at h; simp at h
 
-/-- `resize` refuses an account and positions that do not name the same market. -/
+/-- `resize` returns a candidate only when `same` holds: the account and the positions match. -/
 theorem resize_same {s : RealSpec.LiveLiability.Solv} {same : Bool}
     {p r : RealSpec.PositionShape.Pos} {price : Nat} {index : Int} {cap : Option Nat} {c : Cand}
     (h : resize s same p r price index cap = .ok c) : same = true := by
