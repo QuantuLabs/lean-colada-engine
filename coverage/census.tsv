@@ -521,7 +521,7 @@ state/matcher.rs	823	put_i64	plain		DOM3.MatcherStops.put_i64_total	DOM3/Matcher
 state/matcher.rs	828	put_u128	plain		DOM3.MatcherStops.put_u128_total	DOM3/MatcherStops.lean	
 state/orders.rs	106	OrderFrontierVNext::encode	plain		FIX9.OrdersEncode.frontier_encode_total	FIX9/OrdersEncode.lean	
 state/orders.rs	130	OrderFrontierVNext::decode	core models	yes	DC3.OrdersDecode.order_frontier_decode_spec	DC3/OrdersDecode.lean	
-state/orders.rs	152	PositionOrdersVNext::encode	plain		DC3.OrdersDecode.position_encode_ok	DC3/OrdersDecode.lean	
+state/orders.rs	152	PositionOrdersVNext::encode	plain		FIX9.OrdersEncode.position_encode_total	FIX9/OrdersEncode.lean	
 state/orders.rs	184	PositionOrdersVNext::decode	core models	yes	DC3.OrdersDecode.position_orders_decode_spec	DC3/OrdersDecode.lean	
 state/orders.rs	209	OrderIntentVNext::encode	plain		P3.OrdIEnc.encode_spec	P3/OrdIEnc.lean	
 state/orders.rs	300	OrderIntentVNext::decode	core models	yes	P3.OrdIDec.decode_spec	P3/OrdIDec.lean	

@@ -597,7 +597,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 284 of 2
 | `state/matcher.rs` | 828 | `put_u128` | Proven | `DOM3.MatcherStops.put_u128_total` | `DOM3/MatcherStops.lean` |  |
 | `state/orders.rs` | 106 | `OrderFrontierVNext::encode` | Proven | `FIX9.OrdersEncode.frontier_encode_total` | `FIX9/OrdersEncode.lean` |  |
 | `state/orders.rs` | 130 | `OrderFrontierVNext::decode` | Proven, on shared models of Rust `core` | `DC3.OrdersDecode.order_frontier_decode_spec` | `DC3/OrdersDecode.lean` |  |
-| `state/orders.rs` | 152 | `PositionOrdersVNext::encode` | Proven | `DC3.OrdersDecode.position_encode_ok` | `DC3/OrdersDecode.lean` |  |
+| `state/orders.rs` | 152 | `PositionOrdersVNext::encode` | Proven | `FIX9.OrdersEncode.position_encode_total` | `FIX9/OrdersEncode.lean` |  |
 | `state/orders.rs` | 184 | `PositionOrdersVNext::decode` | Proven, on shared models of Rust `core` | `DC3.OrdersDecode.position_orders_decode_spec` | `DC3/OrdersDecode.lean` |  |
 | `state/orders.rs` | 209 | `OrderIntentVNext::encode` | Proven | `P3.OrdIEnc.encode_spec` | `P3/OrdIEnc.lean` |  |
 | `state/orders.rs` | 300 | `OrderIntentVNext::decode` | Proven, on shared models of Rust `core` | `P3.OrdIDec.decode_spec` | `P3/OrdIDec.lean` |  |
