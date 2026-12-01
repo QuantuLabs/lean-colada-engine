@@ -414,3 +414,7 @@ Headline.TerminalCollect
 Spec.TerminalFinalizePlan
 Interface.TerminalFinalizePlan
 Headline.TerminalFinalizePlan
+# Lane cp: the crowd premium and its limb arithmetic (program source 5b65de6c).
+Spec.CrowdPremium
+Interface.CrowdPremium
+Headline.CrowdPremium
