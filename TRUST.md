@@ -61,8 +61,10 @@ these compared models. `NOTES.md`, section 3, lists each model.
   prove what the specifications guarantee.
 - The statements (`Interface/`, `Headline/`) are written by hand and read by a person; the census
   column of each row is computed from the cited statement as the build prints it.
-- Pieces of Rust that Aeneas did not translate faithfully were written by hand; at 5b65de6c no row
-  of the census has a hand-written engine body in its chain (`NOTES.md`, section 4).
+- Pieces of Rust that Aeneas did not translate faithfully were written by hand. At 5b65de6c the
+  only hand-written engine bodies used by a census row are the two `validate_intrinsic` validators,
+  in the extractions that do not translate them. Each is proven equal to the extracted validator,
+  and the eleven rows that use them rest on that equality (`NOTES.md`, section 4).
 - The choices made in the `Interface/` statements (abstract account types, opaque encoders,
   hypotheses on callees) are listed in `NOTES.md`, section 5.
 - Lean module descriptions that cite this file for the hand model of the `U256` limb loops, or for
