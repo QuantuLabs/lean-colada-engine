@@ -79,7 +79,9 @@ def Model.topIn (m : Model) (s : m.M) (buy : Bool) (notional point backing : Std
     point.val, backing.val, field_bps.val, certified, shippedShift, shippedDivisor⟩
 
 /-- The statements. The limb arithmetic: each function returns its specification on every input
-    of its domain, and `div_wide`, `square_over` panic with a division by zero on a zero divisor.
+    of its domain, and `div_wide`, `square_over` panic with a division by zero on a zero divisor;
+    `backing_share` also on every input, as `backingShareAny`, with an overflow panic where it is
+    none.
     The premium: on every input of the domain `shift < 128`, `divisor ≠ 0` (the shipped 0 and 2
     are in it), `crowd_premium_quote_e6_at` returns and its answer reads as `premiumAt`, the
     closure answering `c`; `crowd_premium_quote_e6` returns `Ok (0, 0)` on its exempt cases
@@ -103,6 +105,9 @@ structure Refines (m : Model) : Prop where
   point_value : ∀ x p, ∃ r, m.point_value x p = ok r ∧ r.val = pointValue x.val p.val
   backing_share : ∀ b bps, bps.val ≤ 10000 → ∃ r, m.backing_share b bps = ok r ∧
     r.val = backingShare b.val bps.val
+  backing_share_any : ∀ b bps,
+    (∀ s, backingShareAny b.val bps.val = some s → ∃ r, m.backing_share b bps = ok r ∧ r.val = s) ∧
+    (backingShareAny b.val bps.val = none → m.backing_share b bps = fail .integerOverflow)
   premium_at : ∀ {T0 : Type}
     (inst : core.ops.function.FnOnce T0 Std.U128 (core.result.Result Std.U128 m.E)) (side : m.S)
     (gross_base : Std.U128) (gross_entry : Std.U64) (buy : Bool) (notional point backing : Std.U64)

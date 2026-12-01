@@ -33,6 +33,16 @@ def pointValue (x p : Nat) : Nat := x * p / 2 ^ 64
 /-- `backing_share(b, bps)`: `floor(b × bps / 10,000)`. -/
 def backingShare (b bps : Nat) : Nat := b * bps / 10000
 
+/-- `backing_share(b, bps)` on every input (`b` below 2^64, `bps` below 2^16), as the function
+    computes it: with `q = floor(b / 10,000)` and `r = b mod 10,000`, the sum of
+    `q × bps mod 2^64` (its `wrapping_mul`) and `floor(r × bps / 10,000)`; none (an overflow panic)
+    at 2^64 or more. It is `backingShare b bps` whenever that is below 2^64, so for every
+    `bps ≤ 10,000`. -/
+def backingShareAny (b bps : Nat) : Option Nat :=
+  if b / 10000 * bps % 2 ^ 64 + b % 10000 * bps / 10000 < 2 ^ 64 then
+    some (b / 10000 * bps % 2 ^ 64 + b % 10000 * bps / 10000)
+  else none
+
 /-- `point_value_cmp(base, point, quote, bps)`: `base × point × 10,000` against
     `quote × bps × 2^64`. -/
 def pointValueCmp (base point quote bps : Nat) : Ordering :=

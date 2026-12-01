@@ -516,6 +516,27 @@ theorem fills_telescope (D z : Nat) (fs : List (AtIn × Nat)) (t : Nat) (hc : Ch
 
 /-! ## Carried to the extraction -/
 
+/-! ## `backing_share` on every input -/
+
+/-- `backingShareAny` is `floor(B × bps / 10,000)` whenever that is below `2^64`. -/
+theorem backingShareAny_eq (b bps : Nat) (h : b * bps / 10000 < 2 ^ 64) :
+    backingShareAny b bps = some (backingShare b bps) := by
+  have key : b * bps / 10000 = b / 10000 * bps + b % 10000 * bps / 10000 := by
+    have e : b * bps = 10000 * (b / 10000 * bps) + b % 10000 * bps := by
+      conv_lhs => rw [← Nat.div_add_mod b 10000]
+      rw [Nat.add_mul, Nat.mul_assoc]
+    rw [e, Nat.mul_add_div (by decide)]
+  have hq : b / 10000 * bps < 2 ^ 64 :=
+    lt_of_le_of_lt (by rw [key]; exact Nat.le_add_right _ _) h
+  unfold backingShareAny backingShare
+  rw [Nat.mod_eq_of_lt hq, ← key, ite_eq_left h]
+
+/-- At most 10,000 bps, `floor(B × bps / 10,000)` is at most `B`. -/
+theorem backingShare_le (b bps : Nat) (h : bps ≤ 10000) : backingShare b bps ≤ b := by
+  unfold backingShare
+  calc b * bps / 10000 ≤ b * 10000 / 10000 := Nat.div_le_div_right (Nat.mul_le_mul_left _ h)
+    _ = b := Nat.mul_div_cancel b (by decide)
+
 section Carried
 open Interface.CrowdPremium
 variable {m : Model} (hm : Refines m) {T0 : Type}
@@ -634,6 +655,14 @@ theorem extracted_closure_fails (s : m.M) (buy : Bool) (notional point backing :
   have hxx : x' = x := UScalar.val_eq_imp _ _ (hx'.trans hx.symm)
   subst hxx
   exact ⟨fun e hf => by rw [heq, hf, bind_fail], fun hdv => by rw [heq, hdv, bind_div]⟩
+
+/-- On the extraction, on every input where `floor(B × bps / 10,000)` is below `2^64` (every
+    `bps ≤ 10,000` among them, `backingShare_le`): `backing_share` answers it; elsewhere it answers
+    `backingShareAny`, the wrapped sum or an overflow panic (`Refines.backing_share_any`). -/
+theorem extracted_backing_share (b : Std.U64) (bps : Std.U16)
+    (h : b.val * bps.val / 10000 < 2 ^ 64) :
+    ∃ r, m.backing_share b bps = ok r ∧ r.val = backingShare b.val bps.val :=
+  (hm.backing_share_any b bps).1 _ (backingShareAny_eq _ _ h)
 
 end Carried
 
