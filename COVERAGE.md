@@ -557,7 +557,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `state/episode.rs` | 84 | `VNextEpisodeCarry::decode` | Proven, on shared models of Rust `core` | `P12.EpisodeDec.decode_spec` | `P12/EpisodeDec.lean` |  |
 | `state/episode.rs` | 118 | `VNextEpisodeCarry::net_pnl_quote_e6` | Proven, on shared models of Rust `core` | `P12.EpisodeDec.net_pnl_spec` | `P12/EpisodeDec.lean` |  |
 | `state/episode.rs` | 127 | `read_array` | Proven | `DOM3.EpisodeStops.read_array_total` | `DOM3/EpisodeStops.lean` |  |
-| `state/episode.rs` | 136 | `read_u64` | Proven | `Instances.EpisodeRead.episode_read_u64` | `Instances/EpisodeRead.lean` |  |
+| `state/episode.rs` | 136 | `read_u64` | Proven | `FIX10.EpisodeBytes.read_u64_total` | `FIX10/EpisodeBytes.lean` |  |
 | `state/episode.rs` | 147 | `read_i64` | Proven | `Instances.EpisodeRead.episode_read_i64` | `Instances/EpisodeRead.lean` |  |
 | `state/feed_oi.rs` | 29 | `FeedOiAccount::funded_filled_quote_e6` | Proven | `RealEquiv.ExposureFundedC.filled_read` | `RealEquiv/ExposureFundedC.lean` |  |
 | `state/feed_oi.rs` | 36 | `FeedOiAccount::funded_open_count` | Proven | `RealEquiv.ExposureFundedC.count_read` | `RealEquiv/ExposureFundedC.lean` |  |
