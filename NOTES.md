@@ -9,8 +9,10 @@ covered. Each section names the source commit its statements were proven at.
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The one function of the census outside the two proven columns at 5b65de6c (`COVERAGE.md` names, for each,
-  its domain, hypothesis or model): `accounting::close`: `degraded_close_price` (for a stated domain).
+- The one function of the census outside the two proven columns at 5b65de6c (`COVERAGE.md` names,
+  for each,
+  its domain, hypothesis or model): `accounting::close`: `degraded_close_price` (for a stated
+  domain).
 - The statements of `Interface/CloseExit.lean`, `Interface/CloseoutCap.lean` and
   `Interface/PoolFee.lean` as written there still take the answers of the fill and of the
   conversions as hypotheses; `Interface/ConvertCallers.lean` restates them without.
@@ -81,8 +83,10 @@ covered. Each section names the source commit its statements were proven at.
 - That the callers of `t1` pass at least 140 bytes (`t1_short_panics` shows what happens otherwise).
 - Any statement about the solvency of the whole system or about the value of funds.
 - The ring plans that the bucket appliers receive: they come from the five planners that Aeneas
-  refuses, and the statements of `Interface/BucketRing.lean` take them as given (a plan whose issue index is outside the ring makes the applier stop at the issue cell, as
-  `Interface/RingPlanTotal.lean` and `Interface/RingDecreaseTotal.lean` state). The statements of `Interface/BucketApply.lean`
+  refuses, and the statements of `Interface/BucketRing.lean` take them as given (a plan whose issue
+  index is outside the ring makes the applier stop at the issue cell, as
+  `Interface/RingPlanTotal.lean` and `Interface/RingDecreaseTotal.lean` state). The statements of
+  `Interface/BucketApply.lean`
   as written there still take the ring applier's answers as hypotheses; `Interface/BucketRing.lean`
   restates them with its answer.
 - The statements of `Interface/SettlerExpiry.lean`, `Interface/Incident.lean`,
@@ -269,10 +273,12 @@ generated `OCP/Types` and `OCP/Funs` and the written `OCP/TypesExternal` and `OC
 `OCP/Hand` (the hand model equal to the translated closure), and
 `R/Headline/CrowdPremiumConservation` (the repository file with one import changed, so that it loads
 next to the copies of the fee modules the fee instance is built on). Axioms: `propext`,
-`Classical.choice`, `Quot.sound` only, on the 183 theorems of the five audits (`NOTES.md`, section
+`Classical.choice`, `Quot.sound` only, on the 183 theorems of the five axiom checks (`NOTES.md`,
+section
 5, item 152).
 
-## At the release commit 5b65de6c: functions stated on a length or no-overflow premise, on every input
+## At the release commit 5b65de6c: functions stated on a length or no-overflow premise, on every
+input
 
 Functions whose statement holds on a length or no-overflow premise are also stated outside it, with
 one theorem for every input: outside the premise, the translated function stops, with the failure
@@ -335,10 +341,12 @@ for every input.
   exactly 576, 512 and 416 bytes.
 
 - `membership_len`, `dual_decision`, `evidence`, `snapshot_matches`, `layout`,
-  `contributor_ring_slot` and `classic_live_depth` (`oracle/evidence.rs:307`, `:174`, `:189`, `:269`,
+  `contributor_ring_slot` and `classic_live_depth` (`oracle/evidence.rs:307`, `:174`, `:189`,
+  `:269`,
   `:310`, `:369`, `:396`) are stated for every input in `Interface/OracleEvidenceTotal.lean`
   (`Total`, against `Spec/OracleEvidenceTotal.lean`), and proven on the extraction of
-  `oracle/evidence.rs`. Outside the domains of their earlier statements the extracted function fails as the Rust code
+  `oracle/evidence.rs`. Outside the domains of their earlier statements the extracted function fails
+  as the Rust code
   does: `arrayOutOfBounds` for a byte read past the end of a record, a snapshot or an account, and
   for a row index of 10 or more (`layout` and `classic_live_depth` with more than 10 rows in all,
   `contributor_ring_slot` with more than 10 rows); `panic` for a ring that passes the end of the
@@ -356,7 +364,8 @@ for every input.
   outside it `arrayOutOfBounds` for `u16_at`, `integerOverflow` when the end of the range passes
   `usize::MAX` and `panic` when it passes the end of the slice for `u64_at`, `i64_at` and
   `u128_at`, `panic` for `zero` when `a..b` is not a range inside the slice. Inside the slice each
-  agrees with `Interface/Liveness.lean` (`Total.*_inside`, `Total.u64_at_short`, `Total.i64_at_short`);
+  agrees with `Interface/Liveness.lean` (`Total.*_inside`, `Total.u64_at_short`,
+  `Total.i64_at_short`);
   witnesses, values and negative controls on a slice of sixteen bytes are in
   `Interface/LivenessTotalWitness.lean`.
 - `validate_degraded` and `carried_shape` (`oracle/liveness.rs:128`, `:87`) are proven on slices of
@@ -764,7 +773,8 @@ The first three are the models of the row `state::accounts` helpers, word for wo
 those of the margin codec extraction of the overlay, word for word. `Iterator::all` (the trait's
 default method) is declared with no body (`opaque`) and is never called.
 
-The extraction in the private overlay (otherwise the same text) has library functions without a model
+The extraction in the private overlay (otherwise the same text) has library functions without a
+model
 in the Aeneas library, modelled word for word as in earlier islands (no axiom): `<[T] as
 PartialEq<[U; N]>>::eq` and its `listEqBy` (Real/LivenessT1), `Iterator::all` as default method
 (all1/All1/ShFlat), `RangeInclusive::contains` and `Iterator::all` on `slice::Iter` with `scanUntil`
@@ -1060,7 +1070,8 @@ No theorem uses the extraction `Ring65b` yet.
    then the fee ring (Aeneas stops on the signatures of `Chain::try_fold` and `Iterator::try_fold`),
    and in `apply_trader_ring_plan` (`ring.rs:179`) the `iter_mut.enumerate` loop (the Lean that
    Aeneas generates for it does not typecheck against the Aeneas library, as for item 6). The
-   extraction in the private overlay (section 5, item 52) is taken from a copy of the source in which
+   extraction in the private overlay (section 5, item 52) is taken from a copy of the source in
+   which
    the first is two loops `for index in 0..OWNER_BUCKET_RING_SLOTS` that add
    `owner_ring_atoms[index]`, then `fee_ring_atoms[index]`, to the running total with `checked_add`,
    leave through an overflow flag and `break`, and return `Err(overflow_error)` after the loop when
@@ -1182,7 +1193,8 @@ No theorem uses the extraction `Ring65b` yet.
 
 13. `oracle::stored::raw_slot` (`oracle/stored.rs:99`). On the line `u64a(snapshot, if
    matches!(snapshot.get(107), Some(1 | 5 | 6 | 7)) { 140 } else { 116 })` Aeneas stops with an
-   internal error and leaves `sorry` as the body. The extraction in the private overlay is taken from a
+   internal error and leaves `sorry` as the body. The extraction in the private overlay is taken
+   from a
    copy of the source on which that line is written `let spot = snapshot.len > 107 &&
    matches!(snapshot[107], 1 | 5 | 6 | 7);` `u64a(snapshot, if spot { 140 } else { 116 })` (item 1),
    which returns the same value on every snapshot. Taken with the same command from the unchanged
@@ -1206,7 +1218,8 @@ No theorem uses the extraction `Ring65b` yet.
    instance of `bad`. The statements of `Interface/OracleComposite.lean` about these three
    functions, and about `conversion_feed_id`, which calls `layout`, are proven on this form. The
    form is the overlay's, against `composite.rs` at d8a4d29f. Charon and Aeneas on d8a4d29f's
-   `programs/engine` with it applied give the extraction in the private overlay byte for byte (before
+   `programs/engine` with it applied give the extraction in the private overlay byte for byte
+   (before
    the post-processing of item 3).
 
 15. Post-processing of the private overlay: the generated `Iterator` instance of
@@ -1218,7 +1231,8 @@ No theorem uses the extraction `Ring65b` yet.
 
 16. `layout` and `classic_live_depth` of `oracle::evidence` (`oracle/evidence.rs:225`, `:272`) are
    proven on the extraction of `oracle::evidence` and its seven source forms (the item of this
-   section on `oracle::evidence`), copied in a module of the private overlay: its three files are those of another module of the
+   section on `oracle::evidence`), copied in a module of the private overlay: its three files are
+   those of another module of the
    private overlay (compared by script). The forms that concern the two functions: the
    bodies of the two loops of `layout` that return early (evidence.rs:231-248) and of the loop of
    `classic_live_depth` (evidence.rs:278-287) are moved, text unchanged, into the functions
@@ -1354,7 +1368,8 @@ No theorem uses the extraction `Ring65b` yet.
      files byte-identical to f1d121a7.
    - The overlay's commands and post-processing. Each extraction repeats the overlay's own command
      (start points, `--opaque` list, `-sequential`), recovered from the overlay's logs, and the
-     Aeneas output goes through the post-processing the overlay applied to the text it proved: the shared post-processing script (u256h with no rewrite; mod11, live, convw, vfee, vrp, vring,
+     Aeneas output goes through the post-processing the overlay applied to the text it proved: the
+     shared post-processing script (u256h with no rewrite; mod11, live, convw, vfee, vrp, vring,
      vexp, vexq, vinc: the qualified `read_discriminant`, `error` → `error1`, renamings of shadowing
      parameters, a `: Bool` annotation, distinct names for the `FnOnce` implementations), and for
      vexq a script of the private overlay (4 call sites). Each is part of the private overlay.
@@ -1377,7 +1392,7 @@ No theorem uses the extraction `Ring65b` yet.
      program's functions, the other fields the same text as the overlay's; `model_eq` rewrites them
      by the bridges onto the overlay's model, and the overlay's theorem, imported read only,
      concludes.
-   - Hand models. Those the chains reach, as the integration's kernel-level audit lists them (`hand`
+   - Hand models. Those the chains reach, as the axiom check lists them (`hand`
      lines: constants of a `FunsExternal` module, or `opaque`; auxiliary `match` constants left
      out), all taken from the overlay word for word: `LibModel.back`, `items`, `search`; slice
      `Iter::rposition`, `PartialEq` of `Ordering` and of options, `Option::and_then`, `filter`,
@@ -1403,7 +1418,8 @@ No theorem uses the extraction `Ring65b` yet.
      forms a script of the private overlay, a post-processing script, a post-processing script; for
      the cross moves and the islands the shared post-processing script (alpha-renamings of bound
      variables that shadow declared names, a `: Bool` annotation on a negated monadic local,
-     distinct names for `FnOnce` implementations), and for `OrderIntentVNext::decode` a reflow script
+     distinct names for `FnOnce` implementations), and for `OrderIntentVNext::decode` a reflow
+     script
      (whitespace only). Each is part of the private overlay.
    - Same text. For the private overlay the claim "the theorems hold on the program's text" rests on
      a byte comparison of the Lean files (empty `diff`, and for `OrderIntentVNext::decode` the
@@ -1417,7 +1433,7 @@ No theorem uses the extraction `Ring65b` yet.
      forms, 182 for the base codec extractions), then the overlay's theorems are rewritten onto it.
      The definitions are the extraction's text, untouched; only the namespace and the imports
      change.
-   - Hand models. Those the chains reach, as the integration's kernel-level audit lists them (`hand`
+   - Hand models. Those the chains reach, as the axiom check lists them (`hand`
      lines: constants of a `FunsExternal` module, or `opaque`; their auxiliary `match` / `casesOn`
      constants left out), all taken from the overlay word for word: - solvency chain: the hand model
      of `MarketSolvencyVNext::validate_intrinsic`
@@ -1511,8 +1527,8 @@ No theorem uses the extraction `Ring65b` yet.
      compared, on `Equal` the next ones in order, the first answer that is not `Equal`, else the
      comparison of the last components. The overlay keeps its own model of the same function in its
      namespace.
-   - Hand models taken from the overlay, word for word, that the chains reach (the integration's
-     kernel-level audit, `hand` lines: constants of a `FunsExternal` module, or `opaque`): - live
+   - Hand models taken from the overlay, word for word, that the chains reach (the
+     axiom check, `hand` lines: constants of a `FunsExternal` module, or `opaque`): - live
      liability: `Option::or_else`, `Option::ok_or_else`, `Option::and_then`, `Option::as_mut`,
      `Result::or`, `PartialEq` of `Ordering`, `TryFrom<i128> for u64`, `i64::unsigned_abs`,
      `i128::unsigned_abs`, `RangeInclusive::contains`, slice `Iter::rposition`, and the library
@@ -1526,7 +1542,7 @@ No theorem uses the extraction `Ring65b` yet.
      at 14ee7551, whose `state/accounts.rs` is byte-identical to 5b65de6c's (sha256
      `b22420c5e224da44…` for both, by `git archive`); slice `Iter::all`, `Option<&T>::copied`,
      `PartialEq` of options, and `Iterator::all` (the default method, declared `opaque`, never
-     unfolded). The audit does not list, as they are in a `Funs` module, the library models a
+     unfolded). The axiom check does not list, as they are in a `Funs` module, the library models a
      script of the private overlay wrote into the private overlay: `From<u64> for i128`,
      `TryFrom<i128> for i16`, `i64::saturating_abs`, `i128::checked_shl`,
      `RangeInclusive::contains`, `Option::ok_or_else`, and `Clone` for `Option`. The program's
@@ -1537,7 +1553,7 @@ No theorem uses the extraction `Ring65b` yet.
      `MarketSolvencyVNext::encode`, kept `opaque` in those extractions, as at d9e5d56 (final3
      census, columns `assumed` and `statements_free`). Each of these functions also has statements
      free of it.
-   - The kernel-level audit. The integration's audit program, read only, loads each chain's owned
+   - The axiom check. The axiom check's program, read only, loads each chain's owned
      modules (8 islands: one extraction per island, two extractions define the same root-level
      instance names) and lists, for every owned declaration, the axioms it reaches: `propext`,
      `Classical.choice`, `Quot.sound` only, everywhere; 0 declarations reach another axiom. The
@@ -1605,13 +1621,14 @@ No theorem uses the extraction `Ring65b` yet.
      operations are proven to answer as `Interface.Increase.U256Exact` states.
      `PositionVNext::encode` is an `opaque` constant of the bases (`--opaque`, as the former chain):
      the statements hold for every answer of the encoder.
-   - Hand models. Those the chains reach, as the integration's kernel-level audit lists them (`hand`
+   - Hand models. Those the chains reach, as the axiom check lists them (`hand`
      lines: constants of a `FunsExternal` module, or `opaque`), all the overlay's word for word:
      `LibModel.back`, `items`, `search`; slice `Iter::rposition`, `PartialEq` of `Ordering`,
      `Option::and_then`, `ok_or_else`, `Result::and_then`, `map_or`, `RangeInclusive::contains`,
      `TryFrom` (u128 → u64, i128 → u64, u64 → i64), `i64::signum`, `i64::unsigned_abs`,
      `i128::checked_div_euclid`, `checked_rem_euclid`; and the `opaque` `PositionVNext::encode`. Not
-     listed by the audit because they sit in a `Funs` module: the five hand models of the private
+     listed by the axiom check because they sit in a `Funs` module: the five hand models of the
+     private
      overlay, word for word from the private overlay (`RangeInclusive::contains`, TRUST section 4
      item 8), on which rests as the private overlay's chain does. The restated chains reach the hand
      models of the overlay's chains.
@@ -2056,7 +2073,8 @@ No theorem uses the extraction `Ring65b` yet.
 37. **Position shape, the 192-bit product, sum and difference, and the contribution of a position at
     d8a4d29f.** `validate_position_shape`, `u192_mul_u64_u128`, `u192_checked_add`,
     `u192_checked_sub` and `position_contribution` (`accounting::solvency`) are proven on the
-    extraction in the private overlay, taken with `--start-from` on these five, with `-sequential` and
+    extraction in the private overlay, taken with `--start-from` on these five, with `-sequential`
+    and
     the opaque list of item 33 (no opaque name reached); no refused body, no `FnOnce` rename. The
     check is proven against `Spec/PositionShape.lean`, which lists the ten tests of the Rust's `||`
     chain in their order, one per `if`; the funding remainder test, `u64::try_from` of the remainder
@@ -2113,7 +2131,8 @@ No theorem uses the extraction `Ring65b` yet.
     shows that the numerator never overflows `U256`: it stays below `2^194`. The proofs copy those
     of `Exit5S`, `Exit6`, `SolvStep` and `U256H` for this extraction.
 40. **Open allocation at d8a4d29f.** `candidate_open_allocation` (`accounting::position`) and the
-    vault ledger check it makes, `validate_vault_ledger`, are proven on the extraction in the private
+    vault ledger check it makes, `validate_vault_ledger`, are proven on the extraction in the
+    private
     overlay (item 39). `Interface/OpenAllocation.lean` reads a margin through the eight fields the
     allocation reads or writes (`Margin`: whether its lifecycle is `Active`, its bad debt, its
     recognized raw atoms, its seed, allocated user, backing and payable claim atoms, and its
@@ -2574,7 +2593,8 @@ No theorem uses the extraction `Ring65b` yet.
    `layout` and `classic_live_depth` of `oracle::evidence`, are proven, each (`refines_layout`,
    `refines_live_depth`) and together (`refines`, for the structure `Refines` of
    `Interface/OracleEvidenceLayout.lean`, whose two fields are the two statements), by the model of
-   the private overlay: the extracted `layout` and `classic_live_depth` of the private overlay (its ten
+   the private overlay: the extracted `layout` and `classic_live_depth` of the private overlay (its
+   ten
    other functions fail; the two statements do not read them), an error read as its code (every
    refusal of the two functions is `InvalidAccountData`, `2^32 + 2`), the extracted `Geometry` read
    as the record of the values its fields hold, the depth as its value. Its readings of
@@ -2769,7 +2789,8 @@ No theorem uses the extraction `Ring65b` yet.
    and `Quot.sound` only).
 
 84. **`wide` alone at d8a4d29f (`Interface/NetWide.lean`).** The model is a copy of the extraction
-   in the private overlay with its namespace renamed and nothing else changed (checked by `diff`). The
+   in the private overlay with its namespace renamed and nothing else changed (checked by `diff`).
+   The
    instance repeats on it the lemmas of the private overlay that prove `wide` (`wide_spec` and its
    arithmetic lemmas), and takes no hypothesis (axioms `propext`, `Classical.choice` and
    `Quot.sound` only).
@@ -3005,7 +3026,7 @@ No theorem uses the extraction `Ring65b` yet.
      >> 64`, with the Aeneas library's model of `From<u64> for u128`; the proof shows that the
      product fits `u128` once `h ≤ 2^64`, which the sequence check has established.
 
-99. **Axiom audit of items 94 to 98.** The overlay files print the axioms of the 50 theorems of the
+99. **Axiom check of items 94 to 98.** The overlay files print the axioms of the 50 theorems of the
    five chains (the refinements, the instances, and the headline theorems on the extraction: 15, 16,
    8 and 11): each rests on `propext` and `Quot.sound`, and 28 of them also on `Classical.choice`.
    No `sorry`, `admit`, `axiom`, `native_decide` or `implemented_by` appears in the Lean files of
@@ -3179,7 +3200,7 @@ No theorem uses the extraction `Ring65b` yet.
    telescoping applies to the entry point (at 0 the other side counts in full, `credit_shift_zero`;
    at 2, `D = 2 × max(F, 1)`, `width_divisor_two`).
 
-109. **Axiom audit of items 103 to 108.** prints the axioms of the 174 theorems of the chain: 117
+109. **Axiom check of items 103 to 108.** prints the axioms of the 174 theorems of the chain: 117
    of the overlay modules `Limb`, `Limb2`, `Share`, `DivWide`, `Cmp`, `AtTail`, `AtMid`, `At`,
    `AtTop`, `Top`, `AtAny`, `Inst`, `Head`, and 57 of `Headline/CrowdPremium.lean`. 165 rest on
    `propext`, `Classical.choice` and `Quot.sound` or a subset of them, 9 on none; no other axiom. No
@@ -3225,7 +3246,7 @@ No theorem uses the extraction `Ring65b` yet.
      positions only, apart from the library functions the overlay models by hand where the release
      template leaves them opaque (item 4).
 113. **Hand models of library functions.** The chain theorems reach these models of the extractions'
-   `FunsExternal` files (kernel-level audit, field 7 of the `refines` rows):
+   `FunsExternal` files (axiom check, field 7 of the `refines` rows):
 
    | Chain | Hand models reached |
    |---|---|
@@ -3260,7 +3281,7 @@ No theorem uses the extraction `Ring65b` yet.
    `classic_live_depth_row`,
    `layout_module` and `layout_row` hold afterwards are not stated (their callers stop on a
    refusal).
-117. **The axiom check.** The kernel-level audit on ten islands, one per chain: 12 to 63 modules and
+117. **The axiom check.** The axiom check on ten islands, one per chain: 12 to 63 modules and
    773 to 5,548 owned declarations each, none reaching an axiom other than `propext`,
    `Classical.choice` and `Quot.sound`, no loaded module that differs from its source. `#print
    axioms` of every theorem of the overlay and of the seven `Spec` files (one file per chain): 136
@@ -3480,7 +3501,8 @@ copy. The earlier proofs are built here from their sources, read only.
 134. **Supplied bodies in the chains: Rust `core` functions only.** No hand-written body of a
 project function is reached by any of the thirteen statements or their proofs (kernel walks in check
 files). The supplied bodies reached are Rust `core` library functions, each the copy of its
-extraction, and each copy is proven equal to the shared model of the same function (`Shared/RustCore`), in the
+extraction, and each copy is proven equal to the shared model of the same function
+(`Shared/RustCore`), in the
 private overlay. The shared models' own conditions (characterisation, comparison with `rustc`) are
 those of section 3 (the shared models of Rust `core`):
    - cross rows: `RangeInclusive::contains`;
@@ -3633,7 +3655,8 @@ nothing about callers.
    the same atoms as the debit, the bucket's free atoms decrease by them, and nothing else changes.
    Stated for `poolFee`, `openWithFee` and `increaseWithFee` and on any model with
    `Interface.OpenFee.Refines`; on the extraction through the fee instance of section 5 (the item on
-   the Open fee), extracted from the program source f1d121a7, in the private overlay. The text at 5b65de6c
+   the Open fee), extracted from the program source f1d121a7, in the private overlay. The text at
+   5b65de6c
    of `candidate_open_pool_fee`, its two callers, their engine callees and the structures they read
    is byte-identical to f1d121a7's (sha256 per item); the translator was not run on the release text
    for them. The repository file is loaded there through a copy that differs by one import, because
@@ -3662,7 +3685,7 @@ nothing about callers.
    position's other fields). That the execution price is the point price the closure used, and that
    the closure read the position it increases, are read from the wrapper's source.
 
-152. **Axiom audit.** Five axiom listings of the private overlay, one per environment (the
+152. **Axiom check.** Five axiom listings of the private overlay, one per environment (the
    premium's, the fee extraction's, the increase extraction's, the wrapper translation's loaded
    with the premium's, and the live liability's), print the axioms of 203 theorem entries, 183
    distinct: every theorem of the ten repository files and of the overlay
@@ -3670,7 +3693,8 @@ nothing about callers.
    `propext`, `Classical.choice` and `Quot.sound` or a subset of them; no other axiom, no `sorryAx`.
    No `sorry`, `admit`, declared axiom, `native_decide` or `implemented_by` in these files.
 
-153. **The every-input statements of `oracle/evidence.rs`** (`Interface/OracleEvidenceTotal.lean`) are
+153. **The every-input statements of `oracle/evidence.rs`** (`Interface/OracleEvidenceTotal.lean`)
+     are
    proven on the extraction of `oracle/evidence.rs` from the program tree 88c321dd, whose
    `oracle/evidence.rs` is the file of 5b65de6c byte for byte. The proofs add no hand model: the
    failures outside the domains are read from the translator's library definitions (checked
@@ -3682,8 +3706,10 @@ nothing about callers.
    code and geometry reading have the same bodies as the first copy's (proven equal function by
    function). No hypothesis, no opaque function.
 
-154. **`Stop` and `usize`.** A `Stop` of `Spec/OracleEvidenceTotal.lean` names the translator's failure
-   (`index`: `arrayOutOfBounds`, `range`: `panic`, `overflow`: `integerOverflow`); the instance reads
+154. **`Stop` and `usize`.** A `Stop` of `Spec/OracleEvidenceTotal.lean` names the translator's
+     failure
+   (`index`: `arrayOutOfBounds`, `range`: `panic`, `overflow`: `integerOverflow`); the instance
+   reads
    `usize::MAX` as the extraction's `Usize.max` (the 64-bit target, `2^64 − 1`).
 
 155. **The readers of `oracle/liveness.rs`** (`Interface/LivenessTotal.lean`) are proven on the
@@ -3727,7 +3753,8 @@ nothing about callers.
    the end. Each `…_total` theorem joins `Stops` and `Refines` into one statement for every input.
    `Stops` is proven on the extraction of `oracle::composite` from the program candidate 88c321dd,
    whose `oracle/composite.rs` has the git blob of 5b65de6c (b27358e1), and the `…_total`
-   theorems are instantiated with that extraction's instance of `Refines` (in the private overlay). The supplied bodies of Rust core functions of that extraction
+   theorems are instantiated with that extraction's instance of `Refines` (in the private overlay).
+   The supplied bodies of Rust core functions of that extraction
    (`FunsExternal.lean`) are used as they are; their equality to the shared models of section 3 is
    not proven here. Witnesses `membershipLenTotal_empty` (the existing specification answers 4 on
    the empty descriptor, the total one the index stop), `membershipLenTotal_zeros`,
@@ -3747,7 +3774,8 @@ nothing about callers.
    `WitnessStops` states `validate_witness`; each `…_total` theorem joins them to
    `Interface.OracleFrontier.Refines`. Proven on the extraction of `oracle::frontier` from
    88c321dd, whose `oracle/frontier.rs` has the git blob of 5b65de6c (2011d968), with that
-   extraction's instance of `Refines` (in the private overlay). Its supplied bodies (`FunsExternal.lean`, among
+   extraction's instance of `Refines` (in the private overlay). Its supplied bodies
+   (`FunsExternal.lean`, among
    them the equality of a slice with an array and `slice::Iter::all`) are used as they are.
    Witnesses `u16Total_empty`, `validateF1Total_empty` (the existing specification answers
    `count` on the empty snapshot through its default zero reads, the total one the index stop at
@@ -3771,7 +3799,8 @@ nothing about callers.
 161. **`U256::bit` on every index (`Interface/U256Total.lean`).** `Interface.U256.Refines` states
    `bit` below 256 and that it fails from 256 on; `Stops` names the failure, `arrayOutOfBounds`
    at the read of the limb `i / 64`, and `bit_total` joins the two against `bitTotal`. Proven on
-   the extraction of `num::u256` of 8f7606dd, census status "same", with that extraction's instance (in the private overlay); no supplied body is reached. Witnesses
+   the extraction of `num::u256` of 8f7606dd, census status "same", with that extraction's instance
+   (in the private overlay); no supplied body is reached. Witnesses
    `bitTotal_255`, `bitTotal_256`.
 
 162. **The ring plan writer and the bucket appliers on every plan
@@ -3779,7 +3808,8 @@ nothing about callers.
    `apply_trader_ring_plan`, and `BucketStops` the ring applier of the bucket steps, on the plans
    outside `Fits` (enabled, with an issue index of 50 or more): `arrayOutOfBounds` at the write of
    the issue cell. The `…_total` theorems state `apply_trader_ring_plan`,
-   `apply_live_close_full_bucket_plan`, `apply_live_decrease_bucket_plan` (`accounting/close.rs:554`)
+   `apply_live_close_full_bucket_plan`, `apply_live_decrease_bucket_plan`
+   (`accounting/close.rs:554`)
    and `apply_terminal_finalize_bucket_plan_vnext` on every input; `decrease_total` adds to
    `BucketStops` the refusal of `Refines` (`InvalidArgument`, `2^32`, when
    `RealSpec.CloseExit.remaining` refuses the decrease, whatever the plans) and the answer of
@@ -3790,7 +3820,8 @@ nothing about callers.
    are stated on the overlay's copies of `Interface/RingClaim.lean`, `Interface/BucketRing.lean`
    and `Headline/BucketRing.lean`, which differ from the repository's files only in the module
    prefix of their imports, and a module cannot import a file and its copy. The
-   repository files themselves are built and checked separately. The supplied bodies of the extraction it builds on (`FunsExternal.lean`)
+   repository files themselves are built and checked separately. The supplied bodies of the
+   extraction it builds on (`FunsExternal.lean`)
    are used as they are; its module also declares one opaque constant, the default of
    `rposition`, which the appliers do not reference. Witnesses `applyPlanTotal_index50`,
    `decrease_total_witness`.
@@ -3808,10 +3839,12 @@ nothing about callers.
    not depend on the shift). `Stops` states the function outside the domain; `premium_at_total`
    joins it to `Refines`. As in `Refines`, `c` is the closure's answer at the own side's base,
    required only when the call is reached. Proven on the crowd premium extraction of the program
-   text 5b65de6c (engine tree 35112c97; in the private overlay, on the instance of section 5, item 104); its supplied
+   text 5b65de6c (engine tree 35112c97; in the private overlay, on the instance of section 5, item
+   104); its supplied
    bodies (`FunsExternal.lean`: the comparison of tuples, `TryFrom<u128> for u64`, the equality of
    `Ordering`) are used as they are. The one caller, `crowd_premium_quote_e6`, makes the call
-   with the shipped shift 0 and divisor 2, inside the domain (proven in the private overlay). Witnesses `shipped_in_domain`,
+   with the shipped shift 0 and divisor 2, inside the domain (proven in the private overlay).
+   Witnesses `shipped_in_domain`,
    `premiumAtTotal_shift128` and `premiumAtTotal_divisor0` with their negative controls
    `premiumAtTotal_shift128_ne` and `premiumAtTotal_divisor0_ne` (`premiumAt` answers a value
    there), `premiumAtTotal_shift_witness`.
@@ -3822,7 +3855,8 @@ nothing about callers.
    Witness `div_wide_digit_witness`.
 
    `#print axioms`, read from the kernel's environment, on every declaration of the modules added
-   for items 157 to 163 and of their proofs in the private overlay (160 theorems): `propext`, `Classical.choice` and
+   for items 157 to 163 and of their proofs in the private overlay (160 theorems): `propext`,
+   `Classical.choice` and
    `Quot.sound` only.
 
 ### 6. Not covered
@@ -3869,7 +3903,8 @@ nothing about callers.
 
 - The ring plans that the bucket appliers receive: they come from the five planners that Aeneas
   refuses, and the statements of `Interface/BucketRing.lean` (section 5, item 55) take them as
-  given; a plan whose issue index is outside the ring makes the applier stop at the write of the issue cell (section 5, item 162, for the four appliers). At f1d121a7 the five
+  given; a plan whose issue index is outside the ring makes the applier stop at the write of the
+  issue cell (section 5, item 162, for the four appliers). At f1d121a7 the five
   planners are proven and make their ring plans with `plan_trader_ring` (item 52); a planner and the
   appliers are not stated together.
 
