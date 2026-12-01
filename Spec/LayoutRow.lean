@@ -24,6 +24,11 @@ start and gets the member count (byte 14), its record offset is the cursor, the 
 when byte 11 is 1, the external count is added, and the cursor moves past the record. Plain Lean
 on natural numbers; nothing here is extracted. This file does not establish what the caller
 passes.
+
+The evaluated instances on `geom1` exercise the parameterized model on a one-entry geometry and
+small `usize` maxima; the instances named `…_ten` take the Rust's shapes: a geometry of ten
+entries (`Geometry`, evidence.rs:304), the 64-bit `usize` maximum `2^64 - 1`, the index stop at
+row 10 and overflows reached with representable operands.
 -/
 @[expose] public section
 
@@ -83,27 +88,32 @@ def desc1 : List Nat := [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2]
 /-- The account of the instances: `desc1` at 0, then its record `1, 0, 0, 1` at 16. -/
 def acct1 : List Nat := desc1 ++ [1, 0, 0, 1]
 
-/-- The geometry of the instances: one row, starting at 0, with `externals` externals. -/
+/-- The geometry of the parameterized-model instances: a one-entry list (the Rust's `Geometry` has
+    ten entries, see `geom10`), its row starting at 0, with `externals` externals. -/
 def geom1 (externals : Nat) : Geom := ⟨[(0, 0)], [0], 1, 0, false, externals⟩
 
-/-- Evaluated instance: the row passes; it gets one member and its record offset 16, one
-    external is added and the cursor moves to 20. -/
+/-- Evaluated instance of the parameterized model: the row passes; it gets one member and its
+    record offset 16, one external is added and the cursor moves to 20. -/
 theorem layoutRowAt_witness :
     layoutRowAt 3000 acct1 (geom1 0) 1 0 16 = .ok (.ok (⟨[(0, 1)], [16], 1, 0, false, 1⟩, 20)) :=
   rfl
 
-/-- Evaluated instance: a row index past the geometry's rows is an index panic. -/
+/-- Evaluated instance of the parameterized model: a row index past the one-entry geometry is an
+    index panic (`layoutRowAt_index_ten` for the ten entries of the Rust). -/
 theorem layoutRowAt_index : layoutRowAt 3000 acct1 (geom1 0) 1 1 16 = .error .index := rfl
 
-/-- Evaluated instance: an account shorter than the descriptor is refused. -/
+/-- Evaluated instance of the parameterized model: an account shorter than the descriptor is
+    refused. -/
 theorem layoutRowAt_short :
     layoutRowAt 3000 [] (geom1 0) 1 0 16 = .ok (.error INVALID_ACCOUNT_DATA) := rfl
 
-/-- Evaluated instance: a record end past the usize maximum is an overflow. -/
+/-- Evaluated instance of the parameterized model: a record end past a `usize` maximum of 19 is an
+    overflow (`layoutRowAt_record_overflow_ten` on the 64-bit `usize`). -/
 theorem layoutRowAt_record_overflow : layoutRowAt 19 acct1 (geom1 0) 1 0 16 = .error .overflow :=
   rfl
 
-/-- Evaluated instance: an external count past the usize maximum is an overflow. -/
+/-- Evaluated instance of the parameterized model: an external count past a `usize` maximum of
+    3000 is an overflow (`layoutRowAt_externals_overflow_ten` on the 64-bit `usize`). -/
 theorem layoutRowAt_externals_overflow :
     layoutRowAt 3000 acct1 (geom1 3000) 1 0 16 = .error .overflow := rfl
 
@@ -116,5 +126,37 @@ theorem layoutRowAt_rejects :
   injection h with h
   injection h with _ h
   exact absurd h (by decide)
+
+/-- The geometry of the source-shaped instances: ten row entries and ten member entries, as the
+    Rust's `Geometry` (`rows: [(usize, u8); 10]`, `members: [usize; 10]`, evidence.rs:304), every
+    row starting at 0, one row in use, with `externals` externals. -/
+def geom10 (externals : Nat) : Geom :=
+  ⟨List.replicate 10 (0, 0), List.replicate 10 0, 1, 0, false, externals⟩
+
+set_option maxRecDepth 20000 in
+/-- Source-shaped instance, on the 64-bit `usize` and a ten-entry geometry: row 0 passes; it gets
+    one member and its record offset 16, one external is added and the cursor moves to 20. -/
+theorem layoutRowAt_witness_ten :
+    layoutRowAt (2 ^ 64 - 1) acct1 (geom10 0) 1 0 16 =
+      .ok (.ok (⟨(0, 1) :: List.replicate 9 (0, 0), 16 :: List.replicate 9 0, 1, 0, false, 1⟩,
+        20)) :=
+  rfl
+
+set_option maxRecDepth 20000 in
+/-- Source-shaped instance: on a ten-entry geometry, row 10 is an index panic. -/
+theorem layoutRowAt_index_ten :
+    layoutRowAt (2 ^ 64 - 1) acct1 (geom10 0) 1 10 16 = .error .index := rfl
+
+set_option maxRecDepth 20000 in
+/-- Source-shaped instance: a record at the cursor `2^64 - 4`, a `usize`, ends at `2^64`, past the
+    64-bit `usize` maximum: an overflow. -/
+theorem layoutRowAt_record_overflow_ten :
+    layoutRowAt (2 ^ 64 - 1) acct1 (geom10 0) 1 0 (2 ^ 64 - 4) = .error .overflow := rfl
+
+set_option maxRecDepth 20000 in
+/-- Source-shaped instance: an external count of `2^64 - 1`, a `usize`, plus the descriptor's one
+    external passes the 64-bit `usize` maximum: an overflow. -/
+theorem layoutRowAt_externals_overflow_ten :
+    layoutRowAt (2 ^ 64 - 1) acct1 (geom10 (2 ^ 64 - 1)) 1 0 16 = .error .overflow := rfl
 
 end RealSpec.LayoutRow

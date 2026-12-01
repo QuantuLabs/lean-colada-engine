@@ -89,8 +89,9 @@ theorem moduleRowAt_eq_moduleStep (umax : Nat) (x rows : List Nat) (n r cursor :
   simp only [moduleTail, moduleStep, h7, h8, ↓reduceIte]
   split <;> rfl
 
-/-- Witness: the hypotheses of `moduleRowAt_eq_moduleStep` hold for a zero account with one
-    row. -/
+/-- Witness on the parameterized model: the hypotheses of `moduleRowAt_eq_moduleStep` hold for a
+    zero account, a one-entry list of row starts and a `usize` maximum of 100000
+    (`moduleRowAt_eq_moduleStep_witness_ten` for the Rust's shapes). -/
 theorem moduleRowAt_eq_moduleStep_witness :
     moduleRowAt 100000 (List.replicate (rowStart 1 0 + 16) 0) [rowStart 1 0] 0 5 =
       .ok (moduleStep (List.replicate (rowStart 1 0 + 16) 0) 1 5 0) := by
@@ -98,6 +99,20 @@ theorem moduleRowAt_eq_moduleStep_witness :
       List.replicate 16 0 := by
     rw [List.drop_replicate, Nat.add_sub_cancel_left, List.take_replicate, Nat.min_self]
   exact moduleRowAt_eq_moduleStep 100000 _ _ 1 0 5 (by decide) rfl (by decide)
+    (Nat.le_of_eq (List.length_replicate ..).symm) (by rw [hd]; decide) (by rw [hd]; decide)
+
+set_option maxRecDepth 20000 in
+/-- Source-shaped witness: the hypotheses of `moduleRowAt_eq_moduleStep` hold for a zero account,
+    the ten row starts of a geometry (row 0 at `rowStart 1 0`, the nine others 0) and the 64-bit
+    `usize` maximum `2^64 - 1`. -/
+theorem moduleRowAt_eq_moduleStep_witness_ten :
+    moduleRowAt (2 ^ 64 - 1) (List.replicate (rowStart 1 0 + 16) 0)
+        (rowStart 1 0 :: List.replicate 9 0) 0 5 =
+      .ok (moduleStep (List.replicate (rowStart 1 0 + 16) 0) 1 5 0) := by
+  have hd : ((List.replicate (rowStart 1 0 + 16) 0).drop (rowStart 1 0)).take 16 =
+      List.replicate 16 0 := by
+    rw [List.drop_replicate, Nat.add_sub_cancel_left, List.take_replicate, Nat.min_self]
+  exact moduleRowAt_eq_moduleStep (2 ^ 64 - 1) _ _ 1 0 5 (by decide) rfl (by decide)
     (Nat.le_of_eq (List.length_replicate ..).symm) (by rw [hd]; decide) (by rw [hd]; decide)
 
 end RealSpec.ModuleRow
