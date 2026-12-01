@@ -18,9 +18,31 @@ REPORT = re.compile(r"^(?:\S+:\d+:\d+: \w+: )?'(.+)' (?:depends on axioms: \[(.*
                     r"|(does not depend on any axioms))\s*$")
 
 
+def code_lines(path):
+    """The lines of a Lean file with its comments and docstrings blanked (newlines kept)."""
+    t = open(path).read()
+    out, i, depth, n = [], 0, 0, len(t)
+    while i < n:
+        if t.startswith("/-", i):
+            depth += 1; i += 2; continue
+        if depth and t.startswith("-/", i):
+            depth -= 1; i += 2; continue
+        if depth:
+            out.append("\n" if t[i] == "\n" else " "); i += 1; continue
+        if t.startswith("--", i):
+            j = t.find("\n", i); i = n if j < 0 else j; continue
+        if t[i] == '"':
+            j = i + 1
+            while j < n and t[j] != '"':
+                j += 2 if t[j] == "\\" else 1
+            out.append(t[i:j + 1]); i = j + 1; continue
+        out.append(t[i]); i += 1
+    return "".join(out).split("\n")
+
+
 def theorems(m):
     ns, out = [], []
-    for line in open(m.replace(".", "/") + ".lean"):
+    for line in code_lines(m.replace(".", "/") + ".lean"):
         x = re.match(r'^namespace\s+(\S+)', line)
         if x:
             ns.append(x.group(1)); continue
