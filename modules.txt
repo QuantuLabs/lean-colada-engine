@@ -420,3 +420,6 @@ Interface.EmptyLiveBook
 Headline.EmptyLiveBook
 Interface.PointValueCmp
 Headline.PointValueCmp
+# The eight cross moves of cross.rs with the checks of their account encoders, on every input (program 5b65de6c).
+Spec.CrossMWrite
+Headline.CrossMWrite
