@@ -23,6 +23,6 @@ Shared.RustCore.Result
 Shared.RustCore.Cmp
 Shared.RustCore.Iter
 
-# Lane dom3: validate_lifecycle of terminal_proof.rs on every input, at the program's release tree 5b65de6c.
+# validate_lifecycle of terminal_proof.rs on every input, at the release tree 5b65de6c.
 Shared.Spec.TerminalProofTotal
 Shared.Interface.TerminalProofTotal
