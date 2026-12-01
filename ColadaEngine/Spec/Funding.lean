@@ -24,9 +24,13 @@ inductive FundingError where
   | invalidInput
   deriving DecidableEq, Repr
 
+/-- `i64::MIN`, the smallest value of a Rust `i64`. -/
 def I64_MIN : Int := -2 ^ 63
+/-- `i64::MAX`, the largest value of a Rust `i64`. -/
 def I64_MAX : Int := 2 ^ 63 - 1
+/-- `i128::MIN`, the smallest value of a Rust `i128`. -/
 def I128_MIN : Int := -2 ^ 127
+/-- `i128::MAX`, the largest value of a Rust `i128`. -/
 def I128_MAX : Int := 2 ^ 127 - 1
 
 /-- `FUNDING_RATE_UNIT_SLOTS` (funding.rs:9): the rate is quoted per 9000 slots. -/

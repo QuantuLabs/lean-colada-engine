@@ -26,8 +26,9 @@ namespace RealSpec.BucketApply
 /-- The largest `u64`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
 
-/-- The error codes: `OperationSequenceMismatch` (75), `Overflow` (12). -/
+/-- The code of `ColadaError::OperationSequenceMismatch` (75). -/
 def SEQUENCE : Nat := 75
+/-- The code of `ColadaError::Overflow` (12). -/
 def OVERFLOW : Nat := 12
 
 /-- `candidate_enter_terminal_margin_vnext`: refused with `OperationSequenceMismatch` unless the

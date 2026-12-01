@@ -23,13 +23,15 @@ namespace RealSpec.Incident
 /-- The largest `u64`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
 
-/-- The error codes: `StateVersionMismatch` (35), the built-in `InvalidInstructionData`
-    (`2^32 + 1`), `OperationSequenceMismatch` (75), `ProtectiveSettlementNotEligible` (109),
-    `Overflow` (12). -/
+/-- The code of `ColadaError::StateVersionMismatch` (35). -/
 def STATE_VERSION : Nat := 35
+/-- The code of the built-in `ProgramError::InvalidInstructionData` (`2^32 + 1`). -/
 def INVALID_IX : Nat := 2 ^ 32 + 1
+/-- The code of `ColadaError::OperationSequenceMismatch` (75). -/
 def SEQUENCE : Nat := 75
+/-- The code of `ColadaError::ProtectiveSettlementNotEligible` (109). -/
 def NOT_ELIGIBLE : Nat := 109
+/-- The code of `ColadaError::Overflow` (12). -/
 def OVERFLOW : Nat := 12
 
 /-- `candidate_enter_non_oracle_incident_vnext`, its answer read as the margin's revision after the

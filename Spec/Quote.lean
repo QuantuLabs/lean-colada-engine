@@ -26,6 +26,7 @@ def INVALID_STATE : Nat := 11
 def VNEXT_ARITHMETIC : Nat := 58
 /-- `MatcherError::VNextInvariant`. -/
 def VNEXT_INVARIANT : Nat := 60
+/-- `u64::MAX`, the largest value of a Rust `u64`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
 
 /-- `inventory_widening_bps` (spread.rs:64): the inventory widening in bps,

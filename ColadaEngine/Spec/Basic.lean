@@ -24,8 +24,11 @@ def BPS : Nat := 10000
 /-- `COLLATERAL_FACTOR_BPS`: token margin is credited at 50 %. -/
 def CF_BPS : Nat := 5000
 
+/-- `u64::MAX`, the largest value of a Rust `u64`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
+/-- `u128::MAX`, the largest value of a Rust `u128`. -/
 def U128_MAX : Nat := 2 ^ 128 - 1
+/-- `U256::MAX`, the largest value of the engine's 256-bit integer. -/
 def U256_MAX : Nat := 2 ^ 256 - 1
 
 /-- `math.rs:5` `CollateralAtoms` (`u64`): a token collateral amount in the mint's smallest unit. -/

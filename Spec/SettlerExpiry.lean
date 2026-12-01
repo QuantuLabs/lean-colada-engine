@@ -31,10 +31,11 @@ def U64_MAX : Nat := 2 ^ 64 - 1
 /-- The largest `u32`. -/
 def U32_MAX : Nat := 2 ^ 32 - 1
 
-/-- The error codes: `CollateralProfileMismatch` (73), `OperationSequenceMismatch` (75),
-    `Overflow` (12). -/
+/-- The code of `ColadaError::CollateralProfileMismatch` (73). -/
 def PROFILE : Nat := 73
+/-- The code of `ColadaError::OperationSequenceMismatch` (75). -/
 def SEQUENCE : Nat := 75
+/-- The code of `ColadaError::Overflow` (12). -/
 def OVERFLOW : Nat := 12
 
 /-- The fields of a market margin account these functions read or write: the pending settler

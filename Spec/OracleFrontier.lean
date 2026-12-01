@@ -44,9 +44,11 @@ def leValue : List Nat → Nat
 /-- The bytes at `a..b`. -/
 def range (l : List Nat) (a b : Nat) : List Nat := (l.drop a).take (b - a)
 
-/-- `u16a`, `u32a`, `u64a` (frontier.rs:19-27): the little-endian value of 2, 4 or 8 bytes. -/
+/-- `u16a` (frontier.rs:19-27): the little-endian value of the 2 bytes at `a`. -/
 def u16 (l : List Nat) (a : Nat) : Nat := leValue (range l a (a + 2))
+/-- `u32a` (frontier.rs:19-27): the little-endian value of the 4 bytes at `a`. -/
 def u32 (l : List Nat) (a : Nat) : Nat := leValue (range l a (a + 4))
+/-- `u64a` (frontier.rs:19-27): the little-endian value of the 8 bytes at `a`. -/
 def u64 (l : List Nat) (a : Nat) : Nat := leValue (range l a (a + 8))
 
 /-- `zero` (frontier.rs:29): every byte is 0. -/

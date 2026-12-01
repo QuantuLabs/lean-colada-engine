@@ -36,7 +36,9 @@ def HOUR_MS : Nat := 3600000
 /-- `SECURE_P_MAX_Q32` (math.rs:526): the largest `u64` price in Q32. -/
 def P_MAX_Q32 : Nat := (2 ^ 64 - 1) * 2 ^ 32
 
+/-- `i64::MIN`, the smallest value of a Rust `i64`. -/
 def I64_MIN : Int := -2 ^ 63
+/-- `i64::MAX`, the largest value of a Rust `i64`. -/
 def I64_MAX : Int := 2 ^ 63 - 1
 
 /-- `SecureStepMode` (math.rs:529). -/

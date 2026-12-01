@@ -76,9 +76,11 @@ inductive DegErr
 /-- The largest `u64`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
 
-/-- The band multipliers in bps: 9,850 below and 10,150 above (1.5 % each way), 10,000 both in
+/-- The lower band multiplier of `degraded_close_price` in bps: 9,850 (1.5 % below), 10,000 in
     recovery. -/
 def floorBps (recovery : Bool) : Nat := if recovery then 10000 else 9850
+/-- The upper band multiplier of `degraded_close_price` in bps: 10,150 (1.5 % above), 10,000 in
+    recovery. -/
 def ceilBps (recovery : Bool) : Nat := if recovery then 10000 else 10150
 
 /-- The execution of `degraded_close_price` for the fill `f`: a buy at the larger of the fill and

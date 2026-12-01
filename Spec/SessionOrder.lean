@@ -22,6 +22,8 @@ A hand-written model: `Interface.Session` states the equality of the extracted f
 @[expose] public section
 namespace RealSpec.SessionOrder
 
+/-- The byte order of `pubkey_bytes_lt` (session.rs:197) and `market_tuple_lt` (session.rs:145):
+    the first position where the lists differ decides; `tie` when one runs out first. -/
 def lexLt (tie : Bool) : List Nat → List Nat → Bool
   | a :: l, b :: r => if a < b then true else if b < a then false else lexLt tie l r
   | _, _ => tie

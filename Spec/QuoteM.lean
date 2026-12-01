@@ -35,6 +35,7 @@ def INVALID_STATE : Nat := 11
 def VNEXT_ARITHMETIC : Nat := 58
 /-- `MatcherError::VNextInvariant`. -/
 def VNEXT_INVARIANT : Nat := 60
+/-- `u64::MAX`, the largest value of a Rust `u64`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
 
 /-- Ceiling division on naturals (`0` for a zero divisor). -/

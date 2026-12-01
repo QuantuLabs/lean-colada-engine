@@ -68,17 +68,21 @@ def ROW_LEN : Nat := 944
 def CONVERTER_FIXED : Nat := 1797
 /-- `a2::MODULE_LENS`: the module block length of each temporal kind 0 to 6. -/
 def MODULE_LENS : List Nat := [0, 192, 256, 320, 1280, 1280, 0]
-/-- `a2::H_N`, `a2::H_S`: the header bytes holding the counts of rows and of converter rows. -/
+/-- `a2::H_N`: the header byte holding the count of rows. -/
 def H_N : Nat := 649
+/-- `a2::H_S`: the header byte holding the count of converter rows. -/
 def H_S : Nat := 650
 /-- `a2::PROOF + a2::P_CONVERTER + a2::EV_FLAGS`: the flag byte of the converter's evidence record.
     -/
 def CONVERTER_EV_FLAGS : Nat := 776
 
-/-- Evidence flags (`a2::F_*`). -/
+/-- The evidence flag `a2::F_QUIET` (1). -/
 def F_QUIET : Nat := 1
+/-- The evidence flag `a2::F_SAMPLED` (2). -/
 def F_SAMPLED : Nat := 2
+/-- The evidence flag `a2::F_POINT` (4). -/
 def F_POINT : Nat := 4
+/-- The evidence flag `a2::F_SUPPORT` (8). -/
 def F_SUPPORT : Nat := 8
 
 /-! ## Descriptors -/
