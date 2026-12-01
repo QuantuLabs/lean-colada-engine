@@ -1,11 +1,24 @@
 /-
-  Headline theorems on the extracted codec of the cross bucket record (`state/cross.rs`,
-  `CrossBucketVNext`, 256 bytes), from `Interface.CrossBucketCodec` and `Props.CrossBucketCodec`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.CrossBucketCodec
 public import Interface.CodecVals
 public import Props.CrossBucketCodec
+
+/-!
+# Headline theorems on the extracted codec of the cross bucket record
+
+Headline theorems on the extracted codec of the cross bucket record (`state/cross.rs`,
+`CrossBucketVNext`, 256 bytes), from `Interface.CrossBucketCodec` and `Props.CrossBucketCodec`.
+
+The theorems take the `Refines` statements of `Interface.CrossBucketCodec` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

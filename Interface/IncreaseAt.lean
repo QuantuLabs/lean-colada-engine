@@ -1,17 +1,30 @@
 /-
-  Interface of the extracted `increase_entry_price` (`accounting/position.rs:266`) and
-  `candidate_increase_position_at` (`accounting/position.rs:305`), programs/engine at the release
-  tree 5b65de6c (engine tree 35112c97). They replace `candidate_increase_position` of
-  `Interface/Increase.lean`: the increase now takes a merged entry price, written as given when it
-  is not 0 and computed by `increase_entry_price` when it is 0. The position, the encoder
-  `PositionVNext::encode` and the three `U256` operations are read as in `Interface/Increase.lean`;
-  `Model.atZero` is the model of `Interface/Increase.lean` whose increase is
-  `candidate_increase_position_at` at a merged entry price of 0, so that the statements of
-  `Interface/Increase.lean`, and the headline theorems on them, hold of it (`Headline/IncreaseAt.lean`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.IncreaseExact
 public import Spec.IncreaseAt
+
+/-!
+# Interface of the extracted `increase_entry_price` and `candidate_increase_position_at`
+
+`increase_entry_price` (`accounting/position.rs:266`) and `candidate_increase_position_at`
+(`accounting/position.rs:305`), programs/engine at the release tree 5b65de6c (engine tree
+35112c97). They replace `candidate_increase_position` of `Interface/Increase.lean`: the increase
+now takes a merged entry price, written as given when it is not 0 and computed by
+`increase_entry_price` when it is 0. The position, the encoder `PositionVNext::encode` and the
+three `U256` operations are read as in `Interface/Increase.lean`; `Model.atZero` is the model of
+`Interface/Increase.lean` whose increase is `candidate_increase_position_at` at a merged entry price
+of 0, so that the statements of `Interface/Increase.lean`, and the headline theorems on them, hold
+of it (`Headline/IncreaseAt.lean`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

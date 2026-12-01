@@ -1,15 +1,30 @@
 /-
-  Headline theorems on the extracted session checks, from `Interface.Session` and the properties
-  in `Spec/SessionM.lean`, `Spec/SessionOrder.lean` and `Props/SessionOrder.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Session
 public import Props.SessionOrder
+
+/-!
+# Headline theorems on the extracted session checks
+
+Headline theorems on the extracted session checks, from `Interface.Session` and the properties
+in `Spec/SessionM.lean`, `Spec/SessionOrder.lean` and `Props/SessionOrder.lean`.
+
+Rust source: `session.rs` under `programs/engine/src` at commit 8f7606dd, as `Interface.Session`
+gives it.
+
+The theorems take the `Refines` statements of `Interface.Session` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
-open Aeneas Aeneas.Std Result
 
 namespace Headline.Session
-open Interface.Session RealSpec.SessionM RealSpec.SessionOrder
+open Aeneas Aeneas.Std Result Interface.Session RealSpec.SessionM RealSpec.SessionOrder
 
 variable {m : Model}
 

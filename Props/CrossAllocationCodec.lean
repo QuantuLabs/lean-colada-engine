@@ -1,11 +1,27 @@
 /-
-  The round trips of the cross allocation record on its specification (`Spec/CrossAllocationCodec.lean`):
-  `decode` of the bytes of a record that fits its Rust types and passes the check of `encode`
-  returns the record; bytes that `decode` accepts are the bytes of the record it returns, and that
-  record passes the check. Plain Lean.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.CrossAllocationCodec
+
+/-!
+# The round trips of the cross allocation record on its specification
+
+The round trips of the cross allocation record on its specification
+(`Spec/CrossAllocationCodec.lean`): `decode` of the bytes of a record that fits its Rust types and
+passes the check of `encode` returns the record; bytes that `decode` accepts are the bytes of the
+record it returns, and that record passes the check. Plain Lean.
+
+Rust source: `state/cross.rs` and `cross.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.CrossAllocationCodec` gives it.
+
+Proven on the specification only; `Headline.CrossAllocationCodec` states them on the extracted
+functions.
+-/
+
 @[expose] public section
 
 namespace Props.CrossAllocationCodec
@@ -22,7 +38,8 @@ theorem seg_triple1 (a b c : Nat) : seg [a, b, c] 1 1 = [b] := rfl
 theorem seg_triple2 (a b c : Nat) : seg [a, b, c] 2 1 = [c] := rfl
 
 /-- A one-byte segment inside the bytes is the list of its first element. -/
-theorem seg_one (b : List Nat) (i : Nat) (h : i + 1 ≤ b.length) : seg b i 1 = [(seg b i 1).headD 0] := by
+theorem seg_one (b : List Nat) (i : Nat) (h : i + 1 ≤ b.length) : seg b i 1 =
+    [(seg b i 1).headD 0] := by
   have hl := seg_length b i 1 h
   match hs : seg b i 1, hl with
   | [x], _ => rfl

@@ -1,19 +1,32 @@
 /-
-  Hand specification of `plan_terminal_collect_vnext` (accounting/terminal.rs:62) at the program
-  source f1d121a7 (engine tree 7da52968): the collect of a position in a market whose terminal
-  phase is collecting. Its steps are those of a live close (`Spec/LiveClose.lean`) without the
-  claims payout: the bindings, the sequence (the margin `Settled`, the solvency account `Terminal`
-  and `Collecting` with no terminal values recorded yet, one open unsettled position in the
-  bucket), the position's shape, the allocation, the vault ledger read at the recognized atoms,
-  the bucket's claims, the owner's loss and gross credit, the funded loss, the price band of the
-  solvency account's last joint observation, the final debit of the loss on the atoms the owner
-  holds (allocated plus free, at most the recognized atoms), the removal of the position from the
-  market's live liability at the solvency account's cumulative funding index; the gross credit is
-  added to the terminal positive total, and nothing is paid. Integers, no extracted code. A
-  refusal is the code of its error.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.LiveClose
+
+/-!
+# Hand specification of `plan_terminal_collect_vnext`
+
+Hand specification of `plan_terminal_collect_vnext` (accounting/terminal.rs:62) at the program
+source f1d121a7 (engine tree 7da52968): the collect of a position in a market whose terminal
+phase is collecting. Its steps are those of a live close (`Spec/LiveClose.lean`) without the
+claims payout: the bindings, the sequence (the margin `Settled`, the solvency account `Terminal`
+and `Collecting` with no terminal values recorded yet, one open unsettled position in the
+bucket), the position's shape, the allocation, the vault ledger read at the recognized atoms,
+the bucket's claims, the owner's loss and gross credit, the funded loss, the price band of the
+solvency account's last joint observation, the final debit of the loss on the atoms the owner
+holds (allocated plus free, at most the recognized atoms), the removal of the position from the
+market's live liability at the solvency account's cumulative funding index; the gross credit is
+added to the terminal positive total, and nothing is paid. Integers, no extracted code. A
+refusal is the code of its error.
+
+A hand-written model: `Interface.TerminalCollect` states the equality of the extracted functions
+with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.TerminalCollect

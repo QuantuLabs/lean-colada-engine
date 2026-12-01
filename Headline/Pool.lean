@@ -1,9 +1,25 @@
 /-
-  Headline theorems on the extracted LP pool functions, from `Interface.Pool` and the
-  specifications of `Spec/PoolM.lean`, `Spec/PoolFeeM.lean` and `Spec/PoolCountM.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Pool
+
+/-!
+# Headline theorems on the extracted LP pool functions
+
+Headline theorems on the extracted LP pool functions, from `Interface.Pool` and the
+specifications of `Spec/PoolM.lean`, `Spec/PoolFeeM.lean` and `Spec/PoolCountM.lean`.
+
+Rust source: `accounting/pool.rs` and `state/accounts.rs` under `programs/engine/src` at commit
+d8a4d29f, as `Interface.Pool` gives it.
+
+The theorems take the `Refines` statements of `Interface.Pool` as hypotheses; the extracted code and
+the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -69,7 +85,8 @@ theorem checkpoint_then_pending (h : Refines m) {p : m.Pos} {acc : Std.U128}
   rw [hx] at he
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Result.ok_injective he)
   unfold checkpointFees at hr hc hp
-  generalize hq : pendingClaim (m.shares p).val (m.pending p).val (m.checkpoint p) acc.val = q at hr hc hp
+  generalize hq : pendingClaim (m.shares p).val (m.pending p).val (m.checkpoint p) acc.val = q
+      at hr hc hp
   cases q with
   | error e => cases hr
   | ok x =>

@@ -1,14 +1,22 @@
 /-
-  Margin requirements and the admission table of margin pairs.
-  Rust source: colada-engine/src/margin.rs (whole file).
-
-  Integer widths. Every parameter is a `Nat` (or an `Int` for the Rust `i64`) holding the value
-  of the Rust parameter, so it lies in the range of its Rust type (`u64`, `u16`, `i64`); the
-  theorems state that range as a hypothesis wherever it matters. Intermediate Rust values are
-  computed exactly in `Nat` and every Rust check (`checked_mul`, `checked_add`, `try_from`) is
-  reproduced against the bound of the width the Rust uses at that point.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 import ColadaEngine.Spec.Basic
+
+/-!
+# Margin requirements and the admission table of margin pairs
+
+Rust source: colada-engine/src/margin.rs (whole file).
+
+Integer widths. Every parameter is a `Nat` (or an `Int` for the Rust `i64`) holding the value
+of the Rust parameter, so it lies in the range of its Rust type (`u64`, `u16`, `i64`); the
+theorems state that range as a hypothesis wherever it matters. Intermediate Rust values are
+computed exactly in `Nat` and every Rust check (`checked_mul`, `checked_add`, `try_from`) is
+reproduced against the bound of the width the Rust uses at that point.
+-/
 
 namespace ColadaEngine
 
@@ -19,7 +27,8 @@ open Margin (U16_MAX)
 /-- Decidable equality of results, so that `decide` can check the Rust test vectors. -/
 instance Margin.decEqExcept {ε α : Type} [DecidableEq ε] [DecidableEq α] : DecidableEq (Except ε α)
   | .ok a, .ok b => if h : a = b then isTrue (h ▸ rfl) else isFalse (fun e => h (Except.ok.inj e))
-  | .error a, .error b => if h : a = b then isTrue (h ▸ rfl) else isFalse (fun e => h (Except.error.inj e))
+  | .error a, .error b => if h : a = b then isTrue (h ▸ rfl)
+      else isFalse (fun e => h (Except.error.inj e))
   | .ok _, .error _ => isFalse (by intro h; cases h)
   | .error _, .ok _ => isFalse (by intro h; cases h)
 
@@ -96,7 +105,8 @@ def isMarginPairAdmissible (initialMarginBps maintenanceMarginBps : Nat) (oracle
       && initialMarginBps == TIER1_INITIAL_MARGIN_BPS
       && maintenanceMarginBps == TIER1_MAINTENANCE_MARGIN_BPS
 
-/-! Vectors from colada-engine/tests/margin.rs and tests/kani_margin.rs `margin_requirement_boundaries`. -/
+/-! Vectors from colada-engine/tests/margin.rs and tests/kani_margin.rs
+    `margin_requirement_boundaries`. -/
 
 example : marginRequirementCeil 0 U16_MAX = .ok 0 := by decide
 example : marginRequirementCeil 1 1 = .ok 1 := by decide

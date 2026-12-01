@@ -1,18 +1,28 @@
 /-
-  Hand specification of unextracted wrapper code: the net exposure test in `open_finalize`
-  (programs/colada-wrapper, `instructions/collateral_vnext.rs`:3326-3352, at the program candidate
-  d8a4d29f), read from the wrapper source. Nothing here is extracted and the wrapper is not
-  translated. The wrapper reads the market's floor `raw` (bps of the backing, 16 bits, market
-  bytes 456..458) and reads 0 as `NET_FLOOR_DEFAULT_BPS` (500); when the limit read is 10,000 or
-  more it skips the test; otherwise it refuses the open with `NetExposureLimitExceeded` (131) when
-  `net_exposure_within_limit` at the limit read answers false and
-  `net_exposure_above_floor_allowed` answers false too (that call runs when the call at the limit
-  read answered false, and reads the same backing field). The test runs when the open has no secure step
-  (`secure_next` is none), and not otherwise; `buy` is `signed_delta_quote_e6 > 0`. `gate65` is the
-  test as the wrapper wrote it at the program candidate 65ad1449: 0 read as 1,000, one call.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.NetFloorM
+
+/-!
+# Hand specification of the net exposure test of `open_finalize`
+
+Hand specification of unextracted wrapper code: the net exposure test in `open_finalize`
+(programs/colada-wrapper, `instructions/collateral_vnext.rs`:3326-3352, at the program candidate
+d8a4d29f), read from the wrapper source. Nothing here is extracted and the wrapper is not
+translated. The wrapper reads the market's floor `raw` (bps of the backing, 16 bits, market
+bytes 456..458) and reads 0 as `NET_FLOOR_DEFAULT_BPS` (500); when the limit read is 10,000 or
+more it skips the test; otherwise it refuses the open with `NetExposureLimitExceeded` (131) when
+`net_exposure_within_limit` at the limit read answers false and
+`net_exposure_above_floor_allowed` answers false too (that call runs when the call at the limit
+read answered false, and reads the same backing field). The test runs when the open has no secure
+step (`secure_next` is none), and not otherwise; `buy` is `signed_delta_quote_e6 > 0`. `gate65` is
+the test as the wrapper wrote it at the program candidate 65ad1449: 0 read as 1,000, one call.
+-/
+
 @[expose] public section
 
 namespace RealSpec.WrapperNetGate

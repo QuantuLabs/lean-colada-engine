@@ -1,11 +1,24 @@
 /-
-  Headline theorems on the two position readers of `state/matcher.rs`, from
-  `Interface.MatcherPositionCodec` and `Props/MatcherPositionCodec.lean`: what each decoder accepts and returns,
-  each refusal with its condition, and what an accepted locator or position satisfies.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.MatcherPositionCodec
 public import Props.MatcherPositionCodec
+
+/-!
+# Headline theorems on the two position readers of `state/matcher.rs`
+
+Headline theorems on the two position readers of `state/matcher.rs`, from
+`Interface.MatcherPositionCodec` and `Props/MatcherPositionCodec.lean`: what each decoder accepts
+and returns, each refusal with its condition, and what an accepted locator or position satisfies.
+
+The theorems take the `Refines` statements of `Interface.MatcherPositionCodec` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -16,7 +29,8 @@ open Interface Spec.CodecBytes Spec.MatcherPositionCodec
 
 /-- The locator decoder accepts exactly the data that has a byte 378 and passes the lifecycle
     checks and the shape checks on the status. -/
-theorem locator_accepts {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
+theorem locator_accepts {m : MatcherPositionCodec.Model}
+    (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
     (s : Std.U8) :
     (∃ x, m.locatorDecode b s = ok (.Ok x)) ↔
       378 < b.val.length ∧ lifecycleBad (b.val.map (·.val)) s.val = false ∧
@@ -33,7 +47,8 @@ theorem locator_accepts {m : MatcherPositionCodec.Model} (h : MatcherPositionCod
 
 /-- The locator the decoder returns reads as the fields at their offsets: the trading session at
     304, the authorization lane at 336, the lane sequence at 368, the lane id at 376. -/
-theorem locator_fields {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
+theorem locator_fields {m : MatcherPositionCodec.Model}
+    (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
     (s : Std.U8) (x : m.L) (hx : m.locatorDecode b s = ok (.Ok x)) :
     m.viewL x = locatorFields (b.val.map (·.val)) := by
   obtain ⟨-, -, -, hf⟩ := (Props.MatcherPositionCodec.locatorDecode_ok_iff _ _ _).1
@@ -49,7 +64,8 @@ theorem locator_refuses_length {m : MatcherPositionCodec.Model} (h : MatcherPosi
 
 /-- Then data that fails a lifecycle check on the status: refused with `VNextAccountReserved`
     (43). -/
-theorem locator_refuses_lifecycle {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.Refines m)
+theorem locator_refuses_lifecycle {m : MatcherPositionCodec.Model}
+    (h : MatcherPositionCodec.Refines m)
     (b : Slice Std.U8) (s : Std.U8) (hl : 378 < b.val.length)
     (hb : lifecycleBad (b.val.map (·.val)) s.val = true) :
     ∃ e, m.locatorDecode b s = ok (.Err e) ∧ m.code e = VNEXT_ACCOUNT_RESERVED :=
@@ -68,7 +84,8 @@ theorem locator_refuses_shape {m : MatcherPositionCodec.Model} (h : MatcherPosit
 
 /-- With status 2 the locator returned has a nonzero trading session, a nonzero authorization
     lane, and the two differ. -/
-theorem locator_open {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
+theorem locator_open {m : MatcherPositionCodec.Model}
+    (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
     (s : Std.U8) (x : m.L) (hx : m.locatorDecode b s = ok (.Ok x)) (hs : s.val = 2) :
     (m.viewL x).trading_session ≠ zeros 32 ∧ (m.viewL x).authorization_lane ≠ zeros 32 ∧
       (m.viewL x).trading_session ≠ (m.viewL x).authorization_lane := by
@@ -78,7 +95,8 @@ theorem locator_open {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.
 
 /-- With another status the locator returned is zero: both keys zero, lane sequence and lane id
     0. -/
-theorem locator_closed {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
+theorem locator_closed {m : MatcherPositionCodec.Model}
+    (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
     (s : Std.U8) (x : m.L) (hx : m.locatorDecode b s = ok (.Ok x)) (hs : s.val ≠ 2) :
     (m.viewL x).trading_session = zeros 32 ∧ (m.viewL x).authorization_lane = zeros 32 ∧
       (m.viewL x).authorization_lane_sequence = 0 ∧ (m.viewL x).authorization_lane_id = 0 := by
@@ -89,7 +107,8 @@ theorem locator_closed {m : MatcherPositionCodec.Model} (h : MatcherPositionCode
 /-- Data the locator decoder accepts: the pending byte 378 is 0 or 1, there are at least 416
     bytes, bytes 414..416 are zero, and byte 413 holds the flags (bit 0 for a nonzero pending byte,
     bit 1 for a nonzero forced-close kind byte 379). -/
-theorem locator_basic {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
+theorem locator_basic {m : MatcherPositionCodec.Model}
+    (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
     (s : Std.U8) (x : m.L) (hx : m.locatorDecode b s = ok (.Ok x)) :
     byte (b.val.map (·.val)) 378 ≤ 1 ∧ 416 ≤ b.val.length ∧
       seg (b.val.map (·.val)) 414 2 = zeros 2 ∧
@@ -130,7 +149,8 @@ theorem locator_pending_open {m : MatcherPositionCodec.Model} (h : MatcherPositi
 
 /-- Accepted, pending, status 3: a nonzero terminal nonce, a zero final nonce, a nonzero closed
     slot. -/
-theorem locator_pending_closing {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.Refines m)
+theorem locator_pending_closing {m : MatcherPositionCodec.Model}
+    (h : MatcherPositionCodec.Refines m)
     (b : Slice Std.U8) (s : Std.U8) (x : m.L) (hx : m.locatorDecode b s = ok (.Ok x))
     (hs : s.val = 3) (hp : byte (b.val.map (·.val)) 378 ≠ 0) :
     u64 (b.val.map (·.val)) 288 ≠ 0 ∧ u64 (b.val.map (·.val)) 280 = 0 ∧
@@ -154,7 +174,8 @@ theorem locator_pending_final {m : MatcherPositionCodec.Model} (h : MatcherPosit
     discriminator `posclv16`, the version 1, bytes 11..16 zero), with bytes 244..248 zero, an
     accrued byte 412 of at most 1, a status byte 9 of at most 5, that the locator decoder accepts
     on that status, and whose fields pass the forced-close checks. -/
-theorem decode_accepts {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8) :
+theorem decode_accepts {m : MatcherPositionCodec.Model}
+    (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8) :
     (∃ x, m.decode b = ok (.Ok x)) ↔
       header (b.val.map (·.val)) = true ∧ seg (b.val.map (·.val)) 244 4 = zeros 4 ∧
         byte (b.val.map (·.val)) 412 ≤ 1 ∧ byte (b.val.map (·.val)) 9 ≤ 5 ∧
@@ -170,8 +191,10 @@ theorem decode_accepts {m : MatcherPositionCodec.Model} (h : MatcherPositionCode
       ((Props.MatcherPositionCodec.decode_ok_iff _ _).2 ⟨h1, h2, h3, h4, h5, h6, rfl⟩)
     exact ⟨x, hx⟩
 
-/-- The position `decode` returns reads as the fields at their offsets (`Spec.MatcherPositionCodec.fields`). -/
-theorem decode_fields {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
+/-- The position `decode` returns reads as the fields at their offsets
+    (`Spec.MatcherPositionCodec.fields`). -/
+theorem decode_fields {m : MatcherPositionCodec.Model}
+    (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
     (x : m.P) (hx : m.decode b = ok (.Ok x)) : m.view x = fields (b.val.map (·.val)) := by
   obtain ⟨-, -, -, -, -, -, hf⟩ :=
     (Props.MatcherPositionCodec.decode_ok_iff _ _).1 ((h.decode b).ok_spec hx)
@@ -180,7 +203,8 @@ theorem decode_fields {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec
 /-- A position `decode` returns has a status of at most 5; the data passes the lifecycle checks
     and the locator-shape checks on that status, and the position passes the forced-close
     checks. -/
-theorem decode_checks {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
+theorem decode_checks {m : MatcherPositionCodec.Model}
+    (h : MatcherPositionCodec.Refines m) (b : Slice Std.U8)
     (x : m.P) (hx : m.decode b = ok (.Ok x)) :
     (m.view x).status ≤ 5 ∧ lifecycleBad (b.val.map (·.val)) (m.view x).status = false ∧
       locatorShape (locatorFields (b.val.map (·.val))) (m.view x).status = true ∧
@@ -220,7 +244,8 @@ theorem decode_refuses_length {m : MatcherPositionCodec.Model} (h : MatcherPosit
   (h.decode b).spec_err (Props.MatcherPositionCodec.decode_length _ (by simpa using hl))
 
 /-- 416 bytes not starting with `posclv16`: refused with `VNextAccountDiscriminator` (41). -/
-theorem decode_refuses_discriminator {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.Refines m)
+theorem decode_refuses_discriminator {m : MatcherPositionCodec.Model}
+    (h : MatcherPositionCodec.Refines m)
     (b : Slice Std.U8) (hl : b.val.length = 416) (hd : seg (b.val.map (·.val)) 0 8 ≠ DISC) :
     ∃ e, m.decode b = ok (.Err e) ∧ m.code e = VNEXT_ACCOUNT_DISCRIMINATOR :=
   (h.decode b).spec_err (Props.MatcherPositionCodec.decode_discriminator _ (by simpa using hl) hd)
@@ -233,7 +258,8 @@ theorem decode_refuses_version {m : MatcherPositionCodec.Model} (h : MatcherPosi
   (h.decode b).spec_err (Props.MatcherPositionCodec.decode_version _ (by simpa using hl) hd h8)
 
 /-- Then a nonzero byte in 11..16: refused with `VNextAccountReserved` (43). -/
-theorem decode_refuses_reserved {m : MatcherPositionCodec.Model} (h : MatcherPositionCodec.Refines m)
+theorem decode_refuses_reserved {m : MatcherPositionCodec.Model}
+    (h : MatcherPositionCodec.Refines m)
     (b : Slice Std.U8) (hl : b.val.length = 416) (hd : seg (b.val.map (·.val)) 0 8 = DISC)
     (h8 : seg (b.val.map (·.val)) 8 1 = [1]) (hz : seg (b.val.map (·.val)) 11 5 ≠ zeros 5) :
     ∃ e, m.decode b = ok (.Err e) ∧ m.code e = VNEXT_ACCOUNT_RESERVED :=

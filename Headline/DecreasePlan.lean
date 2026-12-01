@@ -1,11 +1,27 @@
 /-
-  Headline theorems on the extracted `apply_live_decrease_position_plan` (programs/engine at commit
-  d8a4d29f), from `Interface.DecreasePlan` and the properties in `Props/DecreasePlan.lean` and
-  `Props/Decrease.lean`. A returned candidate is read through the fields the decrease reads (`pos`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.DecreasePlan
 public import Props.DecreasePlan
+
+/-!
+# Headline theorems on the extracted `apply_live_decrease_position_plan`
+
+Headline theorems on the extracted `apply_live_decrease_position_plan` (programs/engine at commit
+d8a4d29f), from `Interface.DecreasePlan` and the properties in `Props/DecreasePlan.lean` and
+`Props/Decrease.lean`. A returned candidate is read through the fields the decrease reads (`pos`).
+
+Rust source: `accounting/close.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.DecreasePlan` gives it.
+
+The theorems take the `Refines` statements of `Interface.DecreasePlan` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

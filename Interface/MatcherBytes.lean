@@ -1,11 +1,24 @@
 /-
-  Interface of the extracted byte helpers of `state/matcher.rs` that `Interface/Codec.lean` does
-  not state, programs/engine at commit 8f7606dd: `custom`, `array::<N>`, `zeros`, `header` and
-  `put`. `MatcherError` is abstract, read through the number of each variant (`e as u32`); the
-  four variants that `header` and `array` return are named in the model.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.StateBytes
+
+/-!
+# Interface of the byte helpers of `state/matcher.rs` not stated in `Interface.Codec`
+
+Interface of the extracted byte helpers of `state/matcher.rs` that `Interface/Codec.lean` does
+not state, programs/engine at commit 8f7606dd: `custom`, `array::<N>`, `zeros`, `header` and
+`put`. `MatcherError` is abstract, read through the number of each variant (`e as u32`); the
+four variants that `header` and `array` return are named in the model.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

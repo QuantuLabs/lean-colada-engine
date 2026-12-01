@@ -1,9 +1,19 @@
 /-
-  Bytes of an account as plain numbers, for the hand specifications of the account codecs of
-  `state/accounts.rs` (`Spec/MarginCodecM.lean`, `Spec/BucketCodecM.lean`): little-endian lists,
-  ranges of bytes, and the write of a range in place. Plain Lean, no extracted code.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Specification of the bytes of an account as plain numbers
+
+Bytes of an account as plain numbers, for the hand specifications of the account codecs of
+`state/accounts.rs` (`Spec/MarginCodecM.lean`, `Spec/BucketCodecM.lean`): little-endian lists,
+ranges of bytes, and the write of a range in place. Plain Lean, no extracted code.
+-/
+
 @[expose] public section
 
 namespace Spec.ByteLayoutM

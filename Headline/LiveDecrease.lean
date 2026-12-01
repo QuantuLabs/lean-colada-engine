@@ -1,10 +1,26 @@
 /-
-  Headline theorems on the extracted live decrease planner `plan_live_decrease`, from
-  `Interface.LiveDecrease` and the specification of `Spec/LiveDecrease.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.LiveDecrease
 public import Headline.LiveClose
+
+/-!
+# Headline theorems on the extracted live decrease planner `plan_live_decrease`
+
+Headline theorems on the extracted live decrease planner `plan_live_decrease`, from
+`Interface.LiveDecrease` and the specification of `Spec/LiveDecrease.lean`.
+
+Rust source: `accounting/close.rs` under `programs/engine/src` at commit f1d121a7, as
+`Interface.LiveDecrease` gives it.
+
+The theorems take the `Refines` statements of `Interface.LiveDecrease` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

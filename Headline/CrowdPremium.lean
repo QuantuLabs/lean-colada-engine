@@ -1,20 +1,36 @@
 /-
-  Headline theorems on the crowd premium of `accounting/solvency.rs` at the program source 5b65de6c
-  (engine tree 35112c97), from `Spec/CrowdPremium.lean`, and carried to the extraction through
-  `Interface.CrowdPremium`. With `z = max(0, value(A) − H)` the excess of a lead `A` over the free
-  lead `H` (values rounded down) and `D = divisor × max(F, 1)`: the premium is
-  `floor(z1² / D) − floor(z0² / D)`; it is 0 on the exempt paths, on the early returns, whenever
-  the lead does not grow and whenever the lead after is worth at most `H`; the early returns are
-  sound (a trade that adds at most `notional` of value would pay 0 in full); it grows with the
-  base after; it is refused (36) exactly when the lead and its excess grow and `z1 ≥ 2^55` or the
-  premium is `2^64` or more; a sequence of fills at a fixed `D` pays a telescoping sum, exactly
-  `floor(z_end² / D) − floor(z_start² / D)` when the excess only grows (the same as one fill), at
-  least that in any order, within one atom of the exact area `(z_end² − z_start²) / D`. Every
-  theorem on `AtIn`, `after` and `premiumAt` holds for every shift and every divisor; `premium`
-  is `premiumAt` at the shipped shift 0 and divisor 2.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.CrowdPremium
+
+/-!
+# Headline theorems on the crowd premium
+
+Stated on `Spec/CrowdPremium.lean` and carried to the extraction through
+`Interface.CrowdPremium` (`accounting/solvency.rs` at the program source 5b65de6c, engine tree
+35112c97). With `z = max(0, value(A) − H)` the excess of a lead `A` over the free lead `H` (values
+rounded down) and `D = divisor × max(F, 1)`: the premium is `floor(z1² / D) − floor(z0² / D)`; it
+is 0 on the exempt paths, on the early returns, whenever the lead does not grow and whenever the
+lead after is worth at most `H`; the early returns are sound (a trade that adds at most `notional`
+of value would pay 0 in full); it grows with the base after; it is refused (36) exactly when the
+lead and its excess grow and `z1 ≥ 2^55` or the premium is `2^64` or more; a sequence of fills at
+a fixed `D` pays a telescoping sum, exactly `floor(z_end² / D) − floor(z_start² / D)` when the
+excess only grows (the same as one fill), at least that in any order, within one atom of the
+exact area `(z_end² − z_start²) / D`. Every theorem on `AtIn`, `after` and `premiumAt` holds for
+every shift and every divisor; `premium` is `premiumAt` at the shipped shift 0 and divisor 2.
+
+Rust source: `accounting/solvency.rs` under `programs/engine/src` at commit 5b65de6c, as
+`Interface.CrowdPremium` gives it.
+
+The theorems on the extraction take the `Refines` statements of `Interface.CrowdPremium` as
+hypotheses; the extracted code and the proofs that it satisfies them are kept outside this
+repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -78,7 +94,8 @@ theorem cost_eq (i : AtIn) (oa : Nat) :
       (pointValue i.leadBefore i.point - i.free) * (pointValue i.leadBefore i.point - i.free) /
         (i.divisor * max i.floor 1) := rfl
 
-theorem leadAfter_mono (i : AtIn) {oa oa' : Nat} (h : oa ≤ oa') : i.leadAfter oa ≤ i.leadAfter oa' := by
+theorem leadAfter_mono (i : AtIn) {oa oa' : Nat}
+    (h : oa ≤ oa') : i.leadAfter oa ≤ i.leadAfter oa' := by
   unfold AtIn.leadAfter; omega
 
 theorem excessAfter_mono (i : AtIn) {oa oa' : Nat} (h : oa ≤ oa') :
@@ -300,8 +317,8 @@ theorem premiumAt_error (i : AtIn) (g : Nat → Except Nat Nat) (e : Nat) :
         · cases h2
         · cases h2; exact h3
 
-/-- Every premium `premiumAt` charges is 0 on an early return, else `floor(z1² / D) − floor(z0² / D)`
-    of the closure's answer. -/
+/-- Every premium `premiumAt` charges is 0 on an early return, else
+    `floor(z1² / D) − floor(z0² / D)` of the closure's answer. -/
 theorem premiumAt_ok (i : AtIn) (g : Nat → Except Nat Nat) {p b : Nat}
     (h : premiumAt i g = .ok (p, b)) :
     (∃ r, i.early = some r ∧ p = 0 ∧ b = 0) ∨
@@ -626,8 +643,8 @@ theorem extracted_at_after (side : m.S) (gross_base : Std.U128) (gross_entry : S
   rw [premiumAt_late _ _ he] at hr
   exact hr
 
-/-- On the extraction: `crowd_premium_quote_e6` off its exempt paths is `crowd_premium_quote_e6_at`'s
-    specification at the shipped shift 0 and divisor 2. -/
+/-- On the extraction: `crowd_premium_quote_e6` off its exempt paths is
+    `crowd_premium_quote_e6_at`'s specification at the shipped shift 0 and divisor 2. -/
 theorem extracted_premium (s : m.M) (buy : Bool) (notional point backing : Std.U64)
     (field_bps : Std.U16) (certified : Bool) (own_after : T0) (c : core.result.Result Std.U128 m.E)
     (hf : ¬ 10000 ≤ field_bps.val) (hs : m.secure s = false)
@@ -733,7 +750,8 @@ theorem extracted_at_within_free (side : m.S) (gross_base : Std.U128) (gross_ent
     ∃ r, m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
       field_bps certified own_after shift divisor = ok (.Ok r) ∧ rd r = (0, v.val) :=
   Interface.Refines.spec_ok (extracted_at_after hm inst side gross_base gross_entry buy notional
-    point backing field_bps certified own_after shift divisor v hs hd he hc) (after_within_free _ hw)
+    point backing field_bps certified own_after shift divisor v hs hd he hc)
+        (after_within_free _ hw)
 
 /-- On the extraction, no early return, the closure answering `v`: every `Ok (p, b)` answer of
     `crowd_premium_quote_e6_at` has `p = floor(z1² / D) − floor(z0² / D)` and `b = v`. -/
@@ -805,7 +823,8 @@ theorem extracted_at_mono (side : m.S) (gross_base : Std.U128) (gross_entry : St
     (∀ e, m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point backing
         field_bps certified own_after shift divisor = ok (.Err e) →
       ∃ e', m.crowd_premium_quote_e6_at inst side gross_base gross_entry buy notional point
-        backing field_bps certified own_after' shift divisor = ok (.Err e') ∧ m.code e' = m.code e) := by
+        backing field_bps certified own_after' shift divisor = ok (.Err e') ∧
+            m.code e' = m.code e) := by
   have hr := extracted_at_after hm inst side gross_base gross_entry buy notional point backing
     field_bps certified own_after shift divisor v hs hd he hc
   have hr' := extracted_at_after hm inst side gross_base gross_entry buy notional point backing

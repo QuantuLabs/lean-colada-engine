@@ -1,12 +1,28 @@
 /-
-  Headline theorems on `degraded_close_price`, `liquidation_reward_cap_atoms`,
-  `closeout_capacity_sufficient_vnext` and `candidate_open_pool_fee`, from
-  `Interface.ConvertCallers` and the closed forms of `Props/ConvertWide.lean`: no hypothesis on
-  what a conversion or a fill answers.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.ConvertCallers
 public import Headline.ConvertWide
+
+/-!
+# Headline theorems on `degraded_close_price`
+
+Headline theorems on `degraded_close_price`, `liquidation_reward_cap_atoms`,
+`closeout_capacity_sufficient_vnext` and `candidate_open_pool_fee`, from
+`Interface.ConvertCallers` and the closed forms of `Props/ConvertWide.lean`: no hypothesis on
+what a conversion or a fill answers.
+
+Rust source: `accounting/close.rs`, `accounting/liquidation.rs` and `accounting/position.rs` under
+`programs/engine/src` at commit d8a4d29f, as `Interface.ConvertCallers` gives it.
+
+The theorems take the `Refines` statements of `Interface.ConvertCallers` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -56,7 +72,8 @@ theorem u64_lt (x : Std.U64) : x.val < 2 ^ 162 := by
   have h := u64_le x; unfold U64_MAX at h; omega
 
 /-- A fee share of a `u64` notional at `u16` rates is below `2^162`. -/
-theorem share_lt (n : Std.U64) (tf ps : Std.U16) : n.val * tf.val / 1000000 * ps.val / 10000 < 2 ^ 162 := by
+theorem share_lt (n : Std.U64) (tf ps : Std.U16) : n.val * tf.val / 1000000 * ps.val / 10000 <
+    2 ^ 162 := by
   have hn := u64_le n
   have ht := tf.hBounds
   have hp := ps.hBounds

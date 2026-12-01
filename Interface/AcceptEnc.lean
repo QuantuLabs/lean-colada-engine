@@ -1,14 +1,27 @@
 /-
-  `candidate_accept_joint_observation_secure_vnext` (`accounting/solvency.rs:130`, programs/engine
-  at d8a4d29f) with the solvency encoder `MarketSolvencyVNext::encode` (`state/accounts.rs:541`) it
-  calls, on the account, on the candidate and on the commit, translated with it. The encoder checks
-  an account with `validate_intrinsic`, read through its answer (`intrinsic`), then its last joint
-  observation with `JointObservationVNext::validate_common`, read through its answer
-  (`observation`); it writes the bytes `img` of an account exactly when both pass, and refuses the
-  others with `InvalidAccountData` (`2^32 + 2`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Accept
+
+/-!
+# Interface of `candidate_accept_joint_observation_secure_vnext` with its encoder
+
+`candidate_accept_joint_observation_secure_vnext` (`accounting/solvency.rs:130`, programs/engine
+at d8a4d29f) with the solvency encoder `MarketSolvencyVNext::encode` (`state/accounts.rs:541`) it
+calls, on the account, on the candidate and on the commit, translated with it. The encoder checks
+an account with `validate_intrinsic`, read through its answer (`intrinsic`), then its last joint
+observation with `JointObservationVNext::validate_common`, read through its answer
+(`observation`); it writes the bytes `img` of an account exactly when both pass, and refuses the
+others with `InvalidAccountData` (`2^32 + 2`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

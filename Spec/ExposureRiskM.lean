@@ -1,11 +1,23 @@
 /-
-  Module copy of the hand specification `Spec/ExposureRisk.lean`
-  (`feed_oi_risk_total` and `beta_limit_quote_e6`, `exposure.rs`),
-  for the Lean `module` proofs: the same declarations word for word, in the namespace
-  `RealSpec.ExposureRiskM`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.ExposureM
+
+/-!
+# Specification of `feed_oi_risk_total` and `beta_limit_quote_e6` (module copy)
+
+Module copy of the hand specification `Spec/ExposureRisk.lean`
+(`feed_oi_risk_total` and `beta_limit_quote_e6`, `exposure.rs`),
+for the Lean `module` proofs: the same declarations word for word, in the namespace
+`RealSpec.ExposureRiskM`.
+
+A hand-written model: `Interface.Exposure` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.ExposureRiskM

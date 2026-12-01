@@ -1,15 +1,28 @@
 /-
-  The live liability of `accounting::solvency` at commit d8a4d29f: `live_upper` (solvency.rs:485),
-  `compute_live_upper` (:467), `select_live_upper` (:558), `aggregate_from_solvency` (:412) and the
-  four candidates `candidate_observe_live_liability` (:583), `candidate_open_live_liability`
-  (:599), `candidate_remove_live_liability` (:656) and `candidate_resize_live_liability` (:696).
-  For each one, its signature and what it returns on every input: the function of
-  `RealSpec.LiveLiability` of the same name, errors read as codes. A solvency account is read as
-  `Solv`, a position as `Pos`, a candidate as `Cand`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.LiveLiability
+
+/-!
+# Interface of the live liability of `accounting::solvency`
+
+The live liability of `accounting::solvency` at commit d8a4d29f: `live_upper` (solvency.rs:485),
+`compute_live_upper` (:467), `select_live_upper` (:558), `aggregate_from_solvency` (:412) and the
+four candidates `candidate_observe_live_liability` (:583), `candidate_open_live_liability`
+(:599), `candidate_remove_live_liability` (:656) and `candidate_resize_live_liability` (:696).
+For each one, its signature and what it returns on every input: the function of
+`RealSpec.LiveLiability` of the same name, errors read as codes. A solvency account is read as
+`Solv`, a position as `Pos`, a candidate as `Cand`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

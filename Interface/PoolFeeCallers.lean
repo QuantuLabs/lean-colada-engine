@@ -1,12 +1,25 @@
 /-
-  Interface of the two callers of the Open fee in `accounting/position.rs`, CANDIDATE
-  programs/engine at commit c28dc4d3: `candidate_open_allocation_with_pool_fee` (position.rs:103)
-  and `candidate_increase_allocation_with_pool_fee` (position.rs:190). What a successful call
-  returns is what `candidate_open_pool_fee` returns on an allocation candidate, so the statements
-  of `Interface.PoolFee` apply to it.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.PoolFee
+
+/-!
+# Interface of the two callers of the Open fee in `accounting/position.rs`
+
+Interface of the two callers of the Open fee in `accounting/position.rs`, CANDIDATE
+programs/engine at commit c28dc4d3: `candidate_open_allocation_with_pool_fee` (position.rs:103)
+and `candidate_increase_allocation_with_pool_fee` (position.rs:190). What a successful call
+returns is what `candidate_open_pool_fee` returns on an allocation candidate, so the statements
+of `Interface.PoolFee` apply to it.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

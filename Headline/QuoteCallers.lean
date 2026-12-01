@@ -1,15 +1,31 @@
 /-
-  Headline theorems on the extracted closeout refresh and the two terminal freezes with the
-  conversion they call (programs/engine at commit d8a4d29f), from `Interface.QuoteCallers`, the
-  headline theorems of `Headline/CloseoutRefresh.lean`, `Headline/FreezeCore.lean` and
-  `Headline/Freeze.lean`, and the closed form of the conversion in `Props/ConvertWide.lean`: no
-  hypothesis on what the conversion answers.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.QuoteCallers
 public import Headline.CloseoutRefresh
 public import Headline.Freeze
 public import Headline.ConvertWide
+
+/-!
+# Headline theorems on the closeout refresh and the two terminal freezes with their conversion
+
+Headline theorems on the extracted closeout refresh and the two terminal freezes with the
+conversion they call (programs/engine at commit d8a4d29f), from `Interface.QuoteCallers`, the
+headline theorems of `Headline/CloseoutRefresh.lean`, `Headline/FreezeCore.lean` and
+`Headline/Freeze.lean`, and the closed form of the conversion in `Props/ConvertWide.lean`: no
+hypothesis on what the conversion answers.
+
+Rust source: `accounting/liquidation.rs`, `accounting/terminal.rs` and `convert.rs` under
+`programs/engine/src` at commit d8a4d29f, as `Interface.QuoteCallers` gives it.
+
+The theorems take the `Refines` statements of `Interface.QuoteCallers` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -43,7 +59,8 @@ theorem quote_invalid_decimals (a p : Nat) {d : Nat} (hd : d < 6 ∨ 9 < d) :
   rw [quoteAnswer, quoteE6FloorWide_dec (scale_err hd)]; rfl
 
 /-- Decimals in 6..9 and a zero price: the conversion answers the code of `ZeroPrice` (29). -/
-theorem quote_zero_price (a : Nat) {d : Nat} (hd : 6 ≤ d ∧ d ≤ 9) : quoteAnswer a 0 d = .error 29 := by
+theorem quote_zero_price (a : Nat) {d : Nat} (hd : 6 ≤ d ∧ d ≤ 9) : quoteAnswer a 0 d =
+    .error 29 := by
   rcases scale_cases d with ⟨-, h⟩ | ⟨s, hs, -, -⟩
   · omega
   · rw [quoteAnswer, quoteE6FloorWide_zero hs]; rfl
@@ -59,7 +76,8 @@ variable {m : RefModel}
     and the decimals. -/
 theorem refresh_answer (h : RefRefines m) (mg : m.Mg) (s : m.S) (d : Std.U8) (em es : Std.U64) :
     m.toModel.Answer mg s (m.candidate_refresh_closeout_capacity_vnext mg s d em es)
-      (refresh (quoteAnswer (m.backing mg).val (m.pLo s).val d.val) (m.toModel.inp mg s em es)) := by
+      (refresh (quoteAnswer (m.backing mg).val (m.pLo s).val d.val)
+          (m.toModel.inp mg s em es)) := by
   obtain ⟨x, hx, hq⟩ := h.quote mg s d
   have ha := h.base.refresh mg s d em es x hx
   rw [hq] at ha
@@ -81,7 +99,8 @@ theorem refresh_certificate (h : RefRefines m) {mg : m.Mg} {s : m.S} {d : Std.U8
         cert := some ⟨decide ((m.rd mg s).badDebt = 0),
           min ((m.backing mg).val * (m.pLo s).val * E6 / (sc * Q64)) RealSpec.CloseoutCap.U64_MAX -
             (m.rd mg s).badDebt,
-          (m.rd mg s).marginRevision, (m.rd mg s).solvencyRevision, true, (m.rd mg s).obsSlot⟩ } := by
+          (m.rd mg s).marginRevision, (m.rd mg s).solvencyRevision, true,
+              (m.rd mg s).obsSlot⟩ } := by
   obtain ⟨x, w, hx, hw, hrd⟩ := Headline.CloseoutRefresh.fresh_certificate h.base hc hne
   obtain ⟨x', hx', hq⟩ := h.quote mg s d
   rw [hx] at hx'
@@ -96,7 +115,8 @@ theorem refresh_certificate (h : RefRefines m) {mg : m.Mg} {s : m.S} {d : Std.U8
 theorem refresh_invalid_decimals (h : RefRefines m) (mg : m.Mg) (s : m.S) (d : Std.U8)
     (em es : Std.U64) (hk : checks (m.toModel.inp mg s em es) = .ok ())
     (hd : d.val < 6 ∨ 9 < d.val) :
-    ∃ e, m.candidate_refresh_closeout_capacity_vnext mg s d em es = ok (.Err e) ∧ m.code e = 72 := by
+    ∃ e, m.candidate_refresh_closeout_capacity_vnext mg s d em es =
+        ok (.Err e) ∧ m.code e = 72 := by
   have ha := refresh_answer h mg s d em es
   have hr : refresh (quoteAnswer (m.backing mg).val (m.pLo s).val d.val)
       (m.toModel.inp mg s em es) = .error 72 := by
@@ -109,7 +129,8 @@ theorem refresh_invalid_decimals (h : RefRefines m) (mg : m.Mg) (s : m.S) (d : S
 theorem refresh_zero_price (h : RefRefines m) (mg : m.Mg) (s : m.S) (d : Std.U8)
     (em es : Std.U64) (hk : checks (m.toModel.inp mg s em es) = .ok ())
     (hd : 6 ≤ d.val ∧ d.val ≤ 9) (hp : (m.pLo s).val = 0) :
-    ∃ e, m.candidate_refresh_closeout_capacity_vnext mg s d em es = ok (.Err e) ∧ m.code e = 29 := by
+    ∃ e, m.candidate_refresh_closeout_capacity_vnext mg s d em es =
+        ok (.Err e) ∧ m.code e = 29 := by
   have ha := refresh_answer h mg s d em es
   have hr : refresh (quoteAnswer (m.backing mg).val (m.pLo s).val d.val)
       (m.toModel.inp mg s em es) = .error 29 := by

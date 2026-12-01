@@ -1,10 +1,26 @@
 /-
-  Headline theorems on the extracted `validate_position_shape`, `u192_mul_u64_u128`,
-  `u192_checked_add`, `u192_checked_sub` and `position_contribution` of `Interface.PositionShape`,
-  from the specification of `Spec/PositionShape.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.PositionShape
+
+/-!
+# Headline theorems on the extracted `validate_position_shape`
+
+Headline theorems on the extracted `validate_position_shape`, `u192_mul_u64_u128`,
+`u192_checked_add`, `u192_checked_sub` and `position_contribution` of `Interface.PositionShape`,
+from the specification of `Spec/PositionShape.lean`.
+
+Rust source: `accounting/solvency.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.PositionShape` gives it.
+
+The theorems take the `Refines` statements of `Interface.PositionShape` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -1,7 +1,16 @@
 /-
-  Proofs about the margin specification (colada-engine/src/margin.rs).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 import ColadaEngine.Spec.Margin
+
+/-!
+# Properties of the margin specification
+
+Proofs about the margin specification (colada-engine/src/margin.rs).
+-/
 
 namespace ColadaEngine
 

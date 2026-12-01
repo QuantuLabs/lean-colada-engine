@@ -1,11 +1,24 @@
 /-
-  Headline theorems on the extracted codec of the order intent record (`state/orders.rs`,
-  `OrderIntentVNext`, 640 bytes), from `Interface.OrderIntentCodec` and `Props.OrderIntentCodec`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.OrderIntentCodec
 public import Interface.CodecVals
 public import Props.OrderIntentCodec
+
+/-!
+# Headline theorems on the extracted codec of the order intent record
+
+Headline theorems on the extracted codec of the order intent record (`state/orders.rs`,
+`OrderIntentVNext`, 640 bytes), from `Interface.OrderIntentCodec` and `Props.OrderIntentCodec`.
+
+The theorems take the `Refines` statements of `Interface.OrderIntentCodec` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

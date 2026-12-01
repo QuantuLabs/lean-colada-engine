@@ -1,13 +1,26 @@
 /-
-  Hand specification of the USD depth of a classic feed and of the live trade-time cap of a
-  quality-admitted FeedOI (programs/engine/src/oracle/admission.rs:59-93, engine tree d8a4d29f):
-  `feed_depth_usd` and `live_cap`, as a Lean `module`. Integers and byte lists only, nothing
-  extracted. The answer of `oracle::evidence::classic_live_depth` (the live depth, or its error
-  code) is an input.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.OracleCaps
 public import Spec.OracleBudget
+
+/-!
+# Hand specification of `feed_depth_usd` and `live_cap` of `oracle::admission`
+
+Hand specification of the USD depth of a classic feed and of the live trade-time cap of a
+quality-admitted FeedOI (programs/engine/src/oracle/admission.rs:59-93, engine tree d8a4d29f):
+`feed_depth_usd` and `live_cap`, as a Lean `module`. Integers and byte lists only, nothing
+extracted. The answer of `oracle::evidence::classic_live_depth` (the live depth, or its error
+code) is an input.
+
+A hand-written model: `Interface.OracleFeedDepth` states the equality of the extracted functions
+with it.
+-/
+
 @[expose] public section
 
 namespace Spec.OracleFeedDepth
@@ -16,7 +29,8 @@ namespace Spec.OracleFeedDepth
 def INVALID_INSTRUCTION_DATA : Nat := 2 ^ 32 + 1
 /-- `EngineError::InvalidAccountData`, a built-in variant, read as `2^32 + 2`. -/
 def INVALID_ACCOUNT_DATA : Nat := 2 ^ 32 + 2
-/-- `WINDOW_NOT_READY` (admission.rs:24): `EngineError::UninitializedAccount`, read as `2^32 + 4`. -/
+/-- `WINDOW_NOT_READY` (admission.rs:24): `EngineError::UninitializedAccount`, read as `2^32 + 4`.
+    -/
 def WINDOW_NOT_READY : Nat := 2 ^ 32 + 4
 
 /-- `a2::H_N` (evidence.rs:32): the byte of the row count, `HEADER + 56`. -/

@@ -1,16 +1,29 @@
 /-
-  Interface of the extracted byte writers, readers and checks of `state/accounts.rs` that
-  `Interface/AccountsRead.lean` and `Interface/AccountsBytes.lean` do not state, programs/engine
-  at the program candidate d8a4d29f: the writers `write_bytes`, `write_u8`, `write_u16`,
-  `write_i16`, `write_u32`, `write_u64`, `write_i64`, `write_u128`, `write_i128`, `write_array32`
-  and `write_u192`, the encoders `encode_header` and `encode_prefix`, the readers `read_i16`,
-  `read_i64`, `read_i128` and `read_u192`, the checks `require_zero` and `decode_header`, and
-  `U192VNext::is_zero`. `U192VNext` is abstract and read through its three limbs.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Bytes
 public import Props.AccountsWrite
 public import Aeneas.Std.Array
+
+/-!
+# Interface of the extracted byte writers of `state/accounts.rs`
+
+Interface of the extracted byte writers, readers and checks of `state/accounts.rs` that
+`Interface/AccountsRead.lean` and `Interface/AccountsBytes.lean` do not state, programs/engine
+at the program candidate d8a4d29f: the writers `write_bytes`, `write_u8`, `write_u16`,
+`write_i16`, `write_u32`, `write_u64`, `write_i64`, `write_u128`, `write_i128`, `write_array32`
+and `write_u192`, the encoders `encode_header` and `encode_prefix`, the readers `read_i16`,
+`read_i64`, `read_i128` and `read_u192`, the checks `require_zero` and `decode_header`, and
+`U192VNext::is_zero`. `U192VNext` is abstract and read through its three limbs.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -1,13 +1,26 @@
 /-
-  Interface of the extracted functions of `oracle/composite.rs` (programs/engine, program
-  candidate edba36ea, engine tree d8a4d29f): the composite layout and its two row offsets, the
-  membership length, the checked readers, the degraded class, the component span, the snapshot
-  age, the converter feed id, the identity bytes, the composite test, the notice kind and the
-  joint-observation facts. `Spec/OracleComposite.lean` holds the hand specification.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Bytes
 public import Spec.OracleComposite
+
+/-!
+# Interface of the extracted functions of `oracle/composite.rs`
+
+Interface of the extracted functions of `oracle/composite.rs` (programs/engine, program
+candidate edba36ea, engine tree d8a4d29f): the composite layout and its two row offsets, the
+membership length, the checked readers, the degraded class, the component span, the snapshot
+age, the converter feed id, the identity bytes, the composite test, the notice kind and the
+joint-observation facts. `Spec/OracleComposite.lean` holds the hand specification.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

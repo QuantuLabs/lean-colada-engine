@@ -1,10 +1,19 @@
 /-
-  Hand-written specification of Colada's PropAMM pricing, `programs/engine/src/quote/`
-  (`spread.rs`, `premium.rs`, `execution.rs`, commit 8f7606dd), in plain integer arithmetic:
-  `Nat` for the Rust unsigned values, `Int` for the signed ones. Nothing here is extracted.
-  Errors are the `u32` codes the Rust returns: `EngineError::Custom(code)` for the `EngineError`
-  functions, the `MatcherError` discriminant for `max_abs_execution_closeout_price_parent_v1`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
+/-!
+# Specification of the PropAMM pricing of `quote/`
+
+Hand-written specification of Colada's PropAMM pricing, `programs/engine/src/quote/`
+(`spread.rs`, `premium.rs`, `execution.rs`, commit 8f7606dd), in plain integer arithmetic:
+`Nat` for the Rust unsigned values, `Int` for the signed ones. Nothing here is extracted.
+Errors are the `u32` codes the Rust returns: `EngineError::Custom(code)` for the `EngineError`
+functions, the `MatcherError` discriminant for `max_abs_execution_closeout_price_parent_v1`.
+-/
+
 namespace RealSpec.Quote
 
 /-- `MatcherError::Overflow`. -/
@@ -17,6 +26,7 @@ def INVALID_STATE : Nat := 11
 def VNEXT_ARITHMETIC : Nat := 58
 /-- `MatcherError::VNextInvariant`. -/
 def VNEXT_INVARIANT : Nat := 60
+/-- `u64::MAX`, the largest value of a Rust `u64`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
 
 /-- `inventory_widening_bps` (spread.rs:64): the inventory widening in bps,

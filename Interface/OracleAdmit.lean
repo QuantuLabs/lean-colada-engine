@@ -1,11 +1,24 @@
 /-
-  Interface of the extracted admission readers of `oracle/caps.rs` and `oracle/admission.rs`,
-  programs/engine at commit 8f7606dd: `caps::read`, `u64a`, `u128a`, `zero`, `bad` and
-  `canonical_ticker`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Bytes
 public import Aeneas.Std.Array
+
+/-!
+# Interface of the extracted admission readers of `oracle/caps.rs` and `oracle/admission.rs`
+
+Interface of the extracted admission readers of `oracle/caps.rs` and `oracle/admission.rs`,
+programs/engine at commit 8f7606dd: `caps::read`, `u64a`, `u128a`, `zero`, `bad` and
+`canonical_ticker`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

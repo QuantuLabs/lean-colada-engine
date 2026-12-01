@@ -1,12 +1,25 @@
 /-
-  Hand specification of the crowd premium of `accounting/solvency.rs` at the program source 5b65de6c
-  (engine tree 35112c97): the limb arithmetic (`wide_product` :857, `div_wide_digit` :869, `div_wide`
-  :907, `q64_ratio_floor` :917, `square_over` :923, `point_value` :930, `backing_share` :939), the
-  comparison its gain key reads (`point_value_cmp` :807, stated here as a model of a callee), and the
-  premium (`crowd_premium_quote_e6_at` :1002, `crowd_premium_quote_e6` :953), from the Rust text.
-  Plain Lean, no extracted code.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Hand specification of the crowd premium
+
+The crowd premium of `accounting/solvency.rs` at the program source 5b65de6c (engine tree
+35112c97): the limb arithmetic (`wide_product` :857, `div_wide_digit` :869, `div_wide` :907,
+`q64_ratio_floor` :917, `square_over` :923, `point_value` :930, `backing_share` :939), the
+comparison its gain key reads (`point_value_cmp` :807, stated here as a model of a callee), and the
+premium (`crowd_premium_quote_e6_at` :1002, `crowd_premium_quote_e6` :953), from the Rust text.
+Plain Lean, no extracted code.
+
+A hand-written model: `Interface.CrowdPremium` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace Spec.CrowdPremium
@@ -107,9 +120,11 @@ def ownEntry : Nat := if i.buy then i.grossEntry - i.side.shortEntry else i.side
     `entry × 9,700`, in units of `2^64 / 10,000`); no entries: not in profit. -/
 def hot : Bool :=
   if i.buy then
-    i.ownEntry != 0 && decide (i.ownEntry * (10000 + netSideGainBps) * 2 ^ 64 < i.own * i.point * 10000)
+    i.ownEntry != 0 && decide (i.ownEntry * (10000 + netSideGainBps) * 2 ^ 64 <
+        i.own * i.point * 10000)
   else
-    i.ownEntry != 0 && decide (i.own * i.point * 10000 < i.ownEntry * (10000 - netSideGainBps) * 2 ^ 64)
+    i.ownEntry != 0 && decide (i.own * i.point * 10000 <
+        i.ownEntry * (10000 - netSideGainBps) * 2 ^ 64)
 /-- What the other side counts against the lead: shifted right by `shift` when in profit. -/
 def credit : Nat := if i.hot then i.other / 2 ^ i.shift else i.other
 /-- `A0`: the lead before the trade, 0 below. -/

@@ -1,13 +1,29 @@
 /-
-  Headline theorems on the extracted `candidate_freeze_terminal_coverage_vnext`
-  (programs/engine at commit d8a4d29f), from `Interface.Freeze` and the headline theorems of the
-  freeze (`Headline/FreezeCore.lean`): the function answers as the hand specification `freezeW`;
-  a returned candidate is the freeze's, with what the freeze writes and covers; what a returned
-  candidate requires; and the refusals.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Freeze
 public import Headline.FreezeCore
+
+/-!
+# Headline theorems on the extracted `candidate_freeze_terminal_coverage_vnext`
+
+Headline theorems on the extracted `candidate_freeze_terminal_coverage_vnext`
+(programs/engine at commit d8a4d29f), from `Interface.Freeze` and the headline theorems of the
+freeze (`Headline/FreezeCore.lean`): the function answers as the hand specification `freezeW`;
+a returned candidate is the freeze's, with what the freeze writes and covers; what a returned
+candidate requires; and the refusals.
+
+Rust source: `accounting/terminal.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.Freeze` gives it.
+
+The theorems take the `Refines` statements of `Interface.Freeze` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

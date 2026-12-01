@@ -1,12 +1,26 @@
 /-
-  Module copy of `Spec/RouteMimir.lean`, for the Lean `module` proofs: the same declarations word
-  for word, in the namespace `RealSpec.RouteMimirM`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Specification of `normalize_mimir_price_x64` and `pow10_u128` (module copy)
+
+Module copy of `Spec/RouteMimir.lean`, for the Lean `module` proofs: the same declarations word
+for word, in the namespace `RealSpec.RouteMimirM`.
+
+Rust source: `oracle/route.rs` under `programs/engine/src` at commit 8f7606dd, as `Spec.RouteMimir`
+gives it.
+
+A hand-written model: `Interface.RouteMimir` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.RouteMimirM
-set_option linter.deprecated false
 
 /-- Matcher error code of `InvalidOraclePrice`. -/
 def INVALID_ORACLE_PRICE : Nat := 8
@@ -40,6 +54,7 @@ def normalizeMimir (price : Nat) (e expected : Int) : Except Nat Nat :=
   else if 0 < e then mantissaCheck (price / (2 ^ 64 * 10 ^ e.natAbs))
   else mantissaCheck (price / 2 ^ 64)
 
+set_option linter.deprecated false in
 /-- An accepted mantissa is in `[1, 2^64 - 1]`. -/
 theorem normalizeMimir_ok_range (price : Nat) (e expected : Int) (m : Nat)
     (h : normalizeMimir price e expected = .ok m) : 1 ≤ m ∧ m ≤ 2 ^ 64 - 1 := by
@@ -71,6 +86,7 @@ theorem normalizeMimir_ok_range (price : Nat) (e expected : Int) (m : Nat)
     · rw [if_pos h6] at h; exact hc _ h
     · rw [if_neg h6] at h; exact hc _ h
 
+set_option linter.deprecated false in
 /-- What an accepted floor implies about its inputs: the exponent is in `[-18, 18]`, and for a
     negative exponent `price · 10^|e|` fits in `u128`. -/
 theorem normalizeMimir_ok_facts (price : Nat) (e expected : Int) (m : Nat)
@@ -108,6 +124,7 @@ def normalizeMimirCeil (price : Nat) (e expected : Int) : Except Nat Nat :=
     else if 2 ^ 64 ≤ f + 1 then .error INVALID_ORACLE_PRICE
     else .ok (f + 1)
 
+set_option linter.deprecated false in
 /-- An accepted ceil is the accepted floor, or the floor plus one. -/
 theorem normalizeMimirCeil_ok (price : Nat) (e expected : Int) (c : Nat)
     (h : normalizeMimirCeil price e expected = .ok c) :

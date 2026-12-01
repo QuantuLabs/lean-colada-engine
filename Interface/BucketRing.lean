@@ -1,14 +1,27 @@
 /-
-  The exit steps of `Interface/BucketApply.lean` (`accounting/close.rs`, `accounting/terminal.rs`,
-  programs/engine at d8a4d29f) with the ring applier `apply_trader_ring_plan` (ring.rs:179) and
-  the margin encoder `MarketMarginVNext::encode` (state/accounts.rs:328) they call translated with
-  them. The ring applier's answer is the side that `Interface.RingClaim.applyPlan` gives on a plan
-  that is disabled or has an issue index below 50 (`Fits`), and it panics on the other plans; the
-  margin encoder returns on every margin. A ring plan is read through its seven fields (`rdP`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.BucketApply
 public import Interface.RingClaim
+
+/-!
+# Interface of the exit steps with the ring applier and the margin encoder
+
+The exit steps of `Interface/BucketApply.lean` (`accounting/close.rs`, `accounting/terminal.rs`,
+programs/engine at d8a4d29f) with the ring applier `apply_trader_ring_plan` (ring.rs:179) and
+the margin encoder `MarketMarginVNext::encode` (state/accounts.rs:328) they call translated with
+them. The ring applier's answer is the side that `Interface.RingClaim.applyPlan` gives on a plan
+that is disabled or has an issue index below 50 (`Fits`), and it panics on the other plans; the
+margin encoder returns on every margin. A ring plan is read through its seven fields (`rdP`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

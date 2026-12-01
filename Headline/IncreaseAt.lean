@@ -1,16 +1,31 @@
 /-
-  Headline theorems on the extracted `increase_entry_price` and `candidate_increase_position_at`
-  (programs/engine at the release tree 5b65de6c, engine tree 35112c97), from
-  `Interface.IncreaseAt` and `Spec/IncreaseAt.lean`. At a merged entry price of 0,
-  `candidate_increase_position_at` satisfies the statements of `Interface/Increase.lean`
-  (`refines_zero`, `exact_zero`), so that the headline theorems of `Headline/Increase.lean` and
-  `Headline/IncreaseExact.lean` hold of it; at a merged entry price that is not 0, it answers the
-  candidate of `RealSpec.IncreaseM.increase` with that entry price (`given`). A position is read
-  through the fields the increase reads (`pos`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.IncreaseAt
 public import Headline.IncreaseExact
+
+/-!
+# Headline theorems on `increase_entry_price` and `candidate_increase_position_at`
+
+Stated on `Interface.IncreaseAt` and `Spec/IncreaseAt.lean` (programs/engine at the release tree
+5b65de6c, engine tree 35112c97). At a merged entry price of 0, `candidate_increase_position_at`
+satisfies the statements of `Interface/Increase.lean` (`refines_zero`, `exact_zero`), so that the
+headline theorems of `Headline/Increase.lean` and `Headline/IncreaseExact.lean` hold of it; at a
+merged entry price that is not 0, it answers the candidate of `RealSpec.IncreaseM.increase` with
+that entry price (`given`). A position is read through the fields the increase reads (`pos`).
+
+Rust source: `accounting/position.rs` under `programs/engine/src` at commit 5b65de6c, as
+`Interface.IncreaseAt` gives it.
+
+The theorems on the extraction take the `Refines` statements of `Interface.IncreaseAt` as
+hypotheses; the extracted code and the proofs that it satisfies them are kept outside this
+repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

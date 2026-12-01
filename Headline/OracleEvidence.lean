@@ -1,14 +1,27 @@
 /-
-  Headline theorems on the extracted functions of `oracle/evidence.rs`, from
-  `Interface.OracleEvidence` and `Props/OracleEvidence.lean`: the evidence decision (each refusal
-  with its condition, the stale band, what an accepted record satisfies and when a record is
-  accepted), the snapshot's agreement with the record, the dual decision, the membership length,
-  the converter block's offset, the converter's leg, the degraded publication's converter and the
-  oldest contributor ring slot.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.OracleEvidence
 public import Props.OracleEvidence
+
+/-!
+# Headline theorems on the extracted functions of `oracle/evidence.rs`
+
+Headline theorems on the extracted functions of `oracle/evidence.rs`, from
+`Interface.OracleEvidence` and `Props/OracleEvidence.lean`: the evidence decision (each refusal
+with its condition, the stale band, what an accepted record satisfies and when a record is
+accepted), the snapshot's agreement with the record, the dual decision, the membership length,
+the converter block's offset, the converter's leg, the degraded publication's converter and the
+oldest contributor ring slot.
+
+The theorems take the `Refines` statements of `Interface.OracleEvidence` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -39,7 +52,8 @@ theorem evidence_refuses {m : Model} (h : Refines m) (ev snap : Slice Std.U8) (n
         pointBad e[7]! (le e 8 8) nowSlot.val (le e 64 16) = true ∨
         sampledBad e[7]! now.val (sle e 56) = true ∨
         quietBad e e[7]! now.val nowSlot.val maxAge.val = true ∨
-        floorMissing e[7]! (le e 64 16) = true ∨ floorUnbacked (bytes snap) e[7]! (le e 64 16) = true ∨
+        floorMissing e[7]! (le e 64 16) = true ∨
+            floorUnbacked (bytes snap) e[7]! (le e 64 16) = true ∨
         bandUnsupported e[7]! = true ∨ supportBad e[7]! (sle e 48) (sle e 56) now.val = true ∨
         spanUnsupported e[7]! (sle e 48) (sle e 56) = true) :
     ∃ err, m.evidence ev snap nowSlot now maxAge maxConf maxQuiet = ok (.Err err) ∧
@@ -113,7 +127,8 @@ theorem evidence_accepts {m : Model} (h : Refines m) (ev snap : Slice Std.U8) (n
     (hs : staleBand (bytes ev) (bytes ev)[7]! maxConf.val = false)
     (sup : Option (Nat × Nat)) (hsup : supportOf (bytes ev) = .ok sup) :
     ∃ p, m.evidence ev snap nowSlot now maxAge maxConf maxQuiet = ok (.Ok p) ∧
-      evidenceR p = (if le (bytes ev) 64 16 = 0 then none else some (le (bytes ev) 64 16), sup) := by
+      evidenceR p = (if le (bytes ev) 64 16 = 0 then none
+          else some (le (bytes ev) 64 16), sup) := by
   obtain ⟨r, hr, hrv⟩ := h.evidence ev snap nowSlot now maxAge maxConf maxQuiet h1 h2
   simp only [evidence, h0, hs, hsup, Bool.false_eq_true, ↓reduceIte] at hrv
   cases r with
@@ -151,7 +166,8 @@ theorem snapshot_matches_cases {m : Model} (h : Refines m) (s ev : Slice Std.U8)
       m.code err = INVALID_ACCOUNT_DATA) := by
   dsimp only
   obtain ⟨r, hr, hrv⟩ := h.snapshot_matches s ev revision slot converter h1 h2
-  obtain ⟨hok, -, herr⟩ := snapshotMatches_cases (bytes s) (bytes ev) revision.val slot.val converter
+  obtain ⟨hok, -, herr⟩ := snapshotMatches_cases (bytes s) (bytes ev)
+      revision.val slot.val converter
   rw [← snapshotRefusals_any_iff]
   refine ⟨?_, ?_⟩
   · rw [hr]
@@ -162,7 +178,8 @@ theorem snapshot_matches_cases {m : Model} (h : Refines m) (s ev : Slice Std.U8)
       have := hok.mp (by simpa [Interface.readR] using hrv.symm)
       simp [this]
     · intro hn
-      have hf : (snapshotRefusals (bytes s) (bytes ev) revision.val slot.val converter).any id = false := by
+      have hf : (snapshotRefusals (bytes s) (bytes ev) revision.val slot.val converter).any id =
+          false := by
         simpa using hn
       have := hok.mpr hf
       rw [this] at hrv
@@ -185,7 +202,8 @@ theorem dual_decision_accepted {m : Model} (h : Refines m) (d tuple ev : Slice S
     ∃ dual, dualDescriptor (bytes d) = .ok dual ∧
       b = decide ((bytes ev)[7]! &&& F_POINT ≠ 0) ∧
       tupleValid (bytes d) (bytes tuple) dual (decide ((bytes ev)[7]! &&& F_POINT ≠ 0)) = true ∧
-      (dual = true → (bytes ev)[7]! = (if (bytes ev)[7]! &&& F_POINT ≠ 0 then F_POINT else F_SUPPORT)) := by
+      (dual = true → (bytes ev)[7]! = (if (bytes ev)[7]! &&& F_POINT ≠ 0
+          then F_POINT else F_SUPPORT)) := by
   obtain ⟨r, hr, hrv⟩ := h.dual_decision d tuple ev hev
   rw [hok] at hr
   have hr' := Result.ok_injective hr
@@ -229,7 +247,8 @@ theorem classic_converter_at_value {m : Model} (h : Refines m) (x : Slice Std.U8
     block (no byte 650, or 0) or shorter than the block's 325-byte configuration and its 512-byte
     snapshot at `+1285`. -/
 theorem classic_converter_leg_account {m : Model} (h : Refines m) (x : Slice Std.U8) (c : m.Conv)
-    (lp : Bool) (hc : ∀ base, classicConverterAt (bytes x) = .ok base → x.val.length < base + 1285 + 512) :
+    (lp : Bool) (hc : ∀ base, classicConverterAt (bytes x) = .ok base →
+        x.val.length < base + 1285 + 512) :
     ∃ e, m.classic_converter_leg x c lp = ok (.Err e) ∧ m.refusal e = .account := by
   obtain ⟨r, hr, hrv⟩ := h.classic_converter_leg x c lp
   have hl : (bytes x).length = x.val.length := by simp [bytes]
@@ -245,7 +264,8 @@ theorem classic_converter_leg_account {m : Model} (h : Refines m) (x : Slice Std
 theorem classic_converter_leg_price {m : Model} (h : Refines m) (x : Slice Std.U8) (c : m.Conv)
     (lp : Bool) (base : Nat) (hb : classicConverterAt (bytes x) = .ok base)
     (hl : base + 1285 + 512 ≤ x.val.length)
-    (hp : (m.conv c).lower = 0 ∨ le (((bytes x).drop (base + 1285)).take 512) 200 16 < (m.conv c).lower ∨
+    (hp : (m.conv c).lower = 0 ∨ le (((bytes x).drop (base + 1285)).take 512)
+        200 16 < (m.conv c).lower ∨
       (m.conv c).upper < le (((bytes x).drop (base + 1285)).take 512) 200 16) :
     ∃ e, m.classic_converter_leg x c lp = ok (.Err e) ∧ m.refusal e = .price := by
   obtain ⟨r, hr, hrv⟩ := h.classic_converter_leg x c lp
@@ -265,7 +285,8 @@ theorem classic_converter_leg_price {m : Model} (h : Refines m) (x : Slice Std.U
 theorem classic_converter_leg_accepted {m : Model} (h : Refines m) (x : Slice Std.U8) (c : m.Conv)
     (lp : Bool) (l : m.LegT) (hok : m.classic_converter_leg x c lp = ok (.Ok l)) :
     ∃ base, classicConverterAt (bytes x) = .ok base ∧ base + 1285 + 512 ≤ x.val.length ∧
-      (m.conv c).lower ≠ 0 ∧ (m.conv c).lower ≤ le (((bytes x).drop (base + 1285)).take 512) 200 16 ∧
+      (m.conv c).lower ≠ 0 ∧ (m.conv c).lower ≤ le
+          (((bytes x).drop (base + 1285)).take 512) 200 16 ∧
       le (((bytes x).drop (base + 1285)).take 512) 200 16 ≤ (m.conv c).upper ∧
       (m.leg l).point = le (((bytes x).drop (base + 1285)).take 512) 200 16 ∧
       (m.leg l).cap = (if lp then 2 ^ 128 - 1 else sampledPositionCap (m.conv c).floor) ∧

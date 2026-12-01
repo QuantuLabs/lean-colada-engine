@@ -1,12 +1,25 @@
 /-
-  Headline theorems on `accounting::ring::plan_trader_ring` and `accounting::ring::advance_trader_ring`
-  at 3131d3ec, from `Interface.Ring`: the mask of an enabled plan has the bits of the matured cells;
-  applying the plan (as `apply_trader_ring_plan`, ring.rs:179, writes it) adds exactly `atoms` to
-  the mature amount plus the 50 cells; advancing a side leaves its mature amount plus its 50 cells
-  unchanged.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Ring
+
+/-!
+# Headline theorems on `plan_trader_ring` and `advance_trader_ring` of `accounting::ring`
+
+Headline theorems on `accounting::ring::plan_trader_ring` and
+`accounting::ring::advance_trader_ring` at 3131d3ec, from `Interface.Ring`: the mask of an enabled
+plan has the bits of the matured cells; applying the plan (as `apply_trader_ring_plan`, ring.rs:179,
+writes it) adds exactly `atoms` to the mature amount plus the 50 cells; advancing a side leaves its
+mature amount plus its 50 cells unchanged.
+
+The theorems take the `Refines` statements of `Interface.Ring` as hypotheses; the extracted code and
+the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

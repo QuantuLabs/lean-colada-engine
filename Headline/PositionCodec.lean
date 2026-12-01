@@ -1,14 +1,27 @@
 /-
-  Headline theorems on the extracted codec of `PositionVNext` (`state/accounts.rs`,
-  programs/engine at commit d8a4d29f), from `Interface.PositionCodec`: the encoder and the decoder
-  always return; the encoder returns `Ok` exactly when the fee check and the validation accept, the
-  bytes of an `Ok` laid out field by field (`Layout`); the decoder refuses exactly the inputs that
-  are not the bytes of an accepted position; `decode ∘ encode` and `encode ∘ decode` are the
-  identity; every refusal is `InvalidAccountData`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.PositionCodec
 public import Props.ByteLayout
+
+/-!
+# Headline theorems on the extracted codec of `PositionVNext`
+
+Headline theorems on the extracted codec of `PositionVNext` (`state/accounts.rs`,
+programs/engine at commit d8a4d29f), from `Interface.PositionCodec`: the encoder and the decoder
+always return; the encoder returns `Ok` exactly when the fee check and the validation accept, the
+bytes of an `Ok` laid out field by field (`Layout`); the decoder refuses exactly the inputs that
+are not the bytes of an accepted position; `decode ∘ encode` and `encode ∘ decode` are the
+identity; every refusal is `InvalidAccountData`.
+
+The theorems take the `Refines` statements of `Interface.PositionCodec` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -89,8 +102,12 @@ theorem magic_len : MAGIC.length = 8 := rfl
     same fields are equal (every byte is a field byte, a flag byte or a zero byte). -/
 theorem layout_bytes (b b' : List Std.U8) (f : Fields) (h : Layout b f) (h' : Layout b' f) :
     b = b' := by
-  obtain ⟨hl, h0, h8, h9, h10, hz11, h16, h48, h56, h88, h120, h152, h160, h168, h176, h184, h192, h200, h216, h232, h240, h242, h248, hz244, h256, h264, h272, h280, h288, h296, h304, h336, h368, h376, h378, h379, h380, h412, h413, hz414⟩ := h
-  obtain ⟨gl, g0, g8, g9, g10, gz11, g16, g48, g56, g88, g120, g152, g160, g168, g176, g184, g192, g200, g216, g232, g240, g242, g248, gz244, g256, g264, g272, g280, g288, g296, g304, g336, g368, g376, g378, g379, g380, g412, g413, gz414⟩ := h'
+  obtain ⟨hl, h0, h8, h9, h10, hz11, h16, h48, h56, h88, h120, h152, h160, h168, h176, h184, h192,
+      h200, h216, h232, h240, h242, h248, hz244, h256, h264, h272, h280, h288, h296, h304, h336,
+      h368, h376, h378, h379, h380, h412, h413, hz414⟩ := h
+  obtain ⟨gl, g0, g8, g9, g10, gz11, g16, g48, g56, g88, g120, g152, g160, g168, g176, g184, g192,
+      g200, g216, g232, g240, g242, g248, gz244, g256, g264, g272, g280, g288, g296, g304, g336,
+      g368, g376, g378, g379, g380, g412, g413, gz414⟩ := h'
   have s0 : b.slice 0 8 = b'.slice 0 8 := by
     have := Eq.trans h0 (Eq.symm g0)
     rwa [magic_len] at this
@@ -152,7 +169,8 @@ theorem layout_bytes (b b' : List Std.U8) (f : Fields) (h : Layout b f) (h' : La
   have s242 : b.slice 242 244 = b'.slice 242 244 := by
     have := Eq.trans h242 (Eq.symm g242)
     rwa [len_u16] at this
-  have s244 : b.slice 244 248 = b'.slice 244 248 := slice_eq_of_zeros (by omega) (by omega) hz244 gz244
+  have s244 : b.slice 244 248 = b'.slice 244 248 := slice_eq_of_zeros
+      (by omega) (by omega) hz244 gz244
   have s248 : b.slice 248 256 = b'.slice 248 256 := by
     have := Eq.trans h248 (Eq.symm g248)
     rwa [len_u64] at this
@@ -201,7 +219,8 @@ theorem layout_bytes (b b' : List Std.U8) (f : Fields) (h : Layout b f) (h' : La
   have s413 : b.slice 413 414 = b'.slice 413 414 := by
     have := Eq.trans h413 (Eq.symm g413)
     rwa [List.length_singleton] at this
-  have s414 : b.slice 414 416 = b'.slice 414 416 := slice_eq_of_zeros (by omega) (by omega) hz414 gz414
+  have s414 : b.slice 414 416 = b'.slice 414 416 := slice_eq_of_zeros
+      (by omega) (by omega) hz414 gz414
   apply List.ext_getElem?
   intro i
   by_cases hi : i < 416

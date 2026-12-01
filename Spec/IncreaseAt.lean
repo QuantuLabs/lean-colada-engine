@@ -1,16 +1,27 @@
 /-
-  Hand specification of `increase_entry_price` (accounting/position.rs:266) and
-  `candidate_increase_position_at` (accounting/position.rs:305) on the program's release tree
-  5b65de6c (engine tree 35112c97). They replace `candidate_increase_position` of
-  `Spec/IncreaseM.lean`: the increase now takes a merged entry price, written as given when it is
-  not 0, and computed by `increase_entry_price` when it is 0.
-  Integers, no extracted code. `increaseAt_zero`: with a merged entry price of 0 the increase is
-  `RealSpec.IncreaseM.increase`. `increaseAt_given`: with a merged entry price that is not 0, an
-  increase that `increase` accepts is accepted with the same candidate at that entry price.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.IncreaseM
 import Mathlib.Tactic.SplitIfs
+
+/-!
+# Hand specification of `increase_entry_price` and `candidate_increase_position_at`
+
+`increase_entry_price` (accounting/position.rs:266) and `candidate_increase_position_at`
+(accounting/position.rs:305) on the program's release tree 5b65de6c (engine tree 35112c97). They
+replace `candidate_increase_position` of `Spec/IncreaseM.lean`: the increase now takes a merged
+entry price, written as given when it is not 0, and computed by `increase_entry_price` when it is
+0. Integers, no extracted code. `increaseAt_zero`: with a merged entry price of 0 the increase is
+`RealSpec.IncreaseM.increase`. `increaseAt_given`: with a merged entry price that is not 0, an
+increase that `increase` accepts is accepted with the same candidate at that entry price.
+
+A hand-written model: `Interface.IncreaseAt` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.IncreaseAt

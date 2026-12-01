@@ -1,21 +1,31 @@
 /-
-  Hand specification of `candidate_accept_joint_observation_secure_vnext`
-  (accounting/solvency.rs:130) at the program candidate d8a4d29f. In the order of the Rust:
-  `InvalidAccountData` when exactly one of the next and the current secure references is set; the
-  check of the solvency account (`validateLive`, on the encoder's answer for the account); the
-  shape of the live liability candidate (`liabilityShape`); the identity shape of the observation,
-  then of the account's last joint observation; `Overflow` when the funding changed and the
-  account's funding revision is `u64::MAX`; `StateVersionMismatch` when a test of the funding
-  candidate fails (`fundingOk`). Then whether the candidate account encodes to the bytes of the
-  account (`encodesTo`, on the encoder's answer for the candidate): no write for an observation
-  that changes no byte, otherwise the candidate with the solvency revision plus one (`Overflow` at
-  `u64::MAX`). Integers, no extracted code; the answers of the encoder are parameters, and the
-  fields the candidate takes are stated in `Interface/Accept.lean`. A refusal is the code of its
-  error.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.FundingAccrualM
 public import Spec.SolvencyEncodes
+
+/-!
+# Hand specification of `candidate_accept_joint_observation_secure_vnext`
+
+Hand specification of `candidate_accept_joint_observation_secure_vnext`
+(accounting/solvency.rs:130) at the program candidate d8a4d29f. In the order of the Rust:
+`InvalidAccountData` when exactly one of the next and the current secure references is set; the
+check of the solvency account (`validateLive`, on the encoder's answer for the account); the
+shape of the live liability candidate (`liabilityShape`); the identity shape of the observation,
+then of the account's last joint observation; `Overflow` when the funding changed and the
+account's funding revision is `u64::MAX`; `StateVersionMismatch` when a test of the funding
+candidate fails (`fundingOk`). Then whether the candidate account encodes to the bytes of the
+account (`encodesTo`, on the encoder's answer for the candidate): no write for an observation
+that changes no byte, otherwise the candidate with the solvency revision plus one (`Overflow` at
+`u64::MAX`). Integers, no extracted code; the answers of the encoder are parameters, and the
+fields the candidate takes are stated in `Interface/Accept.lean`. A refusal is the code of its
+error.
+-/
+
 @[expose] public section
 
 namespace RealSpec.AcceptM

@@ -1,22 +1,35 @@
 /-
-  The closeout refresh and the two terminal freezes with the conversion they call, programs/engine
-  at commit d8a4d29f: `candidate_refresh_closeout_capacity_vnext` (`accounting/liquidation.rs:220`),
-  `candidate_freeze_terminal_coverage_core_vnext` (`accounting/terminal.rs:332`) and
-  `candidate_freeze_terminal_coverage_vnext` (`terminal.rs:285`). Each one calls
-  `quote_e6_floor_wide` (`convert.rs:106`) on the margin's backing atoms, the lower collateral price
-  of the solvency account's last observation and the collateral decimals. The models are those of
-  `Interface/CloseoutRefresh.lean`, `Interface/FreezeCore.lean` and `Interface/Freeze.lean`, with
-  the two fields the conversion reads (`backing`, `pLo`). The statements are those of the three
-  files, and: the conversion each function calls returns on every input, with the answer that
-  `quoteE6FloorWide` gives (`Spec/ConvertM.lean`), its error read as the code of the `EngineError`
-  it converts to (`quoteAnswer`). The statements of the three files that hold for each answer of
-  the conversion are restated with that answer in `Headline/QuoteCallers.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.CloseoutRefresh
 public import Interface.Freeze
 public import Interface.Pnl
 public import Spec.ConvertWideM
+
+/-!
+# Interface of the closeout refresh and the two terminal freezes with their conversion
+
+The closeout refresh and the two terminal freezes with the conversion they call, programs/engine
+at commit d8a4d29f: `candidate_refresh_closeout_capacity_vnext` (`accounting/liquidation.rs:220`),
+`candidate_freeze_terminal_coverage_core_vnext` (`accounting/terminal.rs:332`) and
+`candidate_freeze_terminal_coverage_vnext` (`terminal.rs:285`). Each one calls
+`quote_e6_floor_wide` (`convert.rs:106`) on the margin's backing atoms, the lower collateral price
+of the solvency account's last observation and the collateral decimals. The models are those of
+`Interface/CloseoutRefresh.lean`, `Interface/FreezeCore.lean` and `Interface/Freeze.lean`, with
+the two fields the conversion reads (`backing`, `pLo`). The statements are those of the three
+files, and: the conversion each function calls returns on every input, with the answer that
+`quoteE6FloorWide` gives (`Spec/ConvertM.lean`), its error read as the code of the `EngineError`
+it converts to (`quoteAnswer`). The statements of the three files that hold for each answer of
+the conversion are restated with that answer in `Headline/QuoteCallers.lean`.
+
+No extracted body: `RefRefines`, `FrzRefines` and `WrapRefines` state what the extracted functions
+return; the extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

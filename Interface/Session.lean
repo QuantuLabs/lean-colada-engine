@@ -1,13 +1,26 @@
 /-
-  Interface of the extracted session checks of `session.rs`, programs/engine at commit 8f7606dd:
-  the confidence and legitimacy scores, the long-lived limits, the 128-bit counter, the two byte
-  orders and the lane and market-scope checks.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Aeneas.Std.Array
 public import Spec.SessionM
 public import Spec.SessionOrder
+
+/-!
+# Interface of the extracted session checks of `session.rs`
+
+Interface of the extracted session checks of `session.rs`, programs/engine at commit 8f7606dd:
+the confidence and legitimacy scores, the long-lived limits, the 128-bit counter, the two byte
+orders and the lane and market-scope checks.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -34,7 +47,8 @@ def lane (lanes : Array (Array Std.U8 32#usize) 4#usize) (i : Nat) : Array Std.U
 def laneCond (lanes : Array (Array Std.U8 32#usize) 4#usize) (count i : Nat) : Bool :=
   if i < count then
     !decide ((lane lanes i).val = List.replicate 32 0#u8) &&
-      (i == 0 || RealSpec.SessionOrder.lexLt false (bytes (lane lanes (i - 1))) (bytes (lane lanes i)))
+      (i == 0 || RealSpec.SessionOrder.lexLt false
+          (bytes (lane lanes (i - 1))) (bytes (lane lanes i)))
   else decide ((lane lanes i).val = List.replicate 32 0#u8)
 
 /-- Every lane from `i` to 3 meets `laneCond`. -/
@@ -90,13 +104,15 @@ structure Refines (m : Model) : Prop where
   legit_confidence_bps : ∀ metrics : Array Std.I64 8#usize,
     Interface.Refines m.code (m.legit_confidence_bps metrics) (·.val)
       (if RealSpec.SessionM.underReview (metrics.val[7]!).bv.toNat then .ok 0
-       else if (metrics.val[0]!).val < 0 ∨ (metrics.val[1]!).val < 0 then .error INVALID_ACCOUNT_DATA
+       else if (metrics.val[0]!).val < 0 ∨ (metrics.val[1]!).val < 0
+           then .error INVALID_ACCOUNT_DATA
        else .ok (RealSpec.SessionM.confidence (metrics.val[0]!).val.toNat
          (metrics.val[1]!).val.toNat))
   legit_score_bps : ∀ metrics : Array Std.I64 8#usize,
     Interface.Refines m.code (m.legit_score_bps metrics) (·.val)
       (if RealSpec.SessionM.underReview (metrics.val[7]!).bv.toNat then .ok 0
-       else if (metrics.val[0]!).val < 0 ∨ (metrics.val[1]!).val < 0 then .error INVALID_ACCOUNT_DATA
+       else if (metrics.val[0]!).val < 0 ∨ (metrics.val[1]!).val < 0
+           then .error INVALID_ACCOUNT_DATA
        else if (metrics.val[0]!).val = 0 ∨ (metrics.val[1]!).val = 0 then .ok 0
        else if (metrics.val[2]!).val < 0 ∨ (metrics.val[3]!).val < 0 ∨ (metrics.val[5]!).val < 0 ∨
            (metrics.val[6]!).val < 0 then .error INVALID_ACCOUNT_DATA

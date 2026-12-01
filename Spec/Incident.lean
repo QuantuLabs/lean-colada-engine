@@ -1,25 +1,37 @@
 /-
-  Hand specification of `candidate_enter_non_oracle_incident_vnext` (`accounting/liquidation.rs:160`,
-  programs/engine at the program candidate d8a4d29f), the margin of a market that enters a
-  non-oracle incident, on integers; nothing here is extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
-module
-@[expose] public section
 
-set_option linter.deprecated false
+module
+
+/-!
+# Hand specification of `candidate_enter_non_oracle_incident_vnext`
+
+Hand specification of `candidate_enter_non_oracle_incident_vnext` (`accounting/liquidation.rs:160`,
+programs/engine at the program candidate d8a4d29f), the margin of a market that enters a
+non-oracle incident, on integers; nothing here is extracted.
+
+A hand-written model: `Interface.Incident` states the equality of the extracted functions with it.
+-/
+
+@[expose] public section
 
 namespace RealSpec.Incident
 
 /-- The largest `u64`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
 
-/-- The error codes: `StateVersionMismatch` (35), the built-in `InvalidInstructionData`
-    (`2^32 + 1`), `OperationSequenceMismatch` (75), `ProtectiveSettlementNotEligible` (109),
-    `Overflow` (12). -/
+/-- The code of `ColadaError::StateVersionMismatch` (35). -/
 def STATE_VERSION : Nat := 35
+/-- The code of the built-in `ProgramError::InvalidInstructionData` (`2^32 + 1`). -/
 def INVALID_IX : Nat := 2 ^ 32 + 1
+/-- The code of `ColadaError::OperationSequenceMismatch` (75). -/
 def SEQUENCE : Nat := 75
+/-- The code of `ColadaError::ProtectiveSettlementNotEligible` (109). -/
 def NOT_ELIGIBLE : Nat := 109
+/-- The code of `ColadaError::Overflow` (12). -/
 def OVERFLOW : Nat := 12
 
 /-- `candidate_enter_non_oracle_incident_vnext`, its answer read as the margin's revision after the
@@ -49,7 +61,8 @@ def enter (revOk slotOk active closeOrSafety fresh eligible : Bool) (rev : Nat) 
     market was fresh and eligible, the encoder accepted the new margin, and the revision moves by
     one. -/
 theorem enter_ok {revOk slotOk active closeOrSafety fresh eligible : Bool} {rev v : Nat}
-    {enc : Option Nat} (h : enter revOk slotOk active closeOrSafety fresh eligible rev enc = .ok v) :
+    {enc : Option Nat} (h : enter revOk slotOk active closeOrSafety fresh
+        eligible rev enc = .ok v) :
     revOk = true ∧ slotOk = true ∧
       ((active = true ∧ closeOrSafety = true ∧ v = rev) ∨
        (active = false ∧ fresh = true ∧ eligible = true ∧ enc = none ∧ v = rev + 1 ∧

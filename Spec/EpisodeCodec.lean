@@ -1,13 +1,26 @@
 /-
-  Hand specification of the episode record of `state/episode.rs` (`VNextEpisodeCarry`, 256 bytes),
-  programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` as its 32
-  bytes, each unsigned integer as its value and each `i64` as the value of its 64 bits (two's
-  complement); the 256 bytes `encode` writes (episode.rs:38), and what `encode`, `decode`
-  (episode.rs:84) and `net_pnl_quote_e6` (episode.rs:118) return. Plain Lean; nothing here is
-  extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.CodecBytes
+
+/-!
+# Hand specification of the episode record of `state/episode.rs`
+
+Hand specification of the episode record of `state/episode.rs` (`VNextEpisodeCarry`, 256 bytes),
+programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` as its 32
+bytes, each unsigned integer as its value and each `i64` as the value of its 64 bits (two's
+complement); the 256 bytes `encode` writes (episode.rs:38), and what `encode`, `decode`
+(episode.rs:84) and `net_pnl_quote_e6` (episode.rs:118) return. Plain Lean; nothing here is
+extracted.
+
+A hand-written model: `Interface.EpisodeCodec` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace Spec.EpisodeCodec

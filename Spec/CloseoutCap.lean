@@ -1,16 +1,27 @@
 /-
-  Hand specification of two liquidation exits of `accounting/liquidation.rs` (programs/engine at
-  the program candidate d8a4d29f), on integers; nothing here is extracted:
-  `liquidation_reward_cap_atoms` (liquidation.rs:481), the most collateral atoms a liquidation
-  rewards, and `closeout_capacity_sufficient_vnext` (liquidation.rs:289), whether a ready closeout
-  certificate still covers a required quote. Each reads the answer of a wide conversion of
-  `convert.rs` (`atoms_payout_floor_wide`, `quote_e6_floor_wide`); that answer is a parameter:
-  the `U256` value it returns, or the code of its error.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
-module
-@[expose] public section
 
-set_option linter.deprecated false
+module
+
+/-!
+# Hand specification of two liquidation exits of `accounting/liquidation.rs`
+
+Hand specification of two liquidation exits of `accounting/liquidation.rs` (programs/engine at
+the program candidate d8a4d29f), on integers; nothing here is extracted:
+`liquidation_reward_cap_atoms` (liquidation.rs:481), the most collateral atoms a liquidation
+rewards, and `closeout_capacity_sufficient_vnext` (liquidation.rs:289), whether a ready closeout
+certificate still covers a required quote. Each reads the answer of a wide conversion of
+`convert.rs` (`atoms_payout_floor_wide`, `quote_e6_floor_wide`); that answer is a parameter:
+the `U256` value it returns, or the code of its error.
+
+A hand-written model: `Interface.CloseoutCap` states the equality of the extracted functions with
+it.
+-/
+
+@[expose] public section
 
 namespace RealSpec.CloseoutCap
 

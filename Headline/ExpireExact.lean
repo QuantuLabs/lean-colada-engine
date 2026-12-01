@@ -1,14 +1,30 @@
 /-
-  Headline theorems on the extracted `candidate_expire_settler_rewards` with the conversion it calls
-  (programs/engine at commit d8a4d29f), from `Interface.ExpireExact`, the headline theorems of
-  `Headline/ExpireRewards.lean` and the closed form of the conversion in `Props/ConvertWide.lean`:
-  no hypothesis on what the conversion answers, nor on the margin encoder (it returns on every
-  margin, a statement of `Interface.ExpireExact.Refines`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.ExpireExact
 public import Headline.ExpireRewards
 public import Headline.ConvertWide
+
+/-!
+# Headline theorems on `candidate_expire_settler_rewards` with the conversion it calls
+
+Headline theorems on the extracted `candidate_expire_settler_rewards` with the conversion it calls
+(programs/engine at commit d8a4d29f), from `Interface.ExpireExact`, the headline theorems of
+`Headline/ExpireRewards.lean` and the closed form of the conversion in `Props/ConvertWide.lean`:
+no hypothesis on what the conversion answers, nor on the margin encoder (it returns on every
+margin, a statement of `Interface.ExpireExact.Refines`).
+
+Rust source: `accounting/liquidation.rs`, `convert.rs` and `state/accounts.rs` under
+`programs/engine/src` at commit d8a4d29f, as `Interface.ExpireExact` gives it.
+
+The theorems take the `Refines` statements of `Interface.ExpireExact` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

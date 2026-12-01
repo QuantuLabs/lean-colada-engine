@@ -1,13 +1,29 @@
 /-
-  Properties of the hand specification of the PropAMM pricing at the program candidate 006d4f53
-  (`RealSpec.QuoteM`: spreads in bps · 2³², amounts and premiums rounded against the trader).
-  Pure integer arithmetic; they carry over to the extracted Rust through the equality theorems of
-  `RealEquiv.Quote*C`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.QuoteM
 public import Mathlib.Tactic.SplitIfs
 public import Mathlib.Order.MinMax
+
+/-!
+# Properties of the hand specification of the PropAMM pricing at the program candidate 006d4f53
+
+Properties of the hand specification of the PropAMM pricing at the program candidate 006d4f53
+(`RealSpec.QuoteM`: spreads in bps · 2³², amounts and premiums rounded against the trader).
+Pure integer arithmetic; they carry over to the extracted Rust through the equality theorems kept
+outside this repository.
+
+Rust source: `quote/spread.rs` under `programs/engine/src` at commit 006d4f53, as `Spec.QuoteM`
+gives it.
+
+Proven on the specification only; `Headline.Quote` and `Headline.QuoteExecution` state them on the
+extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.QuoteM
@@ -151,7 +167,8 @@ theorem max_sub_eq (base mt : Nat) : mt - base = max base mt - base := by
   · rw [Nat.max_eq_left h1]; omega
 
 /-- The total spread is `base · 2³² + min(widening + volatility, headroom)`, the widening taken
-    against the cap `maxTotal − base` and the headroom being `(max(base, maxTotal) − base) · 2³²`. -/
+    against the cap `maxTotal − base` and the headroom being `(max(base, maxTotal) − base) · 2³²`.
+    -/
 theorem totalSpreadQ32_eq {base mt p d vm ve : Nat} {s : Int} {t : Nat}
     (h : totalSpreadQ32 base mt p d vm ve s = .ok t) :
     ∃ w, wideningQ32 s p d (mt - base) = .ok w ∧ w ≤ (max base mt - base) * 2 ^ 32 ∧

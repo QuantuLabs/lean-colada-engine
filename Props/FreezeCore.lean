@@ -1,11 +1,26 @@
 /-
-  Properties of the specification of `candidate_freeze_terminal_coverage_core_vnext`
-  (`Spec/FreezeCoreM.lean`): the refusals of the checks, what a returned freeze computes, and what
-  its coverage says: at most `2^64`, the asset over the total in Q64 rounded down, `2^64` exactly
-  when the asset is the whole total, and with a funded loss the whole total.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.FreezeCoreM
+
+/-!
+# Properties of the specification of `candidate_freeze_terminal_coverage_core_vnext`
+
+Properties of the specification of `candidate_freeze_terminal_coverage_core_vnext`
+(`Spec/FreezeCoreM.lean`): the refusals of the checks, what a returned freeze computes, and what
+its coverage says: at most `2^64`, the asset over the total in Q64 rounded down, `2^64` exactly
+when the asset is the whole total, and with a funded loss the whole total.
+
+Rust source: `accounting/terminal.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.FreezeCoreM` gives it.
+
+Proven on the specification only; `Headline.FreezeCore` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.FreezeCoreM
@@ -127,7 +142,8 @@ theorem freeze_covers {q : Except Nat Nat} {i : In} {o : Out} (h : freeze q i = 
   obtain ⟨-, w, -, ha, hcv, hf, -⟩ := freeze_ok h
   have hle : o.asset ≤ i.total := by rw [ha]; exact Nat.min_le_right _ _
   refine ⟨hle, by rw [hcv]; exact coverage_le hle, fun ht => by rw [hcv, ht, coverage_zero],
-    fun ht => by rw [hcv]; exact coverage_floor ht, fun ht => by rw [hcv]; exact coverage_full ht hle,
+    fun ht => by rw [hcv]; exact coverage_floor ht,
+        fun ht => by rw [hcv]; exact coverage_full ht hle,
     fun hfl => ⟨?_, hf hfl⟩⟩
   by_cases ht : i.total = 0
   · rw [ht] at hle ⊢; omega

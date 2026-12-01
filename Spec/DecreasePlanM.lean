@@ -1,13 +1,26 @@
 /-
-  Hand specification of `apply_live_decrease_position_plan` (accounting/close.rs:505) at the
-  program candidate d8a4d29f: the remaining allocation of `decrease_remaining_allocated_atoms`
-  (accounting/close.rs:455), then the decrease of `Spec/DecreaseM.lean` with that allocation. The
-  check of the candidate's revision against the plan comes after the candidate's encoding; it is
-  stated in `Interface/DecreasePlan.lean`. Integers, no extracted code. A refusal is the code of
-  its error.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.DecreaseM
+
+/-!
+# Hand specification of `apply_live_decrease_position_plan`
+
+Hand specification of `apply_live_decrease_position_plan` (accounting/close.rs:505) at the
+program candidate d8a4d29f: the remaining allocation of `decrease_remaining_allocated_atoms`
+(accounting/close.rs:455), then the decrease of `Spec/DecreaseM.lean` with that allocation. The
+check of the candidate's revision against the plan comes after the candidate's encoding; it is
+stated in `Interface/DecreasePlan.lean`. Integers, no extracted code. A refusal is the code of
+its error.
+
+A hand-written model: `Interface.DecreasePlan` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.DecreasePlanM

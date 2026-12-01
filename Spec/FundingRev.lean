@@ -1,7 +1,16 @@
 /-
-  Hand-written specification of `execution_funding_revision`, `programs/engine/src/funding.rs:129`
-  (commit 8f7606dd): the funding revision an execution records. Natural numbers only.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
+/-!
+# Specification of `execution_funding_revision`
+
+Hand-written specification of `execution_funding_revision`, `programs/engine/src/funding.rs:129`
+(commit 8f7606dd): the funding revision an execution records. Natural numbers only.
+-/
+
 namespace RealSpec.FundingRev
 
 /-- Errors of `execution_funding_revision`. -/

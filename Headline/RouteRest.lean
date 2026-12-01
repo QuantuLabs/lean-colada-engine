@@ -1,11 +1,24 @@
 /-
-  Headline theorems on the sampled collateral path of `oracle::route` (programs/engine at commit
-  8f7606dd), from `Interface.RouteRest`, for any answers of the two opaque `caps` functions that
-  return: `clamp_sampled_via`, `finish_route_collateral` and `finish_sampled_collateral` never
-  raise the cap of the collateral observation they are given.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.RouteRest
+
+/-!
+# Headline theorems on the sampled collateral path of `oracle::route`
+
+Headline theorems on the sampled collateral path of `oracle::route` (programs/engine at commit
+8f7606dd), from `Interface.RouteRest`, for any answers of the two opaque `caps` functions that
+return: `clamp_sampled_via`, `finish_route_collateral` and `finish_sampled_collateral` never
+raise the cap of the collateral observation they are given.
+
+The theorems take the `Refines` statements of `Interface.RouteRest` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -48,7 +61,8 @@ theorem clamp_never_raises (hm : Refines m) (hf : ∀ f l d, ∃ r, m.floorUsdc 
   | Err e => rw [hm.clamp_refused s lower dual k e hr] at hc; cases Result.ok_injective hc
   | Ok o =>
     cases o with
-    | none => rw [hm.clamp_none s lower dual k hr] at hc; cases Result.ok_injective hc; exact Nat.le_refl _
+    | none => rw [hm.clamp_none s lower dual k hr]
+        at hc; cases Result.ok_injective hc; exact Nat.le_refl _
     | some fl =>
       cases dual with
       | false =>
@@ -62,7 +76,8 @@ theorem clamp_never_raises (hm : Refines m) (hf : ∀ f l d, ∃ r, m.floorUsdc 
         | false =>
           obtain ⟨r2, hr2⟩ := hf (m.sampleRawCap s) lower 9#u8
           cases r2 with
-          | Err e => rw [hm.clamp_dual_refused s lower k fl e hr hp hr2] at hc; cases Result.ok_injective hc
+          | Err e => rw [hm.clamp_dual_refused s lower k fl e hr hp hr2]
+              at hc; cases Result.ok_injective hc
           | Ok v =>
             obtain ⟨k2, hk2, hl⟩ := hm.clamp_dual s lower k fl v hr hp hr2
             rw [hk2] at hc; cases Result.ok_injective hc; exact lowered_le hl
@@ -77,10 +92,12 @@ theorem finish_route_never_raises (hm : Refines m) {c c' : m.C} {oc : Std.U128} 
   obtain ⟨v, hv⟩ := ho
   cases v with
   | Err e =>
-    rw [hm.finish_route_refused c oc clamp ps cs e hv] at hc; cases Result.ok_injective hc; exact Nat.le_refl _
+    rw [hm.finish_route_refused c oc clamp ps cs e hv]
+        at hc; cases Result.ok_injective hc; exact Nat.le_refl _
   | Ok w =>
     cases clamp with
-    | false => rw [hm.finish_route_kept c oc ps cs w hv] at hc; cases Result.ok_injective hc; exact Nat.le_refl _
+    | false => rw [hm.finish_route_kept c oc ps cs w hv]
+        at hc; cases Result.ok_injective hc; exact Nat.le_refl _
     | true =>
       obtain ⟨c2, hc2, hl⟩ := hm.finish_route_lowered c oc ps cs w hv
       rw [hc2] at hc; cases Result.ok_injective hc; exact loweredC_le hl
@@ -101,7 +118,8 @@ theorem finish_sampled_never_raises (hm : Refines m) {k k' : m.K} {o raw : m.S}
       | Ok w => exact Or.inr (Or.inr ⟨w, hv⟩)
     · exact Or.inr (Or.inl hd)
   rcases pass with ⟨e, hd, rfl⟩ | hp
-  · rw [hm.finish_sampled_refused k o raw conv cs funded e hd hv] at hc; cases Result.ok_injective hc
+  · rw [hm.finish_sampled_refused k o raw conv cs funded e hd hv]
+        at hc; cases Result.ok_injective hc
     exact Nat.le_refl _
   · cases hb : (funded && m.convTemporal conv) with
     | true =>
@@ -113,7 +131,8 @@ theorem finish_sampled_never_raises (hm : Refines m) {k k' : m.K} {o raw : m.S}
     | false =>
       cases hcf : ((m.sampleFloor o).isSome || m.convFloor conv) with
       | false =>
-        rw [hm.finish_sampled_kept k o raw conv cs funded hb hp hcf] at hc; cases Result.ok_injective hc
+        rw [hm.finish_sampled_kept k o raw conv cs funded hb hp hcf]
+            at hc; cases Result.ok_injective hc
         exact Nat.le_refl _
       | true =>
         obtain ⟨k2, hk2, hl⟩ := hm.finish_sampled_lowered k o raw conv cs funded hb hp hcf

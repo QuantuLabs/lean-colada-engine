@@ -1,7 +1,16 @@
 /-
-  Shared constants, the engine's error type and the integer bounds every specification uses.
-  Rust source: colada-engine/src/math.rs (constants, `MathError`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
+/-!
+# Constants, error type and integer bounds of the engine
+
+Shared constants, the engine's error type and the integer bounds every specification uses.
+Rust source: colada-engine/src/math.rs (constants, `MathError`).
+-/
+
 namespace ColadaEngine
 
 /-- `Q64_ONE`: prices are Q64.64 fixed point. -/
@@ -15,8 +24,11 @@ def BPS : Nat := 10000
 /-- `COLLATERAL_FACTOR_BPS`: token margin is credited at 50 %. -/
 def CF_BPS : Nat := 5000
 
+/-- `u64::MAX`, the largest value of a Rust `u64`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
+/-- `u128::MAX`, the largest value of a Rust `u128`. -/
 def U128_MAX : Nat := 2 ^ 128 - 1
+/-- `U256::MAX`, the largest value of the engine's 256-bit integer. -/
 def U256_MAX : Nat := 2 ^ 256 - 1
 
 /-- `math.rs:5` `CollateralAtoms` (`u64`): a token collateral amount in the mint's smallest unit. -/

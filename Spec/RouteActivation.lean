@@ -1,15 +1,29 @@
 /-
-  Hand specification of the activation depth of a collateral seed
-  (programs/engine/src/oracle/route.rs:355, engine tree d8a4d29f): `activation_depth_quote_e6`,
-  as a Lean `module`. Integers only, nothing extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Hand specification of the activation depth of a collateral seed
+
+Hand specification of the activation depth of a collateral seed
+(programs/engine/src/oracle/route.rs:355, engine tree d8a4d29f): `activation_depth_quote_e6`,
+as a Lean `module`. Integers only, nothing extracted.
+
+A hand-written model: `Interface.RouteActivation` states the equality of the extracted functions
+with it.
+-/
+
 @[expose] public section
 
 namespace Spec.RouteActivation
 
 /-- The quote value (six decimals) of `seed` collateral atoms at the low price `price` (Q64.64)
-    with `decimals` collateral decimals, rounded down: `⌊seed · price · 10^6 / (10^decimals · 2^64)⌋`. -/
+    with `decimals` collateral decimals, rounded down: `⌊seed · price · 10^6 / (10^decimals ·
+    2^64)⌋`. -/
 def seedValue (seed price decimals : Nat) : Nat :=
   seed * price * 1000000 / (10 ^ decimals * 2 ^ 64)
 

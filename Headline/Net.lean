@@ -1,9 +1,25 @@
 /-
-  Headline theorems on the extracted `net_exposure_within_limit`, from `Interface.Net` and the
-  specification of `Spec/NetM.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Net
+
+/-!
+# Headline theorems on the extracted `net_exposure_within_limit`
+
+Headline theorems on the extracted `net_exposure_within_limit`, from `Interface.Net` and the
+specification of `Spec/NetM.lean`.
+
+Rust source: `accounting/solvency.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.Net` gives it.
+
+The theorems take the `Refines` statements of `Interface.Net` as hypotheses; the extracted code and
+the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -45,7 +61,8 @@ theorem refuses_iff (h : Refines m) {c : m.C} {long : Std.U128} (hc : m.long c =
     m.net_exposure_within_limit c buy point backing limit = ok false ↔
       backing.val * limit.val * 2 ^ 64 < lead buy long.val (m.gross c).val * point.val * 10000 := by
   rw [h.net_exposure_within_limit, hc]
-  show ok (within (some long.val) (m.gross c).val buy point.val backing.val limit.val) = ok false ↔ _
+  show ok (within (some long.val) (m.gross c).val buy point.val backing.val limit.val) =
+      ok false ↔ _
   rw [Result.ok.injEq, within_false_iff]
 
 /-- A trade whose side is not ahead after it (lead 0) is within, whatever the point, the backing

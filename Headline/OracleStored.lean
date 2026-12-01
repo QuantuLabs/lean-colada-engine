@@ -1,11 +1,24 @@
 /-
-  Headline theorems on the extracted functions of `oracle/stored.rs`, from `Interface.OracleStored`
-  and `Props/OracleStored.lean`: the age test of a stored observation, the freshness flag byte, the
-  cells a route persists, the raw observation slot of a snapshot, and the five checked readers.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.OracleStored
 public import Props.OracleStored
+
+/-!
+# Headline theorems on the extracted functions of `oracle/stored.rs`
+
+Headline theorems on the extracted functions of `oracle/stored.rs`, from `Interface.OracleStored`
+and `Props/OracleStored.lean`: the age test of a stored observation, the freshness flag byte, the
+cells a route persists, the raw observation slot of a snapshot, and the five checked readers.
+
+The theorems take the `Refines` statements of `Interface.OracleStored` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -40,7 +53,8 @@ theorem age_ok_live_two {m : Interface.OracleStored.Model} (h : Interface.Oracle
   omega
 
 /-- An accepted voluntary stored observation is at most 8 slots old. -/
-theorem age_ok_stored_eight {m : Interface.OracleStored.Model} (h : Interface.OracleStored.Refines m)
+theorem age_ok_stored_eight {m : Interface.OracleStored.Model}
+    (h : Interface.OracleStored.Refines m)
     (published oldest slot : Std.U64) (p : Std.U16) (x : m.M) (hx : m.mode x = .voluntaryStored)
     (ha : m.age_ok published oldest slot p x = ok true) : slot.val - oldest.val ≤ 8 := by
   have k := (age_ok_accepts h published oldest slot p x).2.mp ha
@@ -245,7 +259,8 @@ theorem raw_slot_long {m : Interface.OracleStored.Model} (h : Interface.OracleSt
 theorem u16a_reads {m : Interface.OracleStored.Model} (h : Interface.OracleStored.Refines m)
     (x : Slice Std.U8) (off : Std.Usize) :
     (off.val + 2 ≤ x.val.length →
-      ∃ v, m.u16a x off = ok (.Ok v) ∧ v.val = Interface.leNum (x.val.slice off.val (off.val + 2))) ∧
+      ∃ v, m.u16a x off = ok (.Ok v) ∧ v.val =
+          Interface.leNum (x.val.slice off.val (off.val + 2))) ∧
     (x.val.length < off.val + 2 →
       ∃ e, m.u16a x off = ok (.Err e) ∧ m.code e = INVALID_INSTRUCTION_DATA) :=
   ⟨(h.u16a x off).fits, (h.u16a x off).short⟩
@@ -254,7 +269,8 @@ theorem u16a_reads {m : Interface.OracleStored.Model} (h : Interface.OracleStore
 theorem u32a_reads {m : Interface.OracleStored.Model} (h : Interface.OracleStored.Refines m)
     (x : Slice Std.U8) (off : Std.Usize) :
     (off.val + 4 ≤ x.val.length →
-      ∃ v, m.u32a x off = ok (.Ok v) ∧ v.val = Interface.leNum (x.val.slice off.val (off.val + 4))) ∧
+      ∃ v, m.u32a x off = ok (.Ok v) ∧ v.val =
+          Interface.leNum (x.val.slice off.val (off.val + 4))) ∧
     (x.val.length < off.val + 4 →
       ∃ e, m.u32a x off = ok (.Err e) ∧ m.code e = INVALID_INSTRUCTION_DATA) :=
   ⟨(h.u32a x off).fits, (h.u32a x off).short⟩
@@ -263,7 +279,8 @@ theorem u32a_reads {m : Interface.OracleStored.Model} (h : Interface.OracleStore
 theorem u64a_reads {m : Interface.OracleStored.Model} (h : Interface.OracleStored.Refines m)
     (x : Slice Std.U8) (off : Std.Usize) :
     (off.val + 8 ≤ x.val.length →
-      ∃ v, m.u64a x off = ok (.Ok v) ∧ v.val = Interface.leNum (x.val.slice off.val (off.val + 8))) ∧
+      ∃ v, m.u64a x off = ok (.Ok v) ∧ v.val =
+          Interface.leNum (x.val.slice off.val (off.val + 8))) ∧
     (x.val.length < off.val + 8 →
       ∃ e, m.u64a x off = ok (.Err e) ∧ m.code e = INVALID_INSTRUCTION_DATA) :=
   ⟨(h.u64a x off).fits, (h.u64a x off).short⟩

@@ -1,10 +1,26 @@
 /-
-  Headline theorems on the extracted terminal finalize planner `plan_terminal_finalize_vnext`,
-  from `Interface.TerminalFinalizePlan` and the specification of `Spec/TerminalFinalizePlan.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.TerminalFinalizePlan
 public import Headline.LiveClose
+
+/-!
+# Headline theorems on the extracted terminal finalize planner `plan_terminal_finalize_vnext`
+
+Headline theorems on the extracted terminal finalize planner `plan_terminal_finalize_vnext`,
+from `Interface.TerminalFinalizePlan` and the specification of `Spec/TerminalFinalizePlan.lean`.
+
+Rust source: `accounting/terminal.rs` under `programs/engine/src` at commit f1d121a7, as
+`Interface.TerminalFinalizePlan` gives it.
+
+The theorems take the `Refines` statements of `Interface.TerminalFinalizePlan` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

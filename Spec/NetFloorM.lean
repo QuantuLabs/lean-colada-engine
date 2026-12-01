@@ -1,13 +1,26 @@
 /-
-  Hand specification of `accounting::solvency::net_exposure_above_floor_allowed` (solvency.rs:839
-  at the program candidate d8a4d29f), of its helper `point_value_cmp` (:822) and of the constants
-  `NET_FLOOR_DEFAULT_BPS`, `NET_CAP_BPS` and `NET_SIDE_GAIN_BPS` (:769-773): above the market's
-  floor, a trade may land when its side's lead after the trade stays
-  within the cap of the backing and the trade's own side, before the trade, is not in profit at the
-  point beyond the gain. On integers; nothing here is extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.NetM
+
+/-!
+# Hand specification of `accounting::solvency::net_exposure_above_floor_allowed`
+
+Hand specification of `accounting::solvency::net_exposure_above_floor_allowed` (solvency.rs:839
+at the program candidate d8a4d29f), of its helper `point_value_cmp` (:822) and of the constants
+`NET_FLOOR_DEFAULT_BPS`, `NET_CAP_BPS` and `NET_SIDE_GAIN_BPS` (:769-773): above the market's
+floor, a trade may land when its side's lead after the trade stays
+within the cap of the backing and the trade's own side, before the trade, is not in profit at the
+point beyond the gain. On integers; nothing here is extracted.
+
+A hand-written model: `Interface.NetFloor` and `Interface.PointValueCmp` state the equality of the
+extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.NetFloorM
@@ -23,7 +36,8 @@ def cap : Nat := 3000
     side is held at the floor. -/
 def gain : Nat := 300
 
-/-- The compile-time assertion of solvency.rs:774: floor default < cap < 10,000, and gain < 10,000. -/
+/-- The compile-time assertion of solvency.rs:774: floor default < cap < 10,000, and gain < 10,000.
+    -/
 theorem constants_ordered : floorDefault < cap ∧ cap < 10000 ∧ gain < 10000 :=
   ⟨by decide, by decide, by decide⟩
 
@@ -125,7 +139,8 @@ theorem allowed_none_before (side : Option Nat) (gross g0 n0 : Nat) (buy : Bool)
 theorem allowed_lead_le_cap {long gross g0 n0 point backing : Nat} {side0 : Option (Nat × Nat)}
     {buy : Bool} (h : allowed (some long) gross g0 n0 side0 buy point backing = true) :
     lead buy long gross * point * 10000 ≤ backing * 3000 * 2 ^ 64 := by
-  have h' : (within (some long) gross buy point backing cap && !held g0 n0 side0 buy point) = true :=
+  have h' : (within (some long) gross buy point backing cap &&
+      !held g0 n0 side0 buy point) = true :=
     h
   rw [Bool.and_eq_true] at h'
   have h1 : decide (lead buy long gross * point * 10000 ≤ backing * cap * 2 ^ 64) = true := h'.1

@@ -1,16 +1,29 @@
 /-
-  Interface of the extracted codec of `PositionVNext` (`encode`, `state/accounts.rs:849`;
-  `decode`, :893), programs/engine at commit d8a4d29f. The position type is abstract, read through
-  `fields`, the record of its fields with their Rust types; `Layout` states the bytes of an
-  encoding field by field (a number as its Rust `to_le_bytes`, the status as its `repr(u8)` value,
-  a `bool` as 0 or 1, byte 413 the two flags). `pnl_remainder` is not stored. `validate_intrinsic`
-  is a hand model, not an extraction (TRUST).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Aeneas.Std.Array
 public import Aeneas.Std.Slice
 public import Aeneas.Std.Scalar.CoreConvertNum
+
+/-!
+# Interface of the extracted codec of `PositionVNext`
+
+Interface of the extracted codec of `PositionVNext` (`encode`, `state/accounts.rs:849`;
+`decode`, :893), programs/engine at commit d8a4d29f. The position type is abstract, read through
+`fields`, the record of its fields with their Rust types; `Layout` states the bytes of an
+encoding field by field (a number as its Rust `to_le_bytes`, the status as its `repr(u8)` value,
+a `bool` as 0 or 1, byte 413 the two flags). `pnl_remainder` is not stored. `validate_intrinsic`
+is a hand model, not an extraction (TRUST).
+
+No extracted body: `EncodeRefines` and `DecodeRefines` state what the extracted functions return;
+the extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -122,14 +135,15 @@ structure Model where
   decode : Slice Std.U8 → Result (core.result.Result S E)
 
 /-- The statements on the encoder. The validation returns, `Ok` or `InvalidAccountData`;
-    `validate_locked_fee_bps` accepts 0 and 100..=5000. `PositionVNext::encode` returns `Ok` of bytes
-    laid out as `Layout` exactly when `validate_locked_fee_bps` accepts the fee and
+    `validate_locked_fee_bps` accepts 0 and 100..=5000. `PositionVNext::encode` returns `Ok` of
+    bytes laid out as `Layout` exactly when `validate_locked_fee_bps` accepts the fee and
     `validate_intrinsic` the position, `InvalidAccountData` otherwise. -/
 structure EncodeRefines (m : Model) : Prop where
   status_lt : ∀ s, (m.fields s).status.val < 6
   validate_intrinsic : ∀ s, m.validate_intrinsic s = ok (.Ok ()) ∨
     ∃ e, m.validate_intrinsic s = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA
-  fee : ∀ v, (v.val = 0 ∨ (100 ≤ v.val ∧ v.val ≤ 5000) → m.validate_locked_fee_bps v = ok (.Ok ())) ∧
+  fee : ∀ v, (v.val = 0 ∨ (100 ≤ v.val ∧ v.val ≤ 5000) →
+      m.validate_locked_fee_bps v = ok (.Ok ())) ∧
     (¬ (v.val = 0 ∨ (100 ≤ v.val ∧ v.val ≤ 5000)) →
       ∃ e, m.validate_locked_fee_bps v = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA)
   encode_ok : ∀ s, m.validate_locked_fee_bps (m.fields s).locked_fee_bps = ok (.Ok ()) →

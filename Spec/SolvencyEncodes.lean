@@ -1,10 +1,23 @@
 /-
-  Hand specification of `solvency_encodes_to` (accounting/solvency.rs:122, programs/engine at the
-  program candidate d8a4d29f); nothing here is extracted. The function encodes a solvency account
-  and compares the bytes written with the bytes given. The answer of the encoder is a parameter:
-  the bytes it writes, or the code of its error.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Hand specification of `solvency_encodes_to`
+
+Hand specification of `solvency_encodes_to` (accounting/solvency.rs:122, programs/engine at the
+program candidate d8a4d29f); nothing here is extracted. The function encodes a solvency account
+and compares the bytes written with the bytes given. The answer of the encoder is a parameter:
+the bytes it writes, or the code of its error.
+
+A hand-written model: `Interface.SolvencyEncodes` states the equality of the extracted functions
+with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.SolvencyEncodes

@@ -1,13 +1,26 @@
 /-
-  Interface of three extracted calls of `cross.rs`, programs/engine at d8a4d29f:
-  `candidate_cross_principal` (cross.rs:5), `candidate_cross_decrease` (cross.rs:243) and
-  `candidate_cross_pending_return` (cross.rs:265). A bucket and an allocation are abstract, read
-  through the fields each call writes and through the rest of their fields (`keepB`, `keepD`,
-  `keepP`): a call that keeps that reader writes no other field. What a successful call returns is
-  stated; the statements hold whatever the account encoders the calls end with return.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
+
+/-!
+# Interface of three extracted calls of `cross.rs`
+
+Interface of three extracted calls of `cross.rs`, programs/engine at d8a4d29f:
+`candidate_cross_principal` (cross.rs:5), `candidate_cross_decrease` (cross.rs:243) and
+`candidate_cross_pending_return` (cross.rs:265). A bucket and an allocation are abstract, read
+through the fields each call writes and through the rest of their fields (`keepB`, `keepD`,
+`keepP`): a call that keeps that reader writes no other field. What a successful call returns is
+stated; the statements hold whatever the account encoders the calls end with return.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

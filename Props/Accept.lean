@@ -1,9 +1,22 @@
 /-
-  Properties of the acceptance `accept` (`Spec/AcceptM.lean`): its answer at each step, and what
-  an answer that is not a refusal requires.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.AcceptM
+
+/-!
+# Properties of the acceptance `accept`
+
+Properties of the acceptance `accept` (`Spec/AcceptM.lean`): its answer at each step, and what
+an answer that is not a refusal requires.
+
+Rust source: `accounting/solvency.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.AcceptM` gives it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.AcceptM

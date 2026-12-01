@@ -1,12 +1,25 @@
 /-
-  Hand specification of `oracle/stored.rs` (programs/engine, program candidate edba36ea, engine
-  tree d8a4d29f): the two freshness modes and their flag bit, the age bounds and the age test of an
-  observation, the cells a route persists, the raw observation slot of a snapshot, the checked
-  little-endian readers, and the other constants of the file (the six evidence flags, the retained
-  exit topology bit, the layout constants of stored evidence). Plain Lean on natural numbers; a byte
-  string is a list of byte values.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Hand specification of `oracle/stored.rs`
+
+Hand specification of `oracle/stored.rs` (programs/engine, program candidate edba36ea, engine
+tree d8a4d29f): the two freshness modes and their flag bit, the age bounds and the age test of an
+observation, the cells a route persists, the raw observation slot of a snapshot, the checked
+little-endian readers, and the other constants of the file (the six evidence flags, the retained
+exit topology bit, the layout constants of stored evidence). Plain Lean on natural numbers; a byte
+string is a list of byte values.
+
+A hand-written model: `Interface.OracleStored` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.OracleStored
@@ -102,7 +115,8 @@ def INVALID_INSTRUCTION_DATA : Nat := 2 ^ 32 + 1
 /-- A checked read of `n` bytes at `off`: their little-endian value when they are inside the data,
     `InvalidInstructionData` otherwise. -/
 def readLE (l : List Nat) (off n : Nat) : Except Nat Nat :=
-  if off + n ≤ l.length then .ok (leValue ((l.drop off).take n)) else .error INVALID_INSTRUCTION_DATA
+  if off + n ≤ l.length then .ok (leValue ((l.drop off).take n))
+      else .error INVALID_INSTRUCTION_DATA
 
 /-- `raw_slot` (stored.rs:99): the u64 at `rawSlotAt`. -/
 def rawSlot (l : List Nat) : Except Nat Nat := readLE l (rawSlotAt l) 8
@@ -121,7 +135,8 @@ def VERSION_V2 : Nat := 2
 /-- `KIND_FUSED_CLASSIC` (stored.rs:12). -/
 def KIND_FUSED_CLASSIC : Nat := 3
 /-- `SEED_V2` (stored.rs:9): the 16 bytes `feed_evidence_v2`. -/
-def SEED_V2 : List Nat := [102, 101, 101, 100, 95, 101, 118, 105, 100, 101, 110, 99, 101, 95, 118, 50]
+def SEED_V2 : List Nat := [102, 101, 101, 100, 95, 101, 118, 105, 100, 101,
+    110, 99, 101, 95, 118, 50]
 /-- `MAGIC_V2` (stored.rs:10): the 8 bytes `CLDFEV02`. -/
 def MAGIC_V2 : List Nat := [67, 76, 68, 70, 69, 86, 48, 50]
 

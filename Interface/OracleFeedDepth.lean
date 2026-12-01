@@ -1,14 +1,27 @@
 /-
-  Interface of the extracted USD depth of a classic feed and live trade-time cap of a
-  quality-admitted FeedOI of `oracle::admission` (programs/engine/src/oracle/admission.rs:59, :90,
-  engine tree d8a4d29f): `feed_depth_usd` and `live_cap`. `oracle::evidence::classic_live_depth` is
-  a field of the model: the statements hold for every answer it returns. The extraction is made
-  from a copy of the engine whose row loop calls two helper functions (`TRUST.md`, scratch forms).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Aeneas.Std.Slice
 public import Spec.OracleFeedDepth
+
+/-!
+# Interface of `feed_depth_usd` and `live_cap` of `oracle::admission`
+
+Interface of the extracted USD depth of a classic feed and live trade-time cap of a
+quality-admitted FeedOI of `oracle::admission` (programs/engine/src/oracle/admission.rs:59, :90,
+engine tree d8a4d29f): `feed_depth_usd` and `live_cap`. `oracle::evidence::classic_live_depth` is
+a field of the model: the statements hold for every answer it returns. The extraction is made
+from a copy of the engine whose row loop calls two helper functions (`TRUST.md`, scratch forms).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

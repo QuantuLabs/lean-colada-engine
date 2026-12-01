@@ -1,10 +1,23 @@
 /-
-  Hand specifications of the two `convert` functions that `Spec/ConvertM.lean` does not state,
-  `compose_confidence_bps` (convert.rs:17) and `final_debit_partition` (convert.rs:208), at the
-  program candidate d8a4d29f. Integers, no extracted code.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.ConvertM
+
+/-!
+# Hand specifications of the two `convert` functions that `Spec/ConvertM.lean` does not state
+
+Hand specifications of the two `convert` functions that `Spec/ConvertM.lean` does not state,
+`compose_confidence_bps` (convert.rs:17) and `final_debit_partition` (convert.rs:208), at the
+program candidate d8a4d29f. Integers, no extracted code.
+
+A hand-written model: `Interface.ConvertCallers`, `Interface.ConvertWide` and
+`Interface.QuoteCallers` state the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.ConvertWide

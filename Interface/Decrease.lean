@@ -1,13 +1,26 @@
 /-
-  Interface of the extracted `candidate_decrease_position` (`accounting/position.rs:346`,
-  programs/engine at commit d8a4d29f). The position is abstract: it is read through the fields the
-  decrease reads (`pos`), the fields it writes (`written`, `allocated`) and the rest of its fields
-  (`rest`). The position encoder `PositionVNext::encode` is a function of the program outside the
-  extraction: it is abstract here, and the statement holds whatever it returns.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.DecreaseM
+
+/-!
+# Interface of the extracted `candidate_decrease_position`
+
+Interface of the extracted `candidate_decrease_position` (`accounting/position.rs:346`,
+programs/engine at commit d8a4d29f). The position is abstract: it is read through the fields the
+decrease reads (`pos`), the fields it writes (`written`, `allocated`) and the rest of its fields
+(`rest`). The position encoder `PositionVNext::encode` is a function of the program outside the
+extraction: it is abstract here, and the statement holds whatever it returns.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

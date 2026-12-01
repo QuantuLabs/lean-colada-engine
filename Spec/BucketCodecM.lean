@@ -1,15 +1,28 @@
 /-
-  Hand specification of the codec of the owner bucket `OwnerBucketTraderVNext`
-  (state/accounts.rs:301) at the program candidate edba36ea (engine d8a4d29f):
-  `encode_with_role` (:1027) with `encode` (role 1) and `encode_cross` (role 2), and
-  `decode_with_role` (:1087) with `decode` (role 1) and `decode_cross` (role 2); the two rings of
-  50 `u64` cells are written by `write_u64_array` (:1348) and read by `read_u64_array` (:1268).
-  Plain Lean, no extracted code. The bucket is read as numbers: each 32-byte key as its byte
-  values, each ring as its 50 values. The bytes of the account are byte values (numbers below 256).
-  A refusal is the code of its error.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.ByteLayoutM
+
+/-!
+# Hand specification of the codec of the owner bucket `OwnerBucketTraderVNext`
+
+Hand specification of the codec of the owner bucket `OwnerBucketTraderVNext`
+(state/accounts.rs:301) at the program candidate edba36ea (engine d8a4d29f):
+`encode_with_role` (:1027) with `encode` (role 1) and `encode_cross` (role 2), and
+`decode_with_role` (:1087) with `decode` (role 1) and `decode_cross` (role 2); the two rings of
+50 `u64` cells are written by `write_u64_array` (:1348) and read by `read_u64_array` (:1268).
+Plain Lean, no extracted code. The bucket is read as numbers: each 32-byte key as its byte
+values, each ring as its 50 values. The bytes of the account are byte values (numbers below 256).
+A refusal is the code of its error.
+
+A hand-written model: `Interface.BucketCodec` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.BucketCodecM

@@ -1,15 +1,29 @@
 /-
-  Hand specification of the `session` byte orders (programs/engine/src/session.rs, commit
-  8f7606dd), as a Lean `module`. `lexLt tie l r` compares two byte lists position by position,
-  first position first: the first position where they differ decides (the smaller byte is less);
-  when one list runs out first or they agree everywhere, the answer is `tie`. `pubkey_bytes_lt`
-  (session.rs:197) is `lexLt false`; `market_tuple_lt` (session.rs:145) is `lexLt` with the
-  incarnation comparison as the tie. Integers only, nothing extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Hand specification of the `session` byte orders
+
+Hand specification of the `session` byte orders (programs/engine/src/session.rs, commit
+8f7606dd), as a Lean `module`. `lexLt tie l r` compares two byte lists position by position,
+first position first: the first position where they differ decides (the smaller byte is less);
+when one list runs out first or they agree everywhere, the answer is `tie`. `pubkey_bytes_lt`
+(session.rs:197) is `lexLt false`; `market_tuple_lt` (session.rs:145) is `lexLt` with the
+incarnation comparison as the tie. Integers only, nothing extracted.
+
+A hand-written model: `Interface.Session` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 namespace RealSpec.SessionOrder
 
+/-- The byte order of `pubkey_bytes_lt` (session.rs:197) and `market_tuple_lt` (session.rs:145):
+    the first position where the lists differ decides; `tie` when one runs out first. -/
 def lexLt (tie : Bool) : List Nat → List Nat → Bool
   | a :: l, b :: r => if a < b then true else if b < a then false else lexLt tie l r
   | _, _ => tie

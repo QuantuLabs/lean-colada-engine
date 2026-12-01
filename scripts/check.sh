@@ -8,7 +8,8 @@
 # `unsafe`, `implemented_by`, `extern`, a kernel-skipping option; an import from outside the
 # allowlist (the roots of this repository, Aeneas, Mathlib, Lean's own); a theorem the axiom
 # listing does not reach; a public file in no list, a listed module with no file, and lists that
-# differ from scripts/expected/modules.txt. Then runs scripts/axioms.sh on the same lists.
+# differ from scripts/expected/modules.txt. Then runs scripts/lint.sh (the file conventions) and
+# scripts/axioms.sh on the same lists.
 cd "${0:A:h}/.." || exit 2
 if [ -n "$1" ]; then
   [ -f modules/$1.txt ] || { echo "no list modules/$1.txt"; exit 2; }
@@ -38,6 +39,8 @@ fi
 files=(); for r in $roots; do files+=($r/**/*.lean(N)); done
 python3 scripts/scan.py --lists $lists --roots $roots -- $files > .lake/scan.log; src=$?
 grep '^refused' .lake/scan.log | head -40
+sh scripts/lint.sh > .lake/lint.log 2>&1; lint=$?
 echo "build exit=$rc $(tail -1 .lake/scan.log) seconds=$((SECONDS-start))"
-[ $rc -eq 0 ] && [ $src -eq 0 ] || exit 1
+echo "$(tail -1 .lake/lint.log) (see .lake/lint.log)"
+[ $rc -eq 0 ] && [ $src -eq 0 ] && [ $lint -eq 0 ] || exit 1
 "${0:A:h}/axioms.sh" $lists

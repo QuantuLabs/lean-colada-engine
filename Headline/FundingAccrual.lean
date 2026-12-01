@@ -1,14 +1,30 @@
 /-
-  Headline theorems on the extracted `candidate_funding_accrual_vnext` (programs/engine at commit
-  d8a4d29f), from `Interface.FundingAccrual` and the properties in `Props/FundingAccrual.lean`.
-  The statements about a returned candidate or a returned refusal carry no hypothesis on the
-  encoder; the statements that the accrual returns a refusal assume that the encoder returns on
-  the account.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.FundingAccrual
 public import Props.FundingAccrual
 public import Headline.Funding
+
+/-!
+# Headline theorems on the extracted `candidate_funding_accrual_vnext`
+
+Headline theorems on the extracted `candidate_funding_accrual_vnext` (programs/engine at commit
+d8a4d29f), from `Interface.FundingAccrual` and the properties in `Props/FundingAccrual.lean`.
+The statements about a returned candidate or a returned refusal carry no hypothesis on the
+encoder; the statements that the accrual returns a refusal assume that the encoder returns on
+the account.
+
+Rust source: `accounting/solvency.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.FundingAccrual` gives it.
+
+The theorems take the `Refines` statements of `Interface.FundingAccrual` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -73,11 +89,14 @@ theorem funding_follows_premium (h : Refines m) {s : m.S} {premium : Std.I64}
     {target : Std.U64} {c : m.C}
     (hc : m.candidate_funding_accrual_vnext s premium target = ok (.Ok c)) :
     (0 ≤ premium.val →
-        (m.sol s).index * 9000 + (m.sol s).remainder ≤ (m.cand c).index * 9000 + (m.cand c).remainder) ∧
+        (m.sol s).index * 9000 + (m.sol s).remainder ≤
+            (m.cand c).index * 9000 + (m.cand c).remainder) ∧
       (premium.val ≤ 0 →
-        (m.cand c).index * 9000 + (m.cand c).remainder ≤ (m.sol s).index * 9000 + (m.sol s).remainder) ∧
+        (m.cand c).index * 9000 + (m.cand c).remainder ≤
+            (m.sol s).index * 9000 + (m.sol s).remainder) ∧
       (premium.val.natAbs < 2147480 →
-        (m.cand c).index * 9000 + (m.cand c).remainder = (m.sol s).index * 9000 + (m.sol s).remainder) ∧
+        (m.cand c).index * 9000 + (m.cand c).remainder =
+            (m.sol s).index * 9000 + (m.sol s).remainder) ∧
       (m.cand c).index * 9000 + (m.cand c).remainder ≤
         (m.sol s).index * 9000 + (m.sol s).remainder +
           RATE_CAP * ((target.val - (m.sol s).last : Nat) : Int) ∧
@@ -92,7 +111,8 @@ theorem funding_follows_premium (h : Refines m) {s : m.S} {premium : Std.I64}
 theorem revision_on_change (h : Refines m) {s : m.S} {premium : Std.I64} {target : Std.U64}
     {c : m.C} (hc : m.candidate_funding_accrual_vnext s premium target = ok (.Ok c)) :
     (m.cand c).changed = decide ((m.sol s).last < target.val) ∧
-      (m.cand c).revision = (m.sol s).revision + (if (m.sol s).last < target.val then 1 else 0) := by
+      (m.cand c).revision = (m.sol s).revision +
+          (if (m.sol s).last < target.val then 1 else 0) := by
   obtain ⟨y, -, ha⟩ := candidate h hc
   exact accrual_changed (Headline.Funding.i64_in premium) ha
 

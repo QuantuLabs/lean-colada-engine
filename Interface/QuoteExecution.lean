@@ -1,15 +1,9 @@
 /-
-  The other quote functions of `quote/` at the program candidate 006d4f53 (the same extraction at
-  d8a4d29f): in `quote/execution.rs`, `oracle_deviation_ok` (:12), the two `from_vnext`
-  constructors (:52, :69), `VNextMode::action` (:229) and `VNextMode::mode` (:243),
-  `cached_close_revision_contract` (:259), `position_lifecycle_admissible` (:280),
-  `position_notional_admissible` (:296), `funding_remainder_is_canonical` (:311), `position_resize`
-  (:319) and `observation_span_within_limit` (:416); in `quote/premium.rs`, `next_vol_ema_q32`
-  (:7), `smoothed_oracle_premium_q32` (:47) and `q32_from_signed_bps` (:59); in `quote/spread.rs`,
-  `default_max_total_spread_bps` (:36). Their signatures as Aeneas gives them, and what they
-  return, stated against `Spec/QuoteM.lean`, `Spec/QuoteAdmitM.lean`, `Spec/QuoteModesM.lean`,
-  `Spec/QuoteCloseM.lean` and `Spec/QuoteResizeM.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.QuoteM
@@ -17,6 +11,25 @@ public import Spec.QuoteAdmitM
 public import Spec.QuoteModesM
 public import Spec.QuoteCloseM
 public import Spec.QuoteResizeM
+
+/-!
+# Interface of the other quote functions of `quote/`
+
+The other quote functions of `quote/` at the program candidate 006d4f53 (the same extraction at
+d8a4d29f): in `quote/execution.rs`, `oracle_deviation_ok` (:12), the two `from_vnext`
+constructors (:52, :69), `VNextMode::action` (:229) and `VNextMode::mode` (:243),
+`cached_close_revision_contract` (:259), `position_lifecycle_admissible` (:280),
+`position_notional_admissible` (:296), `funding_remainder_is_canonical` (:311), `position_resize`
+(:319) and `observation_span_within_limit` (:416); in `quote/premium.rs`, `next_vol_ema_q32`
+(:7), `smoothed_oracle_premium_q32` (:47) and `q32_from_signed_bps` (:59); in `quote/spread.rs`,
+`default_max_total_spread_bps` (:36). Their signatures as Aeneas gives them, and what they
+return, stated against `Spec/QuoteM.lean`, `Spec/QuoteAdmitM.lean`, `Spec/QuoteModesM.lean`,
+`Spec/QuoteCloseM.lean` and `Spec/QuoteResizeM.lean`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

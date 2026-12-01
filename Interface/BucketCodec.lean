@@ -1,15 +1,28 @@
 /-
-  Interface of the owner bucket `OwnerBucketTraderVNext` of `state/accounts.rs` at the program
-  candidate edba36ea (engine d8a4d29f): `encode_with_role` (:1027) with `encode` (:1017, role 1)
-  and `encode_cross` (:1022, role 2), `decode_with_role` (:1087) with `decode` (:1077, role 1) and
-  `decode_cross` (:1082, role 2), and the ring functions `read_u64_array` (:1268) and
-  `write_u64_array` (:1348). Their signatures as Aeneas gives them, and what they return, stated
-  against `Spec/BucketCodecM.lean`, the errors of the extraction read as the codes of
-  `EngineError`. The account type is abstract; `view` reads an account as numbers.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.BucketCodecM
+
+/-!
+# Interface of the owner bucket codec `OwnerBucketTraderVNext` of `state/accounts.rs`
+
+Interface of the owner bucket `OwnerBucketTraderVNext` of `state/accounts.rs` at the program
+candidate edba36ea (engine d8a4d29f): `encode_with_role` (:1027) with `encode` (:1017, role 1)
+and `encode_cross` (:1022, role 2), `decode_with_role` (:1087) with `decode` (:1077, role 1) and
+`decode_cross` (:1082, role 2), and the ring functions `read_u64_array` (:1268) and
+`write_u64_array` (:1348). Their signatures as Aeneas gives them, and what they return, stated
+against `Spec/BucketCodecM.lean`, the errors of the extraction read as the codes of
+`EngineError`. The account type is abstract; `view` reads an account as numbers.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

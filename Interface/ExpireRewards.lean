@@ -1,17 +1,30 @@
 /-
-  Interface of the extracted `candidate_expire_settler_rewards` (`accounting/liquidation.rs:444`,
-  programs/engine at commit d8a4d29f). The market margin account, the solvency account, the
-  candidate and the encoder's bytes are abstract. A margin is read through the fields the expiry
-  reads or writes (`rdG`) and through the rest of its fields (`idG`). The margin encoder
-  `MarketMarginVNext::encode` and the wide conversion `atoms_debit_ceil_wide` are kept opaque at
-  extraction: the statements assume that the encoder returns on every margin and that the
-  conversion returns, and read their answers.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Interface.CloseoutCap
 public import Interface.SettlerExpiry
 public import Spec.ExpireRewards
+
+/-!
+# Interface of the extracted `candidate_expire_settler_rewards`
+
+Interface of the extracted `candidate_expire_settler_rewards` (`accounting/liquidation.rs:444`,
+programs/engine at commit d8a4d29f). The market margin account, the solvency account, the
+candidate and the encoder's bytes are abstract. A margin is read through the fields the expiry
+reads or writes (`rdG`) and through the rest of its fields (`idG`). The margin encoder
+`MarketMarginVNext::encode` and the wide conversion `atoms_debit_ceil_wide` are kept opaque at
+extraction: the statements assume that the encoder returns on every margin and that the
+conversion returns, and read their answers.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

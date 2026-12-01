@@ -1,14 +1,27 @@
 /-
-  Module copy of the hand specification of the secure fill (`ColadaEngine/Spec/Secure.lean`,
-  `checkedFill` and `fill`) and of its properties (`ColadaEngine/Proofs/Secure.lean`, from
-  `fill_eq_checked` to `checkedFill_sell_in_range`), the same declarations word for word, in the
-  namespace `RealSpec.SecureFillM`, for the Lean `module` proofs. At d8a4d29f the two functions are
-  `secure::secure_fill` (secure.rs:74) and `secure::checked_secure_fill` (secure.rs:98); their
-  bodies are those the specification was written from (math.rs:582 and :612 at 5a45cbd).
-  Integers, no extracted code.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.FundingM
+
+/-!
+# Specification of the secure fill and its properties (module copy)
+
+Module copy of the hand specification of the secure fill (`ColadaEngine/Spec/Secure.lean`,
+`checkedFill` and `fill`) and of its properties (`ColadaEngine/Proofs/Secure.lean`, from
+`fill_eq_checked` to `checkedFill_sell_in_range`), the same declarations word for word, in the
+namespace `RealSpec.SecureFillM`, for the Lean `module` proofs. At d8a4d29f the two functions are
+`secure::secure_fill` (secure.rs:74) and `secure::checked_secure_fill` (secure.rs:98); their
+bodies are those the specification was written from (math.rs:582 and :612 at 5a45cbd).
+Integers, no extracted code.
+
+A hand-written model: `Interface.ConvertCallers` and `Interface.ConvertWide` state the equality of
+the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.SecureFillM
@@ -17,10 +30,10 @@ open ColadaEngineM
 /-- `SECURE_P_MAX_Q32` (secure.rs:14): the largest `u64` price in Q32. -/
 def P_MAX_Q32 : Nat := (2 ^ 64 - 1) * 2 ^ 32
 
-/-- `checked_secure_fill` (secure.rs:98; math.rs:612 at 5a45cbd): the fill price for a matcher price `x` quoted at
-    oracle price `p`, rescaled to the reference: a buy pays at least the worse of the oracle and
-    the reference (rounded up), a sell receives at most the worse of the two (rounded down, at
-    least 1). -/
+/-- `checked_secure_fill` (secure.rs:98; math.rs:612 at 5a45cbd): the fill price for a matcher price
+    `x` quoted at oracle price `p`, rescaled to the reference: a buy pays at least the worse of the
+    oracle and the reference (rounded up), a sell receives at most the worse of the two (rounded
+    down, at least 1). -/
 def checkedFill (x p refQ32 : Nat) (buy : Bool) : Except MathError Nat :=
   let pq := p * 2 ^ 32
   let s := if buy then max pq refQ32 else min pq refQ32
@@ -38,8 +51,9 @@ def checkedFill (x p refQ32 : Nat) (buy : Bool) : Except MathError Nat :=
       let v := xq / 2 ^ 32
       if U64_MAX < v then .error .invalidNarrowing else .ok (max v 1)
 
-/-- `secure_fill` (secure.rs:74; math.rs:582 at 5a45cbd): `checked_secure_fill` with every failure saturated (a buy to
-    `u64::MAX`, a sell to 1 on a product overflow, `u64::MAX` on a narrowing failure). -/
+/-- `secure_fill` (secure.rs:74; math.rs:582 at 5a45cbd): `checked_secure_fill` with every failure
+    saturated (a buy to `u64::MAX`, a sell to 1 on a product overflow, `u64::MAX` on a narrowing
+    failure). -/
 def fill (x p refQ32 : Nat) (buy : Bool) : Nat :=
   let pq := p * 2 ^ 32
   let s := if buy then max pq refQ32 else min pq refQ32
@@ -344,7 +358,8 @@ theorem prod_fits {s x : Nat} (hs : s ≤ U128_MAX) (hx : x ≤ U64_MAX) : ¬ U2
 theorem checkedFill_buy_in_range {x p refQ32 : Nat} (hx : x ≤ U64_MAX) (hp : p ≤ U64_MAX)
     (hr : refQ32 ≤ U128_MAX) :
     checkedFill x p refQ32 true =
-      (if U64_MAX < buyValue x p refQ32 then .error .invalidNarrowing else .ok (buyValue x p refQ32)) ∧
+      (if U64_MAX < buyValue x p refQ32 then .error .invalidNarrowing
+          else .ok (buyValue x p refQ32)) ∧
     fill x p refQ32 true = min (buyValue x p refQ32) U64_MAX := by
   have hs : max (p * 2 ^ 32) refQ32 ≤ U128_MAX :=
     Nat.max_le.2 ⟨Nat.le_trans (u64_q32_le_pmax hp) pmax_le_u128, hr⟩

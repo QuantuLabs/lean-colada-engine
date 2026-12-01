@@ -1,16 +1,29 @@
 /-
-  Headline theorems on the checks of `MarketSolvencyVNext::validate_intrinsic` and
-  `PositionVNext::validate_intrinsic` (`state/accounts.rs`, programs/engine at commit d8a4d29f), from
-  `Interface.AccountChecks`, `Interface.SolvencyCodec` and `Interface.PositionCodec`: each validation
-  accepts exactly the values whose fields pass its test; the solvency encoder returns `Ok` exactly
-  when the account passes `SolvencyOk` and its joint observation the checks of `validate_common`;
-  the position encoder exactly when the fee is allowed and the position passes `PositionOk`; every
-  account or position a decoder returns passes the test.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.AccountChecks
 public import Headline.SolvencyCodec
 public import Headline.PositionCodec
+
+/-!
+# Headline theorems on the `validate_intrinsic` checks of the solvency account and position
+
+Headline theorems on the checks of `MarketSolvencyVNext::validate_intrinsic` and
+`PositionVNext::validate_intrinsic` (`state/accounts.rs`, programs/engine at commit d8a4d29f), from
+`Interface.AccountChecks`, `Interface.SolvencyCodec` and `Interface.PositionCodec`: each validation
+accepts exactly the values whose fields pass its test; the solvency encoder returns `Ok` exactly
+when the account passes `SolvencyOk` and its joint observation the checks of `validate_common`;
+the position encoder exactly when the fee is allowed and the position passes `PositionOk`; every
+account or position a decoder returns passes the test.
+
+The theorems take the `Refines` statements of `Interface.AccountChecks` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

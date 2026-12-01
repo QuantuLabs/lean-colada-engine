@@ -1,16 +1,29 @@
 /-
-  Interface of the live close planners of `accounting/close.rs`, programs/engine at the program
-  source f1d121a7 (engine tree 7da52968): `plan_live_close` (close.rs:41), `plan_live_close_full`
-  (close.rs:6) and the functions they call there, `owner_delta_loss_and_gross_credit` (:259),
-  `live_close_liability` (:279), `remaining_positive_upper` (:298), `live_positive_atoms_required`
-  (:334) and `live_close_fee_quote_e6` (:374). The accounts (market margin, market solvency, owner
-  bucket, position), the live liability candidate and the plan are abstract, read through readers
-  into the records of `Spec/LiveClose.lean`. What each function returns is stated against
-  `Spec/LiveClose.lean`, an `EngineError` read as its code (`Custom(n)` as `n`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.LiveClose
+
+/-!
+# Interface of the live close planners of `accounting/close.rs`
+
+Interface of the live close planners of `accounting/close.rs`, programs/engine at the program
+source f1d121a7 (engine tree 7da52968): `plan_live_close` (close.rs:41), `plan_live_close_full`
+(close.rs:6) and the functions they call there, `owner_delta_loss_and_gross_credit` (:259),
+`live_close_liability` (:279), `remaining_positive_upper` (:298), `live_positive_atoms_required`
+(:334) and `live_close_fee_quote_e6` (:374). The accounts (market margin, market solvency, owner
+bucket, position), the live liability candidate and the plan are abstract, read through readers
+into the records of `Spec/LiveClose.lean`. What each function returns is stated against
+`Spec/LiveClose.lean`, an `EngineError` read as its code (`Custom(n)` as `n`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -71,7 +84,8 @@ structure Model where
 structure Refines (m : Model) : Prop where
   loss_gross : ∀ d, Interface.Refines m.code (m.owner_delta_loss_and_gross_credit d)
     (fun v => (v.1.val, v.2.val)) (lossGross d.val)
-  liability : ∀ s p price index o, Interface.Refines m.code (m.live_close_liability s p price index o)
+  liability : ∀ s p price index o, Interface.Refines m.code
+      (m.live_close_liability s p price index o)
     m.cand (liability (m.solvency s).solv (m.sameSP s p) (m.position p).pos price.val index.val
       (o.map m.cand))
   upper : ∀ s c price index, Interface.Refines m.code (m.remaining_positive_upper s c price index)

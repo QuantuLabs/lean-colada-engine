@@ -1,12 +1,25 @@
 /-
-  Interface of the extracted `pow10_u128` (`oracle/route.rs:83`), `normalize_mimir_price_x64`
-  (:33) and `normalize_mimir_price_x64_ceil` (:61), programs/engine at commit 8f7606dd, stated
-  against `Spec/RouteMimirM.lean`; `EngineError` is read as a code (`Custom(n)` as `n`: the
-  refusals are the matcher codes `InvalidOraclePrice = 8` and `Overflow = 2`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.RouteMimirM
+
+/-!
+# Interface of the extracted `pow10_u128`
+
+Interface of the extracted `pow10_u128` (`oracle/route.rs:83`), `normalize_mimir_price_x64`
+(:33) and `normalize_mimir_price_x64_ceil` (:61), programs/engine at commit 8f7606dd, stated
+against `Spec/RouteMimirM.lean`; `EngineError` is read as a code (`Custom(n)` as `n`: the
+refusals are the matcher codes `InvalidOraclePrice = 8` and `Overflow = 2`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -1,18 +1,32 @@
 /-
-  The round trips of the order intent record on its specification (`Spec/OrderIntentCodec.lean`):
-  `decode` of the bytes of a record that fits its Rust types and passes the check of `encode`
-  returns the record; bytes that `decode` accepts are the bytes of the record it returns, and that
-  record passes the check. Also: the two readings of an `i64` (its 64 bits, the `i64` of 64 bits)
-  undo each other. Plain Lean.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.OrderIntentCodec
+
+/-!
+# The round trips of the order intent record on its specification
+
+The round trips of the order intent record on its specification (`Spec/OrderIntentCodec.lean`):
+`decode` of the bytes of a record that fits its Rust types and passes the check of `encode`
+returns the record; bytes that `decode` accepts are the bytes of the record it returns, and that
+record passes the check. Also: the two readings of an `i64` (its 64 bits, the `i64` of 64 bits)
+undo each other. Plain Lean.
+
+Rust source: `state/orders.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.OrderIntentCodec` gives it.
+
+Proven on the specification only; `Headline.OrderIntentCodec` states them on the extracted
+functions.
+-/
+
 @[expose] public section
 
 namespace Props.OrderIntentCodec
 open Spec.CodecBytes Spec.OrderIntentCodec
-
-set_option linter.unusedSimpArgs false
 
 /-! ## The readings of an `i64` -/
 
@@ -91,7 +105,8 @@ theorem le2 (v : Nat) (h : v < 2 ^ 16) : leValue (le 2 v) = v := leValue_le 2 v 
 
 theorem bytes_length (r : Record) (h : Fits r) : (bytes r).length = 640 := by
   unfold bytes
-  simp only [List.length_append, List.length_cons, List.length_nil, MAGIC_length, h.market.1, h.trader_root.1, h.position.1, h.index.1, h.frontier.1,
+  simp only [List.length_append, List.length_cons, List.length_nil, MAGIC_length, h.market.1,
+      h.trader_root.1, h.position.1, h.index.1, h.frontier.1,
     h.trading_session.1, h.authorization_lane.1, h.extension.1, h.prev.1, h.next.1, h.sibling.1,
     h.descriptor_hash.1, h.conversion_feed_id.1, le_length, zeros_length]
 
@@ -127,6 +142,7 @@ theorem fields_bytes (r : Record) (h : Fits r) : fields (bytes r) = r := by
     le8 _ (i64Bits_lt _ h.created_unix_ts), i64Of_i64Bits _ h.created_unix_ts,
     le8 _ h.max_live_risk_quote_e6, le8 _ h.max_pool_fee_quote_e6, Nat.reduceAdd, Nat.reduceSub]
 
+set_option linter.unusedSimpArgs false in
 /-- The bytes of a record that fits pass the checks of `decode`. -/
 theorem header_bytes (r : Record) (h : Fits r) : header (bytes r) = true := by
   have hlen := bytes_length r h

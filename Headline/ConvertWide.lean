@@ -1,12 +1,28 @@
 /-
-  Headline theorems on the extracted `convert` functions that go through `U256` and on the two
-  secure fills, from `Interface.ConvertWide` and the closed forms of `Props/ConvertWide.lean` and
-  `Spec/SecureFillM.lean`: a debit is the exact amount rounded up, a payout and a quote value the
-  exact amount rounded down, never a wrapped value; each refusal with its condition.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.ConvertWide
 public import Props.ConvertWide
+
+/-!
+# Headline theorems on the `convert` functions that go through `U256` and the secure fills
+
+Headline theorems on the extracted `convert` functions that go through `U256` and on the two
+secure fills, from `Interface.ConvertWide` and the closed forms of `Props/ConvertWide.lean` and
+`Spec/SecureFillM.lean`: a debit is the exact amount rounded up, a payout and a quote value the
+exact amount rounded down, never a wrapped value; each refusal with its condition.
+
+Rust source: `convert.rs`, `secure.rs` and `math.rs` under `programs/engine/src` at commit d8a4d29f,
+as `Interface.ConvertWide` gives it.
+
+The theorems take the `Refines` statements of `Interface.ConvertWide` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

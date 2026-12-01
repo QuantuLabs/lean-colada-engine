@@ -1,16 +1,35 @@
 /-
-  Properties of the hand specification of the owner bucket codec (`Spec/BucketCodecM.lean`,
-  program candidate edba36ea), without extracted code: the bytes of a ring and the values read
-  back from them, the fields read back from the layout, both round trips, what `decode` accepts and
-  refuses, what `encode` returns, and the bytes of the revision and of the free and allocated atoms
-  written in place.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.BucketCodecM
 public import Props.ByteLayoutM
-@[expose] public section
 
-set_option linter.unusedSectionVars false
+/-!
+# Properties of the hand specification of the owner bucket codec
+
+Properties of the hand specification of the owner bucket codec (`Spec/BucketCodecM.lean`,
+program candidate edba36ea), without extracted code: the bytes of a ring and the values read
+back from them, the fields read back from the layout, both round trips, what `decode` accepts and
+refuses, what `encode` returns, and the bytes of the revision and of the free and allocated atoms
+written in place.
+
+Rust source: `state/accounts.rs` under `programs/engine/src` at commit edba36ea, as
+`Spec.BucketCodecM` gives it.
+
+The tactic macros `bk_tac` (28 uses) and `bk_write_tac` (3 uses) hold the `simp` sets that split the
+layout into its pieces, for reads and for writes in place; written out at every use, each set would
+hide the statement it serves. One line of `bk_write_tac` is 103 characters long: the definition
+that Lean generates for a macro records the layout of its body, and a line break there would
+change that definition.
+
+Proven on the specification only; `Headline.BucketCodec` states them on the extracted functions.
+-/
+
+@[expose] public section
 
 namespace RealSpec.BucketCodecM
 open Spec.ByteLayoutM Props.ByteLayoutM
@@ -186,13 +205,15 @@ theorem layoutOk_layout (mg : List Nat) (role : Nat) (s : Bucket) (hs : Shaped s
   · rw [bk_1025 mg role s hL, bk_fslot mg role s hL, leValue_le _ _ hfs]; exact hv5
 
 theorem Bytes_append_iff (A B : List Nat) : Bytes (A ++ B) ↔ Bytes A ∧ Bytes B :=
-  ⟨fun h => ⟨fun x hx => h x (List.mem_append_left _ hx), fun x hx => h x (List.mem_append_right _ hx)⟩,
+  ⟨fun h => ⟨fun x hx => h x (List.mem_append_left _ hx),
+      fun x hx => h x (List.mem_append_right _ hx)⟩,
     fun h => Bytes_append h.1 h.2⟩
 
 /-- The bytes of a layout are byte values. -/
 theorem layout_bytes (mg : List Nat) (role : Nat) (s : Bucket) (hs : Shaped s) (hgB : Bytes mg)
     (hr : role < 256) : Bytes (layout mg role s) := by
-  obtain ⟨hb, ⟨-, k1⟩, -, ⟨-, k2⟩, ⟨-, k3⟩, ⟨-, k4⟩, ⟨-, k5⟩, -, -, ho, -, -, -, -, hc1, hc2, -, -, -,
+  obtain ⟨hb, ⟨-, k1⟩, -, ⟨-, k2⟩, ⟨-, k3⟩, ⟨-, k4⟩, ⟨-, k5⟩, -, -, ho, -, -,
+      -, -, hc1, hc2, -, -, -,
     -, -, ⟨-, k6⟩⟩ := hs
   have hdr : Bytes [1, role, s.bump, 0, 0, 0, 0, 0] := fun x hx => by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hx; omega
@@ -231,7 +252,8 @@ theorem layout_fields (mg : List Nat) (role : Nat) (b : List Nat) (hL : LayoutOk
   have hcur : bytes b 1024 1032 = [byte b 1024, byte b 1025, 0, 0, 0, 0, 0, 0] := by
     have s1 : bytes b 1024 1025 = [byte b 1024] := bytes_single b 1024 (by omega)
     have s2 : bytes b 1025 1026 = [byte b 1025] := bytes_single b 1025 (by omega)
-    have z6 : (bytes b 1026 1032).length = 6 := by have := bytes_length b 1026 1032 (by omega); omega
+    have z6 : (bytes b 1026 1032).length = 6 :=
+        by have := bytes_length b 1026 1032 (by omega); omega
     rw [← bytes_append_bytes b 1024 1025 1032 (by decide) (by decide),
       ← bytes_append_bytes b 1025 1026 1032 (by decide) (by decide), s1, s2,
       eq_zeros (bytes b 1026 1032) 6 z6 hz3]
@@ -243,10 +265,40 @@ theorem layout_fields (mg : List Nat) (role : Nat) (b : List Nat) (hL : LayoutOk
   have r2 : ring (chunks 50 (bytes b 624 1024)) = bytes b 624 1024 :=
     ring_chunks 50 _ (by rw [bytes_length b 624 1024 (by omega)]) (bytes_bytes b 624 1024 hb)
   refine Eq.trans ?_ e.symm
-  rw [← bytes_append_bytes b 0 8 1136 (by decide) (by decide), ← bytes_append_bytes b 8 16 1136 (by decide) (by decide), ← bytes_append_bytes b 16 48 1136 (by decide) (by decide), ← bytes_append_bytes b 48 56 1136 (by decide) (by decide), ← bytes_append_bytes b 56 88 1136 (by decide) (by decide), ← bytes_append_bytes b 88 120 1136 (by decide) (by decide), ← bytes_append_bytes b 120 152 1136 (by decide) (by decide), ← bytes_append_bytes b 152 184 1136 (by decide) (by decide), ← bytes_append_bytes b 184 192 1136 (by decide) (by decide), ← bytes_append_bytes b 192 200 1136 (by decide) (by decide), ← bytes_append_bytes b 200 208 1136 (by decide) (by decide), ← bytes_append_bytes b 208 216 1136 (by decide) (by decide), ← bytes_append_bytes b 216 224 1136 (by decide) (by decide), ← bytes_append_bytes b 224 624 1136 (by decide) (by decide), ← bytes_append_bytes b 624 1024 1136 (by decide) (by decide), ← bytes_append_bytes b 1024 1032 1136 (by decide) (by decide), ← bytes_append_bytes b 1032 1040 1136 (by decide) (by decide), ← bytes_append_bytes b 1040 1048 1136 (by decide) (by decide), ← bytes_append_bytes b 1048 1056 1136 (by decide) (by decide), ← bytes_append_bytes b 1056 1064 1136 (by decide) (by decide), ← bytes_append_bytes b 1064 1072 1136 (by decide) (by decide), ← bytes_append_bytes b 1072 1104 1136 (by decide) (by decide)]
+  rw [← bytes_append_bytes b 0 8 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 8 16 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 16 48 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 48 56 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 56 88 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 88 120 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 120 152 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 152 184 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 184 192 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 192 200 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 200 208 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 208 216 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 216 224 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 224 624 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 624 1024 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 1024 1032 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 1032 1040 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 1040 1048 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 1048 1056 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 1056 1064 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 1064 1072 1136 (by decide) (by decide),
+      ← bytes_append_bytes b 1072 1104 1136 (by decide) (by decide)]
   rw [hmag, h816, h200208, hcur, htail]
   unfold layout fields
-  simp only [r1, r2, le_leValue_bytes b 48 56 8 (by omega) rfl hb, le_leValue_bytes b 184 192 8 (by omega) rfl hb, le_leValue_bytes b 192 200 8 (by omega) rfl hb, le_leValue_bytes b 208 216 8 (by omega) rfl hb, le_leValue_bytes b 216 224 8 (by omega) rfl hb, le_leValue_bytes b 1032 1040 8 (by omega) rfl hb, le_leValue_bytes b 1040 1048 8 (by omega) rfl hb, le_leValue_bytes b 1048 1056 8 (by omega) rfl hb, le_leValue_bytes b 1056 1064 8 (by omega) rfl hb, le_leValue_bytes b 1064 1072 8 (by omega) rfl hb, List.append_assoc]
+  simp only [r1, r2, le_leValue_bytes b 48 56 8 (by omega) rfl hb,
+      le_leValue_bytes b 184 192 8 (by omega) rfl hb,
+      le_leValue_bytes b 192 200 8 (by omega) rfl hb,
+      le_leValue_bytes b 208 216 8 (by omega) rfl hb,
+      le_leValue_bytes b 216 224 8 (by omega) rfl hb,
+      le_leValue_bytes b 1032 1040 8 (by omega) rfl hb,
+      le_leValue_bytes b 1040 1048 8 (by omega) rfl hb,
+      le_leValue_bytes b 1048 1056 8 (by omega) rfl hb,
+      le_leValue_bytes b 1056 1064 8 (by omega) rfl hb,
+      le_leValue_bytes b 1064 1072 8 (by omega) rfl hb, List.append_assoc]
   all_goals rfl
 
 /-- The fields read from bytes that pass the checks of `decode` are a bucket that passes

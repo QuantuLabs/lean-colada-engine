@@ -1,19 +1,32 @@
 /-
-  The `convert` functions of the program candidate d8a4d29f that go through `U256`, and the two
-  secure fills: `compose_confidence_bps` (convert.rs:17), `quote_e6_floor_wide` (convert.rs:106),
-  `atom_ratio_wide` (convert.rs:122), `atoms_debit_ceil_wide` (convert.rs:142),
-  `atoms_payout_floor_wide` (convert.rs:151), `credited_quote_e6_wide` (convert.rs:160),
-  `cap_quote_wide` (convert.rs:172), `open_pre_haircut_requirement` (convert.rs:183),
-  `final_debit_partition` (convert.rs:208), `secure::secure_fill` (secure.rs:74) and
-  `secure::checked_secure_fill` (secure.rs:98). Their signatures as Aeneas gives them, and what
-  each one returns on every input, stated against `Spec/ConvertM.lean`, `Spec/ConvertWideM.lean`
-  and `Spec/SecureFillM.lean`. A `U256` is its four 64-bit limbs in increasing significance, worth
-  `Interface.U256.value`; a `MathError` is read as `ColadaEngineM.MathError`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.U256
 public import Spec.ConvertWideM
 public import Spec.SecureFillM
+
+/-!
+# Interface of the `convert` functions that go through `U256`
+
+The `convert` functions of the program candidate d8a4d29f that go through `U256`, and the two
+secure fills: `compose_confidence_bps` (convert.rs:17), `quote_e6_floor_wide` (convert.rs:106),
+`atom_ratio_wide` (convert.rs:122), `atoms_debit_ceil_wide` (convert.rs:142),
+`atoms_payout_floor_wide` (convert.rs:151), `credited_quote_e6_wide` (convert.rs:160),
+`cap_quote_wide` (convert.rs:172), `open_pre_haircut_requirement` (convert.rs:183),
+`final_debit_partition` (convert.rs:208), `secure::secure_fill` (secure.rs:74) and
+`secure::checked_secure_fill` (secure.rs:98). Their signatures as Aeneas gives them, and what
+each one returns on every input, stated against `Spec/ConvertM.lean`, `Spec/ConvertWideM.lean`
+and `Spec/SecureFillM.lean`. A `U256` is its four 64-bit limbs in increasing significance, worth
+`Interface.U256.value`; a `MathError` is read as `ColadaEngineM.MathError`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

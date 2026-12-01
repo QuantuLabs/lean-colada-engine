@@ -1,15 +1,25 @@
 /-
-  Hand specification of the forced-close and terminal incentives of `accounting/liquidation.rs`
-  (programs/engine at the program candidate d8a4d29f): `apply_forced_close_incentive_vnext`
-  (liquidation.rs:321), `apply_terminal_liquidation_incentive_vnext` (:370) and
-  `apply_terminal_settlement_incentive_vnext` (:399), and the surplus route of a terminal finalize,
-  `route_closed_terminal_surplus_vnext` (terminal.rs:558), on integers below 2^64; nothing here is
-  extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
-module
-@[expose] public section
 
-set_option linter.deprecated false
+module
+
+/-!
+# Hand specification of the forced-close and terminal incentives of `accounting/liquidation.rs`
+
+Hand specification of the forced-close and terminal incentives of `accounting/liquidation.rs`
+(programs/engine at the program candidate d8a4d29f): `apply_forced_close_incentive_vnext`
+(liquidation.rs:321), `apply_terminal_liquidation_incentive_vnext` (:370) and
+`apply_terminal_settlement_incentive_vnext` (:399), and the surplus route of a terminal finalize,
+`route_closed_terminal_surplus_vnext` (terminal.rs:558), on integers below 2^64; nothing here is
+extracted.
+
+A hand-written model: `Interface.Incentive` states the equality of the extracted functions with it.
+-/
+
+@[expose] public section
 
 namespace RealSpec.Incentive
 
@@ -69,6 +79,7 @@ theorem protReward_bounds (fee : Nat) :
   unfold protReward
   omega
 
+set_option linter.deprecated false in
 /-- A successful liquidation incentive moves the reward from the free atoms to the claims: their
     sum is unchanged, and the reward is the liquidation reward. -/
 theorem liquidate_ok {released cap free claims f c r : Nat}
@@ -88,6 +99,7 @@ theorem liquidate_ok {released cap free claims f c r : Nat}
       subst hf hc hr
       omega
 
+set_option linter.deprecated false in
 /-- The liquidation incentive answers exactly when the free atoms cover the reward and the claims
     plus the reward fit in 64 bits; otherwise `Underflow` when the free atoms are short, else
     `Overflow`. -/
@@ -107,6 +119,7 @@ theorem liquidate_cases (released cap free claims : Nat) :
     · exact Or.inr (Or.inl ⟨by omega, h2, if_pos h2⟩)
     · exact Or.inr (Or.inr ⟨by omega, by omega, if_neg h2⟩)
 
+set_option linter.deprecated false in
 /-- A successful protective settlement takes the same reward, 10 % of the fee claim rounded down,
     from the fee claim and from the fee ring's next issued cell. -/
 theorem protect_ok {fee cell f c r : Nat} (h : protect fee cell = .ok (f, c, r)) :
@@ -121,6 +134,7 @@ theorem protect_ok {fee cell f c r : Nat} (h : protect fee cell = .ok (f, c, r))
     subst hf hc hr
     omega
 
+set_option linter.deprecated false in
 /-- The protective settlement answers exactly when the fee ring's next issued cell covers the
     reward; otherwise `Underflow`. -/
 theorem protect_cases (fee cell : Nat) :
@@ -132,6 +146,7 @@ theorem protect_cases (fee cell : Nat) :
   · exact Or.inl ⟨h1, if_pos h1⟩
   · exact Or.inr ⟨by omega, if_neg h1⟩
 
+set_option linter.deprecated false in
 /-- A successful terminal liquidation incentive moves the reward as the liquidation incentive
     does and raises the reward revision by one. -/
 theorem terminalLiquidate_ok {released cap free claims rev f c v r : Nat}
@@ -162,6 +177,7 @@ def routeSurplus (total backing claims : Nat) : Except IncErr (Nat × Nat × Nat
   else if U64_MAX < claims + backing then .error .overflow
   else .ok (0, claims + backing, backing)
 
+set_option linter.deprecated false in
 /-- The surplus route keeps backing plus claims; the surplus is what leaves the backing; with no
     terminal total left, no backing is left. -/
 theorem routeSurplus_ok {total backing claims b c s : Nat}
@@ -186,6 +202,7 @@ theorem routeSurplus_ok {total backing claims b c s : Nat}
       subst hb hc hs
       exact ⟨by omega, by omega, fun _ => rfl⟩
 
+set_option linter.deprecated false in
 /-- A refused surplus route moves the backing, and the claims plus the backing pass `2^64 − 1`
     (`Overflow`). -/
 theorem routeSurplus_error {total backing claims : Nat} {e : IncErr}

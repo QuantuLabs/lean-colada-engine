@@ -1,13 +1,23 @@
 /-
-  Module copy of the hand specification `Spec/Pool.lean`
-  (the LP pool accounting, `accounting/pool.rs`, and `free_user_atoms_total`),
-  for the Lean `module` proofs: the same declarations word for word, in the namespace
-  `RealSpec.PoolM`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
-module
-@[expose] public section
 
-set_option linter.deprecated false
+module
+
+/-!
+# Specification of the LP pool accounting (module copy)
+
+Module copy of the hand specification `Spec/Pool.lean`
+(the LP pool accounting, `accounting/pool.rs`, and `free_user_atoms_total`),
+for the Lean `module` proofs: the same declarations word for word, in the namespace
+`RealSpec.PoolM`.
+
+A hand-written model: `Interface.Pool` states the equality of the extracted functions with it.
+-/
+
+@[expose] public section
 
 namespace RealSpec.PoolM
 
@@ -53,13 +63,15 @@ def minted (capital supply denominator : Nat) : Nat := capital * supply / denomi
 /-- The account after a capital contribution: backing and recognized atoms up by `capital`, revision
     up by one. -/
 def addCapital (m : Margin) (capital : Nat) : Margin :=
-  ⟨m.active, m.seed, m.backing + capital, m.claims, m.recognized + capital, m.revision + 1, m.allocated⟩
+  ⟨m.active, m.seed, m.backing + capital, m.claims, m.recognized + capital,
+      m.revision + 1, m.allocated⟩
 
 /-- `vnext_pool_add` (accounting/pool.rs:14): for an active market and non-zero capital, supply and
     denominator, mints `minted` shares (refused below `minOut` or at zero), adds the capital to the
     backing and recognized atoms, bumps the revision, then requires the free-atoms reading to
     answer on the new account. -/
-def poolAdd (m : Margin) (capital supply minOut denominator : Nat) : Except PoolError (Margin × Nat) :=
+def poolAdd (m : Margin) (capital supply minOut denominator : Nat) : Except PoolError
+    (Margin × Nat) :=
   if m.active = false ∨ capital = 0 ∨ denominator = 0 ∨ supply = 0 then .error .invalidArgument
   else if 2 ^ 64 ≤ minted capital supply denominator then .error .overflow
   else if minted capital supply denominator = 0 ∨ minted capital supply denominator < minOut then
@@ -71,6 +83,7 @@ def poolAdd (m : Margin) (capital supply minOut denominator : Nat) : Except Pool
     | .error e => .error e
     | .ok _ => .ok (addCapital m capital, minted capital supply denominator)
 
+set_option linter.deprecated false in
 /-- A successful add never issues more shares than the contribution's exact proportion, misses it
     by less than one share, mints at least `max 1 minOut`, moves exactly `capital` into backing and
     recognized atoms, and leaves the free user atoms of the account unchanged. -/
@@ -113,7 +126,8 @@ theorem poolAdd_ok {m m' : Margin} {capital supply minOut denominator k : Nat}
     rw [if_neg hr] at hf
     have e1 := Nat.div_mul_le_self (capital * supply) denominator
     have e2 := Nat.lt_div_mul_add (a := capital * supply) hd
-    refine ⟨e1, ?_, by unfold minted at h3 ⊢; omega, by unfold minted at h3 ⊢; omega, by simp, by simp,
+    refine ⟨e1, ?_, by unfold minted at h3 ⊢; omega,
+        by unfold minted at h3 ⊢; omega, by simp, by simp,
       by simp, by simp, by simp, by simp, by simp, ?_, ?_⟩
     · rw [Nat.add_mul, Nat.one_mul]; exact e2
     · rw [if_neg (Nat.lt_irrefl _), if_neg (by omega), if_neg (by omega)]
@@ -122,7 +136,8 @@ theorem poolAdd_ok {m m' : Margin} {capital supply minOut denominator k : Nat}
 
 /-- `vnext_pool_close` (accounting/pool.rs:59); `closable`: the account is active or settled. -/
 def poolClose (m : Margin) (closable : Bool) (pending : Nat) : Except PoolError Margin :=
-  if closable = false ∨ m.seed ≠ 0 ∨ m.allocated ≠ 0 ∨ m.claims ≠ pending then .error .invalidAccountData
+  if closable = false ∨ m.seed ≠ 0 ∨ m.allocated ≠ 0 ∨ m.claims ≠ pending
+      then .error .invalidAccountData
   else
     match freeUserAtoms m m.recognized with
     | .error e => .error e
@@ -131,10 +146,12 @@ def poolClose (m : Margin) (closable : Bool) (pending : Nat) : Except PoolError 
       else if 2 ^ 64 ≤ m.backing + pending then .error .overflow
       else if m.recognized < m.backing + pending then .error .underflow
       else if 2 ^ 64 ≤ m.revision + 1 then .error .overflow
-      else .ok ⟨m.active, m.seed, 0, 0, m.recognized - (m.backing + pending), m.revision + 1, m.allocated⟩
+      else .ok ⟨m.active, m.seed, 0, 0, m.recognized - (m.backing + pending),
+          m.revision + 1, m.allocated⟩
 
 theorem freeUserAtoms_ok {m : Margin} {v x : Nat} (h : freeUserAtoms m v = .ok x) :
-    m.recognized ≤ v ∧ nonFree m < 2 ^ 64 ∧ nonFree m ≤ m.recognized ∧ x = m.recognized - nonFree m := by
+    m.recognized ≤ v ∧ nonFree m < 2 ^ 64 ∧ nonFree m ≤ m.recognized ∧
+        x = m.recognized - nonFree m := by
   unfold freeUserAtoms at h
   split at h
   · cases h

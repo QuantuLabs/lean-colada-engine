@@ -1,21 +1,32 @@
 /-
-  Headline theorems on the extracted functions of `accounting/mod.rs`, from
-  `Interface.AccountingMod` and the specification of `Spec/AccountingMod.lean`: a liquidation is
-  admitted exactly under the maintenance rule (the equity, the collateral value at the low price
-  rounded down plus the owner delta, at most the requirement, the maintenance rate of the notional
-  rounded up), each refusal with its condition, and the rule never protects a weaker position;
-  the binding check accepts exactly the margin of the given market, incarnation, collateral
-  descriptor and descriptor hash; the store writes the six live liability fields and no other
-  field; each error constructor gives its code; the vault ledger check accepts exactly when the
-  vault covers the recognized atoms and the ledger adds up, each refusal with its condition.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.AccountingMod
 public import Props.ConvertWide
+
+/-!
+# Headline theorems on the extracted functions of `accounting/mod.rs`
+
+Headline theorems on the extracted functions of `accounting/mod.rs`, from
+`Interface.AccountingMod` and the specification of `Spec/AccountingMod.lean`: a liquidation is
+admitted exactly under the maintenance rule (the equity, the collateral value at the low price
+rounded down plus the owner delta, at most the requirement, the maintenance rate of the notional
+rounded up), each refusal with its condition, and the rule never protects a weaker position;
+the binding check accepts exactly the margin of the given market, incarnation, collateral
+descriptor and descriptor hash; the store writes the six live liability fields and no other
+field; each error constructor gives its code; the vault ledger check accepts exactly when the
+vault covers the recognized atoms and the ledger adds up, each refusal with its condition.
+
+The theorems take the `Refines` statements of `Interface.AccountingMod` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
-
-set_option linter.deprecated false
 
 namespace Headline.AccountingMod
 open Interface.AccountingMod RealSpec.AccountingMod ColadaEngineM

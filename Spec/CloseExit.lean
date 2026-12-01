@@ -1,15 +1,26 @@
 /-
-  Hand specification of two exit-path functions of `accounting/close.rs` (programs/engine at the
-  program candidate d8a4d29f), on integers below 2^64: `decrease_remaining_allocated_atoms`
-  (close.rs:455), the allocation a partial close keeps, and `degraded_close_price` (close.rs:806),
-  the execution price of a close at the carried band. The secure fill
-  (`secure::checked_secure_fill`, secure.rs:98) is an argument: what it returns is not specified
-  here. Nothing here is extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
-module
-@[expose] public section
 
-set_option linter.deprecated false
+module
+
+/-!
+# Hand specification of two exit-path functions of `accounting/close.rs`
+
+Hand specification of two exit-path functions of `accounting/close.rs` (programs/engine at the
+program candidate d8a4d29f), on integers below 2^64: `decrease_remaining_allocated_atoms`
+(close.rs:455), the allocation a partial close keeps, and `degraded_close_price` (close.rs:806),
+the execution price of a close at the carried band. The secure fill
+(`secure::checked_secure_fill`, secure.rs:98) is an argument: what it returns is not specified
+here. Nothing here is extracted.
+
+A hand-written model: `Interface.BucketApply` and `Interface.CloseExit` state the equality of the
+extracted functions with it.
+-/
+
+@[expose] public section
 
 namespace RealSpec.CloseExit
 
@@ -20,6 +31,7 @@ namespace RealSpec.CloseExit
 def remaining (allocated size reduce : Nat) : Option Nat :=
   if reduce = 0 ∨ size ≤ reduce then none else some (allocated - allocated * reduce / size)
 
+set_option linter.deprecated false in
 /-- The allocation a partial close keeps is the remaining proportion
     `allocated · (size − reduce) / size` rounded up, and at most the allocation: the released slice
     is the reduced proportion rounded down. -/
@@ -44,6 +56,7 @@ theorem remaining_ceil {allocated size reduce v : Nat}
     rw [Nat.sub_mul, Nat.mul_sub]
     refine ⟨?_, ?_, Nat.sub_le _ _⟩ <;> omega
 
+set_option linter.deprecated false in
 /-- The refusal of `decrease_remaining_allocated_atoms`: exactly a zero reduction or one at least
     the position's size. -/
 theorem remaining_none_iff (allocated size reduce : Nat) :
@@ -63,9 +76,11 @@ inductive DegErr
 /-- The largest `u64`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
 
-/-- The band multipliers in bps: 9,850 below and 10,150 above (1.5 % each way), 10,000 both in
+/-- The lower band multiplier of `degraded_close_price` in bps: 9,850 (1.5 % below), 10,000 in
     recovery. -/
 def floorBps (recovery : Bool) : Nat := if recovery then 10000 else 9850
+/-- The upper band multiplier of `degraded_close_price` in bps: 10,150 (1.5 % above), 10,000 in
+    recovery. -/
 def ceilBps (recovery : Bool) : Nat := if recovery then 10000 else 10150
 
 /-- The execution of `degraded_close_price` for the fill `f`: a buy at the larger of the fill and
@@ -89,8 +104,10 @@ def price (bound lower upper : Nat) (fill : Option Nat) (buy : Bool) (limit : Na
     if execution lower upper f buy recovery = 0 ∨
         (buy = true ∧ limit < execution lower upper f buy recovery) ∨
         (buy = false ∧ execution lower upper f buy recovery < limit) then .error .boundsExceeded
-    else .ok (execution lower upper f buy recovery, max bound (execution lower upper f buy recovery))
+    else .ok (execution lower upper f buy recovery,
+        max bound (execution lower upper f buy recovery))
 
+set_option linter.deprecated false in
 /-- A successful degraded close answers its execution and a bound at least the execution and at
     least the bound passed in; the execution is not 0. -/
 theorem price_ok {bound lower upper limit : Nat} {fill : Option Nat} {buy recovery : Bool}
@@ -123,7 +140,8 @@ theorem execution_buy (lower upper f : Nat) (recovery : Bool) :
         upper * ceilBps recovery ≤ execution lower upper f true recovery * 10000) := by
   show f ≤ max (min ((upper * ceilBps recovery + 9999) / 10000) U64_MAX) f ∧
       (upper * ceilBps recovery ≤ U64_MAX * 10000 →
-        upper * ceilBps recovery ≤ max (min ((upper * ceilBps recovery + 9999) / 10000) U64_MAX) f * 10000)
+        upper * ceilBps recovery ≤ max (min ((upper * ceilBps recovery + 9999) / 10000) U64_MAX)
+            f * 10000)
   refine ⟨Nat.le_max_right _ _, fun hu => ?_⟩
   generalize upper * ceilBps recovery = X at hu ⊢
   generalize U64_MAX = M at hu ⊢

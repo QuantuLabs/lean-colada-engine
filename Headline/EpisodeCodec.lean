@@ -1,12 +1,25 @@
 /-
-  Headline theorems on the extracted codec of the episode record (`state/episode.rs`), from
-  `Interface.EpisodeCodec` and `Props/EpisodeCodec.lean`: the two round trips, the refusals, and the
-  net result.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.EpisodeCodec
 public import Interface.CodecVals
 public import Props.EpisodeCodec
+
+/-!
+# Headline theorems on the extracted codec of the episode record
+
+Headline theorems on the extracted codec of the episode record (`state/episode.rs`), from
+`Interface.EpisodeCodec` and `Props/EpisodeCodec.lean`: the two round trips, the refusals, and the
+net result.
+
+The theorems take the `Refines` statements of `Interface.EpisodeCodec` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -41,7 +54,8 @@ theorem encode_decode {m : EpisodeCodec.Model} (h : EpisodeCodec.Refines m) (b :
 
 /-- `encode` refuses a record, with `InvalidAccountData`, exactly when it fails the checks: a
     status other than 1, 2 and 3, a flag bit outside the three flags, or an armed episode (status
-    1) with a sealed slot, a sealed timestamp or a final nonce other than 0. Otherwise it returns. -/
+    1) with a sealed slot, a sealed timestamp or a final nonce other than 0. Otherwise it returns.
+    -/
 theorem encode_refuses {m : EpisodeCodec.Model} (h : EpisodeCodec.Refines m) (x : m.R) :
     (∃ e, m.encode x = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA) ↔
       ¬ (((m.view x).status = 1 ∨ (m.view x).status = 2 ∨ (m.view x).status = 3) ∧

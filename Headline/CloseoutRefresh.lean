@@ -1,11 +1,27 @@
 /-
-  Headline theorems on the extracted `candidate_refresh_closeout_capacity_vnext` (programs/engine
-  at commit d8a4d29f), from `Interface.CloseoutRefresh` and the properties in
-  `Props/CloseoutRefresh.lean`. An account is read through the fields the refresh reads (`rd`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.CloseoutRefresh
 public import Props.CloseoutRefresh
+
+/-!
+# Headline theorems on the extracted `candidate_refresh_closeout_capacity_vnext`
+
+Headline theorems on the extracted `candidate_refresh_closeout_capacity_vnext` (programs/engine
+at commit d8a4d29f), from `Interface.CloseoutRefresh` and the properties in
+`Props/CloseoutRefresh.lean`. An account is read through the fields the refresh reads (`rd`).
+
+Rust source: `accounting/liquidation.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.CloseoutRefresh` gives it.
+
+The theorems take the `Refines` statements of `Interface.CloseoutRefresh` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -85,7 +101,8 @@ theorem fresh_certificate (h : Refines m) {mg : m.Mg} {s : m.S} {d : Std.U8} {em
       m.rd mg c = { m.rd mg s with
         solvencyRevision := (m.rd mg s).solvencyRevision + 1,
         cert := some ⟨decide ((m.rd mg s).badDebt = 0), min w U64_MAX - (m.rd mg s).badDebt,
-          (m.rd mg s).marginRevision, (m.rd mg s).solvencyRevision, true, (m.rd mg s).obsSlot⟩ } := by
+          (m.rd mg s).marginRevision, (m.rd mg s).solvencyRevision, true,
+              (m.rd mg s).obsSlot⟩ } := by
   obtain ⟨x, hx, hs | ⟨a, b, hs, ha, hcs⟩⟩ := candidate h hc
   · exact absurd hs.2 hne
   · obtain ⟨w, hq, hmx, -, -, -, -⟩ := refresh_fresh hs

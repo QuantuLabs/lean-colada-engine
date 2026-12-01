@@ -1,17 +1,30 @@
 /-
-  Interface of extracted checks of `accounting/solvency.rs`, programs/engine at commit d8a4d29f,
-  that a full close makes on the solvency account and its plan: `observation_is_identity_shape`
-  (solvency.rs:4), `validate_live_liability_candidate` (:41), `u192_lt` (:343),
-  `validate_aggregate_shape` (:388), `validate_close_full_solvency_plan_at` (:221) and its two
-  callers, the live check `validate_live_close_full_solvency_plan` (:192) and the degraded check
-  `validate_degraded_close_full_solvency_plan` (:202). The solvency account, the observation,
-  the funding candidate, the plan, the live liability candidate and the 192-bit number are
-  abstract, read through the fields these functions read; an `EngineError` is read as its code.
-  Each function returns on every input.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.SolvencyCheck
+
+/-!
+# Interface of extracted checks of `accounting/solvency.rs`
+
+Interface of extracted checks of `accounting/solvency.rs`, programs/engine at commit d8a4d29f,
+that a full close makes on the solvency account and its plan: `observation_is_identity_shape`
+(solvency.rs:4), `validate_live_liability_candidate` (:41), `u192_lt` (:343),
+`validate_aggregate_shape` (:388), `validate_close_full_solvency_plan_at` (:221) and its two
+callers, the live check `validate_live_close_full_solvency_plan` (:192) and the degraded check
+`validate_degraded_close_full_solvency_plan` (:202). The solvency account, the observation,
+the funding candidate, the plan, the live liability candidate and the 192-bit number are
+abstract, read through the fields these functions read; an `EngineError` is read as its code.
+Each function returns on every input.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -1,9 +1,25 @@
 /-
-  Headline theorems on the extracted forced-close and terminal incentives, from
-  `Interface.Incentive` and the specification of `Spec/Incentive.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Incentive
+
+/-!
+# Headline theorems on the extracted forced-close and terminal incentives
+
+Headline theorems on the extracted forced-close and terminal incentives, from
+`Interface.Incentive` and the specification of `Spec/Incentive.lean`.
+
+Rust source: `accounting/liquidation.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.Incentive` gives it.
+
+The theorems take the `Refines` statements of `Interface.Incentive` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

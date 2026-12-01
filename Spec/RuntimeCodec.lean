@@ -1,12 +1,25 @@
 /-
-  Hand specification of the runtime record of `state/matcher.rs` (`MatcherRuntimeVNext`, 512 bytes),
-  programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` and the `[u8; 7]` as their
-  bytes, each unsigned integer as its value, each `i64` as the value of its 64 bits (two's
-  complement); the 512 bytes `encode` writes (matcher.rs:458), and what `decode` (matcher.rs:376)
-  returns. Plain Lean; nothing here is extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.CodecBytes
+
+/-!
+# Hand specification of the runtime record of `state/matcher.rs`
+
+Hand specification of the runtime record of `state/matcher.rs` (`MatcherRuntimeVNext`, 512 bytes),
+programs/engine at the program candidate d8a4d29f: the record, with each `[u8; 32]` and the `[u8;
+7]` as their bytes, each unsigned integer as its value, each `i64` as the value of its 64 bits
+(two's complement); the 512 bytes `encode` writes (matcher.rs:458), and what `decode`
+(matcher.rs:376) returns. Plain Lean; nothing here is extracted.
+
+A hand-written model: `Interface.RuntimeCodec` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace Spec.RuntimeCodec
@@ -105,7 +118,22 @@ def DISC : List Nat := [114, 117, 110, 99, 108, 118, 49, 54]
 
 /-- The 512 bytes `encode` writes (matcher.rs:459-506): it starts from 512 zero bytes and writes the
     discriminator at 0, the version 1 at 8, then each field at its offset, integers little-endian;
-    bytes 11..16 and 364..368 stay zero. Offsets: status 9, bump 10, market 16, market_incarnation 48, collateral_descriptor 56, descriptor_hash 88, last_joint_observation_hash 120, ordinary_price_revision 152, collateral_price_revision 160, ordinary_observation_slot 168, collateral_observation_slot 176, collateral_p_lo_q64 184, collateral_p_hi_q64 200, normalized_cap_quote_e6 216, represented_funding_revision 224, terminal_h_q64 232, terminal_p_hi_q64 248, terminal_transition_nonce 264, runtime_revision 272, ordinary_point_price 280, last_update_slot 288, ordinary_publish_time 296, joint_valid_until_slot 304, depth_quote_e6 312, inventory_skew_quote_e6 320, oracle_premium_q32 328, vol_ema_q32 336, accepted_mimir_twap_revision 344, accepted_feed_oi_revision 352, execution_guard_level 360, oracle_status 361, accepted_oracle_source 362, parent_lifecycle_mode 363, collateral_provenance_hash 368, recovery_candidate_joint_observation_hash 400, recovery_candidate_snapshot_slot 432, recovery_candidate_snapshot_price 440, recovery_candidate_publish_time 448, recovery_candidate_mimir_twap_revision 456, recovery_candidate_mimir_snapshot_revision 464, recovery_candidate_oracle_source 472, recovery_candidate_reserved 473, single_source_recovery_notional_used 480, recovery_entered_slot 496, recovery_entered_unix_ts 504. -/
+    bytes 11..16 and 364..368 stay zero. Offsets: status 9, bump 10, market 16, market_incarnation
+    48, collateral_descriptor 56, descriptor_hash 88, last_joint_observation_hash 120,
+    ordinary_price_revision 152, collateral_price_revision 160, ordinary_observation_slot 168,
+    collateral_observation_slot 176, collateral_p_lo_q64 184, collateral_p_hi_q64 200,
+    normalized_cap_quote_e6 216, represented_funding_revision 224, terminal_h_q64 232,
+    terminal_p_hi_q64 248, terminal_transition_nonce 264, runtime_revision 272, ordinary_point_price
+    280, last_update_slot 288, ordinary_publish_time 296, joint_valid_until_slot 304, depth_quote_e6
+    312, inventory_skew_quote_e6 320, oracle_premium_q32 328, vol_ema_q32 336,
+    accepted_mimir_twap_revision 344, accepted_feed_oi_revision 352, execution_guard_level 360,
+    oracle_status 361, accepted_oracle_source 362, parent_lifecycle_mode 363,
+    collateral_provenance_hash 368, recovery_candidate_joint_observation_hash 400,
+    recovery_candidate_snapshot_slot 432, recovery_candidate_snapshot_price 440,
+    recovery_candidate_publish_time 448, recovery_candidate_mimir_twap_revision 456,
+    recovery_candidate_mimir_snapshot_revision 464, recovery_candidate_oracle_source 472,
+    recovery_candidate_reserved 473, single_source_recovery_notional_used 480, recovery_entered_slot
+    496, recovery_entered_unix_ts 504. -/
 def bytes (r : Record) : List Nat :=
   DISC ++ ([1] ++ ([r.status] ++ ([r.bump] ++ (zeros 5 ++ (r.market ++ (
     le 8 r.market_incarnation ++ (r.collateral_descriptor ++ (r.descriptor_hash ++ (
@@ -220,9 +248,9 @@ def canonical (r : Record) : Bool :=
     r.recovery_candidate_reserved == zeros 7 && r.single_source_recovery_notional_used != 0 &&
     r.recovery_entered_slot != 0 && pos64 r.recovery_entered_unix_ts
 
-/-- The recovery check of `decode` (matcher.rs:449-453), `tailZero` saying whether bytes 400..512 are
-    all zero: with oracle status 4 (recovery), an execution guard level 4 and a canonical recovery
-    candidate; with another status, bytes 400..512 all zero. -/
+/-- The recovery check of `decode` (matcher.rs:449-453), `tailZero` saying whether bytes 400..512
+    are all zero: with oracle status 4 (recovery), an execution guard level 4 and a canonical
+    recovery candidate; with another status, bytes 400..512 all zero. -/
 def recovery (r : Record) (tailZero : Bool) : Bool :=
   if r.oracle_status = 4 then r.execution_guard_level == 4 && canonical r else tailZero
 
@@ -240,7 +268,8 @@ def decode (b : List Nat) : Except Nat Record :=
   else if seg b 11 5 ≠ zeros 5 then .error VNEXT_ACCOUNT_RESERVED
   else if seg b 364 4 ≠ zeros 4 then .error VNEXT_ACCOUNT_RESERVED
   else if ranges (fields b) = false then .error VNEXT_ACCOUNT_RESERVED
-  else if recovery (fields b) (seg b 400 112 == zeros 112) = false then .error VNEXT_ACCOUNT_RESERVED
+  else if recovery (fields b) (seg b 400 112 == zeros 112) = false
+      then .error VNEXT_ACCOUNT_RESERVED
   else .ok (fields b)
 
 end Spec.RuntimeCodec

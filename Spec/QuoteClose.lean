@@ -1,8 +1,17 @@
 /-
-  Hand-written specification of `cached_close_revision_contract`,
-  `programs/engine/src/quote/execution.rs` (commit 8f7606dd), on natural numbers. Nothing here is
-  extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
+/-!
+# Specification of `cached_close_revision_contract`
+
+Hand-written specification of `cached_close_revision_contract`,
+`programs/engine/src/quote/execution.rs` (commit 8f7606dd), on natural numbers. Nothing here is
+extracted.
+-/
+
 namespace RealSpec.QuoteClose
 
 /-- `cached_close_revision_contract` (execution.rs:221): the result revisions equal the observed

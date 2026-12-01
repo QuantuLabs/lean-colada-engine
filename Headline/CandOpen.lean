@@ -1,9 +1,25 @@
 /-
-  Headline theorems on the extracted open cost of the CANDIDATE source c28dc4d3, from
-  `Interface.CandOpen` and the properties in `Spec/CandOpenM.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.CandOpen
+
+/-!
+# Headline theorems on the extracted open cost of the candidate source c28dc4d3
+
+Headline theorems on the extracted open cost of the CANDIDATE source c28dc4d3, from
+`Interface.CandOpen` and the properties in `Spec/CandOpenM.lean`.
+
+Rust source: `quote/execution.rs` under `programs/engine/src` at commit c28dc4d3, as
+`Interface.CandOpen` gives it.
+
+The theorems take the `Refines` statements of `Interface.CandOpen` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

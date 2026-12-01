@@ -1,9 +1,22 @@
 /-
-  Hand-written specification of `position_resize`, `programs/engine/src/quote/execution.rs`
-  (commit 006d4f53), on natural numbers and integers. Nothing here is extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.QuoteAdmitM
+
+/-!
+# Specification of `position_resize` (module copy)
+
+Hand-written specification of `position_resize`, `programs/engine/src/quote/execution.rs`
+(commit 006d4f53), on natural numbers and integers. Nothing here is extracted.
+
+A hand-written model: `Interface.QuoteExecution` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.QuoteResizeM

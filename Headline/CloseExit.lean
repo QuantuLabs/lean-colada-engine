@@ -1,10 +1,26 @@
 /-
-  Headline theorems on the extracted `decrease_remaining_allocated_atoms` and
-  `degraded_close_price`, from `Interface.CloseExit` and the specification of
-  `Spec/CloseExit.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.CloseExit
+
+/-!
+# Headline theorems on `decrease_remaining_allocated_atoms` and `degraded_close_price`
+
+Headline theorems on the extracted `decrease_remaining_allocated_atoms` and
+`degraded_close_price`, from `Interface.CloseExit` and the specification of
+`Spec/CloseExit.lean`.
+
+Rust source: `accounting/close.rs` and `secure.rs` under `programs/engine/src` at commit d8a4d29f,
+as `Interface.CloseExit` gives it.
+
+The theorems take the `Refines` statements of `Interface.CloseExit` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
