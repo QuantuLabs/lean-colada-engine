@@ -27,10 +27,19 @@ open Spec.CodecBytes Spec.RuntimeCodec
 
 theorem DISC_length : DISC.length = 8 := by decide
 
+/-- The lengths of the byte arrays of a record that fits: 32 bytes for each of the six keys, 7
+    for the reserved bytes of the recovery candidate. -/
+theorem fits_key_lengths (r : Record) (h : Fits r) :
+    r.market.length = 32 ∧ r.collateral_descriptor.length = 32 ∧ r.descriptor_hash.length = 32 ∧
+      r.last_joint_observation_hash.length = 32 ∧ r.collateral_provenance_hash.length = 32 ∧
+      r.recovery_candidate_joint_observation_hash.length = 32 ∧
+      r.recovery_candidate_reserved.length = 7 := by
+  obtain ⟨-, -, ⟨k2, -⟩, -, ⟨k4, -⟩, ⟨k5, -⟩, ⟨k6, -⟩, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
+      -, -, -, -, -, -, -, -, -, -, -, ⟨k33, -⟩, ⟨k34, -⟩, -, -, -, -, -, -, ⟨k41, -⟩, -, -, -⟩ := h
+  exact ⟨k2, k4, k5, k6, k33, k34, k41⟩
+
 theorem bytes_length (r : Record) (h : Fits r) : (bytes r).length = 512 := by
-  obtain ⟨f0, f1, ⟨k2, -⟩, f3, ⟨k4, -⟩, ⟨k5, -⟩, ⟨k6, -⟩, f7, f8, f9, f10, f11, f12, f13, f14, f15,
-      f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, f26, f27, f28, f29, f30, f31, f32, ⟨k33, -⟩,
-      ⟨k34, -⟩, f35, f36, f37, f38, f39, f40, ⟨k41, -⟩, f42, f43, f44⟩ := h
+  obtain ⟨k2, k4, k5, k6, k33, k34, k41⟩ := fits_key_lengths r h
   simp only [bytes, List.length_append, DISC_length, List.length_cons, List.length_nil, k2, k4, k5,
       k6, k33, k34, k41, le_length, zeros_length, Nat.reduceAdd]
 
@@ -55,9 +64,7 @@ set_option linter.unusedSimpArgs false in
 /-- The bytes of a record that fits pass the checks of `header`. -/
 theorem header_bytes (r : Record) (h : Fits r) : header (bytes r) = true := by
   have hlen := bytes_length r h
-  obtain ⟨f0, f1, ⟨k2, -⟩, f3, ⟨k4, -⟩, ⟨k5, -⟩, ⟨k6, -⟩, f7, f8, f9, f10, f11, f12, f13, f14, f15,
-      f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, f26, f27, f28, f29, f30, f31, f32, ⟨k33, -⟩,
-      ⟨k34, -⟩, f35, f36, f37, f38, f39, f40, ⟨k41, -⟩, f42, f43, f44⟩ := h
+  obtain ⟨k2, k4, k5, k6, k33, k34, k41⟩ := fits_key_lengths r h
   simp only [header, hlen, beq_self_eq_true, Bool.true_and]
   simp (disch := (simp only [List.length_append, DISC_length, List.length_cons, List.length_nil, k2,
       k4, k5, k6, k33, k34, k41, le_length, zeros_length]; try omega)) only [bytes,
@@ -69,9 +76,7 @@ theorem header_bytes (r : Record) (h : Fits r) : header (bytes r) = true := by
 set_option linter.unusedSimpArgs false in
 /-- Bytes 364..368 of the bytes of a record that fits are zero. -/
 theorem gap_bytes (r : Record) (h : Fits r) : seg (bytes r) 364 4 = zeros 4 := by
-  obtain ⟨f0, f1, ⟨k2, -⟩, f3, ⟨k4, -⟩, ⟨k5, -⟩, ⟨k6, -⟩, f7, f8, f9, f10, f11, f12, f13, f14, f15,
-      f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, f26, f27, f28, f29, f30, f31, f32, ⟨k33, -⟩,
-      ⟨k34, -⟩, f35, f36, f37, f38, f39, f40, ⟨k41, -⟩, f42, f43, f44⟩ := h
+  obtain ⟨k2, k4, k5, k6, k33, k34, k41⟩ := fits_key_lengths r h
   simp (disch := (simp only [List.length_append, DISC_length, List.length_cons, List.length_nil, k2,
       k4, k5, k6, k33, k34, k41, le_length, zeros_length]; try omega)) only [bytes,
       seg_append_left, seg_append_right,
@@ -82,9 +87,7 @@ set_option linter.unusedSimpArgs false in
 /-- Bytes 400..512 of the bytes of a record that fits are the bytes `tail` of its recovery fields.
     -/
 theorem tail_bytes (r : Record) (h : Fits r) : seg (bytes r) 400 112 = tail r := by
-  obtain ⟨f0, f1, ⟨k2, -⟩, f3, ⟨k4, -⟩, ⟨k5, -⟩, ⟨k6, -⟩, f7, f8, f9, f10, f11, f12, f13, f14, f15,
-      f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, f26, f27, f28, f29, f30, f31, f32, ⟨k33, -⟩,
-      ⟨k34, -⟩, f35, f36, f37, f38, f39, f40, ⟨k41, -⟩, f42, f43, f44⟩ := h
+  obtain ⟨k2, k4, k5, k6, k33, k34, k41⟩ := fits_key_lengths r h
   simp (disch := (simp only [List.length_append, DISC_length, List.length_cons, List.length_nil, k2,
       k4, k5, k6, k33, k34, k41, le_length, zeros_length]; try omega)) only
       [bytes, tail, seg_append_right,

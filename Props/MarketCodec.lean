@@ -27,11 +27,21 @@ open Spec.CodecBytes Spec.MarketCodec
 
 theorem DISC_length : DISC.length = 8 := by decide
 
+/-- The lengths of the thirteen keys of a record that fits: 32 bytes each. -/
+theorem fits_key_lengths (r : Record) (h : Fits r) :
+    r.market.length = 32 ∧ r.runtime.length = 32 ∧ r.view.length = 32 ∧
+      r.collateral_descriptor.length = 32 ∧ r.descriptor_hash.length = 32 ∧
+      r.quote_mint.length = 32 ∧ r.collateral_price_config.length = 32 ∧
+      r.market_oracle_policy.length = 32 ∧ r.market_feed_config.length = 32 ∧
+      r.market_feed_id.length = 32 ∧ r.market_policy_hash.length = 32 ∧
+      r.market_seed.length = 32 ∧ r.creator.length = 32 := by
+  obtain ⟨-, -, -, -, -, -, ⟨k6, -⟩, ⟨k7, -⟩, ⟨k8, -⟩, ⟨k9, -⟩, ⟨k10, -⟩, ⟨k11, -⟩, -, -, -,
+      ⟨k15, -⟩, -, -, -, -, -, -, ⟨k22, -⟩, ⟨k23, -⟩, ⟨k24, -⟩, ⟨k25, -⟩, -, -, -, -, -, -, -, -, -,
+      -, -, -, -, -, -, -, -, -, -, -, ⟨k46, -⟩, ⟨k47, -⟩, -⟩ := h
+  exact ⟨k6, k7, k8, k9, k10, k11, k15, k22, k23, k24, k25, k46, k47⟩
+
 theorem bytes_length (r : Record) (h : Fits r) : (bytes r).length = 576 := by
-  obtain ⟨f0, f1, f2, f3, f4, f5, ⟨k6, -⟩, ⟨k7, -⟩, ⟨k8, -⟩, ⟨k9, -⟩, ⟨k10, -⟩, ⟨k11, -⟩, f12, f13,
-      f14, ⟨k15, -⟩, f16, f17, f18, f19, f20, f21, ⟨k22, -⟩, ⟨k23, -⟩, ⟨k24, -⟩, ⟨k25, -⟩, f26, f27,
-      f28, f29, f30, f31, f32, f33, f34, f35, f36, f37, f38, f39, f40, f41, f42, f43, f44, f45,
-      ⟨k46, -⟩, ⟨k47, -⟩, f48⟩ := h
+  obtain ⟨k6, k7, k8, k9, k10, k11, k15, k22, k23, k24, k25, k46, k47⟩ := fits_key_lengths r h
   simp only [bytes, List.length_append, DISC_length, List.length_cons, List.length_nil, k6, k7, k8,
       k9, k10, k11, k15, k22, k23, k24, k25, k46, k47, le_length, zeros_length, Nat.reduceAdd]
 
@@ -57,10 +67,7 @@ set_option linter.unusedSimpArgs false in
 /-- The bytes of a record that fits pass the checks of `header`. -/
 theorem header_bytes (r : Record) (h : Fits r) : header (bytes r) = true := by
   have hlen := bytes_length r h
-  obtain ⟨f0, f1, f2, f3, f4, f5, ⟨k6, -⟩, ⟨k7, -⟩, ⟨k8, -⟩, ⟨k9, -⟩, ⟨k10, -⟩, ⟨k11, -⟩, f12, f13,
-      f14, ⟨k15, -⟩, f16, f17, f18, f19, f20, f21, ⟨k22, -⟩, ⟨k23, -⟩, ⟨k24, -⟩, ⟨k25, -⟩, f26, f27,
-      f28, f29, f30, f31, f32, f33, f34, f35, f36, f37, f38, f39, f40, f41, f42, f43, f44, f45,
-      ⟨k46, -⟩, ⟨k47, -⟩, f48⟩ := h
+  obtain ⟨k6, k7, k8, k9, k10, k11, k15, k22, k23, k24, k25, k46, k47⟩ := fits_key_lengths r h
   simp only [header, hlen, beq_self_eq_true, Bool.true_and]
   simp (disch := (simp only [List.length_append, DISC_length, List.length_cons, List.length_nil, k6,
       k7, k8, k9, k10, k11, k15, k22, k23, k24, k25, k46, k47, le_length, zeros_length]; try omega))

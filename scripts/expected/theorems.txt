@@ -3192,3 +3192,5 @@ Spec.RouteM RealSpec.RouteM.primary_mask
 Spec.RouteM RealSpec.RouteM.routeCapClamp_eq_named
 Spec.PolicyM RealSpec.PolicyM.validPolicyTier_eq_cases
 Spec.PolicyM RealSpec.PolicyM.numericEnvelope_eq_named
+Props.RuntimeCodec Props.RuntimeCodec.fits_key_lengths
+Props.MarketCodec Props.MarketCodec.fits_key_lengths
