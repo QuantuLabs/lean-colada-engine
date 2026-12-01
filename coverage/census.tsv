@@ -165,7 +165,7 @@ accounting/solvency.rs	659	candidate_remove_live_liability	core models	yes	RXD.I
 accounting/solvency.rs	699	candidate_resize_live_liability	core models	yes	RXD.InstLive.refines	RXD/InstLive.lean	
 accounting/solvency.rs	807	point_value_cmp	core models	yes	RXD.NetCmpC.point_value_cmp_eq	RXD/NetCmpC.lean	
 accounting/solvency.rs	857	wide_product	plain		CP.Limb.wide_product_spec	CP/Limb.lean	
-accounting/solvency.rs	869	div_wide_digit	plain		CP.Limb.div_wide_digit_spec	CP/DivWide.lean	for high < divisor, the only way it is called
+accounting/solvency.rs	869	div_wide_digit	plain		FIX13.DivWideDigit.div_wide_digit_total	FIX13/DivWideDigit.lean	
 accounting/solvency.rs	907	div_wide	plain		CP.Inst.refines	CP/Inst.lean	
 accounting/solvency.rs	917	q64_ratio_floor	plain		CP.Limb.q64_ratio_floor_spec	CP/DivWide.lean	
 accounting/solvency.rs	923	square_over	plain		CP.Inst.refines	CP/Inst.lean	
@@ -312,8 +312,8 @@ oracle/liveness.rs	65	u128_at	plain		DOM2.Live.u128_at_total	DOM2/Live/Total.lea
 oracle/liveness.rs	72	zero	core models	yes	DOM2.Live.zero_total	DOM2/Live/Total.lean	
 oracle/liveness.rs	77	need	plain		RealEquiv.LivenessHelpers.need_eq	RealEquiv/LivenessHelpers.lean	
 oracle/liveness.rs	82	header_valid	core models	yes	RealEquiv.LivenessT1.header_valid_eq	RealEquiv/LivenessT1.lean	
-oracle/liveness.rs	87	carried_shape	core models	yes	P6.LiveM.carried_shape_eq	P6/LiveM.lean	for slices of 512 bytes or more, the only way it is called
-oracle/liveness.rs	128	validate_degraded	core models	yes	P6.LiveM.validate_degraded_eq	P6/LiveM.lean	for slices of 512 bytes or more, the only way it is called
+oracle/liveness.rs	87	carried_shape	core models	yes	FIX13.LiveShape.carried_shape_total	FIX13/LiveShape.lean	
+oracle/liveness.rs	128	validate_degraded	core models	yes	FIX13.LiveDegraded.validate_degraded_total	FIX13/LiveDegraded.lean	
 oracle/liveness.rs	167	classify	core models	yes	P6.LiveM.classify_eq	P6/LiveM.lean	
 oracle/liveness.rs	178	timeout_reached	plain		RealEquiv.ExitTimeout.timeout_reached_eq	RealEquiv/ExitTimeout.lean	
 oracle/liveness.rs	186	past_retained_exit	plain		RealEquiv.ExitTimeout.past_retained_exit_eq	RealEquiv/ExitTimeout.lean	

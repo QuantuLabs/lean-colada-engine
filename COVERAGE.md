@@ -165,7 +165,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting/solvency.rs` | 699 | `candidate_resize_live_liability` | Proven, on shared models of Rust `core` | `RXD.InstLive.refines` | `RXD/InstLive.lean` |  |
 | `accounting/solvency.rs` | 807 | `point_value_cmp` | Proven, on shared models of Rust `core` | `RXD.NetCmpC.point_value_cmp_eq` | `RXD/NetCmpC.lean` |  |
 | `accounting/solvency.rs` | 857 | `wide_product` | Proven | `CP.Limb.wide_product_spec` | `CP/Limb.lean` |  |
-| `accounting/solvency.rs` | 869 | `div_wide_digit` | Proven | `CP.Limb.div_wide_digit_spec` | `CP/DivWide.lean` | for high < divisor, the only way it is called |
+| `accounting/solvency.rs` | 869 | `div_wide_digit` | Proven | `FIX13.DivWideDigit.div_wide_digit_total` | `FIX13/DivWideDigit.lean` |  |
 | `accounting/solvency.rs` | 907 | `div_wide` | Proven | `CP.Inst.refines` | `CP/Inst.lean` |  |
 | `accounting/solvency.rs` | 917 | `q64_ratio_floor` | Proven | `CP.Limb.q64_ratio_floor_spec` | `CP/DivWide.lean` |  |
 | `accounting/solvency.rs` | 923 | `square_over` | Proven | `CP.Inst.refines` | `CP/Inst.lean` |  |
@@ -360,8 +360,8 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `oracle/liveness.rs` | 72 | `zero` | Proven, on shared models of Rust `core` | `DOM2.Live.zero_total` | `DOM2/Live/Total.lean` |  |
 | `oracle/liveness.rs` | 77 | `need` | Proven | `RealEquiv.LivenessHelpers.need_eq` | `RealEquiv/LivenessHelpers.lean` |  |
 | `oracle/liveness.rs` | 82 | `header_valid` | Proven, on shared models of Rust `core` | `RealEquiv.LivenessT1.header_valid_eq` | `RealEquiv/LivenessT1.lean` |  |
-| `oracle/liveness.rs` | 87 | `carried_shape` | Proven, on shared models of Rust `core` | `P6.LiveM.carried_shape_eq` | `P6/LiveM.lean` | for slices of 512 bytes or more, the only way it is called |
-| `oracle/liveness.rs` | 128 | `validate_degraded` | Proven, on shared models of Rust `core` | `P6.LiveM.validate_degraded_eq` | `P6/LiveM.lean` | for slices of 512 bytes or more, the only way it is called |
+| `oracle/liveness.rs` | 87 | `carried_shape` | Proven, on shared models of Rust `core` | `FIX13.LiveShape.carried_shape_total` | `FIX13/LiveShape.lean` |  |
+| `oracle/liveness.rs` | 128 | `validate_degraded` | Proven, on shared models of Rust `core` | `FIX13.LiveDegraded.validate_degraded_total` | `FIX13/LiveDegraded.lean` |  |
 | `oracle/liveness.rs` | 167 | `classify` | Proven, on shared models of Rust `core` | `P6.LiveM.classify_eq` | `P6/LiveM.lean` |  |
 | `oracle/liveness.rs` | 178 | `timeout_reached` | Proven | `RealEquiv.ExitTimeout.timeout_reached_eq` | `RealEquiv/ExitTimeout.lean` |  |
 | `oracle/liveness.rs` | 186 | `past_retained_exit` | Proven | `RealEquiv.ExitTimeout.past_retained_exit_eq` | `RealEquiv/ExitTimeout.lean` |  |
