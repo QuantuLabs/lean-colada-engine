@@ -26,7 +26,11 @@ theorem feed_depth_live_error {m : Model} (h : Refines m) (x : Slice Std.U8) (mi
   (h.feed_depth_usd x minEnd _ hl).spec_err rfl
 
 /-- On data of at most 650 bytes (no snapshot flag byte), a live depth gives `InvalidAccountData`;
-    it never panics. -/
+    it never panics.
+
+    For the program's `classic_live_depth`, which fails on at most 650 bytes, the two premises
+    `hl` and `hs` never hold together: the theorem states nothing about the program, whose three
+    functions fail on such data (`Interface.OracleFeedDepthDomain.FailsOutside`). -/
 theorem feed_depth_short {m : Model} (h : Refines m) (x : Slice Std.U8) (minEnd : Std.U64)
     {live : Std.U128} (hl : m.classic_live_depth x = ok (.Ok live)) (hs : x.val.length ≤ 650) :
     ∃ e, m.feed_depth_usd x minEnd = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA := by
@@ -338,7 +342,11 @@ theorem feed_depth_first_row {m : Model} (h : Refines m) (x : Slice Std.U8) (min
     (feedDepthUsd_first_row (depth := live.val) hv hr hpre hc)
 
 /-- After accepted rows `(d, k)` from the live depth, a configuration not inside the data (fewer
-    than 1,238 bytes) makes `feed_depth_usd` refuse with `InvalidAccountData`; it never panics. -/
+    than 1,238 bytes) makes `feed_depth_usd` refuse with `InvalidAccountData`; it never panics.
+
+    For the program's `classic_live_depth`, an answer `Ok` puts the configuration inside the data
+    (`Headline.OracleFeedDepthDomain.config_inside_of_answer`): the premises `hl` and `hc` never
+    hold together, and the theorem states nothing about the program. -/
 theorem feed_depth_config_missing {m : Model} (h : Refines m) (x : Slice Std.U8)
     (minEnd : Std.U64) {live : Std.U128} (hl : m.classic_live_depth x = ok (.Ok live))
     (hs : 650 < x.val.length) {d k : Nat}
@@ -363,7 +371,12 @@ theorem feed_depth_decimals {m : Model} (h : Refines m) (x : Slice Std.U8) (minE
   exact (h.feed_depth_usd x minEnd _ hl).spec_err (feedDepthUsd_decimals hv hr hc h6 h9)
 
 /-- After accepted rows, in 9 decimals with the snapshot flag set, a lower bound not inside the
-    data makes `feed_depth_usd` refuse with `InvalidInstructionData`; it never panics. -/
+    data makes `feed_depth_usd` refuse with `InvalidInstructionData`; it never panics.
+
+    For the program's `classic_live_depth`, an answer `Ok` with the snapshot flag set puts the
+    lower bound inside the data (`Headline.OracleFeedDepthDomain.lower_inside_of_answer`): the
+    premises `hl`, `hs0` and `hlo` never hold together, and the theorem states nothing about the
+    program. -/
 theorem feed_depth_lower_missing {m : Model} (h : Refines m) (x : Slice Std.U8)
     (minEnd : Std.U64) {live : Std.U128} (hl : m.classic_live_depth x = ok (.Ok live))
     (hs : 650 < x.val.length) {d k : Nat}
