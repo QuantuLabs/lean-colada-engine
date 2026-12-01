@@ -12,8 +12,8 @@ the two proven columns, its domain or what its theorem leaves unstated.
 | Column | Functions |
 |---|---:|
 | Proven | 247 |
-| Proven, on shared models of Rust `core` | 294 |
-| For a stated domain | 1 |
+| Proven, on shared models of Rust `core` | 295 |
+| For a stated domain | 0 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
 | One direction | 1 |
@@ -29,7 +29,7 @@ the two proven columns, its domain or what its theorem leaves unstated.
   `core` library, which the translator does not translate, through bodies written by hand that are
   each proven equal to the one shared model of that function, or through the shared model itself
   (`Shared/RustCore/`); the shared models are compared with the Rust standard library on test
-  vectors, not proven equal to it (294 of the 294 rows rest only on compared models).
+  vectors, not proven equal to it (295 of the 295 rows rest only on compared models).
 - For a stated domain: the cited theorem holds on a stated domain (a length, a bound), the domain is
   named with the row below, and no theorem gives the result outside it or proves that every caller
   respects it.
@@ -66,8 +66,6 @@ still proven equal to it.
 - The translators (Charon, Aeneas): not verified.
 - The shared models of Rust `core` (`Shared/RustCore/`): compared with the Rust standard library on
   test vectors, not proven equal to it.
-- The one row outside the two proven columns: `degraded_close_price` (accounting/close.rs:883),
-  stated when a secure reference is given (`Some`); the branch without one is not stated.
 - The one row in the column "One direction": `advance_trader_ring` (accounting/ring.rs:34);
   `COVERAGE.md` names what its theorem leaves unstated.
 - Whether a specification is the right rule.

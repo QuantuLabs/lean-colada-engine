@@ -16,8 +16,8 @@ its file in that tree, so that a reader with the extraction can find it.
 | Column | Functions |
 |---|---:|
 | Proven | 247 |
-| Proven, on shared models of Rust `core` | 294 |
-| For a stated domain | 1 |
+| Proven, on shared models of Rust `core` | 295 |
+| For a stated domain | 0 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
 | One direction | 1 |
@@ -25,11 +25,11 @@ its file in that tree, so that a reader with the extraction can find it.
 | Not proven | 0 |
 | **Total** | **543** |
 
-Rows on shared models of Rust `core` that rest only on compared models: 294 of 294.
+Rows on shared models of Rust `core` that rest only on compared models: 295 of 295.
 
 | Rust module | Functions | Proven | Proven, on shared models of Rust `core` | For a stated domain | Under a stated hypothesis | On a hand-written model | One direction | On a rewritten form | Not proven |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `accounting::close` | 15 | 3 | 11 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `accounting::close` | 15 | 3 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::liquidation` | 14 | 4 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::pool` | 7 | 2 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `accounting::position` | 7 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -89,7 +89,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 294 of 2
 | `accounting/close.rs` | 532 | `decrease_remaining_allocated_atoms` | Proven, on shared models of Rust `core` | `RealEquiv.ExitC.decrease_refines` | `RealEquiv/ExitC.lean` |  |
 | `accounting/close.rs` | 554 | `apply_live_decrease_bucket_plan` | Proven, on shared models of Rust `core` | `DOM.Ring.decrease_total` | `DOM/RingDec.lean` |  |
 | `accounting/close.rs` | 582 | `apply_live_decrease_position_plan` | Proven, on shared models of Rust `core` | `DC1.PP.M.R.I.plan_answer_enc` | `DC1/PP/A.lean` |  |
-| `accounting/close.rs` | 883 | `degraded_close_price` | For a stated domain | `RXA.InstCC.deg_refines` | `RXA/InstCC.lean` | when a secure reference is given (`Some`); the branch without one is not stated |
+| `accounting/close.rs` | 883 | `degraded_close_price` | Proven, on shared models of Rust `core` | `FIX6.DegClose.degraded_close_price_total` | `FIX6/DegClose.lean` |  |
 | `accounting/liquidation.rs` | 23 | `candidate_accrue_close_reward_vnext` | Proven | `RealEquiv.Exit2C.accrue_refines` | `RealEquiv/Exit2C.lean` |  |
 | `accounting/liquidation.rs` | 51 | `candidate_claim_close_reward_vnext` | Proven | `RealEquiv.Exit2C.claim_refines` | `RealEquiv/Exit2C.lean` |  |
 | `accounting/liquidation.rs` | 118 | `candidate_forfeit_close_reward_vnext` | Proven | `RealEquiv.Exit2C.forfeit_refines` | `RealEquiv/Exit2C.lean` |  |
