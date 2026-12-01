@@ -1,14 +1,28 @@
 /-
-  Interface of the checks of `MarketSolvencyVNext::validate_intrinsic` (`state/accounts.rs:721`) and
-  `PositionVNext::validate_intrinsic` (:948), programs/engine at commit d8a4d29f, read through the
-  fields of `Interface.SolvencyCodec` and `Interface.PositionCodec`. `SolvencyOk` and `PositionOk`
-  are the checks of the two bodies in the order of the Rust, each `return Err(InvalidAccountData)` a
-  test that fails; the two statements say that each validation returns `Ok` on the values that pass
-  its test and `InvalidAccountData` on all others.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.SolvencyCodec
 public import Interface.PositionCodec
+
+/-!
+# Interface of the checks of `MarketSolvencyVNext::validate_intrinsic`
+
+Interface of the checks of `MarketSolvencyVNext::validate_intrinsic` (`state/accounts.rs:721`) and
+`PositionVNext::validate_intrinsic` (:948), programs/engine at commit d8a4d29f, read through the
+fields of `Interface.SolvencyCodec` and `Interface.PositionCodec`. `SolvencyOk` and `PositionOk`
+are the checks of the two bodies in the order of the Rust, each `return Err(InvalidAccountData)` a
+test that fails; the two statements say that each validation returns `Ok` on the values that pass
+its test and `InvalidAccountData` on all others.
+
+No extracted body: `SolvencyChecksRefines` and `PositionChecksRefines` state what the extracted
+functions return; the extracted code and the proofs that it satisfies them are kept outside this
+repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

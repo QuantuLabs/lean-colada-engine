@@ -1,18 +1,31 @@
 /-
-  Interface of the extracted LP pool functions of `accounting/pool.rs` and of the free-atoms
-  reading of the margin account (`state/accounts.rs:393`), programs/engine at commit d8a4d29f:
-  `free_user_atoms_total`, `vnext_pool_add`, `vnext_pool_close`, `pool_lp_fee_claim_delta`,
-  `pending_pool_lp_position_fee_claim`, `checkpoint_pool_lp_position_fees` and the two
-  functions of the six-byte position count. The margin account and the LP position are abstract,
-  read through their fields; what each function returns is stated against `Spec/PoolM.lean`,
-  `Spec/PoolFeeM.lean` and `Spec/PoolCountM.lean`, an `EngineError` read as its code
-  (`Custom(n)` as `n`, the other variants as `2^32 + k`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.PoolM
 public import Spec.PoolFeeM
 public import Spec.PoolCountM
+
+/-!
+# Interface of the LP pool functions of `accounting/pool.rs` and the free-atoms reading
+
+Interface of the extracted LP pool functions of `accounting/pool.rs` and of the free-atoms
+reading of the margin account (`state/accounts.rs:393`), programs/engine at commit d8a4d29f:
+`free_user_atoms_total`, `vnext_pool_add`, `vnext_pool_close`, `pool_lp_fee_claim_delta`,
+`pending_pool_lp_position_fee_claim`, `checkpoint_pool_lp_position_fees` and the two
+functions of the six-byte position count. The margin account and the LP position are abstract,
+read through their fields; what each function returns is stated against `Spec/PoolM.lean`,
+`Spec/PoolFeeM.lean` and `Spec/PoolCountM.lean`, an `EngineError` read as its code
+(`Custom(n)` as `n`, the other variants as `2^32 + k`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -1,13 +1,26 @@
 /-
-  Hand specification of `candidate_funding_accrual_vnext` (accounting/solvency.rs:59) at the
-  program candidate d8a4d29f: the live check of `Spec/ValidateLive.lean` on the market solvency
-  account, the tests of the funding state, then the funding rate and the funding index step of
-  `Spec/FundingM.lean` from the last accrual slot to the target slot. Integers, no extracted code;
-  the account is read through the fields the function reads. A refusal is the code of its error.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.ValidateLive
 public import Spec.FundingM
+
+/-!
+# Hand specification of `candidate_funding_accrual_vnext`
+
+Hand specification of `candidate_funding_accrual_vnext` (accounting/solvency.rs:59) at the
+program candidate d8a4d29f: the live check of `Spec/ValidateLive.lean` on the market solvency
+account, the tests of the funding state, then the funding rate and the funding index step of
+`Spec/FundingM.lean` from the last accrual slot to the target slot. Integers, no extracted code;
+the account is read through the fields the function reads. A refusal is the code of its error.
+
+A hand-written model: `Interface.FundingAccrual` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.FundingAccrualM

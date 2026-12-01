@@ -1,7 +1,16 @@
 /-
-  Hand-written specification of functions of the oracle route,
-  `programs/engine/src/oracle/route.rs` (commit 8f7606dd): pure functions on natural numbers.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
+/-!
+# Specification of functions of `oracle::route`
+
+Hand-written specification of functions of the oracle route,
+`programs/engine/src/oracle/route.rs` (commit 8f7606dd): pure functions on natural numbers.
+-/
+
 namespace RealSpec.Route
 
 /-- The two errors of these functions: `InvalidAccountData` and `ArithmeticOverflow`. -/

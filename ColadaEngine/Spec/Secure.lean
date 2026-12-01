@@ -1,14 +1,22 @@
+/-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+
 import ColadaEngine.Spec.Basic
 
 /-!
-  The secure reference price, secure fills and the open breaker.
-  Rust source: colada-engine/src/math.rs:518-633 (commit 5a45cbd).
+# Secure reference price, secure fills and the open breaker
 
-  The 256-bit helpers used by `secure_fill` (`checked_mul_u64`, `div_rem_bounded`,
-  `div_ceil_bounded`, `try_u64`) are taken at their exact `Nat` meaning: product (error at
-  2^256), floor/ceil quotient (error only on a zero divisor), narrowing (error at 2^64). That
-  those helpers compute exactly this is the subject of `Spec/U256.lean`; here every divisor is
-  below 2^64, and every product below 2^192.
+The secure reference price, secure fills and the open breaker.
+Rust source: colada-engine/src/math.rs:518-633 (commit 5a45cbd).
+
+The 256-bit helpers used by `secure_fill` (`checked_mul_u64`, `div_rem_bounded`,
+`div_ceil_bounded`, `try_u64`) are taken at their exact `Nat` meaning: product (error at
+2^256), floor/ceil quotient (error only on a zero divisor), narrowing (error at 2^64). That
+those helpers compute exactly this is stated in `Interface/U256.lean` and `Interface/U256Ops.lean`;
+here every divisor is below 2^64, and every product below 2^192.
 -/
 
 namespace ColadaEngine.Secure
@@ -28,7 +36,9 @@ def HOUR_MS : Nat := 3600000
 /-- `SECURE_P_MAX_Q32` (math.rs:526): the largest `u64` price in Q32. -/
 def P_MAX_Q32 : Nat := (2 ^ 64 - 1) * 2 ^ 32
 
+/-- `i64::MIN`, the smallest value of a Rust `i64`. -/
 def I64_MIN : Int := -2 ^ 63
+/-- `i64::MAX`, the largest value of a Rust `i64`. -/
 def I64_MAX : Int := 2 ^ 63 - 1
 
 /-- `SecureStepMode` (math.rs:529). -/

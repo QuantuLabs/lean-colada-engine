@@ -1,16 +1,29 @@
 /-
-  Interface of two extracted exit-path functions of `accounting/close.rs`, programs/engine at
-  commit d8a4d29f: `decrease_remaining_allocated_atoms` (close.rs:455) and `degraded_close_price`
-  (close.rs:806). The position is abstract, read through its allocated atoms and signed size.
-  `degraded_close_price` calls the secure fill `secure::checked_secure_fill` (secure.rs:98), kept
-  opaque at extraction: the statements on a call with a reference take what the secure fill
-  returns as a hypothesis. What each function returns is stated against `Spec/CloseExit.lean`,
-  an `EngineError` read as its code (`Custom(n)` as `n`, `InvalidArgument` as `2^32`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.CloseExit
 public import Aeneas.Std.Array
+
+/-!
+# Interface of two extracted exit-path functions of `accounting/close.rs`
+
+Interface of two extracted exit-path functions of `accounting/close.rs`, programs/engine at
+commit d8a4d29f: `decrease_remaining_allocated_atoms` (close.rs:455) and `degraded_close_price`
+(close.rs:806). The position is abstract, read through its allocated atoms and signed size.
+`degraded_close_price` calls the secure fill `secure::checked_secure_fill` (secure.rs:98), kept
+opaque at extraction: the statements on a call with a reference take what the secure fill
+returns as a hypothesis. What each function returns is stated against `Spec/CloseExit.lean`,
+an `EngineError` read as its code (`Custom(n)` as `n`, `InvalidArgument` as `2^32`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

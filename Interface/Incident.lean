@@ -1,16 +1,29 @@
 /-
-  Interface of the extracted `candidate_enter_non_oracle_incident_vnext`
-  (`accounting/liquidation.rs:160`, programs/engine at commit d8a4d29f). The market margin account,
-  the solvency account and the encoder's bytes are abstract. A margin is read through its revision,
-  its lifecycle, its incident flag and the slot and unix time its incident was entered at, and
-  through the rest of its fields (`keepI`). The margin encoder is kept opaque at extraction: the
-  statements read its answer, and assume that it returns.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Interface.SettlerExpiry
 public import Interface.BucketApply
 public import Spec.Incident
+
+/-!
+# Interface of the extracted `candidate_enter_non_oracle_incident_vnext`
+
+Interface of the extracted `candidate_enter_non_oracle_incident_vnext`
+(`accounting/liquidation.rs:160`, programs/engine at commit d8a4d29f). The market margin account,
+the solvency account and the encoder's bytes are abstract. A margin is read through its revision,
+its lifecycle, its incident flag and the slot and unix time its incident was entered at, and
+through the rest of its fields (`keepI`). The margin encoder is kept opaque at extraction: the
+statements read its answer, and assume that it returns.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

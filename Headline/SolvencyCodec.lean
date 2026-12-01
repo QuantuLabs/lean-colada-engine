@@ -1,16 +1,29 @@
 /-
-  Headline theorems on the codecs of `MarketSolvencyVNext` and `JointObservationVNext`
-  (`state/accounts.rs`, programs/engine at commit d8a4d29f), from `Interface.SolvencyCodec`: they
-  always return, the encoders return `Ok` exactly when the validations accept, the bytes of an `Ok`
-  are laid out field by field (`Layout`, `JoLayout`), every refusal is `InvalidAccountData`, the
-  decoders refuse exactly the inputs that are not the bytes of an accepted value, and decoding the
-  bytes an encoder writes gives back the value and encoding what a decoder returns gives back its
-  input; `is_zero` of a joint observation tests that every field is zero, and `validate_common`
-  accepts exactly the observations that are all zero or pass its checks (`JoFail`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.SolvencyCodec
 public import Props.ByteLayout
+
+/-!
+# Headline theorems on the codecs of `MarketSolvencyVNext` and `JointObservationVNext`
+
+Headline theorems on the codecs of `MarketSolvencyVNext` and `JointObservationVNext`
+(`state/accounts.rs`, programs/engine at commit d8a4d29f), from `Interface.SolvencyCodec`: they
+always return, the encoders return `Ok` exactly when the validations accept, the bytes of an `Ok`
+are laid out field by field (`Layout`, `JoLayout`), every refusal is `InvalidAccountData`, the
+decoders refuse exactly the inputs that are not the bytes of an accepted value, and decoding the
+bytes an encoder writes gives back the value and encoding what a decoder returns gives back its
+input; `is_zero` of a joint observation tests that every field is zero, and `validate_common`
+accepts exactly the observations that are all zero or pass its checks (`JoFail`).
+
+The theorems take the `Refines` statements of `Interface.SolvencyCodec` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -110,10 +123,13 @@ theorem encode_err_code (h : EncodeRefines m) (s : m.S) (e : m.E)
 
 /-- The bytes of a joint observation are fixed by its fields: two byte strings laid out as
     `JoLayout` of the same fields are equal (every byte is a field byte or a zero byte). -/
-theorem jo_layout_bytes (b b' : List Std.U8) (f : JoFields) (h : JoLayout b f) (h' : JoLayout b' f) :
+theorem jo_layout_bytes (b b' : List Std.U8) (f : JoFields)
+    (h : JoLayout b f) (h' : JoLayout b' f) :
     b = b' := by
-  obtain ⟨hl, h0, h32, h40, h48, h56, h64, h72, h80, h88, h96, h104, h112, h120, h128, h136, h152, h168, h176, h184, h192, h200, h208, hz216, h224⟩ := h
-  obtain ⟨gl, g0, g32, g40, g48, g56, g64, g72, g80, g88, g96, g104, g112, g120, g128, g136, g152, g168, g176, g184, g192, g200, g208, gz216, g224⟩ := h'
+  obtain ⟨hl, h0, h32, h40, h48, h56, h64, h72, h80, h88, h96, h104, h112, h120, h128, h136, h152,
+      h168, h176, h184, h192, h200, h208, hz216, h224⟩ := h
+  obtain ⟨gl, g0, g32, g40, g48, g56, g64, g72, g80, g88, g96, g104, g112, g120, g128, g136, g152,
+      g168, g176, g184, g192, g200, g208, gz216, g224⟩ := h'
   have s0 : b.slice 0 32 = b'.slice 0 32 := by
     have := Eq.trans h0 (Eq.symm g0)
     rwa [len_a32] at this
@@ -180,7 +196,8 @@ theorem jo_layout_bytes (b b' : List Std.U8) (f : JoFields) (h : JoLayout b f) (
   have s208 : b.slice 208 216 = b'.slice 208 216 := by
     have := Eq.trans h208 (Eq.symm g208)
     rwa [len_u64] at this
-  have s216 : b.slice 216 224 = b'.slice 216 224 := slice_eq_of_zeros (by omega) (by omega) hz216 gz216
+  have s216 : b.slice 216 224 = b'.slice 216 224 := slice_eq_of_zeros
+      (by omega) (by omega) hz216 gz216
   have s224 : b.slice 224 256 = b'.slice 224 256 := by
     have := Eq.trans h224 (Eq.symm g224)
     rwa [len_a32] at this
@@ -360,8 +377,12 @@ theorem decode_encode (he : EncodeRefines m) (hd : DecodeRefines m) (s : m.S)
     of the same fields are equal (every byte is a field byte, a marker byte or a zero byte). -/
 theorem layout_bytes (b b' : List Std.U8) (f : Fields) (h : Layout b f) (h' : Layout b' f) :
     b = b' := by
-  obtain ⟨hl, h0, h8, h9, h10, hz11, h16, h48, h56, h88, h120, h152, h160, h168, h176, h192, h208, h224, h228, hz229, h232, h240, hj, h504, h512, h528, h536, h544, h552, h568, hz538, h576, h584, h592, hside, hsec, hcap, hz760⟩ := h
-  obtain ⟨gl, g0, g8, g9, g10, gz11, g16, g48, g56, g88, g120, g152, g160, g168, g176, g192, g208, g224, g228, gz229, g232, g240, gj, g504, g512, g528, g536, g544, g552, g568, gz538, g576, g584, g592, gside, gsec, gcap, gz760⟩ := h'
+  obtain ⟨hl, h0, h8, h9, h10, hz11, h16, h48, h56, h88, h120, h152, h160, h168, h176, h192, h208,
+      h224, h228, hz229, h232, h240, hj, h504, h512, h528, h536, h544, h552, h568, hz538, h576,
+      h584, h592, hside, hsec, hcap, hz760⟩ := h
+  obtain ⟨gl, g0, g8, g9, g10, gz11, g16, g48, g56, g88, g120, g152, g160, g168, g176, g192, g208,
+      g224, g228, gz229, g232, g240, gj, g504, g512, g528, g536, g544, g552, g568, gz538, g576,
+      g584, g592, gside, gsec, gcap, gz760⟩ := h'
   have s0 : b.slice 0 8 = b'.slice 0 8 := by
     have := Eq.trans h0 (Eq.symm g0)
     rwa [show MAGIC.length = 8 from rfl] at this
@@ -414,7 +435,8 @@ theorem layout_bytes (b b' : List Std.U8) (f : Fields) (h : Layout b f) (h' : La
   have s228 : b.slice 228 229 = b'.slice 228 229 := by
     have := Eq.trans h228 (Eq.symm g228)
     rwa [List.length_singleton] at this
-  have s229 : b.slice 229 232 = b'.slice 229 232 := slice_eq_of_zeros (by omega) (by omega) hz229 gz229
+  have s229 : b.slice 229 232 = b'.slice 229 232 := slice_eq_of_zeros
+      (by omega) (by omega) hz229 gz229
   have s232 : b.slice 232 240 = b'.slice 232 240 := by
     have := Eq.trans h232 (Eq.symm g232)
     rwa [len_u64] at this
@@ -434,7 +456,8 @@ theorem layout_bytes (b b' : List Std.U8) (f : Fields) (h : Layout b f) (h' : La
   have s536 : b.slice 536 538 = b'.slice 536 538 := by
     have := Eq.trans h536 (Eq.symm g536)
     rwa [len_i16] at this
-  have s538 : b.slice 538 544 = b'.slice 538 544 := slice_eq_of_zeros (by omega) (by omega) hz538 gz538
+  have s538 : b.slice 538 544 = b'.slice 538 544 := slice_eq_of_zeros
+      (by omega) (by omega) hz538 gz538
   have s544 : b.slice 544 552 = b'.slice 544 552 := by
     have := Eq.trans h544 (Eq.symm g544)
     rwa [len_u64] at this
@@ -453,7 +476,8 @@ theorem layout_bytes (b b' : List Std.U8) (f : Fields) (h : Layout b f) (h' : La
   have s592 : b.slice 592 600 = b'.slice 592 600 := by
     have := Eq.trans h592 (Eq.symm g592)
     rwa [len_u64] at this
-  have s760 : b.slice 760 768 = b'.slice 760 768 := slice_eq_of_zeros (by omega) (by omega) hz760 gz760
+  have s760 : b.slice 760 768 = b'.slice 760 768 := slice_eq_of_zeros
+      (by omega) (by omega) hz760 gz760
   have p600 : ∀ i, 600 ≤ i → i < 632 → b[i]? = b'[i]? := by
     intro i hi1 hi2
     revert hside gside
@@ -499,7 +523,8 @@ theorem layout_bytes (b b' : List Std.U8) (f : Fields) (h : Layout b f) (h' : La
         try dsimp only at hside gside
         obtain ⟨a0, -⟩ := hside
         obtain ⟨c0, -⟩ := gside
-        have t0 : b.slice 600 632 = b'.slice 600 632 := slice_eq_of_zeros (by omega) (by omega) a0 c0
+        have t0 : b.slice 600 632 = b'.slice 600 632 := slice_eq_of_zeros
+            (by omega) (by omega) a0 c0
         exact get_of_slice (by omega) (by omega) t0 (by omega) (by omega)
   have p752 : ∀ i, 752 ≤ i → i < 760 → b[i]? = b'[i]? := by
     intro i hi1 hi2
@@ -521,14 +546,16 @@ theorem layout_bytes (b b' : List Std.U8) (f : Fields) (h : Layout b f) (h' : La
         try dsimp only at hside gside
         obtain ⟨-, -, -, a3⟩ := hside
         obtain ⟨-, -, -, c3⟩ := gside
-        have t3 : b.slice 752 760 = b'.slice 752 760 := slice_eq_of_zeros (by omega) (by omega) a3 c3
+        have t3 : b.slice 752 760 = b'.slice 752 760 := slice_eq_of_zeros
+            (by omega) (by omega) a3 c3
         exact get_of_slice (by omega) (by omega) t3 (by omega) (by omega)
       | none =>
         intro hside gside
         try dsimp only at hside gside
         obtain ⟨-, a3⟩ := hside
         obtain ⟨-, c3⟩ := gside
-        have t3 : b.slice 752 760 = b'.slice 752 760 := slice_eq_of_zeros (by omega) (by omega) a3 c3
+        have t3 : b.slice 752 760 = b'.slice 752 760 := slice_eq_of_zeros
+            (by omega) (by omega) a3 c3
         exact get_of_slice (by omega) (by omega) t3 (by omega) (by omega)
   have p632 : ∀ i, 632 ≤ i → i < 672 → b[i]? = b'[i]? := by
     intro i hi1 hi2
@@ -563,7 +590,8 @@ theorem layout_bytes (b b' : List Std.U8) (f : Fields) (h : Layout b f) (h' : La
     | none =>
       intro hsec gsec
       try dsimp only at hsec gsec
-      have t0 : b.slice 632 672 = b'.slice 632 672 := slice_eq_of_zeros (by omega) (by omega) hsec gsec
+      have t0 : b.slice 632 672 = b'.slice 632 672 := slice_eq_of_zeros
+          (by omega) (by omega) hsec gsec
       exact get_of_slice (by omega) (by omega) t0 (by omega) (by omega)
   have p672 : ∀ i, 672 ≤ i → i < 752 → b[i]? = b'[i]? := by
     intro i hi1 hi2
@@ -612,7 +640,8 @@ theorem layout_bytes (b b' : List Std.U8) (f : Fields) (h : Layout b f) (h' : La
     | none =>
       intro hcap gcap
       try dsimp only at hcap gcap
-      have t0 : b.slice 672 752 = b'.slice 672 752 := slice_eq_of_zeros (by omega) (by omega) hcap gcap
+      have t0 : b.slice 672 752 = b'.slice 672 752 := slice_eq_of_zeros
+          (by omega) (by omega) hcap gcap
       exact get_of_slice (by omega) (by omega) t0 (by omega) (by omega)
   apply List.ext_getElem?
   intro i

@@ -1,13 +1,9 @@
 /-
-  Four callers of the wide conversions and of the secure fill, programs/engine at d8a4d29f:
-  `degraded_close_price` (accounting/close.rs:806), `liquidation_reward_cap_atoms`
-  (accounting/liquidation.rs:481), `closeout_capacity_sufficient_vnext` (liquidation.rs:289) and
-  `candidate_open_pool_fee` (accounting/position.rs:4). What each returns, with the answer of the
-  conversion or the fill it calls read as its specification (`Spec/ConvertM.lean`,
-  `Spec/SecureFillM.lean`). The models hold no conversion and no fill: the statements of
-  `Interface.CloseExit` and `Interface.CloseoutCap` that take that answer as a hypothesis, and the
-  conservation statements of `Interface.PoolFee`, are restated here without it.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.CloseExit
 public import Interface.CloseoutCap
@@ -15,6 +11,23 @@ public import Interface.PoolFee
 public import Interface.Pnl
 public import Spec.ConvertWideM
 public import Spec.SecureFillM
+
+/-!
+# Interface of four callers of the wide conversions and of the secure fill
+
+Four callers of the wide conversions and of the secure fill, programs/engine at d8a4d29f:
+`degraded_close_price` (accounting/close.rs:806), `liquidation_reward_cap_atoms`
+(accounting/liquidation.rs:481), `closeout_capacity_sufficient_vnext` (liquidation.rs:289) and
+`candidate_open_pool_fee` (accounting/position.rs:4). What each returns, with the answer of the
+conversion or the fill it calls read as its specification (`Spec/ConvertM.lean`,
+`Spec/SecureFillM.lean`). The models hold no conversion and no fill: the statements of
+`Interface.CloseExit` and `Interface.CloseoutCap` that take that answer as a hypothesis, and the
+conservation statements of `Interface.PoolFee`, are restated here without it.
+
+No extracted body: `DegRefines`, `CapRefines` and `FeeRefines` state what the extracted functions
+return; the extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

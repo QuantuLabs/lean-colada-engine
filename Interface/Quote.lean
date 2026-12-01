@@ -1,20 +1,33 @@
 /-
-  The quote functions of `quote/` at the program candidate 006d4f53 (`006d4f53` of the Colada
-  program repository; `quote/` is the same at 3131d3ec): `inventory_widening_q32_bps`
-  (spread.rs:73), `effective_total_spread_q32_bps` (spread.rs:42), `apply_spread` (spread.rs:7),
-  `apply_signed_q32_premium` (premium.rs:69), `derive_inventory_premium_q32` (premium.rs:31),
-  `inventory_transition_parent_v1` (execution.rs:180), `quote_execution_parent_v1`
-  (execution.rs:87), `max_abs_execution_closeout_price_parent_v1` (execution.rs:142),
-  `degraded_quote` (execution.rs:374) and `execution_guard_for_status_and_oracle` (guard.rs:23).
-  Their signatures as Aeneas gives them, and what they return, read through the fields of
-  `ParentMarketPricingV1`, `ParentRuntimePricingV1`, `ParentExecutionQuoteV1`,
-  `MatcherMarketVNext` and `MatcherRuntimeVNext` and stated against `Spec/QuoteM.lean` and
-  `Spec/PolicyM.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.QuoteM
 public import Spec.PolicyM
+
+/-!
+# Interface of the quote functions of `quote/`
+
+The quote functions of `quote/` at the program candidate 006d4f53 (`006d4f53` of the Colada
+program repository; `quote/` is the same at 3131d3ec): `inventory_widening_q32_bps`
+(spread.rs:73), `effective_total_spread_q32_bps` (spread.rs:42), `apply_spread` (spread.rs:7),
+`apply_signed_q32_premium` (premium.rs:69), `derive_inventory_premium_q32` (premium.rs:31),
+`inventory_transition_parent_v1` (execution.rs:180), `quote_execution_parent_v1`
+(execution.rs:87), `max_abs_execution_closeout_price_parent_v1` (execution.rs:142),
+`degraded_quote` (execution.rs:374) and `execution_guard_for_status_and_oracle` (guard.rs:23).
+Their signatures as Aeneas gives them, and what they return, read through the fields of
+`ParentMarketPricingV1`, `ParentRuntimePricingV1`, `ParentExecutionQuoteV1`,
+`MatcherMarketVNext` and `MatcherRuntimeVNext` and stated against `Spec/QuoteM.lean` and
+`Spec/PolicyM.lean`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -130,7 +143,8 @@ structure Refines (m : Model) : Prop where
       (quoteExecutionQ32 (m.market mk) (m.runtime rt) delta.val saturate)
   max_abs_execution_closeout_price_parent_v1 : ∀ (mk : m.Mkt) (rt : m.Rt)
     (execution : Option (Std.U16 × Std.U64)) (saturate : Bool),
-    Interface.Refines m.mcode (m.max_abs_execution_closeout_price_parent_v1 mk rt execution saturate)
+    Interface.Refines m.mcode (m.max_abs_execution_closeout_price_parent_v1
+        mk rt execution saturate)
       (·.val)
       (maxAbsBoundQ32 (m.market mk) (m.runtime rt) (execution.map fun p => (p.1.val, p.2.val))
         saturate)

@@ -1,15 +1,28 @@
 /-
-  The margin functions of `margin.rs` at commit 8f7606dd (`8f7606dd` of the Colada program
-  repository; the extraction of `margin` is the same at 006d4f53, and `margin.rs` is the same at
-  3131d3ec): `margin_requirement_ceil` (margin.rs:12), `initial_margin_requirement`
-  (margin.rs:4), `validate_requested_initial_margin` (margin.rs:25), `funded_pair_admissible`
-  (margin.rs:33) and `margin_pair_admissible` (margin.rs:45). Their signatures as Aeneas gives
-  them, and what they return, stated against `Spec/MarginM.lean`, the errors of the
-  specification read as the codes of `EngineError`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.MarginM
+
+/-!
+# Interface of the margin functions of `margin.rs`
+
+The margin functions of `margin.rs` at commit 8f7606dd (`8f7606dd` of the Colada program
+repository; the extraction of `margin` is the same at 006d4f53, and `margin.rs` is the same at
+3131d3ec): `margin_requirement_ceil` (margin.rs:12), `initial_margin_requirement`
+(margin.rs:4), `validate_requested_initial_margin` (margin.rs:25), `funded_pair_admissible`
+(margin.rs:33) and `margin_pair_admissible` (margin.rs:45). Their signatures as Aeneas gives
+them, and what they return, stated against `Spec/MarginM.lean`, the errors of the
+specification read as the codes of `EngineError`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

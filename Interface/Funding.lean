@@ -1,17 +1,30 @@
 /-
-  The funding functions of `funding.rs` and `num/i128.rs` at commit 8f7606dd (`8f7606dd` of the
-  Colada program repository; their extraction is the same at 006d4f53, and their source is the
-  same at 3131d3ec): `num::i128::div_i128_trunc_toward_zero` (num/i128.rs:4),
-  `funding::clamp_funding_premium_q32` (funding.rs:21), `funding_rate_q64_64_from_premium_q32`
-  (funding.rs:34), `funding_index_step_q64_64` (funding.rs:46) and `execution_funding_revision`
-  (funding.rs:129). Their signatures as Aeneas gives them, and what they return, stated against
-  `Spec/FundingM.lean` and `Spec/FundingRevM.lean`, the errors of the specifications read as the
-  codes of `EngineError`. `div_i128_floor` and `funding_pnl_for_signed_size_values` are stated in
-  `Interface/Pnl.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Pnl
 public import Spec.FundingRevM
+
+/-!
+# Interface of the funding functions of `funding.rs` and `num/i128.rs`
+
+The funding functions of `funding.rs` and `num/i128.rs` at commit 8f7606dd (`8f7606dd` of the
+Colada program repository; their extraction is the same at 006d4f53, and their source is the
+same at 3131d3ec): `num::i128::div_i128_trunc_toward_zero` (num/i128.rs:4),
+`funding::clamp_funding_premium_q32` (funding.rs:21), `funding_rate_q64_64_from_premium_q32`
+(funding.rs:34), `funding_index_step_q64_64` (funding.rs:46) and `execution_funding_revision`
+(funding.rs:129). Their signatures as Aeneas gives them, and what they return, stated against
+`Spec/FundingM.lean` and `Spec/FundingRevM.lean`, the errors of the specifications read as the
+codes of `EngineError`. `div_i128_floor` and `funding_pnl_for_signed_size_values` are stated in
+`Interface/Pnl.lean`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

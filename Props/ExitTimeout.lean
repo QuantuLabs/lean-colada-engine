@@ -1,8 +1,24 @@
 /-
-  Properties of the oracle-free exit timeout rule (`Spec/ExitTimeout.lean`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.ExitTimeout
+
+/-!
+# Properties of the oracle-free exit timeout rule
+
+Properties of the oracle-free exit timeout rule (`Spec/ExitTimeout.lean`).
+
+Rust source: `oracle/liveness.rs` and `accounting/terminal.rs` under `programs/engine/src` at commit
+8f7606dd, as `Spec.ExitTimeout` gives it.
+
+Proven on the specification only; `Headline.ExitTimeout` and `Headline.Readers` state them on the
+extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.ExitTimeout

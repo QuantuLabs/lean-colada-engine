@@ -1,11 +1,27 @@
 /-
-  Headline theorems on the extracted codec of the owner bucket `OwnerBucketTraderVNext` (program
-  candidate edba36ea), from `Interface.BucketCodec`, the specification `Spec/BucketCodecM.lean`
-  and its properties `Props/BucketCodec.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.BucketCodec
 public import Props.BucketCodec
+
+/-!
+# Headline theorems on the extracted codec of the owner bucket `OwnerBucketTraderVNext`
+
+Headline theorems on the extracted codec of the owner bucket `OwnerBucketTraderVNext` (program
+candidate edba36ea), from `Interface.BucketCodec`, the specification `Spec/BucketCodecM.lean`
+and its properties `Props/BucketCodec.lean`.
+
+Rust source: `state/accounts.rs` under `programs/engine/src` at commit edba36ea, as
+`Interface.BucketCodec` gives it.
+
+The theorems take the `Refines` statements of `Interface.BucketCodec` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -1,13 +1,26 @@
 /-
-  Hand specification of the codec of the margin account `MarketMarginVNext` (state/accounts.rs:193)
-  at the program candidate edba36ea (engine d8a4d29f): `validate_intrinsic` (:409) with
-  `free_user_atoms_total` (:393), `encode` (:328) and `decode` (:359).
-  Plain Lean, no extracted code. The account is read as numbers: the lifecycle as its
-  discriminant, each 32-byte key as its byte values, the two timestamps as integers. The bytes of
-  the account are byte values (numbers below 256). A refusal is the code of its error.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.ByteLayoutM
+
+/-!
+# Hand specification of the codec of the margin account `MarketMarginVNext`
+
+Hand specification of the codec of the margin account `MarketMarginVNext` (state/accounts.rs:193)
+at the program candidate edba36ea (engine d8a4d29f): `validate_intrinsic` (:409) with
+`free_user_atoms_total` (:393), `encode` (:328) and `decode` (:359).
+Plain Lean, no extracted code. The account is read as numbers: the lifecycle as its
+discriminant, each 32-byte key as its byte values, the two timestamps as integers. The bytes of
+the account are byte values (numbers below 256). A refusal is the code of its error.
+
+A hand-written model: `Interface.MarginCodec` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.MarginCodecM
@@ -159,7 +172,8 @@ def fields (b : List Nat) : Margin where
   rewardEpoch := leValue (bytes b 251 255)
 
 /-- `decode` (accounts.rs:359): bytes that fail `LayoutOk` are refused with `InvalidAccountData`;
-    otherwise the fields are read and `validate_intrinsic` runs on them, whose refusal is returned. -/
+    otherwise the fields are read and `validate_intrinsic` runs on them, whose refusal is returned.
+    -/
 def decode (b : List Nat) : Except Nat Margin :=
   if LayoutOk b then
     match validate (fields b) with

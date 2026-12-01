@@ -1,12 +1,25 @@
 /-
-  Hand specification of `oracle/evidence.rs` (programs/engine, program candidate edba36ea, engine
-  tree d8a4d29f): the classic feed's account layout (rows, membership records, module blocks), the
-  evidence record of a classic publication (accepted, refused, or a stale band), the snapshot's
-  agreement with the record, the dual and compact descriptors, the oldest contributor ring slot, the
-  live depth, and the embedded converter (its block, its degraded publication and its leg). Plain
-  Lean on natural numbers; a byte string is a list of byte values, `l[i]!` its byte `i`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Hand specification of `oracle/evidence.rs`
+
+Hand specification of `oracle/evidence.rs` (programs/engine, program candidate edba36ea, engine
+tree d8a4d29f): the classic feed's account layout (rows, membership records, module blocks), the
+evidence record of a classic publication (accepted, refused, or a stale band), the snapshot's
+agreement with the record, the dual and compact descriptors, the oldest contributor ring slot, the
+live depth, and the embedded converter (its block, its degraded publication and its leg). Plain
+Lean on natural numbers; a byte string is a list of byte values, `l[i]!` its byte `i`.
+
+A hand-written model: `Interface.OracleEvidence` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.OracleEvidence
@@ -55,16 +68,21 @@ def ROW_LEN : Nat := 944
 def CONVERTER_FIXED : Nat := 1797
 /-- `a2::MODULE_LENS`: the module block length of each temporal kind 0 to 6. -/
 def MODULE_LENS : List Nat := [0, 192, 256, 320, 1280, 1280, 0]
-/-- `a2::H_N`, `a2::H_S`: the header bytes holding the counts of rows and of converter rows. -/
+/-- `a2::H_N`: the header byte holding the count of rows. -/
 def H_N : Nat := 649
+/-- `a2::H_S`: the header byte holding the count of converter rows. -/
 def H_S : Nat := 650
-/-- `a2::PROOF + a2::P_CONVERTER + a2::EV_FLAGS`: the flag byte of the converter's evidence record. -/
+/-- `a2::PROOF + a2::P_CONVERTER + a2::EV_FLAGS`: the flag byte of the converter's evidence record.
+    -/
 def CONVERTER_EV_FLAGS : Nat := 776
 
-/-- Evidence flags (`a2::F_*`). -/
+/-- The evidence flag `a2::F_QUIET` (1). -/
 def F_QUIET : Nat := 1
+/-- The evidence flag `a2::F_SAMPLED` (2). -/
 def F_SAMPLED : Nat := 2
+/-- The evidence flag `a2::F_POINT` (4). -/
 def F_POINT : Nat := 4
+/-- The evidence flag `a2::F_SUPPORT` (8). -/
 def F_SUPPORT : Nat := 8
 
 /-! ## Descriptors -/
@@ -94,14 +112,15 @@ def dualDescriptor (d : List Nat) : Except Nat Bool :=
 /-- `compact_dlmm_descriptor` (evidence.rs:165): 16 bytes, bytes 0 and 1 zero, byte 3 and byte 10
     are 5, bytes 11 and 15 are 1, and bytes 12, 13, 2, 14 are `(3,0,6,3)` or `(3,1,7,4)`. -/
 def compactDlmm (d : List Nat) : Bool :=
-  decide (d.length = 16) && decide (d.take 2 = [0, 0]) && d[3]! == 5 && d[10]! == 5 && d[11]! == 1 &&
+  decide (d.length = 16) && decide (d.take 2 = [0, 0]) && d[3]! == 5 &&
+      d[10]! == 5 && d[11]! == 1 &&
     d[15]! == 1 &&
     ((d[12]! == 3 && d[13]! == 0 && d[2]! == 6 && d[14]! == 3) ||
       (d[12]! == 3 && d[13]! == 1 && d[2]! == 7 && d[14]! == 4))
 
-/-- The tuple a dual feed's legs must have (evidence.rs:176): a point dual has 4 entries `1, 2, t, 2`
-    with `t` 1 or 2 (or 3 when byte 12 of the descriptor is 3); a dual without point is `1,1,0,1`;
-    a single point is `0,2,0,2`, a single interval `0,3,0,3`. -/
+/-- The tuple a dual feed's legs must have (evidence.rs:176): a point dual has 4 entries `1, 2, t,
+    2` with `t` 1 or 2 (or 3 when byte 12 of the descriptor is 3); a dual without point is
+    `1,1,0,1`; a single point is `0,2,0,2`, a single interval `0,3,0,3`. -/
 def tupleValid (d tuple : List Nat) (dual point : Bool) : Bool :=
   if dual then
     if point then
@@ -112,7 +131,8 @@ def tupleValid (d tuple : List Nat) (dual point : Bool) : Bool :=
 
 /-- `dual_decision` (evidence.rs:171): the dual descriptor's refusal, if any; then the point flag
     (bit 2 of the record's flag byte 7), refused with `InvalidAccountData` when the tuple is not the
-    one of `tupleValid`, or when a dual's flag byte is not exactly `F_POINT` (point) or `F_SUPPORT`. -/
+    one of `tupleValid`, or when a dual's flag byte is not exactly `F_POINT` (point) or `F_SUPPORT`.
+    -/
 def dualDecision (d tuple ev : List Nat) : Except Nat Bool :=
   match dualDescriptor d with
   | .error c => .error c
@@ -142,7 +162,8 @@ def sampledBad (flags : Nat) (now fin : Int) : Bool :=
     (!subOk now fin || !(decide (0 ≤ now - fin) && decide (now - fin ≤ 60)))
 
 /-- Refusal 11: a quiet record whose quiet window ends (i64 at 24) or last moved (i64 at 16) after
-    `now`, or whose end slot (u64 at 32) is after the current slot or more than `maxAge` before it. -/
+    `now`, or whose end slot (u64 at 32) is after the current slot or more than `maxAge` before it.
+    -/
 def quietBad (ev : List Nat) (flags : Nat) (now : Int) (nowSlot maxAge : Nat) : Bool :=
   decide (flags &&& F_QUIET ≠ 0) && (decide (sle ev 24 > now) || decide (sle ev 16 > now) ||
     decide (le ev 32 8 > nowSlot) || decide (nowSlot - le ev 32 8 > maxAge))
@@ -186,7 +207,8 @@ def refusals (ev snap : List Nat) (nowSlot : Nat) (now : Int) (maxAge : Nat) (ma
   [ nativeQuietBad flags now fin maxQuiet, decide (le ev 46 2 ≠ 0),
     decide (eff = 0), decide (eff > k), decide (k > ev[2]!),
     decide (ring = 0), decide (ring > nowSlot), decide (nowSlot - ring > maxAge),
-    pointBad flags ring nowSlot floor, sampledBad flags now fin, quietBad ev flags now nowSlot maxAge,
+    pointBad flags ring nowSlot floor, sampledBad flags now fin,
+        quietBad ev flags now nowSlot maxAge,
     floorMissing flags floor, floorUnbacked snap flags floor, bandUnsupported flags,
     supportBad flags start fin now, spanUnsupported flags start fin ]
 
@@ -249,12 +271,14 @@ def snapshotRefusals (s ev : List Nat) (revision slot : Nat) (converter : Bool) 
     decide (s[252]! ≠ ev[3]!), decide (s[429]! ≠ ev[4]!), decide (s[253]! ≠ ev[5]!),
     decide (s[254]! ≠ ev[6]!), decide (s[428]! > ev[4]!),
     sampledDiffers src ev[7]! converter, pointDiffers src ev[7]!,
-    decide (le s 216 16 = 0), decide (le s 216 16 > le s 200 16), decide (le s 200 16 > le s 232 16) ]
+    decide (le s 216 16 = 0), decide (le s 216 16 > le s 200 16),
+        decide (le s 200 16 > le s 232 16) ]
 
 /-- `snapshot_matches` (evidence.rs:209): accepted exactly when no refusal holds, else
     `InvalidAccountData`. -/
 def snapshotMatches (s ev : List Nat) (revision slot : Nat) (converter : Bool) : Except Nat Unit :=
-  if (snapshotRefusals s ev revision slot converter).any id then .error INVALID_ACCOUNT_DATA else .ok ()
+  if (snapshotRefusals s ev revision slot converter).any id
+      then .error INVALID_ACCOUNT_DATA else .ok ()
 
 /-! ## The embedded converter -/
 
@@ -262,7 +286,8 @@ def snapshotMatches (s ev : List Nat) (revision slot : Nat) (converter : Bool) :
     no byte 650 (`H_S`) or it is 0; otherwise the start of the converter block, after the rows:
     `1558 + 944 · n`, `n` = byte 649 (`H_N`). -/
 def classicConverterAt (x : List Nat) : Except Nat Nat :=
-  if x.length ≤ H_S ∨ x[H_S]! = 0 then .error INVALID_ACCOUNT_DATA else .ok (ROWS + ROW_LEN * x[H_N]!)
+  if x.length ≤ H_S ∨ x[H_S]! = 0 then .error INVALID_ACCOUNT_DATA
+      else .ok (ROWS + ROW_LEN * x[H_N]!)
 
 /-- A `ClassicConverter` (evidence.rs:150) read as numbers. -/
 structure Converter where
@@ -278,22 +303,27 @@ deriving DecidableEq
 
 /-- The seventeen refusals of `degraded_converter` (evidence.rs:353), in order, on the account `x`,
     the converter block at `c` and its snapshot `cs` (512 bytes at `c + 1285`). -/
-def degradedRefusals (x : List Nat) (c : Nat) (cs feed : List Nat) (publicationSlot carriedSlot maxAge : Nat)
+def degradedRefusals (x : List Nat) (c : Nat) (cs feed : List Nat)
+    (publicationSlot carriedSlot maxAge : Nat)
     (quoteMint : List Nat) : List Bool :=
   let cfeed := (x.drop (c + 16)).take 32
   let cslot := le cs 116 8
-  [ decide (cs.take 8 ≠ SNAPSHOT_MAGIC), decide (cfeed = List.replicate 32 0), decide (cfeed ≠ feed),
+  [ decide (cs.take 8 ≠ SNAPSHOT_MAGIC), decide (cfeed = List.replicate 32 0),
+      decide (cfeed ≠ feed),
     decide ((cs.drop 16).take 32 ≠ cfeed), decide (cs[104]! ≠ 0), decide (cs[107]! = 7),
-    decide (le cs 96 8 = 0), decide (cslot > publicationSlot), decide (carriedSlot - cslot > maxAge),
-    decide (le cs 164 8 > cslot), decide (le x (c + 701) 8 < le cs 164 8), decide (le cs 124 8 < cslot),
+    decide (le cs 96 8 = 0), decide (cslot > publicationSlot),
+        decide (carriedSlot - cslot > maxAge),
+    decide (le cs 164 8 > cslot), decide (le x (c + 701) 8 < le cs 164 8),
+        decide (le cs 124 8 < cslot),
     decide (le cs 456 16 = 0), decide ((x.drop (c + 80)).take 32 ≠ quoteMint),
-    decide (le cs 216 16 = 0), decide (le cs 216 16 > le cs 200 16), decide (le cs 200 16 > le cs 232 16) ]
+    decide (le cs 216 16 = 0), decide (le cs 216 16 > le cs 200 16),
+        decide (le cs 200 16 > le cs 232 16) ]
 
 /-- `degraded_converter` (evidence.rs:346): the converter's own last fresh publication. Refused with
     `InvalidAccountData` when the account has no converter block, no 512-byte converter snapshot at
     `c + 1285`, or one of `degradedRefusals` holds; otherwise the converter of feed bytes
-    `c + 16 .. c + 48`, with the snapshot's revision (u64 at 96), slot (116), valid-until slot (124),
-    lower (u128 at 216) and upper (232) bounds, floor (456), and no support. -/
+    `c + 16 .. c + 48`, with the snapshot's revision (u64 at 96), slot (116), valid-until slot
+    (124), lower (u128 at 216) and upper (232) bounds, floor (456), and no support. -/
 def degradedConverter (x feed : List Nat) (publicationSlot carriedSlot maxAge : Nat)
     (quoteMint : List Nat) : Except Nat Converter :=
   match classicConverterAt x with
@@ -348,17 +378,18 @@ def classicConverterLeg (x : List Nat) (conv : Converter) (livePoint : Bool) : E
       else .ok { point := point,
                  cap := if livePoint then 2 ^ 128 - 1 else sampledPositionCap conv.floor,
                  configRevision := le ((x.drop base).take 325) 304 8,
-                 publishTime := sle cs 132, confidenceBps := le cs 248 2, dispersionBps := le cs 250 2,
+                 publishTime := sle cs 132, confidenceBps := le cs 248 2,
+                     dispersionBps := le cs 250 2,
                  economicFloor := (cs[107]! == 1 || cs[107]! == 2) && x[CONVERTER_EV_FLAGS]! == 0 }
 
 /-! ## Rings: the oldest contributor slot and the live depth -/
 
 /-- One row of `contributor_ring_slot` (evidence.rs:258): the ring of the row at `o` (bytes
     `o + 400 .. o + 944`); its newest slot (u64 at 64) lowers `all`; its contributor bit is
-    `2^i` for its index `i` (byte 48) below 64, else 0. A row whose bit is not in the mask is skipped;
-    otherwise refused (`InvalidAccountData`) when the bit was already seen, the ring does not open
-    with `MIMIRRNG`, or its newest slot is 0 or after `nowSlot`; else the bit is added to `seen` and
-    the newest slot lowers `oldest`. -/
+    `2^i` for its index `i` (byte 48) below 64, else 0. A row whose bit is not in the mask is
+    skipped; otherwise refused (`InvalidAccountData`) when the bit was already seen, the ring does
+    not open with `MIMIRRNG`, or its newest slot is 0 or after `nowSlot`; else the bit is added to
+    `seen` and the newest slot lowers `oldest`. -/
 def ringSlotStep (x : List Nat) (mask nowSlot : Nat) (st : Nat × Nat × Nat) (o : Nat) :
     Except Nat (Nat × Nat × Nat) :=
   let ring := (x.drop (o + 400)).take 544
@@ -388,16 +419,18 @@ def contributorRingSlot (x : List Nat) (rows : List Nat) (s : List Nat) (nowSlot
       else .ok (all, oldest)
 
 /-- One row of `classic_live_depth` (evidence.rs:278): refused when the ring's index (byte 48) is
-    64 or more; skipped when its bit is not in the mask; otherwise refused when the bit was seen, the
-    ring does not open with `MIMIRRNG`, its newest slot (u64 at 64) is not `slot` or its value
+    64 or more; skipped when its bit is not in the mask; otherwise refused when the bit was seen,
+    the ring does not open with `MIMIRRNG`, its newest slot (u64 at 64) is not `slot` or its value
     (u128 at 112) is 0; else the bit is added and the value lowers the depth. -/
-def depthStep (x : List Nat) (mask slot : Nat) (st : Nat × Nat) (o : Nat) : Except Nat (Nat × Nat) :=
+def depthStep (x : List Nat) (mask slot : Nat) (st : Nat × Nat)
+    (o : Nat) : Except Nat (Nat × Nat) :=
   let ring := (x.drop (o + 400)).take 544
   if 64 ≤ ring[48]! then .error INVALID_ACCOUNT_DATA
   else
     let bit := 2 ^ ring[48]!
     if mask &&& bit = 0 then .ok st
-    else if st.1 &&& bit ≠ 0 ∨ ring.take 8 ≠ RING_MAGIC ∨ le ring 64 8 ≠ slot ∨ le ring 112 16 = 0 then
+    else if st.1 &&& bit ≠ 0 ∨ ring.take 8 ≠ RING_MAGIC ∨
+        le ring 64 8 ≠ slot ∨ le ring 112 16 = 0 then
       .error INVALID_ACCOUNT_DATA
     else .ok (st.1 ||| bit, min st.2 (le ring 112 16))
 
@@ -455,7 +488,8 @@ def rowStep (x : List Nat) (n : Nat) (a : Acc) (r : Nat) : Except Nat Acc :=
       | .ok dual =>
         if dual ∧ (n ≤ r ∨ n ≠ 1) then .error INVALID_ACCOUNT_DATA
         else if x.length < a.cursor + membershipLen d then .error INVALID_ACCOUNT_DATA
-        else if !recordOk d ((x.drop a.cursor).take (membershipLen d)) then .error INVALID_ACCOUNT_DATA
+        else if !recordOk d ((x.drop a.cursor).take (membershipLen d))
+            then .error INVALID_ACCOUNT_DATA
         else .ok { ks := a.ks ++ [d[14]!], members := a.members ++ [a.cursor],
                    cursor := a.cursor + membershipLen d, sysvar := a.sysvar || d[11]! == 1,
                    externals := a.externals + d[2]! }
@@ -493,15 +527,16 @@ def layout (x : List Nat) (n s : Nat) : Except Nat Geom :=
     | .error c => .error c
     | .ok cursor =>
       if cursor ≠ x.length then .error INVALID_ACCOUNT_DATA
-      else .ok { rows := (List.range 10).map (fun r => if r < n + s then (rowStart n r, a.ks[r]!) else (0, 0)),
+      else .ok { rows := (List.range 10).map (fun r => if r < n + s
+          then (rowStart n r, a.ks[r]!) else (0, 0)),
                  members := (List.range 10).map (fun r => if r < n + s then a.members[r]! else 0),
                  w := n + s, converter := ROWS + ROW_LEN * n, sysvar := a.sysvar,
                  externals := a.externals }
 
 /-- `classic_live_depth` (evidence.rs:272): the layout of the account with `n` = byte 649 and `s` =
-    byte 650 (its refusal, if any); then over the `n` rows from nothing seen and depth `2^128 - 1` by
-    `depthStep`, with the mask (u64 at 294) and the slot (u64 at 116); refused when the mask is 0 or
-    the bits seen are not the mask; else the least value. -/
+    byte 650 (its refusal, if any); then over the `n` rows from nothing seen and depth `2^128 - 1`
+    by `depthStep`, with the mask (u64 at 294) and the slot (u64 at 116); refused when the mask is 0
+    or the bits seen are not the mask; else the least value. -/
 def classicLiveDepth (x : List Nat) : Except Nat Nat :=
   match layout x x[H_N]! x[H_S]! with
   | .error c => .error c

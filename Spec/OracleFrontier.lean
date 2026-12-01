@@ -1,13 +1,26 @@
 /-
-  Hand specification of `oracle/frontier.rs` (programs/engine, program candidate edba36ea, engine
-  tree d8a4d29f): the frontier block of a Mimir snapshot (bytes 156..188, the tag at 184, the count
-  at 185 repeated at 252), its decoding (`decode_f1`, `decode_o1`), its validation rule by rule in
-  the order of the code (`validate_f1`, `validate_o1`, `validate_frontier`), the deep-slot check,
-  the reader dispatch, `has_f1` and the observation witness. Plain Lean on natural numbers: a byte
-  string is a list of byte values, and a byte read past the end reads as 0 (`l[i]!`); the
-  statements use the readers only inside the data.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Hand specification of `oracle/frontier.rs`
+
+Hand specification of `oracle/frontier.rs` (programs/engine, program candidate edba36ea, engine
+tree d8a4d29f): the frontier block of a Mimir snapshot (bytes 156..188, the tag at 184, the count
+at 185 repeated at 252), its decoding (`decode_f1`, `decode_o1`), its validation rule by rule in
+the order of the code (`validate_f1`, `validate_o1`, `validate_frontier`), the deep-slot check,
+the reader dispatch, `has_f1` and the observation witness. Plain Lean on natural numbers: a byte
+string is a list of byte values, and a byte read past the end reads as 0 (`l[i]!`); the
+statements use the readers only inside the data.
+
+A hand-written model: `Interface.OracleFrontier` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.OracleFrontier
@@ -31,9 +44,11 @@ def leValue : List Nat → Nat
 /-- The bytes at `a..b`. -/
 def range (l : List Nat) (a b : Nat) : List Nat := (l.drop a).take (b - a)
 
-/-- `u16a`, `u32a`, `u64a` (frontier.rs:19-27): the little-endian value of 2, 4 or 8 bytes. -/
+/-- `u16a` (frontier.rs:19-27): the little-endian value of the 2 bytes at `a`. -/
 def u16 (l : List Nat) (a : Nat) : Nat := leValue (range l a (a + 2))
+/-- `u32a` (frontier.rs:19-27): the little-endian value of the 4 bytes at `a`. -/
 def u32 (l : List Nat) (a : Nat) : Nat := leValue (range l a (a + 4))
+/-- `u64a` (frontier.rs:19-27): the little-endian value of the 8 bytes at `a`. -/
 def u64 (l : List Nat) (a : Nat) : Nat := leValue (range l a (a + 8))
 
 /-- `zero` (frontier.rs:29): every byte is 0. -/
@@ -243,7 +258,8 @@ deriving DecidableEq, Repr
 
 /-- `decode_o1` (frontier.rs:75). -/
 def decodeO1 (l : List Nat) : Option O1 :=
-  if l.length = 512 ∧ l[184]! = TAG_O1 then some { bindTag := range l 164 172, wireAge := u16 l 172 }
+  if l.length = 512 ∧ l[184]! = TAG_O1 then some
+      { bindTag := range l 164 172, wireAge := u16 l 172 }
   else none
 
 end RealSpec.OracleFrontier

@@ -1,16 +1,29 @@
 /-
-  Interface of the four extracted conversions to `solana_program_error::ProgramError` of `error.rs`
-  (programs/engine at commit d8a4d29f, feature `solana`), with the three conversions to
-  `EngineError` of the same extraction (`Interface.Error`): `From<MatcherError>` (error.rs:171),
-  `From<ColadaError>` (error.rs:197), `From<EngineError>` (error.rs:204) and `From<MathError>`
-  (error.rs:236) for `ProgramError`, each stated on every input against
-  `Spec/ProgramErrorM.lean`. `ProgramError` and `EngineError` are abstract, read variant by variant
-  (`prog`, `eng`), one to one; `ColadaError`, `MatcherError` and `MathError` as in
-  `Interface.Error`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Error
 public import Spec.ProgramErrorM
+
+/-!
+# Interface of the four conversions to `solana_program_error::ProgramError` of `error.rs`
+
+Interface of the four extracted conversions to `solana_program_error::ProgramError` of `error.rs`
+(programs/engine at commit d8a4d29f, feature `solana`), with the three conversions to
+`EngineError` of the same extraction (`Interface.Error`): `From<MatcherError>` (error.rs:171),
+`From<ColadaError>` (error.rs:197), `From<EngineError>` (error.rs:204) and `From<MathError>`
+(error.rs:236) for `ProgramError`, each stated on every input against
+`Spec/ProgramErrorM.lean`. `ProgramError` and `EngineError` are abstract, read variant by variant
+(`prog`, `eng`), one to one; `ColadaError`, `MatcherError` and `MathError` as in
+`Interface.Error`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

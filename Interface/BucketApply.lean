@@ -1,20 +1,33 @@
 /-
-  The extracted exit steps of `accounting/close.rs` and `accounting/terminal.rs`, programs/engine
-  at d8a4d29f, with the signatures Aeneas gives them, and what each returns:
-  `apply_live_close_full_bucket_plan` (close.rs:402), `apply_live_decrease_bucket_plan`
-  (close.rs:477), which calls `decrease_remaining_allocated_atoms` (close.rs:455, stated in
-  `Interface/CloseExit.lean`), `apply_terminal_finalize_bucket_plan_vnext` (terminal.rs:586) and
-  `candidate_enter_terminal_margin_vnext` (terminal.rs:39). The ring applier
-  `apply_trader_ring_plan` and the margin encoder are kept opaque at extraction: the statements
-  hold on every input on which they return, and take their answers. A trader bucket is read
-  through the fields the appliers write and through the rest of its fields (`keep`); a margin
-  through its status and revision and the rest of its fields (`keepM`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Interface.SettlerExpiry
 public import Spec.BucketApply
 public import Spec.CloseExit
+
+/-!
+# Interface of the exit steps of `accounting/close.rs` and `accounting/terminal.rs`
+
+The extracted exit steps of `accounting/close.rs` and `accounting/terminal.rs`, programs/engine
+at d8a4d29f, with the signatures Aeneas gives them, and what each returns:
+`apply_live_close_full_bucket_plan` (close.rs:402), `apply_live_decrease_bucket_plan`
+(close.rs:477), which calls `decrease_remaining_allocated_atoms` (close.rs:455, stated in
+`Interface/CloseExit.lean`), `apply_terminal_finalize_bucket_plan_vnext` (terminal.rs:586) and
+`candidate_enter_terminal_margin_vnext` (terminal.rs:39). The ring applier
+`apply_trader_ring_plan` and the margin encoder are kept opaque at extraction: the statements
+hold on every input on which they return, and take their answers. A trader bucket is read
+through the fields the appliers write and through the rest of its fields (`keep`); a margin
+through its status and revision and the rest of its fields (`keepM`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

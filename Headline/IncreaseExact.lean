@@ -1,11 +1,27 @@
 /-
-  Headline theorems on the extracted `candidate_increase_position` (programs/engine at commit
-  d8a4d29f) with the three `U256` operations it calls, from `Interface.IncreaseExact` and the
-  headline theorems of `Headline/Increase.lean`: no hypothesis on what the operations answer.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.IncreaseExact
 public import Headline.Increase
+
+/-!
+# Headline theorems on the extracted `candidate_increase_position`
+
+Headline theorems on the extracted `candidate_increase_position` (programs/engine at commit
+d8a4d29f) with the three `U256` operations it calls, from `Interface.IncreaseExact` and the
+headline theorems of `Headline/Increase.lean`: no hypothesis on what the operations answer.
+
+Rust source: `accounting/position.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.IncreaseExact` gives it.
+
+The theorems take the `Refines` statements of `Interface.IncreaseExact` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

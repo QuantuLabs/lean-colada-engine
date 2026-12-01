@@ -1,9 +1,22 @@
 /-
-  Hand-written specification of the market admission rules and of the execution guard,
-  `programs/engine/src/quote/policy.rs` and `quote/guard.rs` (commit 006d4f53): pure predicates on
-  the creation parameters, read as natural numbers. Nothing here is extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Specification of the market admission rules and of the execution guard (module copy)
+
+Hand-written specification of the market admission rules and of the execution guard,
+`programs/engine/src/quote/policy.rs` and `quote/guard.rs` (commit 006d4f53): pure predicates on
+the creation parameters, read as natural numbers. Nothing here is extracted.
+
+A hand-written model: `Interface.Policy` and `Interface.Quote` state the equality of the extracted
+functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.PolicyM

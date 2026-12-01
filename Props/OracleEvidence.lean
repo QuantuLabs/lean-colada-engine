@@ -1,10 +1,22 @@
 /-
-  Properties of the specification of `oracle/evidence.rs` (`Spec/OracleEvidence.lean`): the
-  refusals of `evidence` and of `snapshot_matches`, each with its condition, and what an accepted
-  evidence record satisfies.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.OracleEvidence
+
+/-!
+# Properties of the specification of `oracle/evidence.rs`
+
+Properties of the specification of `oracle/evidence.rs` (`Spec/OracleEvidence.lean`): the
+refusals of `evidence` and of `snapshot_matches`, each with its condition, and what an accepted
+evidence record satisfies.
+
+Proven on the specification only; `Headline.OracleEvidence` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.OracleEvidence
@@ -16,11 +28,13 @@ theorem nativeQuietBad_iff (flags : Nat) (now fin maxQuiet : Int) :
       flags >>> 4 ≠ 0 ∧ (flags >>> 4 ≠ 1 ∨ flags &&& F_SUPPORT = 0 ∨ maxQuiet ≤ 0 ∨
         now - fin < -2 ^ 63 ∨ 2 ^ 63 ≤ now - fin ∨ maxQuiet < now - fin) := by
   simp only [nativeQuietBad, subOk, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
-    Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not, gt_iff_lt, or_assoc, Int.not_le, Int.not_lt, ne_eq]
+    Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not, gt_iff_lt, or_assoc,
+        Int.not_le, Int.not_lt, ne_eq]
 
 theorem pointBad_iff (flags ring nowSlot floor : Nat) :
     pointBad flags ring nowSlot floor = true ↔
-      flags &&& F_POINT ≠ 0 ∧ (flags &&& (F_SAMPLED ||| F_QUIET) ≠ 0 ∨ ring ≠ nowSlot ∨ floor = 0) := by
+      flags &&& F_POINT ≠ 0 ∧ (flags &&& (F_SAMPLED ||| F_QUIET) ≠ 0 ∨
+          ring ≠ nowSlot ∨ floor = 0) := by
   simp only [pointBad, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, or_assoc]
 
 theorem sampledBad_iff (flags : Nat) (now fin : Int) :
@@ -28,7 +42,8 @@ theorem sampledBad_iff (flags : Nat) (now fin : Int) :
       flags &&& F_SAMPLED ≠ 0 ∧ (now - fin < -2 ^ 63 ∨ 2 ^ 63 ≤ now - fin ∨ now - fin < 0 ∨
         60 < now - fin) := by
   simp only [sampledBad, subOk, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
-    Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not, or_assoc, Int.not_le, Int.not_lt, ne_eq]
+    Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not, or_assoc,
+        Int.not_le, Int.not_lt, ne_eq]
 
 theorem quietBad_iff (ev : List Nat) (flags : Nat) (now : Int) (nowSlot maxAge : Nat) :
     quietBad ev flags now nowSlot maxAge = true ↔
@@ -49,7 +64,8 @@ theorem floorUnbacked_iff (snap : List Nat) (flags floor : Nat) :
     beq_eq_false_iff_ne, or_assoc, and_assoc, ne_eq]
 
 theorem bandUnsupported_iff (flags : Nat) :
-    bandUnsupported flags = true ↔ flags &&& (F_SAMPLED ||| F_QUIET) ≠ 0 ∧ flags &&& F_SUPPORT = 0 := by
+    bandUnsupported flags = true ↔ flags &&& (F_SAMPLED ||| F_QUIET) ≠ 0 ∧
+        flags &&& F_SUPPORT = 0 := by
   simp only [bandUnsupported, Bool.and_eq_true, decide_eq_true_eq]
 
 theorem supportBad_iff (flags : Nat) (start fin now : Int) :
@@ -57,7 +73,8 @@ theorem supportBad_iff (flags : Nat) (start fin now : Int) :
       flags &&& F_SUPPORT ≠ 0 ∧ (now < fin ∨ fin - start < -2 ^ 63 ∨ 2 ^ 63 ≤ fin - start ∨
         fin - start < 120) := by
   simp only [supportBad, subOk, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
-    Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not, gt_iff_lt, or_assoc, Int.not_le, Int.not_lt, ne_eq]
+    Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not, gt_iff_lt, or_assoc,
+        Int.not_le, Int.not_lt, ne_eq]
 
 theorem spanUnsupported_iff (flags : Nat) (start fin : Int) :
     spanUnsupported flags start fin = true ↔ flags &&& F_SUPPORT = 0 ∧ (start ≠ 0 ∨ fin ≠ 0) := by
@@ -147,7 +164,8 @@ theorem evidence_ok_facts {ev snap : List Nat} {nowSlot : Nat} {now : Int} {maxA
     (by rw [h0]; exact Bool.false_ne_true)
   simp only [not_or] at hn
   obtain ⟨-, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, -, -, -, n15, -⟩ := hn
-  have hs' := (not_congr (staleBand_iff ev ev[7]! maxConf)).mp (by rw [hs]; exact Bool.false_ne_true)
+  have hs' := (not_congr (staleBand_iff ev ev[7]! maxConf)).mp
+      (by rw [hs]; exact Bool.false_ne_true)
   refine ⟨by omega, by omega, by omega, by simpa using n2, by omega, by omega, by omega, ?_, ?_, ?_,
     ?_, hp⟩
   · intro hf
@@ -190,9 +208,11 @@ theorem floorDiffers_iff (src evFloor sFloor : Nat) (converter : Bool) :
 
 theorem sampledDiffers_iff (src flags : Nat) (converter : Bool) :
     sampledDiffers src flags converter = true ↔
-      converter = false ∧ ((src = 6 ∧ flags &&& F_SAMPLED = 0) ∨ (src ≠ 6 ∧ flags &&& F_SAMPLED ≠ 0)) := by
+      converter = false ∧ ((src = 6 ∧ flags &&& F_SAMPLED = 0) ∨
+          (src ≠ 6 ∧ flags &&& F_SAMPLED ≠ 0)) := by
   unfold sampledDiffers
-  by_cases h1 : src = 6 <;> by_cases h2 : flags &&& F_SAMPLED = 0 <;> cases converter <;> simp [h1, h2]
+  by_cases h1 : src = 6 <;> by_cases h2 : flags &&& F_SAMPLED =
+      0 <;> cases converter <;> simp [h1, h2]
 
 theorem pointDiffers_iff (src flags : Nat) :
     pointDiffers src flags = true ↔
@@ -505,7 +525,8 @@ theorem contributorRingSlot_short {x rows s : List Nat} {nowSlot : Nat} (hs : s.
 
 /-- A refused fold of the rows is the answer. -/
 theorem contributorRingSlot_fold_error {x rows s : List Nat} {nowSlot c : Nat} (hs : 302 ≤ s.length)
-    (hf : rows.foldlM (ringSlotStep x (le s 294 8) nowSlot) (0, 2 ^ 64 - 1, 2 ^ 64 - 1) = .error c) :
+    (hf : rows.foldlM (ringSlotStep x (le s 294 8) nowSlot) (0, 2 ^ 64 - 1,
+        2 ^ 64 - 1) = .error c) :
     contributorRingSlot x rows s nowSlot = .error c := by
   unfold contributorRingSlot
   rw [if_neg (by omega)]

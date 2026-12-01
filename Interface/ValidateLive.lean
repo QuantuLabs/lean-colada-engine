@@ -1,13 +1,26 @@
 /-
-  Interface of the extracted `validate_live_inactive_unlatched_solvency`
-  (`accounting/solvency.rs:23`, programs/engine at commit d8a4d29f). The solvency account and the
-  encoder's bytes are abstract. An account is read through the fields the check reads (`rdS`) and
-  its last joint observation (`obs`). The encoder `MarketSolvencyVNext::encode` is kept opaque at
-  extraction: the statement assumes that it returns on the account, and reads its answer.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.ValidateLive
+
+/-!
+# Interface of the extracted `validate_live_inactive_unlatched_solvency`
+
+Interface of the extracted `validate_live_inactive_unlatched_solvency`
+(`accounting/solvency.rs:23`, programs/engine at commit d8a4d29f). The solvency account and the
+encoder's bytes are abstract. An account is read through the fields the check reads (`rdS`) and
+its last joint observation (`obs`). The encoder `MarketSolvencyVNext::encode` is kept opaque at
+extraction: the statement assumes that it returns on the account, and reads its answer.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

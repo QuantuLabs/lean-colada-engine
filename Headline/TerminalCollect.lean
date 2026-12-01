@@ -1,10 +1,26 @@
 /-
-  Headline theorems on the extracted terminal collect planner `plan_terminal_collect_vnext`, from
-  `Interface.TerminalCollect` and the specification of `Spec/TerminalCollect.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.TerminalCollect
 public import Headline.LiveClose
+
+/-!
+# Headline theorems on the extracted terminal collect planner `plan_terminal_collect_vnext`
+
+Headline theorems on the extracted terminal collect planner `plan_terminal_collect_vnext`, from
+`Interface.TerminalCollect` and the specification of `Spec/TerminalCollect.lean`.
+
+Rust source: `accounting/terminal.rs` under `programs/engine/src` at commit f1d121a7, as
+`Interface.TerminalCollect` gives it.
+
+The theorems take the `Refines` statements of `Interface.TerminalCollect` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

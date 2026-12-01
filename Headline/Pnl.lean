@@ -1,10 +1,26 @@
 /-
-  Headline theorems on the extracted pnl functions of the program candidate 006d4f53, from
-  `Interface.Pnl` and the properties in `Props/FundingM.lean` and `Props/PnlClosePropsM.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Pnl
 public import Props.PnlClosePropsM
+
+/-!
+# Headline theorems on the extracted pnl functions of the program candidate 006d4f53
+
+Headline theorems on the extracted pnl functions of the program candidate 006d4f53, from
+`Interface.Pnl` and the properties in `Props/FundingM.lean` and `Props/PnlClosePropsM.lean`.
+
+Rust source: `num/i128.rs`, `funding.rs` and `pnl.rs` under `programs/engine/src` at commit
+006d4f53, as `Interface.Pnl` gives it.
+
+The theorems take the `Refines` statements of `Interface.Pnl` as hypotheses; the extracted code and
+the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

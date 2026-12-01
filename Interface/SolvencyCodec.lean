@@ -1,17 +1,31 @@
 /-
-  Interface of the extracted codecs of `MarketSolvencyVNext` (`encode`, `state/accounts.rs:541`;
-  `decode`, :615) and of its joint observation `JointObservationVNext` (`encode` :437, `decode`
-  :467, `validate_common` :507, `is_zero` :502), programs/engine at commit d8a4d29f. The two account types are
-  abstract, read through `fields` / `jfields`, records of their fields with their Rust types;
-  `Layout` and `JoLayout` state the bytes of an encoding field by field (a number as its Rust
-  `to_le_bytes`, an enum as its `repr(u8)` value, a `bool` as 0 or 1). `validate_intrinsic` and
-  `decode` of the solvency account are hand models, not extractions (TRUST).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Aeneas.Std.Array
 public import Aeneas.Std.Slice
 public import Aeneas.Std.Scalar.CoreConvertNum
+
+/-!
+# Interface of the extracted codecs of `MarketSolvencyVNext`
+
+Interface of the extracted codecs of `MarketSolvencyVNext` (`encode`, `state/accounts.rs:541`;
+`decode`, :615) and of its joint observation `JointObservationVNext` (`encode` :437, `decode`
+:467, `validate_common` :507, `is_zero` :502), programs/engine at commit d8a4d29f. The two account
+types are abstract, read through `fields` / `jfields`, records of their fields with their Rust
+types; `Layout` and `JoLayout` state the bytes of an encoding field by field (a number as its Rust
+`to_le_bytes`, an enum as its `repr(u8)` value, a `bool` as 0 or 1). `validate_intrinsic` and
+`decode` of the solvency account are hand models, not extractions (TRUST).
+
+No extracted body: `EncodeRefines`, `JoDecodeRefines`, `JoChecksRefines` and `DecodeRefines` state
+what the extracted functions return; the extracted code and the proofs that it satisfies them are
+kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -184,7 +198,8 @@ def JoFail (j : JoFields) : Prop :=
   j.acceptance_slot.val > j.ordinary_valid_until_slot.val ∨
   j.acceptance_slot.val > j.collateral_valid_until_slot.val ∨
   j.joint_valid_until_slot.val < j.acceptance_slot.val ∨
-  j.joint_valid_until_slot.val > min j.ordinary_valid_until_slot.val j.collateral_valid_until_slot.val
+  j.joint_valid_until_slot.val > min j.ordinary_valid_until_slot.val
+      j.collateral_valid_until_slot.val
 
 /-- The 768 bytes of a solvency account: the magic, the version 1, each field at its offset, the
     joint observation's 256 bytes at 248, each optional part behind its marker, every other byte
@@ -286,13 +301,15 @@ structure EncodeRefines (m : Model) : Prop where
     ∃ e, m.jo_encode j = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA
   encode_ok : ∀ s, m.validate_intrinsic s = ok (.Ok ()) → m.validate_common (m.jo s) = ok (.Ok ()) →
     ∃ a, m.encode s = ok (.Ok a) ∧ Layout a.val (m.fields s)
-  encode_err : ∀ s, ¬ (m.validate_intrinsic s = ok (.Ok ()) ∧ m.validate_common (m.jo s) = ok (.Ok ())) →
+  encode_err : ∀ s, ¬ (m.validate_intrinsic s = ok (.Ok ()) ∧
+      m.validate_common (m.jo s) = ok (.Ok ())) →
     ∃ e, m.encode s = ok (.Err e) ∧ m.code e = INVALID_ACCOUNT_DATA
 
 /-- The statements on `JointObservationVNext::decode`. Two observations laid out as the same bytes
     are equal (`jfields` keeps every field). On every input the decoder returns: `Ok j` with the
-    input laid out as `JoLayout` of `j` and `validate_common` accepting `j`, or `InvalidAccountData`,
-    and then no observation `validate_common` accepts is laid out as the input. -/
+    input laid out as `JoLayout` of `j` and `validate_common` accepting `j`, or
+    `InvalidAccountData`, and then no observation `validate_common` accepts is laid out as the
+    input. -/
 structure JoDecodeRefines (m : Model) : Prop where
   jo_unique : ∀ b j j', JoLayout b (m.jfields j) → JoLayout b (m.jfields j') → j = j'
   jo_decode : ∀ b, ∃ y, m.jo_decode b = ok y ∧

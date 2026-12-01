@@ -1,12 +1,28 @@
 /-
-  Headline theorems on the extracted `candidate_increase_position` (programs/engine at commit
-  d8a4d29f), from `Interface.Increase` and the properties in `Props/Increase.lean`, when the three
-  `U256` operations return what `Interface.Increase.U256Exact` states. A position is read through
-  the fields the increase reads (`pos`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Increase
 public import Props.Increase
+
+/-!
+# Headline theorems on the extracted `candidate_increase_position`
+
+Headline theorems on the extracted `candidate_increase_position` (programs/engine at commit
+d8a4d29f), from `Interface.Increase` and the properties in `Props/Increase.lean`, when the three
+`U256` operations return what `Interface.Increase.U256Exact` states. A position is read through
+the fields the increase reads (`pos`).
+
+Rust source: `accounting/position.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.Increase` gives it.
+
+The theorems take the `Refines` statements of `Interface.Increase` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

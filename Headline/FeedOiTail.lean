@@ -1,9 +1,22 @@
 /-
-  Headline theorems on the extracted `FeedOiAccount::reserved_tail_is_zero` (state/feed_oi.rs:43),
-  from `Interface.FeedOiTail`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.FeedOiTail
+
+/-!
+# Headline theorems on the extracted `FeedOiAccount::reserved_tail_is_zero`
+
+Headline theorems on the extracted `FeedOiAccount::reserved_tail_is_zero` (state/feed_oi.rs:43),
+from `Interface.FeedOiTail`.
+
+The theorems take the `Refines` statements of `Interface.FeedOiTail` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

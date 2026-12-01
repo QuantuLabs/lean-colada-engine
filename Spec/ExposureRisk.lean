@@ -1,8 +1,17 @@
 /-
-  Hand-written specification of `feed_oi_risk_total` and `beta_limit_quote_e6`,
-  `programs/engine/src/exposure.rs` (commit 8f7606dd): pure functions on natural numbers.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 import Spec.Exposure
+
+/-!
+# Specification of `feed_oi_risk_total` and `beta_limit_quote_e6`
+
+Hand-written specification of `feed_oi_risk_total` and `beta_limit_quote_e6`,
+`programs/engine/src/exposure.rs` (commit 8f7606dd): pure functions on natural numbers.
+-/
 
 namespace RealSpec.ExposureRisk
 

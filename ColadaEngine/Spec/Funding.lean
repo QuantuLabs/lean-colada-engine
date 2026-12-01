@@ -1,12 +1,19 @@
+/-
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
+-/
+
 import ColadaEngine.Spec.Basic
 
 /-!
-  Funding accrual, funding settlement and directional profit/loss.
-  Rust source: colada-engine/src/funding.rs and src/math.rs:480-516 (commit 5a45cbd).
+# Funding accrual, funding settlement and directional profit and loss
 
-  Every function takes its Rust arguments as unbounded `Int`/`Nat` (the caller passes values
-  that already fit the Rust parameter types) and checks every intermediate result against the
-  width the Rust uses, returning the Rust error exactly where a `checked_*` call fails.
+Rust source: colada-engine/src/funding.rs and src/math.rs:480-516 (commit 5a45cbd).
+
+Every function takes its Rust arguments as unbounded `Int`/`Nat` (the caller passes values
+that already fit the Rust parameter types) and checks every intermediate result against the
+width the Rust uses, returning the Rust error exactly where a `checked_*` call fails.
 -/
 
 namespace ColadaEngine.Funding
@@ -17,9 +24,13 @@ inductive FundingError where
   | invalidInput
   deriving DecidableEq, Repr
 
+/-- `i64::MIN`, the smallest value of a Rust `i64`. -/
 def I64_MIN : Int := -2 ^ 63
+/-- `i64::MAX`, the largest value of a Rust `i64`. -/
 def I64_MAX : Int := 2 ^ 63 - 1
+/-- `i128::MIN`, the smallest value of a Rust `i128`. -/
 def I128_MIN : Int := -2 ^ 127
+/-- `i128::MAX`, the largest value of a Rust `i128`. -/
 def I128_MAX : Int := 2 ^ 127 - 1
 
 /-- `FUNDING_RATE_UNIT_SLOTS` (funding.rs:9): the rate is quoted per 9000 slots. -/

@@ -1,11 +1,25 @@
 /-
-  Properties of the hand specification of the eight cross collateral moves (`Spec.CrossM`):
-  for each move, what an answer that is not a refusal requires and what it answers; for the
-  principal move and the sweep, the converse. Pure natural-number facts; they carry over to the
-  extracted Rust through `Interface.CrossM.Refines`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.CrossM
+
+/-!
+# Properties of the hand specification of the eight cross collateral moves
+
+Properties of the hand specification of the eight cross collateral moves (`Spec.CrossM`):
+for each move, what an answer that is not a refusal requires and what it answers; for the
+principal move and the sweep, the converse. Pure natural-number facts; they carry over to the
+extracted Rust through `Interface.CrossM.Refines`.
+
+Rust source: `cross.rs` under `programs/engine/src` at commit d8a4d29f, as `Spec.CrossM` gives it.
+
+Proven on the specification only; `Headline.CrossM` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace Spec.CrossM
@@ -336,7 +350,8 @@ theorem sweep_write {b : Bucket} {a : Alloc} {eb ea : Nat} (h0 : a.status = .pen
                      revision := a.revision + 1 })) := by
   unfold sweep
   rw [ite_eq_right (show ¬ a.status = .swept by rw [h0]; exact fun hc => Status.noConfusion hc),
-    ite_eq_right (not_ne_or h1 h2), ite_eq_right (show ¬ a.status ≠ .pendingReturn from fun hc => hc h0),
+    ite_eq_right (not_ne_or h1 h2), ite_eq_right
+        (show ¬ a.status ≠ .pendingReturn from fun hc => hc h0),
     ite_eq_right (Nat.not_lt.2 h3), ite_eq_right (not_lt_or3 h4 h5 h6)]
 
 end Spec.CrossM

@@ -1,11 +1,23 @@
 /-
-  Hand specification of the caps, the byte readers and the leg supports of `oracle::caps`
-  (programs/engine/src/oracle/caps.rs, program candidate edba36ea, engine tree d8a4d29f), as a Lean
-  `module`. Integers, options and lists only, nothing extracted. A refusal of these functions is
-  always `InvalidAccountData`: the specifications answer `none` for it.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.RouteRestM
+
+/-!
+# Hand specification of the caps of `oracle::caps`
+
+Hand specification of the caps, the byte readers and the leg supports of `oracle::caps`
+(programs/engine/src/oracle/caps.rs, program candidate edba36ea, engine tree d8a4d29f), as a Lean
+`module`. Integers, options and lists only, nothing extracted. A refusal of these functions is
+always `InvalidAccountData`: the specifications answer `none` for it.
+
+A hand-written model: `Interface.OracleCaps` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 namespace Spec.OracleCaps
 open RealSpec.RouteRestM
@@ -294,7 +306,8 @@ theorem overlap_sampled_common {legs : List (Support × Bool)} {c : Support}
 
 /-- `sampled_floor_usdc` answers exactly when `d ≤ 18`, `L ≠ 0`, `F · L · 10^6 < 2^256` and
     `⌊F · L · 10^6 / 10^d⌋ < 2^192`, and then answers `⌊F · L · 10^6 / (10^d · 2^64)⌋`. -/
-theorem sampledFloorUsdc_some {floor lower d v : Nat} (h : sampledFloorUsdc floor lower d = some v) :
+theorem sampledFloorUsdc_some {floor lower d v : Nat}
+    (h : sampledFloorUsdc floor lower d = some v) :
     d ≤ 18 ∧ lower ≠ 0 ∧ floor * lower * 1000000 < 2 ^ 256 ∧
       floor * lower * 1000000 / 10 ^ d < 2 ^ 192 ∧
       v = floor * lower * 1000000 / (10 ^ d * 2 ^ 64) := by

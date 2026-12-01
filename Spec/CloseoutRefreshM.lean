@@ -1,16 +1,29 @@
 /-
-  Hand specification of `candidate_refresh_closeout_capacity_vnext` (accounting/liquidation.rs:220)
-  at the program candidate d8a4d29f: the tests of the two expected revisions and of the link
-  between the market margin account and the market solvency account; the quote value of the
-  backing at the collateral's lower price, as `quote_e6_floor_wide` answers (a parameter: its
-  value or the code of its error), narrowed to 64 bits as `try_u64().unwrap_or(u64::MAX)` reads it,
-  less the bad debt and floored at 0; then the account unchanged when its certificate already says
-  so, else the next solvency revision and a fresh certificate. Integers, no extracted code; the
-  accounts are read through the fields the function reads. The fields the function writes are
-  stated in `Interface/CloseoutRefresh.lean`. A refusal is the code of its error.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.CloseoutCap
+
+/-!
+# Hand specification of `candidate_refresh_closeout_capacity_vnext`
+
+Hand specification of `candidate_refresh_closeout_capacity_vnext` (accounting/liquidation.rs:220)
+at the program candidate d8a4d29f: the tests of the two expected revisions and of the link
+between the market margin account and the market solvency account; the quote value of the
+backing at the collateral's lower price, as `quote_e6_floor_wide` answers (a parameter: its
+value or the code of its error), narrowed to 64 bits as `try_u64().unwrap_or(u64::MAX)` reads it,
+less the bad debt and floored at 0; then the account unchanged when its certificate already says
+so, else the next solvency revision and a fresh certificate. Integers, no extracted code; the
+accounts are read through the fields the function reads. The fields the function writes are
+stated in `Interface/CloseoutRefresh.lean`. A refusal is the code of its error.
+
+A hand-written model: `Interface.CloseoutRefresh` states the equality of the extracted functions
+with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.CloseoutRefreshM

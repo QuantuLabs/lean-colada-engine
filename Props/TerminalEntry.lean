@@ -1,10 +1,25 @@
 /-
-  Properties of the terminal entry specification `Spec/TerminalEntryM.lean`: what an entry that
-  returns has checked and the numbers it returns, the refusals, and that an account which is not
-  live is never entered. Integers, no extracted code.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.TerminalEntryM
+
+/-!
+# Properties of the terminal entry specification `Spec/TerminalEntryM.lean`
+
+Properties of the terminal entry specification `Spec/TerminalEntryM.lean`: what an entry that
+returns has checked and the numbers it returns, the refusals, and that an account which is not
+live is never entered. Integers, no extracted code.
+
+Rust source: `accounting/terminal.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Spec.TerminalEntryM` gives it.
+
+Proven on the specification only; `Headline.TerminalEntry` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.TerminalEntryM

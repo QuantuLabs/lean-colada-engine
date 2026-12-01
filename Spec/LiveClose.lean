@@ -1,22 +1,35 @@
 /-
-  Hand specification of the live close planner of `accounting/close.rs` (programs/engine at the
-  program source f1d121a7, engine tree 7da52968), on integers; nothing here is extracted:
-  `owner_delta_loss_and_gross_credit` (close.rs:259), `live_close_liability` (:279),
-  `remaining_positive_upper` (:298), `live_positive_atoms_required` (:334),
-  `live_close_fee_quote_e6` (:374), `plan_live_close` (:41) and `plan_live_close_full` (:6).
-  A refusal is the code of its error. The functions a close calls are taken with the
-  specifications already written for them: `validate_position_shape` (`Spec/PositionShape.lean`),
-  `validate_vault_ledger` (`Spec/OpenAllocation.lean`), `checked_bucket_claim_total`
-  (`Interface/RingClaim.lean`, restated here word for word), `spend_funded_loss` (`Spec/SolvencyClose.lean`), the conversions
-  (`Spec/ConvertM.lean`, `Spec/ConvertWideM.lean`), `candidate_remove_live_liability` and
-  `live_upper` (`Spec/LiveLiability.lean`) and `plan_trader_ring` (`Interface/Ring.lean`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.OpenAllocation
 public import Spec.LiveLiability
 public import Spec.SolvencyClose
 public import Spec.ConvertWideM
 public import Interface.Ring
+
+/-!
+# Hand specification of the live close planner of `accounting/close.rs`
+
+Hand specification of the live close planner of `accounting/close.rs` (programs/engine at the
+program source f1d121a7, engine tree 7da52968), on integers; nothing here is extracted:
+`owner_delta_loss_and_gross_credit` (close.rs:259), `live_close_liability` (:279),
+`remaining_positive_upper` (:298), `live_positive_atoms_required` (:334),
+`live_close_fee_quote_e6` (:374), `plan_live_close` (:41) and `plan_live_close_full` (:6).
+A refusal is the code of its error. The functions a close calls are taken with the
+specifications already written for them: `validate_position_shape` (`Spec/PositionShape.lean`),
+`validate_vault_ledger` (`Spec/OpenAllocation.lean`), `checked_bucket_claim_total`
+(`Interface/RingClaim.lean`, restated here word for word), `spend_funded_loss`
+(`Spec/SolvencyClose.lean`), the conversions (`Spec/ConvertM.lean`, `Spec/ConvertWideM.lean`),
+`candidate_remove_live_liability` and `live_upper` (`Spec/LiveLiability.lean`) and
+`plan_trader_ring` (`Interface/Ring.lean`).
+
+A hand-written model: `Interface.LiveClose` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.LiveClose

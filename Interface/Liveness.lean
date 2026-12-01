@@ -1,11 +1,24 @@
 /-
-  Interface of the extracted liveness readers and checks of `oracle/liveness.rs`, programs/engine
-  at commit 8f7606dd: `u16_at`, `u64_at`, `i64_at`, `u128_at`, `zero`, `need`, `header_valid`
-  and `t1`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Bytes
 public import Spec.ExitTimeout
+
+/-!
+# Interface of the extracted liveness readers and checks of `oracle/liveness.rs`
+
+Interface of the extracted liveness readers and checks of `oracle/liveness.rs`, programs/engine
+at commit 8f7606dd: `u16_at`, `u64_at`, `i64_at`, `u128_at`, `zero`, `need`, `header_valid`
+and `t1`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -44,7 +57,8 @@ structure Model where
   t1 : Slice Std.U8 → Std.U64 → Std.I64 → Result Bool
 
 /-- What each function returns. The readers are unchecked: inside the data they return the
-    little-endian value (the bit pattern for `i64_at`), past it `u64_at`, `i64_at` and `t1` panic. -/
+    little-endian value (the bit pattern for `i64_at`), past it `u64_at`, `i64_at` and `t1` panic.
+    -/
 structure Refines (m : Model) : Prop where
   u16_at : ∀ (s : Slice Std.U8) (o : Std.Usize), o.val + 2 ≤ s.val.length →
     ∃ x, m.u16_at s o = ok x ∧ x.val = (s.val[o.val]!).val + 256 * (s.val[o.val + 1]!).val

@@ -1,11 +1,26 @@
 /-
-  Properties of the stored-evidence specification (`Spec/OracleStored.lean`): an observation is
-  accepted exactly inside its age and slot bounds, a Live acceptance is also a voluntary stored
-  one, the freshness flag is bit 7 and reads back, and the persisted cells mean what the topology
-  bit and the mask say, with one encoding for each answer.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.OracleStored
+
+/-!
+# Properties of the stored-evidence specification
+
+Properties of the stored-evidence specification (`Spec/OracleStored.lean`): an observation is
+accepted exactly inside its age and slot bounds, a Live acceptance is also a voluntary stored
+one, the freshness flag is bit 7 and reads back, and the persisted cells mean what the topology
+bit and the mask say, with one encoding for each answer.
+
+Rust source: `oracle/stored.rs` under `programs/engine/src` at commit edba36ea, as
+`Spec.OracleStored` gives it.
+
+Proven on the specification only; `Headline.OracleStored` states them on the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.OracleStored
@@ -108,7 +123,8 @@ theorem persistedCells_none_iff (topology mask present : Nat) :
     topology bit is set or bit `c` of the mask is. -/
 theorem persistedCells_some (topology mask present : Nat) (cells : List Bool)
     (h : persistedCells topology mask present = some cells) :
-    ¬ refusedOf (storedBit topology) mask present ∧ cells = cellsOf (storedBit topology) mask present := by
+    ¬ refusedOf (storedBit topology) mask present ∧
+        cells = cellsOf (storedBit topology) mask present := by
   rw [persistedCells_eq] at h
   by_cases hr : refusedOf (storedBit topology) mask present
   · rw [if_pos hr] at h; cases h
@@ -154,7 +170,8 @@ theorem persistedCells_canonical (t1 t2 m1 m2 present : Nat) (hm1 : m1 < 256) (h
   have s2 := mask_small m2 present hm2 hp1 hp3 hz2
   have h8 : 2 ^ present ≤ 8 := by
     rcases (show present = 1 ∨ present = 2 ∨ present = 3 by omega) with rfl | rfl | rfl <;> decide
-  exact cells_table _ _ present (by omega) m1 (by omega) m2 (by omega) ⟨hp1, r1, r2, c1.symm.trans c2⟩
+  exact cells_table _ _ present (by omega) m1 (by omega) m2 (by omega) ⟨hp1,
+      r1, r2, c1.symm.trans c2⟩
 
 /-- With the topology bit set, an accepted answer has a zero mask and persists every present
     cell and no other. -/

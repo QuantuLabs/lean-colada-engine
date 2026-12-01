@@ -1,10 +1,22 @@
 /-
-  Bytes of the engine's account records, for the specifications of their codecs (`Spec/*Codec.lean`):
-  a byte is a natural number below 256; `le n v` is the `n` little-endian bytes of `v`, first byte
-  least significant; `leValue` is the value of a byte list read that way; `seg b off n` is the `n`
-  bytes of `b` from offset `off`; `zeros n` is `n` zero bytes. Plain Lean; nothing here is extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Specification of the bytes of the account records, for their codecs
+
+Bytes of the engine's account records, for the specifications of their codecs (`Spec/*Codec.lean`):
+a byte is a natural number below 256; `le n v` is the `n` little-endian bytes of `v`, first byte
+least significant; `leValue` is the value of a byte list read that way; `seg b off n` is the `n`
+bytes of `b` from offset `off`; `zeros n` is `n` zero bytes. Plain Lean; nothing here is extracted.
+
+A hand-written model: `Interface.CodecVals` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace Spec.CodecBytes
@@ -126,6 +138,7 @@ theorem seg_two (b : List Nat) (a : Nat) (h : a + 2 ≤ b.length) :
     have hi : i < 2 := by simp [seg] at h1; omega
     rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
     · simp [seg, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show a < b.length by omega)]
-    · simp [seg, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show a + 1 < b.length by omega)]
+    · simp [seg, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem
+          (show a + 1 < b.length by omega)]
 
 end Spec.CodecBytes

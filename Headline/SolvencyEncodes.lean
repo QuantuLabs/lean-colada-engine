@@ -1,9 +1,25 @@
 /-
-  Headline theorems on the extracted `solvency_encodes_to`, from `Interface.SolvencyEncodes` and
-  the specification of `Spec/SolvencyEncodes.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.SolvencyEncodes
+
+/-!
+# Headline theorems on the extracted `solvency_encodes_to`
+
+Headline theorems on the extracted `solvency_encodes_to`, from `Interface.SolvencyEncodes` and
+the specification of `Spec/SolvencyEncodes.lean`.
+
+Rust source: `accounting/solvency.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.SolvencyEncodes` gives it.
+
+The theorems take the `Refines` statements of `Interface.SolvencyEncodes` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

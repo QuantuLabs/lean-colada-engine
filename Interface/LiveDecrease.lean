@@ -1,16 +1,29 @@
 /-
-  Interface of the live decrease planner `plan_live_decrease` (accounting/close.rs:392), programs/
-  engine at the program source f1d121a7 (engine tree 7da52968), on the accounts of a live close
-  model (`Interface/LiveClose.lean`). Between the decrease of the position and the resizing of the
-  market's live liability the program encodes the resized position with `PositionVNext::encode`,
-  a function outside the extraction: `encodes p reduce enc` says that the encoder answers `enc` on
-  the position `p` resized by `reduce` (`none`: it succeeds; `some c`: it refuses with the code
-  `c`), whenever the decrease reaches the encoding. What the planner returns is stated against
-  `Spec/LiveDecrease.lean`, an `EngineError` read as its code (`Custom(n)` as `n`).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.LiveClose
 public import Spec.LiveDecrease
+
+/-!
+# Interface of the live decrease planner `plan_live_decrease`
+
+Interface of the live decrease planner `plan_live_decrease` (accounting/close.rs:392), programs/
+engine at the program source f1d121a7 (engine tree 7da52968), on the accounts of a live close
+model (`Interface/LiveClose.lean`). Between the decrease of the position and the resizing of the
+market's live liability the program encodes the resized position with `PositionVNext::encode`,
+a function outside the extraction: `encodes p reduce enc` says that the encoder answers `enc` on
+the position `p` resized by `reduce` (`none`: it succeeds; `some c`: it refuses with the code
+`c`), whenever the decrease reaches the encoding. What the planner returns is stated against
+`Spec/LiveDecrease.lean`, an `EngineError` read as its code (`Custom(n)` as `n`).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

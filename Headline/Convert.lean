@@ -1,9 +1,25 @@
 /-
-  Headline theorems on the four extracted `convert` functions that do not use `U256`, from
-  `Interface.Convert` and the specifications of `Spec/ConvertM.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Convert
+
+/-!
+# Headline theorems on the four extracted `convert` functions that do not use `U256`
+
+Headline theorems on the four extracted `convert` functions that do not use `U256`, from
+`Interface.Convert` and the specifications of `Spec/ConvertM.lean`.
+
+Rust source: `convert.rs` under `programs/engine/src` at commit 8f7606dd, as `Interface.Convert`
+gives it.
+
+The theorems take the `Refines` statements of `Interface.Convert` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

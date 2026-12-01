@@ -1,12 +1,28 @@
 /-
-  Headline theorems on `candidate_funding_accrual_vnext` with the solvency encoder it calls
-  (`Interface.FundingAccrualEnc`): the accrual returns on every account, premium and target slot,
-  and the statements of `Headline/FundingAccrual.lean` that assumed that the encoder returns hold
-  with no hypothesis on the encoder's answer.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.FundingAccrualEnc
 public import Headline.FundingAccrual
+
+/-!
+# Headline theorems on `candidate_funding_accrual_vnext` with the solvency encoder it calls
+
+Headline theorems on `candidate_funding_accrual_vnext` with the solvency encoder it calls
+(`Interface.FundingAccrualEnc`): the accrual returns on every account, premium and target slot,
+and the statements of `Headline/FundingAccrual.lean` that assumed that the encoder returns hold
+with no hypothesis on the encoder's answer.
+
+Rust source: `accounting/solvency.rs` and `state/accounts.rs` under `programs/engine/src` at commit
+d8a4d29f, as `Interface.FundingAccrualEnc` gives it.
+
+The theorems take the `Refines` statements of `Interface.FundingAccrualEnc` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

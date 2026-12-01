@@ -1,20 +1,33 @@
 /-
-  Interface of the extracted `candidate_freeze_terminal_coverage_core_vnext`
-  (`accounting/terminal.rs:332`, programs/engine at commit d8a4d29f). The market margin account,
-  the market solvency account and the answer of the conversion are abstract: the accounts are read
-  through the fields the freeze reads (`rd`; `inp` adds the matcher inventory and obligation
-  count), the answer of `quote_e6_floor_wide` through its value or the code of its error
-  (`quoteR`), a solvency account through the eight fields the freeze writes (`frozen`) and through
-  all its other fields (`rest`), and its last observation through its lower and upper prices and
-  its acceptance slot (`obs`). The encoder `MarketSolvencyVNext::encode` and the conversion
-  `quote_e6_floor_wide` are functions of the program kept opaque at this extraction: the
-  statement holds whatever the encoder returns, and for each answer of the conversion (`quotes`
-  states that it has returned when a candidate is returned). The conversion has its own statement
-  in `Interface/ConvertWide.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.FreezeCoreM
+
+/-!
+# Interface of the extracted `candidate_freeze_terminal_coverage_core_vnext`
+
+Interface of the extracted `candidate_freeze_terminal_coverage_core_vnext`
+(`accounting/terminal.rs:332`, programs/engine at commit d8a4d29f). The market margin account,
+the market solvency account and the answer of the conversion are abstract: the accounts are read
+through the fields the freeze reads (`rd`; `inp` adds the matcher inventory and obligation
+count), the answer of `quote_e6_floor_wide` through its value or the code of its error
+(`quoteR`), a solvency account through the eight fields the freeze writes (`frozen`) and through
+all its other fields (`rest`), and its last observation through its lower and upper prices and
+its acceptance slot (`obs`). The encoder `MarketSolvencyVNext::encode` and the conversion
+`quote_e6_floor_wide` are functions of the program kept opaque at this extraction: the
+statement holds whatever the encoder returns, and for each answer of the conversion (`quotes`
+states that it has returned when a candidate is returned). The conversion has its own statement
+in `Interface/ConvertWide.lean`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

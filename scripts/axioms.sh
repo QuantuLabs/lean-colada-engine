@@ -1,8 +1,10 @@
 #!/usr/bin/env zsh
 # Runs `#print axioms` on every theorem of the public modules of the given lists (by default
 # modules.txt, then each modules/<crate>.txt), in two Lean processes run one after the other (the
-# plain modules, then the `module` files), and refuses any axiom other than propext,
-# Classical.choice and Quot.sound, and any error.
+# plain modules, then the `module` files). scripts/axlist.py then parses the reports: it refuses an
+# axiom other than propext, Classical.choice and Quot.sound, a theorem of
+# scripts/expected/theorems.txt with no report, a report of a theorem that file does not list, and
+# any error.
 cd "${0:A:h}/.." || exit 2
 lists=($@); [ ${#lists} -eq 0 ] && lists=(modules.txt modules/*.txt(N))
 mods=(${(f)"$(cat $lists | grep -v '^#' | grep -v '^$')"})
@@ -21,9 +23,8 @@ n=$(cat $out/Plain.lean $out/Module.lean | grep -c '^#print axioms')
 # One line per message: Lean wraps a long axiom list onto lines that start with a space.
 awk '/^ /{printf " %s", $0; next} {if (NR > 1) print ""; printf "%s", $0} END {print ""}' \
   $out/Plain.log $out/Module.log > $out/all.log
-seen=$(grep -cE "depends on axioms|does not depend on any axioms" $out/all.log)
-bad=$(grep -E "depends on axioms" $out/all.log |
-  grep -vE "\[(propext|Classical\.choice|Quot\.sound)(, +(propext|Classical\.choice|Quot\.sound))*\]" | wc -l | tr -d ' ')
-err=$(grep -cE ":[0-9]+:[0-9]+: error" $out/all.log)
-echo "lean exit=$rc theorems=$n printed=$seen nonstandard=$bad errors=$err seconds=$((SECONDS-start))"
-[ $rc -eq 0 ] && [ "$n" = "$seen" ] && [ "$bad" = 0 ] && [ "$err" = 0 ]
+python3 scripts/axlist.py report $out/all.log scripts/expected/theorems.txt \
+  $out/Plain.lean $out/Module.lean > $out/report.log; prc=$?
+grep '^refused' $out/report.log | head -40
+echo "lean exit=$rc theorems=$n $(tail -1 $out/report.log) seconds=$((SECONDS-start))"
+[ $rc -eq 0 ] && [ $prc -eq 0 ]

@@ -1,17 +1,30 @@
 /-
-  Hand specification of the live liability candidates of `accounting/solvency.rs` (programs/engine
-  at the program candidate d8a4d29f), on integers; nothing here is extracted:
-  `aggregate_from_solvency` (solvency.rs:412), `live_upper` (:485), `compute_live_upper` (:467),
-  `select_live_upper` (:558), and the candidates `candidate_observe_live_liability` (:583),
-  `candidate_open_live_liability` (:599), `candidate_remove_live_liability` (:656) and
-  `candidate_resize_live_liability` (:696). A candidate holds the market's aggregates (the floor
-  base, the entry notional, the funding product, a 192-bit number, and the obligation count), an
-  upper bound of the open positive liability, and the side aggregates when there are some. A
-  refusal is the code of its error.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.SolvencyCheck
 public import Spec.PositionShape
+
+/-!
+# Hand specification of the live liability candidates of `accounting/solvency.rs`
+
+Hand specification of the live liability candidates of `accounting/solvency.rs` (programs/engine
+at the program candidate d8a4d29f), on integers; nothing here is extracted:
+`aggregate_from_solvency` (solvency.rs:412), `live_upper` (:485), `compute_live_upper` (:467),
+`select_live_upper` (:558), and the candidates `candidate_observe_live_liability` (:583),
+`candidate_open_live_liability` (:599), `candidate_remove_live_liability` (:656) and
+`candidate_resize_live_liability` (:696). A candidate holds the market's aggregates (the floor
+base, the entry notional, the funding product, a 192-bit number, and the obligation count), an
+upper bound of the open positive liability, and the side aggregates when there are some. A
+refusal is the code of its error.
+
+A hand-written model: `Interface.LiveLiability` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.LiveLiability
@@ -222,7 +235,8 @@ def openLive (s : Solv) (same : Bool) (p : Pos) (price : Nat) (index : Int) (cap
         else
           match stepOpt c.side p.size p.entryPrice b e true with
           | .error x => .error x
-          | .ok t => capped s ⟨c.agg.base + b, c.agg.entry + e, g, c.agg.count + 1⟩ t price index cap
+          | .ok t => capped s ⟨c.agg.base + b, c.agg.entry + e, g,
+              c.agg.count + 1⟩ t price index cap
 
 /-- The funding product `f` of a position taken from the 192-bit aggregate `a` (`Underflow`), then
     the funding product `f2` of its resized form added (`Overflow`). -/

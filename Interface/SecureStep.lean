@@ -1,14 +1,27 @@
 /-
-  The secure reference step and the open breaker of `secure.rs` at the program candidate 006d4f53
-  (`006d4f53` of the Colada program repository): `secure_reference_step_at` (secure.rs:41),
-  `secure_reference_step` (:31), `secure_breaker_allows_open_sides` (:118) and
-  `secure_breaker_allows_open` (:114). Their signatures as Aeneas gives them, and what they return,
-  read through the four fields of `SecureReferenceVNext` and stated against
-  `Spec/SecureCandidateM.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.SecureCandidateM
+
+/-!
+# Interface of the secure reference step and the open breaker of `secure.rs`
+
+The secure reference step and the open breaker of `secure.rs` at the program candidate 006d4f53
+(`006d4f53` of the Colada program repository): `secure_reference_step_at` (secure.rs:41),
+`secure_reference_step` (:31), `secure_breaker_allows_open_sides` (:118) and
+`secure_breaker_allows_open` (:114). Their signatures as Aeneas gives them, and what they return,
+read through the four fields of `SecureReferenceVNext` and stated against
+`Spec/SecureCandidateM.lean`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

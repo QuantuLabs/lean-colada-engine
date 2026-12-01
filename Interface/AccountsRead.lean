@@ -1,11 +1,24 @@
 /-
-  Interface of the extracted account readers of `state/accounts.rs`, programs/engine at commit
-  8f7606dd: `read_bytes`, `read_array32` and the little-endian `read_u16`, `read_u32`,
-  `read_u64`, `read_u128`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Bytes
 public import Aeneas.Std.Array
+
+/-!
+# Interface of the extracted account readers of `state/accounts.rs`
+
+Interface of the extracted account readers of `state/accounts.rs`, programs/engine at commit
+8f7606dd: `read_bytes`, `read_array32` and the little-endian `read_u16`, `read_u32`,
+`read_u64`, `read_u128`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

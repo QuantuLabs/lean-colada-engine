@@ -1,13 +1,27 @@
 /-
-  Headline theorems on the extracted `candidate_reclassify_frozen_settler_rewards`, from
-  `Interface.SettlerExpiry` and the specification of `Spec/SettlerExpiry.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.SettlerExpiry
+
+/-!
+# Headline theorems on the extracted `candidate_reclassify_frozen_settler_rewards`
+
+Headline theorems on the extracted `candidate_reclassify_frozen_settler_rewards`, from
+`Interface.SettlerExpiry` and the specification of `Spec/SettlerExpiry.lean`.
+
+Rust source: `accounting/liquidation.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.SettlerExpiry` gives it.
+
+The theorems take the `Refines` statements of `Interface.SettlerExpiry` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
-
-set_option linter.deprecated false
 
 namespace Headline.SettlerExpiry
 open Interface.SettlerExpiry RealSpec.SettlerExpiry
@@ -32,6 +46,7 @@ theorem reclassify_hands_pending (h : Refines m) (hE : ∀ x, ∃ r, m.encode x 
   rw [h.reclassify_next g s c hE hx]
   exact h.next_keeps g
 
+set_option linter.deprecated false in
 /-- When the encoder returns: a reclassification between a margin and a solvency account of
     another market, incarnation, collateral descriptor or descriptor hash is refused with
     `CollateralProfileMismatch` (73); on the same market, a reclassification with no settler

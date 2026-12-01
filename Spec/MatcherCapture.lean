@@ -1,9 +1,22 @@
 /-
-  Hand specification of `TerminalEconomicPrestate::capture` (state/matcher.rs:681), programs/engine
-  at the program candidate d8a4d29f: the prestate it returns, five fields copied, the first from the
-  market account, the other four from the runtime account. Plain Lean; nothing here is extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Hand specification of `TerminalEconomicPrestate::capture`
+
+Hand specification of `TerminalEconomicPrestate::capture` (state/matcher.rs:681), programs/engine
+at the program candidate d8a4d29f: the prestate it returns, five fields copied, the first from the
+market account, the other four from the runtime account. Plain Lean; nothing here is extracted.
+
+A hand-written model: `Interface.MatcherCapture` states the equality of the extracted functions with
+it.
+-/
+
 @[expose] public section
 
 namespace Spec.MatcherCapture

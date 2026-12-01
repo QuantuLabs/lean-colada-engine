@@ -1,8 +1,17 @@
 /-
-  Hand specification of the cap arithmetic used by the sampled-collateral functions of
-  `oracle::route` (programs/engine/src/oracle/route.rs:259-332, commit 8f7606dd) and of the two
-  `oracle::caps` helpers they call (caps.rs:33, :39). Integers only, nothing extracted.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
+/-!
+# Hand specification of the cap arithmetic of the sampled collateral path of `oracle::route`
+
+Hand specification of the cap arithmetic used by the sampled-collateral functions of
+`oracle::route` (programs/engine/src/oracle/route.rs:259-332, commit 8f7606dd) and of the two
+`oracle::caps` helpers they call (caps.rs:33, :39). Integers only, nothing extracted.
+-/
+
 namespace RealSpec.RouteRest
 
 /-- `u128::saturating_mul`. -/

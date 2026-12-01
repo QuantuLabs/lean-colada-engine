@@ -1,13 +1,26 @@
 /-
-  Interface of the two position readers of `state/matcher.rs` (programs/engine at the program
-  candidate d8a4d29f): `PositionAuthorizationLocatorVNext::decode(data, status)` (matcher.rs:547)
-  and `PositionVNext::decode(data)` (matcher.rs:588). The locator type and the position type are
-  abstract and read through `viewL` and `view` as `Spec.MatcherPositionCodec.Locator` and
-  `Spec.MatcherPositionCodec.Position`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.MatcherPositionCodec
+
+/-!
+# Interface of the two position readers of `state/matcher.rs`
+
+Interface of the two position readers of `state/matcher.rs` (programs/engine at the program
+candidate d8a4d29f): `PositionAuthorizationLocatorVNext::decode(data, status)` (matcher.rs:547)
+and `PositionVNext::decode(data)` (matcher.rs:588). The locator type and the position type are
+abstract and read through `viewL` and `view` as `Spec.MatcherPositionCodec.Locator` and
+`Spec.MatcherPositionCodec.Position`.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -27,9 +40,9 @@ structure Model where
 
 /-- The statements. `locatorDecode` returns (never panics) the answer of
     `Spec.MatcherPositionCodec.locatorDecode` on the byte values of its input and the value of the
-    status; `decode` returns (never panics) the answer of `Spec.MatcherPositionCodec.decode` on the byte
-    values of its input. Two locators read the same are the same locator, and two positions read
-    the same are the same position. -/
+    status; `decode` returns (never panics) the answer of `Spec.MatcherPositionCodec.decode` on the
+    byte values of its input. Two locators read the same are the same locator, and two positions
+    read the same are the same position. -/
 structure Refines (m : Model) : Prop where
   locatorDecode : ∀ b s, Interface.Refines m.code (m.locatorDecode b s) m.viewL
     (Spec.MatcherPositionCodec.locatorDecode (b.val.map (·.val)) s.val)

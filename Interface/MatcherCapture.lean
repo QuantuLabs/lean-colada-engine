@@ -1,11 +1,24 @@
 /-
-  Interface of the extracted `TerminalEconomicPrestate::capture` (state/matcher.rs:681),
-  programs/engine at the program candidate d8a4d29f. The market account, the runtime account and
-  the prestate are abstract, read through the fields `capture` copies.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Spec.MatcherCapture
+
+/-!
+# Interface of the extracted `TerminalEconomicPrestate::capture`
+
+Interface of the extracted `TerminalEconomicPrestate::capture` (state/matcher.rs:681),
+programs/engine at the program candidate d8a4d29f. The market account, the runtime account and
+the prestate are abstract, read through the fields `capture` copies.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

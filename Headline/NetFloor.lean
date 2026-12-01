@@ -1,10 +1,26 @@
 /-
-  Headline theorems on the extracted `net_exposure_above_floor_allowed` and `point_value_cmp`
-  (programs/engine at the program candidate d8a4d29f), from `Interface.NetFloor` and the
-  specification of `Spec/NetFloorM.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.NetFloor
+
+/-!
+# Headline theorems on the extracted `net_exposure_above_floor_allowed` and `point_value_cmp`
+
+Headline theorems on the extracted `net_exposure_above_floor_allowed` and `point_value_cmp`
+(programs/engine at the program candidate d8a4d29f), from `Interface.NetFloor` and the
+specification of `Spec/NetFloorM.lean`.
+
+Rust source: `accounting/solvency.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.NetFloor` gives it.
+
+The theorems take the `Refines` statements of `Interface.NetFloor` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

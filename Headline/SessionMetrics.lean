@@ -1,10 +1,27 @@
 /-
-  Headline theorems on the extracted `session` conversions, from `Interface.SessionMetrics`, and
-  on the confidence and the legitimacy score of an account's metrics, with `Interface.Session`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.SessionMetrics
 public import Interface.Session
+
+/-!
+# Headline theorems on the extracted `session` conversions
+
+Headline theorems on the extracted `session` conversions, from `Interface.SessionMetrics`, and
+on the confidence and the legitimacy score of an account's metrics, with `Interface.Session`.
+
+Rust source: `session.rs` under `programs/engine/src` at commit 8f7606dd, as
+`Interface.SessionMetrics` gives it.
+
+The theorems take the `Refines` statements of `Interface.SessionMetrics` and `Interface.Session` as
+hypotheses; the extracted code and the proofs that it satisfies them are kept outside this
+repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -104,7 +121,8 @@ theorem scores_of_account {s : Interface.Session.Model} (hs : Interface.Session.
   have hsc := hs.legit_score_bps a
   rw [f7, v0, v1] at hc
   rw [f7, v0, v1, v2, v3, v4, v5, v6] at hsc
-  rw [ite_eq_right (show ¬(((m.count l).val : Int) < 0 ∨ ((Interface.leNum (m.basis l).val : Nat) : Int) < 0)
+  rw [ite_eq_right (show ¬(((m.count l).val : Int) < 0 ∨
+      ((Interface.leNum (m.basis l).val : Nat) : Int) < 0)
     by omega)] at hc hsc
   rw [ite_eq_right (show ¬(((Interface.leNum (m.terminal l).val : Nat) : Int) < 0 ∨
       ((Interface.leNum (m.loss l).val : Nat) : Int) < 0 ∨ ((m.forced l).val : Int) < 0 ∨

@@ -1,9 +1,25 @@
 /-
-  Headline theorems on the protective settlement timeout, from `Interface.ProtectiveTimeout` and
-  `Spec/ProtectiveTimeout.lean`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.ProtectiveTimeout
+
+/-!
+# Headline theorems on the protective settlement timeout
+
+Headline theorems on the protective settlement timeout, from `Interface.ProtectiveTimeout` and
+`Spec/ProtectiveTimeout.lean`.
+
+Rust source: `accounting/liquidation.rs` under `programs/engine/src` at commit d8a4d29f, as
+`Interface.ProtectiveTimeout` gives it.
+
+The theorems take the `Refines` statements of `Interface.ProtectiveTimeout` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

@@ -1,20 +1,31 @@
 /-
-  Hand specification of `candidate_expire_settler_rewards` (accounting/liquidation.rs:444,
-  programs/engine at the program candidate d8a4d29f), on integers; nothing here is extracted. A
-  market margin account holds the settler rewards still pending; once the market is settled and
-  the solvency account terminal, still collecting, with its funding not frozen, the pending
-  rewards expire: a part goes back to the backing atoms (the backing delta, taken from the payable
-  claim atoms), the rest goes to the market creator as surplus. With a closed pool the backing
-  delta is at most the atoms `atoms_debit_ceil_wide` requires for the terminal positive quote at
-  the collateral's low price; its answer is a parameter (`debit`: the value, or the code of its
-  error). The answers of the encoder of the margin account are parameters: `none` when it
-  encodes, `some c` when it refuses with the error code `c`; on the margin after the expiry, as a
-  function of the backing delta.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
-module
-@[expose] public section
 
-set_option linter.deprecated false
+module
+
+/-!
+# Hand specification of `candidate_expire_settler_rewards`
+
+Hand specification of `candidate_expire_settler_rewards` (accounting/liquidation.rs:444,
+programs/engine at the program candidate d8a4d29f), on integers; nothing here is extracted. A
+market margin account holds the settler rewards still pending; once the market is settled and
+the solvency account terminal, still collecting, with its funding not frozen, the pending
+rewards expire: a part goes back to the backing atoms (the backing delta, taken from the payable
+claim atoms), the rest goes to the market creator as surplus. With a closed pool the backing
+delta is at most the atoms `atoms_debit_ceil_wide` requires for the terminal positive quote at
+the collateral's low price; its answer is a parameter (`debit`: the value, or the code of its
+error). The answers of the encoder of the margin account are parameters: `none` when it
+encodes, `some c` when it refuses with the error code `c`; on the margin after the expiry, as a
+function of the backing delta.
+
+A hand-written model: `Interface.ExpireRewards` states the equality of the extracted functions with
+it.
+-/
+
+@[expose] public section
 
 namespace RealSpec.ExpireRewards
 
@@ -149,6 +160,7 @@ theorem free_after {g : Margin} {d : Nat} (hd : d ≤ g.claims) : free (after g 
   rw [hn]
   rfl
 
+set_option linter.deprecated false in
 /-- An expiry never pays more than the pending rewards: a successful expiry was made on the
     margin's own market, once ready, on a margin the encoder accepts; the creator surplus is at
     most the pending settler reward atoms, and the rest of them (the backing delta) moves from the

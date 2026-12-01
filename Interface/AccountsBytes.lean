@@ -1,13 +1,26 @@
 /-
-  Interface of the extracted byte helpers of `state/accounts.rs` that `Interface/AccountsRead.lean`
-  does not state, programs/engine at commit 8f7606dd: `validate_locked_fee_bps`, `decode_bool`,
-  the four enum decoders `MarketLifecycleVNext::decode`, `RuntimeStatusVNext::decode`,
-  `PositionStatusVNext::decode` and `TerminalPhaseVNext::decode`, `U192VNext::from_le_limbs` and
-  `to_le_limbs`, `read_u8` and `is_zero32`. The enum and `U192VNext` types are abstract.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Bytes
 public import Aeneas.Std.Array
+
+/-!
+# Interface of the byte helpers of `state/accounts.rs` not stated in `Interface.AccountsRead`
+
+Interface of the extracted byte helpers of `state/accounts.rs` that `Interface/AccountsRead.lean`
+does not state, programs/engine at commit 8f7606dd: `validate_locked_fee_bps`, `decode_bool`,
+the four enum decoders `MarketLifecycleVNext::decode`, `RuntimeStatusVNext::decode`,
+`PositionStatusVNext::decode` and `TerminalPhaseVNext::decode`, `U192VNext::from_le_limbs` and
+`to_le_limbs`, `read_u8` and `is_zero32`. The enum and `U192VNext` types are abstract.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

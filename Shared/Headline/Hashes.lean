@@ -1,10 +1,23 @@
 /-
-  Headline theorem on the extracted `feed_policy_hash` (hashes.rs:4), from
-  `Shared.Interface.Hashes`. `hashv` is opaque: the hypothesis on the digest is part of the
-  statement.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Shared.Interface.Hashes
+
+/-!
+# Headline theorem on the extracted `feed_policy_hash`
+
+Headline theorem on the extracted `feed_policy_hash` (hashes.rs:4), from
+`Shared.Interface.Hashes`. `hashv` is opaque: the hypothesis on the digest is part of the
+statement.
+
+The theorems take the `Refines` statements of `Shared.Interface.Hashes` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -13,9 +26,19 @@ open Shared.Interface.Hashes Shared.Spec.Hashes Shared.Interface
 
 variable {m : Model}
 
-/-- If two digests with the same bytes (after `to_bytes`) always come from parts with the same
-    concatenated bytes (`hinj`), then two equal results of `feed_policy_hash`, computed with
-    generations of the same length, come from the same five inputs. -/
+/-- A statement about a model whose digest is injective: if two digests with the same bytes (after
+    `to_bytes`) always come from parts with the same concatenated bytes (`hinj`), then two equal
+    results of `feed_policy_hash`, computed with generations of the same length, come from the
+    same five inputs.
+
+    The hypothesis `hinj` cannot hold for a 32-byte digest that returns on every input, as the
+    Rust `solana_sha256_hasher::hashv` (SHA-256) does: there are more preimages than arrays of 32
+    bytes (`Shared.Headline.HashesPreimage.not_injective_of_total`). For the program's digest the
+    hypothesis is false and the theorem states nothing; it is not counted among the theorems that
+    hold without a hypothesis. The statements with no hypothesis on the digest are
+    `Shared.Headline.HashesPreimage.inputs_eq_of_preimage_eq` (equal preimages, equal inputs) and
+    `Shared.Headline.HashesPreimage.inputs_eq_or_collision` (equal results, equal inputs or a
+    collision of the digest). -/
 theorem binds (h : Refines m)
     (hinj : ∀ s t b, m.hashv s >>= m.to_bytes = ok b → m.hashv t >>= m.to_bytes = ok b →
       (parts s).flatten = (parts t).flatten)

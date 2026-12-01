@@ -1,12 +1,25 @@
 /-
-  Interface of the extracted FeedOI budget and quality marker of `oracle::admission`
-  (admission.rs:31-53), programs/engine at commit 8f7606dd.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Basic
 public import Aeneas.Std.Array
 public import Aeneas.Std.Slice
 public import Spec.OracleBudget
+
+/-!
+# Interface of the extracted FeedOI budget and quality marker of `oracle::admission`
+
+Interface of the extracted FeedOI budget and quality marker of `oracle::admission`
+(admission.rs:31-53), programs/engine at commit 8f7606dd.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

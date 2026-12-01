@@ -1,15 +1,25 @@
 /-
-  Properties of the hand specification of the admission rules and of the execution guard
-  (`RealSpec.Policy`): the shapes that admit a single-source market, the margin pairs that pass,
-  when the guard lets a trade through as fresh, and how the strictest guard is chosen. Pure
-  natural-number facts.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 import Spec.Policy
 import Mathlib.Tactic.SplitIfs
 
-namespace RealSpec.Policy
+/-!
+# Properties of the hand specification of the admission rules and of the execution guard
 
-set_option maxHeartbeats 20000
+Properties of the hand specification of the admission rules and of the execution guard
+(`RealSpec.Policy`): the shapes that admit a single-source market, the margin pairs that pass,
+when the guard lets a trade through as fresh, and how the strictest guard is chosen. Pure
+natural-number facts.
+
+Rust source: `quote/policy.rs` and `quote/guard.rs` under `programs/engine/src` at commit 8f7606dd,
+as `Spec.Policy` gives it.
+-/
+
+namespace RealSpec.Policy
 
 /-- A policy claiming a single-source proof is admitted only in the tier A shape or as a
     single-source tier C market (one source, one venue, one correlation group). -/
@@ -50,7 +60,8 @@ theorem guardRank_eq_zero (g : Nat) : guardRank g = 0 ↔ g = 0 := by
 
 /-- The strictest of two guards is one of them, of rank at least the rank of each. -/
 theorem strictest_rank_ge (l r : Nat) :
-    guardRank l ≤ guardRank (strictestGuard l r) ∧ guardRank r ≤ guardRank (strictestGuard l r) := by
+    guardRank l ≤ guardRank (strictestGuard l r) ∧
+        guardRank r ≤ guardRank (strictestGuard l r) := by
   unfold strictestGuard; split <;> omega
 
 theorem strictest_mem (l r : Nat) : strictestGuard l r = l ∨ strictestGuard l r = r := by

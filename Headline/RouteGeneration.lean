@@ -1,8 +1,21 @@
 /-
-  Headline theorem on the extracted `oracle::route::generation`, from `Interface.RouteGeneration`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.RouteGeneration
+
+/-!
+# Headline theorem on the extracted `oracle::route::generation`
+
+Headline theorem on the extracted `oracle::route::generation`, from `Interface.RouteGeneration`.
+
+The theorems take the `Refines` statements of `Interface.RouteGeneration` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

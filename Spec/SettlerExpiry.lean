@@ -1,16 +1,27 @@
 /-
-  Hand specification of the settler reward exits of `accounting/liquidation.rs` (programs/engine at
-  the program candidate d8a4d29f): `candidate_reclassify_frozen_settler_rewards`
-  (liquidation.rs:423), on integers; nothing here is extracted. A market margin account holds the
-  settler rewards still pending; once the market is settled and its terminal claims are ready, the
-  pending rewards go to the market creator as surplus. The answers of the encoder of the margin
-  account, on the margin and on the candidate, are parameters: `none` when it encodes, `some c`
-  when it refuses with the error code `c`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
-module
-@[expose] public section
 
-set_option linter.deprecated false
+module
+
+/-!
+# Hand specification of the settler reward exits of `accounting/liquidation.rs`
+
+Hand specification of the settler reward exits of `accounting/liquidation.rs` (programs/engine at
+the program candidate d8a4d29f): `candidate_reclassify_frozen_settler_rewards`
+(liquidation.rs:423), on integers; nothing here is extracted. A market margin account holds the
+settler rewards still pending; once the market is settled and its terminal claims are ready, the
+pending rewards go to the market creator as surplus. The answers of the encoder of the margin
+account, on the margin and on the candidate, are parameters: `none` when it encodes, `some c`
+when it refuses with the error code `c`.
+
+A hand-written model: `Interface.SettlerExpiry` states the equality of the extracted functions with
+it.
+-/
+
+@[expose] public section
 
 namespace RealSpec.SettlerExpiry
 
@@ -20,10 +31,11 @@ def U64_MAX : Nat := 2 ^ 64 - 1
 /-- The largest `u32`. -/
 def U32_MAX : Nat := 2 ^ 32 - 1
 
-/-- The error codes: `CollateralProfileMismatch` (73), `OperationSequenceMismatch` (75),
-    `Overflow` (12). -/
+/-- The code of `ColadaError::CollateralProfileMismatch` (73). -/
 def PROFILE : Nat := 73
+/-- The code of `ColadaError::OperationSequenceMismatch` (75). -/
 def SEQUENCE : Nat := 75
+/-- The code of `ColadaError::Overflow` (12). -/
 def OVERFLOW : Nat := 12
 
 /-- The fields of a market margin account these functions read or write: the pending settler
@@ -57,6 +69,7 @@ def reclassify (m : Margin) (same ready : Bool) (encOld encNew : Option Nat) :
 
 /-! ## Properties -/
 
+set_option linter.deprecated false in
 /-- A successful reclassification was made on the margin's own market, once it was ready, with
     some pending settler reward atoms; the creator surplus is exactly those atoms, the candidate
     has none pending, and its epoch and revision grow by one. -/

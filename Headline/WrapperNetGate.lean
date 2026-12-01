@@ -1,15 +1,28 @@
 /-
-  The net exposure test of `open_finalize` (programs/colada-wrapper, `instructions/
-  collateral_vnext.rs`:3326-3352, at the program candidate d8a4d29f) written by hand over the
-  extracted `net_exposure_within_limit` and `net_exposure_above_floor_allowed`: `gateX` is a hand
-  specification of unextracted wrapper code, composed with `Interface.NetFloor`; the wrapper is not
-  extracted. `gateX_eq` shows that it answers the gate of `Spec/WrapperNetGate.lean`; the limit
-  rules, the refusal condition, the bound on an accepted lead and the comparison with the test of
-  65ad1449 (`gateX65`, by hand over `Interface.Net`) follow.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.NetFloor
 public import Spec.WrapperNetGate
+
+/-!
+# Headline theorems on the net exposure test of `open_finalize`
+
+The net exposure test of `open_finalize` (programs/colada-wrapper, `instructions/
+collateral_vnext.rs`:3326-3352, at the program candidate d8a4d29f) written by hand over the
+extracted `net_exposure_within_limit` and `net_exposure_above_floor_allowed`: `gateX` is a hand
+specification of unextracted wrapper code, composed with `Interface.NetFloor`; the wrapper is not
+extracted. `gateX_eq` shows that it answers the gate of `Spec/WrapperNetGate.lean`; the limit
+rules, the refusal condition, the bound on an accepted lead and the comparison with the test of
+65ad1449 (`gateX65`, by hand over `Interface.Net`) follow.
+
+The theorems take the `Refines` statements of `Interface.NetFloor` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

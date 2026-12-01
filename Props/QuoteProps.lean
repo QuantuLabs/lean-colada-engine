@@ -1,11 +1,20 @@
 /-
-  Properties of the hand specification of the PropAMM pricing (`RealSpec.Quote`) that the product
-  relies on. Pure integer arithmetic; they carry over to the extracted Rust through the equality
-  theorems of `RealEquiv.Quote*`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 import Spec.Quote
 import Mathlib.Tactic.SplitIfs
 import Mathlib.Order.MinMax
+
+/-!
+# Properties of the hand specification of the PropAMM pricing
+
+Properties of the hand specification of the PropAMM pricing (`RealSpec.Quote`) that the product
+relies on. Pure integer arithmetic; they carry over to the extracted Rust through the equality
+theorems kept outside this repository.
+-/
 
 namespace RealSpec.Quote
 

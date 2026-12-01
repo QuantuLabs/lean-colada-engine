@@ -1,14 +1,27 @@
 /-
-  Hand-written specification of Colada's PropAMM pricing at the program candidate 006d4f53
-  (`programs/engine/src/quote/spread.rs`, `premium.rs`, `execution.rs`), as a Lean `module`, in
-  plain integer arithmetic: `Nat` for the Rust unsigned values, `Int` for the signed ones. Nothing
-  here is extracted. Spreads are in bps × 2^32. Errors are the `u32` codes the Rust returns:
-  `EngineError::Custom(code)` for the `EngineError` functions, the `MatcherError` discriminant for
-  `max_abs_execution_closeout_price_parent_v1`. `q32FromSignedBps`, `smoothedPremium`,
-  `oracleDeviationOk`, `nextVolEma`, `defaultMaxTotalSpread`, `execRefused` and `execAbove` are
-  the definitions of `Spec/Quote.lean` (8f7606dd) word for word.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Specification of Colada's PropAMM pricing at the program candidate 006d4f53
+
+Hand-written specification of Colada's PropAMM pricing at the program candidate 006d4f53
+(`programs/engine/src/quote/spread.rs`, `premium.rs`, `execution.rs`), as a Lean `module`, in
+plain integer arithmetic: `Nat` for the Rust unsigned values, `Int` for the signed ones. Nothing
+here is extracted. Spreads are in bps × 2^32. Errors are the `u32` codes the Rust returns:
+`EngineError::Custom(code)` for the `EngineError` functions, the `MatcherError` discriminant for
+`max_abs_execution_closeout_price_parent_v1`. `q32FromSignedBps`, `smoothedPremium`,
+`oracleDeviationOk`, `nextVolEma`, `defaultMaxTotalSpread`, `execRefused` and `execAbove` are
+the definitions of `Spec/Quote.lean` (8f7606dd) word for word.
+
+A hand-written model: `Interface.Quote` and `Interface.QuoteExecution` state the equality of the
+extracted functions with it.
+-/
+
 @[expose] public section
 namespace RealSpec.QuoteM
 
@@ -22,6 +35,7 @@ def INVALID_STATE : Nat := 11
 def VNEXT_ARITHMETIC : Nat := 58
 /-- `MatcherError::VNextInvariant`. -/
 def VNEXT_INVARIANT : Nat := 60
+/-- `u64::MAX`, the largest value of a Rust `u64`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
 
 /-- Ceiling division on naturals (`0` for a zero divisor). -/
@@ -36,8 +50,8 @@ def wideningQ32 (skew : Int) (power depth cap : Nat) : Except Nat Nat :=
 
 /-- `effective_total_spread_q32_bps` (spread.rs:42), in bps × 2^32: the base spread, plus the
     inventory widening (with the cap `maxTotal - base`), plus the volatility term
-    `volEma · volMult`, the two added terms sharing the headroom `(max(base, maxTotal) - base) · 2³²`,
-    the total capped at `max(base, maxTotal) · 2³²`. -/
+    `volEma · volMult`, the two added terms sharing the headroom `(max(base, maxTotal) - base) ·
+    2³²`, the total capped at `max(base, maxTotal) · 2³²`. -/
 def totalSpreadQ32 (base maxTotal power depth volMult volEma : Nat) (skew : Int) :
     Except Nat Nat :=
   match wideningQ32 skew power depth (maxTotal - base) with

@@ -1,17 +1,30 @@
 /-
-  Headline theorems on `accounting::ring::checked_bucket_claim_total`, `apply_trader_ring_plan` and
-  `candidate_trader_claim_payout` at the program candidate edba36ea (engine tree d8a4d29f), from
-  `Interface.RingClaim`: the claim total is the two mature amounts plus the 100 cells, below
-  `2^64`; an enabled plan of `plan_trader_ring`, once applied, adds exactly the issued atoms to the
-  mature amount plus the 50 cells; a claim pays exactly the mature amount of the side once
-  advanced, which is positive and at most what the side held; the side then holds what it held
-  minus the payout (mature plus the 50 cells is conserved), the other side is unchanged, the
-  margin's payable claim atoms, its recognized raw atoms and the vault each drop by the payout, the
-  vault still covers the recognized raw atoms, and the same claim cannot be paid twice.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.RingClaim
 public import Headline.Ring
+
+/-!
+# Headline theorems on `accounting::ring::checked_bucket_claim_total`
+
+Headline theorems on `accounting::ring::checked_bucket_claim_total`, `apply_trader_ring_plan` and
+`candidate_trader_claim_payout` at the program candidate edba36ea (engine tree d8a4d29f), from
+`Interface.RingClaim`: the claim total is the two mature amounts plus the 100 cells, below
+`2^64`; an enabled plan of `plan_trader_ring`, once applied, adds exactly the issued atoms to the
+mature amount plus the 50 cells; a claim pays exactly the mature amount of the side once
+advanced, which is positive and at most what the side held; the side then holds what it held
+minus the payout (mature plus the 50 cells is conserved), the other side is unchanged, the
+margin's payable claim atoms, its recognized raw atoms and the vault each drop by the payout, the
+vault still covers the recognized raw atoms, and the same claim cannot be paid twice.
+
+The theorems take the `Refines` statements of `Interface.RingClaim` as hypotheses; the extracted
+code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

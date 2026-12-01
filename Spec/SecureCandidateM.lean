@@ -1,12 +1,24 @@
 /-
-  Hand specification of the secure reference step and the open breaker of the program candidate
-  006d4f53 (`006d4f53` of the Colada program repository, programs/engine/src/secure.rs:31-71 and
-  :114-122), as a Lean `module`. The constants, `StepMode`, `Reference`, `clampNat` and the breaker
-  are those of `ColadaEngine/Spec/Secure.lean`; the step is `referenceStepAt` except that a
-  step whose allowed movement `delta` is zero keeps the reference, its slot and its unix time,
-  whatever the price and the mode. Integers, no extracted code.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Hand specification of the secure reference step and the open breaker at 006d4f53
+
+Hand specification of the secure reference step and the open breaker of the program candidate
+006d4f53 (`006d4f53` of the Colada program repository, programs/engine/src/secure.rs:31-71 and
+:114-122), as a Lean `module`. The constants, `StepMode`, `Reference`, `clampNat` and the breaker
+are those of `ColadaEngine/Spec/Secure.lean`; the step is `referenceStepAt` except that a
+step whose allowed movement `delta` is zero keeps the reference, its slot and its unix time,
+whatever the price and the mode. Integers, no extracted code.
+
+A hand-written model: `Interface.SecureStep` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 namespace RealSpec.SecureCandidateM
 
@@ -25,7 +37,9 @@ def HOUR_MS : Nat := 3600000
 /-- `SECURE_P_MAX_Q32`: the largest `u64` price in Q32. -/
 def P_MAX_Q32 : Nat := (2 ^ 64 - 1) * 2 ^ 32
 
+/-- `i64::MIN`, the smallest value of a Rust `i64`. -/
 def I64_MIN : Int := -2 ^ 63
+/-- `i64::MAX`, the largest value of a Rust `i64`. -/
 def I64_MAX : Int := 2 ^ 63 - 1
 
 /-- `SecureStepMode`. -/
@@ -132,7 +146,8 @@ theorem candidateStepAt_props (rate : Nat) (r : Reference) (p slot : Nat) (unix 
   · simp only [hf, ite_true]
     exact ⟨(stepOk_cases r.refQ32 0 _ (by omega) hr hpq).1, Nat.le_refl _, Int.le_refl _, trivial⟩
   · simp only [hf, ite_false]
-    generalize hnum : min (rate * min ((max (max I64_MIN (min I64_MAX (unix - r.unix))) 0).toNat * 1000)
+    generalize hnum : min (rate * min ((max (max I64_MIN
+        (min I64_MAX (unix - r.unix))) 0).toNat * 1000)
       ((slot - r.slot) * SLOT_MS)) (STEP_CAP_BPS * HOUR_MS) = num
     have hn : num ≤ STEP_CAP_BPS * HOUR_MS := by rw [← hnum]; exact Nat.min_le_right ..
     have dc := delta_cap r.refQ32 num hn

@@ -1,14 +1,25 @@
 /-
-  Hand specification of `accounting::solvency::spend_funded_loss` (solvency.rs:530, programs/engine
-  at the program candidate d8a4d29f), on integers; nothing here is extracted. Its comment: "Funded
-  allowance after a close: a winning close spends its gross credit, a losing close adds back its
-  covered loss." The market's funded loss is a remaining allowance below `2^64` and a spent total
-  below `2^128`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
-module
-@[expose] public section
 
-set_option linter.deprecated false
+module
+
+/-!
+# Hand specification of `accounting::solvency::spend_funded_loss`
+
+Hand specification of `accounting::solvency::spend_funded_loss` (solvency.rs:530, programs/engine
+at the program candidate d8a4d29f), on integers; nothing here is extracted. Its comment: "Funded
+allowance after a close: a winning close spends its gross credit, a losing close adds back its
+covered loss." The market's funded loss is a remaining allowance below `2^64` and a spent total
+below `2^128`.
+
+A hand-written model: `Interface.SolvencyClose` states the equality of the extracted functions with
+it.
+-/
+
+@[expose] public section
 
 namespace RealSpec.SolvencyClose
 
@@ -39,6 +50,7 @@ def spend (funded : Option (Nat × Nat)) (allocated entry loss gross : Nat) :
 theorem spend_none (allocated entry loss gross : Nat) :
     spend none allocated entry loss gross = some none := rfl
 
+set_option linter.deprecated false in
 /-- On a market with a funded loss, the call is refused exactly when the loss is above the
     allocated atoms, the gross credit above the entry notional or above the remaining allowance,
     or the spent total plus the gross credit passes `2^128 − 1`. -/
@@ -51,6 +63,7 @@ theorem spend_refused_iff (rem spent allocated entry loss gross : Nat) :
   · rw [if_pos h]; exact ⟨fun _ => h, fun _ => rfl⟩
   · rw [if_neg h]; exact ⟨fun hc => (nomatch hc), fun hc => absurd hc h⟩
 
+set_option linter.deprecated false in
 /-- An accepted call: the gross credit was at most the remaining allowance and the entry
     notional, and the loss at most the allocated atoms; the remaining allowance after it is the
     allowance before minus the gross credit plus the loss, capped at `2^64 − 1`; the spent total

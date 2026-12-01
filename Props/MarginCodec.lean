@@ -1,15 +1,32 @@
 /-
-  Properties of the hand specification of the margin codec (`Spec/MarginCodecM.lean`, program
-  candidate edba36ea), without extracted code: the fields read back from the layout, both round
-  trips, what `decode` accepts and refuses, what `validate` requires, and the bytes of the fields
-  that handlers write in place (status at 9, recognized atoms at 176..184, revision at 184..192).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.MarginCodecM
 public import Props.ByteLayoutM
-@[expose] public section
 
-set_option linter.unusedSectionVars false
+/-!
+# Properties of the hand specification of the margin codec
+
+Properties of the hand specification of the margin codec (`Spec/MarginCodecM.lean`, program
+candidate edba36ea), without extracted code: the fields read back from the layout, both round
+trips, what `decode` accepts and refuses, what `validate` requires, and the bytes of the fields
+that handlers write in place (status at 9, recognized atoms at 176..184, revision at 184..192).
+
+Rust source: `state/accounts.rs` under `programs/engine/src` at commit edba36ea, as
+`Spec.MarginCodecM` gives it.
+
+The tactic macros `lay_tac` (25 uses) and `write_tac` (3 uses) hold the `simp` sets that split the
+layout into its pieces, for reads and for writes in place; written out at every use, each set would
+hide the statement it serves.
+
+Proven on the specification only; `Headline.MarginCodec` states them on the extracted functions.
+-/
+
+@[expose] public section
 
 namespace RealSpec.MarginCodecM
 open Spec.ByteLayoutM Props.ByteLayoutM
@@ -37,18 +54,27 @@ theorem layout_length : (layout s).length = 256 := by
   simp only [List.length_append, List.length_cons, List.length_nil, le_length, hm, hd, hh, hv,
     MAGIC_length]
 
+set_option linter.unusedSectionVars false in
 theorem lay_magic : bytes (layout s) 0 8 = MAGIC := by
   unfold layout; simp only [List.append_assoc]; exact bytes_prefix _ _ _ MAGIC_length
+set_option linter.unusedSectionVars false in
 theorem lay_8 : byte (layout s) 8 = 1 := by lay_tac; rfl
+set_option linter.unusedSectionVars false in
 theorem lay_9 : byte (layout s) 9 = s.status := by lay_tac; rfl
+set_option linter.unusedSectionVars false in
 theorem lay_10 : byte (layout s) 10 = s.bump := by lay_tac; rfl
+set_option linter.unusedSectionVars false in
 theorem lay_zero : bytes (layout s) 11 16 = [0, 0, 0, 0, 0] := by lay_tac; rfl
 theorem lay_flag : byte (layout s) 240 = if s.incidentActive then 1 else 0 := by lay_tac; rfl
 theorem lay_255 : byte (layout s) 255 = 0 := by lay_tac; rfl
 
+set_option linter.unusedSectionVars false in
 theorem lay_market : bytes (layout s) 16 48 = s.market := by lay_tac
+set_option linter.unusedSectionVars false in
 theorem lay_incarnation : bytes (layout s) 48 56 = le 8 s.incarnation := by lay_tac
+set_option linter.unusedSectionVars false in
 theorem lay_descriptor : bytes (layout s) 56 88 = s.descriptor := by lay_tac
+set_option linter.unusedSectionVars false in
 theorem lay_hash : bytes (layout s) 88 120 = s.descriptorHash := by lay_tac
 theorem lay_vault : bytes (layout s) 120 152 = s.vault := by lay_tac
 theorem lay_seed : bytes (layout s) 152 160 = le 8 s.seed := by lay_tac
@@ -82,7 +108,14 @@ theorem fields_layout (s : Margin) (hs : Shaped s) : fields (layout s) = s := by
   rw [p16] at h21
   rw [p32] at h23
   unfold fields
-  rw [lay_9 s hk1 hk2 hk3 hk4, lay_10 s hk1 hk2 hk3 hk4, lay_market s hk1 hk2 hk3 hk4, lay_incarnation s hk1 hk2 hk3 hk4, lay_descriptor s hk1 hk2 hk3 hk4, lay_hash s hk1 hk2 hk3 hk4, lay_vault s hk1 hk2 hk3 hk4, lay_seed s hk1 hk2 hk3 hk4, lay_backing s hk1 hk2 hk3 hk4, lay_claims s hk1 hk2 hk3 hk4, lay_recognized s hk1 hk2 hk3 hk4, lay_revision s hk1 hk2 hk3 hk4, lay_allocated s hk1 hk2 hk3 hk4, lay_baddebt s hk1 hk2 hk3 hk4, lay_fslot s hk1 hk2 hk3 hk4, lay_fts s hk1 hk2 hk3 hk4, lay_islot s hk1 hk2 hk3 hk4, lay_its s hk1 hk2 hk3 hk4, lay_fee s hk1 hk2 hk3 hk4, lay_pending s hk1 hk2 hk3 hk4, lay_epoch s hk1 hk2 hk3 hk4, lay_flag s hk1 hk2 hk3 hk4]
+  rw [lay_9 s hk1 hk2 hk3 hk4, lay_10 s hk1 hk2 hk3 hk4, lay_market s hk1 hk2 hk3 hk4,
+      lay_incarnation s hk1 hk2 hk3 hk4, lay_descriptor s hk1 hk2 hk3 hk4,
+      lay_hash s hk1 hk2 hk3 hk4, lay_vault s hk1 hk2 hk3 hk4, lay_seed s hk1 hk2 hk3 hk4,
+      lay_backing s hk1 hk2 hk3 hk4, lay_claims s hk1 hk2 hk3 hk4, lay_recognized s hk1 hk2 hk3 hk4,
+      lay_revision s hk1 hk2 hk3 hk4, lay_allocated s hk1 hk2 hk3 hk4,
+      lay_baddebt s hk1 hk2 hk3 hk4, lay_fslot s hk1 hk2 hk3 hk4, lay_fts s hk1 hk2 hk3 hk4,
+      lay_islot s hk1 hk2 hk3 hk4, lay_its s hk1 hk2 hk3 hk4, lay_fee s hk1 hk2 hk3 hk4,
+      lay_pending s hk1 hk2 hk3 hk4, lay_epoch s hk1 hk2 hk3 hk4, lay_flag s hk1 hk2 hk3 hk4]
   have g1 : i64Bits s.firstSeededTs < 256 ^ 8 := by rw [← p64]; exact i64Bits_lt _
   have g2 : i64Bits s.incidentTs < 256 ^ 8 := by rw [← p64]; exact i64Bits_lt _
   rw [leValue_le _ _ h4, leValue_le _ _ h8, leValue_le _ _ h9, leValue_le _ _ h10,
@@ -114,7 +147,17 @@ theorem layout_bytes (s : Margin) (hs : Shaped s) : Bytes (layout s) := by
     Bytes_cons (by split <;> decide) Bytes_nil
   have hz : Bytes [0] := Bytes_cons (by decide) Bytes_nil
   unfold layout
-  exact Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append (Bytes_append MAGIC_bytes (hdr)) (hm)) (le_bytes _ _)) (hd)) (hh)) (hv)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (hf)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (hz)
+  exact Bytes_append (Bytes_append (Bytes_append
+      (Bytes_append (Bytes_append (Bytes_append
+      (Bytes_append (Bytes_append (Bytes_append
+      (Bytes_append (Bytes_append (Bytes_append
+      (Bytes_append (Bytes_append (Bytes_append
+      (Bytes_append (Bytes_append (Bytes_append
+      (Bytes_append (Bytes_append (Bytes_append (Bytes_append MAGIC_bytes (hdr)) (hm))
+      (le_bytes _ _)) (hd)) (hh)) (hv)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _))
+      (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _))
+      (le_bytes _ _)) (le_bytes _ _)) (le_bytes _ _)) (hf)) (le_bytes _ _))
+      (le_bytes _ _)) (le_bytes _ _)) (hz)
 
 theorem flag_eq (x : Nat) (h : x ≤ 1) : (if decide (x = 1) = true then 1 else 0) = x := by
   by_cases hx : x = 1 <;> simp [hx] <;> omega
@@ -136,14 +179,49 @@ theorem layout_fields (b : List Nat) (hL : LayoutOk b) (hb : Bytes b) : layout (
   have s240 : bytes b 240 241 = [byte b 240] := bytes_single b 240 (by omega)
   have s255 : bytes b 255 256 = [byte b 255] := bytes_single b 255 (by omega)
   refine Eq.trans ?_ e.symm
-  rw [← bytes_append_bytes b 0 8 256 (by decide) (by decide), ← bytes_append_bytes b 8 16 256 (by decide) (by decide), ← bytes_append_bytes b 16 48 256 (by decide) (by decide), ← bytes_append_bytes b 48 56 256 (by decide) (by decide), ← bytes_append_bytes b 56 88 256 (by decide) (by decide), ← bytes_append_bytes b 88 120 256 (by decide) (by decide), ← bytes_append_bytes b 120 152 256 (by decide) (by decide), ← bytes_append_bytes b 152 160 256 (by decide) (by decide), ← bytes_append_bytes b 160 168 256 (by decide) (by decide), ← bytes_append_bytes b 168 176 256 (by decide) (by decide), ← bytes_append_bytes b 176 184 256 (by decide) (by decide), ← bytes_append_bytes b 184 192 256 (by decide) (by decide), ← bytes_append_bytes b 192 200 256 (by decide) (by decide), ← bytes_append_bytes b 200 208 256 (by decide) (by decide), ← bytes_append_bytes b 208 216 256 (by decide) (by decide), ← bytes_append_bytes b 216 224 256 (by decide) (by decide), ← bytes_append_bytes b 224 232 256 (by decide) (by decide), ← bytes_append_bytes b 232 240 256 (by decide) (by decide), ← bytes_append_bytes b 240 241 256 (by decide) (by decide), ← bytes_append_bytes b 241 243 256 (by decide) (by decide), ← bytes_append_bytes b 243 251 256 (by decide) (by decide), ← bytes_append_bytes b 251 255 256 (by decide) (by decide)]
+  rw [← bytes_append_bytes b 0 8 256 (by decide) (by decide),
+      ← bytes_append_bytes b 8 16 256 (by decide) (by decide),
+      ← bytes_append_bytes b 16 48 256 (by decide) (by decide),
+      ← bytes_append_bytes b 48 56 256 (by decide) (by decide),
+      ← bytes_append_bytes b 56 88 256 (by decide) (by decide),
+      ← bytes_append_bytes b 88 120 256 (by decide) (by decide),
+      ← bytes_append_bytes b 120 152 256 (by decide) (by decide),
+      ← bytes_append_bytes b 152 160 256 (by decide) (by decide),
+      ← bytes_append_bytes b 160 168 256 (by decide) (by decide),
+      ← bytes_append_bytes b 168 176 256 (by decide) (by decide),
+      ← bytes_append_bytes b 176 184 256 (by decide) (by decide),
+      ← bytes_append_bytes b 184 192 256 (by decide) (by decide),
+      ← bytes_append_bytes b 192 200 256 (by decide) (by decide),
+      ← bytes_append_bytes b 200 208 256 (by decide) (by decide),
+      ← bytes_append_bytes b 208 216 256 (by decide) (by decide),
+      ← bytes_append_bytes b 216 224 256 (by decide) (by decide),
+      ← bytes_append_bytes b 224 232 256 (by decide) (by decide),
+      ← bytes_append_bytes b 232 240 256 (by decide) (by decide),
+      ← bytes_append_bytes b 240 241 256 (by decide) (by decide),
+      ← bytes_append_bytes b 241 243 256 (by decide) (by decide),
+      ← bytes_append_bytes b 243 251 256 (by decide) (by decide),
+      ← bytes_append_bytes b 251 255 256 (by decide) (by decide)]
   rw [hmag, h816, s240, s255, h255]
   unfold layout fields
   have t1 : i64Bits (i64Of (leValue (bytes b 216 224))) = leValue (bytes b 216 224) :=
     i64Bits_of _ (by rw [p64]; exact leValue_bytes_lt b 216 224 8 (by omega) rfl hb)
   have t2 : i64Bits (i64Of (leValue (bytes b 232 240))) = leValue (bytes b 232 240) :=
     i64Bits_of _ (by rw [p64]; exact leValue_bytes_lt b 232 240 8 (by omega) rfl hb)
-  simp only [t1, t2, flag_eq _ h240, le_leValue_bytes b 48 56 8 (by omega) rfl hb, le_leValue_bytes b 152 160 8 (by omega) rfl hb, le_leValue_bytes b 160 168 8 (by omega) rfl hb, le_leValue_bytes b 168 176 8 (by omega) rfl hb, le_leValue_bytes b 176 184 8 (by omega) rfl hb, le_leValue_bytes b 184 192 8 (by omega) rfl hb, le_leValue_bytes b 192 200 8 (by omega) rfl hb, le_leValue_bytes b 200 208 8 (by omega) rfl hb, le_leValue_bytes b 208 216 8 (by omega) rfl hb, le_leValue_bytes b 224 232 8 (by omega) rfl hb, le_leValue_bytes b 241 243 2 (by omega) rfl hb, le_leValue_bytes b 243 251 8 (by omega) rfl hb, le_leValue_bytes b 251 255 4 (by omega) rfl hb, le_leValue_bytes b 216 224 8 (by omega) rfl hb, le_leValue_bytes b 232 240 8 (by omega) rfl hb, List.append_assoc]
+  simp only [t1, t2, flag_eq _ h240, le_leValue_bytes b 48 56 8 (by omega) rfl hb,
+      le_leValue_bytes b 152 160 8 (by omega) rfl hb,
+      le_leValue_bytes b 160 168 8 (by omega) rfl hb,
+      le_leValue_bytes b 168 176 8 (by omega) rfl hb,
+      le_leValue_bytes b 176 184 8 (by omega) rfl hb,
+      le_leValue_bytes b 184 192 8 (by omega) rfl hb,
+      le_leValue_bytes b 192 200 8 (by omega) rfl hb,
+      le_leValue_bytes b 200 208 8 (by omega) rfl hb,
+      le_leValue_bytes b 208 216 8 (by omega) rfl hb,
+      le_leValue_bytes b 224 232 8 (by omega) rfl hb,
+      le_leValue_bytes b 241 243 2 (by omega) rfl hb,
+      le_leValue_bytes b 243 251 8 (by omega) rfl hb,
+      le_leValue_bytes b 251 255 4 (by omega) rfl hb,
+      le_leValue_bytes b 216 224 8 (by omega) rfl hb,
+      le_leValue_bytes b 232 240 8 (by omega) rfl hb, List.append_assoc]
   all_goals rfl
 
 /-- The fields read from bytes that pass the checks of `decode` are a margin. -/
@@ -332,6 +410,7 @@ theorem write_revision (v : Nat) :
     write (layout s) 184 (le 8 v) = layout { s with revision := v } := by
   write_tac; rfl
 
+set_option linter.unusedSectionVars false in
 /-- Byte 9 holds the status: writing `x` there gives the layout of the same margin with status
     `x`, every other field unchanged. -/
 theorem write_status (x : Nat) :

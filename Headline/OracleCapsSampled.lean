@@ -1,12 +1,25 @@
 /-
-  Headline theorems on the extracted `sampled_floor_usdc` and `overlap` of `oracle::caps`, from
-  `Interface.OracleCapsSampled`: the conversion is the stated quotient exactly when its four
-  conditions hold; the common support of the legs is `POINT` on all-`POINT` legs, is never refused
-  on an unsampled leg set, is at least 120 s and inside every real leg when accepted on a sampled
-  set; each refusal comes with its condition.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.OracleCapsSampled
+
+/-!
+# Headline theorems on the extracted `sampled_floor_usdc` and `overlap` of `oracle::caps`
+
+Headline theorems on the extracted `sampled_floor_usdc` and `overlap` of `oracle::caps`, from
+`Interface.OracleCapsSampled`: the conversion is the stated quotient exactly when its four
+conditions hold; the common support of the legs is `POINT` on all-`POINT` legs, is never refused
+on an unsampled leg set, is at least 120 s and inside every real leg when accepted on a sampled
+set; each refusal comes with its condition.
+
+The theorems take the `Refines` statements of `Interface.OracleCapsSampled` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -74,7 +87,8 @@ theorem overlap_point {m : Model} (h : Refines m) (legs : Slice (Option (Std.U32
 /-- `overlap` refuses with `InvalidAccountData` on a sampled leg set (more than one real leg or a
     `POINT` leg, and a sampled real leg) when a real leg has no support or the common support is
     missing, inverted or shorter than 120 s; it never panics. -/
-theorem overlap_refuses {m : Model} (h : Refines m) (legs : Slice (Option (Std.U32 × Std.U32) × Bool))
+theorem overlap_refuses {m : Model} (h : Refines m)
+    (legs : Slice (Option (Std.U32 × Std.U32) × Bool))
     (hs : sampledSet (legs.val.map leg) = true)
     (hc : (real (legs.val.map leg)).any (fun l => l.1.isNone) = true ∨
       short (common (legs.val.map leg)) = true) :
@@ -84,7 +98,8 @@ theorem overlap_refuses {m : Model} (h : Refines m) (legs : Slice (Option (Std.U
 
 /-- Every refusal of `overlap` is `InvalidAccountData`, on a sampled leg set with a real leg
     without support or a common support missing, inverted or shorter than 120 s. -/
-theorem overlap_refusal {m : Model} (h : Refines m) {legs : Slice (Option (Std.U32 × Std.U32) × Bool)}
+theorem overlap_refusal {m : Model} (h : Refines m)
+    {legs : Slice (Option (Std.U32 × Std.U32) × Bool)}
     {e : m.E} (hx : m.overlap legs = ok (.Err e)) :
     m.code e = Interface.OracleCaps.INVALID_ACCOUNT_DATA ∧ sampledSet (legs.val.map leg) = true ∧
       ((real (legs.val.map leg)).any (fun l => l.1.isNone) = true ∨

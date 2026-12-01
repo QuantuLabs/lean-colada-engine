@@ -1,11 +1,24 @@
 /-
-  Headline theorems on the extracted `num::u256` operations and `num::q64` products, from
-  `Interface.U256Ops`: a value they return is the exact result, never a wrapped one, and an error
-  they return names the bound that was passed.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.U256Ops
 public import Headline.U256
+
+/-!
+# Headline theorems on the extracted `num::u256` operations and `num::q64` products
+
+Headline theorems on the extracted `num::u256` operations and `num::q64` products, from
+`Interface.U256Ops`: a value they return is the exact result, never a wrapped one, and an error
+they return names the bound that was passed.
+
+The theorems take the `Refines` statements of `Interface.U256Ops` as hypotheses; the extracted code
+and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

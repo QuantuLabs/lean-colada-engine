@@ -1,9 +1,22 @@
 /-
-  The oracle-free exit timeout rule of `oracle::liveness` (liveness.rs:178 `timeout_reached`,
-  :186 `past_retained_exit`) and `accounting::terminal` (terminal.rs:661
-  `oracle_free_exit_timeout_reached`), programs/engine at commit 8f7606dd. Integers only.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Specification of the oracle-free exit timeout rule of `oracle::liveness`
+
+The oracle-free exit timeout rule of `oracle::liveness` (liveness.rs:178 `timeout_reached`,
+:186 `past_retained_exit`) and `accounting::terminal` (terminal.rs:661
+`oracle_free_exit_timeout_reached`), programs/engine at commit 8f7606dd. Integers only.
+
+A hand-written model: `Interface.ExitTimeout` and `Interface.Liveness` state the equality of the
+extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.ExitTimeout

@@ -1,14 +1,27 @@
 /-
-  Interface of the extracted functions of `oracle/evidence.rs` (programs/engine, program candidate
-  edba36ea, engine tree d8a4d29f, from the source copy with the forms of lane-p10/RUST-FORMS.md): the
-  membership record length, the dual and compact descriptors, the dual decision, the evidence
-  record, the snapshot's agreement with it, the converter block, its degraded publication and its
-  leg, the oldest contributor ring slot, the layout and the live depth. `Spec/OracleEvidence.lean`
-  holds the hand specification.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.Bytes
 public import Spec.OracleEvidence
+
+/-!
+# Interface of the extracted functions of `oracle/evidence.rs`
+
+Interface of the extracted functions of `oracle/evidence.rs` (programs/engine, program candidate
+edba36ea, engine tree d8a4d29f, from a source copy with rewritten forms of some functions): the
+membership record length, the dual and compact descriptors, the dual decision, the evidence
+record, the snapshot's agreement with it, the converter block, its degraded publication and its
+leg, the oldest contributor ring slot, the layout and the live depth. `Spec/OracleEvidence.lean`
+holds the hand specification.
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
@@ -55,7 +68,8 @@ structure Model where
   classic_live_depth : Slice Std.U8 → Result (core.result.Result Std.U128 E)
 
 /-- The returned pair of `evidence` read as numbers: the floor and the support. -/
-def evidenceR (p : Option Std.U128 × Option (Std.U32 × Std.U32)) : Option Nat × Option (Nat × Nat) :=
+def evidenceR (p : Option Std.U128 × Option (Std.U32 × Std.U32)) : Option Nat × Option
+    (Nat × Nat) :=
   (p.1.map (·.val), p.2.map (fun q => (q.1.val, q.2.val)))
 
 /-- The returned pair of `contributor_ring_slot` read as numbers. -/
@@ -70,12 +84,14 @@ def pairR (p : Std.U64 × Std.U64) : Nat × Nat := (p.1.val, p.2.val)
 structure Refines (m : Model) : Prop where
   membership_len : ∀ d : Slice Std.U8, 16 ≤ d.val.length →
     ∃ v, m.membership_len d = ok v ∧ v.val = membershipLen (bytes d)
-  dual_descriptor : ∀ d, Interface.Refines m.code (m.dual_descriptor d) id (dualDescriptor (bytes d))
+  dual_descriptor : ∀ d, Interface.Refines m.code (m.dual_descriptor d) id
+      (dualDescriptor (bytes d))
   compact_dlmm_descriptor : ∀ d, m.compact_dlmm_descriptor d = ok (compactDlmm (bytes d))
   dual_decision : ∀ d tuple ev : Slice Std.U8, 8 ≤ ev.val.length →
     Interface.Refines m.code (m.dual_decision d tuple ev) id
       (dualDecision (bytes d) (bytes tuple) (bytes ev))
-  evidence : ∀ (ev snap : Slice Std.U8) (nowSlot : Std.U64) (now : Std.I64) (maxAge maxConf : Std.U16)
+  evidence : ∀ (ev snap : Slice Std.U8) (nowSlot : Std.U64) (now : Std.I64)
+      (maxAge maxConf : Std.U16)
     (maxQuiet : Std.I64), 80 ≤ ev.val.length → 472 ≤ snap.val.length →
     Interface.Refines m.code (m.evidence ev snap nowSlot now maxAge maxConf maxQuiet) evidenceR
       (evidence (bytes ev) (bytes snap) nowSlot.val now.val maxAge.val maxConf.val maxQuiet.val)
@@ -93,7 +109,8 @@ structure Refines (m : Model) : Prop where
 def RefinesDegraded (m : Model) : Prop :=
   ∀ (x : Slice Std.U8) (feed : Array Std.U8 32#usize) (publicationSlot carriedSlot : Std.U64)
     (maxAge : Std.U16) (quoteMint : Array Std.U8 32#usize),
-    Interface.Refines m.code (m.degraded_converter x feed publicationSlot carriedSlot maxAge quoteMint)
+    Interface.Refines m.code (m.degraded_converter x feed publicationSlot
+        carriedSlot maxAge quoteMint)
       m.conv (degradedConverter (bytes x) (feed.val.map (·.val)) publicationSlot.val carriedSlot.val
         maxAge.val (quoteMint.val.map (·.val)))
 

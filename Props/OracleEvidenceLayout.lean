@@ -1,12 +1,25 @@
 /-
-  Properties of `layout` and `classicLiveDepth` of `Spec/OracleEvidence.lean` (`oracle::evidence`
-  `layout`, evidence.rs:225, and `classic_live_depth`, evidence.rs:272): every refusal of either is
-  `InvalidAccountData`; an accepted layout's rows end inside the account, with `n + s` rows at their
-  offsets, the converter after the feed's rows and empty slots past `n + s`; an accepted live depth
-  has an accepted layout and a non-zero mask, and is a value from 1 to `2^128 - 1`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.OracleEvidence
+
+/-!
+# Properties of `layout` and `classicLiveDepth` of `Spec/OracleEvidence.lean`
+
+Properties of `layout` and `classicLiveDepth` of `Spec/OracleEvidence.lean` (`oracle::evidence`
+`layout`, evidence.rs:225, and `classic_live_depth`, evidence.rs:272): every refusal of either is
+`InvalidAccountData`; an accepted layout's rows end inside the account, with `n + s` rows at their
+offsets, the converter after the feed's rows and empty slots past `n + s`; an accepted live depth
+has an accepted layout and a non-zero mask, and is a value from 1 to `2^128 - 1`.
+
+Proven on the specification only; `Headline.OracleEvidenceLayout` states them on the extracted
+functions.
+-/
+
 @[expose] public section
 
 namespace Props.OracleEvidenceLayout
@@ -212,7 +225,8 @@ theorem depthStep_mono (x : List Nat) (mask slot : Nat) (st st' : Nat × Nat) (o
   · cases h
   rename_i hb
   cases h
-  have hv : le ((x.drop (o + 400)).take 544) 112 16 ≠ 0 := fun hz => hb (Or.inr (Or.inr (Or.inr hz)))
+  have hv : le ((x.drop (o + 400)).take 544) 112 16 ≠
+      0 := fun hz => hb (Or.inr (Or.inr (Or.inr hz)))
   refine ⟨Nat.min_le_left _ _, fun hp => ?_⟩
   simp only
   omega

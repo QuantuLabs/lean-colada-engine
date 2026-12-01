@@ -1,12 +1,25 @@
 /-
-  Headline theorems on the extracted `layout` and `classic_live_depth` of `oracle/evidence.rs`,
-  from `Interface.OracleEvidence.RefinesLayout`, `RefinesLiveDepth` and
-  `Props/OracleEvidenceLayout.lean`: both return on their domains, every refusal is
-  `InvalidAccountData`, and what an accepted geometry and an accepted depth satisfy.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.OracleEvidence
 public import Props.OracleEvidenceLayout
+
+/-!
+# Headline theorems on the extracted `layout` and `classic_live_depth` of `oracle/evidence.rs`
+
+Headline theorems on the extracted `layout` and `classic_live_depth` of `oracle/evidence.rs`,
+from `Interface.OracleEvidence.RefinesLayout`, `RefinesLiveDepth` and
+`Props/OracleEvidenceLayout.lean`: both return on their domains, every refusal is
+`InvalidAccountData`, and what an accepted geometry and an accepted depth satisfy.
+
+The theorems take the `Refines` statements of `Interface.OracleEvidence` as hypotheses; the
+extracted code and the proofs that it satisfies them are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

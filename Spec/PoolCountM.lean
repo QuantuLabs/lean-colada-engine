@@ -1,14 +1,25 @@
 /-
-  Module copy of the hand specification `Spec/PoolCount.lean`
-  (`decode_pool_v2_unresolved_lp_position_count`, `accounting/pool.rs`),
-  for the Lean `module` proofs: the same declarations word for word, in the namespace
-  `RealSpec.PoolCountM`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Specification of `decode_pool_v2_unresolved_lp_position_count` (module copy)
+
+Module copy of the hand specification `Spec/PoolCount.lean`
+(`decode_pool_v2_unresolved_lp_position_count`, `accounting/pool.rs`),
+for the Lean `module` proofs: the same declarations word for word, in the namespace
+`RealSpec.PoolCountM`.
+
+A hand-written model: `Interface.Pool` states the equality of the extracted functions with it.
+-/
+
 @[expose] public section
 
 namespace RealSpec.PoolCountM
-set_option linter.deprecated false
 
 /-- The little-endian value of a byte list: the first byte is the least significant. -/
 def leValue : List Nat → Nat
@@ -37,6 +48,7 @@ theorem leValue_lt (raw : List Nat) (h : ∀ b ∈ raw, b < 256) :
     rw [Nat.mul_comm (256 ^ bs.length) 256]
     omega
 
+set_option linter.deprecated false in
 /-- Six bytes are never refused: the decoded count is their little-endian value. -/
 theorem decodeCount_six (raw : List Nat) (hlen : raw.length = 6) (h : ∀ b ∈ raw, b < 256) :
     decodeCount raw = .ok (leValue raw) := by

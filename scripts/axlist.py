@@ -1,13 +1,48 @@
-"""Prints a Lean file that imports the given modules and runs `#print axioms` on every theorem
-they declare. usage: axlist.py <module|plain> <Module.Name>...
-A `module` file can only import `module` files, so the two kinds are listed apart."""
+"""The axiom listing of the public theorems.
+usage: axlist.py <module|plain> <Module.Name>...
+  Prints a Lean file that imports the given modules and runs `#print axioms` on every theorem
+  they declare. A `module` file can only import `module` files, so the two kinds are listed apart.
+usage: axlist.py names <Module.Name>...
+  Prints `<module> <theorem>` for every theorem the listing reaches (the form of
+  scripts/expected/theorems.txt).
+usage: axlist.py report <log> <expected> <listing.lean>...
+  Parses Lean's messages for the listings (one message per line): each `'<name>' depends on axioms:
+  [...]` list is split into names, and any name other than propext, Classical.choice and
+  Quot.sound is refused; a theorem of <expected> (restricted to the listed modules) with no report,
+  a report of a theorem not in <expected>, a directive with no report and an error are refused.
+  The last line is the summary."""
 import re, sys
 
-kind, mods = sys.argv[1], sys.argv[2:]
-out = (["module"] if kind == "module" else []) + [f"import {m}" for m in mods]
-for m in mods:
-    ns = []
-    for line in open(m.replace(".", "/") + ".lean"):
+STANDARD = {"propext", "Classical.choice", "Quot.sound"}
+REPORT = re.compile(r"^(?:\S+:\d+:\d+: \w+: )?'(.+)' (?:depends on axioms: \[(.*)\]"
+                    r"|(does not depend on any axioms))\s*$")
+
+
+def code_lines(path):
+    """The lines of a Lean file with its comments and docstrings blanked (newlines kept)."""
+    t = open(path).read()
+    out, i, depth, n = [], 0, 0, len(t)
+    while i < n:
+        if t.startswith("/-", i):
+            depth += 1; i += 2; continue
+        if depth and t.startswith("-/", i):
+            depth -= 1; i += 2; continue
+        if depth:
+            out.append("\n" if t[i] == "\n" else " "); i += 1; continue
+        if t.startswith("--", i):
+            j = t.find("\n", i); i = n if j < 0 else j; continue
+        if t[i] == '"':
+            j = i + 1
+            while j < n and t[j] != '"':
+                j += 2 if t[j] == "\\" else 1
+            out.append(t[i:j + 1]); i = j + 1; continue
+        out.append(t[i]); i += 1
+    return "".join(out).split("\n")
+
+
+def theorems(m):
+    ns, out = [], []
+    for line in code_lines(m.replace(".", "/") + ".lean"):
         x = re.match(r'^namespace\s+(\S+)', line)
         if x:
             ns.append(x.group(1)); continue
@@ -16,5 +51,62 @@ for m in mods:
             ns.pop(); continue
         x = re.match(r'^(?:@\[[^\]]*\]\s*)?theorem\s+(\S+)', line)
         if x:
-            out.append("#print axioms " + ".".join(ns + [x.group(1)]))
-print("\n".join(out))
+            out.append(".".join(ns + [x.group(1)]))
+    return out
+
+
+def report(log, expected, listings):
+    mods, directives = set(), []
+    for p in listings:
+        for line in open(p):
+            if line.startswith("import "):
+                mods.add(line.split()[1])
+            elif line.startswith("#print axioms "):
+                directives.append(line[len("#print axioms "):].strip())
+    exp = set()
+    for line in open(expected):
+        x = line.split()
+        if len(x) == 2 and x[0] in mods:
+            exp.add(x[1])
+    seen, bad, errors = set(), 0, 0
+    for line in open(log):
+        line = line.rstrip("\n")
+        if re.search(r":\d+:\d+: error", line):
+            errors += 1
+            print("refused: error:", line[:200])
+            continue
+        x = REPORT.match(line)
+        if not x:
+            continue
+        name = x.group(1)
+        seen.add(name)
+        axioms = [] if x.group(3) else [a.strip() for a in x.group(2).split(",") if a.strip()]
+        other = [a for a in axioms if a not in STANDARD]
+        if other:
+            bad += 1
+            print(f"refused: {name} depends on {', '.join(other)}")
+    missing = sorted(exp - seen)
+    unexpected = sorted(seen - exp)
+    unreported = sorted(set(directives) - seen)
+    for n in missing[:20]:
+        print("refused: no report for", n, "(scripts/expected/theorems.txt)")
+    for n in unexpected[:20]:
+        print("refused: a report for", n, "which scripts/expected/theorems.txt does not list")
+    for n in unreported[:20]:
+        print("refused: no report for the directive", n)
+    print(f"printed={len(seen)} nonstandard={bad} errors={errors} expected={len(exp)} "
+          f"missing={len(missing)} unexpected={len(unexpected)} unreported={len(unreported)}")
+    return 1 if bad or errors or missing or unexpected or unreported else 0
+
+
+if __name__ == "__main__":
+    kind, args = sys.argv[1], sys.argv[2:]
+    if kind == "report":
+        sys.exit(report(args[0], args[1], args[2:]))
+    if kind == "names":
+        print("\n".join(f"{m} {t}" for m in args for t in theorems(m)))
+        sys.exit(0)
+    out = (["module"] if kind == "module" else []) + [f"import {m}" for m in args]
+    for m in args:
+        out += ["#print axioms " + t for t in theorems(m)]
+    print("\n".join(out))

@@ -1,9 +1,22 @@
 /-
-  Module copy of the reused hand specifications `ColadaEngine/Spec/Basic.lean` and
-  `ColadaEngine/Spec/Funding.lean`, for the Lean `module` proofs: the same declarations word for
-  word, in the namespaces `ColadaEngineM` and `ColadaEngineM.Funding`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
+
+/-!
+# Specifications of the constants and the funding functions (module copy)
+
+Module copy of the reused hand specifications `ColadaEngine/Spec/Basic.lean` and
+`ColadaEngine/Spec/Funding.lean`, for the Lean `module` proofs: the same declarations word for
+word, in the namespaces `ColadaEngineM` and `ColadaEngineM.Funding`.
+
+Rust source: `math.rs` and `funding.rs` under `colada-engine/src` at commit 5a45cbd, as
+`ColadaEngine.Spec.Basic` gives it.
+-/
+
 @[expose] public section
 
 /-
@@ -23,8 +36,11 @@ def BPS : Nat := 10000
 /-- `COLLATERAL_FACTOR_BPS`: token margin is credited at 50 %. -/
 def CF_BPS : Nat := 5000
 
+/-- `u64::MAX`, the largest value of a Rust `u64`. -/
 def U64_MAX : Nat := 2 ^ 64 - 1
+/-- `u128::MAX`, the largest value of a Rust `u128`. -/
 def U128_MAX : Nat := 2 ^ 128 - 1
+/-- `U256::MAX`, the largest value of the engine's 256-bit integer. -/
 def U256_MAX : Nat := 2 ^ 256 - 1
 
 /-- `math.rs:5` `CollateralAtoms` (`u64`): a token collateral amount in the mint's smallest unit. -/
@@ -91,9 +107,13 @@ inductive FundingError where
   | invalidInput
   deriving DecidableEq, Repr
 
+/-- `i64::MIN`, the smallest value of a Rust `i64`. -/
 def I64_MIN : Int := -2 ^ 63
+/-- `i64::MAX`, the largest value of a Rust `i64`. -/
 def I64_MAX : Int := 2 ^ 63 - 1
+/-- `i128::MIN`, the smallest value of a Rust `i128`. -/
 def I128_MIN : Int := -2 ^ 127
+/-- `i128::MAX`, the largest value of a Rust `i128`. -/
 def I128_MAX : Int := 2 ^ 127 - 1
 
 /-- `FUNDING_RATE_UNIT_SLOTS` (funding.rs:9): the rate is quoted per 9000 slots. -/

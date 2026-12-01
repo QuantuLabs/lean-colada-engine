@@ -1,14 +1,24 @@
 /-
-  Module copy of the hand specification `Spec/PoolFee.lean`
-  (the LP fee checkpoint, `accounting/pool.rs`),
-  for the Lean `module` proofs: the same declarations word for word, in the namespace
-  `RealSpec.PoolFeeM`.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.PoolM
-@[expose] public section
 
-set_option linter.deprecated false
+/-!
+# Specification of the LP fee checkpoint of `accounting/pool.rs` (module copy)
+
+Module copy of the hand specification `Spec/PoolFee.lean`
+(the LP fee checkpoint, `accounting/pool.rs`),
+for the Lean `module` proofs: the same declarations word for word, in the namespace
+`RealSpec.PoolFeeM`.
+
+A hand-written model: `Interface.Pool` states the equality of the extracted functions with it.
+-/
+
+@[expose] public section
 
 namespace RealSpec.PoolFeeM
 open RealSpec.PoolM
@@ -31,6 +41,7 @@ def checkpointFees (shares pending checkpoint acc : Nat) : Except PoolError Nat 
   | .error e => (.error e, checkpoint, pending)
   | .ok v => (.ok v, acc, v)
 
+set_option linter.deprecated false in
 /-- A second checkpoint at the same accumulator credits nothing more. -/
 theorem checkpoint_twice {sh p c a v : Nat} (h : pendingClaim sh p c a = .ok v) :
     pendingClaim sh v a a = .ok v := by

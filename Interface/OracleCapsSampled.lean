@@ -1,12 +1,25 @@
 /-
-  Interface of two extracted functions of `oracle::caps` (programs/engine/src/oracle/caps.rs,
-  engine tree d8a4d29f): the conversion of a sampled floor to USDC `sampled_floor_usdc` (:55) and
-  the common support of the priced legs `overlap` (:89). The extraction is made from a copy of the
-  engine whose limb loops and leg passes run over index ranges and whose division loop is a
-  separate function (`TRUST.md`, scratch forms).
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Interface.OracleCaps
+
+/-!
+# Interface of two extracted functions of `oracle::caps`
+
+Interface of two extracted functions of `oracle::caps` (programs/engine/src/oracle/caps.rs,
+engine tree d8a4d29f): the conversion of a sampled floor to USDC `sampled_floor_usdc` (:55) and
+the common support of the priced legs `overlap` (:89). The extraction is made from a copy of the
+engine whose limb loops and leg passes run over index ranges and whose division loop is a
+separate function (`TRUST.md`, scratch forms).
+
+No extracted body: `Refines` states what the extracted functions return; the extracted code and the
+proofs that it satisfies it are kept outside this repository.
+-/
+
 @[expose] public section
 open Aeneas Aeneas.Std Result
 

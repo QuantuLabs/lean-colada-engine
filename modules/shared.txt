@@ -10,3 +10,23 @@ Shared.Interface.RetirementProof
 Shared.Headline.Hashes
 Shared.Headline.TerminalProof
 Shared.Headline.RetirementProof
+# The feed policy hash: equal preimages give equal inputs; equal results give equal inputs
+# or a digest collision.
+Shared.Headline.HashesPreimage
+# The shared models of the functions of Rust `core` the engine calls, with their characterisations;
+# tests/rustcore compares them with the Rust standard library.
+Shared.RustCore.Basic
+Shared.RustCore.Num
+Shared.RustCore.Convert
+Shared.RustCore.Option
+Shared.RustCore.Result
+Shared.RustCore.Cmp
+Shared.RustCore.Iter
+
+# validate_lifecycle of terminal_proof.rs on every input, at the release tree 5b65de6c.
+Shared.Spec.TerminalProofTotal
+Shared.Interface.TerminalProofTotal
+
+# The shared models of the mutable slice iterator (`iter_mut`, `enumerate`, `all`);
+# tests/rustcore compares them with the Rust standard library.
+Shared.RustCore.IterMut

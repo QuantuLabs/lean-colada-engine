@@ -1,13 +1,29 @@
 /-
-  Closed forms of the wide conversions of `Spec/ConvertM.lean` (`quote_e6_floor_wide`,
-  `atom_ratio_wide`, `atoms_debit_ceil_wide`, `atoms_payout_floor_wide`, `credited_quote_e6_wide`,
-  `cap_quote_wide`) on the argument ranges of the Rust (`u64` atoms and quotes, `u128` prices, wide
-  quotes below `2^256`), at the program candidate d8a4d29f: each value is the exact quotient,
-  rounded down for a quote value and a payout, rounded up for a debit; each refusal is named with
-  its condition. Proven on the specifications, without extracted code.
+Copyright (c) 2026 QuantuLabs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lean Colada Engine Contributors
 -/
+
 module
 public import Spec.ConvertWideM
+
+/-!
+# Closed forms of the wide conversions of `Spec/ConvertM.lean`
+
+Closed forms of the wide conversions of `Spec/ConvertM.lean` (`quote_e6_floor_wide`,
+`atom_ratio_wide`, `atoms_debit_ceil_wide`, `atoms_payout_floor_wide`, `credited_quote_e6_wide`,
+`cap_quote_wide`) on the argument ranges of the Rust (`u64` atoms and quotes, `u128` prices, wide
+quotes below `2^256`), at the program candidate d8a4d29f: each value is the exact quotient,
+rounded down for a quote value and a payout, rounded up for a debit; each refusal is named with
+its condition. Proven on the specifications, without extracted code.
+
+Rust source: `convert.rs` under `programs/engine/src` at commit d8a4d29f, as `Spec.ConvertWideM`
+gives it.
+
+Proven on the specification only; `Headline.AccountingMod` and `Headline.ConvertWide` state them on
+the extracted functions.
+-/
+
 @[expose] public section
 
 namespace RealSpec.ConvertWide
@@ -37,7 +53,8 @@ theorem scale_cases (d : Nat) :
   split <;> simp_all
 
 /-- A debit is the exact amount rounded up: `v` is the least number of atoms whose value at
-    `price` covers `quote` (`v · price · 10^6 ≥ quote · scale · 2^64`, and one atom less does not). -/
+    `price` covers `quote` (`v · price · 10^6 ≥ quote · scale · 2^64`, and one atom less does not).
+    -/
 theorem ceilDiv_spec {n d : Nat} (hd : 0 < d) :
     n ≤ ceilDiv n d * d ∧ ceilDiv n d * d < n + d := by
   unfold ceilDiv
@@ -163,7 +180,8 @@ theorem atomRatioWide_zero {q d s : Nat} (hs : collateralScale d = .ok s) :
   simp only [atomRatioWide, hs, bind, Except.bind, throw, throwThe, MonadExceptOf.throw,
     ite_true]
 
-/-- Below the envelope (`quote · scale < 2^192`): the pair `(quote · scale · 2^64, price · 10^6)`. -/
+/-- Below the envelope (`quote · scale < 2^192`): the pair `(quote · scale · 2^64, price · 10^6)`.
+    -/
 theorem atomRatioWide_ok {q p d s : Nat} (hp : p ≤ U128_MAX) (hs : collateralScale d = .ok s)
     (hz : p ≠ 0) (hq : q * s < 2 ^ 192) :
     atomRatioWide q p d = .ok (q * s * Q64, p * E6) := by
@@ -204,7 +222,8 @@ theorem atomsPayoutFloorWide_err {q p d : Nat} {e : MathError}
     (h : atomRatioWide q p d = .error e) : atomsPayoutFloorWide q p d = .error e := by
   rw [atomsPayoutFloorWide, h, err_bind]
 
-/-- The payout in atoms of a quote amount, rounded down: `⌊quote · scale · 2^64 / (price · 10^6)⌋`. -/
+/-- The payout in atoms of a quote amount, rounded down: `⌊quote · scale · 2^64 / (price · 10^6)⌋`.
+    -/
 theorem atomsPayoutFloorWide_ok {q p d s : Nat} (hp : p ≤ U128_MAX)
     (hs : collateralScale d = .ok s) (hz : p ≠ 0) (hq : q * s < 2 ^ 192) :
     atomsPayoutFloorWide q p d = .ok (q * s * Q64 / (p * E6)) := by
@@ -248,7 +267,8 @@ theorem openRequired_le (im : Nat) : openRequired im ≤ im * BPS := by
   omega
 
 theorem openPre_dec {im free d : Nat} {prices : PriceBoundsQ64} {e : MathError}
-    (hs : collateralScale d = .error e) : openPreHaircutRequirement im prices d free = .error e := by
+    (hs : collateralScale d = .error e) : openPreHaircutRequirement im prices d free =
+        .error e := by
   rw [openPreHaircutRequirement, hs, err_bind]
 
 /-- For a `u64` margin and a nonzero `u128` low price: the atoms are refused with
@@ -270,7 +290,8 @@ theorem openPre_eq {im free d s : Nat} {prices : PriceBoundsQ64} (hi : im ≤ U6
     omega
   have e1 : checkU256 (im * BPS) = .ok (im * BPS) :=
     checkU256_ok (Nat.le_trans hb (by unfold U64_MAX BPS U256_MAX; omega))
-  have e2 : divCeil (im * BPS) CF_BPS = .ok (openRequired im) := divCeil_ok (by unfold CF_BPS; omega)
+  have e2 : divCeil (im * BPS) CF_BPS = .ok (openRequired im) := divCeil_ok
+      (by unfold CF_BPS; omega)
   have e3 := atomsDebitCeilWide_ok hp hs hz hq
   rw [openPreHaircutRequirement, hs, ok_bind, e1, ok_bind, e2, ok_bind, e3, ok_bind]
   by_cases hw : U64_MAX < openAtoms im s prices.pLo
@@ -280,7 +301,8 @@ theorem openPre_eq {im free d s : Nat} {prices : PriceBoundsQ64} (hi : im ≤ U6
     by_cases hf : free < openAtoms im s prices.pLo
     · rw [ite_eq_left (show ceilDiv (openRequired im * s * Q64) (prices.pLo * E6) > free from hf),
         throw_eq, err_bind, ite_eq_left hf]
-    · rw [ite_eq_right (show ¬ ceilDiv (openRequired im * s * Q64) (prices.pLo * E6) > free from hf),
+    · rw [ite_eq_right (show ¬ ceilDiv (openRequired im * s * Q64)
+          (prices.pLo * E6) > free from hf),
         pure_eq, ite_eq_right hf]
       rfl
 
@@ -294,7 +316,8 @@ theorem loss_scale {loss s d : Nat} (hl : loss ≤ U64_MAX) (hs : collateralScal
   omega
 
 theorem finalDebit_dec {loss eligible d : Nat} {prices : PriceBoundsQ64} {e : MathError}
-    (hs : collateralScale d = .error e) : finalDebitPartition loss prices d eligible = .error e := by
+    (hs : collateralScale d = .error e) : finalDebitPartition loss prices d eligible =
+        .error e := by
   rw [finalDebitPartition, hs, err_bind]
 
 /-- When the debit rounded up fits in the eligible atoms: it is debited and the loss is covered in
@@ -331,7 +354,8 @@ theorem finalDebit_partial {loss eligible d s : Nat} {prices : PriceBoundsQ64} (
   dsimp only
   rw [ite_eq_right hd, pure_eq, ok_bind, ite_eq_right hd, quoteE6FloorWide_ok he hp hs hz, ok_bind,
     pure_eq, ok_bind, capQuoteWide_min hl,
-    ite_eq_right (show ¬ loss < min (eligible * prices.pLo * E6 / (s * Q64)) loss by omega), pure_eq]
+    ite_eq_right (show ¬ loss < min (eligible * prices.pLo * E6 / (s * Q64))
+        loss by omega), pure_eq]
 
 /-! ### `compose_confidence_bps` (convert.rs:17) -/
 
