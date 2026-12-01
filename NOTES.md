@@ -305,9 +305,10 @@ specification answers a value, and an input inside the premise.
   `put_u16`, `put_u32`, `put_i32`, `put_u64`, `put_i64` and `put_u128` write the little-endian
   bytes of their value (two's complement for the signed ones) through `put`, with the same stops.
 - `colada-shared`, `terminal_proof::validate_lifecycle`
-  (`Shared/Interface/TerminalProofTotal.lean`): it reads, in the order of its `||` chain and each only when every earlier
-  test passed, the market's byte 9, the runtime's byte 9, `runtime[360..362]`, the runtime's bytes
-  362 and 363, and the view's bytes 9 and 226; the first read past the end of its slice stops it.
+  (`Shared/Interface/TerminalProofTotal.lean`): it reads, in the order of its `||` chain and each
+  only when every earlier test passed, the market's byte 9, the runtime's byte 9,
+  `runtime[360..362]`, the runtime's bytes 362 and 363, and the view's bytes 9 and 226; the first
+  read past the end of its slice stops it.
   With at least 10, 364 and 227 bytes no read stops (`validateLifecycleTotal_of_le`); its caller
   `validate` requires exactly 576, 512 and 416 bytes.
 - `oracle::evidence` (`Interface/OracleEvidenceTotal.lean`, on the extraction of
@@ -367,23 +368,26 @@ specification answers a value, and an input inside the premise.
 
 ## Rounding properties of the specifications
 
-These are proven on the specifications, in `Props/`, `ColadaEngine/Proofs/` and, for the secure
-step at 006d4f53, `Spec/SecureCandidateM.lean`. The equality of each of these specifications to its
-extracted function is proven outside this repository; it is stated in `Interface/` for the secure
-step, the 38 `quote` functions and six `pnl` functions at 006d4f53 (`Interface/SecureStep.lean`,
+Proven on the specifications, in `Props/`, `ColadaEngine/Proofs/` and, for the secure step at
+006d4f53, `Spec/SecureCandidateM.lean`. The equality of a specification to its extracted function
+is proven outside this repository; it is stated in `Interface/` for the secure step, the 38
+`quote` functions and six `pnl` functions at 006d4f53 (`Interface/SecureStep.lean`,
 `Interface/Quote.lean`, `Interface/Policy.lean`, `Interface/QuoteExecution.lean`,
-`Interface/Pnl.lean`) and for the `funding` and `margin` functions
-(`Interface/Funding.lean`, `Interface/Margin.lean`), and not yet for the others.
+`Interface/Pnl.lean`) and for the `funding` and `margin` functions (`Interface/Funding.lean`,
+`Interface/Margin.lean`), and not for the others.
+
 - `spreadAmount_exact` (`Props/QuoteProps.lean`): for a `u64` price and up to 100 %
   (`bps ≤ 10^4`), the spread amount is `⌊price · bps / 10^4⌋`.
 - `quoteExecution_bounds` (`Props/QuoteExecProps.lean`): the mark is in `[1, u64::MAX]`, the total
   spread is in `[base, max(base, maxTotal)]`, a buyer's execution price is at least the mark and a
   seller's at most the mark.
-- These two are properties of the specifications of 8f7606dd (`Spec/Quote.lean`): `apply_spread` and
-  `quote_execution_parent_v1` changed at c28dc4d3. At d8a4d29f, their properties are the theorems of
-  `Headline/Quote.lean` (`apply_spread_buyer`, `apply_spread_seller`, `total_spread_bounds`).
-- `marginRequirementCeil_ceiling` (`ColadaEngine/Proofs/Margin.lean`): a returned margin requirement
-  `r` covers the margin owed, `r · 10,000 ≥ notional · rate`, and one atom less would not cover it.
+- The two above are properties of the specifications of 8f7606dd (`Spec/Quote.lean`):
+  `apply_spread` and `quote_execution_parent_v1` changed at c28dc4d3. At d8a4d29f their properties
+  are the theorems of `Headline/Quote.lean` (`apply_spread_buyer`, `apply_spread_seller`,
+  `total_spread_bounds`).
+- `marginRequirementCeil_ceiling` (`ColadaEngine/Proofs/Margin.lean`): a returned margin
+  requirement `r` covers the margin owed, `r · 10,000 ≥ notional · rate`, and one atom less would
+  not cover it.
 - `indexStep_invariant` (`ColadaEngine/Proofs/Funding.lean`): the funding index step creates and
   loses no funding: `index · 9000 + carry` grows by exactly `rate · slots`, and the carry stays
   between -9000 and 9000.
