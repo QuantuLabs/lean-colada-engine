@@ -427,3 +427,5 @@ Interface.EvidenceHelpers
 Spec.OracleEvidenceTotal
 Interface.OracleEvidenceTotal
 Spec.OracleEvidenceTotalWitness
+# The readers of oracle/liveness.rs on every input (program source 5b65de6c).
+Interface.LivenessTotal
