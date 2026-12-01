@@ -279,10 +279,15 @@ function stops, with the failure named. A total specification (`Spec/Stop.lean`)
 the way the Rust function stops (an overflow of a checked arithmetic operation, an index at or past
 the end of a slice or an array, a range index outside a slice), and agrees with the existing
 specification inside the premise; `Interface/Stop.lean` reads an extracted function against it (a
-value as the answer's value, the translation's failure for a stop). Each `Stops` structure states
-the outside of the premise, and each `…_total` theorem joins it to the existing `Refines`. Each
-total specification comes with inputs, closed by evaluation, on which it stops where the existing
-specification answers a value, and an input inside the premise.
+value as the answer's value, the translation's failure for a stop). That the translation fails this
+way at these operations is proven from the bodies of the translator's library (checked arithmetic
+of every scalar type, element reads and writes, range indices of slices), not assumed. The total
+specifications take the largest `usize` as a parameter, instantiated on the extractions with
+`Usize.max`, whose width the translation leaves to the platform (32 or 64 bits): they hold for both.
+Each `Stops` structure states the outside of the premise, and each `…_total` theorem joins it to
+the existing `Refines`. Each total specification comes with inputs, closed by evaluation, on which
+it stops where the existing specification answers a value, and an input inside the premise. Each
+point names the extraction its statements are proven on.
 
 - `secure` (`Interface/SecureStepTotal.lean`): `secure_reference_step_at`,
   `secure_reference_step`, `secure_breaker_allows_open_sides` and `secure_breaker_allows_open`.
@@ -290,89 +295,129 @@ specification answers a value, and an input inside the premise.
   reference price below `2^114` for the breaker. Outside them the step stops with an overflow at
   the first checked operation past `u128::MAX` (`rate * min(du, ds)`, `ref_q32 * num`,
   `ref_q32 + delta`), or at `Ord::clamp` when `ref_q32 - delta` is above
-  `min(ref_q32 + delta, P_MAX_Q32)`; the breaker stops with an overflow at
-  `|pq - ref_q32| * 10_000` or `500 * ref_q32`. Inside, the total specifications agree with
-  `Spec/SecureCandidateM.lean`.
+  `min(ref_q32 + delta, P_MAX_Q32)` (read as the translation's `assertionFailure`); the breaker
+  stops with an overflow at `|pq - ref_q32| * 10_000` or `500 * ref_q32`. Inside, the total
+  specifications agree with `Spec/SecureCandidateM.lean`, and `refines_of_total` recovers `Refines`
+  from the four statements. Proven on the extraction of program tree 006d4f53, with the two Rust
+  `core` bodies it supplies (`u128::abs_diff`, `RangeInclusive::contains`) as the existing
+  statement already uses them; `clamp` is the translator's library.
 - The stored secure reference (`Interface/SecureReferenceBound.lean`): a reference that the
   solvency decoder accepts or its encoder writes has a price at most `P_MAX_Q32`, the step keeps it
   so (the wrapper's rate 200 is below `2^55`), and such a price is below `2^114`: every stored
-  reference is inside the four premises (proven on the extractions, outside this repository). The
-  callers are in the wrapper, which passes the stored and the stepped reference (read in its
-  source); no theorem here is about the wrapper.
+  reference is inside the four premises. Proven on two extractions, the solvency codec at program
+  tree 14ee7551 (whose `state/accounts.rs` and `secure.rs` are those of 5b65de6c) and the secure
+  step's; both define the same Rust `core` function `RangeInclusive::contains` and cannot be
+  imported together, so the composition is the repository theorem `decoded_in_domain`, stated for
+  any two models of the two interfaces, each instantiated separately. The callers are in the
+  wrapper, which passes the stored and the stepped reference (read in its source); no theorem here
+  is about the wrapper.
 - `pnl::funded_signed_floor` (`Interface/FundedSignedFloorTotal.lean`): with a negative sign it
   stops with an overflow when `quotient + remainder` passes `u128::MAX` or equals `2^127`;
   otherwise it returns the quotient (with the remainder added and negated for a negative sign) read
   as an `i128` by an `as` cast, so a quotient at or above `2^127` reads as a negative number. Its
   caller `funded_net_and_capped` passes quotients with `quotient + 1 < 2^127` for every size up to
-  the funded cap, positive entry price and `u64` exit price (`callers_in_domain`).
+  the funded cap, positive entry price and `u64` exit price (`callers_in_domain`, on integers: the
+  expressions are those of the caller's proven statement, matched by reading, not composed into one
+  theorem with the extracted caller). Proven on the extraction of program tree 006d4f53 (the
+  function calls only the translator's library).
 - `exposure` (`Interface/ExposureReadTotal.lean`): `read_beta_limit_raw` and `beta_limit_quote_e6`
-  stop at the first byte read past the end of a slice that ends at or before `offset + 2`.
+  stop at the first byte read past the end of a slice that ends at or before `offset + 2`. Proven
+  on the extraction of program tree d8a4d29f; the two readers call only the translator's library.
 - `state::episode` (`Interface/EpisodeReadTotal.lean`): `read_array` stops with an overflow when
-  `offset + 32` passes `usize::MAX`.
+  `offset + 32` passes `usize::MAX`. Proven on the extraction of program tree d8a4d29f, no hand
+  body reached.
 - `state::matcher` (`Interface/MatcherPutTotal.lean`): `put` stops with an overflow when
   `offset + value.len()` passes `usize::MAX` and at the range index when that end is past the
   output; otherwise it writes the value's bytes at the offset and keeps every other byte.
   `put_u16`, `put_u32`, `put_i32`, `put_u64`, `put_i64` and `put_u128` write the little-endian
   bytes of their value (two's complement for the signed ones) through `put`, with the same stops.
+  Proven on the extraction of program tree 8f7606dd; the seven functions call only the
+  translator's library. The release profile checks integer overflow (`overflow-checks = true`), so
+  the translation's overflow stop is the Rust panic.
 - `colada-shared`, `terminal_proof::validate_lifecycle`
   (`Shared/Interface/TerminalProofTotal.lean`): it reads, in the order of its `||` chain and each
   only when every earlier test passed, the market's byte 9, the runtime's byte 9,
   `runtime[360..362]`, the runtime's bytes 362 and 363, and the view's bytes 9 and 226; the first
-  read past the end of its slice stops it.
-  With at least 10, 364 and 227 bytes no read stops (`validateLifecycleTotal_of_le`); its caller
-  `validate` requires exactly 576, 512 and 416 bytes.
-- `oracle::evidence` (`Interface/OracleEvidenceTotal.lean`, on the extraction of
-  `oracle/evidence.rs`): `membership_len`, `dual_decision`, `evidence`, `snapshot_matches`,
-  `layout`, `contributor_ring_slot` and `classic_live_depth` (`:307`, `:174`, `:189`, `:269`,
-  `:310`, `:369`, `:396`) fail outside their earlier domains as the Rust does: `arrayOutOfBounds`
-  for a byte read past the end of a record, a snapshot or an account, and for a row index of 10 or
-  more; `panic` for a ring past the end of the account (`contributor_ring_slot`); `integerOverflow`
-  when a row start or end passes `usize::MAX` (`layout`, `contributor_ring_slot`). A record or
-  snapshot too short for a `u64` field is refused with `InvalidInstructionData`, as the `?` on the
-  Rust reader does. `layout` and `classic_live_depth` hold on accounts of any length (an account
-  that `layout` accepts with at most 10 rows has at most 30,835 bytes, `layout_ok_length_le`).
-- `oracle::liveness` (`Interface/LivenessTotal.lean`; the same text at 8f7606dd and 5b65de6c):
-  `u16_at`, `u64_at`, `i64_at`, `u128_at` and `zero` (`:48`, `:53`, `:60`, `:65`, `:72`) answer the
-  value of `Interface/Liveness.lean` inside the slice; outside it `u16_at` stops with
-  `arrayOutOfBounds`, the other three readers with `integerOverflow` when the end of the range
-  passes `usize::MAX` and `panic` past the end of the slice, and `zero` with `panic` when `a..b` is
-  not a range inside the slice.
+  read past the end of its slice stops it. With at least 10, 364 and 227 bytes no read stops
+  (`validateLifecycleTotal_of_le`); its caller `validate` requires exactly 576, 512 and 416 bytes.
+  Proven on the extraction of colada-shared at edba36ea; the comparison
+  `runtime[360..362] != [6, 3]` uses the extraction's supplied body of `PartialEq<[U; N]> for [T]`,
+  as the existing statement does.
+- `oracle::evidence` (`Interface/OracleEvidenceTotal.lean`): `membership_len`, `dual_decision`,
+  `evidence`, `snapshot_matches`, `layout`, `contributor_ring_slot` and `classic_live_depth`
+  (`:307`, `:174`, `:189`, `:269`, `:310`, `:369`, `:396`) fail outside their earlier domains as the
+  Rust does: `arrayOutOfBounds` for a byte read past the end of a record, a snapshot or an account,
+  and for a row index of 10 or more; `panic` for a ring past the end of the account
+  (`contributor_ring_slot`); `integerOverflow` when a row start or end passes `usize::MAX`
+  (`layout`, `contributor_ring_slot`). A record or snapshot too short for a `u64` field is refused
+  with `InvalidInstructionData`, as the `?` on the Rust reader does. `layout` and
+  `classic_live_depth` hold on accounts of any length (an account that `layout` accepts with at
+  most 10 rows has at most 30,835 bytes, `layout_ok_length_le`). Proven on the extraction from the
+  program tree 88c321dd, whose `oracle/evidence.rs` is that of 5b65de6c byte for byte, with no hand
+  model added (the failures are read from the translator's library); the proofs inside the domains
+  reach the hand-written bodies of that extraction listed for `oracle::evidence` in section 4
+  (reader combinators, `Option` and slice comparisons, `u64::checked_shl`, `u64::count_ones`).
+  `layout` and `classic_live_depth` are proven on a second copy of the extraction, whose error code
+  and geometry reading are proven equal, function by function, to the first copy's. The instance
+  reads `usize::MAX` as `Usize.max` of the 64-bit target, `2^64 − 1`.
+- `oracle::liveness` (`Interface/LivenessTotal.lean`): `u16_at`, `u64_at`, `i64_at`, `u128_at` and
+  `zero` (`:48`, `:53`, `:60`, `:65`, `:72`) answer the value of `Interface/Liveness.lean` inside
+  the slice; outside it `u16_at` stops with `arrayOutOfBounds`, the other three readers with
+  `integerOverflow` when the end of the range passes `usize::MAX` and `panic` past the end of the
+  slice, and `zero` with `panic` when `a..b` is not a range inside the slice. Proven on the
+  extractions of 8f7606dd, whose text of these functions is that of 5b65de6c; `zero` reaches the
+  hand model of `Iterator::all` of that extraction (section 3).
 - `validate_degraded` and `carried_shape` (`oracle/liveness.rs:128`, `:87`) are proven on slices of
   512 bytes or more. Their only callers in the engine respect that domain: `classify` (`:167`) calls
   `validate_degraded` only on a slice that `header_valid` accepted, which has 512 bytes, and
   `validate_degraded` calls `carried_shape` on its own slice; `classify` is unchanged when either is
-  replaced by any function equal to it on slices of 512 bytes (proven on the extraction, outside
-  this repository).
+  replaced by any function equal to it on slices of 512 bytes. Proven on the extraction of
+  d8a4d29f, whose text from `carried_shape` to `classify` is that of 5b65de6c, reaching the hand
+  models listed for `oracle::liveness` (`Result::unwrap_or_else`, `[T] == [U; N]`,
+  `RangeInclusive::contains`, the array iterator, `Iterator::all`); the statement for
+  `carried_shape` uses a copy of the extracted `validate_degraded` with the call `carried_shape s`
+  as a parameter, proven equal to it by `rfl`. "Only callers" is read in the source of 5b65de6c:
+  over every `.rs` file of the program, each name appears once outside its definition, and both are
+  private functions of `oracle::liveness`.
 - `oracle::composite` (`Interface/OracleCompositeTotal.lean`): `Layout::row` and `Layout::ring_at`
   stop with an overflow when the offset is above `usize::MAX`; `a32`, `u16a`, `u64a` and `u128a`
   stop with an overflow at `at + n`, before the read; `membership_len` stops at byte 15 on fewer
-  than 16 bytes, and `facts` on an account shorter than the bytes it reads.
+  than 16 bytes, and `facts` on an account shorter than the bytes it reads. Proven on the extraction
+  of `oracle::composite` from the program candidate 88c321dd, whose `oracle/composite.rs` has the
+  git blob of 5b65de6c (b27358e1); its supplied bodies of Rust `core` functions are used as they
+  are, and their equality to the shared models of section 3 is not proven here.
 - `oracle::frontier` (`Interface/OracleFrontierTotal.lean`,
   `Interface/OracleFrontierWitnessTotal.lean`): `u16a` and `u32a` stop at the first index past the
   end; `u64a` stops with an overflow when `at + 8` is above `usize::MAX` and at `d[at..at + 8]` past
   the end; `validate_f1` below 253 bytes and `validate_o1` below 430 bytes follow their rules in
   order, each read past the end stopping; `validate_witness` below 302 bytes checks the witness
   header, format and reserved bytes, stops at `s[96..104]` below 104 bytes, checks the revision and
-  the index byte, and stops at `s[294..302]` when both pass.
+  the index byte, and stops at `s[294..302]` when both pass. Proven on the extraction of
+  `oracle::frontier` from 88c321dd, whose `oracle/frontier.rs` has the git blob of 5b65de6c
+  (2011d968); its supplied bodies (among them the equality of a slice with an array and
+  `slice::Iter::all`) are used as they are.
 - `oracle::admission` (`Interface/OracleAdmitTotal.lean`): `zero` stops with an overflow at
   `offset + len`; `canonical_ticker` on fewer than 325 bytes stops at `data[12..16]` under 16
   bytes, answers `false` for kinds 0 and 2 and above, and for kind 1 stops at byte 313 up to 313
-  bytes, then at the first range past the end, or answers `false`.
+  bytes, then at the first range past the end, or answers `false`. Proven on the extraction of
+  `oracle::admission` of 8f7606dd, census status "same" (`oracle/admission.rs` has the blob 1e12cfd2
+  at 88c321dd and 5b65de6c); its supplied bodies are used as they are.
 - `accounting::{ring, close, terminal}` (`Interface/RingPlanTotal.lean`,
   `Interface/RingDecreaseTotal.lean`): `apply_trader_ring_plan`,
   `apply_live_close_full_bucket_plan`, `apply_live_decrease_bucket_plan` and
   `apply_terminal_finalize_bucket_plan_vnext` stop at the write of the issue cell when a plan is
   enabled with an issue index of 50 or more; the decrease applier first refuses with
-  `InvalidArgument` a reduction of 0 or one that covers the size.
+  `InvalidArgument` a reduction of 0 or one that covers the size (section 5, item 162).
 - `num::u256` (`Interface/U256Total.lean`): `U256::bit` stops from index 256, at the read of the
-  limb `i / 64`.
+  limb `i / 64`. Proven on the extraction of `num::u256` of 8f7606dd, census status "same"; no
+  supplied body is reached.
 - `accounting::solvency` (`Interface/CrowdPremiumTotal.lean`): `crowd_premium_quote_e6_at` stops
   with an overflow at `other >> shift` from a credit shift of 128, where the shift is read (the
   zero certificate's test, reached when `certified` and the notional is below the floor, and the
   other side's count of a side in profit), and elsewhere answers as at shift 0; with a width
   divisor of 0 it stops with a division by zero at `u64::MAX / divisor`, where the width is
   computed, and elsewhere answers as `premiumAt`. `crowd_premium_quote_e6` passes the shift 0 and
-  the divisor 2, inside the domain (proven on the extraction, outside this repository).
+  the divisor 2, inside the domain (section 5, item 163).
 - `div_wide_digit` keeps its premise `high < divisor`; its answer from `0 < divisor ≤ high` is not
   stated ("What is not covered").
 
@@ -1991,47 +2036,9 @@ rows' statements). The decoder rows state acceptance through the byte layouts `f
 its translated body (the fee rate check and `validate_intrinsic`). The ring row fixes the returned
 bucket (`withSide_unique`) and says nothing about callers.
 
-Items 138 to 144 and 153 to 163 hold the statements on every input that the section "Functions on a
-length or no-overflow premise" lists; each item gives the extraction it is proven on and what that
-extraction supplies. Items 145 to 152 hold those of the section "The crowd premium with the
-program's closure".
-
-**138.** The secure reference step and the open breaker (`Spec/SecureStepTotal.lean`,
-`Interface/SecureStepTotal.lean`): the total specifications follow the Rust's order of evaluation on
-unbounded integers, the `Ord::clamp` stop read as the translation's `assertionFailure`;
-`refines_of_total` recovers `Refines` from the four statements. Proven on the extraction of program
-tree 006d4f53, with the two Rust `core` bodies it supplies (`u128::abs_diff`,
-`RangeInclusive::contains`) as the existing statement already uses them; `clamp` is the
-translator's library.
-
-**139.** The stored secure reference (`Interface/SecureReferenceBound.lean`): proven on two
-extractions, the solvency codec at program tree 14ee7551 (whose `state/accounts.rs` and `secure.rs`
-are those of 5b65de6c) and the secure step's. Both define the same Rust `core` function
-`RangeInclusive::contains` and cannot be imported together: the composition is the repository
-theorem `decoded_in_domain`, stated for any two models of the two interfaces, each instantiated
-separately.
-
-**140.** `funded_signed_floor` (`Spec/FundedSignedFloorTotal.lean`,
-`Interface/FundedSignedFloorTotal.lean`): proven on the extraction of program tree 006d4f53 (the
-function calls only the translator's library). `callers_in_domain` bounds, on integers, the two
-quotients `funded_net_and_capped` computes; the expressions are those of the caller's proven
-statement, matched by reading, not composed into one theorem with the extracted caller.
-
-**141.** The beta-limit readers (`Interface/ExposureReadTotal.lean`): proven on the extraction of
-program tree d8a4d29f; the two readers call only the translator's library.
-
-**142.** The episode reader (`Interface/EpisodeReadTotal.lean`): proven on the extraction of program
-tree d8a4d29f, no hand body reached.
-
-**143.** The matcher byte writers (`Interface/MatcherPutTotal.lean`): proven on the extraction of
-program tree 8f7606dd; the seven functions call only the translator's library. The release profile
-checks integer overflow (`overflow-checks = true`), so the translation's overflow stop is the Rust
-panic.
-
-**144.** `validate_lifecycle` (`Shared/Spec/TerminalProofTotal.lean`,
-`Shared/Interface/TerminalProofTotal.lean`): proven on the extraction of colada-shared at edba36ea;
-the comparison `runtime[360..362] != [6, 3]` uses the extraction's supplied body of
-`PartialEq<[U; N]> for [T]`, as the existing statement does.
+Items 162 and 163 complete two points of the section "Functions on a length or no-overflow
+premise", which gives the extraction behind each of the others; items 145 to 152 hold the
+extractions and hypotheses behind the section "The crowd premium with the program's closure".
 
 **145.** The interface of the premium with the closure (`Interface/CrowdPremiumClosure.lean`): a
 model is a model of `Interface.CrowdPremium` with a closure type, its `FnOnce` instance, the closure
@@ -2106,61 +2113,6 @@ modules, rest on `propext`, `Classical.choice` and `Quot.sound` or a subset of t
 no `sorryAx`, and no `sorry`, `admit`, declared axiom, `native_decide` or `implemented_by` in these
 files.
 
-**153.** The every-input statements of `oracle/evidence.rs` (`Interface/OracleEvidenceTotal.lean`)
-are proven on the extraction from the program tree 88c321dd, whose `oracle/evidence.rs` is that of
-5b65de6c byte for byte. They add no hand model: the failures outside the domains are read from the
-translator's library definitions; the proofs inside the domains reach the hand-written bodies of
-that extraction (reader combinators, `Option` and slice comparisons, `u64::checked_shl`,
-`u64::count_ones`), listed for `oracle::evidence` in section 4. `layout` and `classic_live_depth`
-are proven on a second copy of the same extraction, whose error code and geometry reading are proven
-equal, function by function, to the first copy's. No hypothesis, no opaque function.
-
-**154.** A `Stop` of `Spec/OracleEvidenceTotal.lean` names the translator's failure (`index`:
-`arrayOutOfBounds`, `range`: `panic`, `overflow`: `integerOverflow`); the instance reads
-`usize::MAX` as the extraction's `Usize.max` (the 64-bit target, `2^64 − 1`).
-
-**155.** The readers of `oracle/liveness.rs` (`Interface/LivenessTotal.lean`) are proven on the
-extractions of 8f7606dd, whose text of these functions is the text at 5b65de6c; `zero` reaches the
-hand model of `Iterator::all` of that extraction (section 3), unchanged.
-
-**156.** The statement that `classify` calls `validate_degraded` only on slices of 512 bytes is
-proven on the extraction of d8a4d29f, whose text from `carried_shape` to `classify` is the text at
-5b65de6c; it reaches the hand models of that extraction listed for `oracle::liveness`
-(`Result::unwrap_or_else`, `[T] == [U; N]`, `RangeInclusive::contains`, the array iterator,
-`Iterator::all`). The statement for `carried_shape` uses a copy of the extracted
-`validate_degraded` in which the call `carried_shape s` is a parameter, proven equal to the
-extracted function by `rfl`. "Only caller" is read in the source of 5b65de6c: over every `.rs` file
-of the program, `validate_degraded(` and `carried_shape(` each appear once outside their definition,
-and both are private functions of `oracle::liveness`.
-
-**157.** How a function stops (`Spec/Stop.lean`, `Interface/Stop.lean`): that the translation fails
-with `integerOverflow`, `arrayOutOfBounds` or `panic` at these operations is proven from the bodies
-of the translator's library (checked arithmetic of every scalar type, element reads and writes,
-range indices of slices), not assumed, and each statement is proven on the extracted body. The total
-specifications take the largest `usize` as a parameter, instantiated on the extractions with
-`Usize.max`, whose width the translation leaves to the platform (32 or 64 bits): they hold for both.
-
-**158.** The composite functions (`Spec/OracleCompositeTotal.lean`,
-`Interface/OracleCompositeTotal.lean`): `Stops` is proven on the extraction of `oracle::composite`
-from the program candidate 88c321dd, whose `oracle/composite.rs` has the git blob of 5b65de6c
-(b27358e1), with that extraction's instance of `Refines`. The supplied bodies of Rust `core`
-functions of that extraction are used as they are; their equality to the shared models of section 3
-is not proven here.
-
-**159.** The frontier readers and checks (`Spec/OracleFrontierTotal.lean`,
-`Interface/OracleFrontierTotal.lean` and the two witness files): proven on the extraction of
-`oracle::frontier` from 88c321dd, whose `oracle/frontier.rs` has the git blob of 5b65de6c
-(2011d968), with that extraction's instance of `Refines`. Its supplied bodies (among them the
-equality of a slice with an array and `slice::Iter::all`) are used as they are.
-
-**160.** `zero` and `canonical_ticker` (`Interface/OracleAdmitTotal.lean`): proven on the extraction
-of `oracle::admission` of 8f7606dd, census status "same" (`oracle/admission.rs` has the blob
-1e12cfd2 at 88c321dd and 5b65de6c), with that extraction's instance. Its supplied bodies are used as
-they are.
-
-**161.** `U256::bit` (`Interface/U256Total.lean`): proven on the extraction of `num::u256` of
-8f7606dd, census status "same", with that extraction's instance; no supplied body is reached.
-
 **162.** The ring plan writer and the bucket appliers on every plan (`Interface/RingPlanTotal.lean`,
 `Interface/RingDecreaseTotal.lean`): `RingStops` and `BucketStops` state them on the plans outside
 `Fits` (`arrayOutOfBounds` at the write of the issue cell); `decrease_total` adds the refusal of
@@ -2185,8 +2137,9 @@ The one caller, `crowd_premium_quote_e6`, makes the call with the shipped shift 
 inside the domain. The premise `high < divisor` of `div_wide_digit` is kept: its one caller,
 `div_wide`, does not call it when `high` is 0, stops with `divisionByZero` before the call when the
 divisor is 0, and otherwise calls it on `high % divisor` (proven with the extraction). The 160
-theorems of the modules added for items 157 to 163 and of their proofs rest on `propext`,
-`Classical.choice` and `Quot.sound` only.
+theorems of the modules added for `Spec/Stop.lean` and the total statements of the composite,
+frontier, admission, `U256::bit`, ring plan and crowd premium functions, with their proofs, rest
+on `propext`, `Classical.choice` and `Quot.sound` only.
 
 ### 6. Not covered
 
