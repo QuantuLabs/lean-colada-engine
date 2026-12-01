@@ -131,28 +131,49 @@ theorem persistedCells_some (topology mask present : Nat) (cells : List Bool)
   · rw [if_neg hr] at h
     exact ⟨hr, (Option.some.inj h).symm⟩
 
-set_option maxRecDepth 20000 in
 /-- A byte mask that names no cell outside the first `present` (1 to 3) is below `2 ^ present`. -/
 theorem mask_small (mask present : Nat) (hm : mask < 256) (h1 : 1 ≤ present) (h3 : present ≤ 3)
     (h : mask &&& (255 - allMask present) = 0) : mask < 2 ^ present := by
-  have k1 : ∀ v, v < 256 → v &&& (255 - allMask 1) = 0 → v < 2 := by decide
-  have k2 : ∀ v, v < 256 → v &&& (255 - allMask 2) = 0 → v < 4 := by decide
-  have k3 : ∀ v, v < 256 → v &&& (255 - allMask 3) = 0 → v < 8 := by decide
-  rcases (show present = 1 ∨ present = 2 ∨ present = 3 by omega) with rfl | rfl | rfl
-  · exact k1 mask hm h
-  · exact k2 mask hm h
-  · exact k3 mask hm h
+  have hall : allMask present = 2 ^ present - 1 := by unfold allMask; rw [Nat.min_eq_left h3]
+  rw [hall] at h
+  apply Nat.lt_pow_two_of_testBit
+  intro i hi
+  by_cases h8 : i < 8
+  · have k : ∀ n, n < 4 → ∀ j, j < 8 → n ≤ j → (255 - (2 ^ n - 1)).testBit j = true := by
+      decide
+    have := congrArg (fun x => x.testBit i) h
+    simp only [Nat.testBit_and, k present (by omega) i h8 hi, Bool.and_true,
+      Nat.zero_testBit] at this
+    exact this
+  · exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hm
+      (Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 8 ≤ i)))
 
 set_option synthInstance.maxSize 4096 in
-set_option synthInstance.maxHeartbeats 400000 in
-set_option maxRecDepth 20000 in
 /-- The decision behind the statements below, on every topology bit, mask below 8 and count of
     present cells from 1 to 3. -/
 theorem cells_table (s1 s2 : Bool) : ∀ p, p < 4 → ∀ m1, m1 < 8 → ∀ m2, m2 < 8 →
     (1 ≤ p ∧ ¬ refusedOf s1 m1 p ∧ ¬ refusedOf s2 m2 p ∧ cellsOf s1 m1 p = cellsOf s2 m2 p) →
     s1 = s2 ∧ m1 = m2 := by
-  unfold refusedOf allMask cellsOf
-  cases s1 <;> cases s2 <;> decide
+  intro p hp m1 hm1 m2 hm2 ⟨h1, r1, r2, hc⟩
+  have hp3 : p ≤ 3 := by omega
+  have hall : allMask p = 2 ^ p - 1 := by unfold allMask; rw [Nat.min_eq_left hp3]
+  unfold refusedOf at r1 r2
+  rw [hall] at r1 r2
+  suffices table : ∀ m1, m1 < 2 ^ p → ∀ m2, m2 < 2 ^ p → (s1 = true → m1 = 0) →
+      (s2 = true → m2 = 0) → (m1 ≠ 0 → m1 ≠ 2 ^ p - 1) → (m2 ≠ 0 → m2 ≠ 2 ^ p - 1) →
+      cellsOf s1 m1 p = cellsOf s2 m2 p → s1 = s2 ∧ m1 = m2 from
+    table m1 (mask_small m1 p (by omega) h1 hp3 (by rw [hall]; omega))
+      m2 (mask_small m2 p (by omega) h1 hp3 (by rw [hall]; omega))
+      (fun hs => Decidable.byContradiction fun hm =>
+        r1 (Or.inr (Or.inr (Or.inr (Or.inl ⟨hs, hm⟩)))))
+      (fun hs => Decidable.byContradiction fun hm =>
+        r2 (Or.inr (Or.inr (Or.inr (Or.inl ⟨hs, hm⟩)))))
+      (fun hm he => r1 (Or.inr (Or.inr (Or.inr (Or.inr ⟨hm, he⟩)))))
+      (fun hm he => r2 (Or.inr (Or.inr (Or.inr (Or.inr ⟨hm, he⟩)))))
+      hc
+  unfold cellsOf
+  rcases (show p = 1 ∨ p = 2 ∨ p = 3 by omega) with rfl | rfl | rfl <;>
+    cases s1 <;> cases s2 <;> decide
 
 /-- One encoding for each answer: two accepted inputs with the same number of present cells and
     the same persisted cells have the same topology bit and the same mask. -/
