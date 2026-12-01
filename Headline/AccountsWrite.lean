@@ -375,7 +375,9 @@ theorem write_u192_ok_iff (h : Refines m) (out : Slice Std.U8) (off : Std.Usize)
   obtain ⟨r, out', hx, hiff, herr⟩ := writes_ok_iff (h.write_u192 out off u)
   refine ⟨r, out', hx, hiff.trans ?_, herr⟩
   rw [habc]
-  simp [limbPieces, leBytes_length]
+  simp only [limbPieces, List.mapIdx_cons, mul_zero, add_zero, zero_add, mul_one, Nat.reduceAdd,
+    Nat.reduceMul, List.mapIdx_nil, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
+    leBytes_length, forall_eq]
   omega
 
 /-- A `U192VNext` written by `write_u192` at an offset whose 24 bytes are inside the output is
@@ -496,7 +498,8 @@ theorem encode_prefix_ok_iff (h : Refines m) (out : Slice Std.U8)
   have h3 : (vals hash.val).length = 32 := by rw [vals_length]; exact hash.property
   obtain ⟨r, out', hx, hiff, herr⟩ := writes_ok_iff (h.encode_prefix out market inc desc hash)
   refine ⟨r, out', hx, hiff.trans ?_, herr⟩
-  simp [prefixPieces, h1, h2, h3, leBytes_length]
+  simp only [prefixPieces, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, h1,
+    Nat.reduceAdd, leBytes_length, h2, forall_eq, h3]
   omega
 
 /-- `encode_prefix out market incarnation descriptor hash` on an output of at least 120 bytes
