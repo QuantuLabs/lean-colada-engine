@@ -585,7 +585,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `state/matcher.rs` | 755 | `i32_at` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.i32_at_total` | `FIX10/MatcherBytes.lean` |  |
 | `state/matcher.rs` | 760 | `u64_at` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.u64_at_total` | `FIX10/MatcherBytes.lean` |  |
 | `state/matcher.rs` | 765 | `i64_at` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.i64_at_total` | `FIX10/MatcherBytes.lean` |  |
-| `state/matcher.rs` | 770 | `u128_at` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecRW.u128_at_eq` | `RealEquiv/StateCodecRW.lean` |  |
+| `state/matcher.rs` | 770 | `u128_at` | Proven, on shared models of Rust `core` | `FIX10.MatcherBytes.u128_at_total` | `FIX10/MatcherBytes.lean` |  |
 | `state/matcher.rs` | 775 | `zeros` | Proven, on shared models of Rust `core` | `FIX9.MatcherZeros.zeros_total` | `FIX9/MatcherZeros.lean` |  |
 | `state/matcher.rs` | 781 | `header` | Proven, on shared models of Rust `core` | `RealEquiv.StateCodecMatcher.header_eq` | `RealEquiv/StateCodecMatcher.lean` |  |
 | `state/matcher.rs` | 798 | `put` | Proven | `DOM3.MatcherStops.put_total` | `DOM3/MatcherStops.lean` |  |
