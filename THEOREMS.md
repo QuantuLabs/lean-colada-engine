@@ -2055,7 +2055,7 @@ unless an entry names a model of the extraction.
 [`Shared/Headline/RetirementProof.lean`](Shared/Headline/RetirementProof.lean); each namespace is
 `Shared.Headline.` and the file's name; source commit edba36ea, whose `programs/shared/src` is the
 same git tree as at 5b65de6c; Rust crate `colada-shared`, `hashes`, `terminal_proof`,
-`retirement_proof`. `NOTES.md`, section 7, gives what these statements rest on.
+`retirement_proof`. `NOTES.md`, section 6, gives what these statements rest on.
 - `inputs_eq_of_preimage_eq` (`HashesPreimage`): `feed_policy_hash`'s parts with the same
   concatenated bytes, computed with generations of the same length, come from the same five inputs;
   `preimage_eq_of_generation_split`: without the length premise, a generation byte moved into the

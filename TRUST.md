@@ -137,4 +137,4 @@ with the Rust standard library (section 5). The engine's own tests are in the pr
 - Charon and Aeneas themselves (section 3).
 
 `NOTES.md`, section "What is not covered", gives every other limit. The crate `colada-shared` is
-covered by `NOTES.md`, section 7.
+covered by `NOTES.md`, section 6.
