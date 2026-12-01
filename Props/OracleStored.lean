@@ -68,11 +68,33 @@ theorem ageOk_live_stored (published oldest slot policyAge : Nat)
 theorem fromFlag_flag (m : Mode) : fromFlag (flag m) = m := by
   cases m <;> rfl
 
-set_option maxRecDepth 20000 in
 /-- On a byte, the flag reads `VoluntaryStored` exactly when bit 7 is set. -/
 theorem fromFlag_stored_iff (f : Nat) (hf : f < 256) :
     fromFlag f = .voluntaryStored ↔ 128 ≤ f := by
-  have key : ∀ v, v < 256 → (v &&& 128 = 0 ↔ v < 128) := by decide
+  have key : ∀ v, v < 256 → (v &&& 128 = 0 ↔ v < 128) := by
+    intro v hv
+    have t128 : ∀ i, (128 : Nat).testBit i = decide (7 = i) := fun i => by
+      rw [show (128 : Nat) = 2 ^ 7 from rfl, Nat.testBit_two_pow]
+    constructor
+    · intro h0
+      show v < 2 ^ 7
+      apply Nat.lt_pow_two_of_testBit
+      intro i hi
+      by_cases h7 : i = 7
+      · subst h7
+        have := congrArg (fun x => x.testBit 7) h0
+        simp only [Nat.testBit_and, t128, decide_true, Bool.and_true, Nat.zero_testBit] at this
+        exact this
+      · exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hv
+          (Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 8 ≤ i)))
+    · intro hl
+      apply Nat.eq_of_testBit_eq
+      intro i
+      simp only [Nat.testBit_and, t128, Nat.zero_testBit]
+      by_cases h7 : i = 7
+      · subst h7
+        rw [Nat.testBit_lt_two_pow (show v < 2 ^ 7 from hl), Bool.false_and]
+      · rw [decide_eq_false (Ne.symm h7), Bool.and_false]
   unfold fromFlag EXTENDED_FRESHNESS_FLAG
   by_cases h : f &&& 0x80 = 0
   · rw [if_pos h]
