@@ -6,15 +6,25 @@
 // integer function, the edge inputs (0, ±1, MIN, MAX, MAX - 1, powers of two ±1, the exact
 // failure boundaries) and 200 inputs of a fixed linear congruential generator, with the result
 // the standard library returns. Standard library only, built with overflow checks on so that an
-// overflow panics as in the program's release profile:
+// overflow panics as in the program's release profile.
+// The committed file was produced by rustc 1.98.0 (88d9e12ae 2026-08-18), host
+// aarch64-apple-darwin, with the commands below, and these commands reproduce it byte for byte
+// (its digest is in scripts/expected/vectors.sha256, which scripts/check.sh checks):
 //
+//   rustc --version | grep -q '^rustc 1\.98\.0 (88d9e12ae ' || echo 'not rustc 1.98.0 (88d9e12ae)'
 //   rustc -O -C overflow-checks=on tests/rustcore/gen.rs -o .lake/rustcore-gen
 //   .lake/rustcore-gen > tests/rustcore/vectors.tsv
+//   shasum -a 256 -c scripts/expected/vectors.sha256
 //
 // One line per call: `function<TAB>input<TAB>...<TAB>result`, where the result is `ok v` (a
 // value, `true` or `false` included), `some v`, `none`, `err` (`Err` of a conversion) or
 // `panic`. Regenerating the file is optional: the comparison reads the committed vectors.
 // The models that take closures or instances have their vectors in `gen_adt.rs`.
+//
+// The sign of a random signed input is the low bit of the generator's next value, which
+// alternates; a sample takes four values, so the 200 random inputs of `unsigned_abs`,
+// `saturating_abs`, `signum`, `i128::checked_neg`, `i128::checked_shl` and the conversions from
+// `i128` are all negative. The nonnegative inputs of these functions are the edge inputs.
 
 use std::convert::TryFrom;
 use std::panic;

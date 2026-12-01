@@ -199,7 +199,8 @@ def branchWrite (r : core.result.Result U64 U64) : Result String := do
   | .Break (.Err e) => .ok s!"(Err({e.val}), -)"
   | .Break (.Ok n) => nomatch n
 
-/-- `?` on an `Option<u64>` in a function that returns `Some(v / 2)`. -/
+/-- `?` on an `Option<u64>` in a function that returns `Some(v / 2)`. Of the 218
+`option.question` lines, the one `none` line reaches `from_residual`. -/
 def question (o : Option U64) : Result (Option U64) := do
   let cf ← RustCore.core.option.Option.Insts.CoreOpsTry_traitTry.branch o
   match cf with

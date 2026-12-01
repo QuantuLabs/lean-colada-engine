@@ -8,11 +8,16 @@
 // written and the predicate are the fixed functions below, written the same way in
 // `tests/rustcore/CompareIterMut.lean`. Inputs: every slice over a small alphabet up to length 3,
 // edge values, and 200 slices of the linear congruential generator of `gen.rs` with another seed.
-// Standard library only:
+// Standard library only.
+// The committed file was produced by rustc 1.98.0 (88d9e12ae 2026-08-18), host
+// aarch64-apple-darwin, with the commands below, and these commands reproduce it byte for byte
+// (its digest is in scripts/expected/vectors.sha256, which scripts/check.sh checks):
 //
+//   rustc --version | grep -q '^rustc 1\.98\.0 (88d9e12ae ' || echo 'not rustc 1.98.0 (88d9e12ae)'
 //   rustc --edition 2021 -O -C overflow-checks=on tests/rustcore/gen_itermut.rs \
 //     -o .lake/rustcore-gen-itermut
 //   .lake/rustcore-gen-itermut > tests/rustcore/vectors_itermut.tsv
+//   shasum -a 256 -c scripts/expected/vectors.sha256
 //
 // One line per call: `function<TAB>slice<TAB>k<TAB>ok <result>`, the slice as `-` (empty) or
 // `a,b,c`, the result printed with `{:?}`:
