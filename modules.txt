@@ -423,3 +423,5 @@ Spec.CapsHelpers
 Interface.CapsHelpers
 Spec.MemberFlags
 Interface.MemberFlags
+Spec.FeedDepthRows
+Interface.FeedDepthRows
