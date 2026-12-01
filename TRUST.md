@@ -50,22 +50,6 @@ direction, 0 on a rewritten form and 0 not proven.
   a hand-written model" of the census (0 at 5b65de6c). A body written by hand for a function of
   Rust's `core` library is allowed in the proven columns only when it is proven equal to the one
   shared model of that function (section 3).
-- **The no-sorry gate** (2026-12-01, on the same builds). A program loads every module of the
-  private overlay with a build, with the modules of this repository they import and their private
-  parts, and collects the axioms of every declaration (theorems, definitions, instances, private and
-  generated declarations), on two sides: the overlay as built against 6bf0e76 (741 modules, 62,693
-  declarations) and the overlay of the merged statements (1,564 modules, 107,282 declarations). The
-  only axioms reached are `propext`, `Classical.choice` and `Quot.sound`, no build log of these
-  modules holds a `sorry` warning, and no cited theorem of the census imports a module that failed
-  to load (6 of the first side: `Equiv.EngineCaps`, `Equiv.EngineDisc2`, `Equiv.EngineMargin`,
-  `Equiv.EngineSolv`, `Equiv.ProgFunded`, `Equiv.ProgFundingMain`, and 23 modules reached only
-  through them) or a build older than its source (4 on the first side). 18 modules of this
-  repository that the first side loads changed after 6bf0e76 in their comments and docstrings only:
-  with both left out, each file is the same token for token, and a docstring is stored apart from
-  the declaration it documents. The overlay of the merged statements was built against this
-  repository at ad4fac9, with the files of the last two merges; the later changes of this tree are
-  in comments, docstrings, line breaks, the scope of linter options and heartbeat budgets, and the
-  place of one `open` (`Headline/Session.lean`), not in a declaration.
 
 A reader of this repository alone checks that the headline theorems follow from the `Refines`
 statements and that the properties hold for the specifications. The overlay checks the Lean
