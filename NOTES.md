@@ -1419,9 +1419,10 @@ statement about them is added to `Interface/`.
 
 **69.** `RefinesLayout` and `RefinesLiveDepth` (`Interface/OracleEvidence.lean`) read an error as
 its code (every refusal of the two functions is `InvalidAccountData`) and `Geometry` as the record
-of its field values. Their domains: at most 10 rows in all and an account of at most 10 MiB for
-`layout`; an account of 651 bytes to 10 MiB whose bytes 649 and 650 add up to at most 10 for
-`classic_live_depth`.
+of its field values. Their domains: at most 10 rows in all (`layout` indexes `Geometry::rows` with
+the row count `n + s`) and an account of at most 10 MiB, the Solana maximum, which keeps the byte
+cursor inside `usize`, for `layout`; an account of 651 bytes to 10 MiB whose bytes 649 and 650 (the
+counts it passes to `layout`) add up to at most 10 for `classic_live_depth`.
 
 **70.** Oracle caps, route, admission and liveness at d8a4d29f: `MathError` is read as `MathErr`
 (`Interface/RouteActivation.lean`); an `i64` read from bytes as its 64 bits in
@@ -1431,280 +1432,174 @@ of its field values. Their domains: at most 10 rows in all and an account of at 
 past its end); `classify` and `t2` on every slice. The 16 rules of `validate_degraded` are the
 `need` checks of `Spec.OracleLiveness.validateDegraded` in the Rust's order.
 
-71. **Margin account codec at d8a4d29f.** `MarketMarginVNext::encode` (`state/accounts.rs:328`),
-   `decode` (`:359`) and `validate_intrinsic` (`:409`) are proven on the extraction `MmCodec` of
-   the margin codec at edba36ea (the engine tree of d8a4d29f), copied by namespace, with the
-   model of `Option::and_then` of section 3; no other text is changed. `Interface/MarginCodec.lean`
-   also restates `free_user_atoms_total` (`:393`, already proven with `accounting::pool`) on this
-   extraction. It reads a margin through all its fields (`Margin` of `Spec/MarginCodecM.lean`: the
-   lifecycle as its discriminant, each 32-byte key as its byte values, every other field as its
-   value), the bytes of `encode` and the input of `decode` as their byte values, and an error as
-   its code (`InvalidAccountData` `2^32 + 2`, `ArithmeticOverflow` `2^32 + 3`). The statements
-   hold on every margin and every input slice: no panic, no failed arithmetic check. `view_shaped`
-   and `view_inj` say that the reading is one to one onto the values a `MarketMarginVNext` can
-   hold, so that the round trips of `Headline/MarginCodec.lean` are equalities of accounts. The
-   layout of the specification is `@[irreducible]`: the proofs unfold it explicitly.
+**71.** Margin account codec at d8a4d29f, from its extraction at edba36ea (the engine tree of
+d8a4d29f) with the model of `Option::and_then` of section 3: `Interface/MarginCodec.lean` states
+`MarketMarginVNext::encode`, `decode` and `validate_intrinsic`, and restates
+`free_user_atoms_total` on this extraction. A margin is read through all its fields (`Margin` of
+`Spec/MarginCodecM.lean`: the lifecycle as its discriminant, each 32-byte key as its byte values,
+every other field as its value), bytes as their values, an error as its code (`InvalidAccountData`
+`2^32 + 2`, `ArithmeticOverflow` `2^32 + 3`). The statements hold on every margin and input slice
+(no panic, no failed arithmetic check); `view_shaped` and `view_inj` make the reading one to one
+onto the values a `MarketMarginVNext` can hold, so the round trips of `Headline/MarginCodec.lean`
+are equalities of accounts.
 
-72. **Owner bucket codec at d8a4d29f.** `OwnerBucketTraderVNext::encode_with_role`
-   (`state/accounts.rs:1027`), `encode` (`:1017`), `encode_cross` (`:1022`), `decode_with_role`
-   (`:1087`), `decode` (`:1077`), `decode_cross` (`:1082`), `write_u64_array` (`:1348`) and
-   `read_u64_array` (`:1268`) are translated from their own extraction at edba36ea (from the
-   bucket's encoders and decoders, `-sequential`, no engine function opaque). After Aeneas, the
-   post-processing renames the four call sites of `Option::ok_or` and `Try::branch` on a mutable
-   borrow in the byte writers to the two models of section 3 that carry a backward function,
-   replaces the reader's loop by the hand model of section 4 (the ring reader), and joins the
-   alternatives of nested match patterns and re-indents, tokens unchanged.
-   `Interface/BucketCodec.lean` reads a bucket through all its 22 fields (`Bucket` of
-   `Spec/BucketCodecM.lean`: each key as its byte values, each ring as its 50 values, every other
-   field as its value), the role as its value, the bytes as their values and an error as its
-   code. The statements hold on every bucket, role, input slice and offset. Where the 400 bytes of
-   a ring fit inside the slice (`offset + 400` at most its length, as the codec calls the ring
-   functions, at offsets 224 and 624 of 1,136 bytes), the reader returns the 50 values and the
-   writer writes the ring; otherwise both return `InvalidAccountData`, and the slice the writer
-   returns holds the bytes of its `(length - offset) / 8` first cells at the offset, every other
-   byte unchanged.
+**72.** Owner bucket codec at d8a4d29f, from its own extraction at edba36ea (no engine function
+opaque): the call sites of `Option::ok_or` and `Try::branch` on a mutable borrow in the byte writers
+are renamed to the two models of section 3 with a backward function, and the reader's loop is
+replaced by the hand model of section 4 (the ring reader). `Interface/BucketCodec.lean` reads a
+bucket through all its 22 fields (each key as its byte values, each ring as its 50 values), and
+states the three encoders, the three decoders, `write_u64_array` and `read_u64_array` on every
+bucket, role, slice and offset. Where the 400 bytes of a ring fit inside the slice (as the codec
+calls them, at offsets 224 and 624 of 1,136 bytes), the reader returns the 50 values and the writer
+writes the ring; otherwise both return `InvalidAccountData`, and the writer's slice holds the bytes
+of its `(length - offset) / 8` first cells at the offset, every other byte unchanged.
 
-73. **Account byte writers, readers and checks at d8a4d29f.** `write_bytes`, `write_u8`,
-   `write_u16`, `write_i16`, `write_u32`, `write_u64`, `write_i64`, `write_u128`, `write_i128`,
-   `write_array32`, `write_u192`, `encode_header`, `encode_prefix`, `read_i16`, `read_i64`,
-   `read_i128`, `read_u192`, `require_zero`, `decode_header` and `U192VNext::is_zero`
-   (`state::accounts`) are translated from their own extraction at edba36ea (the engine tree of
-   d8a4d29f, unmodified; `--start-from` on the 20, `-sequential`, no opaque function). After
-   Aeneas, the four calls of `Option::ok_or` and `Try::branch` on a mutable borrow (the
-   `get_mut(..).ok_or(InvalidAccountData)?` of `write_bytes` and `write_u8`, through which every
-   other writer goes) are renamed to the two hand models of section 3 that carry a backward
-   function; no other text is changed. The 20 are proven for every input, and
-   `Interface/AccountsWrite.lean` states them as follows.
-   - A writer is stated by the bytes of the output after the call: `putAll` of its pieces
-     (offset, bytes) on the bytes of the output (`Spec/AccountsWrite.lean`), the pieces written
-     in order up to the first one that does not fit. A writer of several pieces (`write_u192`,
-     `encode_header`, `encode_prefix`) that meets a piece that does not fit leaves the pieces
-     before it written, as the Rust does. The answer is `Ok` when every piece fits and
-     `InvalidAccountData` otherwise; a writer never panics. A number is written as its
-     little-endian bytes, a signed number as those of its two's complement.
-   - A reader is stated with `ReadsAt`, as the readers of item 46: its value when its bytes are
-     inside the input, `InvalidAccountData` otherwise. `read_i16`, `read_i64` and `read_i128`
-     return the number whose two's complement is the little-endian value of their bytes.
-   - `U192VNext` is abstract and read through its three limbs, least significant first, as in
-     item 46; `write_u192` and `read_u192` are stated with the limbs, `U192VNext::is_zero` by
-     whether the three limbs are 0.
-   - `require_zero` and `decode_header` are stated by their specifications `requireZero` and
-     `decodeHeader`, on every input, refusals included.
-   - The error of the extraction is read as in the other `Interface/` files (for example
-     `Interface/Exposure.lean`): `Custom(n)` as `n`, the built-in variants as `2^32` plus their
-     number, `InvalidAccountData` as `2^32 + 2`.
-   The headline theorems (`Headline/AccountsWrite.lean`) are derived from these statements only;
-   six of them also take a model of `Interface/AccountsRead.lean` (the readers proven at
-   8f7606dd, item 8) and state that its readers read back what these writers wrote.
+**73.** Account byte writers, readers and checks of `state::accounts` at d8a4d29f (20 functions,
+from their own extraction at edba36ea, no opaque function; the four calls of `Option::ok_or` and
+`Try::branch` on a mutable borrow in `write_bytes` and `write_u8`, through which every writer goes,
+renamed to the two hand models of section 3 with a backward function), stated for every input by
+`Interface/AccountsWrite.lean`:
+- a writer by the bytes of the output: its pieces written in order up to the first one that does not
+  fit (`putAll`), the pieces before it left written, as the Rust does; `Ok` when every piece fits,
+  `InvalidAccountData` otherwise; no panic; numbers little-endian, signed ones in two's complement;
+- a reader with `ReadsAt`, as in item 46; `U192VNext` abstract, read through its three limbs;
+- `require_zero` and `decode_header` by their specifications, refusals included; errors read as in
+  the other `Interface/` files (`Custom(n)` as `n`, the built-in variants as `2^32` plus their
+  number).
 
-74. `Interface/OracleFrontier.lean`. A byte string is read as the list of its byte values; a rule
-   (`&'static str`) as the `Rule` of the specification whose name it is (`ruleStr`), an answer
-   `Result<(), Rule>` through `toR`; the records `F1Facts` and `O1Facts` field by field (`readF1`,
-   `readO1`), the model's record types being fields of the model. The specification reads a byte
-   past the end as 0 (`l[i]!`); the statements use the readers only inside the data, and state
-   `validate_f1`, `validate_o1` and `validate_witness` on snapshots of at least 253, 430 and 302
-   bytes (the largest offset each reads, plus one), which the 512-byte snapshot that
-   `validate_frontier` passes to the first two satisfies.
+Six headline theorems also take a model of `Interface/AccountsRead.lean` (the readers proven at
+8f7606dd, item 8) and state that its readers read back what these writers wrote.
 
-75. `F1Rules`, `O1Rules`, `WitnessRules` and `F1Guarantees` (`Props/OracleFrontier.lean`) are
-   named conjunctions, written out in their definitions; the headline theorems use the names.
+**74.** `Interface/OracleFrontier.lean` reads a byte string as the list of its byte values, a rule
+(`&'static str`) as the `Rule` whose name it is (`ruleStr`), an answer through `toR`, and the
+records `F1Facts` and `O1Facts` field by field (their types are fields of the model). The
+specification reads a byte past the end as 0 (`l[i]!`); the statements use the readers only inside
+the data and state `validate_f1`, `validate_o1` and `validate_witness` on snapshots of at least
+253, 430 and 302 bytes, which the 512-byte snapshot that `validate_frontier` passes to the first two
+satisfies. `F1Rules`, `O1Rules`, `WitnessRules` and `F1Guarantees` (`Props/OracleFrontier.lean`)
+are named conjunctions, written out in their definitions.
 
-76. `Interface/OracleEvidence.lean`. Errors are read as in item 3 of this section (every refusal of
-   `oracle/evidence.rs` is `InvalidAccountData`, `2^32 + 2`, except the stale band of `evidence`,
-   `OrderStalePrice`, `Custom(111)`, and the short snapshot of `contributor_ring_slot`,
-   `InvalidInstructionData`, `2^32 + 1`). The error of `classic_converter_leg` has its own type,
-   `ConverterRefusal` (`Account`, `Price`). A slice or a `[u8; 32]` is read as the list of its byte
-   values. The extracted records `ClassicConverter`, `ConverterLeg`, `ConverterRefusal` and
-   `Geometry` are types of the model with readings `conv`, `leg`, `refusal` and `geom` into the
-   specification's records; the interface does not constrain these readings, and the instance of the
-   extraction reads each field as the value it holds.
+**76.** `Interface/OracleEvidence.lean`: every refusal of `oracle/evidence.rs` is
+`InvalidAccountData`, `2^32 + 2`, except the stale band of `evidence` (`OrderStalePrice`,
+`Custom(111)`) and the short snapshot of `contributor_ring_slot` (`InvalidInstructionData`,
+`2^32 + 1`); `classic_converter_leg` has its own error type, `ConverterRefusal`. Slices and
+`[u8; 32]` are read as their byte values. The records `ClassicConverter`, `ConverterLeg`,
+`ConverterRefusal` and `Geometry` are types of the model with readings `conv`, `leg`, `refusal` and
+`geom`; the interface does not constrain these readings, and the instance reads each field as the
+value it holds.
 
-77. Domains. `dual_descriptor`, `compact_dlmm_descriptor`, `classic_converter_at`,
-   `classic_converter_leg` and `degraded_converter` are stated for every input; `membership_len` on
-   descriptors of 16 bytes or more and `dual_decision` on records of 8 bytes or more (both index the
-   bytes directly); `evidence` and `snapshot_matches` on records of 80 bytes or more and snapshots
-   of 472 bytes or more; `contributor_ring_slot` on the first `n` rows of the geometry with `n` at
-   most 10 (the length of `Geometry::rows`) and each of these rows' rings (the 944 bytes from the
-   row's start) inside the account, the bytes it slices. The statements of the degraded converter
-   and the ring slot are the separate propositions `RefinesDegraded` and `RefinesRingSlot`, which
-   the headline theorems about them take as an argument, next to the eight fields of `Refines`.
+**77.** Domains of `Interface/OracleEvidence.lean`: `dual_descriptor`, `compact_dlmm_descriptor`,
+`classic_converter_at`, `classic_converter_leg` and `degraded_converter` on every input;
+`membership_len` on descriptors of 16 bytes or more and `dual_decision` on records of 8 bytes or
+more (both index the bytes directly); `evidence` and `snapshot_matches` on records of 80 bytes or
+more and snapshots of 472 bytes or more; `contributor_ring_slot` on the first `n` rows of the
+geometry, `n` at most 10, with each row's ring (944 bytes from the row's start) inside the account.
+The statements of the degraded converter and the ring slot are separate propositions
+(`RefinesDegraded`, `RefinesRingSlot`), taken as arguments by the headline theorems about them.
 
-78. `layout` and `classic_live_depth`: `RefinesLayout` is stated on at most 10 rows in all (`layout`
-   indexes `Geometry::rows` with the row count `n + s`) and accounts of at most 10 MiB, the Solana
-   maximum, which keeps its byte cursor inside `usize`; `RefinesLiveDepth` on accounts of 651 bytes
-   to 10 MiB whose bytes 649 and 650 (the counts it reads directly and passes to `layout`) add up to
-   at most 10.
+**79.** The 11 functions of `accounting/mod.rs` at d8a4d29f
+(`validate_maintenance_liquidation_vnext`, `require_same_binding`, `LiveLiabilityCandidate::store`
+and eight error constructors), on one extraction from the copy of section 4, item 6, with the opaque
+list of item 48. The declarations it shares with item 48's extraction are checked to be the same
+text by a script, not by Lean; `margin_requirement_ceil` and its proof are those kept with the
+extraction. `Interface/AccountingMod.lean` reads an `EngineError` as a code (`Custom(c)` as `c`, the
+five built-in variants as `2^32 + 0..4`); a margin through the four fields the binding check reads;
+a solvency account through its six live liability fields and its 24 other fields, which together
+determine it (`solvency_ext`); the equity as an integer, the requirement as a natural number.
 
-79. **The 11 functions of `accounting/mod.rs` at d8a4d29f.**
-   `validate_maintenance_liquidation_vnext`, `require_same_binding`, `LiveLiabilityCandidate::store`
-   and the eight error constructors are proven on one extraction, taken with `--start-from` on the
-   11, with `-sequential` and the `--opaque` list of section 5, item 48 (the account encoders,
-   `apply_trader_ring_plan`, `checked_bucket_claim_total`), from the copy of section 4, item 6
-   (Charon 303 MB, Aeneas 217 MB, no refused body). The overlay keeps of it only the declarations
-   that the conversions' extraction of item 48 does not hold (21), and resolves every other name to
-   that extraction: the 68 declarations they share are checked to be the same text (the script that
-   compares the two extractions: 87 declarations of the new extraction are the text of the union,
-   its 5 referenced library functions are modelled), so `quote_e6_floor_wide` and `try_u64` keep
-   their proofs (`try_u64_ge`). `margin_requirement_ceil` is the text of the private overlay, and
-   its proof is the one of the private overlay. `Interface/AccountingMod.lean` reads an
-   `EngineError` as a code (`Custom(c)` as `c`, the five built-in variants as `2^32 + 0..4`, as in
-   the private overlay); a margin account through its market, market incarnation, collateral
-   descriptor and descriptor hash (the four fields the binding check reads); a solvency account
-   through its six live liability fields (of the same type as a candidate's six fields) and its 24
-   other fields, which together determine it (`solvency_ext`). The equity is read as an integer, the
-   requirement as a natural number.
+**80.** `validate_vault_ledger` has its own model (`LedgerModel` in `Interface/AccountingMod.lean`):
+a margin read as the `Margin` of `Spec/OpenAllocation.lean`, the answer against `marketFree`. Its
+instance is the extraction of the live liability at d8a4d29f with the reading and the equality
+proven there (`rdG`, `ledger_refines`). That extraction and the one of item 3 declare the same
+top-level instance, so no module imports both: the two instances and their axiom checks are in
+separate modules.
 
-80. **`validate_vault_ledger` on its own.** `Interface/AccountingMod.lean` states it with a model of
-   its own (`LedgerModel`): a margin account read as the `Margin` of `Spec/OpenAllocation.lean` (its
-   recognized raw atoms and its seed, allocated user, backing and payable claim atoms among its
-   fields), the answer against `marketFree`. The instance is the extraction `Live` at d8a4d29f, with
-   the reading and the equality of the private overlay (`rdG`, `ledger_refines`), proven before this
-   contribution and checked up to date before use (`lake build --no-build`). The extractions `Live`
-   and that of item 3 both declare the top-level instance `instDiscriminantMathErrorIsize`, so no
-   module imports both: the two instances and their axiom checks are in separate modules.
+**81.** Record codecs of `state::{episode, matcher}` at d8a4d29f (`Interface/EpisodeCodec.lean`,
+`Interface/MarketCodec.lean`, `Interface/RuntimeCodec.lean`): the Rust `encode(&self, out: &mut
+[u8; N])` of the market and runtime records is extracted as a function from the old array to the
+new one, and is stated to return, whatever the old array, the bytes of the record read. Records are
+read through `view` (each `[u8; K]` as its byte values, unsigned integers as their values, signed
+ones as the value of their two's-complement bits), stated injective and fitting the Rust types of
+the fields. `MatcherError::VNextAccountLength`, `VNextAccountDiscriminator`, `VNextAccountVersion`
+and `VNextAccountReserved` are `Custom(40)` to `Custom(43)`.
 
-81. **Record codecs of `state::{episode, matcher}` at d8a4d29f.** `Interface/EpisodeCodec.lean`,
-   `Interface/MarketCodec.lean` and `Interface/RuntimeCodec.lean`. The Rust
-   `encode(&self, out: &mut [u8; N])` of the market and runtime records is extracted as a function
-   from the old array to the new one; the statements say that it returns, whatever the old array,
-   the bytes of the record read. Each record is read through `view`, with every `[u8; K]` as its
-   byte values, every unsigned integer as its value and every signed integer as the value of its
-   two's-complement bits (`Spec.CodecBytes.leValue` of its little-endian bytes); the statements
-   include that `view` is injective and that every record read fits the Rust types of its fields.
-   The matcher errors `MatcherError::VNextAccountLength`, `VNextAccountDiscriminator`,
-   `VNextAccountVersion` and `VNextAccountReserved` are `Custom(40)` to `Custom(43)`.
+**82.** The eight moves of `cross` at d8a4d29f, both ways (`Interface/CrossM.lean`), on the
+extraction with the two encoders opaque (section 4): a bucket is read through the four fields the
+moves read and write (`bucket`) and the rest (`keepB`), an allocation through its status and four
+numbers (`alloc`) and the rest (`keepA`); the instance sets `keepB` and `keepA` to the account with
+the fields read set to 0 (and the status to `Ready`). `Refines` asks that the two readers of an
+account determine it and that the fields read are at most `u64::MAX`; the instance proves all four
+for the extracted types, so they are not hypotheses. The status is the five-variant
+`Spec.CrossM.Status`. The instance takes no hypothesis (axioms `propext`, `Classical.choice`,
+`Quot.sound`).
 
-82. **The eight moves of `cross` at d8a4d29f, both ways (`Interface/CrossM.lean`).** A bucket is
-   read through the four fields the moves read and write (`bucket`: free atoms, deployed basis,
-   sequence, revision) and through the rest of its fields (`keepB`); an allocation through its
-   status and four numbers (`alloc`) and the rest (`keepA`). In the overlay, `keepB` and `keepA` are
-   the account with the fields read set to 0 (and the status to `Ready`). `Refines` asks that the
-   two readers of an account determine it (`bucket_ext`, `alloc_ext`) and that the fields read are
-   at most `u64::MAX` (`bucket_lt`, `alloc_lt`); the overlay proves all four for the extracted
-   types, so they are not hypotheses. Error codes are read as in item 3 (`Custom(c)` reads `c`,
-   `InvalidInstructionData` reads `2^32 + 1`); the status of an allocation is the five-variant
-   `Spec.CrossM.Status`, read variant by variant. The model is the extraction of `cross` at d8a4d29f, the two
-   encoders opaque (section 4). The instance takes no hypothesis: `#print axioms` lists only
-   `propext`, `Classical.choice` and `Quot.sound`.
+**83.** The four conversions to `ProgramError` at d8a4d29f (`Interface/ProgramError.lean`) are
+compiled only with the feature `solana`: their extraction is of the engine source with that feature,
+with a stand-alone manifest whose lock file pins `solana-program-error` 3.0.1; it has no refused
+body, no hand model and no opaque function. `ProgramError` is that crate's type as the translator
+reads it (26 variants, `Custom` carrying a `u32`), read variant by variant (`Prog`), as is
+`EngineError` (`Eng`); both readers are one to one for the extracted types (`eng_inj`, `prog_inj`).
+The number of a `ColadaError` or `MatcherError` variant is its discriminant (`e as u32`). The
+instance takes no hypothesis.
 
-83. **The four conversions to `ProgramError` at d8a4d29f (`Interface/ProgramError.lean`).** The
-   conversions (`error.rs:171`, `:197`, `:204`, `:236`) are compiled only with the feature `solana`.
-   Their extraction is of the engine source as it is at d8a4d29f with that feature, a stand-alone
-   `Cargo.toml` (a `[workspace]` stanza carrying the workspace lints) and a `Cargo.lock` that pins
-   `solana-program-error` 3.0.1, read offline from the local registry, started from
-   `colada_engine::error`; it has no refused body, no hand model and no opaque function.
-   `ProgramError` is the type of `solana-program-error` 3.0.1 as the translator reads it (26
-   variants, `Custom` carrying a `u32`). `Interface/ProgramError.lean` reads it variant by variant
-   (`Prog`), and `EngineError` variant by variant (`Eng`, with the codes of item 3); both readers
-   are one to one, which the overlay proves for the extracted types (`eng_inj`, `prog_inj`). The
-   number of a `ColadaError` or `MatcherError` variant is its discriminant (`e as u32`), as in
-   `Interface/Error.lean`. The instance takes no hypothesis (axioms `propext`, `Classical.choice`
-   and `Quot.sound` only).
+**84.** `wide` alone at d8a4d29f (`Interface/NetWide.lean`): the model is a copy of the extraction
+with its namespace renamed and nothing else changed (compared by `diff`); the instance takes no
+hypothesis.
 
-84. **`wide` alone at d8a4d29f (`Interface/NetWide.lean`).** The model is a copy of the extraction
-   in the private overlay with its namespace renamed and nothing else changed (checked by `diff`).
-   The
-   instance repeats on it the lemmas of the private overlay that prove `wide` (`wide_spec` and its
-   arithmetic lemmas), and takes no hypothesis (axioms `propext`, `Classical.choice` and
-   `Quot.sound` only).
+**85.** The eight moves of `cross` with their two encoders at d8a4d29f (`Interface/CrossMEnc.lean`):
+the encoders' checks on the fields the moves never write are read on the rest of each account
+(`bucketOk`: collateral decimals in `6..=9`, mint shape in `1..=3`, five keys other than 32 zero
+bytes; `allocKeysOk`: six keys other than 32 zero bytes); the allocation's status rule is
+`Spec.CrossMEnc.statusOk`. The model is one extraction at d8a4d29f, in the source form of item 87,
+with no opaque function; its definitions are those of the extraction of item 82 and of the two
+encoders' extractions (compared by a script), but for two length constants nothing uses. The
+instance rests on the hypotheses of items 86 and 87.
 
-85. **The eight moves of `cross` with their two encoders at d8a4d29f (`Interface/CrossMEnc.lean`).**
-   The encoders' checks on the fields the moves never write are read on the rest of each account:
-   `bucketOk` (collateral decimals in `6..=9`, mint shape in `1..=3`, five keys other than 32 zero
-   bytes) and `allocKeysOk` (six keys other than 32 zero bytes); the allocation's status rule is
-   `Spec.CrossMEnc.statusOk`, on the fields the moves read; `InvalidAccountData` reads `2^32 + 2`.
-   The model is one extraction: Charon and Aeneas (`-sequential`) run once at d8a4d29f, in the
-   source form of section 5, item 87, from the eight functions of `cross`, with no opaque function,
-   so that `CrossBucketVNext::encode` and `CrossAllocationVNext::encode` come with their helpers
-   (Charon 249 MB, Aeneas 135 MB); `Funs.lean` is post-processed as the private overlay says
-   (`read_discriminant` qualified). Its definitions are, one for one, those of the extraction of
-   `cross` at d8a4d29f and of the extractions of the two encoders, source comments aside (compared by a script),
-   but for the two length constants `CROSS_*_VNEXT_LEN`, which nothing it extracts uses. The proofs
-   of the two encoders and the proofs of section 5, item 82 are copied onto it with their namespaces
-   renamed, and built unchanged. The instance (axioms `propext`, `Classical.choice` and `Quot.sound`
-   only) rests on the two hypotheses of the next items.
+**86.** Hypothesis of section 5, item 85: the hand model of `RangeInclusive::contains`, the only
+library function of the extraction without a definition, called twice by
+`CrossBucketVNext::encode`; the zero-key checks use `PartialEqArray.eq` of the Aeneas library.
 
-86. **Hypothesis of section 5, item 85: the hand model of `RangeInclusive::contains`.** The hand
-   model, the only library function of the extraction without a definition, is called twice by
-   `CrossBucketVNext::encode`; the zero-key checks use `core.array.equality.PartialEqArray.eq` of
-   the Aeneas library.
+**87.** Hypothesis of section 5, item 85: the form of `state::cross`, in which the five status
+checks of `CrossAllocationVNext::encode` are moved into `#[inline]` helpers with the same
+expressions in the same order; the rest of the source is that of d8a4d29f. The equivalence with the
+Rust is by reading.
 
-87. **Hypothesis of section 5, item 85: the form of `state::cross`.** The extraction is made from a
-   rewritten source form in which the five status checks of `CrossAllocationVNext::encode` are moved
-   into `#[inline]` helper functions, with the same expressions in the same order; the rest of the
-   engine source is that of d8a4d29f. The equivalence with the Rust is by reading.
+**88.** The sampled collateral path of `oracle::route` with its `caps` callees at d8a4d29f
+(`Interface/RouteRestCaps.lean`): the model is that of `Interface/RouteRest.lean`, and `Refines`
+adds `floorUsdc` and `overlap`, the latter on the pair of legs the route passes. A leg support is
+read with numbers (`supp`), a refusal of the callees' specification as `InvalidAccountData`
+(`orBad`). `Spec/RouteRestCapsM.lean` restates the definitions of the callees' specification word
+for word so that the repository builds on its own; the instance checks them equal by `rfl`. The
+model is one extraction at d8a4d29f, in the source form of item 89, with no opaque function; its
+definitions are those of item 47's extraction and of the callees' extraction (compared by a script),
+and its library models those of section 3 and of items 90 and 91. The instance rests on the three
+hypotheses of items 89 to 91.
 
-88. **The sampled collateral path of `oracle::route` with its `caps` callees at d8a4d29f
-   (`Interface/RouteRestCaps.lean`).** The model is that of `Interface/RouteRest.lean`; `Refines`
-   adds two fields on its callees `floorUsdc` and `overlap`, the latter on the pair of legs the
-   route passes (`oracle/route.rs:266`, `:296`). A leg support is read with numbers (`supp`), and a
-   refusal of the callees' specification (`none`) as `InvalidAccountData` (`orBad`, `2^32 + 2`).
-   `Spec/RouteRestCapsM.lean` restates the definitions `Support`, `point`, `meet`, `real`,
-   `sampledSet`, `common`, `short`, `overlap` and `sampledFloorUsdc` word for word, so that the
-   repository builds on its own; the overlay checks by `rfl` that the definitions it copied
-   are the same. The model is one extraction: Charon and Aeneas run once at d8a4d29f, in the source
-   form of section 5, item 89, from the eight functions of `oracle::route` that the private overlay
-   starts from, with no opaque function, so that `caps::sampled_floor_usdc` and `caps::overlap` come
-   with their helpers and closure types; `Funs.lean` is post-processed as the private overlay says
-   (`read_discriminant` qualified, a bound variable `error` renamed `error1`). Its definitions are,
-   one for one, those of the private overlay (whose hand models of the two callees are items 2 and 3
-   of section 4) and of the extraction of the two callees, source comments aside (compared by a
-   script). Its hand models of library functions are those of the private overlay (section 3), with
-   the two of the next items. The proofs of the two callees and the proofs of the private overlay
-   are copied onto it with their namespaces renamed, and built unchanged. The instance (axioms
-   `propext`, `Classical.choice` and `Quot.sound` only) rests on the three hypotheses of the next
-   items.
+**89.** Hypothesis of section 5, item 88: the form of `oracle::caps`, in which the limb loops of
+`sampled_floor_usdc` run over index ranges, its division loop over `wide.iter_mut.rev` is a new
+function `div_limbs` running `k = 4 − t` for `t` in `0..5` with the same body, and the closure
+`real` of `overlap` (`count`, two `any`, `fold`) is four index loops over the legs that skip the
+`POINT` legs, in the same order. The equivalence with the Rust is by reading.
 
-89. **Hypothesis of section 5, item 88: the forms of the two callees.** The extraction is made from
-   a rewritten source form of `oracle::caps`: the limb loops of `sampled_floor_usdc` run over index
-   ranges, and its division loop over `wide.iter_mut.rev` is a new function `div_limbs` whose loop
-   runs `k = 4 − t` for `t` in `0..5` with the same body; the closure `real` of `overlap`, with its
-   `count`, two `any` and `fold`, is four index loops over the legs that skip the `POINT` legs, in
-   the same order. The rest of the engine source is that of d8a4d29f. The equivalence with the Rust
-   is by reading.
+**90.** Hypothesis of section 5, item 88: the hand model of `u128::pow`, called by
+`sampled_floor_usdc`.
 
-90. **Hypothesis of section 5, item 88: the hand model of `u128::pow`** of the overlay, called by
-   `sampled_floor_usdc`.
+**91.** Hypothesis of section 5, item 88: the hand model of `Option::is_none_or`, called by
+`overlap`.
 
-91. **Hypothesis of section 5, item 88: the hand model of `Option::is_none_or`** of the same file,
-   called by `overlap`.
-
-92. **The Open fee and its two callers at d8a4d29f, both ways.** `candidate_open_pool_fee`,
-   `candidate_open_allocation_with_pool_fee` and `candidate_increase_allocation_with_pool_fee`
-   (`accounting::position`) are proven against `Spec/OpenFee.lean` on every input. Refusals are
-   included, each with its code (`Interface/OpenFee.lean`).
-   - **The fee.** `candidate_open_pool_fee` is proven on the extraction of item 48, where it calls
-     the conversions proven there.
-   - **The extraction of the two callers.** It was taken with `--start-from` on the three
-     functions, `-sequential` and the opaque list of item 48, from the copy of section 4, item 6:
-     Charon 309 MB, Aeneas 332 MB, no refused body. The post-processing renames 7 `FnOnce`
-     implementations (rule 5).
-   - **The assembled model.** The declarations this extraction adds to that of item 48 are copied
-     word for word into its namespace. Two checks come first. Each shared declaration must be the
-     same text: 95 are shared, `candidate_open_pool_fee` among them; 6 differ, the library functions
-     this extraction leaves external and item 48 models (section 3). And the extraction must be the
-     union of the two, declaration for declaration (128 declarations). A script that compares the
-     text of the declarations makes both checks, not Lean.
-   - **An unused declaration.** The extraction also declares the default method
-     `Iterator::rposition` as an `opaque` constant with no body. No declaration refers to it.
-   - **The calls inside the callers.** `require_same_binding`, `validate_vault_ledger` and
-     `candidate_open_allocation` are handled with the lemmas of item 40. `validate_position_shape`
-     is handled with those of the extraction of `candidate_increase_position` (item 49). Both sets
-     are copied onto the private overlay, after a check that the extracted text is the same.
-   - **What the interface reads.** `Interface/OpenFee.lean` reads a margin as item 40 does
-     (`Margin`, `idG`), plus its creator fee share (`share`). It reads a trader bucket as item 40
-     does (`Bucket`, `idT`). It reads a position through the fields its shape check reads (`pos`)
-     and its allocated atoms (`posAlloc`). The binding test is a field of the model (`same`), whose
-     instance is the test the Rust makes. A fee candidate is read as its margin, its bucket and its
-     four amounts (`rdO`: the charge in quote units, the debit, the protocol atoms and the creator
-     atoms). `Keeps` states that the candidate keeps the margin's and the bucket's other fields and
-     the creator share. An `EngineError` is read as a code: `Custom(c)` as `c`, the five other
-     variants as `2^32 + 0..4`.
-   - **Two checks left out of the specification.** The Increase makes two checked operations that
-     the specification does not have, and the proof shows that neither ever fails. The subtraction
-     of the allocation from the bucket's free atoms cannot fail once the allocation is at most the
-     free atoms. The position's allocated atoms plus the allocation cannot fail once the bucket's
-     allocated atoms are the position's and the bucket's checked add has passed.
+**92.** The Open fee and its two callers at d8a4d29f, both ways (`Interface/OpenFee.lean`, against
+`Spec/OpenFee.lean`, on every input, refusals with their codes). `candidate_open_pool_fee` is proven
+on the extraction of item 48. The two callers come from their own extraction from the copy of
+section 4, item 6, with the opaque list of item 48; its declarations are copied into item 48's
+namespace after a script, not Lean, checks that each shared declaration is the same text (the 6 that
+differ are library functions item 48 models, section 3) and that the result is the union of the two.
+It also declares `Iterator::rposition` as an `opaque` constant with no body, to which no declaration
+refers. The calls inside the callers are handled with the lemmas of items 40 and 49, copied after a
+text check. A margin is read as in item 40 plus its creator fee share, a position through the fields
+its shape check reads and its allocated atoms, a fee candidate as its margin, bucket and four
+amounts (`rdO`); the binding test is a field of the model (`same`). The Increase makes two checked
+operations the specification does not have (the allocation from the free atoms; the position's
+allocated atoms plus the allocation); the proof shows that neither ever fails.
 
 93. **The program source f1d121a7 and its extractions.** The five planners `plan_live_close`,
    `plan_live_close_full`, `plan_live_decrease` (`accounting/close.rs`),
