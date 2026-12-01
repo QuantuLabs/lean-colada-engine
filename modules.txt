@@ -487,3 +487,15 @@ Interface.OracleFeedDepthDomain
 Headline.OracleFeedDepthDomain
 Headline.OracleFeedDepthSnapshot
 Headline.OracleFeedDepthSnapshotZero
+
+# Lane dom3: secure reference step and open breaker, funded_signed_floor, the beta-limit readers, the episode reader and the matcher byte writers on every input, at the program's release tree 5b65de6c. Spec.Stop and Interface.Stop are byte-identical to lane dom's copies (par/dom 8835f3d): list them once.
+Spec.Stop
+Interface.Stop
+Spec.SecureStepTotal
+Interface.SecureStepTotal
+Interface.SecureReferenceBound
+Spec.FundedSignedFloorTotal
+Interface.FundedSignedFloorTotal
+Interface.ExposureReadTotal
+Interface.EpisodeReadTotal
+Interface.MatcherPutTotal
