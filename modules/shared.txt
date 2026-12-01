@@ -13,3 +13,12 @@ Shared.Headline.RetirementProof
 # The feed policy hash: equal preimages give equal inputs; equal results give equal inputs
 # or a digest collision.
 Shared.Headline.HashesPreimage
+# The shared models of the functions of Rust `core` the engine calls, with their characterisations;
+# tests/rustcore compares them with the Rust standard library.
+Shared.RustCore.Basic
+Shared.RustCore.Num
+Shared.RustCore.Convert
+Shared.RustCore.Option
+Shared.RustCore.Result
+Shared.RustCore.Cmp
+Shared.RustCore.Iter
