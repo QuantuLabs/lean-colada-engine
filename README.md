@@ -12,11 +12,11 @@ the two proven columns, its domain or what its theorem leaves unstated.
 | Column | Functions |
 |---|---:|
 | Proven | 246 |
-| Proven, on shared models of Rust `core` | 294 |
+| Proven, on shared models of Rust `core` | 295 |
 | For a stated domain | 1 |
 | Under a stated hypothesis | 0 |
 | On a hand-written model | 0 |
-| One direction | 2 |
+| One direction | 1 |
 | On a rewritten form | 0 |
 | Not proven | 0 |
 | **Total** | **543** |
@@ -29,7 +29,7 @@ the two proven columns, its domain or what its theorem leaves unstated.
   `core` library, which the translator does not translate, through bodies written by hand that are
   each proven equal to the one shared model of that function, or through the shared model itself
   (`Shared/RustCore/`); the shared models are compared with the Rust standard library on test
-  vectors, not proven equal to it (294 of the 294 rows rest only on compared models).
+  vectors, not proven equal to it (295 of the 295 rows rest only on compared models).
 - For a stated domain: the cited theorem holds on a stated domain (a length, a bound), the domain is
   named with the row below, and no theorem gives the result outside it or proves that every caller
   respects it.
@@ -68,9 +68,8 @@ still proven equal to it.
   test vectors, not proven equal to it.
 - The one row outside the two proven columns: `degraded_close_price` (accounting/close.rs:883),
   stated when a secure reference is given (`Some`); the branch without one is not stated.
-- The two rows in the column "One direction": `advance_trader_ring` (accounting/ring.rs:34) and
-  `classic_live_depth_row` (oracle/evidence.rs:413); `COVERAGE.md` names what each theorem leaves
-  unstated.
+- The one row in the column "One direction": `advance_trader_ring` (accounting/ring.rs:34);
+  `COVERAGE.md` names what its theorem leaves unstated.
 - Whether a specification is the right rule.
 - Statements that take another function's answer as a hypothesis, opaque encoders, rewritten loops
   and specifications of functions no longer in the program: `NOTES.md`, section "What is not
