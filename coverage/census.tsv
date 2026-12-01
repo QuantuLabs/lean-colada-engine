@@ -403,7 +403,7 @@ state/accounts.rs	359	MarketMarginVNext::decode	core models	yes	P7.MmDecAll.deco
 state/accounts.rs	393	MarketMarginVNext::free_user_atoms_total	core models	yes	P7.MmVal.free_refines	P7/MmVal.lean	
 state/accounts.rs	409	MarketMarginVNext::validate_intrinsic	core models	yes	P7.MmVal.validate_refines	P7/MmVal.lean	
 state/accounts.rs	437	JointObservationVNext::encode	core models	yes	FIX7.SolvCodec.jo_encode_total	FIX7/SolvCodec.lean	
-state/accounts.rs	467	JointObservationVNext::decode	one direction		RXB.InstSolvProg.jo_refines	RXB/InstSolvProg.lean	the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields
+state/accounts.rs	467	JointObservationVNext::decode	core models	yes	FIX7.SolvCodec.jo_decode_total	FIX7/SolvCodec.lean	
 state/accounts.rs	502	JointObservationVNext::is_zero	plain		RXB.InstSolvProg.jo_checks	RXB/InstSolvProg.lean	
 state/accounts.rs	507	JointObservationVNext::validate_common	core models	yes	RXB.InstSolvProg.jo_checks	RXB/InstSolvProg.lean	
 state/accounts.rs	541	MarketSolvencyVNext::encode	one direction		RXB.InstSolvProg.refines	RXB/InstSolvProg.lean	the refusal follows the validators' answers; the inputs the validators refuse are not stated in the cited fields
