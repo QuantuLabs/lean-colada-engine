@@ -608,7 +608,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 284 of 2
 | `state/orders.rs` | 394 | `zero` | Proven, on shared models of Rust `core` | `P3.OrdIW.zero_eq` | `P3/OrdIW.lean` |  |
 | `state/orders.rs` | 402 | `put16` | Proven | `FIX9.OrdersBytes.put16_total` | `FIX9/OrdersBytes.lean` |  |
 | `state/orders.rs` | 407 | `put64` | Proven | `FIX9.OrdersBytes.put64_total` | `FIX9/OrdersBytes.lean` |  |
-| `state/orders.rs` | 412 | `put_i64` | Proven | `P3.OrdIW.put_i64_eq` | `P3/OrdIW.lean` |  |
+| `state/orders.rs` | 412 | `put_i64` | Proven | `FIX9.OrdersBytes.put_i64_total` | `FIX9/OrdersBytes.lean` |  |
 | `state/orders.rs` | 417 | `put32` | Proven | `P3.OrdIW.put32_eq` | `P3/OrdIW.lean` |  |
 | `state/orders.rs` | 422 | `get16` | Proven | `P3.OrdIW.get16_eq` | `P3/OrdIW.lean` |  |
 | `state/orders.rs` | 431 | `get64` | Proven | `P3.OrdIW.get64_eq` | `P3/OrdIW.lean` |  |
