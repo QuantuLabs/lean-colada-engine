@@ -251,7 +251,7 @@ oracle/composite.rs	81	a32	core models	yes	DOM.Comp.a32_total	DOM/Comp.lean
 oracle/composite.rs	85	u16a	core models	yes	DOM.Comp.u16a_total	DOM/Comp.lean	
 oracle/composite.rs	89	u64a	core models	yes	DOM.Comp.u64a_total	DOM/Comp.lean	
 oracle/composite.rs	93	u128a	core models	yes	DOM.Comp.u128a_total	DOM/Comp.lean	
-oracle/composite.rs	98	classify_degraded	core models	yes	RXC.C5.CompClassEq.classify_degraded_eq	RXC/C5/CompClassEq.lean	
+oracle/composite.rs	98	classify_degraded	core models	yes	FIX10.CompClassify.classify_degraded_total	FIX10/CompClassify.lean	
 oracle/composite.rs	115	component_span_ok	core models	yes	RXC.C5.CompSpan.component_span_ok_eq	RXC/C5/CompSpan.lean	
 oracle/composite.rs	137	snapshot_age_ok	core models	yes	RXC.C5.CompAge.snapshot_age_ok_eq	RXC/C5/CompAge.lean	
 oracle/composite.rs	163	conversion_feed_id	core models	yes	RXC.C5.CompMisc.conversion_feed_id_eq	RXC/C5/CompMisc.lean	
