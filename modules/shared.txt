@@ -10,3 +10,4 @@ Shared.Interface.RetirementProof
 Shared.Headline.Hashes
 Shared.Headline.TerminalProof
 Shared.Headline.RetirementProof
+Shared.RustCore.IterMut
