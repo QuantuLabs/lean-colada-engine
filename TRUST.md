@@ -67,6 +67,9 @@ these compared models. `NOTES.md`, section 3, lists each model.
   of the census has a hand-written engine body in its chain (`NOTES.md`, section 4).
 - The choices made in the `Interface/` statements (abstract account types, opaque encoders,
   hypotheses on callees) are listed in `NOTES.md`, section 5.
+- Lean module descriptions that cite this file for the hand model of the `U256` limb loops, or for
+  the copies of the source with rewritten loops ("scratch forms"), refer to `NOTES.md`, section 4
+  (items 6 and 17).
 
 ## 6. Differential tests
 
