@@ -436,3 +436,4 @@ Interface.RingPlanTotal
 Interface.OracleAdmitTotal
 Spec.CrowdPremiumTotal
 Interface.CrowdPremiumTotal
+Interface.RingDecreaseTotal
