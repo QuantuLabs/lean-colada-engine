@@ -805,7 +805,9 @@ is its extraction; the library functions they reach are the copies of section 3.
 
 **115.** The width of `usize`: Aeneas models `usize` with `System.Platform.numBits` bits (32 or
 64). The overflow cases of `feed_depth_row(s)`, the ring rows, `layout_module` and `layout_row` are
-stated against `Usize.max` and proven for both widths.
+stated against `Usize.max` without fixing the width (`Interface/FeedDepthRows.lean`,
+`Interface/RingRows.lean`, `Interface/ModuleRow.lean`, `Interface/LayoutRow.lean`). An instance
+that fixes the width says so: the instance of `oracle::evidence` reads `usize::MAX` as `2^64 − 1`.
 
 **116.** A panic of the specification reads as Aeneas's failure (`Interface.RingRows.RefinesX`: an
 index panic as `arrayOutOfBounds`, an integer overflow as `integerOverflow`, a slice range outside
