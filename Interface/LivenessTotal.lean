@@ -92,4 +92,33 @@ theorem Total.zero_inside (h : Total m) (s : Slice Std.U8) (a b : Std.Usize)
   rw [ite_eq_left (show a.val ≤ b.val ∧ b.val ≤ s.val.length from ⟨hab, hb⟩)] at hz
   exact hz
 
+/-- Inside the slice, `Total` gives the value of `i64_at` that `Interface.Liveness.Refines`
+    states. -/
+theorem Total.i64_at_inside (h : Total m) (s : Slice Std.U8) (o : Std.Usize)
+    (ho : o.val + 8 ≤ s.val.length) :
+    ∃ x, m.i64_at s o = ok x ∧ x.bv.toNat = leNum (s.val.slice o.val (o.val + 8)) := by
+  have hu := h.i64_at s o
+  have hl : s.val.length ≤ Usize.max := Slice.length_ineq s
+  rw [ite_eq_right (show ¬ Usize.max < o.val + 8 by omega),
+    ite_eq_right (show ¬ s.val.length < o.val + 8 by omega)] at hu
+  exact hu
+
+/-- Past the end of the slice, below the overflow, `Total` gives the `panic` of `u64_at` that
+    `Interface.Liveness.Refines` states. -/
+theorem Total.u64_at_short (h : Total m) (s : Slice Std.U8) (o : Std.Usize)
+    (hm : o.val + 8 ≤ Usize.max) (hs : s.val.length < o.val + 8) :
+    m.u64_at s o = fail .panic := by
+  have hu := h.u64_at s o
+  rw [ite_eq_right (show ¬ Usize.max < o.val + 8 by omega), ite_eq_left hs] at hu
+  exact hu
+
+/-- Past the end of the slice, below the overflow, `Total` gives the `panic` of `i64_at` that
+    `Interface.Liveness.Refines` states. -/
+theorem Total.i64_at_short (h : Total m) (s : Slice Std.U8) (o : Std.Usize)
+    (hm : o.val + 8 ≤ Usize.max) (hs : s.val.length < o.val + 8) :
+    m.i64_at s o = fail .panic := by
+  have hu := h.i64_at s o
+  rw [ite_eq_right (show ¬ Usize.max < o.val + 8 by omega), ite_eq_left hs] at hu
+  exact hu
+
 end Interface.LivenessTotal
