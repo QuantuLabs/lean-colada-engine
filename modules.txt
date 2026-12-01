@@ -422,3 +422,4 @@ Interface.PointValueCmp
 Headline.PointValueCmp
 # Oracle and shared rows whose statement carried an assumed callee answer or a premise false for the real function, restated or discharged.
 Interface.OracleFeedDepthDomain
+Headline.OracleFeedDepthDomain
