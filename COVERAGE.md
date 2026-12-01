@@ -136,11 +136,11 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting/ring.rs` | 194 | `apply_trader_ring_plan` | Proven | `DOM.Ring.apply_total` | `DOM/Ring.lean` |  |
 | `accounting/ring.rs` | 216 | `candidate_trader_claim_payout` | Proven, on shared models of Rust `core` | `P1.RingD.claim_full` | `P1/RingD.lean` |  |
 | `accounting/solvency.rs` | 4 | `observation_is_identity_shape` | Proven | `RealEquiv.Exit5S.identity_refines` | `RealEquiv/Exit5S.lean` |  |
-| `accounting/solvency.rs` | 22 | `validate_live_inactive_unlatched_solvency` | Proven, on shared models of Rust `core` | `DC1.S.Solv.validate_live_answer` | `DC1/S/Solv.lean` |  |
+| `accounting/solvency.rs` | 22 | `validate_live_inactive_unlatched_solvency` | Proven, on shared models of Rust `core` | `FIX12.SolvRows.validate_live_total` | `FIX12/SolvRows.lean` |  |
 | `accounting/solvency.rs` | 41 | `validate_live_liability_candidate` | Proven | `RealEquiv.Exit5S.liability_refines` | `RealEquiv/Exit5S.lean` |  |
-| `accounting/solvency.rs` | 59 | `candidate_funding_accrual_vnext` | Proven, on shared models of Rust `core` | `RXD.InstFAR.answer` | `RXD/InstFAR.lean` |  |
-| `accounting/solvency.rs` | 122 | `solvency_encodes_to` | Proven, on shared models of Rust `core` | `DC1.S.Solv.encodes_to_answer` | `DC1/S/Solv.lean` |  |
-| `accounting/solvency.rs` | 130 | `candidate_accept_joint_observation_secure_vnext` | Proven, on shared models of Rust `core` | `RXD.InstACR.answer` | `RXD/InstACR.lean` |  |
+| `accounting/solvency.rs` | 59 | `candidate_funding_accrual_vnext` | Proven, on shared models of Rust `core` | `FIX12.SolvRows.funding_accrual_total` | `FIX12/SolvRows.lean` |  |
+| `accounting/solvency.rs` | 122 | `solvency_encodes_to` | Proven, on shared models of Rust `core` | `FIX12.SolvRows.encodes_to_total` | `FIX12/SolvRows.lean` |  |
+| `accounting/solvency.rs` | 130 | `candidate_accept_joint_observation_secure_vnext` | Proven, on shared models of Rust `core` | `FIX12.SolvRows.accept_total` | `FIX12/SolvRows.lean` |  |
 | `accounting/solvency.rs` | 192 | `validate_live_close_full_solvency_plan` | Proven, on shared models of Rust `core` | `RealEquiv.Exit5C.close_live_refines` | `RealEquiv/Exit5C.lean` |  |
 | `accounting/solvency.rs` | 202 | `validate_degraded_close_full_solvency_plan` | Proven, on shared models of Rust `core` | `RealEquiv.Exit5D.degraded_refines` | `RealEquiv/Exit5D.lean` |  |
 | `accounting/solvency.rs` | 221 | `validate_close_full_solvency_plan_at` | Proven, on shared models of Rust `core` | `RealEquiv.Exit5C.close_at_refines` | `RealEquiv/Exit5C.lean` |  |
@@ -172,8 +172,8 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting/solvency.rs` | 930 | `point_value` | Proven | `CP.Limb.point_value_spec` | `CP/Limb2.lean` |  |
 | `accounting/solvency.rs` | 939 | `backing_share` | Proven | `CP.Limb.backing_share_any` | `CP/Share.lean` |  |
 | `accounting/solvency.rs` | 953 | `crowd_premium_quote_e6` | Proven, on shared models of Rust `core` | `CL.Inst.premium_bind` | `CL/Inst.lean` |  |
-| `accounting/solvency.rs` | 1002 | `crowd_premium_quote_e6_at` | Proven, on shared models of Rust `core` | `CP.Inst.refines` | `CP/Inst.lean` | for a shift below 128 and a nonzero width divisor, the only way it is called |
-| `accounting/terminal.rs` | 4 | `candidate_enter_terminal_observation_only_vnext` | Proven, on shared models of Rust `core` | `P1.InstTEE.answer` | `P1/InstTEE.lean` |  |
+| `accounting/solvency.rs` | 1002 | `crowd_premium_quote_e6_at` | Proven, on shared models of Rust `core` | `FIX12.Prem.crowd_premium_quote_e6_at_every` | `FIX12/Prem.lean` |  |
+| `accounting/terminal.rs` | 4 | `candidate_enter_terminal_observation_only_vnext` | Proven, on shared models of Rust `core` | `FIX12.SolvTerm.enter_terminal_total` | `FIX12/SolvTerm.lean` |  |
 | `accounting/terminal.rs` | 39 | `candidate_enter_terminal_margin_vnext` | Proven, on shared models of Rust `core` | `FIX8.MarginRB.enter_total` | `FIX8/MarginRB.lean` |  |
 | `accounting/terminal.rs` | 62 | `plan_terminal_collect_vnext` | Proven, on shared models of Rust `core` | `RXE.TCI.refines` | `RXE/TCI.lean` |  |
 | `accounting/terminal.rs` | 210 | `apply_terminal_collect_margin_plan_vnext` | Proven | `Instances.ExitApply.refines` | `Instances/ExitApply.lean` |  |
@@ -191,7 +191,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting/terminal.rs` | 616 | `apply_terminal_finalize_bucket_plan_vnext` | Proven | `DOM.Ring.finalize_total` | `DOM/Ring.lean` |  |
 | `accounting/terminal.rs` | 639 | `apply_terminal_finalize_position_plan_vnext` | Proven | `Instances.ExitApply.finalize_position_eq` | `Instances/ExitApply.lean` |  |
 | `accounting/terminal.rs` | 657 | `apply_terminal_finalize_solvency_plan_vnext` | Proven | `Instances.ExitApply.refines` | `Instances/ExitApply.lean` |  |
-| `accounting/terminal.rs` | 667 | `terminal_finalize_economic_position` | Proven, on shared models of Rust `core` | `P1.InstTFE.answer` | `P1/InstTFE.lean` |  |
+| `accounting/terminal.rs` | 667 | `terminal_finalize_economic_position` | Proven, on shared models of Rust `core` | `FIX12.PosTerm.finalize_total` | `FIX12/PosTerm.lean` |  |
 | `accounting/terminal.rs` | 691 | `oracle_free_exit_timeout_reached` | Proven | `Instances.ExitTimeout.refines` | `Instances/ExitTimeout.lean` |  |
 | `convert.rs` | 17 | `compose_confidence_bps` | Proven, on shared models of Rust `core` | `E2.ConvX.compose_eq` | `E2/ConvX.lean` |  |
 | `convert.rs` | 37 | `compose_dispersion_bps` | Proven, on shared models of Rust `core` | `RealEquiv.ConvertBasicC.compose_dispersion_refines` | `RealEquiv/ConvertBasicC.lean` |  |
@@ -484,7 +484,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `state/accounts.rs` | 507 | `JointObservationVNext::validate_common` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.jo_checks` | `RXB/InstSolvProg.lean` |  |
 | `state/accounts.rs` | 541 | `MarketSolvencyVNext::encode` | Proven, on shared models of Rust `core` | `FIX7.SolvCodec.encode_total` | `FIX7/SolvCodec.lean` |  |
 | `state/accounts.rs` | 615 | `MarketSolvencyVNext::decode` | Proven, on shared models of Rust `core` | `FIX11.SolvDecode.decode_total` | `FIX11/SolvDecode.lean` |  |
-| `state/accounts.rs` | 665 | `MarketSolvencyVNext::validate_intrinsic` | Proven, on shared models of Rust `core` | `RXB.InstSolvProg.checks_refines` | `RXB/InstSolvProg.lean` |  |
+| `state/accounts.rs` | 665 | `MarketSolvencyVNext::validate_intrinsic` | Proven, on shared models of Rust `core` | `FIX12.ValidSolv.validate_intrinsic_total` | `FIX12/ValidSolv.lean` |  |
 | `state/accounts.rs` | 692 | `decode_secure_reference` | Proven, on shared models of Rust `core` | `H2.SolvDec.decode_secure_reference_refines` | `H2/SolvDec.lean` |  |
 | `state/accounts.rs` | 707 | `decode_closeout_capacity` | Proven, on shared models of Rust `core` | `H2.SolvDec.decode_closeout_capacity_refines` | `H2/SolvDec.lean` |  |
 | `state/accounts.rs` | 730 | `decode_loss_or_side` | Proven, on shared models of Rust `core` | `H2.SolvDec.decode_loss_or_side_refines` | `H2/SolvDec.lean` |  |
@@ -497,7 +497,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `state/accounts.rs` | 851 | `solvency_phase_ok` | Proven | `H2.SolvChecks.solvency_phase_ok_refines` | `H2/SolvChecks.lean` |  |
 | `state/accounts.rs` | 887 | `PositionVNext::encode` | Proven, on shared models of Rust `core` | `FIX11.PosCodec.encode_total` | `FIX11/PosCodec.lean` |  |
 | `state/accounts.rs` | 931 | `PositionVNext::decode` | Proven, on shared models of Rust `core` | `FIX11.PosCodec.decode_total` | `FIX11/PosCodec.lean` |  |
-| `state/accounts.rs` | 986 | `PositionVNext::validate_intrinsic` | Proven, on shared models of Rust `core` | `RXB.InstPosProg.checks_refines` | `RXB/InstPosProg.lean` |  |
+| `state/accounts.rs` | 986 | `PositionVNext::validate_intrinsic` | Proven, on shared models of Rust `core` | `FIX12.ValidPos.validate_intrinsic_total` | `FIX12/ValidPos.lean` |  |
 | `state/accounts.rs` | 1007 | `position_episode_flag_ok` | Proven | `H2.PosChecks.position_episode_flag_ok_refines` | `H2/PosChecks.lean` |  |
 | `state/accounts.rs` | 1020 | `position_episode_ok` | Proven | `H2.PosChecks.position_episode_ok_refines` | `H2/PosChecks.lean` |  |
 | `state/accounts.rs` | 1039 | `position_forced_ok` | Proven | `H2.PosChecks.position_forced_ok_refines` | `H2/PosChecks.lean` |  |
