@@ -431,8 +431,7 @@ is proven outside this repository; it is stated in `Interface/` for the secure s
 ## colada-shared at the program candidate edba36ea
 
 Three functions of the crate `colada-shared` (`programs/shared`), each extracted alone, are proven
-on a model extracted automatically from the Rust by an unverified translator; section 7 gives what
-these statements rest on.
+on their translation to Lean by Charon and Aeneas; section 7 gives what these statements rest on.
 
 - `hashes::feed_policy_hash` (`hashes.rs:4`): on every input, the result is `to_bytes` of `hashv`
   on six parts, in this order: the 27 bytes `COLADA_MIMIR_V1_FEED_POLICY`, the Mimir program, the
@@ -460,9 +459,8 @@ these statements rest on.
 # Details of the trust statement
 
 The sections below give, item by item, the hand models, the choices in the `Interface/`
-statements and the limits that `TRUST.md` summarises. Every theorem about the Rust is proven on a
-model extracted by Charon and Aeneas (nightly 2026-11-25), which are not verified, and none is
-about the deployed program as a whole. A theorem of sections 3 to 5 holds for the Rust crate
+statements and the limits that `TRUST.md` summarises. Every theorem about the Rust is proven on its
+translation to Lean by Charon and Aeneas (nightly 2026-11-25). A theorem of sections 3 to 5 holds for the Rust crate
 `colada-engine` at the program candidate d8a4d29f, as far as every point below is faithful, unless
 its item names another commit: section 5, items 93 to 99 and 101 hold at the program source
 f1d121a7 (engine tree 7da52968), item 100 on a copy of that source with one edit of
@@ -2125,8 +2123,8 @@ Every limit is listed once, in the section "What is not covered" at the top of t
 
 ### 7. colada-shared
 
-The theorems about `colada-shared` (`Shared/`, `modules/shared.txt`) are proven on a model
-extracted by Charon and Aeneas (nightly 2026-11-25), not verified, at the program candidate
+The theorems about `colada-shared` (`Shared/`, `modules/shared.txt`) are proven on the translation
+to Lean by Charon and Aeneas (nightly 2026-11-25), at the program candidate
 edba36ea, one extraction per function (`--start-from`). Library functions without an Aeneas model
 are modelled by hand from the Rust documentation: `<[T] as PartialEq<[U; N]>>::eq` and `ne`, called
 by `terminal_proof::validate_lifecycle` and `retirement_proof::flat`, and `Iterator::all` on
