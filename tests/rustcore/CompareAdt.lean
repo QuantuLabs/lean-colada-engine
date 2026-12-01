@@ -16,7 +16,7 @@ Reads the vectors written by `tests/rustcore/gen_adt.rs` (one call per line, wit
 Rust standard library returned, printed as Rust's `{:?}` prints it) and evaluates the shared
 model of `Shared/RustCore` on the same inputs, with the same closures and `u64` elements. Prints
 every line where the two results differ, then one summary line; exits with code 1 when a line
-differs or names a function without a model here.
+differs or names a function without a model here, or when the file has no line.
 
 Run from the repository root:
 `lake env lean --run tests/rustcore/CompareAdt.lean tests/rustcore/vectors_adt.tsv`.
@@ -199,7 +199,8 @@ def branchWrite (r : core.result.Result U64 U64) : Result String := do
   | .Break (.Err e) => .ok s!"(Err({e.val}), -)"
   | .Break (.Ok n) => nomatch n
 
-/-- `?` on an `Option<u64>` in a function that returns `Some(v / 2)`. -/
+/-- `?` on an `Option<u64>` in a function that returns `Some(v / 2)`. Of the 218
+`option.question` lines, the one `none` line reaches `from_residual`. -/
 def question (o : Option U64) : Result (Option U64) := do
   let cf ← RustCore.core.option.Option.Insts.CoreOpsTry_traitTry.branch o
   match cf with
@@ -342,4 +343,4 @@ def main (args : List String) : IO UInt32 := do
       IO.println s!"NO MODEL {line}"
   IO.println (s!"rustcore vectors (closures and instances): {n} lines, " ++
     s!"{fns.length} functions, {bad} differing")
-  return (if bad == 0 then 0 else 1)
+  return (if bad == 0 && n > 0 then 0 else 1)

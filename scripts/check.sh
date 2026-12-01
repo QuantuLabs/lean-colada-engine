@@ -1,48 +1,69 @@
 #!/usr/bin/env zsh
-# Builds the modules of the lists one at a time, in order, so that at most one Lean process runs:
-# `scripts/check.sh` builds modules.txt (the engine), then each modules/<crate>.txt;
-# `scripts/check.sh <crate>` builds modules/<crate>.txt alone. When the lists hold
-# Shared.RustCore.Num, compares the shared models of Rust `core` with the vectors of the Rust
-# standard library in tests/rustcore. Then scripts/scan.py reads the public files with comments
-# and strings left out and refuses: `sorry`, `admit`, an `axiom` declaration, `native_decide`,
-# `unsafe`, `implemented_by`, `extern`, a kernel-skipping option; an import from outside the
-# allowlist (the roots of this repository, Aeneas, Mathlib, Lean's own); a theorem the axiom
-# listing does not reach; a public file in no list, a listed module with no file, and lists that
-# differ from scripts/expected/modules.txt. Then runs scripts/lint.sh (the file conventions) and
-# scripts/axioms.sh on the same lists. First, scripts/coverage.py --check refuses a COVERAGE.md
-# or a README.md census table that differs from coverage/census.tsv.
+# The public check. `scripts/check.sh` checks modules.txt (the engine) and every
+# modules/<crate>.txt, and needs modules.txt and modules/shared.txt to exist and be non-empty;
+# `scripts/check.sh <crate>` checks modules/<crate>.txt alone (its build targets and axiom listing;
+# the census, vector, scan and lint steps are the common ones). In order:
+# 1. scripts/coverage.py --check: refuses a COVERAGE.md or a README.md census table that differs
+#    from coverage/census.tsv.
+# 2. The vector files of tests/rustcore must have the digests of scripts/expected/vectors.sha256.
+# 3. scripts/scan.py: a lexical scan of every Lean file under the roots (the whole repository for
+#    the full check) and of the runners tests/rustcore/Compare*.lean (see scripts/scan.py).
+# 4. scripts/lint.sh: the file conventions.
+# 5. Builds the listed modules one Lake target invocation at a time, in list order; a build log
+#    line "declaration uses 'sorry'" fails the check.
+# 6. When the lists hold Shared.RustCore.Num (resp. Shared.RustCore.IterMut), runs the runners on
+#    the vectors: each prints every line where the model differs from the Rust result and exits 1
+#    at the end when a line differs, names a function without a model, or the file has no line.
+# 7. scripts/axioms.sh on the same lists.
+# `scripts/check.sh --no-build [<crate>]` runs steps 1 to 4 only. The command for Lake is $LAKE
+# when it is set (default `lake`).
 cd "${0:A:h}/.." || exit 2
+lake=${LAKE:-lake}
+build=1; [ "$1" = --no-build ] && { build=0; shift; }
+runners=(tests/rustcore/Compare.lean tests/rustcore/CompareAdt.lean tests/rustcore/CompareIterMut.lean)
+mkdir -p .lake || exit 2
 python3 scripts/coverage.py --check || exit 1
 if [ -n "$1" ]; then
-  [ -f modules/$1.txt ] || { echo "no list modules/$1.txt"; exit 2; }
+  [ -s modules/$1.txt ] || { echo "no list modules/$1.txt, or it is empty"; exit 2; }
   lists=(modules/$1.txt); roots=(${(C)1})
 else
-  lists=(modules.txt modules/*.txt(N)); roots=(ColadaEngine Spec Props Interface Headline)
-  for l in modules/*.txt(N); do roots+=(${(C)${l:t:r}}); done
+  for l in modules.txt modules/shared.txt; do
+    [ -s $l ] || { echo "the full check needs $l: missing or empty"; exit 2; }
+  done
+  lists=(modules.txt modules/*.txt(N)); roots=(.)
 fi
 mods=(${(f)"$(cat $lists | grep -v '^#' | grep -v '^$')"})
-start=$SECONDS; rc=0; log=.lake/check.log; mkdir -p .lake; : > $log
-for m in $mods; do
-  echo "== $m" >> $log
-  lake build $m >> $log 2>&1 || { echo "build FAILED at $m (see $log)"; rc=1; break; }
-done
-if [ $rc -eq 0 ] && (( ${mods[(Ie)Shared.RustCore.Num]} )); then
-  echo "== tests/rustcore" >> $log
-  lake env lean --run tests/rustcore/Compare.lean tests/rustcore/vectors.tsv >> $log 2>&1 \
-    || { echo "tests/rustcore: a shared model differs from the Rust vectors (see $log)"; rc=1; }
-  lake env lean --run tests/rustcore/CompareAdt.lean tests/rustcore/vectors_adt.tsv >> $log 2>&1 \
-    || { echo "tests/rustcore: a shared model differs from the Rust vectors (see $log)"; rc=1; }
-fi
-if [ $rc -eq 0 ] && (( ${mods[(Ie)Shared.RustCore.IterMut]} )); then
-  lake env lean --run tests/rustcore/CompareIterMut.lean tests/rustcore/vectors_itermut.tsv \
-    >> $log 2>&1 \
-    || { echo "tests/rustcore: a shared model differs from the Rust vectors (see $log)"; rc=1; }
-fi
-files=(); for r in $roots; do files+=($r/**/*.lean(N)); done
-python3 scripts/scan.py --lists $lists --roots $roots -- $files > .lake/scan.log; src=$?
+[ ${#mods} -gt 0 ] || { echo "no module in $lists"; exit 2; }
+start=$SECONDS; rc=0
+shasum -a 256 -c scripts/expected/vectors.sha256 > .lake/vectors.log 2>&1; vec=$?
+[ $vec -eq 0 ] || echo "tests/rustcore: a vector file differs from scripts/expected/vectors.sha256"
+python3 scripts/scan.py --lists $lists --roots $roots --runners $runners > .lake/scan.log; src=$?
 grep '^refused' .lake/scan.log | head -40
 sh scripts/lint.sh > .lake/lint.log 2>&1; lint=$?
-echo "build exit=$rc $(tail -1 .lake/scan.log) seconds=$((SECONDS-start))"
+echo "vectors exit=$vec scan: $(tail -1 .lake/scan.log)"
 echo "$(tail -1 .lake/lint.log) (see .lake/lint.log)"
-[ $rc -eq 0 ] && [ $src -eq 0 ] && [ $lint -eq 0 ] || exit 1
+[ $vec -eq 0 ] && [ $src -eq 0 ] && [ $lint -eq 0 ] || exit 1
+[ $build -eq 1 ] || exit 0
+log=.lake/check.log; : > $log
+for m in $mods; do
+  echo "== $m" >> $log
+  "$lake" build $m >> $log 2>&1 || { echo "build FAILED at $m (see $log)"; rc=1; break; }
+done
+if [ $rc -eq 0 ] && grep -q "declaration uses 'sorry'" $log; then
+  echo "build: a declaration uses 'sorry' (see $log)"; rc=1
+fi
+compare() {
+  echo "== $1 $2" >> $log
+  "$lake" env lean --run $PWD/$1 $PWD/$2 >> $log 2>&1 \
+    || { echo "tests/rustcore: a shared model differs from the Rust vectors (see $log)"; rc=1; }
+}
+if [ $rc -eq 0 ] && (( ${mods[(Ie)Shared.RustCore.Num]} )); then
+  compare tests/rustcore/Compare.lean tests/rustcore/vectors.tsv
+  compare tests/rustcore/CompareAdt.lean tests/rustcore/vectors_adt.tsv
+fi
+if [ $rc -eq 0 ] && (( ${mods[(Ie)Shared.RustCore.IterMut]} )); then
+  compare tests/rustcore/CompareIterMut.lean tests/rustcore/vectors_itermut.tsv
+fi
+echo "build exit=$rc seconds=$((SECONDS-start))"
+[ $rc -eq 0 ] || exit 1
 "${0:A:h}/axioms.sh" $lists

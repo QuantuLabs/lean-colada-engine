@@ -15,10 +15,20 @@
 #   dollar       `$` as application in code (write `<|` or `|>`)
 #   todo         TODO or FIXME anywhere
 #   prose        "we", "simply", "clearly", "obviously", "trivially" in comments and docstrings
+# Stops with exit 2, before any check, when a root is missing, the file search fails, no file is
+# found, a path holds white space, or a file is empty; and when awk fails.
 cd "$(dirname "$0")/.." || exit 2
+set -f
 out=$(mktemp) || exit 2
-
-files=$(find ColadaEngine Spec Props Interface Headline Shared -name '*.lean' 2>/dev/null | sort)
+found=$(find ColadaEngine Spec Props Interface Headline Shared -name '*.lean') ||
+  { echo "lint: the file search failed"; rm -f "$out"; exit 2; }
+files=$(printf '%s\n' "$found" | sort)
+[ -n "$files" ] || { echo "lint: no Lean file found"; rm -f "$out"; exit 2; }
+if printf '%s\n' "$files" | grep -q '[[:space:]]'; then
+  echo "lint: a path holds white space"; rm -f "$out"; exit 2
+fi
+empty=$(find ColadaEngine Spec Props Interface Headline Shared -name '*.lean' -empty)
+[ -z "$empty" ] || { echo "lint: empty Lean file: $empty"; rm -f "$out"; exit 2; }
 
 # shellcheck disable=SC2086
 LC_ALL=C awk '
@@ -112,11 +122,11 @@ END {
   n = split("header description option long construct lambda dollar todo prose", k, " ")
   for (i = 1; i <= n; i++) { printf "count\t%s=%d\n", k[i], count[k[i]] + 0; total += count[k[i]] }
   printf "count\tfailures=%d\n", total
-}' $files > "$out" 2>&1
+}' $files > "$out" 2>&1 || { cat "$out"; echo "lint: awk failed"; rm -f "$out"; exit 2; }
 
 grep -v '^count	' "$out"
 sed -n 's/^count	//p' "$out" | grep -v '^failures='
 fail=$(sed -n 's/^count	failures=//p' "$out")
 rm -f "$out"
-echo "lint failures=$fail files=$(echo "$files" | wc -l | tr -d ' ')"
-[ "$fail" -eq 0 ]
+echo "lint failures=$fail files=$(printf '%s\n' "$files" | wc -l | tr -d ' ')"
+[ -n "$fail" ] && [ "$fail" -eq 0 ]

@@ -1,0 +1,3 @@
+2558f693f5937847d72a2295b47c7ed1c7d8997d994f36d5c209b9c1755c81b6  tests/rustcore/vectors.tsv
+7d224c6d7cb6387ffa520fc332febc6140d9263e49c0be919cb5cbaabca32def  tests/rustcore/vectors_adt.tsv
+b4cf699f18da36f30614730f9f5dd040bb3fb319a61d5154833b8147779e864d  tests/rustcore/vectors_itermut.tsv

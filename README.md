@@ -84,37 +84,60 @@ repository both use; the extraction is reproduced by running Charon and Aeneas (
 
 ## How to check
 
-Requirements: elan (it installs the Lean v4.36.0 of `lean-toolchain`), Python 3, and the Lean
-backend of the Aeneas release `nightly-2026.11.25-fb44cb4` (directory `backends/lean` of the
-release).
+Requirements: elan (it installs the Lean v4.36.0 of `lean-toolchain`), zsh, Python 3, `shasum`,
+and the Lean backend of the Aeneas release `nightly-2026.11.25-fb44cb4` (directory
+`backends/lean` of the release; below, `AENEAS` is the directory of the release).
 
 ```
-scripts/link-aeneas.sh <aeneas release>/backends/lean
+scripts/link-aeneas.sh "$AENEAS/backends/lean"
 lake exe cache get
 scripts/check.sh
 ```
 
-`scripts/check.sh` does, in order:
+`scripts/link-aeneas.sh` refuses a directory whose sources do not have the digest of that release.
+`scripts/check.sh` needs `modules.txt` and `modules/shared.txt` (missing or empty, it stops), and
+does, in order:
 
 1. `scripts/coverage.py --check`: refuses a `COVERAGE.md`, or a census block of this README, that
    differs from what the script generates from `coverage/census.tsv`.
-2. Builds the modules of `modules.txt`, then of `modules/shared.txt`, one Lean process at a time.
-3. Runs the comparisons of `tests/rustcore`: each shared model of Rust `core` is evaluated on the
-   committed vectors produced by the Rust standard library (`rustc` 1.98.0), and the check fails on
-   the first difference.
-4. `scripts/scan.py`: reads every Lean file of the module lists with comments and strings left out,
-   and refuses `sorry`, `admit`, an `axiom` declaration, `native_decide`, `unsafe`,
-   `implemented_by`, `extern`, an option that skips the kernel, an import from outside the roots of
-   this repository, Aeneas, Mathlib and Lean's own libraries, a Lean file missing from the lists,
-   and lists that differ from `scripts/expected/modules.txt`.
-5. `scripts/lint.sh`: the file conventions (header, module description, scoped options, lines of at
+2. The three vector files of `tests/rustcore` must have the digests pinned in
+   `scripts/expected/vectors.sha256`.
+3. `scripts/scan.py`, a lexical scan: reads every Lean file of the repository and the three runners
+   `tests/rustcore/Compare*.lean` with comments and strings left out (the terms of an interpolated
+   string kept), and refuses `sorry`, `admit`, an `axiom` declaration, `native_decide`, `unsafe`,
+   `implemented_by`, `extern` (inside any attribute list), an option that skips the kernel, an
+   import from outside the roots of this repository, Aeneas, Mathlib and Lean's own libraries, a
+   Lean file that is in no list and is not a runner, a module listed twice, and lists that differ
+   from `scripts/expected/modules.txt` entry by entry, in order. The scan reads text; the check at
+   the level of the kernel is step 7, where a `sorry` or a declared axiom appears in the axioms a
+   theorem depends on.
+4. `scripts/lint.sh`: the file conventions (header, module description, scoped options, lines of at
    most 100 characters, the constructs not used, `fun` and `<|`).
-6. `scripts/axioms.sh`, the axiom check: prints `#print axioms` for every theorem of the lists,
+5. Builds the modules of `modules.txt`, then of `modules/shared.txt`, one Lake target invocation at
+   a time; a build message "declaration uses 'sorry'" fails the check.
+6. Runs the comparisons of `tests/rustcore`: each shared model of Rust `core` is evaluated on the
+   committed vectors produced by the Rust standard library (`rustc` 1.98.0; the commands that
+   reproduce them byte for byte are in the header of each generator `tests/rustcore/gen*.rs`).
+   Each runner prints every line that differs and
+   fails at the end when a line differs, names a function it has no model for, or when the file
+   has no line.
+7. `scripts/axioms.sh`, the axiom check: prints `#print axioms` for every theorem of the lists,
    refuses any axiom other than `propext`, `Classical.choice` and `Quot.sound`, and compares the
    theorems reported with `scripts/expected/theorems.txt`, so that a theorem removed or renamed is
-   refused.
+   refused; a listing that does not cover exactly the selected modules, or a failed step, stops
+   it.
 
-`scripts/check.sh shared` builds and checks the modules of `modules/shared.txt` alone.
+`scripts/check.sh shared` narrows the build targets and the axiom listing to `modules/shared.txt`
+(Lake builds their imports as well); the census, vector, scan and lint steps are the common ones,
+the scan reading `Shared/` and the runners. `scripts/check.sh --no-build` runs steps 1 to 4 only.
+
+`scripts/selftest.sh` shows that the check is not vacuous: in a temporary copy of the repository,
+it plants a `sorry`, then an `axiom`, removes a module from a list, removes a theorem from
+`scripts/expected/theorems.txt`, empties a vector file and changes one vector, and requires the
+check to fail on each with the refusal it names (the scan, the vector digests, the axiom listing of
+two modules, the runner `CompareIterMut`), after the unchanged copy passed the same steps. It
+builds nothing: it needs `Shared.RustCore` built once (`scripts/check.sh shared`), and runs Lean
+through `$LAKE` (default: `lake` in this directory).
 
 The check covers the Lean of this repository: the specifications, their properties, the
 `Interface/` statements and the headline theorems, which take the `Refines` statements as

@@ -9,11 +9,20 @@
 // Each function is called on edge inputs (0, small values, 2^32, the three largest values, every
 // constructor, every combination over small alphabets) and, unless its inputs are finite and all
 // listed, on 200 inputs of the linear congruential generator of `gen.rs` with another seed.
-// Standard library only:
+// Standard library only.
+// The committed file was produced by rustc 1.98.0 (88d9e12ae 2026-08-18), host
+// aarch64-apple-darwin, with the commands below, and these commands reproduce it byte for byte
+// (its digest is in scripts/expected/vectors.sha256, which scripts/check.sh checks):
 //
+//   rustc --version | grep -q '^rustc 1\.98\.0 (88d9e12ae ' || echo 'not rustc 1.98.0 (88d9e12ae)'
 //   rustc --edition 2021 -O -C overflow-checks=on tests/rustcore/gen_adt.rs \
 //     -o .lake/rustcore-gen-adt
 //   .lake/rustcore-gen-adt > tests/rustcore/vectors_adt.tsv
+//   shasum -a 256 -c scripts/expected/vectors.sha256
+//
+// A key's line count is the count of its scenario, not of each function it calls: of the 218
+// `option.question` lines, the one `none` line reaches `from_residual`. The flag `exhausted` of
+// `range_inclusive.contains` is read from the `{:?}` text of the range.
 //
 // One line per call: `function<TAB>input<TAB>...<TAB>ok <result>`, the result printed with
 // `{:?}`. Inputs: a number; `none` or a number for an `Option<u64>`; `ok:n` or `err:n` for a

@@ -15,7 +15,7 @@ driven by `Enumerate::next`, each yielded element written through the backward f
 `IterMut::all` after `next` calls. The record of the iterator is built as the translator builds
 it for `IterMut<u64>` (its `next` from the translator library). Prints every line where the two
 results differ, then one summary line; exits with code 1 when a line differs or names a function
-without a model here.
+without a model here, or when the file has no line.
 
 Run from the repository root:
 `lake env lean --run tests/rustcore/CompareIterMut.lean tests/rustcore/vectors_itermut.tsv`.
@@ -149,4 +149,4 @@ def main (args : List String) : IO UInt32 := do
       IO.println s!"NO MODEL {line}"
   IO.println (s!"rustcore vectors (iteration over mutable borrows): {n} lines, " ++
     s!"{fns.length} functions, {bad} differing")
-  return (if bad == 0 then 0 else 1)
+  return (if bad == 0 && n > 0 then 0 else 1)
