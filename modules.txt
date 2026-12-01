@@ -483,3 +483,6 @@ Headline.OrderHelpers
 # The eight cross moves of cross.rs with the checks of their account encoders, on every input (program 5b65de6c).
 Spec.CrossMWrite
 Headline.CrossMWrite
+
+# typed_observation of oracle/route.rs: all 23 fields of the joint observation.
+Interface.RouteTyped
