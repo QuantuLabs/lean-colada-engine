@@ -407,7 +407,7 @@ state/accounts.rs	467	JointObservationVNext::decode	core models	yes	FIX7.SolvCod
 state/accounts.rs	502	JointObservationVNext::is_zero	plain		RXB.InstSolvProg.jo_checks	RXB/InstSolvProg.lean	
 state/accounts.rs	507	JointObservationVNext::validate_common	core models	yes	RXB.InstSolvProg.jo_checks	RXB/InstSolvProg.lean	
 state/accounts.rs	541	MarketSolvencyVNext::encode	core models	yes	FIX7.SolvCodec.encode_total	FIX7/SolvCodec.lean	
-state/accounts.rs	615	MarketSolvencyVNext::decode	core models	yes	RXB.InstSolvProg.decode_refines	RXB/InstSolvProg.lean	
+state/accounts.rs	615	MarketSolvencyVNext::decode	core models	yes	FIX11.SolvDecode.decode_total	FIX11/SolvDecode.lean	
 state/accounts.rs	665	MarketSolvencyVNext::validate_intrinsic	core models	yes	RXB.InstSolvProg.checks_refines	RXB/InstSolvProg.lean	
 state/accounts.rs	692	decode_secure_reference	core models	yes	H2.SolvDec.decode_secure_reference_refines	H2/SolvDec.lean	
 state/accounts.rs	707	decode_closeout_capacity	core models	yes	H2.SolvDec.decode_closeout_capacity_refines	H2/SolvDec.lean	
@@ -419,8 +419,8 @@ state/accounts.rs	810	solvency_side_ok	plain		H2.SolvChecks.solvency_side_ok_ref
 state/accounts.rs	824	solvency_secure_ok	core models	yes	H2.SolvChecks.solvency_secure_ok_refines	H2/SolvChecks.lean	
 state/accounts.rs	839	solvency_capacity_ok	plain		H2.SolvChecks.solvency_capacity_ok_refines	H2/SolvChecks.lean	
 state/accounts.rs	851	solvency_phase_ok	plain		H2.SolvChecks.solvency_phase_ok_refines	H2/SolvChecks.lean	
-state/accounts.rs	887	PositionVNext::encode	core models	yes	RXB.InstPosProg.refines	RXB/InstPosProg.lean	
-state/accounts.rs	931	PositionVNext::decode	core models	yes	RXB.InstPosProg.decode_refines	RXB/InstPosProg.lean	
+state/accounts.rs	887	PositionVNext::encode	core models	yes	FIX11.PosCodec.encode_total	FIX11/PosCodec.lean	
+state/accounts.rs	931	PositionVNext::decode	core models	yes	FIX11.PosCodec.decode_total	FIX11/PosCodec.lean	
 state/accounts.rs	986	PositionVNext::validate_intrinsic	core models	yes	RXB.InstPosProg.checks_refines	RXB/InstPosProg.lean	
 state/accounts.rs	1007	position_episode_flag_ok	plain		H2.PosChecks.position_episode_flag_ok_refines	H2/PosChecks.lean	
 state/accounts.rs	1020	position_episode_ok	plain		H2.PosChecks.position_episode_ok_refines	H2/PosChecks.lean	
