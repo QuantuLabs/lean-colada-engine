@@ -136,7 +136,7 @@ Rows on shared models of Rust `core` that rest only on compared models: 295 of 2
 | `accounting/ring.rs` | 194 | `apply_trader_ring_plan` | Proven | `DOM.Ring.apply_total` | `DOM/Ring.lean` |  |
 | `accounting/ring.rs` | 216 | `candidate_trader_claim_payout` | Proven, on shared models of Rust `core` | `P1.RingD.claim_full` | `P1/RingD.lean` |  |
 | `accounting/solvency.rs` | 4 | `observation_is_identity_shape` | Proven | `RealEquiv.Exit5S.identity_refines` | `RealEquiv/Exit5S.lean` |  |
-| `accounting/solvency.rs` | 22 | `validate_live_inactive_unlatched_solvency` | Proven, on shared models of Rust `core` | `DC1.S.Solv.validate_live_answer` | `DC1/S/Solv.lean` |  |
+| `accounting/solvency.rs` | 22 | `validate_live_inactive_unlatched_solvency` | Proven, on shared models of Rust `core` | `FIX12.SolvRows.validate_live_total` | `FIX12/SolvRows.lean` |  |
 | `accounting/solvency.rs` | 41 | `validate_live_liability_candidate` | Proven | `RealEquiv.Exit5S.liability_refines` | `RealEquiv/Exit5S.lean` |  |
 | `accounting/solvency.rs` | 59 | `candidate_funding_accrual_vnext` | Proven, on shared models of Rust `core` | `RXD.InstFAR.answer` | `RXD/InstFAR.lean` |  |
 | `accounting/solvency.rs` | 122 | `solvency_encodes_to` | Proven, on shared models of Rust `core` | `DC1.S.Solv.encodes_to_answer` | `DC1/S/Solv.lean` |  |
