@@ -414,3 +414,6 @@ Headline.TerminalCollect
 Spec.TerminalFinalizePlan
 Interface.TerminalFinalizePlan
 Headline.TerminalFinalizePlan
+# The helper functions of accounting/ and oracle/ on every input (program source 5b65de6c).
+Spec.EvidenceHelpers
+Interface.EvidenceHelpers
