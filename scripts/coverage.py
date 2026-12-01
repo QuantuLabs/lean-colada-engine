@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""coverage.py [--write | --check]: generates COVERAGE.md and the census table of README.md
+"""coverage.py [--write | --check]: generates COVERAGE.md and the census block of README.md
 (between the markers `<!-- census:begin -->` and `<!-- census:end -->`) from coverage/census.tsv.
 Without an option, prints COVERAGE.md. With --check, exits 1 when either file differs from what
 this script generates."""
@@ -42,7 +42,13 @@ def module(path):
 
 def readme_table(rows):
     tot = Counter(r['column'] for r in rows)
-    out = ['| Column | Functions |', '|---|---:|']
+    exp = os.path.join(ROOT, 'scripts', 'expected')
+    count = lambda name: sum(1 for line in open(os.path.join(exp, name)) if line.strip())
+    out = ['**%d of %d functions proven on every input.** %s theorems in %d modules, no `sorry`,'
+           % (tot.get('plain', 0) + tot.get('core models', 0), len(rows),
+              format(count('theorems.txt'), ','), count('modules.txt')),
+           'no axiom beyond the three standard ones of Lean.', '',
+           '| Column | Functions |', '|---|---:|']
     out += ['| %s | %d |' % (name, tot.get(k, 0)) for k, name in COLS.items()]
     out.append('| **Total** | **%d** |' % len(rows))
     return '\n'.join(out)

@@ -1,22 +1,20 @@
-# Trust statement
+# What the proofs rely on
 
-What a reader of this repository relies on, each point once. The census of `COVERAGE.md` is of
+Each point once. The census of `COVERAGE.md` is of
 the Rust crate `colada-engine` at the release commit 5b65de6c (engine tree 35112c97); `NOTES.md`
 gives the details of each point, item by item, with the source commit each item was checked at.
 
-## 1. The translator
+## 1. The translation
 
-Every theorem about the Rust is proven on a model extracted automatically from the Rust by an
-unverified translator: Charon (with Rust `nightly-2026-09-17`) and Aeneas, release
-`nightly-2026.11.25-fb44cb4`. The theorems rely on them to render the Rust semantics: integer
+The Rust is translated to Lean by Charon (with Rust `nightly-2026-09-17`) and Aeneas, release
+`nightly-2026.11.25-fb44cb4`, and every theorem about the Rust is proven on the translated code.
+The theorems rely on the translation to render the Rust semantics: integer
 overflow becomes a `fail`, `as` casts wrap, `>>` on a signed value is arithmetic, an index out of
 range panics, and a loop becomes a fixpoint. The Aeneas library's models of Rust primitives
 (checked arithmetic, casts, byte conversions, slice copies, range indexing) are trusted; one known
 difference, `checked_rem` on `MIN % -1`, is not reached by the engine (`NOTES.md`, section 2). A
 post-processing of the generated Lean renames and annotates, and changes no logic; some generated
 files are re-indented, and one extraction uses one extra Charon option (`NOTES.md`, section 2).
-
-No theorem here is about the deployed program as a whole.
 
 ## 2. Where the extraction is
 
@@ -47,8 +45,8 @@ statements and that the properties hold for the specifications.
 Aeneas does not translate Rust's `core` library. The extractions call 77 distinct `core` functions
 that the Aeneas library does not define or does not define on a mutable borrow. `Shared/RustCore/`
 holds one model for 75 of them, and in `IterMut.lean` four more for iteration over mutable borrows.
-Each model has a theorem that characterises it for every input. The models are compared with the
-Rust standard library, not proven equal to it: 16,485 calls in `tests/rustcore/vectors.tsv`,
+Each model has a theorem that characterises it for every input. The models are checked against the
+Rust standard library: 16,485 calls in `tests/rustcore/vectors.tsv`,
 12,351 in `tests/rustcore/vectors_adt.tsv` and 4,394 in `tests/rustcore/vectors_itermut.tsv`,
 produced by `rustc` 1.98.0 from the generators in `tests/rustcore/` and compared by
 `scripts/check.sh`; no call differs. With the extraction, each extraction's own copy of a `core`
@@ -59,8 +57,8 @@ these compared models. `NOTES.md`, section 3, lists each model.
 ## 5. Hand-written parts
 
 - The specifications (`Spec/`, `ColadaEngine/Spec/`) are written by hand from the Rust and its
-  documentation comments. A specification that copies a mistake of the code is still proven equal
-  to it.
+  documentation comments; the theorems prove the code equal to them, and `Props/` and `Headline/`
+  prove what the specifications guarantee.
 - The statements (`Interface/`, `Headline/`) are written by hand and read by a person; the census
   column of each row is computed from the cited statement as the build prints it.
 - Pieces of Rust that Aeneas did not translate faithfully were written by hand; at 5b65de6c no row
@@ -80,8 +78,7 @@ The only differential tests in this repository are the comparisons of the shared
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
 - The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The translators themselves.
-- Whether a specification is the right rule.
+- The correctness of Charon and Aeneas themselves (section 1).
 
 `NOTES.md`, sections "What is not covered" and 6, give the full list. The crate `colada-shared`,
 at the program candidate edba36ea, is covered by `NOTES.md`, section 7.

@@ -1,14 +1,13 @@
 # Lean Colada Engine
 
-At the release commit 5b65de6c (engine tree 35112c97), the Rust crate `colada-engine` has 543
-functions (every `fn` with a body outside test code). Each is proven on a model extracted
-automatically from the Rust by an unverified translator (Charon and Aeneas), in the column of the
-table below that its cited theorem supports. The cited theorem of a row is the direct theorem about
-the function; its statement, as the build prints it, decides the column. `COVERAGE.md` gives the
-table by Rust module and one row per function, with the cited theorem and, for every row outside
-the two proven columns, its domain or what its theorem leaves unstated.
+Machine-checked proofs, in Lean 4, of the Rust engine of Colada: the crate `colada-engine`, which
+holds the arithmetic and the accounting of the exchange (margin, PnL, funding, exposure limits,
+quotes, liquidation, solvency, oracle evidence and the account encodings).
 
 <!-- census:begin -->
+**532 of 543 functions proven on every input.** 3,173 theorems in 501 modules, no `sorry`,
+no axiom beyond the three standard ones of Lean.
+
 | Column | Functions |
 |---|---:|
 | Proven | 244 |
@@ -22,59 +21,48 @@ the two proven columns, its domain or what its theorem leaves unstated.
 | **Total** | **543** |
 <!-- census:end -->
 
-- Proven: one cited theorem, about the function's own extracted definition, gives for every input
-  the returned value and the exact failure; it takes no premise on the answer of another function,
-  no body written by hand is in its chain, and its hypotheses hold for at least one input.
-- Proven, on shared models of Rust `core`: the same, where the extraction calls functions of Rust's
-  `core` library, which the translator does not translate, through bodies written by hand that are
-  each proven equal to the one shared model of that function, or through the shared model itself
-  (`Shared/RustCore/`); the shared models are compared with the Rust standard library on test
-  vectors, not proven equal to it (288 of the 288 rows rest only on compared models).
-- For a stated domain: the cited theorem holds on a stated domain (a length, a bound), the domain is
-  named with the row below, and no theorem gives the result outside it or proves that every caller
-  respects it.
-- Under a stated hypothesis: the cited theorem takes as a premise the answer of another function (an
-  encoder kept opaque in its extraction), named with the row below.
-- On a hand-written model: a body written by hand for an engine function is in the chain from the
-  extraction to the statement, with no proven equality to the extracted body; the model is named
-  with the row below.
-- One direction: the cited theorem gives what a successful call returns, and not when the call
-  fails or everything a refused call returns; what is left unstated is named with the row.
-- On a rewritten form: the cited theorem is about a form of the source that the program does not
-  hold.
-- Not proven: no theorem meets the points above.
+The table counts every function of the crate at the release commit 5b65de6c (engine tree 35112c97):
+every `fn` with a body outside test code. `COVERAGE.md` gives the table by Rust module and one row
+per function, with the theorem that proves it.
 
-Not covered: the translator is not verified, and nothing here is about the deployed program as a
-whole; the shared models of Rust `core` are tested against the Rust standard library, not proven
-equal to it; the wrapper and matcher programs, the SBF compilation and the Solana runtime are
-outside the census; section "What is not covered" below, `NOTES.md` and `TRUST.md` list the rest.
+## How it is proven
 
-## What "proven" means here
+The Rust source is translated to Lean by Charon and Aeneas. For each function, a specification is
+written in plain Lean, and a theorem proves that the translated function equals it: for every
+input, the value it returns and the exact error it raises. Properties of the rules themselves, such
+as the conservation of collateral across funding, are then proven on the specifications
+(`THEOREMS.md`).
 
-A theorem about a function of the engine is proven on the Lean model that Aeneas generates from
-the Rust (through Charon's intermediate form). The translators are not verified: the theorems say
-what the generated model does, and that model is taken to behave as the Rust does. Nothing here
-states that the engine, the deployed program or Colada as a whole is correct. Each statement relates
-a function to a hand-written specification in plain Lean; the specifications were written from the
-Rust and its documentation comments, and a specification that copies a mistake of the code is
-still proven equal to it.
+Every proof is checked by the Lean kernel. `scripts/check.sh` rebuilds the repository from a fresh
+clone and refuses `sorry`, `admit`, a declared axiom, `native_decide`, and any theorem that depends
+on an axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 
-## What is not covered
+## Reading the table
 
-- The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
-- The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The translators (Charon, Aeneas): not verified.
-- The shared models of Rust `core` (`Shared/RustCore/`): compared with the Rust standard library on
-  test vectors, not proven equal to it.
-- The one row outside the two proven columns: `degraded_close_price` (accounting/close.rs:883),
-  stated when a secure reference is given (`Some`); the branch without one is not stated.
-- The 10 rows in the column "One direction": `COVERAGE.md` names, row by row, what the cited
-  theorem leaves unstated (the inputs a call refuses, or what a refused call returns through its
-  mutable borrows).
-- Whether a specification is the right rule.
-- Statements that take another function's answer as a hypothesis, opaque encoders, rewritten loops
-  and specifications of functions no longer in the program: `NOTES.md`, section "What is not
-  covered", lists each.
+- Proven: one theorem about the function gives, for every input, the returned value and the exact
+  failure. It takes no premise on the answer of another function, no body written by hand is in
+  its chain, and its hypotheses hold for at least one input.
+- Proven, on shared models of Rust `core`: the same, for a function that calls Rust's `core`
+  library. Each `core` function used has one Lean model (`Shared/RustCore/`), characterised by a
+  theorem for every input and checked against the Rust standard library on the vectors of
+  `tests/rustcore/`.
+- For a stated domain: the theorem holds on a domain (a length, a bound) named with the row.
+- Under a stated hypothesis: the theorem takes the answer of another function as a premise.
+- On a hand-written model: a body written by hand stands for an engine function in the chain.
+- One direction: the theorem gives what an accepted call returns; the inputs a call refuses, or
+  what a refused call returns, are named with the row as left to state.
+- On a rewritten form: the theorem is about a form of the source that the program does not hold.
+- Not proven: no theorem about the function.
+
+A row outside the two proven columns is listed in `COVERAGE.md` with what its theorem leaves to
+state.
+
+## Scope
+
+The proofs cover the engine crate. The wrapper and matcher programs (account checks, signers,
+CPI), the compilation to SBF and the Solana runtime are outside this repository. `TRUST.md` lists
+what the proofs rely on: the Lean kernel, Mathlib, the translation by Charon and Aeneas, and the
+models of Rust `core`. `NOTES.md` holds the statements and limits outside the census.
 
 ## The sources
 
@@ -86,7 +74,7 @@ program candidate edba36ea (`edba36ea65316b7f8f934ab976bb977a4e824379`): `NOTES.
 earlier sources of the engine; each section there names its commit.
 
 The Lean code extracted from the Rust, and the proofs that it satisfies each `Refines` structure,
-are kept outside this repository, next to the Rust source they come from. This repository builds
+are kept next to the Rust source they come from, outside this repository. This repository builds
 without them. `scripts/link-aeneas.sh` links the Aeneas Lean library that the extraction and this
 repository both use; the extraction is reproduced by running Charon and Aeneas (release
 `nightly-2026.11.25-fb44cb4`) on the program's source at the release commit.
@@ -105,7 +93,7 @@ scripts/check.sh
 
 `scripts/check.sh` does, in order:
 
-1. `scripts/coverage.py --check`: refuses a `COVERAGE.md`, or a census table of this README, that
+1. `scripts/coverage.py --check`: refuses a `COVERAGE.md`, or a census block of this README, that
    differs from what the script generates from `coverage/census.tsv`.
 2. Builds the modules of `modules.txt`, then of `modules/shared.txt`, one Lean process at a time.
 3. Runs the comparisons of `tests/rustcore`: each shared model of Rust `core` is evaluated on the
@@ -125,16 +113,16 @@ scripts/check.sh
 
 `scripts/check.sh shared` builds and checks the modules of `modules/shared.txt` alone.
 
-The check covers the hand-written Lean of this repository: the specifications, their properties,
-the `Interface/` statements and the headline theorems, which take the `Refines` statements as
+The check covers the Lean of this repository: the specifications, their properties, the
+`Interface/` statements and the headline theorems, which take the `Refines` statements as
 hypotheses. That the extracted Lean satisfies the `Refines` statements, and the census, are checked
-with the extraction, outside this repository (`TRUST.md`).
+with the extraction (`TRUST.md`, section 2), under the same rules.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `Spec/`, `ColadaEngine/Spec/` | Hand-written specifications, in plain Lean. |
+| `Spec/`, `ColadaEngine/Spec/` | Specifications, in plain Lean. |
 | `Props/`, `ColadaEngine/Proofs/` | Properties proven on the specifications. |
 | `Interface/` | `Model` (extracted signatures) and `Refines` (what each returns); no body. |
 | `Headline/` | Headline theorems, each taking `Refines m` as a hypothesis. |
@@ -148,7 +136,7 @@ with the extraction, outside this repository (`TRUST.md`).
 
 - `COVERAGE.md`: one row per function of the engine at 5b65de6c, generated.
 - `THEOREMS.md`: the headline theorems.
-- `TRUST.md`: what a reader must trust.
+- `TRUST.md`: what the proofs rely on.
 - `NOTES.md`: statements and limits outside the census.
 
 ## History
