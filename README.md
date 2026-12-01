@@ -377,8 +377,8 @@ after it; `accounting/tests.rs` adds tests.
   is then `Settled` with its revision plus one. With the ring applier and the margin encoder
   translated (item 55), `Headline/BucketRing.lean` states these with no hypothesis on either, for
   ring plans that are disabled or whose issue index is below 50: the two rings written are those
-  `Interface.RingClaim.applyPlan` gives on the bucket's rings and the plans, and a plan whose issue
-  index is outside the ring makes the applier panic.
+  `Interface.RingClaim.applyPlan` gives on the bucket's rings and the plans, and a plan whose issue index is outside the ring makes the applier stop at the write of the issue
+  cell (`Interface/RingPlanTotal.lean`, `Interface/RingDecreaseTotal.lean`).
 - `candidate_enter_non_oracle_incident_vnext` (liquidation.rs:160) of `accounting::liquidation`,
   from the extraction of `candidate_reclassify_frozen_settler_rewards` above. It is proven against
   `Spec/Incident.lean` on every input on which the margin encoder returns, and stated here
@@ -1006,7 +1006,9 @@ saved extraction, it gives the same Lean text.
   the premium and its conversion to u64). The closure is any value of any type with a `FnOnce`
   instance, with no hypothesis on it: when its call fails, the function fails with the same error;
   when the call does not return, neither does the function (`TRUST.md`, section 5, items 104 and
-  105).
+  105). Outside that domain it is stated too (`Interface/CrowdPremiumTotal.lean`): an overflow stop
+  at `other >> shift` where a shift of 128 or more is read, a division by zero at the width for a
+  zero divisor, the answer of the domain elsewhere.
 - `crowd_premium_quote_e6` (:953): `Ok (0, 0)` on its exempt paths (a field of 10,000 or more, a
   secure reference, no side block outside an empty Live book) whatever the closure is; otherwise
   `crowd_premium_quote_e6_at` at the shipped shift 0 and divisor 2, read from the extraction, so the
@@ -1264,6 +1266,14 @@ Functions whose statement holds on a length or no-overflow premise are also stat
 one theorem for every input: outside the premise, the translated function stops, with the failure
 named.
 
+A total specification answers, for every input, a value or the way the Rust function stops
+(`Spec/Stop.lean`: an overflow of a checked arithmetic operation, an index at or past the end of a
+slice or an array, a range index outside a slice); it agrees with the existing specification inside
+the premise. `Interface/Stop.lean` reads an extracted function against such an answer: a value read
+as the answer's value, or the translation's failure for the stop. Each `Stops` structure states the
+outside of the premise; each `…_total` theorem joins it to the existing `Refines` into one statement
+for every input.
+
 - `secure` (`Spec/SecureStepTotal.lean`, `Interface/SecureStepTotal.lean`):
   `secure_reference_step_at`, `secure_reference_step`, `secure_breaker_allows_open_sides` and
   `secure_breaker_allows_open` compute on `u128` with overflow checks. Outside their premises (a
@@ -1345,6 +1355,48 @@ named.
   slice (`classify` is unchanged when `carried_shape` is replaced by any function equal to it on the
   slices of 512 bytes). This is proven outside the repository on the extraction (the statements name
   extracted declarations).
+
+- `oracle::composite` (`Interface/OracleCompositeTotal.lean`): `Layout::row` and `Layout::ring_at`
+  stop with an overflow when the offset is above `usize::MAX`; the readers `a32`, `u16a`, `u64a`
+  and `u128a` stop with an overflow at the end offset `at + n`, before the read; `membership_len`
+  stops at byte 15 on fewer than 16 bytes, and `facts` on an account shorter than the bytes it
+  reads (index stops).
+- `oracle::frontier` (`Interface/OracleFrontierTotal.lean`,
+  `Interface/OracleFrontierWitnessTotal.lean`): `u16a` and `u32a` stop at the first index past the
+  end; `u64a` stops with an overflow when `at + 8` is above `usize::MAX` and at the range
+  `d[at..at + 8]` past the end; `validate_f1` below 253 bytes and `validate_o1` below 430 bytes
+  follow their rules in order, each read past the end stopping; `validate_witness` on a snapshot
+  below 302 bytes checks the witness first (`witness-header`, `witness-format`,
+  `witness-reserved`), stops at the revision read `s[96..104]` below 104 bytes, then checks the
+  revision and the index byte, and stops at the index read `s[294..302]` when both pass.
+- `oracle::admission` (`Interface/OracleAdmitTotal.lean`): `zero` stops with an overflow at
+  `offset + len`; `canonical_ticker` on an account shorter than 325 bytes stops at `data[12..16]`
+  under 16 bytes, answers `false` for kind 0 and for kinds 2 and above, and for kind 1 stops at
+  byte 313 up to 313 bytes, then at the first range past the end, or answers `false`.
+- `accounting::ring`, `accounting::close`, `accounting::terminal` (`Interface/RingPlanTotal.lean`,
+  `Interface/RingDecreaseTotal.lean`): `apply_trader_ring_plan`,
+  `apply_live_close_full_bucket_plan`, `apply_live_decrease_bucket_plan` and
+  `apply_terminal_finalize_bucket_plan_vnext` stop at the write of the issue cell when a plan is
+  enabled with an issue index of 50 or more; the decrease applier first refuses, with
+  `InvalidArgument`, a reduction of 0 or one that covers the size.
+- `num::u256` (`Interface/U256Total.lean`): `U256::bit` stops from index 256, at the read of the
+  limb `i / 64`.
+- `accounting::solvency` (`Spec/CrowdPremiumTotal.lean`, `Interface/CrowdPremiumTotal.lean`):
+  `crowd_premium_quote_e6_at` from a credit shift of 128 on stops with an overflow at
+  `other >> shift` where the shift is read (the zero certificate's test, reached when `certified`
+  and the notional is below the floor, and the other side's count of a side in profit); elsewhere
+  its answer is its answer at the shift 0. With a width divisor of 0 it stops with a division by
+  zero at `u64::MAX / divisor`, where the width is computed (after the closure's answer, a lead and
+  an excess that grow, an excess below 2^55); elsewhere its answer is `premiumAt`'s. The shipped
+  shift 0 and divisor 2 are inside the domain, and `crowd_premium_quote_e6` passes them (proven
+  on the extraction, outside this repository).
+- `div_wide_digit` keeps its premise `high < divisor`: its one caller, `div_wide`, does not call it
+  when `high` is 0, stops with a division by zero before the call when the divisor is 0, and
+  otherwise calls it on `high % divisor`, which is below the divisor (proven on the extraction,
+  outside this repository). Its answer from `0 < divisor ≤ high` is not stated.
+
+Each total specification comes with inputs, closed by evaluation, on which it stops where the
+existing specification answers a value, and an input inside the premise.
 
 ### At the program candidate d8a4d29f: functions added on 30/11
 
@@ -1614,6 +1666,9 @@ group; the census above counts them. Statements and hypotheses are in `TRUST.md`
   otherwise): both index the data directly. `classify_degraded` is proven on every account except
   the accounts of at most 109 bytes that pass its header test (`MIMIRCSP`, u16 0 at 8, u16 720 at
   10), on which it panics, which is proven too: it reads byte 109 before its length test.
+  Outside these domains, each of these functions is stated too
+  (`Interface/OracleCompositeTotal.lean`): an overflow stop for `Layout::row`, `Layout::ring_at` and
+  the readers, an index stop for `membership_len` and `facts`.
 - `layout` accepts exactly an account with a byte 109 (the component count `n`) of 1 to 5, the 32
   header bytes at `598 + 160n` inside it and a header version byte (header byte 29) of 0 or 1; every
   other account is refused with `InvalidAccountData`. Version 0 has the row stride 1,145 and the
@@ -1824,7 +1879,9 @@ group; the census above counts them. Statements and hypotheses are in `TRUST.md`
   text, so these functions are proven on the program's own text there. The 15 functions are proven
   against `Spec/OracleFrontier.lean` for every input, `validate_f1`, `validate_o1` and
   `validate_witness` on snapshots of at least 253, 430 and 302 bytes (the 512-byte snapshot
-  `validate_frontier` passes to the first two), and the three readers inside the data; stated here
+  `validate_frontier` passes to the first two), and the three readers inside the data; outside these
+  lengths and the data, the readers, `validate_f1`, `validate_o1` and `validate_witness` are stated
+  too (`Interface/OracleFrontierTotal.lean`, `Interface/OracleFrontierWitnessTotal.lean`); stated here
   (`Interface/OracleFrontier.lean`), with properties (`Props/OracleFrontier.lean`) and headline
   theorems (`Headline/OracleFrontier.lean`). No hypothesis, no opaque function in any statement.
 - Each check answers the first rule that fails, in the order of the code, as a list of rules with
@@ -4294,8 +4351,8 @@ the digest.
 - That the callers of `t1` pass at least 140 bytes (`t1_short_panics` shows what happens otherwise).
 - Any statement about the solvency of the whole system or about the value of funds.
 - The ring plans that the bucket appliers receive: they come from the five planners that Aeneas
-  refuses, and the statements of `Interface/BucketRing.lean` take them as given (a plan whose issue
-  index is outside the ring makes the applier panic). The statements of `Interface/BucketApply.lean`
+  refuses, and the statements of `Interface/BucketRing.lean` take them as given (a plan whose issue index is outside the ring makes the applier stop at the issue cell, as
+  `Interface/RingPlanTotal.lean` and `Interface/RingDecreaseTotal.lean` state). The statements of `Interface/BucketApply.lean`
   as written there still take the ring applier's answers as hypotheses; `Interface/BucketRing.lean`
   restates them with its answer.
 - The statements of `Interface/SettlerExpiry.lean`, `Interface/Incident.lean`,
@@ -4354,9 +4411,8 @@ the digest.
   returns its captured `&mut` state, which the instance and the premium's declared type do not
   carry. The premium is therefore stated with the hand model, which is proven equal to the
   translated closure on every input.
-- `div_wide_digit` is stated when `high` is below the divisor (the only way `div_wide` calls it,
-  with `high % divisor`); `crowd_premium_quote_e6_at` for a shift below 128 and a nonzero divisor
-  (the entry point passes 0 and 2, so it is stated on every input).
+- The answer of `div_wide_digit` when `high` is at least the divisor (a nonzero divisor): its only
+  caller, `div_wide`, calls it on `high % divisor`, which is below the divisor.
 - Telescoping is a theorem about a chained sequence of fills at a fixed `D` (the chaining is its
   hypothesis); that the program's successive Opens meet it is not stated.
 - Read from the wrapper's source, not stated: that it passes `S + C` as the pool cost and refuses

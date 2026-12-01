@@ -3255,6 +3255,129 @@ nothing about callers.
    appears once outside its definition (`liveness.rs:174`) and `carried_shape(` once
    (`liveness.rs:154`); both are private functions of `oracle::liveness`.
 
+157. **How a function stops, and how an extraction is read against it (`Spec/Stop.lean`,
+   `Interface/Stop.lean`).** `RealSpec.Stop` names three ways a function of the engine stops
+   without returning: `integerOverflow` (a checked arithmetic operation outside its type),
+   `arrayOutOfBounds` (an element index at or past the end of a slice or an array) and `panic` (a
+   range index outside a slice). `Interface.Outcome f x s` reads the extracted result `x` against
+   a total answer `s`: when `s` is a value `v`, `x` returns a value that `f` reads as `v`; when `s`
+   is a stop, `x` fails with the translation's error of the same name. That the translation fails
+   this way at these operations is proven, not assumed: the private overlay states it from the
+   bodies of the translator's library (checked addition, multiplication and subtraction of every
+   scalar type; element reads and writes of slices and arrays; range indices of slices), and each
+   statement below is proven on the extracted body. The total specifications take the largest
+   `usize` as a parameter `usizeMax`; the statements on the extractions instantiate it with the
+   translation's `Usize.max`, whose width the translation leaves to the platform (32 or 64 bits):
+   they hold for both.
+
+158. **The composite functions on every input (`Spec/OracleCompositeTotal.lean`,
+   `Interface/OracleCompositeTotal.lean`).** `rowTotal`, `ringAtTotal`, `readAtTotal`,
+   `membershipLenTotal` and `factsTotal` answer the stop outside the premises of the existing
+   specification and agree with it inside (`…Total_of_…`, `…Total_stop`). `Stops` states
+   `Layout::row`, `Layout::ring_at`, `membership_len`, `a32`, `u16a`, `u64a`, `u128a` and `facts`
+   outside the premises of `Interface.OracleComposite.Refines`: the overflow where an offset passes
+   `usize::MAX` (the readers add `at + n` before they read), the index failure where a read passes
+   the end. Each `…_total` theorem joins `Stops` and `Refines` into one statement for every input.
+   `Stops` is proven on the extraction of `oracle::composite` from the program candidate 88c321dd,
+   whose `oracle/composite.rs` has the git blob of 5b65de6c (b27358e1), and the `…_total`
+   theorems are instantiated with that extraction's instance of `Refines` (in the private overlay). The supplied bodies of Rust core functions of that extraction
+   (`FunsExternal.lean`) are used as they are; their equality to the shared models of section 3 is
+   not proven here. Witnesses `membershipLenTotal_empty` (the existing specification answers 4 on
+   the empty descriptor, the total one the index stop), `membershipLenTotal_zeros`,
+   `factsTotal_empty`.
+
+159. **The frontier readers and checks on every input (`Spec/OracleFrontierTotal.lean`,
+   `Interface/OracleFrontierTotal.lean`, `Spec/OracleFrontierWitnessTotal.lean`,
+   `Interface/OracleFrontierWitnessTotal.lean`).** `u16Total`, `u32Total`, `u64Total`,
+   `validateF1Total`, `validateO1Total` and `validateWitnessTotal` answer, below the lengths of
+   the existing specification, what the Rust does: the first read past the end stops it (an
+   element index with `arrayOutOfBounds`, a range `&d[a..b]` with `panic`, the addition `a + 8` of
+   `u64a` above `usize::MAX` with `integerOverflow`), unless a rule checked before that read
+   refuses; inside, the existing specification (`…Total_of_le`). For `validate_witness` the
+   premise is on the snapshot (302 bytes): the three checks of the witness come first, then the
+   revision read `s[96..104]`, the revision and index checks, and the index read `s[294..302]`.
+   `Stops` states `u16a`, `u32a`, `u64a`, `validate_f1` and `validate_o1` on the other inputs and
+   `WitnessStops` states `validate_witness`; each `…_total` theorem joins them to
+   `Interface.OracleFrontier.Refines`. Proven on the extraction of `oracle::frontier` from
+   88c321dd, whose `oracle/frontier.rs` has the git blob of 5b65de6c (2011d968), with that
+   extraction's instance of `Refines` (in the private overlay). Its supplied bodies (`FunsExternal.lean`, among
+   them the equality of a slice with an array and `slice::Iter::all`) are used as they are.
+   Witnesses `u16Total_empty`, `validateF1Total_empty` (the existing specification answers
+   `count` on the empty snapshot through its default zero reads, the total one the index stop at
+   byte 187), `validateF1Total_zeros200`, `validateO1Total_empty`, `validateWitnessTotal_empty`
+   (on the empty snapshot the existing specification answers `witness-index`, the total one the
+   range stop of the revision read), `validateWitnessTotal_zeros200`,
+   `validateWitnessTotal_header`, `validateWitnessTotal_zeros302`.
+
+160. **`zero` and `canonical_ticker` on every input (`Interface/OracleAdmitTotal.lean`).**
+   `zeroTotal` stops with `integerOverflow` when `offset + len` is above `usize::MAX`;
+   `tickerOkTotal` is `tickerOk` from 325 bytes on and, below, the outcome of the code's reads in
+   order (`panic` at `data[12..16]` under 16 bytes, `false` for the kinds other than 1, for kind 1
+   `arrayOutOfBounds` at `data[313]` up to 313 bytes, then `panic` at the first range past the end
+   or `false`). `Stops` states the two functions there; each `…_total` theorem joins it to
+   `Interface.OracleAdmit.Refines`. Proven on the extraction of `oracle::admission` of 8f7606dd,
+   census status "same" (`oracle/admission.rs` has the blob 1e12cfd2 at 88c321dd and 5b65de6c),
+   with that extraction's instance (in the private overlay). Its supplied bodies
+   (`FunsExternal.lean`) are used as they are. Witnesses `zeroTotal_overflow`,
+   `tickerOkTotal_empty`.
+
+161. **`U256::bit` on every index (`Interface/U256Total.lean`).** `Interface.U256.Refines` states
+   `bit` below 256 and that it fails from 256 on; `Stops` names the failure, `arrayOutOfBounds`
+   at the read of the limb `i / 64`, and `bit_total` joins the two against `bitTotal`. Proven on
+   the extraction of `num::u256` of 8f7606dd, census status "same", with that extraction's instance (in the private overlay); no supplied body is reached. Witnesses
+   `bitTotal_255`, `bitTotal_256`.
+
+162. **The ring plan writer and the bucket appliers on every plan
+   (`Interface/RingPlanTotal.lean`, `Interface/RingDecreaseTotal.lean`).** `RingStops` states
+   `apply_trader_ring_plan`, and `BucketStops` the ring applier of the bucket steps, on the plans
+   outside `Fits` (enabled, with an issue index of 50 or more): `arrayOutOfBounds` at the write of
+   the issue cell. The `…_total` theorems state `apply_trader_ring_plan`,
+   `apply_live_close_full_bucket_plan`, `apply_live_decrease_bucket_plan` (`accounting/close.rs:554`)
+   and `apply_terminal_finalize_bucket_plan_vnext` on every input; `decrease_total` adds to
+   `BucketStops` the refusal of `Refines` (`InvalidArgument`, `2^32`, when
+   `RealSpec.CloseExit.remaining` refuses the decrease, whatever the plans) and the answer of
+   `Headline.BucketRing.decrease_answer` inside `Fits`. Proven on the extractions of section 5,
+   items 52 and 55 (in the private overlay, on the instances of those items),
+   against copies of `Interface/RingPlanTotal.lean` and `Interface/RingDecreaseTotal.lean` that
+   differ only in their imports: the instances of those items
+   are stated on the overlay's copies of `Interface/RingClaim.lean`, `Interface/BucketRing.lean`
+   and `Headline/BucketRing.lean`, which differ from the repository's files only in the module
+   prefix of their imports, and a module cannot import a file and its copy. The
+   repository files themselves are built and checked separately. The supplied bodies of the extraction it builds on (`FunsExternal.lean`)
+   are used as they are; its module also declares one opaque constant, the default of
+   `rposition`, which the appliers do not reference. Witnesses `applyPlanTotal_index50`,
+   `decrease_total_witness`.
+
+163. **`crowd_premium_quote_e6_at` on every credit shift and width divisor
+   (`Spec/CrowdPremiumTotal.lean`, `Interface/CrowdPremiumTotal.lean`).** The function is stated
+   by `Interface.CrowdPremium.Refines` for a shift below 128 and a nonzero divisor.
+   `Spec.CrowdPremiumTotal.Stop` has the two ways it stops, `integerOverflow` and
+   `divisionByZero` (`RealSpec.Stop` has no division), with its own `Outcome`. `premiumAtTotal`
+   answers the overflow of `other >> shift` where a shift of 128 or more is evaluated (the zero
+   certificate's test, reached when `certified` and the notional is below the floor, and the other
+   side's count of a side in profit: `shiftStops`), the division by zero at `u64::MAX / divisor`
+   where the width is computed (`afterTotal`), and `premiumAt`'s answer elsewhere
+   (`premiumAtTotal_of_lt`; `premiumAtTotal_shift`: without those two evaluations the answer does
+   not depend on the shift). `Stops` states the function outside the domain; `premium_at_total`
+   joins it to `Refines`. As in `Refines`, `c` is the closure's answer at the own side's base,
+   required only when the call is reached. Proven on the crowd premium extraction of the program
+   text 5b65de6c (engine tree 35112c97; in the private overlay, on the instance of section 5, item 104); its supplied
+   bodies (`FunsExternal.lean`: the comparison of tuples, `TryFrom<u128> for u64`, the equality of
+   `Ordering`) are used as they are. The one caller, `crowd_premium_quote_e6`, makes the call
+   with the shipped shift 0 and divisor 2, inside the domain (proven in the private overlay). Witnesses `shipped_in_domain`,
+   `premiumAtTotal_shift128` and `premiumAtTotal_divisor0` with their negative controls
+   `premiumAtTotal_shift128_ne` and `premiumAtTotal_divisor0_ne` (`premiumAt` answers a value
+   there), `premiumAtTotal_shift_witness`.
+
+   The premise `high < divisor` of `div_wide_digit` is kept: its one caller, `div_wide`, does not
+   call it when `high` is 0, stops with `divisionByZero` before the call when the divisor is 0,
+   and otherwise calls it on `high % divisor` (proven in the private overlay).
+   Witness `div_wide_digit_witness`.
+
+   `#print axioms`, read from the kernel's environment, on every declaration of the modules added
+   for items 157 to 163 and of their proofs in the private overlay (160 theorems): `propext`, `Classical.choice` and
+   `Quot.sound` only.
+
 ## 6. Not covered
 
 - The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
@@ -3299,7 +3422,7 @@ nothing about callers.
 
 - The ring plans that the bucket appliers receive: they come from the five planners that Aeneas
   refuses, and the statements of `Interface/BucketRing.lean` (section 5, item 55) take them as
-  given; a plan whose issue index is outside the ring makes the applier panic. At f1d121a7 the five
+  given; a plan whose issue index is outside the ring makes the applier stop at the write of the issue cell (section 5, item 162, for the four appliers). At f1d121a7 the five
   planners are proven and make their ring plans with `plan_trader_ring` (item 52); a planner and the
   appliers are not stated together.
 
@@ -3411,6 +3534,9 @@ nothing about callers.
   meaning of the program (section 2, the option
   `--inline-anon-consts`) is read from the Rust: the value is the same constant, and its
   one use is a borrow inside the function; no proof relates the two forms of the LLBC.
+- The answer of `accounting::solvency::div_wide_digit` (`accounting/solvency.rs:869` at 5b65de6c)
+  when `high` is at least a nonzero divisor: its one caller, `div_wide`, never calls it there
+  (section 5, item 163).
 
 ## 7. colada-shared
 
