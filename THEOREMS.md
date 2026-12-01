@@ -428,9 +428,10 @@ d8a4d29f; Rust `accounting::solvency`. The function is test code or no longer in
   `lead · point · 10000 ≤ backing · 3000 · 2^64`.
 - `none_before`, `no_entry`: without side aggregates before the trade, or when the trade's own side
   has no entry notional, the function answers as `net_exposure_within_limit` at 3,000 bps.
-- `point_value_cmp_exact`: `point_value_cmp` answers the exact comparison of `base · point · 10000`
-  and `quote · bps · 2^64` for every 128-bit base and 64-bit point, quote and bps: no 128-bit step
-  wraps.
+- `point_value_cmp_exact`: `point_value_cmp` returns the exact comparison of `base · point · 10000`
+  and `quote · bps · 2^64` for every 128-bit base and 64-bit point, quote and bps, on the model of
+  `Interface.NetFloor` (commit d8a4d29f). For the release tree 5b65de6c the same comparison is
+  `Headline.PointValueCmp.exact` (section "Comparison in limbs").
 - `constants`: `NET_FLOOR_DEFAULT_BPS` is 500, `NET_CAP_BPS` 3,000 and `NET_SIDE_GAIN_BPS` 300.
 
 ## Convert
