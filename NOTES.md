@@ -1,183 +1,214 @@
 # Notes
 
-Statements and limits that the per-function census of `COVERAGE.md` does not carry: properties
-proven on the specifications, the crate `colada-shared`, the closure the wrapper passes to the
-crowd premium, the statements outside a length premise, and the full list of what is not
-covered. Each section names the source commit its statements were proven at.
+Statements and limits that the per-function census of `COVERAGE.md` does not carry: the list of
+what is not covered, properties proven on the specifications, the crate `colada-shared`, the
+closure the wrapper passes to the crowd premium, the statements on a length or no-overflow premise,
+and the details of the trust statement of `TRUST.md`. Each section names the source commit its
+statements were proven at (commits of the Colada program repository). Numbered items keep the
+numbers that other files cite, so a list may skip a number.
 
 ## What is not covered
 
-- The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
-- The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The one function of the census outside the two proven columns at 5b65de6c (`COVERAGE.md` names,
-  for each,
-  its domain, hypothesis or model): `accounting::close`: `degraded_close_price` (for a stated
-  domain).
-- The statements of `Interface/CloseExit.lean`, `Interface/CloseoutCap.lean` and
-  `Interface/PoolFee.lean` as written there still take the answers of the fill and of the
-  conversions as hypotheses; `Interface/ConvertCallers.lean` restates them without.
-- The answer of the solvency encoder `MarketSolvencyVNext::encode`, kept opaque in the extractions
-  of `candidate_funding_accrual_vnext`, `candidate_enter_terminal_observation_only_vnext`,
+The limits that hold for every statement (the wrapper and matcher programs, account decoding by
+the programs, signer checks and CPI; the SBF compilation and the Solana runtime; the translators;
+the shared models of Rust `core`, compared and not proven; whether a specification is the right
+rule) are those of `README.md` and `TRUST.md`, and the census row outside the two proven columns
+is given with its domain in `COVERAGE.md`. The list below gives every other limit, once.
+
+### Answers of other functions taken as hypotheses, and opaque encoders
+
+- `Interface/CloseExit.lean`, `Interface/CloseoutCap.lean` and `Interface/PoolFee.lean` take the
+  answers of the fill and of the conversions as hypotheses; `Interface/ConvertCallers.lean`
+  restates them without.
+- `Interface/ExpireRewards.lean`, `Interface/SettlerExpiry.lean`, `Interface/Incident.lean` and
+  `Interface/BucketApply.lean` assume that the margin encoder returns on every margin (the first
+  also that `atoms_debit_ceil_wide` returns), and `Interface/BucketApply.lean` takes the ring
+  applier's answers as hypotheses; `Interface/ExpireExact.lean`, `Interface/MarginEncoder.lean`
+  and `Interface/BucketRing.lean` restate them without (section 5, items 53 to 55).
+- `Interface/RouteRest.lean` takes the answers of `caps::overlap` and `caps::sampled_floor_usdc` as
+  hypotheses, and four theorems of `Headline/RouteRest.lean` assume that they return;
+  `Interface/RouteRestCaps.lean` composes them with the two callees' statements, on the program's
+  own text, and `Headline/RouteRestCaps.lean` states the path with no hypothesis on the callees,
+  on the extraction's supplied bodies of the Rust `core` functions they call.
+- The solvency encoder `MarketSolvencyVNext::encode` is kept opaque in the extractions of
+  `candidate_funding_accrual_vnext`, `candidate_enter_terminal_observation_only_vnext`,
   `candidate_refresh_closeout_capacity_vnext`, the two freezes and
-  `candidate_accept_joint_observation_secure_vnext`: the statements of the accrual and of the entry
-  assume that it returns on the account, those of the acceptance that it returns on the account and
-  on the candidate, and those of the refresh and the freezes hold whatever it returns.
-  `Interface/FundingAccrualEnc.lean`, `Interface/TerminalEntryEnc.lean` and
-  `Interface/AcceptEnc.lean` restate those of the accrual, of the entry and of the acceptance with
-  the encoder translated (the proof of `Interface/SolvencyCodec.lean`, on the hand model of
-  `validate_intrinsic` of `NOTES.md`, section 4, item 8): they hold on every account, and the
-  entry's candidate and the acceptance's commit are returned exactly when the encoder accepts them.
-  `Headline/SolvencyCodec.lean` states, and the extraction of the solvency codec proves, that this
-  encoder returns on every account, `Ok` exactly on the accounts that `validate_intrinsic` and
-  `validate_common` accept and `InvalidAccountData` on the others; the encoder of those extractions
-  is a separate Lean constant, and the two are not composed.
-- The answer of the position encoder `PositionVNext::encode`, kept opaque in the extractions of
+  `candidate_accept_joint_observation_secure_vnext`: the accrual and the entry assume that it
+  returns on the account, the acceptance that it returns on the account and on the candidate, and
+  the refresh and the freezes hold whatever it returns. `Interface/FundingAccrualEnc.lean`,
+  `Interface/TerminalEntryEnc.lean` and `Interface/AcceptEnc.lean` restate the accrual, the entry
+  and the acceptance with the encoder translated, on the hand model of `validate_intrinsic`
+  (section 4, item 8): they hold on every account (section 5, items 57 to 59).
+  `Headline/SolvencyCodec.lean` states, on the codec's own extraction, that the encoder returns on
+  every account, `Ok` exactly on the accounts that `validate_intrinsic` and `validate_common`
+  accept; the encoder of the extractions above is a separate Lean constant, not composed with it.
+- The position encoder `PositionVNext::encode` is kept opaque in the extractions of
   `terminal_finalize_economic_position`, `candidate_decrease_position`,
-  `apply_live_decrease_position_plan` and `candidate_increase_position`: their statements read the
-  encoder's answer (accepted, or refused with an error that the function returns) and say nothing of
-  which positions it refuses. `Interface/TerminalFinalizeEnc.lean` restates those of
-  `terminal_finalize_economic_position` with the encoder translated (the proof of
-  `Interface/PositionCodec.lean`, on the hand model of `validate_intrinsic` of `NOTES.md`, section
-  4, item 8). `Headline/PositionCodec.lean` states, and the extraction of the position codec proves,
-  that this encoder returns on every position, `Ok` exactly when the locked fee is 0 or in
-  100..=5000 and `validate_intrinsic` accepts the position, `InvalidAccountData` otherwise; not
-  composed with those extractions.
-- The four `num::u256` limb loops over `iter_mut().enumerate()` as the program writes them (in
-  `checked_add`, `checked_sub`, `checked_mul_u64` and the division): the Lean that Aeneas generates
-  for them does not typecheck against the Aeneas library of the same release, and the statements
-  of `Interface/U256Ops.lean`, `Interface/LiveLiability.lean`, `Interface/ConvertWide.lean` and
-  `Interface/ConvertCallers.lean` are proven on the same loops written over `0..4` (`NOTES.md`,
-  section 4, item 6).
-- Whether a specification is the right rule. The specifications were written from the Rust and its
-  documentation comments; a specification that copies a mistake of the code is still proven equal
-  to it.
-- The statements of `Interface/RouteRest.lean` take the answers of `caps::overlap` and
-  `caps::sampled_floor_usdc` as hypotheses, and four headline theorems of `Headline/RouteRest.lean`
-  assume that they return. `Interface/RouteRestCaps.lean` composes them with the two callees'
-  statements, on the program's own text, and `Headline/RouteRestCaps.lean` states the path with no
-  hypothesis on the callees; the five functions of the path are stated by those statements, on the
-  extraction's supplied bodies of the Rust core functions they call.
+  `apply_live_decrease_position_plan` and `candidate_increase_position`: their statements read its
+  answer and say nothing of which positions it refuses. `Interface/TerminalFinalizeEnc.lean`
+  restates the first with the encoder translated (hand model of section 4, item 8).
+  `Headline/PositionCodec.lean` states, on the codec's own extraction, that it returns on every
+  position, `Ok` exactly when the locked fee is 0 or in 100..=5000 and `validate_intrinsic`
+  accepts; that extraction is not composed with the four above.
+- The position encoder in `plan_live_decrease` at f1d121a7: kept opaque, and assumed to return on
+  the resized position (section 5, item 96); a second extraction with the encoder translated states
+  the decrease with no hypothesis on it, on the hand model of section 4, item 8 (section 5, item
+  101). The two extractions are not composed.
+- The other account encoders kept opaque in the functions of section 5, item 49 (assumed to return
+  where stated there), and the bytes the two `cross` account encoders return (opaque constants in
+  the extraction of `cross` at d8a4d29f).
 - When the cross moves and the pool fee fail, and the bytes of the accounts they return:
   `Interface/Cross.lean` and `Interface/PoolFee.lean` leave the account types abstract and describe
   a call that succeeds.
-- The specifications of `effective_total_spread_bps`, `inventory_widening_bps` and
-  `concentration_caps_admissible` (`Spec/Quote.lean`, `Spec/Policy.lean`) and their properties:
-  these functions exist at 8f7606dd and no longer at d8a4d29f.
-- The bytes the two `cross` account encoders return: they are opaque constants in the extraction
-  of `cross` at d8a4d29f.
+- The ring plans that the bucket appliers receive: they come from the five planners that Aeneas
+  refuses at d8a4d29f, and `Interface/BucketRing.lean` (section 5, item 55) takes them as given; a
+  plan whose issue index is outside the ring makes the applier stop at the write of the issue cell
+  (`Interface/RingPlanTotal.lean`, `Interface/RingDecreaseTotal.lean`; section 5, item 162). At
+  f1d121a7 the five planners are proven and make their ring plans with `plan_trader_ring` (section
+  5, item 52); a planner and the appliers are not stated together.
+- The wrapper's arguments of the five planners (vault atoms, prices, funding index, decimals, issue
+  slot, expected nonce, closed pool, the candidate of `plan_live_close`): the statements hold for
+  every value of them. In `plan_terminal_finalize_vnext` the planner checks the binding of the
+  solvency account only; the wrapper checks those of the bucket and of the position before the call
+  (`terminal_finalize_plan_from_accounts`, `validate_bucket_account`,
+  `PositionVNext::validate_account`), which is not stated.
+
+### Forms of the source and hand models
+
+- The four `num::u256` limb loops over `iter_mut().enumerate()` as the program writes them (in
+  `checked_add`, `checked_sub`, `checked_mul_u64` and the division): the Lean that Aeneas generates
+  for them does not typecheck against the Aeneas library of the same release, and the statements of
+  `Interface/U256Ops.lean`, `Interface/LiveLiability.lean`, `Interface/ConvertWide.lean` and
+  `Interface/ConvertCallers.lean` are proven on the same loops written over `0..4` (section 4, item
+  6). At the program source f1d121a7 the program holds these loops in that form (section 5, item
+  93).
+- The two loops of `checked_bucket_claim_total` and `apply_trader_ring_plan` as the program writes
+  them: their theorems (section 5, items 52 and 55) are about the index form of section 4, item 7.
+  At f1d121a7 the program holds these loops in that form (section 5, item 93).
+- The loop of the ring reader `read_u64_array` over `iter_mut().enumerate()` at d8a4d29f only: at
+  5b65de6c the loop is translated and the hand model of section 4, item 18 is proven equal to it on
+  every input.
+- That the forms of section 4, item 9 answer what the bodies of
+  `MarketSolvencyVNext::validate_intrinsic`, `PositionVNext::validate_intrinsic` and
+  `MarketSolvencyVNext::decode` (`state/accounts.rs:721`, `:948`, `:615`) answer: read, and tested
+  on 10 million inputs per body with no difference, not proven. The extraction of the program does
+  not translate these three bodies (Aeneas or Charon passes the 2.5 GB cap); the program is
+  unchanged.
+- `route::activation_depth_quote_e6` as the program writes it: its statements
+  (`Interface/RouteActivation.lean`) are proven on a form of the source (section 4) whose equality
+  with the program's text is argued, not proven. The program candidate 88c321dd carries the forms of
+  `caps::sampled_floor_usdc`, `caps::overlap`, `route::generation`, `admission::feed_depth_usd` and
+  `admission::live_cap`, which are proven on its text.
+- The five planners of `accounting::{close, terminal}` are proven at the program source f1d121a7,
+  on the forms with the same outcome that the program holds there; their bodies at d8a4d29f are not
+  proven, and those forms are compared with them by the program repository's tests (boundary sets
+  and random inputs), not by a proof (section 5, item 93).
+- The form of `plan_live_close` with the override `match` inline: proven equal to the program's
+  form at f1d121a7 on a copy of the source with that one edit (section 5, item 100); the program
+  does not hold it there, and another writing of it needs the translations again.
+- The program's closure `own_after` (the wrapper's `open_crowd_premium`): the engine's statements
+  hold for every closure and every flag; the program's closure is stated on a hand-written model
+  (section 4, item 28; section 5, items 105, 146 to 148). Its translation at 5b65de6c, with the
+  eight declarations it calls outside it given definitions (`q64_ratio_floor` the engine's
+  extraction, the others written by hand), answers the closure's specification and is proven equal
+  to the model on every input, but is not passed to the premium's extraction: its `FnOnce` instance
+  and `open_crowd_premium` do not typecheck, since the translated closure returns its captured
+  `&mut` state, which the instance and the premium's declared type do not carry. The flag
+  `certified = !increase || buy` is read from the wrapper's source.
+- That inlining the promoted constant of `route.rs:39` (the Charon option `--inline-anon-consts`,
+  section 2) keeps the meaning of the program is read from the Rust: the value is the same constant
+  and its one use is a borrow inside the function; no proof relates the two forms of the LLBC.
+
+### Inputs and results not stated
+
+- `oracle::evidence::layout` on more than 10 rows in all, and `classic_live_depth` on an account
+  whose bytes 649 and 650 add up to more than 10: `Interface/OracleEvidence.lean` states nothing
+  there.
+- The statements of `Interface/OracleFeedDepth.lean` hold for every answer of `classic_live_depth`
+  and say nothing on an input where it does not return; `classic_live_depth`,
+  `admission::feed_depth_usd` and `admission::live_cap` are stated on every account with the live
+  depth composed in section 5, item 131. The statements of `Interface/OracleFeedDepth.lean` take
+  the extraction's supplied bodies of the Rust `core` functions they call (equality of arrays and
+  slices, `u64::checked_shl`, `u128::pow`, `RangeInclusive::contains`, `Option::and_then`,
+  `Option::ok_or_else`, `Result::is_err`, `Result::ok`) as they are; their equality to the shared
+  models of section 3 is not composed there.
+- `Headline.OracleFeedDepth.feed_depth_short` takes an answer `Ok` of `classic_live_depth` on data
+  of at most 650 bytes, where the program's function fails; `feed_depth_config_missing` and
+  `feed_depth_lower_missing` of the same namespace take an answer `Ok` with the configuration, or
+  with the snapshot flag the lower bound, outside the data, where an answer `Ok` of the program puts
+  both inside (`Headline.OracleFeedDepthDomain.config_inside_of_answer`,
+  `Headline.OracleFeedDepthDomain.lower_inside_of_answer`). The three theorems state nothing about
+  the program.
+- For the four row readers `contributor_ring_slot_row`, `classic_live_depth_row`, `layout_module`
+  and `layout_row`, the values their `&mut` arguments hold after a refusal (the statements give the
+  refusal's code; `layout` and the evidence loops stop on a refusal).
+- The bucket that `advance_trader_ring` returns with an `Err`: the Rust function has then written
+  the cells and the mature amount it matured before the overflow, and `Interface/Ring.lean` says
+  nothing about them. A claim whose `advance_trader_ring` returns an `Err` returns that error and
+  no candidate.
+- The episode readers for an offset within 8 of `usize::MAX`, where `offset + 8` overflows.
+- That the callers of `t1` pass at least 140 bytes (`t1_short_panics` shows what happens
+  otherwise).
+- The answer of `accounting::solvency::div_wide_digit` (`accounting/solvency.rs:869` at 5b65de6c)
+  when `high` is at least a nonzero divisor: its one caller, `div_wide`, calls it on
+  `high % divisor` only (section 5, item 163).
+- What the callers pass: `div_limbs` is stated for every divisor, and which divisors
+  `sampled_floor_usdc` passes is outside its statement. The callers of the 30 helpers of `state/`
+  at 5b65de6c are not proven again from the helpers' statements; their own statements are those
+  the census lists for them.
+- The headline theorem `exact` of `Headline/PointValueCmp.lean` states the returned comparison
+  only: nothing about the intermediate limbs or carries.
+
+### Outside the engine's statements
+
 - The wrapper code around the two net functions (a floor of 10,000 bps or more skips the test, a
   floor of 0 is read as `NET_FLOOR_DEFAULT_BPS`, and an open is refused when both functions answer
   false): `Spec/WrapperNetGate.lean` is a hand specification of it, and no theorem says that the
   wrapper follows it. The specification takes the aggregates before the trade that the wrapper
   passes as inputs, and reads the backing of both calls as one value.
-- The two loops of `checked_bucket_claim_total` and `apply_trader_ring_plan` as the program writes
-  them: their theorems are about the index form of `NOTES.md`, section 4, item 7.
-- The bucket that `advance_trader_ring` returns with an `Err`: the Rust function has then written
-  the cells and the mature amount it matured before the overflow, and `Interface/Ring.lean` says
-  nothing about them. A claim whose `advance_trader_ring` returns an `Err` returns that error and no
-  candidate.
+- Read from the wrapper's source, not stated: that it passes `S + C` as the pool cost and refuses
+  past `u64` (:3601-3603), refuses an order fill with a premium (:3598-3600), passes the premium to
+  the session authorization (:2585), checks the backing without the premium (:3337-3345), passes
+  the flag `!increase || buy` (:3408), uses the point price as the execution price when no secure
+  step applies (:3253-3278, :4152-4160), and reads the position at bytes 160 and 168. That no
+  instruction pays the premium out is a statement on the whole program, not made here (section 5,
+  item 149).
+- The chaining of the premium with the live liability assumes that the account's long floor base
+  is at most its gross floor base, and that the premium and the candidates read the account alike;
+  that the program keeps the first is not proven here. On the extraction of the candidates the
+  premium is its specification: the premium's extraction and the live liability's are not loaded
+  together (section 5, item 150).
+- The previous rule's acceptance of an Open is taken as the inequality
+  `A1 × p × 10,000 ≤ B × h × 2^64`, read from that rule's text (`premium_accepted_free`).
+- Telescoping is stated over landed calls chained at a fixed width `D` (each starts at the excess
+  the previous one ended at): the chaining is its premise; that the program's successive Opens meet
+  it is not stated.
+- The fee statements of the crowd premium hold on the extraction from f1d121a7; the text at
+  5b65de6c is the same byte for byte, and the translator was not run on it.
 - That no function other than `step_side` changes the side aggregates of a market, and that they
   start at zero, so that the bound of `Headline/SolvStep.lean` holds for the market's actual open
   longs.
-- The episode readers for an offset within 8 of `usize::MAX`, where `offset + 8` overflows.
-- That the callers of `t1` pass at least 140 bytes (`t1_short_panics` shows what happens otherwise).
 - Any statement about the solvency of the whole system or about the value of funds.
-- The ring plans that the bucket appliers receive: they come from the five planners that Aeneas
-  refuses, and the statements of `Interface/BucketRing.lean` take them as given (a plan whose issue
-  index is outside the ring makes the applier stop at the issue cell, as
-  `Interface/RingPlanTotal.lean` and `Interface/RingDecreaseTotal.lean` state). The statements of
-  `Interface/BucketApply.lean`
-  as written there still take the ring applier's answers as hypotheses; `Interface/BucketRing.lean`
-  restates them with its answer.
-- The statements of `Interface/SettlerExpiry.lean`, `Interface/Incident.lean`,
-  `Interface/BucketApply.lean` and `Interface/ExpireRewards.lean` as written there still assume that
-  the margin encoder returns on every margin (and the last, that `atoms_debit_ceil_wide` returns);
-  `Interface/MarginEncoder.lean`, `Interface/BucketRing.lean` and `Interface/ExpireExact.lean`
-  restate them without.
-- That the forms of `MarketSolvencyVNext::validate_intrinsic`, `PositionVNext::validate_intrinsic`
-  and `MarketSolvencyVNext::decode` (`state/accounts.rs:721`, `:948`, `:615`) answer what the Rust
-  bodies answer: read, and tested on 10 million inputs per body, not proven (`NOTES.md`, section
-  4). The extraction of the program does not translate these three bodies (Aeneas or Charon passes
-  the 2.5 GB cap); the program is unchanged.
-- `oracle::evidence::layout` on more than 10 rows in all, and `classic_live_depth` on an account
-  whose bytes 649 and 650 add up to more than 10: `Interface/OracleEvidence.lean` states nothing
-  there.
-- `route::activation_depth_quote_e6` as the program writes it: it is proven on a form of the source
-  whose equality with the program's text is argued, not proven (the program candidate 88c321dd
-  carries the forms of `caps::sampled_floor_usdc`, `caps::overlap`, `route::generation`,
-  `admission::feed_depth_usd` and `admission::live_cap`, which are proven on its text).
-- The statements of `Interface/OracleFeedDepth.lean` hold for every answer of
-  `classic_live_depth` and say nothing where it does not return; `admission::feed_depth_usd`,
-  `admission::live_cap` and `evidence::classic_live_depth` are stated on every account with the
-  live depth composed (section 1 above). They use the extraction's supplied bodies of the Rust core
-  functions they call (equality of arrays and slices, `checked_shl`, `pow`, `contains`,
-  `and_then`, `ok_or_else`, `is_err`, `ok`) as they are.
-- The loop of the ring reader `read_u64_array` over `iter_mut().enumerate()` at d8a4d29f only:
-  at 5b65de6c the loop is translated and the hand model of section 4 (item 18) is proven equal
-  to it on every input.
-- The five planners of
-  `accounting::{close, terminal}` are proven at the program source f1d121a7 instead, on the forms
-  with the same outcome that the program holds there; their bodies at d8a4d29f are not.
-- The answer of the position encoder `PositionVNext::encode` in `plan_live_decrease`
-  at f1d121a7: kept opaque; the decrease is stated for each of its answers, on the inputs where it
-  returns. Its source is unchanged since edba36ea, and the position codec's `encode_returns` says,
-  on its own extraction, that it returns on every position; the two extractions are not composed
-  in Lean. A second extraction with the encoder translated states the decrease with no hypothesis
-  on it, `validate_intrinsic` being the model of `NOTES.md`, section 4, item 8.
-- The forms of the five planners at f1d121a7 against their bodies at d8a4d29f: the
-  program repository's test (boundary sets and random inputs), not a proof.
-- In `plan_terminal_finalize_vnext`, the bindings of the bucket and of the position:
-  the planner checks the solvency account's only; the wrapper checks the others before calling it
-  (`terminal_finalize_plan_from_accounts`, `validate_bucket_account`,
-  `PositionVNext::validate_account`).
-- The form of `plan_live_close` with the override `match` inline: proven equal to the
-  program's form at f1d121a7 on a copy of the source with that one edit; the program does not hold
-  it there, and another writing of it needs the translations again.
-- The closure `own_after` of `crowd_premium_quote_e6_at` and `crowd_premium_quote_e6` is a parameter
-  of the engine's statements, which hold for every closure. The program's closure is stated on a
-  hand-written model (`NOTES.md`, section 5, item 146): the wrapper is not translated into a
-  statement. Its translation by Charon and Aeneas at 5b65de6c has a body and calls eight
-  declarations outside it (the engine's `increase_entry_price`, `q64_ratio_floor` and
-  `crowd_premium_quote_e6`, the account borrow and its dereference, `i64::unsigned_abs`, two error
-  conversions). With those given definitions (`q64_ratio_floor` the engine's extraction, the others
-  written by hand) the closure's body typechecks and answers the closure's specification on every
-  input, but its `FnOnce` instance and `open_crowd_premium` do not typecheck: the translated closure
-  returns its captured `&mut` state, which the instance and the premium's declared type do not
-  carry. The premium is therefore stated with the hand model, which is proven equal to the
-  translated closure on every input.
-- The answer of `div_wide_digit` when `high` is at least the divisor (a nonzero divisor): its only
-  caller, `div_wide`, calls it on `high % divisor`, which is below the divisor.
-- Telescoping is a theorem about a chained sequence of fills at a fixed `D` (the chaining is its
-  hypothesis); that the program's successive Opens meet it is not stated.
-- Read from the wrapper's source, not stated: that it passes `S + C` as the pool cost and refuses
-  past `u64` (:3601-3603), refuses an order fill with a premium (:3598-3600), passes the premium
-  to the session authorization (:2585), checks the backing without the premium (:3337-3345),
-  passes the flag `!increase || buy` (:3408), uses the point price as the execution price when no
-  secure step applies (:3253-3278, :4152-4160), and reads the position at bytes 160 and 168. That
-  no instruction pays the premium out is a statement on the whole program, not made here.
-- The chaining with the live liability assumes the account's long floor base at most its gross
-  floor base, and that the premium and the candidates read the account alike; that the program
-  keeps the first is not proven here. On the extraction of the candidates, the premium is its
-  specification: the premium's extraction and the live liability's are not loaded together.
-- The previous rule's acceptance of an Open is taken as the inequality
-  `A1 × p × 10,000 ≤ B × h × 2^64`, read from that rule's text.
-- The fee statements hold on the extraction from f1d121a7; the text at 5b65de6c is the same byte
-  for byte, the translator was not run on it.
+- The specifications of `effective_total_spread_bps`, `inventory_widening_bps` and
+  `concentration_caps_admissible` (`Spec/Quote.lean`, `Spec/Policy.lean`) and their properties:
+  these functions exist at 8f7606dd and not at c28dc4d3 and after.
+- In `colada-shared` (section 7): every function other than `hashes::feed_policy_hash`,
+  `terminal_proof::validate_lifecycle`, `retirement_proof::flat` and its helper
+  `retirement_proof::zero`.
 
-- For the four row readers `contributor_ring_slot_row`, `classic_live_depth_row`, `layout_module`
-  and `layout_row`, the values their `&mut` arguments hold after a refusal are not stated (the
-  statements give the refusal's code; `layout` and the evidence loops stop on a refusal).
-- The statements do not establish what the callers pass; in particular `div_limbs` is stated for
-  every divisor, and which divisors `sampled_floor_usdc` passes is outside its statement.
-- The library functions that the chains reach are modelled by hand (`NOTES.md`, section 5, item
-  113).
-- For the 30 helpers of `state/` at 5b65de6c: the readings through which the specifications see
-  the extracted records (fields of the solvency and position accounts, the cross allocation and
-  order records, the four decoded parts) are definitions of this repository, stated, not proven
-  against a second reading. The seven rows marked "core models" rest on the shared models of
-  `Shared/RustCore` as far as those models go (what they leave open is stated with them).
-- The callers of these helpers are not proven again from the helpers' statements here; their own
-  statements are those listed for them in the census.
+### Readings and library definitions taken as given
+
+- The readings through which the helper and decoder statements of the 30 helpers of `state/` at
+  5b65de6c see the extracted records (fields of the solvency and position accounts, the cross
+  allocation and order records, the four decoded parts; section 5, items 119 and 120) are
+  definitions of this repository: that they read each field at its place is checked by inspection
+  and, for the decoders, by injectivity, not against a second independent reading. For seven of the
+  helpers (section 5, item 122) the Rust `core` functions in their chains are trusted as far as the
+  shared models of `Shared/RustCore/` are (what those models leave open is stated with them).
+- The library functions that the chains reach are modelled by hand (section 5, item 113), and the
+  Aeneas library's own definitions of the Rust `core` items they reach (slice indexing,
+  `from_le_bytes`, array equality, `?` on `Result`, `Default` and `PartialEq` for scalars) are part
+  of the translator's library (section 2).
 
 ## At the release commit 5b65de6c: the crowd premium with the program's closure, and where it goes
 
@@ -3861,164 +3892,7 @@ nothing about callers.
 
 ### 6. Not covered
 
-- The wrapper and matcher programs, account decoding by the programs, signer checks and CPI.
-- The SBF compilation (rustc, LLVM) and the Solana runtime.
-- The engine functions that are not extracted or not proven (`COVERAGE.md`).
-- Whether a specification is the right rule. The specifications were written from the Rust and its
-  documentation comments; a specification that copies a mistake of the code is still proven equal
-  to it.
-- The specifications of `effective_total_spread_bps`, `inventory_widening_bps` and
-  `concentration_caps_admissible` (`Spec/Quote.lean`, `Spec/Policy.lean`), which exist at 8f7606dd
-  and not at c28dc4d3 and after. The 8 other functions whose source at c28dc4d3 differs from
-  8f7606dd are proven at 006d4f53, on an extraction that is the same at d8a4d29f.
-- The bytes the two `cross` account encoders return (section 4).
-- At d8a4d29f, in `accounting::{close, liquidation, terminal, solvency, position}` (77 functions:
-  the 75 of 65ad1449, each extracted alone with `--start-from`, and the two new functions of
-  `solvency`, extracted together): 5 functions that Aeneas refuses (`plan_live_close_full`,
-  `plan_live_close`, `plan_live_decrease`, `plan_terminal_collect_vnext`,
-  `plan_terminal_finalize_vnext`), none for which Aeneas passes the 2.5 GB cap any more (the 12 of
-  the census translate one at a time with `-sequential` and opaque encoders, item 36), and none
-  translated but not proven. 72 are proven. At the program source f1d121a7 the five translate, in
-  the forms the program holds there, and are proven (section 5, items 93 to 98).
-- The four `num::u256` limb loops as the program writes them, over `iter_mut().enumerate()`: the
-  statements of `Interface/U256Ops.lean`, `Interface/LiveLiability.lean`,
-  `Interface/ConvertWide.lean` and `Interface/ConvertCallers.lean` are proven on their form over
-  `0..4` (section 4, item 6). At the program source f1d121a7 the program itself holds these loops in
-  that form (section 5, item 93).
-- The two loops of `checked_bucket_claim_total` and `apply_trader_ring_plan` as the program writes
-  them: their theorems (section 5, items 52 and 55) are about the form of section 4, item 7.
-  `checked_secure_fill`, opaque in the extraction of `degraded_close_price` at 65ad1449, is proven
-  at d8a4d29f (section 5, item 48). At the program source f1d121a7 the program itself holds these
-  loops in that form (section 5, item 93).
-- The answers of the opaque functions of section 5, item 49: the account encoders (assumed to return
-  where stated there). The solvency encoder in the funding accrual, in the observation-only terminal
-  entry and in the joint-observation acceptance is composed with the proof of it (section 5, items
-  57 to 59).
-- The program's wrapper code around the net test: `Spec/WrapperNetGate.lean` is a hand
-  specification of its net test (the floor read, the skip and the two calls), not a proof about
-  that code.
-- In `colada-shared` (section 7): every function other than `hashes::feed_policy_hash`,
-  `terminal_proof::validate_lifecycle`, `retirement_proof::flat` and its helper
-  `retirement_proof::zero`.
-
-- The ring plans that the bucket appliers receive: they come from the five planners that Aeneas
-  refuses, and the statements of `Interface/BucketRing.lean` (section 5, item 55) take them as
-  given; a plan whose issue index is outside the ring makes the applier stop at the write of the
-  issue cell (section 5, item 162, for the four appliers). At f1d121a7 the five
-  planners are proven and make their ring plans with `plan_trader_ring` (item 52); a planner and the
-  appliers are not stated together.
-
-- The statements of `Interface/ExpireRewards.lean`, `Interface/SettlerExpiry.lean`,
-  `Interface/Incident.lean` and `Interface/BucketApply.lean` as written there still take the
-  answers of the margin encoder, of `atoms_debit_ceil_wide` and of the ring applier as hypotheses;
-  `Interface/ExpireExact.lean`, `Interface/MarginEncoder.lean` and `Interface/BucketRing.lean`
-  restate them without (section 5, items 53 to 55).
-
-- That the forms of section 4, item 9 answer what the bodies of
-  `MarketSolvencyVNext::validate_intrinsic`, `PositionVNext::validate_intrinsic` and
-  `MarketSolvencyVNext::decode` answer: read, and tested on 10 million inputs per body with no
-  difference, not proven. The extraction of the program does not translate these three bodies (the
-  2.5 GB cap); the program is unchanged.
-
-
-- `layout` of `oracle::evidence` on more than 10 rows in all, and `classic_live_depth` on an
-  account whose bytes 649 and 650 add up to more than 10: `Interface/OracleEvidence.lean` states
-  nothing there.
-
-- `route::activation_depth_quote_e6` as the program writes it: its statements
-  (`Interface/RouteActivation.lean`) are proven on a form of section 4, whose equality with the
-  source is argued, not proven.
-
-- The statements of `Interface/OracleFeedDepth.lean` hold for every answer of
-  `classic_live_depth` and say nothing on an input where it does not return; the statements on
-  every account are those of section 5 (new item). The supplied bodies of Rust core functions of
-  the extraction they use (equality of arrays and slices, `u64::checked_shl`, `u128::pow`,
-  `RangeInclusive::contains`, `Option::and_then`, `Option::ok_or_else`, `Result::is_err`,
-  `Result::ok`) are taken as they are; their equality to the shared models of section 3 is not
-  composed in these statements.
-- `Headline.OracleFeedDepth.feed_depth_short` takes an answer `Ok` of `classic_live_depth` on data
-  of at most 650 bytes; the program's function fails on such data, so the theorem states nothing
-  about the program.
-- `Headline.OracleFeedDepth.feed_depth_config_missing` and
-  `Headline.OracleFeedDepth.feed_depth_lower_missing` take an answer `Ok` of `classic_live_depth`
-  with a configuration, or with the snapshot flag a lower bound, outside the data; for the program
-  an answer `Ok` puts both inside the data
-  (`Headline.OracleFeedDepthDomain.config_inside_of_answer`,
-  `Headline.OracleFeedDepthDomain.lower_inside_of_answer`), so the two theorems state nothing
-  about the program.
-- The loop of the ring reader `read_u64_array` over `iter_mut().enumerate()` at d8a4d29f only:
-  at 5b65de6c the loop is translated and the hand model of section 4 (item 18) is proven equal
-  to it on every input.
-
-- The answer of `PositionVNext::encode` in the decrease at f1d121a7: on the extraction
-  in the private overlay opaque, and assumed to return on the resized position (section 5, item 96);
-  on the extraction with the encoder translated, stated, with `validate_intrinsic` the model of
-  section 4, item 8 (section 5, item 101).
-
-- The wrapper's binding tests of the bucket and of the position before
-  `plan_terminal_finalize_vnext` (`terminal_finalize_plan_from_accounts`, colada-wrapper
-  `instructions/collateral_vnext.rs`), and the wrapper's arguments of the five planners (vault
-  atoms, prices, funding index, decimals, issue slot, expected nonce, closed pool, the candidate
-  of `plan_live_close`): the statements hold for every value of them.
-
-- The forms of the five planners at f1d121a7 against their bodies at d8a4d29f: the
-  program repository's tests, not a proof (section 5, item 93).
-
-- The form of `plan_live_close` with the override `match` inline: proven equal to
-  the program's form at f1d121a7 on a copy of the source with that one edit (section 5, item
-  100); the program does not hold it there.
-
-- `crowd_premium_quote_e6_at` at a shift of 128 or more or a zero divisor (its shift
-  `>>` and its division by the divisor can panic there): not stated. `crowd_premium_quote_e6`
-  passes the constants 0 and 2, so the entry point is stated on every input (section 5, items 104
-  and 108).
-
-- `div_wide_digit` with `high` at least the divisor: not stated; `div_wide` never
-  calls it so (section 5, item 103).
-
-- The program's closure `own_after` is stated on a hand-written model (section 4, item 28); its
-  translation, with eight declarations given definitions, is proven equal to that model on every
-  input but is not passed to the premium's extraction. The flag `certified = !increase || buy` is
-  read from the wrapper's source. The engine's statements hold for every closure and every flag
-  (section 5, items 105, 147, 148).
-
-- Read from the wrapper's source, not stated: that it passes `S + C` as the pool cost
-  and refuses past `u64` (:3601-3603), refuses an order fill with a premium (:3598-3600), passes
-  the premium to the session authorization (:2585), checks the backing without the premium
-  (:3337-3345), and uses the point price as the execution price when no secure step applies
-  (:3253-3278, :4152-4160). That no instruction pays the premium out is a statement on the whole
-  program, not made (section 5, item 149).
-
-- The account invariant `long floor base ≤ gross floor base` is a hypothesis of the
-  chaining with the live liability (section 5, item 150).
-
-- The previous rule's acceptance of an Open is taken as the inequality
-  `A1 × p × 10,000 ≤ B × h × 2^64`, read from that rule's text (`premium_accepted_free`).
-
-- Telescoping is stated over landed calls chained at a fixed width `D` (each starts at
-  the excess the previous one ended at): the chaining is its premise; that the program's successive
-  Opens meet it is not stated. SPEC §4.3 items 1 to 5 (one debit, conservation, the position and
-  solvency candidate unchanged by the premium, no path paying it out) and SPEC §1.3 ("accepted
-  today = free", against the frozen rule) are not stated here.
-- The headline theorem `exact` of `Headline/PointValueCmp.lean` states the returned comparison only;
-  no statement about the intermediate limbs or carries is made (the docstring says so since commit
-  32e1dbc).
-- For seven of the 30 helpers of `state/` at 5b65de6c (section 5, item 122), the Rust `core`
-  functions in their chains are trusted as far as the shared models of `Shared/RustCore` are (what
-  those models leave open is stated with them).
-- The readings of the extracted records used by the helper and decoder statements (section 5,
-  items 119 and 120) are definitions; that they read each field at its place is checked by
-  inspection and, for the decoders, by injectivity, not against a second independent reading.
-- The Aeneas library's own definitions of Rust `core` items that these chains reach (slice
-  indexing, `from_le_bytes`, array equality, `?` on `Result`, `Default` and `PartialEq` for
-  scalars) are part of the translator's library (section 2).
-- That inlining the promoted constant of route.rs:39 keeps the
-  meaning of the program (section 2, the option
-  `--inline-anon-consts`) is read from the Rust: the value is the same constant, and its
-  one use is a borrow inside the function; no proof relates the two forms of the LLBC.
-- The answer of `accounting::solvency::div_wide_digit` (`accounting/solvency.rs:869` at 5b65de6c)
-  when `high` is at least a nonzero divisor: its one caller, `div_wide`, never calls it there
-  (section 5, item 163).
+Every limit is listed once, in the section "What is not covered" at the top of this file.
 
 ### 7. colada-shared
 
