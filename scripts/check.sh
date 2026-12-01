@@ -1,9 +1,11 @@
 #!/usr/bin/env zsh
 # Builds the modules of the lists one at a time, in order, so that at most one Lean process runs:
 # `scripts/check.sh` builds modules.txt (the engine), then each modules/<crate>.txt;
-# `scripts/check.sh <crate>` builds modules/<crate>.txt alone. Then refuses: `sorry`, an `axiom`
-# declaration or `native_decide` in a public file; a public file that imports the private overlay;
-# a public file missing from the lists. Then runs scripts/axioms.sh on the same lists.
+# `scripts/check.sh <crate>` builds modules/<crate>.txt alone. When the lists hold
+# Shared.RustCore.Num, compares the shared models of Rust `core` with the vectors of the Rust
+# standard library in tests/rustcore. Then refuses: `sorry`, an `axiom` declaration or
+# `native_decide` in a public file; a public file that imports the private overlay; a public file
+# missing from the lists. Then runs scripts/axioms.sh on the same lists.
 cd "${0:A:h}/.." || exit 2
 if [ -n "$1" ]; then
   [ -f modules/$1.txt ] || { echo "no list modules/$1.txt"; exit 2; }
@@ -18,6 +20,11 @@ for m in $mods; do
   echo "== $m" >> $log
   lake build $m >> $log 2>&1 || { echo "build FAILED at $m (see $log)"; rc=1; break; }
 done
+if [ $rc -eq 0 ] && (( ${mods[(Ie)Shared.RustCore.Num]} )); then
+  echo "== tests/rustcore" >> $log
+  lake env lean --run tests/rustcore/Compare.lean tests/rustcore/vectors.tsv >> $log 2>&1 \
+    || { echo "tests/rustcore: a shared model differs from the Rust vectors (see $log)"; rc=1; }
+fi
 files=(); for r in $roots; do files+=($r/**/*.lean(N)); done
 missing=0
 for f in $files; do m=${${f%.lean}//\//.}; (( ${mods[(Ie)$m]} )) || { echo "not in the module lists: $f"; missing=$((missing+1)); }; done
