@@ -404,19 +404,32 @@ is proven outside this repository; it is stated in `Interface/` for the secure s
 
 ## colada-shared at the program candidate edba36ea
 
-Three functions of `colada-shared`, each extracted alone, are proven on a model extracted
-automatically from the Rust by an unverified translator (`NOTES.md`, section 7):
+Three functions of the crate `colada-shared` (`programs/shared`), each extracted alone, are proven
+on a model extracted automatically from the Rust by an unverified translator; section 7 gives what
+these statements rest on.
 
-| Function | Statement (`Shared/Interface/`) | Headline theorems (`Shared/Headline/`) |
-|---|---|---|
-| `hashes::feed_policy_hash` (hashes.rs:4) | on every input, the result is `to_bytes` of `hashv` on six parts: the 27 bytes `COLADA_MIMIR_V1_FEED_POLICY`, the Mimir program, the registry, the feed, the generation and the configuration, in this order (`Hashes.Refines`) | `inputs_eq_of_preimage_eq`: parts with the same concatenated bytes, the generations of the same length, come from the same five inputs; `inputs_eq_or_collision`: two equal results computed with generations of the same length come from the same five inputs, or the digest gives the same 32 bytes for two different concatenated parts (a collision of SHA-256); `binds` states the same under a hypothesis that the digest is injective, false for any 32-byte digest that returns on every input (`not_injective_of_total`): it is not counted among the theorems that hold with no hypothesis |
-| `terminal_proof::validate_lifecycle` (terminal_proof.rs:130) | with at least 10 market bytes, 364 runtime bytes and 227 view bytes, the function returns its specification `validateLifecycle`; on any data, an `Ok` means the test passed (`TerminalProof.Refines`); on every input, the first read past the end of a slice, in the order of the Rust, or else `validateLifecycle` (`TerminalProofTotal.LifecycleOutcome`) | `ok_bytes` (any data: the market's byte 9 is 4; the runtime's bytes 9, 360, 361, 362 and 363 are 2, 6, 3, 0 or 2, and 3; the view's bytes 9 and 226 are 4 and 3; the obligations are zero), `ok_iff`, `err_code` (75 for the wrapper, 60 for the matcher) |
-| `retirement_proof::flat` (retirement_proof.rs:10), with its helper `zero` (retirement_proof.rs:4) | on any data, `flat` returns its specification `flat` and `zero` returns `zeroRange` (`RetirementProof.Refines`); `flat_true_iff` (`Shared/Props/`) lists the 30 tests of `flat` in the order of the Rust: the seven account sizes, the bytes at index 9 and the solvency byte 228, 14 zero ranges, the `u16` at margin bytes 241 and 242 at most 2500, the `D2Q6S001` marker and the eight pool ranges of `(392..584).step_by(24)` | `flat_total` (on any data, a value: no panic), `flat_iff`, `flat_lengths`, `flat_pool_slots` (the pool bytes 392 + 24 k to 399 + 24 k, k < 8, are zero), `flat_marker` (with the marker at solvency bytes 600 to 607, the solvency bytes 608 to 631 are zero), `zero_iff` |
-
-`hashv` is opaque: the theorems hold whatever it returns. One statement, `binds`, assumes the digest
-injective; that hypothesis is false for any 32-byte digest that returns on every input, so `binds`
-states nothing about the program. `inputs_eq_or_collision` is the statement with no hypothesis on
-the digest.
+- `hashes::feed_policy_hash` (`hashes.rs:4`): on every input, the result is `to_bytes` of `hashv`
+  on six parts, in this order: the 27 bytes `COLADA_MIMIR_V1_FEED_POLICY`, the Mimir program, the
+  registry, the feed, the generation and the configuration (`Hashes.Refines`). Headline theorems:
+  `inputs_eq_of_preimage_eq`, `inputs_eq_or_collision`, and `binds`, which is on an injective
+  digest and states nothing about the program (section 7, item 1).
+- `terminal_proof::validate_lifecycle` (`terminal_proof.rs:130`): with at least 10 market bytes,
+  364 runtime bytes and 227 view bytes, the function returns its specification
+  `validateLifecycle`; on any data, an `Ok` means the test passed (`TerminalProof.Refines`); on
+  every input, the first read past the end of a slice, in the order of the Rust, or else
+  `validateLifecycle` (`TerminalProofTotal.LifecycleOutcome`). Headline theorems: `ok_bytes` (any
+  data: the market's byte 9 is 4; the runtime's bytes 9, 360, 361, 362 and 363 are 2, 6, 3, 0 or
+  2, and 3; the view's bytes 9 and 226 are 4 and 3; the obligations are zero), `ok_iff`,
+  `err_code` (75 for the wrapper, 60 for the matcher).
+- `retirement_proof::flat` (`retirement_proof.rs:10`), with its helper `zero` (`:4`): on any data,
+  `flat` returns its specification `flat` and `zero` returns `zeroRange`
+  (`RetirementProof.Refines`). `flat_true_iff` (`Shared/Props/`) lists the 30 tests of `flat` in
+  the order of the Rust: the seven account sizes, the bytes at index 9 and the solvency byte 228,
+  14 zero ranges, the `u16` at margin bytes 241 and 242 at most 2500, the `D2Q6S001` marker and the
+  eight pool ranges of `(392..584).step_by(24)`. Headline theorems: `flat_total` (on any data, a
+  value: no panic), `flat_iff`, `flat_lengths`, `flat_pool_slots` (the pool bytes 392 + 24 k to
+  399 + 24 k, k < 8, are zero), `flat_marker` (with the marker at solvency bytes 600 to 607, the
+  solvency bytes 608 to 631 are zero), `zero_iff`.
 
 # Details of the trust statement
 
@@ -3815,20 +3828,17 @@ Every limit is listed once, in the section "What is not covered" at the top of t
 
 ### 7. colada-shared
 
-Every theorem about a function of `colada-shared` (`Shared/`, `modules/shared.txt`) is proven on a
-model extracted automatically from the Rust by an unverified translator (Charon and Aeneas, nightly
-2026-11-25), at the program candidate edba36ea, one extraction per function (`--start-from`).
-Library functions without an Aeneas model are modelled by hand from the Rust documentation:
-`<[T] as PartialEq<[U; N]>>::eq` and `ne`, called by `terminal_proof::validate_lifecycle` and
-`retirement_proof::flat`, and `Iterator::all` on `slice::Iter`, called by `retirement_proof::zero`,
-with the models of the engine's state codec word for word; the default method `Iterator::all`,
-called by `flat` on `(392..584).step_by(24)`, from its documentation. `step_by` on a `usize` range
-is the Aeneas library's model, with its specifications. `solana_sha256_hasher::hashv`,
-`solana_hash::Hash::to_bytes` and the type `solana_hash::Hash` are
-opaque: the theorems hold whatever they return, except `binds`, whose hypothesis on them is false
-for SHA-256 (item 1). No theorem is about the compiled program.
-
-Choices in the `Shared/Interface/` statements:
+The theorems about `colada-shared` (`Shared/`, `modules/shared.txt`) are proven on a model
+extracted by Charon and Aeneas (nightly 2026-11-25), not verified, at the program candidate
+edba36ea, one extraction per function (`--start-from`). Library functions without an Aeneas model
+are modelled by hand from the Rust documentation: `<[T] as PartialEq<[U; N]>>::eq` and `ne`, called
+by `terminal_proof::validate_lifecycle` and `retirement_proof::flat`, and `Iterator::all` on
+`slice::Iter`, called by `retirement_proof::zero`, with the models of the engine's state codec
+word for word; the default method `Iterator::all`, called by `flat` on `(392..584).step_by(24)`,
+from its documentation. `step_by` on a `usize` range is the Aeneas library's model, with its
+specifications. `solana_sha256_hasher::hashv`, `solana_hash::Hash::to_bytes` and the type
+`solana_hash::Hash` are opaque: the theorems hold whatever they return, except `binds` (item 1). No
+theorem is about the compiled program.
 
 1. `Shared/Interface/Hashes.lean`: `feed_policy_hash` returns `to_bytes` of `hashv` on six parts
    whose bytes are stated, in order, whatever the opaque `hashv` and `to_bytes` return: the row is
@@ -3841,17 +3851,13 @@ Choices in the `Shared/Interface/` statements:
    (`preimage_eq_of_generation_split`). `binds` (`Shared/Headline/Hashes.lean`) takes one
    hypothesis on the digest: two digests with the same bytes come from parts with the same
    concatenated bytes. That hypothesis is false for any digest of 32 bytes that returns on every
-   input, as SHA-256 does: there are more parts than arrays of 32 bytes
-   (`not_injective_of_total`, by counting the 256^33 single parts of 33 bytes). `binds` is a
-   statement about an injective model; it states nothing about the program and is not counted among
-   the theorems that hold with no hypothesis. `#print axioms` on the 15 declarations: `propext`,
-   `Classical.choice` and `Quot.sound` only.
-
-2. `Shared/Interface/TerminalProof.lean`: `validate_lifecycle` equals its specification on data of
-   at least 10 market bytes, 364 runtime bytes and 227 view bytes. On shorter data the Rust indexes
-   out of range and panics; there the statement says that an `Ok` answer means the test passed. A
-   `ProgramError` is read as the `u64` code of `From<ProgramError> for u64`
-   (solana-program-error 3.0.1): `Custom(n)` as `n`.
+   input, as SHA-256 does (`not_injective_of_total`, by counting the 256^33 single parts of 33
+   bytes): `binds` is a statement about an injective model, states nothing about the program and
+   is not counted among the theorems that hold with no hypothesis.
+2. `Shared/Interface/TerminalProof.lean`: on data shorter than 10 market bytes, 364 runtime bytes
+   or 227 view bytes the Rust indexes out of range and panics; there the statement says only that
+   an `Ok` answer means the test passed. A `ProgramError` is read as the `u64` code of
+   `From<ProgramError> for u64` (solana-program-error 3.0.1): `Custom(n)` as `n`.
 3. `Shared/Interface/RetirementProof.lean`: `flat` and `zero` equal their specifications on any
    data, with no domain: `zero` reads with `get`, and `flat` reads by index after its length tests.
    `Shared/Props/RetirementProof.lean` says what the specifications state about the bytes.
