@@ -225,16 +225,16 @@ theorem validateDegraded_degraded {x : List Nat} {ps cond since lo p hi : Nat}
   unfold validateDegraded at h
   simp only [bind, Except.bind] at h
   split at h; · cases h
-  rename_i h1; have h1 := need_ok h1
+  rename_i hHeader; have hHeader := need_ok hHeader
   split at h; · cases h
-  rename_i h2; have h2 := need_ok h2
+  rename_i hRoute; have hRoute := need_ok hRoute
   split at h; · cases h
   split at h; · cases h
-  rename_i h4; have h4 := need_ok h4
+  rename_i hFlags; have hFlags := need_ok hFlags
   split at h; · cases h
-  rename_i h5; have h5 := need_ok h5
+  rename_i hClocks; have hClocks := need_ok hClocks
   split at h; · cases h
-  rename_i h6; have h6 := need_ok h6
+  rename_i hPrice; have hPrice := need_ok hPrice
   split at h; · cases h
   split at h; · cases h
   split at h; · cases h
@@ -244,16 +244,17 @@ theorem validateDegraded_degraded {x : List Nat} {ps cond since lo p hi : Nat}
     split at h; · cases h
     split at h; · cases h
     cases h
-  · rename_i h116
+  · rename_i hCarried
     split at h; · cases h
-    rename_i h10; have h10 := need_ok h10
+    rename_i hCarriedClocks; have hCarriedClocks := need_ok hCarriedClocks
     split at h; · cases h
-    rename_i h11; have h11 := need_ok h11
+    rename_i hShape; have hShape := need_ok hShape
     split at h; · cases h
     simp only [pure, Except.pure, Except.ok.injEq, Liveness.degraded.injEq] at h
     obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := h
-    have hiv := interval_of_carriedShape h11
-    refine ⟨h2.1, h6, rfl, rfl, h4.1, rfl, h5.1, h5.2.1, h116, h10.1, h11, rfl, rfl, rfl, hiv⟩
+    have hiv := interval_of_carriedShape hShape
+    refine ⟨hRoute.1, hPrice, rfl, rfl, hFlags.1, rfl, hClocks.1, hClocks.2.1, hCarried,
+      hCarriedClocks.1, hShape, rfl, rfl, rfl, hiv⟩
 
 /-- What a `Cold` answer of `validate_degraded` says of the snapshot. -/
 theorem validateDegraded_cold {x : List Nat} {cond since : Nat}
@@ -265,28 +266,29 @@ theorem validateDegraded_cold {x : List Nat} {cond since : Nat}
   simp only [bind, Except.bind] at h
   split at h; · cases h
   split at h; · cases h
-  rename_i h2; have h2 := need_ok h2
+  rename_i hRoute; have hRoute := need_ok hRoute
   split at h; · cases h
   split at h; · cases h
-  rename_i h4; have h4 := need_ok h4
+  rename_i hFlags; have hFlags := need_ok hFlags
   split at h; · cases h
-  rename_i h5; have h5 := need_ok h5
+  rename_i hClocks; have hClocks := need_ok hClocks
   split at h; · cases h
   split at h; · cases h
   split at h; · cases h
   split at h; · cases h
   split at h
-  · rename_i h116
+  · rename_i hCold
     split at h; · cases h
-    rename_i h7; have h7 := need_ok h7
+    rename_i hColdPrice; have hColdPrice := need_ok hColdPrice
     split at h; · cases h
-    rename_i h8; have h8 := need_ok h8
+    rename_i hColdFresh; have hColdFresh := need_ok hColdFresh
     split at h; · cases h
     split at h; · cases h
-    rename_i h9; have h9 := need_ok h9
+    rename_i hPlan; have hPlan := need_ok hPlan
     simp only [pure, Except.pure, Except.ok.injEq, Liveness.cold.injEq] at h
     obtain ⟨rfl, rfl⟩ := h
-    exact ⟨h2.1, h116, h7, h8, rfl, h4.1, rfl, h5.1, h5.2.1, h9⟩
+    exact ⟨hRoute.1, hCold, hColdPrice, hColdFresh, rfl, hFlags.1, rfl, hClocks.1, hClocks.2.1,
+      hPlan⟩
   · split at h; · cases h
     split at h; · cases h
     split at h; · cases h
@@ -405,7 +407,8 @@ theorem t2_degraded {x : List Nat} {nowSlot : Nat} {nowUnix : Int}
       u128 x 200 ≤ u128 x 232 := by
   obtain ⟨⟨cond, since, lo, p, hi, hc⟩, -, -⟩ := (t2_iff x nowSlot nowUnix).mp h
   have d := classify_degraded hc
-  exact ⟨d.1, d.2.2.2.2.2.2.2.2.2.2.2.1, interval_of_carriedShape d.2.2.2.2.2.2.2.2.2.2.2.1⟩
+  have hshape : carriedShape x = true := d.2.2.2.2.2.2.2.2.2.2.2.1
+  exact ⟨d.1, hshape, interval_of_carriedShape hshape⟩
 
 /-- The checks of `validate_degraded` in the Rust order, each with its rule: the nine common ones,
     then those of the cold branch (zero carried slot, bytes 116..124) or of the degraded branch. -/
