@@ -507,6 +507,22 @@ the two extracted net functions.
   position at the same accumulator is the amount the checkpoint answered: a second checkpoint
   credits nothing.
 - `decode_encode`: every count up to `2^48 − 1` is encoded in six bytes and decoded back.
+- `checkpoint_path_vs_one` (from `checkpointFees_advance`, `checkpointPath_eq`,
+  `credit_sum_add_dust`, `dust_le_length_sub_one`): on the specification `checkpointFees`, the same
+  at 5b65de6c, for shares `s` held fixed over `k ≥ 1` successive checkpoints with accumulator
+  advances `d₁ … d_k` (`checkpointPath`) from a pending claim below `2^64`: one checkpoint over the
+  whole advance credits the sum of the successive credits `⌊s · dᵢ / 2^64⌋` plus
+  `⌊Σ ((s · dᵢ) mod 2^64) / 2^64⌋`, between 0 and `k − 1` atoms; the successive checkpoints succeed
+  exactly when every `s · dᵢ < 2^128` and the pending claim stays below `2^64`, the one checkpoint
+  exactly when `s · Σ dᵢ < 2^128` and its pending claim stays below `2^64`, and each refusal is
+  `Overflow`. The position does not store the fractional part of a credit; where the atoms of the
+  difference stay is not stated by the engine.
+- `path_ok_of_one_ok`: when the one checkpoint succeeds, the successive checkpoints succeed and its
+  claim is theirs plus the difference; `one_refuses_where_path_accepts`: the converse fails, by
+  evaluation (the sum leaves `u64`, or the product reaches `2^128`, in the one checkpoint only).
+- `checkpoint_two_halves`, `checkpoint_five_halves`: by evaluation, one share: checkpoints at
+  `2^63` then `2^64` credit 0 and 0 where one checkpoint at `2^64` credits 1; five half-unit
+  checkpoints credit 0 where one checkpoint over the five credits 2.
 
 ## Open interest
 [`Headline/Exposure.lean`](Headline/Exposure.lean), namespace `Headline.Exposure`; source commit
